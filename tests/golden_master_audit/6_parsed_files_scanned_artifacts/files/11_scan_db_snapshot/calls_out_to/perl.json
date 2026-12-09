@@ -1,0 +1,6646 @@
+{
+  "groups": {
+    "perl/ack3_tests": {
+      "perl/ack3_tests/file-permission.t": {
+        "check_with@60": [
+          "subtest",
+          "subtest_name",
+          "plan",
+          "ref",
+          "run_ack_with_stderr",
+          "is",
+          "get_rc",
+          "scalar",
+          "diag",
+          "explain",
+          "like"
+        ],
+        "o@33": [
+          "sprintf",
+          "shift"
+        ]
+      }
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": {
+        "_handle_login_result@143": [
+          "dbh",
+          "requires_persistence",
+          "request_cache",
+          "persist_login",
+          "ThrowUserError",
+          "ThrowCodeError",
+          "fail_nodata",
+          "user",
+          "logout",
+          "clear_browser_cookies",
+          "disabledtext",
+          "account_ip_login_failures",
+          "scalar",
+          "datetime_from",
+          "local_timezone",
+          "add",
+          "get_defaults",
+          "template_inner",
+          "inet_aton",
+          "gethostbyaddr",
+          "process",
+          "ThrowTemplateError",
+          "error",
+          "MessageToMTA",
+          "set_time_zone",
+          "timezone"
+        ],
+        "can_change_email@139": [
+          "user_can_create_account"
+        ],
+        "can_change_password@86": [
+          "isa",
+          "can_change_password",
+          "user_can_create_account"
+        ],
+        "can_login@96": [
+          "isa",
+          "can_login"
+        ],
+        "can_logout@104": [
+          "can_logout"
+        ],
+        "extern_id_used@133": [
+          "extern_id_used"
+        ],
+        "login@48": [
+          "get_login_info",
+          "_handle_login_result",
+          "requires_verification",
+          "check_credentials",
+          "create_or_update_user",
+          "is_enabled",
+          "set_authorizer"
+        ],
+        "login_token@114": [
+          "isa",
+          "login_token",
+          "undef"
+        ],
+        "new@30": [
+          "new",
+          "params",
+          "Stack",
+          "Cookie"
+        ],
+        "user_can_create_account@123": [
+          "isa",
+          "user_can_create_account"
+        ]
+      },
+      "perl/bugzilla/Bug.pm": {
+        "DATE_COLUMNS@243": [
+          "fields",
+          "name"
+        ],
+        "DB_COLUMNS@63": [
+          "dbh",
+          "type",
+          "active_custom_fields",
+          "name",
+          "sql_date_format",
+          "process"
+        ],
+        "EmitDependList@4178": [
+          "request_cache",
+          "dbh",
+          "prepare",
+          "selectcol_arrayref"
+        ],
+        "LogActivityEntry@4416": [
+          "dbh",
+          "prepare_cached",
+          "length",
+          "find_wrap_point",
+          "substr",
+          "trick_taint",
+          "get_field_id",
+          "execute"
+        ],
+        "UPDATE_COLUMNS@207": [
+          "type",
+          "active_custom_fields",
+          "name",
+          "push"
+        ],
+        "VALIDATORS@104": [
+          "active_custom_fields",
+          "type",
+          "name"
+        ],
+        "VALIDATOR_DEPENDENCIES@176": [
+          "request_cache",
+          "fields",
+          "name",
+          "visibility_field"
+        ],
+        "ValidateDependencies@4703": [
+          "shift",
+          "defined",
+          "dbh",
+          "prepare",
+          "ref",
+          "split",
+          "ThrowUserError",
+          "exists",
+          "push",
+          "selectcol_arrayref",
+          "undef",
+          "keys",
+          "scalar"
+        ],
+        "_accessor_for@4801": [
+          "type",
+          "_multi_select_accessor",
+          "name",
+          "_cf_accessor"
+        ],
+        "_add_remove@2554": [],
+        "_bugs_in_order@4201": [
+          "dbh",
+          "object_cache_get",
+          "push",
+          "new_from_list",
+          "id",
+          "selectall_arrayref",
+          "sql_in"
+        ],
+        "_cf_accessor@4809": [],
+        "_changes_everconfirmed@4680": [
+          "everconfirmed",
+          "is_open_state"
+        ],
+        "_check_alias@1404": [
+          "ref",
+          "split",
+          "trim",
+          "length",
+          "ThrowUserError",
+          "new",
+          "Bug",
+          "id"
+        ],
+        "_check_assigned_to@1440": [
+          "undef",
+          "user",
+          "blessed",
+          "component_obj",
+          "ref",
+          "in_group",
+          "product_id",
+          "default_assignee",
+          "id",
+          "trim",
+          "ThrowUserError",
+          "check",
+          "_check_strict_isolation_for_user"
+        ],
+        "_check_bug_file_loc@1473": [
+          "defined",
+          "trim",
+          "ref"
+        ],
+        "_check_bug_status@1487": [
+          "undef",
+          "user",
+          "ref",
+          "statuses_available",
+          "product_obj",
+          "status",
+          "in_group",
+          "id",
+          "scalar",
+          "name",
+          "check",
+          "ThrowUserError",
+          "comment_required_on_change_from",
+          "params",
+          "milestones",
+          "target_milestone",
+          "default_milestone",
+          "blessed"
+        ],
+        "_check_bugid_field@2283": [
+          "undef",
+          "check",
+          "id",
+          "ref",
+          "_check_relationship_loop",
+          "bug_id"
+        ],
+        "_check_cc@1590": [
+          "undef",
+          "blessed",
+          "component_obj",
+          "id",
+          "initial_cc",
+          "split",
+          "ref",
+          "trim",
+          "login_to_id",
+          "keys"
+        ],
+        "_check_comment@1613": [
+          "undef",
+          "defined",
+          "delete",
+          "check_required_create_fields",
+          "run_create_validators"
+        ],
+        "_check_commenton@1645": [
+          "ref",
+          "defined",
+          "undef",
+          "ThrowUserError"
+        ],
+        "_check_component@1663": [
+          "undef",
+          "trim",
+          "ThrowUserError",
+          "blessed",
+          "product_obj",
+          "component",
+          "check",
+          "name",
+          "is_active",
+          "ref"
+        ],
+        "_check_creation_ts@1676": [
+          "dbh",
+          "selectrow_array"
+        ],
+        "_check_date_field@2215": [
+          "_check_datetime_field",
+          "undef"
+        ],
+        "_check_datetime_field@2220": [
+          "undef",
+          "trim",
+          "split",
+          "validate_date",
+          "ThrowUserError",
+          "validate_time"
+        ],
+        "_check_deadline@1680": [
+          "ref",
+          "user",
+          "is_timetracker",
+          "undef",
+          "trim",
+          "validate_date",
+          "ThrowUserError"
+        ],
+        "_check_default_field@2243": [
+          "defined",
+          "trim"
+        ],
+        "_check_dependencies@1700": [
+          "ref",
+          "user",
+          "in_group",
+          "id",
+          "split",
+          "diff_arrays",
+          "check_can_change_field",
+          "ThrowUserError",
+          "check",
+          "params",
+          "can_edit_product",
+          "ValidateDependencies"
+        ],
+        "_check_dup_id@1775": [
+          "dbh",
+          "trim",
+          "ThrowCodeError",
+          "check",
+          "id",
+          "dup_id",
+          "check_is_visible",
+          "_resolve_ultimate_dup_id",
+          "params",
+          "ThrowUserError",
+          "reporter",
+          "can_see_bug",
+          "usage_mode",
+          "cgi",
+          "param",
+          "defined",
+          "template",
+          "cclist_accessible",
+          "print",
+          "header",
+          "process",
+          "ThrowTemplateError",
+          "error",
+          "exit"
+        ],
+        "_check_field_is_mandatory@2181": [
+          "blessed",
+          "new",
+          "is_mandatory",
+          "is_visible_on_bug",
+          "type",
+          "scalar",
+          "get_legal_field_values",
+          "name",
+          "ref",
+          "join",
+          "trim",
+          "defined",
+          "ThrowUserError"
+        ],
+        "_check_freetext_field@2245": [
+          "defined",
+          "trim",
+          "length",
+          "ThrowUserError"
+        ],
+        "_check_groups@1851": [
+          "undef",
+          "blessed",
+          "id",
+          "product_obj",
+          "defined",
+          "groups_available",
+          "trim",
+          "split",
+          "ref",
+          "name",
+          "check_no_disclose",
+          "group_is_settable",
+          "ThrowUserError",
+          "groups_mandatory",
+          "values"
+        ],
+        "_check_integer_field@2311": [
+          "defined",
+          "trim",
+          "detaint_signed",
+          "ThrowUserError",
+          "abs"
+        ],
+        "_check_keywords@1889": [
+          "undef",
+          "defined",
+          "ref",
+          "trim",
+          "split",
+          "check",
+          "id",
+          "values"
+        ],
+        "_check_multi_select_field@2255": [
+          "defined",
+          "ref",
+          "split",
+          "push",
+          "_check_select_field"
+        ],
+        "_check_priority@1925": [
+          "ref",
+          "params",
+          "_check_select_field"
+        ],
+        "_check_product@1909": [
+          "trim",
+          "ref",
+          "lc",
+          "product_obj",
+          "name",
+          "user",
+          "can_enter_product"
+        ],
+        "_check_qa_contact@1933": [
+          "undef",
+          "trim",
+          "ref",
+          "blessed",
+          "component_obj",
+          "params",
+          "user",
+          "in_group",
+          "product_id",
+          "default_qa_contact",
+          "id",
+          "check",
+          "_check_strict_isolation_for_user"
+        ],
+        "_check_relationship_loop@2331": [
+          "defined",
+          "ThrowUserError",
+          "dbh",
+          "selectrow_array",
+          "undef"
+        ],
+        "_check_reporter@1972": [
+          "shift",
+          "ref",
+          "reporter",
+          "id",
+          "login",
+          "user"
+        ],
+        "_check_resolution@1989": [
+          "undef",
+          "trim",
+          "ref",
+          "status",
+          "name",
+          "is_open",
+          "is_open_state",
+          "ThrowUserError",
+          "_check_select_field",
+          "dependson",
+          "params",
+          "resolution",
+          "scalar",
+          "new_from_list",
+          "isopened",
+          "id",
+          "_check_commenton"
+        ],
+        "_check_select_field@2277": [
+          "type",
+          "check",
+          "name"
+        ],
+        "_check_short_desc@2037": [
+          "clean_text",
+          "defined",
+          "ThrowUserError",
+          "length"
+        ],
+        "_check_status_whiteboard@2053": [
+          "defined"
+        ],
+        "_check_strict_isolation@2056": [
+          "params",
+          "ref",
+          "new",
+          "id",
+          "cc_users",
+          "diff_arrays",
+          "new_from_list",
+          "assigned_to",
+          "qa_contact",
+          "product_obj",
+          "push",
+          "keys",
+          "can_edit_product",
+          "can_see_product",
+          "name",
+          "login",
+          "scalar",
+          "ThrowUserError"
+        ],
+        "_check_strict_isolation_for_user@2119": [
+          "params",
+          "can_edit_product",
+          "ThrowUserError",
+          "login",
+          "product",
+          "id"
+        ],
+        "_check_tag_name@2128": [
+          "clean_text",
+          "ThrowUserError",
+          "length",
+          "trick_taint",
+          "lc"
+        ],
+        "_check_target_milestone@2140": [
+          "undef",
+          "blessed",
+          "product_obj",
+          "target_milestone",
+          "trim",
+          "default_milestone",
+          "defined",
+          "check",
+          "name",
+          "is_active",
+          "ThrowUserError",
+          "ref"
+        ],
+        "_check_textarea_field@2298": [
+          "defined",
+          "trim"
+        ],
+        "_check_time_field@2153": [
+          "ref",
+          "user",
+          "is_timetracker",
+          "check_time"
+        ],
+        "_check_version@2167": [
+          "undef",
+          "trim",
+          "blessed",
+          "product_obj",
+          "version",
+          "check",
+          "name",
+          "is_active",
+          "ThrowUserError",
+          "ref"
+        ],
+        "_clear_dup_id@2655": [
+          "undef"
+        ],
+        "_create_cf_accessors@4782": [
+          "ref",
+          "request_cache",
+          "fields",
+          "_accessor_for",
+          "name",
+          "defined"
+        ],
+        "_extract_bug_ids@543": [
+          "shift",
+          "params",
+          "push",
+          "join",
+          "template_var",
+          "type",
+          "extra_data",
+          "already_wrapped",
+          "body",
+          "uniq"
+        ],
+        "_extract_multi_selects@1232": [
+          "type",
+          "active_custom_fields",
+          "name",
+          "exists",
+          "delete"
+        ],
+        "_multi_select_accessor@4818": [
+          "dbh",
+          "selectcol_arrayref",
+          "undef",
+          "id"
+        ],
+        "_preload_referenced_bugs@522": [
+          "shift",
+          "duplicates",
+          "object_cache_set",
+          "object_cache_get",
+          "id",
+          "_extract_bug_ids",
+          "comments",
+          "new_from_list"
+        ],
+        "_refine_available_statuses@3917": [
+          "shift",
+          "check_can_change_field",
+          "status",
+          "name",
+          "push",
+          "grep",
+          "unshift"
+        ],
+        "_resolve_ultimate_dup_id@3449": [
+          "dbh",
+          "prepare",
+          "selectrow_array",
+          "undef",
+          "ThrowUserError",
+          "exists"
+        ],
+        "_send_bugmail@1382": [
+          "Send",
+          "usage_mode",
+          "template",
+          "keys",
+          "process",
+          "ThrowTemplateError",
+          "error"
+        ],
+        "_set_everconfirmed@2703": [
+          "set"
+        ],
+        "_set_global_validator@2395": [
+          "ref",
+          "isa",
+          "id",
+          "check_can_change_field",
+          "new",
+          "login",
+          "ThrowUserError",
+          "_check_field_is_mandatory"
+        ],
+        "_set_product@2716": [
+          "product_obj",
+          "_check_product",
+          "id",
+          "name",
+          "delete",
+          "component",
+          "version",
+          "defined",
+          "params",
+          "target_milestone",
+          "usage_mode",
+          "error_mode",
+          "set_component",
+          "set_version",
+          "check_can_change_field",
+          "set_target_milestone",
+          "default_milestone",
+          "undef",
+          "grep",
+          "is_active",
+          "components",
+          "milestones",
+          "versions",
+          "dbh",
+          "push",
+          "uniq",
+          "selectcol_arrayref",
+          "join",
+          "user",
+          "groups_as_string",
+          "new_from_list",
+          "template",
+          "process",
+          "ThrowTemplateError",
+          "error",
+          "exit",
+          "groups_in",
+          "group_is_valid",
+          "remove_group",
+          "groups_mandatory",
+          "add_group"
+        ],
+        "_sync_fulltext@1249": [
+          "dbh",
+          "selectall_arrayref",
+          "undef",
+          "id",
+          "join",
+          "do",
+          "short_desc",
+          "push"
+        ],
+        "_zero_remaining_time@2891": [],
+        "actual_time@3481": [
+          "exists",
+          "user",
+          "is_timetracker",
+          "undef",
+          "dbh",
+          "prepare",
+          "execute",
+          "fetchrow_array"
+        ],
+        "add_alias@3020": [
+          "_check_alias",
+          "alias",
+          "lc",
+          "push"
+        ],
+        "add_cc@2996": [
+          "ref",
+          "check",
+          "_check_strict_isolation_for_user",
+          "cc_users",
+          "push",
+          "grep",
+          "id"
+        ],
+        "add_comment@3048": [
+          "defined",
+          "check_required_create_fields",
+          "run_create_validators",
+          "abs",
+          "set_remaining_time",
+          "max",
+          "remaining_time",
+          "push"
+        ],
+        "add_group@3134": [
+          "blessed",
+          "name",
+          "product",
+          "id",
+          "check_no_disclose",
+          "in_group",
+          "product_obj",
+          "group_is_settable",
+          "ThrowUserError",
+          "user",
+          "group_controls",
+          "groups_in",
+          "push"
+        ],
+        "add_see_also@3219": [
+          "name",
+          "blessed",
+          "trim",
+          "class_for",
+          "check_required_create_fields",
+          "run_create_validators",
+          "as_string",
+          "trick_taint",
+          "lc",
+          "see_also",
+          "check_can_change_field",
+          "ThrowUserError",
+          "delete",
+          "isa",
+          "id",
+          "add_see_also",
+          "push",
+          "bless"
+        ],
+        "add_tag@3305": [
+          "dbh",
+          "user",
+          "_check_tag_name",
+          "tags",
+          "do",
+          "undef",
+          "id",
+          "selectrow_array",
+          "delete",
+          "push"
+        ],
+        "alias@3500": [
+          "exists",
+          "dbh",
+          "selectcol_arrayref",
+          "undef",
+          "bug_id"
+        ],
+        "any_flags_requesteeble@3514": [
+          "exists",
+          "is_requestable",
+          "is_requesteeble",
+          "flag_types",
+          "requestee_id",
+          "flags"
+        ],
+        "assigned_to@3542": [
+          "exists",
+          "new",
+          "User"
+        ],
+        "attachments@3531": [
+          "exists",
+          "get_attachments_by_bug",
+          "object_cache_set"
+        ],
+        "blocked@3551": [
+          "exists",
+          "EmitDependList",
+          "bug_id"
+        ],
+        "blocks_obj@3559": [
+          "_bugs_in_order",
+          "blocked"
+        ],
+        "bug_alias_to_id@4137": [
+          "dbh",
+          "trick_taint",
+          "selectrow_array",
+          "undef"
+        ],
+        "bug_file_loc@3390": [],
+        "bug_group@3565": [
+          "join",
+          "name",
+          "groups_in"
+        ],
+        "bug_id@3391": [],
+        "bug_severity@3392": [],
+        "bug_status@3393": [],
+        "cc@3580": [
+          "exists",
+          "dbh",
+          "selectcol_arrayref",
+          "undef",
+          "bug_id"
+        ],
+        "cc_users@3597": [
+          "shift",
+          "exists",
+          "dbh",
+          "selectcol_arrayref",
+          "undef",
+          "id",
+          "new_from_list"
+        ],
+        "cclist_accessible@3394": [],
+        "check@372": [
+          "shift",
+          "ref",
+          "trim",
+          "ThrowUserError",
+          "defined",
+          "new",
+          "id",
+          "check_is_visible"
+        ],
+        "check_can_change_field@4514": [
+          "shift",
+          "user",
+          "defined",
+          "ref",
+          "diff_arrays",
+          "scalar",
+          "trim",
+          "process",
+          "first",
+          "is_timetracker",
+          "in_group",
+          "_changes_everconfirmed",
+          "id",
+          "params",
+          "is_open_state"
+        ],
+        "check_for_edit@405": [
+          "shift",
+          "check",
+          "user",
+          "can_edit_product",
+          "product_id",
+          "ThrowUserError",
+          "product"
+        ],
+        "check_is_visible@415": [
+          "id",
+          "user",
+          "can_see_bug",
+          "ThrowUserError"
+        ],
+        "choices@4090": [
+          "shift",
+          "exists",
+          "user",
+          "get_enterable_products",
+          "grep",
+          "name",
+          "product_obj",
+          "unshift",
+          "classification_id",
+          "new_from_list",
+          "keys",
+          "statuses_available",
+          "components",
+          "versions",
+          "milestones",
+          "new",
+          "Field",
+          "legal_values",
+          "is_active"
+        ],
+        "classification@3633": [
+          "product_obj",
+          "classification",
+          "name"
+        ],
+        "classification_id@3626": [
+          "product_obj",
+          "classification_id"
+        ],
+        "clear_resolution@2933": [
+          "shift",
+          "status",
+          "is_open",
+          "ThrowUserError",
+          "id",
+          "_clear_dup_id"
+        ],
+        "comments@3746": [
+          "defined",
+          "match",
+          "id",
+          "dbh",
+          "isa",
+          "preload",
+          "user",
+          "setting",
+          "reverse",
+          "unshift",
+          "pop",
+          "datetime_from",
+          "creation_ts"
+        ],
+        "component@3609": [
+          "component_obj",
+          "name"
+        ],
+        "component_id@3395": [],
+        "component_obj@3617": [
+          "defined",
+          "new",
+          "Component"
+        ],
+        "create@704": [
+          "dbh",
+          "bz_start_transaction",
+          "params",
+          "defined",
+          "check_required_create_fields",
+          "run_create_validators",
+          "delete",
+          "_extract_multi_selects",
+          "insert_create_data",
+          "prepare",
+          "execute",
+          "bug_id",
+          "id",
+          "do",
+          "undef",
+          "map",
+          "LogActivityEntry",
+          "keys",
+          "ref",
+          "trim",
+          "split",
+          "add_see_also",
+          "see_also",
+          "update",
+          "trick_taint",
+          "process",
+          "_sync_fulltext",
+          "bz_commit_transaction"
+        ],
+        "creation_ts@3396": [],
+        "deadline@3398": [],
+        "default_bug_status@3640": [
+          "shift",
+          "scalar",
+          "name"
+        ],
+        "delta_ts@3399": [],
+        "depends_on_obj@3669": [
+          "_bugs_in_order",
+          "dependson"
+        ],
+        "dependson@3661": [
+          "exists",
+          "EmitDependList",
+          "bug_id"
+        ],
+        "dup_id@3431": [
+          "exists",
+          "undef",
+          "dbh",
+          "selectrow_array"
+        ],
+        "duplicate_ids@3683": [
+          "shift",
+          "exists",
+          "dbh",
+          "selectcol_arrayref",
+          "undef",
+          "id"
+        ],
+        "duplicates@3675": [
+          "shift",
+          "exists",
+          "new_from_list",
+          "duplicate_ids"
+        ],
+        "editable_bug_fields@4151": [
+          "dbh",
+          "bz_table_columns",
+          "push",
+          "name",
+          "fields",
+          "firstidx",
+          "splice"
+        ],
+        "error@3400": [],
+        "estimated_time@3397": [],
+        "everconfirmed@3401": [],
+        "fields@2361": [
+          "shift",
+          "params",
+          "name",
+          "active_custom_fields",
+          "process"
+        ],
+        "flag_types@3695": [
+          "exists",
+          "bug_id",
+          "_flag_types"
+        ],
+        "flags@3711": [
+          "shift",
+          "flag_types"
+        ],
+        "get_activity@4245": [
+          "dbh",
+          "user",
+          "id",
+          "defined",
+          "trick_taint",
+          "push",
+          "is_insider",
+          "sql_date_format",
+          "params",
+          "selectall_arrayref",
+          "undef",
+          "is_timetracker",
+          "pop",
+          "join_activity_entries",
+          "new"
+        ],
+        "groups@3965": [
+          "shift",
+          "exists",
+          "dbh",
+          "user",
+          "groups_as_string",
+          "prepare",
+          "quote_identifier",
+          "execute",
+          "fetchrow_array",
+          "push"
+        ],
+        "groups_in@4042": [
+          "shift",
+          "exists",
+          "dbh",
+          "selectcol_arrayref",
+          "undef",
+          "id",
+          "new_from_list"
+        ],
+        "in_group@4054": [
+          "grep",
+          "id",
+          "groups_in"
+        ],
+        "initialize@362": [
+          "_create_cf_accessors"
+        ],
+        "isopened@3719": [
+          "shift",
+          "exists",
+          "is_open_state"
+        ],
+        "keyword_objects@3733": [
+          "shift",
+          "defined",
+          "dbh",
+          "selectcol_arrayref",
+          "undef",
+          "id",
+          "new_from_list"
+        ],
+        "keywords@3727": [
+          "join",
+          "name",
+          "keyword_objects"
+        ],
+        "lastdiffed@3402": [],
+        "map_fields@4478": [
+          "keys"
+        ],
+        "match@435": [
+          "shift",
+          "keys",
+          "exists",
+          "match",
+          "push",
+          "id",
+          "ref",
+          "scalar",
+          "delete"
+        ],
+        "modify_keywords@3081": [
+          "_check_keywords",
+          "keyword_objects",
+          "id",
+          "delete",
+          "values",
+          "diff_arrays",
+          "scalar",
+          "lc",
+          "name",
+          "join",
+          "check_can_change_field",
+          "ThrowUserError",
+          "keywords"
+        ],
+        "new@302": [
+          "shift",
+          "ref",
+          "defined",
+          "bug_alias_to_id",
+          "bless",
+          "unshift",
+          "new"
+        ],
+        "new_bug_statuses@3784": [
+          "user",
+          "statuses_available",
+          "in_group",
+          "id",
+          "name"
+        ],
+        "object_cache_key@366": [
+          "shift",
+          "object_cache_key",
+          "user",
+          "id"
+        ],
+        "op_sys@3403": [],
+        "percentage_complete@3807": [
+          "shift",
+          "undef",
+          "user",
+          "is_timetracker",
+          "remaining_time",
+          "actual_time",
+          "int"
+        ],
+        "possible_duplicates@584": [
+          "ref",
+          "detaint_natural",
+          "ThrowCodeError",
+          "dbh",
+          "user",
+          "split",
+          "defined",
+          "length",
+          "FULLTEXT_OR",
+          "join",
+          "sql_fulltext_search",
+          "push",
+          "id",
+          "selectall_arrayref",
+          "sql_limit",
+          "_resolve_ultimate_dup_id",
+          "uniq",
+          "scalar",
+          "visible_bugs",
+          "new_from_list"
+        ],
+        "preload@499": [
+          "user",
+          "push",
+          "blocked",
+          "dependson",
+          "duplicate_ids",
+          "_preload_referenced_bugs",
+          "uniq",
+          "visible_bugs"
+        ],
+        "priority@3404": [],
+        "product@3821": [
+          "product_obj",
+          "name"
+        ],
+        "product_id@3405": [],
+        "product_obj@3829": [
+          "shift",
+          "new",
+          "Product"
+        ],
+        "qa_contact@3837": [
+          "exists",
+          "undef",
+          "params",
+          "new",
+          "User"
+        ],
+        "related_bugs@3570": [
+          "name",
+          "match",
+          "id"
+        ],
+        "remaining_time@3406": [],
+        "remove_alias@3040": [
+          "alias"
+        ],
+        "remove_cc@3008": [
+          "ref",
+          "check",
+          "user",
+          "id",
+          "ThrowUserError",
+          "cc_users"
+        ],
+        "remove_from_db@1293": [
+          "dbh",
+          "ThrowCodeError",
+          "remove_from_db",
+          "do",
+          "undef"
+        ],
+        "remove_group@3173": [
+          "blessed",
+          "name",
+          "product",
+          "id",
+          "check_no_disclose",
+          "in_group",
+          "ThrowUserError",
+          "product_obj",
+          "group_is_valid",
+          "group_controls",
+          "is_active",
+          "user",
+          "groups_in"
+        ],
+        "remove_see_also@3264": [
+          "see_also",
+          "name",
+          "blessed",
+          "part",
+          "lc",
+          "check_can_change_field",
+          "ThrowUserError",
+          "isa",
+          "ref_bug_url",
+          "check",
+          "bug_id",
+          "user",
+          "can_edit_product",
+          "product_id",
+          "id",
+          "local_uri",
+          "remove_see_also",
+          "push"
+        ],
+        "remove_tag@3341": [
+          "dbh",
+          "user",
+          "_check_tag_name",
+          "exists",
+          "tags",
+          "undef",
+          "do",
+          "id",
+          "delete"
+        ],
+        "rep_platform@3408": [],
+        "reporter@3852": [
+          "exists",
+          "new",
+          "User"
+        ],
+        "reporter_accessible@3407": [],
+        "reset_assigned_to@2574": [
+          "shift",
+          "component_obj",
+          "set_assigned_to",
+          "default_assignee"
+        ],
+        "reset_qa_contact@2883": [
+          "shift",
+          "component_obj",
+          "set_qa_contact",
+          "default_qa_contact"
+        ],
+        "resolution@3409": [],
+        "run_create_validators@848": [
+          "shift",
+          "run_create_validators",
+          "classification",
+          "name",
+          "fields",
+          "_check_field_is_mandatory",
+          "delete",
+          "id",
+          "_check_reporter",
+          "_check_strict_isolation",
+          "process"
+        ],
+        "see_also@3861": [
+          "exists",
+          "dbh",
+          "selectcol_arrayref",
+          "undef",
+          "id",
+          "new_from_list"
+        ],
+        "send_changes@1310": [
+          "user",
+          "split",
+          "_send_bugmail",
+          "id",
+          "undef",
+          "is_open_state",
+          "blocked",
+          "join",
+          "delete",
+          "keys",
+          "uniq"
+        ],
+        "set_all@2428": [
+          "shift",
+          "scalar",
+          "ThrowUserError",
+          "exists",
+          "defined",
+          "_set_product",
+          "_add_remove",
+          "push",
+          "grep",
+          "set_dependencies",
+          "keys",
+          "modify_keywords",
+          "add_comment",
+          "diff_arrays",
+          "alias",
+          "can",
+          "set_all",
+          "reset_assigned_to",
+          "reset_qa_contact",
+          "active_custom_fields",
+          "name",
+          "set_custom_field",
+          "_check_strict_isolation"
+        ],
+        "set_assigned_to@2565": [
+          "set",
+          "id",
+          "delete"
+        ],
+        "set_bug_ignored@2579": [
+          "set"
+        ],
+        "set_bug_status@2943": [
+          "status",
+          "set",
+          "delete",
+          "is_open",
+          "_set_everconfirmed",
+          "name",
+          "clear_resolution",
+          "resolution",
+          "defined",
+          "set_resolution",
+          "id",
+          "remaining_time",
+          "_zero_remaining_time"
+        ],
+        "set_cclist_accessible@2580": [
+          "set"
+        ],
+        "set_comment_is_private@2582": [
+          "user",
+          "is_insider",
+          "ref",
+          "comments",
+          "exists",
+          "id",
+          "delete",
+          "is_private",
+          "ThrowUserError",
+          "set_is_private",
+          "push",
+          "join",
+          "keys",
+          "scalar"
+        ],
+        "set_component@2610": [
+          "component_obj",
+          "_check_component",
+          "id",
+          "name",
+          "initial_cc",
+          "add_cc"
+        ],
+        "set_custom_field@2629": [
+          "ref",
+          "type",
+          "ThrowCodeError",
+          "custom",
+          "set",
+          "name"
+        ],
+        "set_deadline@2638": [
+          "set"
+        ],
+        "set_dependencies@2640": [
+          "_check_dependencies",
+          "detaint_natural",
+          "delete"
+        ],
+        "set_dup_id@2657": [
+          "dup_id",
+          "set",
+          "resolution",
+          "set_bug_status",
+          "params",
+          "new",
+          "Bug",
+          "delete",
+          "add_cc",
+          "reporter",
+          "add_comment",
+          "id",
+          "defined"
+        ],
+        "set_estimated_time@2702": [
+          "set"
+        ],
+        "set_flags@2705": [
+          "set_flag"
+        ],
+        "set_op_sys@2710": [
+          "set"
+        ],
+        "set_platform@2711": [
+          "set"
+        ],
+        "set_priority@2712": [
+          "set"
+        ],
+        "set_qa_contact@2872": [
+          "set",
+          "id",
+          "delete"
+        ],
+        "set_remaining_time@2888": [
+          "set"
+        ],
+        "set_reporter_accessible@2892": [
+          "set"
+        ],
+        "set_resolution@2894": [
+          "resolution",
+          "set",
+          "delete",
+          "_clear_dup_id",
+          "remaining_time",
+          "_zero_remaining_time",
+          "set_dup_id",
+          "dup_id",
+          "ThrowUserError"
+        ],
+        "set_severity@2941": [
+          "set"
+        ],
+        "set_status_whiteboard@2982": [
+          "set"
+        ],
+        "set_summary@2983": [
+          "set"
+        ],
+        "set_target_milestone@2984": [
+          "set"
+        ],
+        "set_url@2985": [
+          "set"
+        ],
+        "set_version@2986": [
+          "set"
+        ],
+        "short_desc@3410": [],
+        "show_attachment_flags@3939": [
+          "exists",
+          "count",
+          "bug_id"
+        ],
+        "status@3877": [
+          "shift",
+          "undef",
+          "new",
+          "Status"
+        ],
+        "status_whiteboard@3411": [],
+        "statuses_available@3885": [
+          "ref",
+          "defined",
+          "status",
+          "can_change_to",
+          "product_obj",
+          "allows_unconfirmed",
+          "name",
+          "_refine_available_statuses"
+        ],
+        "tags@3367": [
+          "shift",
+          "dbh",
+          "user",
+          "exists",
+          "selectcol_arrayref",
+          "undef",
+          "id"
+        ],
+        "target_milestone@3412": [],
+        "update@892": [
+          "shift",
+          "dbh",
+          "user",
+          "selectrow_array",
+          "bz_start_transaction",
+          "update",
+          "process",
+          "delete",
+          "login",
+          "id",
+          "cc_users",
+          "diff_arrays",
+          "scalar",
+          "do",
+          "sql_in",
+          "undef",
+          "new_from_list",
+          "join",
+          "alias",
+          "trick_taint",
+          "keyword_objects",
+          "name",
+          "LogActivityEntry",
+          "groups_in",
+          "keys",
+          "prepare",
+          "execute",
+          "insert_create_data",
+          "work_time",
+          "is_private",
+          "type",
+          "active_custom_fields",
+          "see_also",
+          "remove_from_db",
+          "update_flags",
+          "defined",
+          "dup_id",
+          "is_involved_in_bug",
+          "update_user_last_visit",
+          "match",
+          "exists",
+          "is_bug_ignored",
+          "_sync_fulltext",
+          "bz_commit_transaction"
+        ],
+        "update_user_last_visit@4459": [
+          "match",
+          "id",
+          "set",
+          "update",
+          "create"
+        ],
+        "user@4059": [
+          "shift",
+          "exists",
+          "user",
+          "in_group",
+          "id",
+          "params"
+        ],
+        "version@3413": []
+      },
+      "perl/bugzilla/CGI.pm": {
+        "DELETE@720": [
+          "FETCH",
+          "delete"
+        ],
+        "FETCH@709": [
+          "param",
+          "undef",
+          "scalar"
+        ],
+        "STORE@700": [
+          "shift",
+          "defined",
+          "ref",
+          "param",
+          "STORE"
+        ],
+        "_fix_utf8@499": [
+          "shift",
+          "decode",
+          "defined",
+          "ref",
+          "is_utf8"
+        ],
+        "_init_bz_cgi_globals@24": [
+          "shift",
+          "_setup_symbols"
+        ],
+        "_prevent_unsafe_response@315": [
+          "correct_urlbase",
+          "usage_mode",
+          "referer",
+          "print",
+          "header",
+          "r",
+          "rflush",
+          "status",
+          "exit"
+        ],
+        "canonicalise_query@115": [
+          "sort",
+          "param",
+          "url_quote",
+          "defined",
+          "push",
+          "join"
+        ],
+        "check_etag@242": [
+          "http",
+          "split"
+        ],
+        "clean_search_url@145": [
+          "shift",
+          "param",
+          "defined",
+          "delete",
+          "lc",
+          "scalar"
+        ],
+        "close_standby_message@296": [
+          "set_dated_content_disp",
+          "print",
+          "multipart_end",
+          "multipart_start",
+          "header"
+        ],
+        "header@377": [
+          "shift",
+          "user",
+          "scalar",
+          "_prevent_unsafe_response",
+          "id",
+          "authorizer",
+          "can_login",
+          "cookie",
+          "params",
+          "send_cookie",
+          "generate_random_password",
+          "https",
+          "url_is_attachment_base",
+          "process",
+          "header"
+        ],
+        "multipart_start@264": [
+          "shift",
+          "defined",
+          "charset",
+          "multipart_start"
+        ],
+        "new@44": [
+          "ref",
+          "_init_bz_cgi_globals",
+          "new",
+          "basename",
+          "path_info",
+          "process",
+          "grep",
+          "script_name",
+          "print",
+          "redirect",
+          "url",
+          "charset",
+          "params",
+          "url_is_attachment_base",
+          "redirect_to_urlbase",
+          "cgi_error",
+          "header",
+          "die"
+        ],
+        "param@450": [
+          "shift",
+          "scalar",
+          "param",
+          "request_method",
+          "url_param",
+          "params",
+          "_fix_utf8",
+          "wantarray",
+          "keys"
+        ],
+        "redirect_search_url@565": [
+          "shift",
+          "param",
+          "user",
+          "id",
+          "check_quietly",
+          "request_method",
+          "clean_search_url",
+          "create_placeholder",
+          "self_url",
+          "length",
+          "print",
+          "redirect",
+          "exit"
+        ],
+        "redirect_to_https@624": [
+          "shift",
+          "params",
+          "delete",
+          "url",
+          "print",
+          "redirect",
+          "r",
+          "rflush",
+          "exit"
+        ],
+        "redirect_to_urlbase@648": [
+          "shift",
+          "url",
+          "print",
+          "redirect",
+          "correct_urlbase",
+          "exit"
+        ],
+        "remove_cookie@551": [
+          "shift",
+          "send_cookie"
+        ],
+        "send_cookie@519": [
+          "shift",
+          "exists",
+          "ThrowCodeError",
+          "params",
+          "keys",
+          "unshift",
+          "push",
+          "cookie"
+        ],
+        "set_dated_content_disp@678": [
+          "localtime",
+          "time",
+          "sprintf"
+        ],
+        "should_set@507": [
+          "defined",
+          "param"
+        ],
+        "url_is_attachment_base@655": [
+          "use_attachbase",
+          "i_am_cgi",
+          "params",
+          "quotemeta",
+          "url"
+        ],
+        "url_param@490": [
+          "shift",
+          "url_param"
+        ]
+      },
+      "perl/bugzilla/DB.pm": {
+        "_build_connector@1373": [
+          "keys",
+          "ref",
+          "can",
+          "on_dbi_connected",
+          "new"
+        ],
+        "_build_qi@39": [
+          "tie"
+        ],
+        "_bz_add_field_table@913": [
+          "bz_table_info",
+          "keys",
+          "_bz_schema",
+          "add_table",
+          "bz_add_table"
+        ],
+        "_bz_add_table_raw@904": [
+          "_bz_schema",
+          "get_table_ddl",
+          "usage_mode",
+          "say",
+          "install_string",
+          "do"
+        ],
+        "_bz_check_dbd@214": [
+          "have_vers",
+          "install_command",
+          "die"
+        ],
+        "_bz_connect_error_reasons@352": [
+          "bz_locations",
+          "localconfig",
+          "lc"
+        ],
+        "_bz_get_initial_schema@1225": [
+          "_bz_schema",
+          "get_empty_schema"
+        ],
+        "_bz_init_schema_storage@1428": [
+          "selectrow_array",
+          "_bz_get_initial_schema",
+          "serialize_abstract",
+          "SCHEMA_VERSION",
+          "defined",
+          "_bz_add_table_raw",
+          "say",
+          "install_string",
+          "prepare",
+          "bind_param",
+          "BLOB_TYPE",
+          "execute",
+          "_bz_real_schema",
+          "add_table",
+          "_bz_schema",
+          "get_table_abstract",
+          "_bz_store_real_schema",
+          "die"
+        ],
+        "_bz_populate_enum_table@1554": [
+          "quote_identifier",
+          "selectrow_array",
+          "print",
+          "prepare",
+          "max",
+          "map",
+          "length",
+          "execute"
+        ],
+        "_bz_real_schema@1489": [
+          "exists",
+          "memcached",
+          "get",
+          "selectrow_arrayref",
+          "set",
+          "die",
+          "_bz_schema",
+          "deserialize_abstract"
+        ],
+        "_bz_schema@1206": [
+          "exists",
+          "_bz_schema_class",
+          "new"
+        ],
+        "_bz_schema_class@1197": [
+          "blessed",
+          "split",
+          "splice",
+          "join"
+        ],
+        "_bz_store_real_schema@1525": [
+          "selectrow_array",
+          "die",
+          "serialize_abstract",
+          "SCHEMA_VERSION",
+          "prepare",
+          "bind_param",
+          "BLOB_TYPE",
+          "execute",
+          "memcached",
+          "clear"
+        ],
+        "_check_references@1578": [
+          "selectcol_arrayref",
+          "quote_identifier",
+          "do",
+          "join",
+          "undef",
+          "usage_mode",
+          "print",
+          "get_text",
+          "die"
+        ],
+        "_connect@159": [
+          "lc",
+          "eval",
+          "die",
+          "new"
+        ],
+        "_get_no_db_connection@329": [
+          "localconfig",
+          "_connect",
+          "lc",
+          "chomp",
+          "die",
+          "_bz_connect_error_reasons"
+        ],
+        "_handle_error@174": [
+          "substr",
+          "length",
+          "longmess"
+        ],
+        "bz_add_column@664": [
+          "exists",
+          "defined",
+          "ThrowCodeError",
+          "bz_column_info",
+          "dclone",
+          "delete",
+          "_bz_real_schema",
+          "get_add_column_ddl",
+          "quote",
+          "undef",
+          "print",
+          "get_text",
+          "usage_mode",
+          "do",
+          "_bz_schema",
+          "get_column_abstract",
+          "set_column",
+          "_bz_store_real_schema"
+        ],
+        "bz_add_field_tables@937": [
+          "_bz_add_field_table",
+          "name",
+          "_bz_schema",
+          "FIELD_TABLE_SCHEMA",
+          "type",
+          "MULTI_SELECT_VALUE_TABLE",
+          "bz_add_fks"
+        ],
+        "bz_add_fk@712": [
+          "bz_add_fks"
+        ],
+        "bz_add_fks@717": [
+          "keys",
+          "bz_fk_info",
+          "_check_references",
+          "usage_mode",
+          "print",
+          "get_text",
+          "scalar",
+          "_bz_real_schema",
+          "get_add_fks_sql",
+          "do",
+          "set_fk",
+          "_bz_store_real_schema"
+        ],
+        "bz_add_index@829": [
+          "bz_index_info",
+          "bz_add_index_raw",
+          "_bz_real_schema",
+          "set_index",
+          "_bz_store_real_schema"
+        ],
+        "bz_add_index_raw@857": [
+          "_bz_schema",
+          "get_add_index_ddl",
+          "print",
+          "do"
+        ],
+        "bz_add_table@865": [
+          "bz_table_info",
+          "_bz_add_table_raw",
+          "dclone",
+          "_bz_schema",
+          "get_table_abstract",
+          "keys",
+          "exists",
+          "_bz_real_schema",
+          "FK_ON_CREATE",
+          "add_table",
+          "_bz_store_real_schema"
+        ],
+        "bz_alter_column@749": [
+          "bz_column_info",
+          "_bz_schema",
+          "columns_equal",
+          "exists",
+          "defined",
+          "selectrow_array",
+          "ThrowCodeError",
+          "bz_fk_info",
+          "bz_alter_column_raw",
+          "_bz_real_schema",
+          "set_column",
+          "_bz_store_real_schema"
+        ],
+        "bz_alter_column_raw@804": [
+          "_bz_real_schema",
+          "get_alter_column_ddl",
+          "defined",
+          "quote",
+          "undef",
+          "_bz_schema",
+          "get_type_ddl",
+          "say",
+          "do"
+        ],
+        "bz_alter_fk@819": [
+          "bz_fk_info",
+          "ThrowCodeError",
+          "bz_drop_fk",
+          "bz_add_fk"
+        ],
+        "bz_check_regexp@547": [
+          "do",
+          "sql_regexp",
+          "quote",
+          "ThrowUserError",
+          "errstr"
+        ],
+        "bz_check_requirements@184": [
+          "localconfig",
+          "lc",
+          "defined",
+          "die",
+          "bz_locations",
+          "_bz_check_dbd",
+          "print",
+          "_get_no_db_connection",
+          "bz_check_server_version"
+        ],
+        "bz_check_server_version@235": [
+          "bz_server_version",
+          "lc",
+          "_checking_for",
+          "die",
+          "install_string",
+          "exists",
+          "vers_cmp",
+          "grep"
+        ],
+        "bz_column_info@1230": [
+          "_bz_real_schema",
+          "get_column_abstract",
+          "dclone",
+          "defined"
+        ],
+        "bz_commit_transaction@1339": [
+          "bz_in_transaction",
+          "commit",
+          "send_staged_mail",
+          "ThrowCodeError"
+        ],
+        "bz_create_database@298": [
+          "connect_main",
+          "ping",
+          "localconfig",
+          "_get_no_db_connection",
+          "say",
+          "_bz_schema",
+          "get_create_database_sql",
+          "do",
+          "errstr",
+          "chomp",
+          "die",
+          "_bz_connect_error_reasons"
+        ],
+        "bz_drop_column@966": [
+          "bz_column_info",
+          "_bz_real_schema",
+          "get_drop_column_ddl",
+          "print",
+          "get_text",
+          "usage_mode",
+          "do",
+          "warn",
+          "delete_column",
+          "_bz_store_real_schema"
+        ],
+        "bz_drop_field_tables@958": [
+          "type",
+          "bz_drop_table",
+          "name"
+        ],
+        "bz_drop_fk@988": [
+          "bz_fk_info",
+          "print",
+          "get_text",
+          "usage_mode",
+          "_bz_real_schema",
+          "get_drop_fk_sql",
+          "do",
+          "warn",
+          "set_fk",
+          "_bz_store_real_schema"
+        ],
+        "bz_drop_foreign_keys@648": [
+          "bz_table_list",
+          "bz_table_columns",
+          "bz_drop_fk"
+        ],
+        "bz_drop_index@1050": [
+          "bz_index_info",
+          "INDEX_DROPS_REQUIRE_FK_DROPS",
+          "bz_drop_related_fks",
+          "bz_drop_index_raw",
+          "_bz_real_schema",
+          "delete_index",
+          "_bz_store_real_schema"
+        ],
+        "bz_drop_index_raw@1085": [
+          "_bz_schema",
+          "get_drop_index_ddl",
+          "print",
+          "do",
+          "warn"
+        ],
+        "bz_drop_related_fks@1040": [
+          "shift",
+          "bz_get_related_fks",
+          "bz_drop_fk"
+        ],
+        "bz_drop_table@1098": [
+          "bz_table_info",
+          "_bz_schema",
+          "get_drop_table_ddl",
+          "print",
+          "get_text",
+          "usage_mode",
+          "do",
+          "warn",
+          "_bz_real_schema",
+          "delete_table",
+          "_bz_store_real_schema"
+        ],
+        "bz_enum_initial_values@585": [],
+        "bz_fk_info@1119": [
+          "bz_column_info",
+          "undef"
+        ],
+        "bz_get_related_fks@1018": [
+          "_bz_real_schema",
+          "get_table_list",
+          "bz_table_columns",
+          "bz_fk_info",
+          "push"
+        ],
+        "bz_in_transaction@1313": [],
+        "bz_index_info@1239": [
+          "_bz_real_schema",
+          "get_index_abstract",
+          "ref"
+        ],
+        "bz_last_key@540": [
+          "last_insert_id",
+          "localconfig",
+          "undef"
+        ],
+        "bz_populate_enum_tables@589": [
+          "selectrow_array",
+          "sql_limit",
+          "print",
+          "install_string",
+          "bz_enum_initial_values",
+          "each",
+          "_bz_populate_enum_table"
+        ],
+        "bz_rename_column@1127": [
+          "bz_column_info",
+          "ThrowCodeError",
+          "_bz_real_schema",
+          "get_rename_column_ddl",
+          "print",
+          "get_text",
+          "usage_mode",
+          "do",
+          "rename_column",
+          "_bz_store_real_schema"
+        ],
+        "bz_rename_table@1153": [
+          "bz_table_info",
+          "ThrowCodeError",
+          "bz_table_columns",
+          "bz_drop_fk",
+          "bz_drop_related_fks",
+          "_bz_real_schema",
+          "get_rename_table_sql",
+          "print",
+          "get_text",
+          "usage_mode",
+          "do",
+          "rename_table",
+          "_bz_store_real_schema"
+        ],
+        "bz_rollback_transaction@1355": [
+          "bz_in_transaction",
+          "ThrowCodeError",
+          "rollback"
+        ],
+        "bz_server_version@535": [
+          "get_info"
+        ],
+        "bz_set_next_serial_value@1183": [
+          "selectrow_array",
+          "_bz_real_schema",
+          "get_set_serial_sql",
+          "do"
+        ],
+        "bz_setup_database@563": [
+          "_bz_init_schema_storage",
+          "_bz_schema",
+          "get_table_list",
+          "bz_table_info",
+          "say",
+          "install_string",
+          "bz_add_table"
+        ],
+        "bz_setup_foreign_keys@604": [
+          "bz_fk_info",
+          "say",
+          "get_text",
+          "bz_table_list",
+          "bz_table_columns",
+          "_bz_schema",
+          "get_column_abstract",
+          "exists",
+          "dclone",
+          "bz_add_fks"
+        ],
+        "bz_start_transaction@1317": [
+          "bz_in_transaction",
+          "begin_work",
+          "ISOLATION_LEVEL",
+          "do"
+        ],
+        "bz_table_columns@1254": [
+          "_bz_real_schema",
+          "get_table_columns"
+        ],
+        "bz_table_columns_real@1291": [
+          "column_info",
+          "undef",
+          "selectcol_arrayref"
+        ],
+        "bz_table_indexes@1259": [
+          "_bz_real_schema",
+          "get_table_indexes_abstract",
+          "keys",
+          "bz_index_info"
+        ],
+        "bz_table_info@1248": [
+          "_bz_real_schema",
+          "get_table_abstract"
+        ],
+        "bz_table_list@1271": [
+          "_bz_real_schema",
+          "get_table_list"
+        ],
+        "bz_table_list_real@1303": [
+          "table_info",
+          "undef",
+          "selectcol_arrayref"
+        ],
+        "connect_main@154": [
+          "localconfig",
+          "_connect"
+        ],
+        "connect_shadow@138": [
+          "params",
+          "die",
+          "localconfig",
+          "_connect"
+        ],
+        "import@383": [
+          "shift",
+          "can",
+          "die",
+          "isa",
+          "import"
+        ],
+        "quote@127": [
+          "shift",
+          "dbh",
+          "quote",
+          "trick_taint",
+          "defined"
+        ],
+        "sql_fulltext_search@489": [
+          "lc",
+          "split",
+          "map",
+          "quote",
+          "trick_taint",
+          "join"
+        ],
+        "sql_group_by@456": [],
+        "sql_ilike@439": [
+          "quote",
+          "sql_iposition"
+        ],
+        "sql_in@481": [
+          "join"
+        ],
+        "sql_iposition@418": [
+          "sql_istring",
+          "sql_position"
+        ],
+        "sql_istrcmp@405": [
+          "sql_istring"
+        ],
+        "sql_istring@412": [],
+        "sql_like@431": [
+          "quote",
+          "sql_position"
+        ],
+        "sql_not_ilike@447": [
+          "quote",
+          "sql_iposition"
+        ],
+        "sql_position@425": [],
+        "sql_string_concat@465": [
+          "join"
+        ],
+        "sql_string_until@471": [
+          "sql_position"
+        ]
+      },
+      "perl/bugzilla/Requirements.pm": {
+        "OPTIONAL_MODULES@197": [
+          "_get_extension_requirements",
+          "push"
+        ],
+        "REQUIRED_MODULES@84": [
+          "push",
+          "_get_extension_requirements"
+        ],
+        "_check_apache_module@570": [
+          "_checking_for"
+        ],
+        "_check_missing@520": [
+          "have_vers",
+          "push"
+        ],
+        "_checking_for@777": [
+          "install_string",
+          "exists",
+          "ref",
+          "sprintf",
+          "print",
+          "colored"
+        ],
+        "_get_apachectl@556": [
+          "bin_loc",
+          "undef"
+        ],
+        "_get_extension_requirements@470": [
+          "extension_requirement_packages",
+          "can",
+          "push"
+        ],
+        "_missing_apache_modules@533": [
+          "_get_apachectl",
+          "print",
+          "install_string",
+          "keys",
+          "_check_apache_module",
+          "push"
+        ],
+        "_translate_feature@679": [
+          "shift",
+          "push",
+          "install_string",
+          "join"
+        ],
+        "check_graphviz@688": [
+          "params",
+          "_checking_for",
+          "print",
+          "install_string",
+          "bz_locations",
+          "new",
+          "File",
+          "die",
+          "grep",
+          "getlines",
+          "close"
+        ],
+        "check_requirements@484": [
+          "print",
+          "install_string",
+          "_check_missing",
+          "keys",
+          "have_vers",
+          "_missing_apache_modules",
+          "scalar"
+        ],
+        "have_vers@722": [
+          "set_output_encoding",
+          "VERSION",
+          "new",
+          "grep",
+          "_checking_for"
+        ],
+        "install_command@816": [
+          "shift",
+          "sprintf"
+        ],
+        "map_files_to_features@835": [
+          "keys",
+          "glob"
+        ],
+        "print_module_instructions@582": [
+          "scalar",
+          "print",
+          "install_string",
+          "max",
+          "map",
+          "length",
+          "printf",
+          "_translate_feature",
+          "join",
+          "install_command",
+          "DB_MODULE",
+          "keys",
+          "colored"
+        ]
+      }
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": {
+        "AUTOLOAD@5571": [
+          "DoAutoLoad"
+        ],
+        "AddCleanup@5579": [
+          "push"
+        ],
+        "AddCompositeTags@5740": [
+          "ref",
+          "GetTagTable",
+          "SetupTagTable",
+          "keys",
+          "defined",
+          "delete",
+          "unshift",
+          "push"
+        ],
+        "AddTagToTable@9206": [
+          "ref",
+          "keys",
+          "ExpandFlags",
+          "defined",
+          "ucfirst",
+          "MakeDescription",
+          "length",
+          "push"
+        ],
+        "AddTagsToLookup@5838": [
+          "defined",
+          "AddTags",
+          "push"
+        ],
+        "AvailableOptions@4156": [],
+        "BuildCompositeTags@3953": [
+          "GetTagTable",
+          "keys",
+          "GetTagInfo",
+          "push",
+          "defined",
+          "GroupMatches",
+          "reverse",
+          "CopyAltInfo",
+          "FoundTag",
+          "delete",
+          "ref",
+          "warn"
+        ],
+        "CanCreate@4279": [
+          "shift",
+          "undef",
+          "GetFileExtension",
+          "uc",
+          "GetFileType"
+        ],
+        "CanWrite@4255": [
+          "shift",
+          "undef",
+          "GetFileType",
+          "GetFileExtension",
+          "uc",
+          "grep"
+        ],
+        "CleanWarning@2318": [
+          "shift",
+          "defined",
+          "undef"
+        ],
+        "ClearOptions@2680": [
+          "shift",
+          "delete",
+          "keys",
+          "Options"
+        ],
+        "CombineInfo@4381": [
+          "shift",
+          "keys",
+          "GetTagName"
+        ],
+        "ConvertBitrate@6879": [
+          "shift",
+          "IsFloat",
+          "sprintf"
+        ],
+        "ConvertDateTime@6551": [
+          "grep",
+          "keys",
+          "GroupMatches",
+          "shift",
+          "undef",
+          "GetValue",
+          "ShiftTime",
+          "defined",
+          "reverse",
+          "unshift",
+          "length",
+          "sprintf",
+          "DaysInMonth",
+          "TimeZoneString",
+          "TimeLocal",
+          "timegm",
+          "int",
+          "strftime",
+          "Sanitize"
+        ],
+        "ConvertDuration@6854": [
+          "shift",
+          "IsFloat",
+          "sprintf",
+          "int"
+        ],
+        "ConvertFileName@6896": [
+          "Decode"
+        ],
+        "ConvertFileSize@6828": [
+          "sprintf"
+        ],
+        "ConvertTimeSpan@6676": [
+          "IsFloat",
+          "sprintf"
+        ],
+        "ConvertUnixTime@6761": [
+          "defined",
+          "int",
+          "sprintf",
+          "gmtime",
+          "localtime",
+          "TimeZoneString"
+        ],
+        "CopyAltInfo@5275": [
+          "defined"
+        ],
+        "CreateDirectory@4947": [
+          "IsDirectory",
+          "split",
+          "length",
+          "IsPC",
+          "EncodeFileName",
+          "defined",
+          "new",
+          "Call",
+          "mkdir"
+        ],
+        "Decode@6321": [
+          "length",
+          "Decompose",
+          "Recompose",
+          "Warn"
+        ],
+        "DecodeBits@6362": [
+          "split",
+          "push",
+          "join"
+        ],
+        "DeleteTag@9629": [
+          "delete"
+        ],
+        "DirStart@7232": [
+          "defined"
+        ],
+        "DoAutoLoad@5541": [
+          "shift",
+          "split",
+          "die",
+          "defined",
+          "caller"
+        ],
+        "DoEscape@9643": [
+          "ref",
+          "keys"
+        ],
+        "DoPackRev@6018": [
+          "pack",
+          "substr",
+          "length"
+        ],
+        "DoPackStd@6011": [
+          "pack",
+          "substr",
+          "length"
+        ],
+        "DoProcessTIFF@8519": [
+          "Seek",
+          "Read",
+          "Write",
+          "delete",
+          "undef",
+          "substr",
+          "Warn",
+          "length",
+          "VerboseDir",
+          "defined",
+          "SetPreferredByteOrder",
+          "SetByteOrder",
+          "Get16u",
+          "Get32u",
+          "SetFileType",
+          "HDump",
+          "GetTagTable",
+          "ProcessBTF",
+          "FoundTag",
+          "Get8u",
+          "Error",
+          "ref",
+          "sprintf",
+          "ProcessDirectory",
+          "ProcessGeoTiff",
+          "IdentifyTrailer",
+          "ProcessTrailers",
+          "Tell",
+          "OverrideFileType",
+          "ImageDataHash",
+          "WriteCR2",
+          "Set32u",
+          "WriteDirectory",
+          "FinishARW",
+          "CopyImageData",
+          "VPrint",
+          "CopyBlock",
+          "WriteTrailerBuffer",
+          "AddNewTrailers"
+        ],
+        "DoUnpack@6029": [
+          "substr",
+          "defined",
+          "undef",
+          "unpack"
+        ],
+        "DoUnpackDbl@6046": [
+          "substr",
+          "defined",
+          "undef",
+          "unpack",
+          "SwapWords",
+          "SwapBytes"
+        ],
+        "DoUnpackRev@6002": [
+          "unpack"
+        ],
+        "DoUnpackStd@5996": [
+          "unpack"
+        ],
+        "DoneExtract@4414": [
+          "shift",
+          "hexdigest",
+          "FoundTag",
+          "FinishValidate",
+          "split",
+          "lc",
+          "push",
+          "GetInfo",
+          "defined",
+          "VPrint",
+          "undef",
+          "join",
+          "Encode",
+          "print",
+          "Geolocate",
+          "delete",
+          "Warn",
+          "scalar",
+          "GetEntry",
+          "CleanWarning",
+          "GetTagTable",
+          "keys",
+          "HandleTag",
+          "BuildCompositeTags",
+          "reverse",
+          "InsertTagValues",
+          "ExtractInfo",
+          "SetFoundTags"
+        ],
+        "DummyWriteProc@1241": [],
+        "Encode@6352": [
+          "Decode",
+          "undef"
+        ],
+        "EncodeFileName@4723": [
+          "IsUTF8",
+          "Warn",
+          "defined",
+          "WindowsLongPath",
+          "Decode",
+          "undef"
+        ],
+        "Error@5626": [
+          "Warn",
+          "FoundTag"
+        ],
+        "Exists@4902": [
+          "EncodeFileName",
+          "CreateFileW",
+          "GENERIC_READ",
+          "FILE_SHARE_READ",
+          "OPEN_EXISTING",
+          "CloseHandle"
+        ],
+        "ExpandFlags@5855": [
+          "shift",
+          "ref",
+          "keys"
+        ],
+        "ExpandShortcuts@5645": [
+          "ref",
+          "push",
+          "defined",
+          "keys",
+          "shift",
+          "length"
+        ],
+        "ExtractBinary@9814": [
+          "lc",
+          "Seek",
+          "Read",
+          "Warn",
+          "undef"
+        ],
+        "ExtractInfo@2711": [
+          "shift",
+          "ref",
+          "GetByteOrder",
+          "new",
+          "delete",
+          "defined",
+          "Options",
+          "undef",
+          "ParseArguments",
+          "Init",
+          "FoundTag",
+          "TimeNow",
+          "NewGUID",
+          "gettimeofday",
+          "Warn",
+          "SplitFileName",
+          "length",
+          "WindowsLongPath",
+          "abs_path",
+          "EncodeFileName",
+          "GetFileAttributesW",
+          "GetFileAttributes",
+          "INVALID_FILE_ATTRIBUTES",
+          "Open",
+          "IsDirectory",
+          "Error",
+          "DoneExtract",
+          "stat",
+          "GetFileTime",
+          "fstatx",
+          "STATX_BTIME",
+          "statx",
+          "btime",
+          "push",
+          "keys",
+          "GetFileCreateDate",
+          "ExtractMDItemTags",
+          "ExtractXAttrTags",
+          "Close",
+          "GetFileExtension",
+          "GetFileType",
+          "SetFileType",
+          "join",
+          "grep",
+          "BinMode",
+          "Tell",
+          "Read",
+          "Seek",
+          "pos",
+          "pop",
+          "DeleteTag",
+          "VPrint",
+          "substr",
+          "ConvertFileSize",
+          "sprintf",
+          "ord",
+          "ScanForXMP",
+          "FinishTiffDump",
+          "Print",
+          "close",
+          "tv_interval",
+          "SetByteOrder",
+          "exists"
+        ],
+        "Filter@6483": [
+          "defined",
+          "ref",
+          "keys"
+        ],
+        "FindValue@4612": [
+          "defined",
+          "GetGroup"
+        ],
+        "FormatSize@6253": [],
+        "FoundTag@9426": [
+          "ref",
+          "warn",
+          "undef",
+          "GetTagTable",
+          "GetTagInfo",
+          "VerboseInfo",
+          "defined",
+          "lc",
+          "keys",
+          "delete",
+          "Warn",
+          "CleanWarning",
+          "push",
+          "MetadataPath",
+          "ValidateRaw"
+        ],
+        "Get16s@6058": [
+          "DoUnpack"
+        ],
+        "Get16u@6059": [
+          "DoUnpackStd"
+        ],
+        "Get16uRev@6064": [
+          "DoUnpackRev"
+        ],
+        "Get32s@6060": [
+          "DoUnpack"
+        ],
+        "Get32u@6061": [
+          "DoUnpackStd"
+        ],
+        "Get32uRev@6065": [
+          "DoUnpackRev"
+        ],
+        "Get8s@6056": [
+          "DoUnpackStd"
+        ],
+        "Get8u@6057": [
+          "DoUnpackStd"
+        ],
+        "GetByteOrder@6131": [],
+        "GetCompositeTagInfo@4145": [
+          "shift",
+          "undef"
+        ],
+        "GetDescription@3739": [
+          "ref",
+          "DoEscape",
+          "Decode",
+          "MakeDescription",
+          "GetTagName"
+        ],
+        "GetDescriptions@6467": [
+          "delete",
+          "GetDescription"
+        ],
+        "GetDouble@6063": [
+          "DoUnpackDbl"
+        ],
+        "GetFileExtension@9085": [
+          "shift",
+          "uc"
+        ],
+        "GetFileTime@4997": [
+          "ref",
+          "Open",
+          "IsDirectory",
+          "stat",
+          "defined",
+          "Warn",
+          "GetOsFHandle",
+          "pack",
+          "new",
+          "Call",
+          "GetLastError",
+          "unpack"
+        ],
+        "GetFileType@4191": [
+          "defined",
+          "keys",
+          "push",
+          "GetFileExtension",
+          "uc",
+          "ref",
+          "undef",
+          "wantarray"
+        ],
+        "GetFixed16s@6098": [
+          "Get16s",
+          "int"
+        ],
+        "GetFixed16u@6104": [
+          "int",
+          "Get16u"
+        ],
+        "GetFixed32s@6109": [
+          "Get32s",
+          "int"
+        ],
+        "GetFixed32u@6116": [
+          "int",
+          "Get32u"
+        ],
+        "GetFloat@6062": [
+          "DoUnpack"
+        ],
+        "GetFoundTags@3399": [
+          "SetFoundTags",
+          "undef",
+          "GetTagList"
+        ],
+        "GetGroup@3787": [
+          "ref",
+          "defined",
+          "undef",
+          "wantarray",
+          "sprintf",
+          "ord",
+          "push",
+          "shift",
+          "join"
+        ],
+        "GetGroups@3899": [
+          "shift",
+          "ref",
+          "defined",
+          "keys",
+          "GetGroup"
+        ],
+        "GetInfo@3222": [
+          "shift",
+          "defined",
+          "ParseArguments",
+          "SetFoundTags",
+          "GetValue",
+          "delete",
+          "push",
+          "GetTagList"
+        ],
+        "GetRational32s@6069": [
+          "Get16s",
+          "RoundFloat"
+        ],
+        "GetRational32u@6077": [
+          "Get16u",
+          "RoundFloat"
+        ],
+        "GetRational64s@6084": [
+          "Get32s",
+          "RoundFloat"
+        ],
+        "GetRational64u@6091": [
+          "Get32u",
+          "RoundFloat"
+        ],
+        "GetRequestedTags@3411": [],
+        "GetShortcuts@4175": [
+          "keys"
+        ],
+        "GetTableName@4590": [],
+        "GetTagID@3724": [
+          "defined",
+          "wantarray"
+        ],
+        "GetTagIndex@4601": [
+          "undef"
+        ],
+        "GetTagInfo@9133": [
+          "GetTagInfoList",
+          "splice",
+          "defined",
+          "undef",
+          "Warn",
+          "CleanWarning",
+          "sprintf",
+          "MakeDescription",
+          "AddTagToTable"
+        ],
+        "GetTagInfoList@9103": [
+          "warn",
+          "ref"
+        ],
+        "GetTagList@3328": [
+          "ref",
+          "keys",
+          "defined",
+          "SetFoundTags",
+          "undef",
+          "GetGroup",
+          "GetDescriptions"
+        ],
+        "GetTagName@4165": [],
+        "GetTagTable@8927": [
+          "shift",
+          "undef",
+          "warn",
+          "RegisterNamespace",
+          "defined",
+          "SetupTagTable",
+          "TagTableKeys",
+          "delete",
+          "AddTagToTable",
+          "push",
+          "AddCompositeTags"
+        ],
+        "GetTimeZone@6719": [
+          "abs",
+          "int"
+        ],
+        "GetUnixTime@6794": [
+          "undef",
+          "warn",
+          "pop",
+          "reverse",
+          "TimeLocal",
+          "timegm"
+        ],
+        "GetValue@3427": [
+          "push",
+          "defined",
+          "GroupMatches",
+          "ref",
+          "ConvertStruct",
+          "exists",
+          "join",
+          "delete",
+          "keys",
+          "DecodeBits",
+          "undef",
+          "Warn",
+          "CleanWarning",
+          "IsInt",
+          "sprintf",
+          "split",
+          "Decode",
+          "scalar",
+          "DoEscape",
+          "Filter",
+          "wantarray"
+        ],
+        "GetWarning@2313": [],
+        "GroupMatches@5195": [
+          "ref",
+          "split",
+          "length",
+          "lc",
+          "GetGroup",
+          "defined",
+          "IsSameID",
+          "GetTagID",
+          "wantarray",
+          "push"
+        ],
+        "HDump@6935": [
+          "shift",
+          "Add"
+        ],
+        "HandleTag@9266": [
+          "defined",
+          "undef",
+          "GetTagInfo",
+          "length",
+          "substr",
+          "VPrint",
+          "ucfirst",
+          "AddTagToTable",
+          "ReadValue",
+          "GetByteOrder",
+          "SetByteOrder",
+          "Warn",
+          "int",
+          "VerboseInfo",
+          "ref",
+          "CleanWarning",
+          "Get16u",
+          "GetTagTable",
+          "ProcessDirectory",
+          "FoundTag"
+        ],
+        "IdentifyTrailer@6966": [
+          "Tell",
+          "Seek",
+          "Read",
+          "undef"
+        ],
+        "ImageInfo@2382": [
+          "ref",
+          "isa",
+          "shift",
+          "new",
+          "undef",
+          "ParseArguments",
+          "ExtractInfo",
+          "GetInfo"
+        ],
+        "Init@4304": [
+          "shift",
+          "delete",
+          "keys",
+          "undef",
+          "Options",
+          "new",
+          "ref"
+        ],
+        "InverseFileName@6908": [
+          "Encode"
+        ],
+        "IsDirectory@4928": [
+          "EncodeFileName",
+          "GetFileAttributesW",
+          "FILE_ATTRIBUTE_DIRECTORY"
+        ],
+        "IsFloat@5924": [],
+        "IsHex@5932": [
+          "scalar"
+        ],
+        "IsInt@5931": [
+          "scalar"
+        ],
+        "IsPC@5915": [],
+        "IsRational@5933": [
+          "scalar"
+        ],
+        "IsSameID@5173": [
+          "sprintf",
+          "ord"
+        ],
+        "IsUTF8@4650": [
+          "pos",
+          "ord",
+          "length",
+          "substr"
+        ],
+        "JpegMarkerName@7213": [
+          "shift",
+          "sprintf"
+        ],
+        "LimitLongValues@6921": [
+          "length",
+          "substr"
+        ],
+        "MakeDescription@6442": [
+          "ucfirst",
+          "defined"
+        ],
+        "MakeTagName@6428": [
+          "shift",
+          "ucfirst",
+          "length"
+        ],
+        "MetadataPath@9075": [
+          "shift",
+          "join"
+        ],
+        "ModifyMimeType@9726": [
+          "defined",
+          "split",
+          "VPrint",
+          "FoundTag"
+        ],
+        "NextTagKey@4634": [
+          "defined",
+          "undef"
+        ],
+        "Open@4845": [
+          "delete",
+          "EncodeFileName",
+          "GENERIC_WRITE",
+          "FILE_APPEND_DATA",
+          "OPEN_ALWAYS",
+          "CREATE_ALWAYS",
+          "GENERIC_READ",
+          "OPEN_EXISTING",
+          "FILE_SHARE_READ",
+          "FILE_SHARE_WRITE",
+          "CreateFileW",
+          "undef",
+          "OsFHandleOpenFd",
+          "defined",
+          "CloseHandle",
+          "open"
+        ],
+        "Options@2412": [
+          "shift",
+          "exists",
+          "keys",
+          "ref",
+          "defined",
+          "delete",
+          "ExpandShortcuts",
+          "lc",
+          "warn",
+          "GetTagTable",
+          "AddTagToTable",
+          "undef",
+          "length",
+          "push",
+          "split",
+          "CleanWarning",
+          "uc",
+          "_tzset",
+          "tzset"
+        ],
+        "OrderedKeys@4293": [
+          "shift",
+          "keys"
+        ],
+        "OverrideFileType@9701": [
+          "defined",
+          "uc",
+          "VPrint"
+        ],
+        "ParseArguments@5061": [
+          "shift",
+          "keys",
+          "undef",
+          "delete",
+          "ref",
+          "Method",
+          "push",
+          "Options",
+          "isa",
+          "defined",
+          "is_utf8",
+          "pack",
+          "unpack",
+          "encode",
+          "new",
+          "warn",
+          "ExpandShortcuts",
+          "lc",
+          "split"
+        ],
+        "PrintHex@9802": [
+          "shift",
+          "join",
+          "unpack",
+          "length"
+        ],
+        "Printable@6520": [
+          "defined",
+          "ref",
+          "length",
+          "substr"
+        ],
+        "ProcessBinaryData@9855": [
+          "length",
+          "defined",
+          "warn",
+          "int",
+          "TagTableKeys",
+          "VerboseDir",
+          "undef",
+          "GetByteOrder",
+          "GetTagInfo",
+          "substr",
+          "Get8u",
+          "push",
+          "pos",
+          "Get32u",
+          "Get16u",
+          "Get_ue7",
+          "Decode",
+          "sprintf",
+          "lc",
+          "ReadValue",
+          "VerboseInfo",
+          "VPrint",
+          "GetTagTable",
+          "eval",
+          "delete",
+          "ProcessDirectory",
+          "FoundTag"
+        ],
+        "ProcessDirectory@9024": [
+          "defined",
+          "Warn",
+          "GetByteOrder",
+          "push",
+          "pop",
+          "SetByteOrder"
+        ],
+        "ProcessEXIF@8478": [
+          "ProcessTIFF"
+        ],
+        "ProcessEXV@8469": [
+          "ProcessJPEG"
+        ],
+        "ProcessJPEG@7248": [
+          "new",
+          "VerboseDir",
+          "undef",
+          "length",
+          "Read",
+          "Seek",
+          "Error",
+          "SetFileType",
+          "Options",
+          "Tell",
+          "HDump",
+          "scalar",
+          "ReadLine",
+          "ord",
+          "defined",
+          "unpack",
+          "add",
+          "chr",
+          "substr",
+          "JpegMarkerName",
+          "Warn",
+          "print",
+          "HexDump",
+          "GetTagTable",
+          "HandleTag",
+          "Get8u",
+          "sprintf",
+          "pop",
+          "FoundTag",
+          "pos",
+          "delete",
+          "ProcessTrailers",
+          "ProcessLeicaTrailer",
+          "DumpUnknownTrailer",
+          "keys",
+          "push",
+          "ProcessDirectory",
+          "IdentifyTrailer",
+          "ImageDataHash",
+          "DirStart",
+          "SetByteOrder",
+          "GetTagInfo",
+          "ProcessCRW",
+          "ProcessTIFF",
+          "GetValue",
+          "IsInt",
+          "printf",
+          "OverrideFileType",
+          "Decode",
+          "Get32u",
+          "Set32u",
+          "Get64u",
+          "join",
+          "Calculate"
+        ],
+        "ProcessSubTIFF@8506": [
+          "ProcessTIFF",
+          "delete"
+        ],
+        "ProcessTIFF@8488": [
+          "DoProcessTIFF",
+          "defined"
+        ],
+        "ProcessTrailers@7019": [
+          "Tell",
+          "GetByteOrder",
+          "Seek",
+          "delete",
+          "push",
+          "splice",
+          "VPrint",
+          "Read",
+          "length",
+          "AddFixup",
+          "Error",
+          "IdentifyTrailer",
+          "SetByteOrder"
+        ],
+        "Purge@4365": [
+          "shift",
+          "length",
+          "scalar",
+          "delete",
+          "defined",
+          "undef"
+        ],
+        "ReadValue@6263": [
+          "warn",
+          "length",
+          "defined",
+          "int",
+          "undef",
+          "substr",
+          "push",
+          "join",
+          "wantarray"
+        ],
+        "RemoveTagsFromList@5245": [
+          "pop",
+          "unshift",
+          "push"
+        ],
+        "RoundFloat@5937": [
+          "sprintf"
+        ],
+        "Set16u@6125": [
+          "DoPackStd"
+        ],
+        "Set16uRev@6127": [
+          "DoPackRev"
+        ],
+        "Set32u@6126": [
+          "DoPackStd"
+        ],
+        "Set8s@6123": [
+          "DoPackStd"
+        ],
+        "Set8u@6124": [
+          "DoPackStd"
+        ],
+        "SetByteOrder@6137": [
+          "shift",
+          "unpack",
+          "warn",
+          "sprintf",
+          "pack"
+        ],
+        "SetFileType@9666": [
+          "defined",
+          "ref",
+          "FoundTag",
+          "uc"
+        ],
+        "SetFoundTags@5301": [
+          "shift",
+          "push",
+          "keys",
+          "Warn",
+          "defined",
+          "grep",
+          "undef",
+          "GroupMatches",
+          "CopyAltInfo",
+          "scalar",
+          "RemoveTagsFromList",
+          "ref",
+          "GetGroup",
+          "GetTagName",
+          "delete",
+          "wantarray"
+        ],
+        "SetGroup@9620": [
+          "defined"
+        ],
+        "SetNewGroups@3928": [
+          "lc"
+        ],
+        "SetPriorityDir@9611": [
+          "shift"
+        ],
+        "SetWarning@2310": [],
+        "SetupTagTable@5879": [
+          "shift",
+          "TagTableKeys",
+          "GetTagInfoList",
+          "MakeTagName",
+          "ExpandFlags",
+          "defined"
+        ],
+        "SplitFileName@4698": [
+          "shift",
+          "dirname",
+          "basename",
+          "length"
+        ],
+        "SwapBytes@5975": [
+          "substr"
+        ],
+        "SwapWords@5984": [
+          "length",
+          "substr"
+        ],
+        "TagTableKeys@8904": [
+          "shift",
+          "keys",
+          "push"
+        ],
+        "TimeLocal@6701": [
+          "timelocal",
+          "localtime"
+        ],
+        "TimeZoneString@6741": [
+          "shift",
+          "ref",
+          "gmtime",
+          "GetTimeZone",
+          "int",
+          "sprintf"
+        ],
+        "ToFloat@5946": [
+          "defined",
+          "undef"
+        ],
+        "ToggleByteOrder@6180": [
+          "SetByteOrder",
+          "GetByteOrder"
+        ],
+        "VPrint@9745": [
+          "shift",
+          "print"
+        ],
+        "ValidTagName@6418": [
+          "shift"
+        ],
+        "ValidateImage@6391": [
+          "undef",
+          "Options",
+          "lc",
+          "GetTagName",
+          "Warn"
+        ],
+        "VerboseDir@9761": [
+          "ref",
+          "substr",
+          "defined",
+          "GetByteOrder",
+          "print"
+        ],
+        "VerboseDump@9782": [
+          "shift",
+          "undef",
+          "HexDump"
+        ],
+        "Warn@5593": [
+          "defined",
+          "FoundTag"
+        ],
+        "WindowsLongPath@4776": [
+          "length",
+          "defined",
+          "print",
+          "Warn",
+          "new",
+          "Decode",
+          "undef",
+          "Call",
+          "substr"
+        ],
+        "new@2335": [
+          "shift",
+          "ref",
+          "bless",
+          "GetTagTable",
+          "ClearOptions",
+          "SetNewGroups"
+        ]
+      },
+      "perl/exiftool/RandomAccess.pm": {
+        "BinMode@386": [
+          "shift",
+          "binmode"
+        ],
+        "Close@395": [
+          "shift",
+          "Seek",
+          "Tell",
+          "keys",
+          "defined",
+          "Read",
+          "printf",
+          "print",
+          "warn",
+          "delete",
+          "close"
+        ],
+        "Debug@95": [
+          "shift"
+        ],
+        "Purge@353": [
+          "shift",
+          "read",
+          "defined",
+          "substr"
+        ],
+        "Read@178": [
+          "shift",
+          "Purge",
+          "read",
+          "defined",
+          "substr",
+          "Tell"
+        ],
+        "ReadLine@260": [
+          "shift",
+          "Purge",
+          "read",
+          "defined",
+          "index",
+          "length",
+          "substr",
+          "Tell"
+        ],
+        "Seek@144": [
+          "defined",
+          "Slurp",
+          "seek"
+        ],
+        "SeekTest@106": [
+          "shift",
+          "seek"
+        ],
+        "Slurp@331": [
+          "shift",
+          "read",
+          "defined"
+        ],
+        "Tell@124": [
+          "shift",
+          "tell"
+        ],
+        "new@59": [
+          "ref",
+          "length",
+          "bless",
+          "SeekTest"
+        ]
+      },
+      "perl/exiftool/exiftool": {
+        "AbsPath@4505": [
+          "shift",
+          "defined",
+          "undef",
+          "Options",
+          "WindowsLongPath",
+          "abs_path",
+          "CleanFilename"
+        ],
+        "AcceptFile@4847": [
+          "shift",
+          "uc",
+          "defined"
+        ],
+        "AddGroups@3929": [
+          "ref",
+          "keys",
+          "push"
+        ],
+        "AddPrintFormat@4539": [
+          "shift",
+          "push"
+        ],
+        "AddSetTagsFile@4086": [
+          "push"
+        ],
+        "CheckUTF8@4193": [
+          "IsUTF8",
+          "Warn",
+          "defined",
+          "WarnOnce"
+        ],
+        "CleanFilename@4171": [
+          "IsPC"
+        ],
+        "CleanXML@3714": [
+          "shift",
+          "FixUTF8",
+          "EscapeXML"
+        ],
+        "Cleanup@369": [
+          "Unlink",
+          "defined",
+          "undef",
+          "PreserveTime",
+          "SetWindowTitle"
+        ],
+        "ConvertBinary@3952": [
+          "shift",
+          "ref",
+          "keys",
+          "undef",
+          "defined",
+          "IsUTF8",
+          "EncodeBase64",
+          "length"
+        ],
+        "CreateDirectory@4779": [
+          "CreateDirectory",
+          "shift",
+          "defined",
+          "Error",
+          "print"
+        ],
+        "DoHardLink@3680": [
+          "defined",
+          "NextUnusedFilename",
+          "SetFileName",
+          "Warn"
+        ],
+        "DoSetFromFile@4141": [
+          "print",
+          "SetNewValuesFromFile",
+          "Infile",
+          "scalar",
+          "keys",
+          "delete",
+          "Options",
+          "defined",
+          "PrintErrors",
+          "EFile",
+          "Warning"
+        ],
+        "EFile@4989": [
+          "shift",
+          "defined",
+          "length",
+          "CreateDirectory",
+          "Open",
+          "print",
+          "Warn",
+          "close",
+          "undef"
+        ],
+        "EncodeXML@3729": [
+          "shift",
+          "IsUTF8",
+          "EncodeBase64",
+          "EscapeHTML",
+          "EscapeXML"
+        ],
+        "Error@357": [
+          "Warn"
+        ],
+        "EscapeJSON@3799": [
+          "lc",
+          "defined",
+          "IsUTF8",
+          "EncodeBase64",
+          "sprintf",
+          "ord",
+          "FixUTF8"
+        ],
+        "Exit@333": [
+          "print",
+          "ReadMode",
+          "ReadKey",
+          "exit",
+          "shift"
+        ],
+        "FileNotFound@4481": [
+          "shift",
+          "Warn"
+        ],
+        "FilenameSPrintf@4646": [
+          "undef",
+          "defined",
+          "CleanFilename",
+          "Warn",
+          "substr",
+          "pos",
+          "length",
+          "lc",
+          "split",
+          "scalar",
+          "join",
+          "uc"
+        ],
+        "FilterArgfileLine@4893": [
+          "shift",
+          "undef"
+        ],
+        "FindFileWindows@4430": [
+          "Options",
+          "Decode",
+          "undef",
+          "CleanFilename",
+          "HasWildcards",
+          "Warn",
+          "CheckUTF8",
+          "FindFile",
+          "uc",
+          "quotemeta",
+          "cFileName",
+          "push",
+          "chomp",
+          "EFile"
+        ],
+        "FormatCSV@3881": [
+          "shift",
+          "IsUTF8",
+          "EncodeBase64"
+        ],
+        "FormatJSON@3835": [
+          "ref",
+          "print",
+          "EscapeJSON",
+          "join",
+          "OrderedKeys"
+        ],
+        "FormatXML@3751": [
+          "FormatXML",
+          "ref",
+          "OrderedKeys",
+          "EncodeXML"
+        ],
+        "GetImageInfo@2108": [
+          "defined",
+          "split",
+          "int",
+          "SetWindowTitle",
+          "undef",
+          "length",
+          "Warn",
+          "FilenameSPrintf",
+          "Exists",
+          "print",
+          "SplitFileName",
+          "Options",
+          "keys",
+          "SetAlternateFile",
+          "lc",
+          "EFile",
+          "ImageInfo",
+          "Infile",
+          "InsertTagValues",
+          "chomp",
+          "Progress",
+          "delete",
+          "push",
+          "Rename",
+          "OpenOutputFile",
+          "SetImageInfo",
+          "GetInfo",
+          "PrintErrors",
+          "close",
+          "Unlink",
+          "FileNotFound",
+          "EscapeHTML",
+          "new",
+          "GetValue",
+          "shift",
+          "GetGroup",
+          "GetDescription",
+          "GetTagName",
+          "LengthUTF8",
+          "sprintf",
+          "Printable",
+          "printf",
+          "IsEqual",
+          "join",
+          "scalar",
+          "pop",
+          "AddPoints",
+          "CleanXML",
+          "AddGroups",
+          "ref",
+          "EscapeJSON",
+          "MyConvertFileName",
+          "ConvertBinary",
+          "SerializeStruct",
+          "SuggestedExtension",
+          "FixUTF8",
+          "GetTagID",
+          "FullEscapeXML",
+          "GetTableName",
+          "GetTagIndex",
+          "FormatXML",
+          "unpack",
+          "FormatJSON",
+          "ord"
+        ],
+        "HasWildcards@4180": [
+          "shift"
+        ],
+        "Image::ExifTool::End@330": [],
+        "Image::ExifTool::EndDir@329": [],
+        "Infile@4109": [
+          "Seek",
+          "open",
+          "new",
+          "BinMode"
+        ],
+        "IsEqual@3996": [
+          "ref",
+          "scalar",
+          "keys"
+        ],
+        "LengthUTF8@4054": [
+          "shift",
+          "length",
+          "decode_utf8",
+          "pack",
+          "unpack",
+          "new",
+          "columns",
+          "delete",
+          "Warning"
+        ],
+        "LoadPrintFormat@4623": [
+          "defined",
+          "Error",
+          "Open",
+          "AddPrintFormat",
+          "close"
+        ],
+        "MyConvertFileName@4526": [
+          "Options",
+          "ConvertFileName"
+        ],
+        "NextUnusedFilename@4723": [
+          "substr",
+          "pos",
+          "length",
+          "Num2Alpha",
+          "uc",
+          "sprintf",
+          "Exists",
+          "defined",
+          "AbsPath"
+        ],
+        "Num2Alpha@4708": [
+          "shift",
+          "chr",
+          "int"
+        ],
+        "OpenOutputFile@4801": [
+          "CleanFilename",
+          "defined",
+          "FilenameSPrintf",
+          "NextUnusedFilename",
+          "CreateDirectory",
+          "Exists",
+          "Warn",
+          "Open",
+          "Error",
+          "binmode"
+        ],
+        "PreserveTime@4493": [
+          "SetFileTime",
+          "keys",
+          "undef"
+        ],
+        "PrintCSV@3901": [
+          "shift",
+          "keys",
+          "push",
+          "FormatCSV",
+          "print",
+          "join",
+          "defined"
+        ],
+        "PrintErrors@5054": [
+          "push",
+          "sort",
+          "keys",
+          "Options",
+          "Warn"
+        ],
+        "PrintTagList@5024": [
+          "shift",
+          "print",
+          "printf",
+          "GetFileType",
+          "length"
+        ],
+        "Printable@4026": [
+          "shift",
+          "ref",
+          "SerializeStruct",
+          "join",
+          "length",
+          "sprintf",
+          "ord"
+        ],
+        "ProcessFiles@4232": [
+          "Options",
+          "defined",
+          "undef",
+          "IsDirectory",
+          "ScanDir",
+          "AcceptFile",
+          "Exists",
+          "Progress",
+          "Error",
+          "FileNotFound",
+          "push",
+          "SplitFileName",
+          "GetImageInfo",
+          "Purge",
+          "Warn"
+        ],
+        "Progress@5012": [
+          "defined",
+          "print",
+          "undef"
+        ],
+        "ReadStayOpen@4922": [
+          "shift",
+          "length",
+          "undef",
+          "sysread",
+          "pos",
+          "substr",
+          "FilterArgfileLine",
+          "defined",
+          "push",
+          "lc",
+          "unshift",
+          "select",
+          "Warn",
+          "close"
+        ],
+        "ScanDir@4293": [
+          "Options",
+          "Decode",
+          "undef",
+          "HasWildcards",
+          "CheckUTF8",
+          "ReadDir",
+          "cFileName",
+          "chomp",
+          "Warning",
+          "opendir",
+          "Warn",
+          "readdir",
+          "closedir",
+          "defined",
+          "WarnOnce",
+          "IsDirectory",
+          "AcceptFile",
+          "CanWrite",
+          "GetFileType",
+          "EFile",
+          "push",
+          "GetImageInfo",
+          "Purge"
+        ],
+        "SetImageInfo@3129": [
+          "defined",
+          "Unlink",
+          "undef",
+          "delete",
+          "GetFileType",
+          "FilenameSPrintf",
+          "Warn",
+          "EFile",
+          "IsDirectory",
+          "CanCreate",
+          "WarnOnce",
+          "RestoreNewValues",
+          "push",
+          "DoSetFromFile",
+          "NextUnusedFilename",
+          "Exists",
+          "ref",
+          "SlurpFile",
+          "print",
+          "SetNewValue",
+          "Options",
+          "MyConvertFileName",
+          "AbsPath",
+          "lc",
+          "join",
+          "new",
+          "OrderedKeys",
+          "split",
+          "pop",
+          "unshift",
+          "FoundTag",
+          "SetNewValuesFromFile",
+          "binmode",
+          "GetNewValues",
+          "length",
+          "Warning",
+          "GetNewFileName",
+          "IsSameFile",
+          "CreateDirectory",
+          "CountNewValues",
+          "FileNotFound",
+          "SetFileName",
+          "SetFileModifyDate",
+          "SetSystemTags",
+          "DoHardLink",
+          "WriteInfo",
+          "Infile",
+          "GetFileTime",
+          "SetFileTime",
+          "CopyFileAttrs",
+          "Rename",
+          "Error",
+          "Open",
+          "read",
+          "close",
+          "truncate",
+          "tell",
+          "SigInt"
+        ],
+        "SetWindowTitle@4213": [
+          "shift",
+          "system",
+          "printf"
+        ],
+        "SigCont@368": [],
+        "SigInt@363": [
+          "Cleanup",
+          "exit"
+        ],
+        "SlurpFile@4861": [
+          "Open",
+          "Warn",
+          "binmode",
+          "undef",
+          "read",
+          "defined",
+          "close"
+        ],
+        "SuggestedExtension@4560": [
+          "defined",
+          "GetValue",
+          "lc"
+        ],
+        "Warn@349": [
+          "delete",
+          "warn",
+          "defined"
+        ],
+        "WarnOnce@358": [
+          "Warn"
+        ],
+        "Warning@4128": [
+          "Options",
+          "defined",
+          "Warn"
+        ]
+      }
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": {
+        "_id@158": [
+          "shift",
+          "md5_sum",
+          "rand"
+        ],
+        "_in@165": [
+          "scalar",
+          "keys",
+          "shift"
+        ],
+        "_instance@167": [
+          "ref",
+          "singleton"
+        ],
+        "_limit@169": [
+          "_in",
+          "max_connections"
+        ],
+        "_maybe_accepting@171": [
+          "shift",
+          "_limit",
+          "start",
+          "values"
+        ],
+        "_not_accepting@178": [
+          "shift",
+          "delete",
+          "stop",
+          "values"
+        ],
+        "_out@185": [
+          "scalar",
+          "keys",
+          "shift"
+        ],
+        "_remove@187": [
+          "undef",
+          "reactor",
+          "remove",
+          "_not_accepting",
+          "_maybe_accepting",
+          "delete",
+          "stop",
+          "_in",
+          "warn"
+        ],
+        "_stream@204": [
+          "reactor",
+          "warn",
+          "weaken",
+          "on",
+          "_remove",
+          "start"
+        ],
+        "_timer@217": [
+          "_instance",
+          "shift",
+          "weaken",
+          "reactor"
+        ],
+        "acceptor@31": [
+          "_instance",
+          "shift",
+          "ref",
+          "_id",
+          "reactor",
+          "_not_accepting",
+          "_maybe_accepting"
+        ],
+        "client@46": [
+          "_instance",
+          "shift",
+          "pop",
+          "_id",
+          "new",
+          "reactor",
+          "weaken",
+          "on",
+          "delete",
+          "_stream",
+          "undef",
+          "_remove",
+          "connect"
+        ],
+        "is_running@67": [
+          "_instance",
+          "shift",
+          "reactor",
+          "is_running"
+        ],
+        "next_tick@69": [
+          "_instance",
+          "shift",
+          "weaken",
+          "reactor",
+          "next_tick"
+        ],
+        "one_tick@75": [
+          "_instance",
+          "shift",
+          "croak",
+          "is_running",
+          "reactor",
+          "one_tick"
+        ],
+        "recurring@81": [
+          "shift",
+          "_timer"
+        ],
+        "remove@83": [
+          "_instance",
+          "shift",
+          "close_gracefully",
+          "_remove"
+        ],
+        "reset@90": [
+          "_instance",
+          "shift",
+          "emit",
+          "stop",
+          "push",
+          "delete",
+          "reactor",
+          "reset"
+        ],
+        "server@104": [
+          "_instance",
+          "shift",
+          "pop",
+          "new",
+          "weaken",
+          "on",
+          "_stream",
+          "_id",
+          "max_accepts",
+          "int",
+          "rand",
+          "stop_gracefully",
+          "_not_accepting",
+          "_limit",
+          "listen",
+          "acceptor"
+        ],
+        "singleton@129": [
+          "shift",
+          "new"
+        ],
+        "start@131": [
+          "_instance",
+          "shift",
+          "croak",
+          "is_running",
+          "reactor",
+          "start"
+        ],
+        "stop@137": [
+          "_instance",
+          "shift",
+          "reactor",
+          "stop"
+        ],
+        "stop_gracefully@139": [
+          "_instance",
+          "shift",
+          "_not_accepting",
+          "emit",
+          "_in",
+          "stop"
+        ],
+        "stream@144": [
+          "_instance",
+          "shift",
+          "_stream",
+          "_id",
+          "ref"
+        ],
+        "subprocess@151": [
+          "new",
+          "_instance",
+          "shift",
+          "run"
+        ],
+        "timer@156": [
+          "shift",
+          "_timer"
+        ]
+      },
+      "perl/mojo/Promise.pm": {
+        "AWAIT_CHAIN_CANCEL@13": [],
+        "AWAIT_CLONE@14": [
+          "_await"
+        ],
+        "AWAIT_DONE@15": [
+          "_settle_await"
+        ],
+        "AWAIT_FAIL@16": [
+          "_settle_await"
+        ],
+        "AWAIT_GET@18": [
+          "shift",
+          "wantarray",
+          "die",
+          "ref",
+          "croak"
+        ],
+        "AWAIT_IS_CANCELLED@26": [],
+        "AWAIT_IS_READY@28": [
+          "shift"
+        ],
+        "AWAIT_NEW_DONE@34": [
+          "_await"
+        ],
+        "AWAIT_NEW_FAIL@35": [
+          "_await"
+        ],
+        "AWAIT_ON_CANCEL@37": [],
+        "AWAIT_ON_READY@39": [
+          "push"
+        ],
+        "AWAIT_WAIT@45": [
+          "shift",
+          "catch",
+          "wait",
+          "AWAIT_GET"
+        ],
+        "DESTROY@51": [
+          "shift",
+          "carp",
+          "warn",
+          "message",
+          "verbose",
+          "to_string"
+        ],
+        "_all@125": [
+          "clone",
+          "scalar",
+          "then",
+          "resolve",
+          "reject"
+        ],
+        "_await@182": [
+          "shift"
+        ],
+        "_defer@189": [
+          "shift",
+          "undef",
+          "ioloop",
+          "next_tick"
+        ],
+        "_finally@199": [
+          "clone",
+          "resolve",
+          "then",
+          "catch",
+          "delete"
+        ],
+        "_settle@216": [
+          "blessed",
+          "can",
+          "ref",
+          "isa",
+          "new",
+          "then",
+          "resolve",
+          "reject",
+          "_defer"
+        ],
+        "_settle_await@236": [
+          "then",
+          "resolve",
+          "reject",
+          "can",
+          "_defer"
+        ],
+        "_then_cb@244": [
+          "defined",
+          "reject",
+          "resolve"
+        ],
+        "_timer@254": [
+          "new",
+          "ref",
+          "ioloop",
+          "timer"
+        ],
+        "all@58": [
+          "_all"
+        ],
+        "all_settled@59": [
+          "_all"
+        ],
+        "any@60": [
+          "_all"
+        ],
+        "catch@62": [
+          "shift",
+          "then",
+          "undef"
+        ],
+        "clone@64": [
+          "new",
+          "ioloop"
+        ],
+        "finally@66": [
+          "shift",
+          "_finally"
+        ],
+        "map@68": [
+          "shift",
+          "ref",
+          "all",
+          "splice",
+          "clone",
+          "then",
+          "resolve",
+          "reject"
+        ],
+        "new@89": [
+          "shift",
+          "new",
+          "trace",
+          "resolve",
+          "reject"
+        ],
+        "race@96": [
+          "_all"
+        ],
+        "reject@98": [
+          "shift",
+          "_settle"
+        ],
+        "resolve@99": [
+          "shift",
+          "_settle"
+        ],
+        "then@101": [
+          "clone",
+          "push",
+          "_then_cb",
+          "_defer"
+        ],
+        "timeout@115": [
+          "shift",
+          "_timer"
+        ],
+        "timer@114": [
+          "shift",
+          "_timer"
+        ],
+        "wait@117": [
+          "shift",
+          "ioloop",
+          "is_running",
+          "_finally",
+          "stop",
+          "catch",
+          "start"
+        ]
+      },
+      "perl/mojo/Template.pm": {
+        "_compile@176": [
+          "shift",
+          "tree",
+          "auto_escape",
+          "push",
+          "chomp",
+          "join",
+          "quotemeta",
+          "split",
+          "length",
+          "code"
+        ],
+        "_line@236": [
+          "shift",
+          "name"
+        ],
+        "_trim@242": [
+          "shift",
+          "splice"
+        ],
+        "_wrap@255": [
+          "vars",
+          "keys",
+          "join",
+          "_line",
+          "warn"
+        ],
+        "parse@27": [
+          "unparsed",
+          "tree",
+          "compiled",
+          "undef",
+          "tag_start",
+          "replace_mark",
+          "expression_mark",
+          "escape_mark",
+          "capture_end",
+          "comment_mark",
+          "capture_start",
+          "trim_mark",
+          "tag_end",
+          "line_start",
+          "split",
+          "splice",
+          "_trim",
+          "push",
+          "pop"
+        ],
+        "process@140": [
+          "shift",
+          "compiled",
+          "_compile",
+          "code",
+          "monkey_patch",
+          "namespace",
+          "escape",
+          "new",
+          "inspect",
+          "unparsed",
+          "trace",
+          "verbose",
+          "_wrap",
+          "die",
+          "ref"
+        ],
+        "render@163": [
+          "shift",
+          "parse",
+          "process"
+        ],
+        "render_file@165": [
+          "shift",
+          "name",
+          "defined",
+          "path",
+          "slurp",
+          "encoding",
+          "croak",
+          "decode",
+          "render"
+        ]
+      },
+      "perl/mojo/WebSocket.pm": {
+        "build_message@13": [
+          "encode",
+          "ref",
+          "encode_json",
+          "exists",
+          "compressed",
+          "new",
+          "deflate",
+          "flush",
+          "substr",
+          "length"
+        ],
+        "client_read@37": [
+          "shift",
+          "server_read"
+        ],
+        "client_write@38": [
+          "shift",
+          "server_write"
+        ],
+        "closed@40": [
+          "shift",
+          "completed",
+          "emit",
+          "undef"
+        ],
+        "connection@46": [
+          "shift",
+          "handshake",
+          "connection"
+        ],
+        "finish@48": [
+          "shift",
+          "pack",
+          "encode",
+          "defined",
+          "send"
+        ],
+        "is_websocket@60": [],
+        "kept_alive@62": [
+          "shift",
+          "handshake",
+          "kept_alive"
+        ],
+        "local_address@63": [
+          "shift",
+          "handshake",
+          "local_address"
+        ],
+        "local_port@64": [
+          "shift",
+          "handshake",
+          "local_port"
+        ],
+        "parse_message@66": [
+          "emit",
+          "send",
+          "undef",
+          "finish",
+          "length",
+          "unpack",
+          "substr",
+          "decode",
+          "compressed",
+          "exists",
+          "max_websocket_size",
+          "delete",
+          "new",
+          "inflate",
+          "j",
+          "has_subscribers"
+        ],
+        "protocol@107": [
+          "shift",
+          "res",
+          "headers",
+          "sec_websocket_protocol"
+        ],
+        "remote_address@109": [
+          "shift",
+          "handshake",
+          "remote_address"
+        ],
+        "remote_port@110": [
+          "shift",
+          "handshake",
+          "remote_port"
+        ],
+        "req@111": [
+          "shift",
+          "handshake",
+          "req"
+        ],
+        "res@112": [
+          "shift",
+          "handshake",
+          "res"
+        ],
+        "resume@114": [
+          "handshake",
+          "resume"
+        ],
+        "send@116": [
+          "once",
+          "build_message",
+          "ref",
+          "build_frame",
+          "masked",
+          "emit"
+        ],
+        "server_read@124": [
+          "max_websocket_size",
+          "parse_frame",
+          "finish",
+          "ref",
+          "parse_message",
+          "emit"
+        ],
+        "server_write@137": [
+          "shift",
+          "emit",
+          "length",
+          "completed",
+          "delete"
+        ],
+        "with_compression@144": [
+          "shift",
+          "compressed",
+          "res",
+          "headers",
+          "sec_websocket_extensions",
+          "req"
+        ],
+        "with_protocols@152": [
+          "shift",
+          "trim",
+          "split",
+          "req",
+          "headers",
+          "sec_websocket_protocol",
+          "undef",
+          "defined",
+          "res"
+        ]
+      }
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": {
+        "_start_lookup@410": [
+          "defined",
+          "die",
+          "time",
+          "exists",
+          "dbg",
+          "ref",
+          "join"
+        ],
+        "abort_remaining_lookups@653": [
+          "time",
+          "each",
+          "keys",
+          "sprintf",
+          "defined",
+          "join",
+          "info",
+          "dbg",
+          "delete",
+          "ref",
+          "undef",
+          "chomp",
+          "die",
+          "warn",
+          "bgabort"
+        ],
+        "bgsend_and_start_lookup@204": [
+          "shift",
+          "push",
+          "dbg",
+          "defined",
+          "caller",
+          "warn",
+          "idn_to_ascii",
+          "is_utf8",
+          "encode",
+          "info",
+          "uc",
+          "lc",
+          "undef",
+          "exists",
+          "ref",
+          "join",
+          "scalar",
+          "delete",
+          "chomp",
+          "die",
+          "sprintf",
+          "domain_to_search_list",
+          "sed_path",
+          "stat",
+          "time",
+          "unlink",
+          "bgsend",
+          "set_response_packet",
+          "_start_lookup"
+        ],
+        "complete_lookups@526": [
+          "time",
+          "defined",
+          "each",
+          "int",
+          "dbg",
+          "poll_responses",
+          "exists",
+          "delete",
+          "keys",
+          "join",
+          "abort_remaining_lookups",
+          "chomp",
+          "die",
+          "wantarray"
+        ],
+        "get_lookup@492": [
+          "warn"
+        ],
+        "last_poll_responses_time@798": [],
+        "launch_queue@190": [
+          "delete",
+          "dbg",
+          "bgsend_and_start_lookup"
+        ],
+        "log_lookups_timing@506": [
+          "keys",
+          "dbg"
+        ],
+        "new@64": [
+          "shift",
+          "ref",
+          "bless"
+        ],
+        "report_id_complete@782": [
+          "set_response_packet",
+          "undef"
+        ],
+        "set_response_packet@733": [
+          "time",
+          "defined",
+          "keys",
+          "dbg",
+          "info",
+          "join"
+        ],
+        "start_lookup@395": [
+          "shift",
+          "caller",
+          "warn",
+          "_start_lookup"
+        ],
+        "start_queue@184": []
+      },
+      "perl/spamassassin/Bayes.pm": {
+        "dump_bayes_db@158": [
+          "call_plugins"
+        ],
+        "finish@67": [
+          "shift"
+        ],
+        "force_close@80": [
+          "shift",
+          "call_plugins"
+        ],
+        "forget@125": [
+          "defined",
+          "call_plugins"
+        ],
+        "ignore_message@88": [
+          "call_plugins",
+          "dbg"
+        ],
+        "is_scan_available@150": [
+          "shift",
+          "call_plugins"
+        ],
+        "learn@105": [
+          "defined",
+          "new",
+          "ignore_message",
+          "finish",
+          "call_plugins"
+        ],
+        "new@49": [
+          "shift",
+          "ref",
+          "bless",
+          "call_plugins"
+        ],
+        "sync@134": [
+          "call_plugins"
+        ]
+      },
+      "perl/spamassassin/HTML.pm": {
+        "_merge_uri@1092": [
+          "defined",
+          "index"
+        ],
+        "_parse_uri@1065": [],
+        "_remove_dot_segments@1073": [],
+        "canon_uri@388": [
+          "length",
+          "substr"
+        ],
+        "close_table_tag@488": [
+          "pop"
+        ],
+        "close_tag@507": [
+          "pop"
+        ],
+        "dec2hex@1049": [
+          "sprintf"
+        ],
+        "display_text@924": [
+          "shift",
+          "exists",
+          "defined",
+          "vec",
+          "push",
+          "each"
+        ],
+        "get_rendered_text@217": [
+          "shift",
+          "join",
+          "each",
+          "defined",
+          "vec"
+        ],
+        "get_results@211": [],
+        "html_comment@1028": [
+          "encode",
+          "push"
+        ],
+        "html_declaration@1035": [
+          "encode"
+        ],
+        "html_end@146": [
+          "delete",
+          "defined",
+          "keys",
+          "put_results",
+          "exists",
+          "scalar"
+        ],
+        "html_font_invisible@809": [
+          "lc",
+          "distance",
+          "put_results"
+        ],
+        "html_start@132": [
+          "put_results",
+          "new",
+          "push"
+        ],
+        "html_tag@313": [
+          "encode",
+          "exists",
+          "text_style",
+          "html_whitespace",
+          "html_uri",
+          "html_tests",
+          "pop"
+        ],
+        "html_tests@846": [
+          "exists",
+          "put_results",
+          "defined",
+          "canon_uri",
+          "encode",
+          "push"
+        ],
+        "html_text@966": [
+          "encode",
+          "exists",
+          "push",
+          "length",
+          "html_font_invisible",
+          "display_text"
+        ],
+        "html_uri@404": [
+          "defined",
+          "push_uri",
+          "each",
+          "delete",
+          "is_utf8",
+          "canon_uri",
+          "encode",
+          "exists"
+        ],
+        "html_whitespace@354": [
+          "display_text"
+        ],
+        "new@111": [
+          "new"
+        ],
+        "parse@240": [
+          "untaint_var",
+          "length",
+          "is_utf8",
+          "UNIVERSAL",
+          "can",
+          "warn",
+          "utf8_mode",
+          "dbg",
+          "info",
+          "parse",
+          "exists",
+          "eof"
+        ],
+        "parse_css_background@682": [
+          "length",
+          "substr",
+          "push",
+          "pop",
+          "scalar"
+        ],
+        "parse_font_size@762": [
+          "shift",
+          "lc",
+          "exists",
+          "die"
+        ],
+        "push_uri@371": [
+          "canon_uri",
+          "encode",
+          "target_uri"
+        ],
+        "put_results@202": [
+          "shift",
+          "each"
+        ],
+        "target_uri@1109": [
+          "_parse_uri",
+          "defined",
+          "undef",
+          "_remove_dot_segments",
+          "_merge_uri"
+        ],
+        "text_style@519": [
+          "close_table_tag",
+          "keys",
+          "exists",
+          "new",
+          "put_results",
+          "defined",
+          "split",
+          "lc",
+          "parse_css_background",
+          "parse_font_size",
+          "blend",
+          "push",
+          "close_tag"
+        ]
+      },
+      "perl/spamassassin/Makefile.PL": {
+        "MY::constants@834": [
+          "shift",
+          "split",
+          "constants",
+          "init_MY_globals",
+          "line_has_macro_def",
+          "set_EQ_from_line",
+          "get_macro",
+          "set_macro",
+          "join",
+          "macro_def",
+          "defined",
+          "macro_ref",
+          "push",
+          "_set_macro_SYSCONFDIR",
+          "_set_macro_LOCALSTATEDIR",
+          "_set_macro_DATADIR",
+          "_set_macro_CONFDIR",
+          "repository",
+          "uc",
+          "clean_MY_globals"
+        ],
+        "MY::dist@966": [
+          "shift",
+          "split",
+          "dist",
+          "init_MY_globals",
+          "line_has_macro_def",
+          "set_EQ_from_line",
+          "get_macro",
+          "set_macro",
+          "macro_def",
+          "clean_MY_globals",
+          "join"
+        ],
+        "MY::install@818": [
+          "shift",
+          "split",
+          "install",
+          "init_MY_globals",
+          "clean_MY_globals",
+          "join"
+        ],
+        "MY::libscan@802": [
+          "shift",
+          "init_MY_globals",
+          "clean_MY_globals"
+        ],
+        "MY::postamble@990": [
+          "shift",
+          "init_MY_globals",
+          "clean_MY_globals"
+        ],
+        "_set_macro_CONFDIR@674": [
+          "repository",
+          "get_macro",
+          "set_macro",
+          "macro_ref"
+        ],
+        "_set_macro_CONFIGURE@772": [
+          "get_macro",
+          "set_macro",
+          "join",
+          "macro_ref"
+        ],
+        "_set_macro_DATADIR@640": [
+          "repository",
+          "get_macro",
+          "set_macro",
+          "macro_ref"
+        ],
+        "_set_macro_LOCALSTATEDIR@602": [
+          "get_macro",
+          "set_macro",
+          "macro_ref",
+          "get_expanded_macro"
+        ],
+        "_set_macro_PERL_BIN@703": [
+          "get_macro",
+          "set_macro",
+          "macro_ref"
+        ],
+        "_set_macro_PERL_TAINT@743": [
+          "_set_macro_PERL_yesno"
+        ],
+        "_set_macro_PERL_WARN@732": [
+          "_set_macro_PERL_yesno"
+        ],
+        "_set_macro_PERL_yesno@712": [
+          "get_macro",
+          "yesno",
+          "set_macro"
+        ],
+        "_set_macro_PREPROCESS@753": [
+          "get_macro",
+          "get_expanded_macro"
+        ],
+        "_set_macro_SYMLINK@784": [
+          "get_macro",
+          "symlink",
+          "set_macro",
+          "join",
+          "macro_ref"
+        ],
+        "_set_macro_SYSCONFDIR@560": [
+          "get_macro",
+          "set_macro",
+          "macro_ref",
+          "get_expanded_macro"
+        ],
+        "bool@25": [
+          "undef",
+          "defined"
+        ],
+        "clean_MY_globals@403": [
+          "shift",
+          "undef"
+        ],
+        "float_to_version@425": [
+          "sprintf"
+        ],
+        "get_expanded_macro@503": [
+          "get_macro"
+        ],
+        "get_macro@489": [],
+        "get_macro_name_from_line@479": [],
+        "init_MY_globals@367": [
+          "shift",
+          "undef"
+        ],
+        "line_has_macro_def@467": [
+          "undef",
+          "defined"
+        ],
+        "macro_def@452": [
+          "undef",
+          "die",
+          "defined"
+        ],
+        "macro_ref@441": [
+          "sprintf"
+        ],
+        "parse_arg@16": [
+          "undef"
+        ],
+        "repository@536": [],
+        "set_EQ_from_line@409": [
+          "defined"
+        ],
+        "set_macro@518": [],
+        "yesno@35": [
+          "undef",
+          "bool"
+        ]
+      },
+      "perl/spamassassin/Message.pm": {
+        "DESTROY@794": [
+          "shift",
+          "unlink",
+          "dbg"
+        ],
+        "_find_part_by_type@1261": [
+          "shift",
+          "is_leaf",
+          "push",
+          "undef"
+        ],
+        "_parse_multipart@946": [
+          "dbg",
+          "defined",
+          "substr",
+          "splice",
+          "new",
+          "length",
+          "push",
+          "chomp",
+          "undef",
+          "parse_content_type",
+          "header",
+          "add_body_part",
+          "split",
+          "lc"
+        ],
+        "_parse_normal@1177": [
+          "dbg",
+          "parse_content_type",
+          "header",
+          "index",
+          "defined",
+          "new",
+          "value",
+          "parameter",
+          "effective_type",
+          "secure_tmpfile",
+          "chomp",
+          "info",
+          "push",
+          "print",
+          "die",
+          "flush"
+        ],
+        "delete_metadata@673": [
+          "warn",
+          "delete",
+          "lc"
+        ],
+        "extract_message_metadata@623": [
+          "extract"
+        ],
+        "find_parts@446": [
+          "shift",
+          "parse_body",
+          "exists",
+          "find_parts"
+        ],
+        "finish@727": [
+          "finish_metadata",
+          "delete",
+          "shift",
+          "ref",
+          "close",
+          "die",
+          "defined",
+          "finish",
+          "exists",
+          "push",
+          "unlink",
+          "warn"
+        ],
+        "finish_metadata@713": [
+          "defined",
+          "finish",
+          "delete"
+        ],
+        "generate_msgid@599": [
+          "exists",
+          "get_header",
+          "get_pristine_body_digest",
+          "sha1_hex"
+        ],
+        "get_all_metadata@687": [
+          "warn",
+          "keys",
+          "defined",
+          "push",
+          "wantarray",
+          "join"
+        ],
+        "get_body@514": [
+          "split"
+        ],
+        "get_body_text_array_common@1274": [
+          "exists",
+          "parse_body",
+          "get_header",
+          "shift",
+          "is_leaf",
+          "_find_part_by_type",
+          "unshift",
+          "defined",
+          "dbg",
+          "length",
+          "index",
+          "substr",
+          "push",
+          "encode",
+          "is_utf8",
+          "split_into_array_of_short_lines"
+        ],
+        "get_decoded_body_text_array@1395": [
+          "defined",
+          "find_parts",
+          "effective_type",
+          "decode",
+          "length",
+          "index",
+          "substr",
+          "push",
+          "split_into_array_of_short_paragraphs"
+        ],
+        "get_invisible_rendered_body_text_array@1388": [
+          "get_body_text_array_common"
+        ],
+        "get_mbox_separator@504": [],
+        "get_metadata@641": [
+          "warn",
+          "lc"
+        ],
+        "get_mimepart_digests@1245": [
+          "exists",
+          "map",
+          "sha1_hex",
+          "decode",
+          "find_parts"
+        ],
+        "get_msgid@581": [
+          "get_header",
+          "defined"
+        ],
+        "get_pristine@528": [],
+        "get_pristine_body@539": [],
+        "get_pristine_body_digest@551": [
+          "exists",
+          "new",
+          "add",
+          "defined",
+          "hexdigest",
+          "sha1_hex",
+          "dbg"
+        ],
+        "get_pristine_header@481": [
+          "defined",
+          "get_header",
+          "wantarray"
+        ],
+        "get_rendered_body_text_array@1378": [
+          "get_body_text_array_common"
+        ],
+        "get_visible_rendered_body_text_array@1383": [
+          "get_body_text_array_common"
+        ],
+        "new@97": [
+          "shift",
+          "ref",
+          "defined",
+          "new",
+          "dbg",
+          "bless",
+          "index",
+          "fileno",
+          "sysread",
+          "length",
+          "die",
+          "split",
+          "undef",
+          "am_running_in_taint_mode",
+          "tainted",
+          "taint_var",
+          "localtime",
+          "timelocal",
+          "lc",
+          "substr",
+          "header",
+          "unshift",
+          "join",
+          "splice"
+        ],
+        "parse_body@850": [
+          "exists",
+          "dbg",
+          "shift",
+          "index",
+          "defined",
+          "_parse_multipart",
+          "_parse_normal",
+          "effective_type",
+          "decode",
+          "new",
+          "add_body_part",
+          "push",
+          "delete",
+          "ref",
+          "close",
+          "die"
+        ],
+        "put_metadata@658": [
+          "warn",
+          "lc"
+        ],
+        "receive_date@816": [
+          "receive_date",
+          "scalar",
+          "get_all_headers"
+        ],
+        "split_into_array_of_short_lines@1454": [
+          "split",
+          "length",
+          "rindex",
+          "push",
+          "substr"
+        ],
+        "split_into_array_of_short_paragraphs@1475": [
+          "length",
+          "index",
+          "push",
+          "substr"
+        ]
+      },
+      "perl/spamassassin/Parser.pm": {
+        "add_regression_test@1457": [
+          "push"
+        ],
+        "add_test@1304": [
+          "lint_warn",
+          "length",
+          "parse_captures",
+          "compile_regexp",
+          "exists",
+          "delete",
+          "is_meta_valid",
+          "untaint_var",
+          "push",
+          "dbg",
+          "get_if_stack_as_string"
+        ],
+        "add_to_addrlist@1563": [
+          "lc",
+          "compile_regexp",
+          "warn"
+        ],
+        "add_to_addrlist_dkim@1626": [
+          "add_to_addrlist_rcvd"
+        ],
+        "add_to_addrlist_rcvd@1583": [
+          "lc",
+          "push",
+          "compile_regexp",
+          "warn"
+        ],
+        "build_command_luts@188": [
+          "scalar"
+        ],
+        "compile_meta_rules@1042": [
+          "keys",
+          "expand_ruleglob",
+          "exists",
+          "dbg",
+          "push",
+          "get_score_set",
+          "grep",
+          "splice"
+        ],
+        "cond_clause_can@617": [
+          "warn",
+          "cond_clause_can_or_has"
+        ],
+        "cond_clause_can_or_has@631": [
+          "defined",
+          "lint_warn",
+          "undef",
+          "can"
+        ],
+        "cond_clause_has@626": [
+          "cond_clause_can_or_has"
+        ],
+        "cond_clause_plugin_loaded@612": [],
+        "expand_ruleglob@1019": [
+          "exists",
+          "keys",
+          "join",
+          "dbg"
+        ],
+        "finish_parsing@891": [
+          "call_plugins",
+          "compile_meta_rules",
+          "fix_priorities",
+          "fix_tflags",
+          "dbg",
+          "each",
+          "pack_eval_args",
+          "defined",
+          "lint_warn",
+          "lint_trusted_networks",
+          "found_any_rules",
+          "delete"
+        ],
+        "fix_path_relative_to_current_file@1652": [
+          "sed_path",
+          "file_name_is_absolute",
+          "splitpath",
+          "catpath",
+          "dbg"
+        ],
+        "fix_priorities@1164": [
+          "keys",
+          "defined",
+          "dbg"
+        ],
+        "fix_tests@678": [
+          "would_log",
+          "each",
+          "exists",
+          "index",
+          "dbg"
+        ],
+        "fix_tflags@1199": [
+          "each",
+          "dbg"
+        ],
+        "get_if_stack_as_string@1694": [
+          "join"
+        ],
+        "handle_conditional@504": [
+          "exists",
+          "push",
+          "untaint_var",
+          "lint_warn",
+          "undef",
+          "warn"
+        ],
+        "is_always_matching_regexp@1556": [
+          "warn"
+        ],
+        "is_delimited_regexp_valid@1544": [
+          "warn",
+          "compile_regexp"
+        ],
+        "is_meta_valid@1470": [
+          "warn",
+          "length",
+          "print",
+          "die",
+          "lint_warn",
+          "untaint_var",
+          "chomp"
+        ],
+        "is_regexp_valid@1550": [
+          "warn",
+          "compile_regexp"
+        ],
+        "lint_check@656": [
+          "each",
+          "exists",
+          "dbg"
+        ],
+        "lint_trusted_networks@1252": [
+          "contains_net",
+          "lint_warn",
+          "undef",
+          "push"
+        ],
+        "lint_warn@1668": [
+          "defined",
+          "warn",
+          "info"
+        ],
+        "new@150": [
+          "shift",
+          "ref",
+          "bless"
+        ],
+        "pack_eval_args@1224": [
+          "push",
+          "defined",
+          "undef"
+        ],
+        "pack_eval_method@1219": [
+          "warn",
+          "undef"
+        ],
+        "parse@207": [
+          "undef",
+          "split",
+          "defined",
+          "shift",
+          "index",
+          "lc",
+          "pop",
+          "handle_conditional",
+          "dbg",
+          "push",
+          "lint_warn",
+          "fix_path_relative_to_current_file",
+          "read_cf",
+          "unshift",
+          "warn",
+          "info",
+          "setup_default_code_cb",
+          "call_plugins",
+          "delete",
+          "lint_check",
+          "fix_tests"
+        ],
+        "parse_captures@1523": [
+          "index",
+          "dbg"
+        ],
+        "register_commands@167": [
+          "set_defaults_from_command_list",
+          "build_command_luts",
+          "push"
+        ],
+        "remove_addrlist_value@866": [
+          "defined",
+          "remove_from_addrlist",
+          "split"
+        ],
+        "remove_from_addrlist@1608": [
+          "delete",
+          "lc"
+        ],
+        "remove_from_addrlist_dkim@1630": [
+          "lc",
+          "delete"
+        ],
+        "remove_from_addrlist_rcvd@1617": [
+          "delete",
+          "lc"
+        ],
+        "set_addrlist_value@857": [
+          "defined",
+          "add_to_addrlist",
+          "split"
+        ],
+        "set_bool_value@791": [
+          "defined",
+          "lc"
+        ],
+        "set_defaults_from_command_list@176": [
+          "exists"
+        ],
+        "set_duration_value@774": [
+          "defined",
+          "lc",
+          "untaint_var"
+        ],
+        "set_hash_key_value@846": [
+          "split",
+          "defined"
+        ],
+        "set_ipaddr_list@833": [
+          "defined",
+          "split",
+          "add_cidr"
+        ],
+        "set_no_value@753": [
+          "defined"
+        ],
+        "set_numeric_value@761": [
+          "defined",
+          "untaint_var"
+        ],
+        "set_string_list@823": [
+          "defined",
+          "push",
+          "split"
+        ],
+        "set_string_value@813": [
+          "defined"
+        ],
+        "set_template_append@875": [],
+        "set_template_clear@881": [
+          "defined"
+        ],
+        "setup_default_code_cb@712": [
+          "warn"
+        ]
+      },
+      "perl/spamassassin/PerMsgStatus.pm": {
+        "DESTROY@353": [
+          "shift",
+          "keys",
+          "unlink",
+          "dbg"
+        ],
+        "_fixup_report_line_endings@1201": [],
+        "_get@2243": [
+          "index",
+          "lc",
+          "get_pristine_header",
+          "get_all_headers",
+          "get_all_hdrs_in_rcvd_index_range",
+          "undef",
+          "push",
+          "get_envelope_from",
+          "get_header",
+          "defined",
+          "raw_header",
+          "get_metadata",
+          "parse_header_addresses",
+          "_decode_header",
+          "is_fqdn_valid",
+          "idn_to_ascii",
+          "trim_domain",
+          "reverse_ip_address"
+        ],
+        "_get_added_headers@1208": [
+          "_process_header",
+          "mime_encode_header"
+        ],
+        "_get_autolearn_points@750": [
+          "exists",
+          "get_score_set",
+          "dbg",
+          "_get_autolearn_testtype",
+          "sprintf"
+        ],
+        "_get_autolearn_testtype@735": [
+          "defined"
+        ],
+        "_get_tag_value_for_required_score@1935": [
+          "shift",
+          "sprintf"
+        ],
+        "_get_tag_value_for_score@1916": [
+          "sprintf",
+          "_get_tag_value_for_required_score",
+          "get_tag_value_for_score",
+          "defined",
+          "length",
+          "substr"
+        ],
+        "_get_tag_value_for_yesno@1908": [
+          "split",
+          "defined"
+        ],
+        "_handle_hit@3058": [
+          "call_plugins",
+          "index",
+          "push",
+          "defined",
+          "warn"
+        ],
+        "_process_dkim_uri_list@2833": [
+          "get",
+          "add_uri_detail_list"
+        ],
+        "_process_header@1574": [
+          "_replace_tags",
+          "wrap",
+          "split"
+        ],
+        "_process_html_uri_list@2803": [
+          "each",
+          "add_uri_detail_list",
+          "exists",
+          "encode",
+          "is_utf8",
+          "push"
+        ],
+        "_process_text_uri_list@2699": [
+          "get_decoded_stripped_body_text_array",
+          "_tbirdurire",
+          "would_log",
+          "untaint_var",
+          "defined",
+          "exists",
+          "index",
+          "dbg",
+          "is_fqdn_valid",
+          "url_decode",
+          "is_domain_valid",
+          "add_uri_detail_list"
+        ],
+        "_replace_tags@1601": [
+          "shift",
+          "get_tag_raw",
+          "ref",
+          "encode",
+          "is_utf8",
+          "join",
+          "defined"
+        ],
+        "_tbirdurire@2550": [
+          "exists"
+        ],
+        "_wrap_desc@3093": [
+          "wrap"
+        ],
+        "action_depends_on_tags@1644": [
+          "ref",
+          "die",
+          "uc",
+          "defined",
+          "get_tag",
+          "push",
+          "dbg",
+          "join",
+          "scalar"
+        ],
+        "add_uri_detail_list@2883": [
+          "defined",
+          "dbg",
+          "push",
+          "uri_list_canonicalize",
+          "length",
+          "substr",
+          "uri_to_domain",
+          "is_dns_available",
+          "scalar",
+          "get_resolver",
+          "exists",
+          "bgsend",
+          "bgread",
+          "answer",
+          "can",
+          "cname",
+          "undef",
+          "chomp",
+          "die",
+          "info",
+          "keys",
+          "delete"
+        ],
+        "all_from_addrs@3580": [
+          "exists",
+          "get",
+          "keys",
+          "dbg",
+          "join"
+        ],
+        "all_from_addrs_domains@3628": [
+          "exists",
+          "all_from_addrs",
+          "dbg",
+          "join",
+          "uri_to_domain",
+          "defined",
+          "lc",
+          "push"
+        ],
+        "all_to_addrs@3658": [
+          "exists",
+          "get",
+          "defined",
+          "is_fqdn_valid",
+          "idn_to_ascii",
+          "push",
+          "dbg",
+          "join"
+        ],
+        "check@373": [
+          "shift",
+          "check_timed",
+          "new",
+          "run",
+          "time",
+          "info"
+        ],
+        "check_cleanup@468": [
+          "shift",
+          "defined",
+          "sprintf",
+          "push",
+          "length",
+          "_wrap_desc"
+        ],
+        "check_timed@388": [
+          "flush_responses",
+          "ditch_cache",
+          "call_plugins",
+          "delete_header",
+          "get_score_set",
+          "is_scan_available",
+          "dbg",
+          "set_score_set",
+          "have_plugin",
+          "die",
+          "delete_fulltext_tmpfile",
+          "sprintf",
+          "get_names_of_tests_hit",
+          "get_names_of_subtests_hit",
+          "is_spam",
+          "bgabort"
+        ],
+        "clear_test_state@3052": [],
+        "create_fulltext_tmpfile@3518": [
+          "defined",
+          "get_pristine",
+          "secure_tmpfile",
+          "die",
+          "length",
+          "syswrite",
+          "close",
+          "dbg"
+        ],
+        "delete_fulltext_tmpfile@3564": [
+          "defined",
+          "unlink",
+          "dbg",
+          "delete"
+        ],
+        "ensure_rules_are_complete@2989": [],
+        "extract_message_metadata@1998": [
+          "time_method",
+          "extract_message_metadata",
+          "get",
+          "defined",
+          "idn_to_ascii",
+          "set_tag",
+          "put_metadata",
+          "dbg",
+          "push",
+          "join",
+          "get_metadata",
+          "get_decoded_stripped_body_text_array",
+          "call_plugins"
+        ],
+        "finish@1953": [
+          "call_plugins",
+          "report_unsatisfied_actions",
+          "defined",
+          "undef"
+        ],
+        "finish_tests@1978": [],
+        "get@2480": [
+          "exists",
+          "_get",
+          "defined",
+          "wantarray",
+          "join"
+        ],
+        "get_all_hdrs_in_rcvd_index_range@3456": [
+          "defined",
+          "get_pristine_header",
+          "split",
+          "get_all_headers",
+          "push",
+          "wantarray",
+          "join",
+          "undef"
+        ],
+        "get_autolearn_force_names@718": [
+          "_get_autolearn_points",
+          "defined"
+        ],
+        "get_autolearn_force_status@705": [
+          "_get_autolearn_points"
+        ],
+        "get_autolearn_points@653": [
+          "_get_autolearn_points"
+        ],
+        "get_autolearn_status@1041": [
+          "defined"
+        ],
+        "get_body_only_points@692": [
+          "_get_autolearn_points"
+        ],
+        "get_content_preview@1095": [
+          "get_decoded_stripped_body_text_array",
+          "shift",
+          "length",
+          "chomp",
+          "wrap"
+        ],
+        "get_current_eval_rule_name@1991": [],
+        "get_decoded_body_text_array@2075": [
+          "get_decoded_body_text_array"
+        ],
+        "get_decoded_stripped_body_text_array@2095": [
+          "get_rendered_body_text_array"
+        ],
+        "get_envelope_from@3299": [
+          "exists",
+          "dbg",
+          "defined",
+          "get",
+          "index",
+          "undef"
+        ],
+        "get_head_only_points@666": [
+          "_get_autolearn_points"
+        ],
+        "get_hits@1003": [],
+        "get_learned_points@679": [
+          "_get_autolearn_points"
+        ],
+        "get_message@1136": [],
+        "get_names_of_subtests_hit@954": [
+          "defined",
+          "scalar",
+          "keys",
+          "push",
+          "join"
+        ],
+        "get_names_of_tests_hit@892": [
+          "join"
+        ],
+        "get_names_of_tests_hit_with_scores@924": [
+          "join",
+          "map"
+        ],
+        "get_names_of_tests_hit_with_scores_hash@906": [],
+        "get_report@1064": [
+          "exists",
+          "time_method",
+          "_replace_tags"
+        ],
+        "get_required_hits@1023": [],
+        "get_required_score@1017": [],
+        "get_score@997": [],
+        "get_spamd_result_log_items@1897": [
+          "push"
+        ],
+        "get_tag@1804": [
+          "defined",
+          "uc",
+          "exists",
+          "ref",
+          "join"
+        ],
+        "get_tag_raw@1840": [
+          "defined",
+          "exists",
+          "ref"
+        ],
+        "get_uri_detail_list@2677": [
+          "time_method",
+          "_process_text_uri_list",
+          "_process_html_uri_list",
+          "_process_dkim_uri_list"
+        ],
+        "get_uri_list@2601": [
+          "exists",
+          "each",
+          "get_uri_detail_list",
+          "keys"
+        ],
+        "got_hit@3161": [
+          "defined",
+          "rule_ready",
+          "get_description_for_rule",
+          "dbg",
+          "index",
+          "_handle_hit"
+        ],
+        "handle_eval_rule_errors@2995": [
+          "warn"
+        ],
+        "is_spam@876": [],
+        "learn@548": [
+          "shift",
+          "learn_timed",
+          "new",
+          "run",
+          "time",
+          "info"
+        ],
+        "learn_timed@563": [
+          "call_plugins",
+          "defined",
+          "time_method",
+          "init_learner",
+          "learn",
+          "undef",
+          "did_learn",
+          "finish",
+          "finish_learner",
+          "exists",
+          "force_close",
+          "chomp",
+          "dbg"
+        ],
+        "mime_encode_header@1527": [
+          "encode",
+          "is_utf8",
+          "split",
+          "length",
+          "int",
+          "sprintf",
+          "ord",
+          "base64_encode",
+          "dbg"
+        ],
+        "new@282": [
+          "shift",
+          "ref",
+          "undef",
+          "new",
+          "dbg",
+          "time",
+          "defined",
+          "delete",
+          "would_log",
+          "split",
+          "bless"
+        ],
+        "register_plugin_eval_glue@3001": [
+          "warn",
+          "exists",
+          "undef",
+          "can",
+          "defined",
+          "chomp",
+          "push"
+        ],
+        "report_unsatisfied_actions@1736": [
+          "keys",
+          "ref",
+          "grep",
+          "dbg",
+          "join"
+        ],
+        "rewrite_mail@1181": [
+          "time_method",
+          "get_mbox_separator",
+          "rewrite_report_safe",
+          "rewrite_no_report_safe"
+        ],
+        "rewrite_no_report_safe@1402": [
+          "split",
+          "get_pristine_header",
+          "splice"
+        ],
+        "rewrite_report_safe@1225": [
+          "get_pristine",
+          "get_report",
+          "is_utf8",
+          "uc",
+          "dbg",
+          "encode",
+          "get_pristine_header",
+          "defined",
+          "_replace_tags",
+          "_get_added_headers",
+          "exists",
+          "lc",
+          "fq_hostname",
+          "Version",
+          "time_to_rfc822_date",
+          "sprintf",
+          "time",
+          "int",
+          "rand",
+          "get_header",
+          "_fixup_report_line_endings"
+        ],
+        "rule_ready@3254": [
+          "exists",
+          "get_async_pending_rules",
+          "keys"
+        ],
+        "sa_die@3503": [
+          "sa_die"
+        ],
+        "set_captures@3720": [
+          "keys",
+          "set_tag"
+        ],
+        "set_spamd_result_item@1891": [
+          "push"
+        ],
+        "set_tag@1782": [
+          "uc",
+          "tag_is_ready"
+        ],
+        "tag_is_ready@1701": [
+          "uc",
+          "would_log",
+          "dbg",
+          "defined",
+          "ref",
+          "join",
+          "warn"
+        ],
+        "test_log@3289": [
+          "get_current_eval_rule_name",
+          "defined",
+          "push"
+        ]
+      },
+      "perl/spamassassin/SpamAssassin.pm": {
+        "Version@120": [
+          "join",
+          "sprintf"
+        ],
+        "_get_cf_pre_files_in_dir@2302": [
+          "chomp",
+          "die",
+          "_reorder_dir"
+        ],
+        "_read_cf_pre@1936": [
+          "defined",
+          "split",
+          "dbg",
+          "stat",
+          "read_cf_file"
+        ],
+        "_reorder_dir@2290": [],
+        "add_address_to_blocklist@1130": [
+          "call_plugins"
+        ],
+        "add_address_to_welcomelist@1040": [
+          "call_plugins"
+        ],
+        "add_all_addresses_to_blocklist@1152": [
+          "init",
+          "get_header",
+          "parse_header_addresses",
+          "push",
+          "defined",
+          "call_plugins"
+        ],
+        "add_all_addresses_to_welcomelist@1061": [
+          "find_all_addrs_in_mail",
+          "call_plugins"
+        ],
+        "call_plugins@2348": [
+          "shift",
+          "set_global_state_dir",
+          "new",
+          "warn",
+          "callback"
+        ],
+        "check@653": [
+          "init",
+          "new",
+          "check",
+          "dbg",
+          "timer_report"
+        ],
+        "check_message_text@672": [
+          "parse",
+          "check",
+          "finish_metadata"
+        ],
+        "compile_now@1462": [
+          "time_method",
+          "defined",
+          "each",
+          "ref",
+          "init",
+          "delete",
+          "dbg",
+          "call_plugins",
+          "time",
+          "parse",
+          "undef",
+          "new",
+          "check",
+          "finish",
+          "finish_learner",
+          "free_uncompiled_rule_source",
+          "load_modules",
+          "force_close"
+        ],
+        "copy_config@2478": [
+          "defined",
+          "ref",
+          "time_method",
+          "dbg",
+          "clone"
+        ],
+        "create_default_prefs@2134": [
+          "stat",
+          "dbg",
+          "get_and_create_userstate_dir",
+          "first_existing_path",
+          "untaint_file_path",
+          "defined",
+          "warn",
+          "open",
+          "read",
+          "print",
+          "die",
+          "undef",
+          "close",
+          "getpwnam",
+          "untaint_var",
+          "chown"
+        ],
+        "create_locker@447": [
+          "am_running_on_windows",
+          "chomp",
+          "die",
+          "defined"
+        ],
+        "debug_diagnostics@1556": [
+          "dbg",
+          "debug_diagnostics"
+        ],
+        "dump_bayes_db@846": [
+          "dump_bayes_db"
+        ],
+        "expand_name@2198": [
+          "am_running_on_windows",
+          "index",
+          "getpwnam",
+          "getpwuid"
+        ],
+        "find_all_addrs_in_line@2413": [
+          "defined",
+          "is_fqdn_valid",
+          "is_domain_valid",
+          "push"
+        ],
+        "find_all_addrs_in_mail@2378": [
+          "init",
+          "get_header",
+          "parse_header_addresses",
+          "push",
+          "defined",
+          "get_body",
+          "find_all_addrs_in_line"
+        ],
+        "find_rule_support_file@2105": [
+          "split",
+          "push",
+          "first_existing_path"
+        ],
+        "finish@1622": [
+          "timer_start",
+          "call_plugins",
+          "finish",
+          "delete",
+          "timer_end"
+        ],
+        "finish_learner@833": [
+          "shift",
+          "force_close",
+          "delete"
+        ],
+        "first_existing_path@2263": [
+          "shift",
+          "sed_path",
+          "defined",
+          "stat",
+          "warn"
+        ],
+        "get_and_create_userstate_dir@1996": [
+          "defined",
+          "catdir",
+          "first_existing_path",
+          "sed_path",
+          "dbg",
+          "stat",
+          "mkpath",
+          "untaint_file_path",
+          "chomp"
+        ],
+        "get_cf_files_in_dir@2280": [
+          "_get_cf_pre_files_in_dir"
+        ],
+        "get_loaded_plugins_list@2513": [
+          "get_loaded_plugins_list"
+        ],
+        "get_perl_major_version@2257": [
+          "shift",
+          "die"
+        ],
+        "get_pre_files_in_dir@2285": [
+          "_get_cf_pre_files_in_dir"
+        ],
+        "have_plugin@2339": [
+          "have_callback"
+        ],
+        "init@1743": [
+          "defined",
+          "srand",
+          "reinit_post_fork",
+          "time_method",
+          "set_global_state_dir",
+          "first_existing_path",
+          "read_pre",
+          "warn",
+          "read_cf",
+          "die",
+          "find_rule_support_file",
+          "get_and_create_userstate_dir",
+          "sed_path",
+          "stat",
+          "create_default_prefs",
+          "would_log",
+          "dbg",
+          "parse_rules",
+          "finish_parsing",
+          "delete",
+          "undef",
+          "found_any_rules",
+          "new",
+          "is_scan_available",
+          "set_score_set",
+          "trim_rules",
+          "timer_enable"
+        ],
+        "init_learner@779": [
+          "shift",
+          "dbg",
+          "init",
+          "each",
+          "exists"
+        ],
+        "learn@716": [
+          "init",
+          "new",
+          "dbg",
+          "forget",
+          "learn_spam",
+          "learn_ham"
+        ],
+        "lint_rules@1576": [
+          "dbg",
+          "time",
+          "init",
+          "parse",
+          "undef",
+          "new",
+          "check",
+          "finish",
+          "timer_report"
+        ],
+        "load_scoreonly_ldap@1409": [
+          "dbg",
+          "time_method",
+          "new",
+          "load"
+        ],
+        "load_scoreonly_sql@1382": [
+          "time_method",
+          "new",
+          "load"
+        ],
+        "new@388": [
+          "shift",
+          "ref",
+          "defined",
+          "bless",
+          "add_facilities",
+          "dbg",
+          "Version",
+          "join",
+          "split",
+          "would_log",
+          "timer_enable",
+          "new",
+          "clean_path_in_taint_mode",
+          "portable_getpwuid",
+          "create_locker"
+        ],
+        "parse@596": [
+          "time",
+          "init",
+          "time_method",
+          "ref",
+          "exists",
+          "defined",
+          "dbg",
+          "new",
+          "call_plugins"
+        ],
+        "read_cf@1926": [
+          "_read_cf_pre"
+        ],
+        "read_cf_file@1964": [
+          "dbg",
+          "open",
+          "read",
+          "defined",
+          "die",
+          "close",
+          "undef",
+          "warn"
+        ],
+        "read_pre@1931": [
+          "_read_cf_pre"
+        ],
+        "read_scoreonly_config@1339": [
+          "time_method",
+          "open",
+          "dbg",
+          "read",
+          "defined",
+          "die",
+          "close",
+          "undef",
+          "parse_scores_only",
+          "finish_parsing",
+          "delete"
+        ],
+        "rebuild_learner_caches@820": [
+          "shift",
+          "sync"
+        ],
+        "remove_address_from_welcomelist@1084": [
+          "call_plugins"
+        ],
+        "remove_all_addresses_from_welcomelist@1107": [
+          "find_all_addrs_in_mail",
+          "call_plugins"
+        ],
+        "remove_spamassassin_markup@1188": [
+          "time_method",
+          "get_mbox_separator",
+          "dbg",
+          "get_header",
+          "split",
+          "get_pristine_body",
+          "splice",
+          "join"
+        ],
+        "report_as_spam@970": [
+          "init",
+          "time_method",
+          "learn",
+          "undef",
+          "new",
+          "report"
+        ],
+        "revoke_as_spam@1012": [
+          "init",
+          "time_method",
+          "learn",
+          "undef",
+          "new",
+          "revoke"
+        ],
+        "sa_die@2444": [
+          "shift",
+          "warn",
+          "exit"
+        ],
+        "sed_path@2219": [
+          "defined",
+          "exists",
+          "get_and_create_userstate_dir",
+          "get_perl_major_version",
+          "expand_name",
+          "untaint_file_path"
+        ],
+        "set_global_state_dir@2045": [
+          "catdir",
+          "test_global_state_dir",
+          "am_running_on_windows",
+          "common_application_data_directory",
+          "portable_getpwuid",
+          "get_and_create_userstate_dir",
+          "dbg"
+        ],
+        "set_persistent_address_list_factory@1430": [],
+        "signal_user_changed@884": [
+          "shift",
+          "time_method",
+          "dbg",
+          "defined",
+          "undef",
+          "finish",
+          "new",
+          "delete",
+          "is_scan_available",
+          "set_score_set",
+          "call_plugins"
+        ],
+        "test_global_state_dir@2072": [
+          "mkpath",
+          "rand",
+          "opendir",
+          "index",
+          "catfile",
+          "readdir",
+          "unlink",
+          "untaint_file_path",
+          "closedir",
+          "pseudo_random_string",
+          "touch_file",
+          "dbg"
+        ],
+        "time_method@1702": [
+          "new"
+        ],
+        "timer_disable@1653": [
+          "dbg"
+        ],
+        "timer_enable@1647": [
+          "dbg"
+        ],
+        "timer_end@1681": [
+          "time",
+          "warn",
+          "defined"
+        ],
+        "timer_report@1708": [
+          "each",
+          "defined",
+          "dbg",
+          "push",
+          "sprintf",
+          "join"
+        ],
+        "timer_reset@1660": [
+          "delete"
+        ],
+        "timer_start@1666": [
+          "exists",
+          "push",
+          "time"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "perl"
+}

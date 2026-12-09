@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "postgresql": {
+      "postgresql/SOURCES.md": "Neutral / No Indentation"
+    },
+    "postgresql/pgvector_extension": {
+      "postgresql/pgvector_extension/vector--0.1.0--0.1.1.sql": "Tabs",
+      "postgresql/pgvector_extension/vector--0.1.1--0.1.3.sql": "Neutral / No Indentation",
+      "postgresql/pgvector_extension/vector--0.1.3--0.1.4.sql": "Neutral / No Indentation",
+      "postgresql/pgvector_extension/vector--0.1.4--0.1.5.sql": "Neutral / No Indentation",
+      "postgresql/pgvector_extension/vector--0.1.5--0.1.6.sql": "Neutral / No Indentation",
+      "postgresql/pgvector_extension/vector--0.1.6--0.1.7.sql": "Tabs",
+      "postgresql/pgvector_extension/vector--0.1.7--0.1.8.sql": "Tabs",
+      "postgresql/pgvector_extension/vector--0.1.8--0.2.0.sql": "Neutral / No Indentation"
+    },
+    "postgresql/pgvector_tests": {
+      "postgresql/pgvector_tests/cast.sql": "Neutral / No Indentation",
+      "postgresql/pgvector_tests/halfvec.sql": "Neutral / No Indentation",
+      "postgresql/pgvector_tests/hnsw_sparsevec.sql": "Neutral / No Indentation",
+      "postgresql/pgvector_tests/hnsw_vector.sql": "Neutral / No Indentation",
+      "postgresql/pgvector_tests/ivfflat_vector.sql": "Neutral / No Indentation",
+      "postgresql/pgvector_tests/sparsevec.sql": "Neutral / No Indentation",
+      "postgresql/pgvector_tests/vector_type.sql": "Neutral / No Indentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "postgresql"
+}

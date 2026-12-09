@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "mlir": {
+      "mlir/SOURCES.md": 1
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": 2,
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": 2
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": 2
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Lock Tier"
+  ],
+  "shard": "mlir"
+}

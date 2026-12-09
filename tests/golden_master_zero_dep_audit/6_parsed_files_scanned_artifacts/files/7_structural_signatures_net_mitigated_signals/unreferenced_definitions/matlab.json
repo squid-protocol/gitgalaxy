@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": 0
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": 0,
+      "matlab/eeglab/eeg_eval.m": 1,
+      "matlab/eeglab/eeglab.m": 2,
+      "matlab/eeglab/eegobj.m": 1,
+      "matlab/eeglab/pop_loadset.m": 0,
+      "matlab/eeglab/runica.m": 1,
+      "matlab/eeglab/supergui.m": 2
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": 0,
+      "matlab/fieldtrip_core/ft_analysispipeline.m": 1,
+      "matlab/fieldtrip_core/ft_annotate.m": 1,
+      "matlab/fieldtrip_core/ft_anonymizedata.m": 1,
+      "matlab/fieldtrip_core/ft_appenddata.m": 1,
+      "matlab/fieldtrip_core/ft_appendfreq.m": 1,
+      "matlab/fieldtrip_core/ft_appendlayout.m": 1,
+      "matlab/fieldtrip_core/ft_appendsens.m": 1,
+      "matlab/fieldtrip_core/ft_appendsource.m": 1,
+      "matlab/fieldtrip_core/ft_appendspike.m": 1,
+      "matlab/fieldtrip_core/ft_appendtimelock.m": 1
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": 0,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": 1,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 1,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 1,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 1,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 1,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": 1,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": 1,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 1,
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": 1,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": 1,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 1,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 1
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Unreferenced Definitions"
+  ],
+  "shard": "matlab"
+}

@@ -1,0 +1,294 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": {}
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": {},
+      "zig/bun/MimallocArena.zig": {
+        "Compute Cores": 2,
+        "Defensive Guards": 3,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 11,
+        "State Mutators": 8,
+        "Type Conversions": 3
+      },
+      "zig/bun/Parser.zig": {
+        "Compute Cores": 1,
+        "Defensive Guards": 4,
+        "Generic / Templated Code": 1,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 4
+      },
+      "zig/bun/comptime_string_map.zig": {
+        "Compute Cores": 4,
+        "Defensive Guards": 6,
+        "Generic / Templated Code": 8,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 3
+      },
+      "zig/bun/napi.zig": {
+        "Compute Cores": 7,
+        "Defensive Guards": 46,
+        "Generic / Templated Code": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 10,
+        "Parameter Forwarders": 27,
+        "State Mutators": 586,
+        "Type Conversions": 3
+      }
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": {
+        "Compute Cores": 1,
+        "Defensive Guards": 7,
+        "Generic / Templated Code": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 12,
+        "State Mutators": 4
+      },
+      "zig/mach/StringTable.zig": {
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 2,
+        "State Mutators": 1,
+        "Type Conversions": 3
+      },
+      "zig/mach/collision.zig": {
+        "Compute Cores": 8,
+        "Defensive Guards": 4,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 3
+      },
+      "zig/mach/graph.zig": {
+        "Compute Cores": 1,
+        "Defensive Guards": 14,
+        "Parameter Forwarders": 2,
+        "State Mutators": 2
+      },
+      "zig/mach/main.zig": {},
+      "zig/mach/module.zig": {
+        "Defensive Guards": 14,
+        "Generic / Templated Code": 15,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 11,
+        "State Mutators": 9,
+        "Type Conversions": 5
+      },
+      "zig/mach/testing.zig": {
+        "Compute Cores": 3,
+        "Defensive Guards": 13,
+        "Generic / Templated Code": 3,
+        "Parameter Forwarders": 1
+      },
+      "zig/mach/win32.zig": {
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 35,
+        "State Mutators": 49,
+        "Type Conversions": 95
+      }
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": {
+        "Compute Cores": 2,
+        "Defensive Guards": 8,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 2,
+        "State Mutators": 9,
+        "Type Conversions": 2
+      },
+      "zig/tigerbeetle/build.zig": {
+        "Compute Cores": 7,
+        "Defensive Guards": 10,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 22,
+        "Parameter Forwarders": 6,
+        "State Mutators": 8
+      },
+      "zig/tigerbeetle/build_multiversion.zig": {
+        "Defensive Guards": 7,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 4
+      },
+      "zig/tigerbeetle/cluster.zig": {
+        "Defensive Guards": 5,
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 1,
+        "State Mutators": 11,
+        "Type Conversions": 5
+      },
+      "zig/tigerbeetle/config.zig": {
+        "Generic / Templated Code": 1,
+        "Parameter Forwarders": 2,
+        "Type Conversions": 1
+      },
+      "zig/tigerbeetle/constants.zig": {
+        "Compute Cores": 1
+      },
+      "zig/tigerbeetle/copyhound.zig": {
+        "Defensive Guards": 3,
+        "Generic / Templated Code": 1,
+        "State Mutators": 1
+      },
+      "zig/tigerbeetle/counting_allocator.zig": {
+        "Parameter Forwarders": 3,
+        "State Mutators": 1,
+        "Type Conversions": 4
+      },
+      "zig/tigerbeetle/direction.zig": {
+        "Generic / Templated Code": 4,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1
+      },
+      "zig/tigerbeetle/download.sh": {
+        "Defensive Guards": 1
+      },
+      "zig/tigerbeetle/download.win.ps1": {
+        "Parameter Forwarders": 1
+      },
+      "zig/tigerbeetle/state_machine.zig": {
+        "Compute Cores": 15,
+        "Defensive Guards": 8,
+        "Generic / Templated Code": 6,
+        "I/O & Config Routines": 9,
+        "Many-Argument Workhorses": 43,
+        "Parameter Forwarders": 5,
+        "State Mutators": 29,
+        "Type Conversions": 13
+      }
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": {
+        "Compute Cores": 17,
+        "Defensive Guards": 88,
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 25,
+        "Parameter Forwarders": 26,
+        "State Mutators": 22,
+        "Type Conversions": 2
+      },
+      "zig/zig/InternPool.zig": {
+        "Compute Cores": 39,
+        "Defensive Guards": 55,
+        "Generic / Templated Code": 9,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 50,
+        "Parameter Forwarders": 177,
+        "State Mutators": 22,
+        "Type Conversions": 83
+      },
+      "zig/zig/Sema.zig": {
+        "Compute Cores": 17,
+        "Defensive Guards": 354,
+        "Generic / Templated Code": 7,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 253,
+        "Parameter Forwarders": 50,
+        "State Mutators": 7,
+        "Type Conversions": 9
+      },
+      "zig/zig/Type.zig": {
+        "Compute Cores": 31,
+        "Defensive Guards": 77,
+        "Generic / Templated Code": 5,
+        "Many-Argument Workhorses": 19,
+        "Parameter Forwarders": 52,
+        "State Mutators": 4,
+        "Type Conversions": 1
+      },
+      "zig/zig/Zcu.zig": {
+        "Compute Cores": 8,
+        "Defensive Guards": 49,
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 7,
+        "Parameter Forwarders": 44,
+        "State Mutators": 9,
+        "Type Conversions": 7
+      },
+      "zig/zig/main.zig": {
+        "Compute Cores": 3,
+        "Defensive Guards": 30,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 21,
+        "Parameter Forwarders": 2,
+        "State Mutators": 8,
+        "Type Conversions": 2
+      }
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": {
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 8
+      }
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": {
+        "Defensive Guards": 20,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 14,
+        "State Mutators": 2,
+        "Type Conversions": 4
+      },
+      "zig/zls/DocumentStore.zig": {
+        "Compute Cores": 2,
+        "Defensive Guards": 45,
+        "Generic / Templated Code": 1,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 4,
+        "State Mutators": 3
+      },
+      "zig/zls/Server.zig": {
+        "Compute Cores": 5,
+        "Defensive Guards": 53,
+        "Generic / Templated Code": 3,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 5,
+        "State Mutators": 3
+      },
+      "zig/zls/analysis.zig": {
+        "Compute Cores": 7,
+        "Defensive Guards": 127,
+        "Generic / Templated Code": 6,
+        "Many-Argument Workhorses": 16,
+        "Parameter Forwarders": 38,
+        "State Mutators": 3
+      },
+      "zig/zls/ast.zig": {
+        "Compute Cores": 16,
+        "Defensive Guards": 23,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 12,
+        "State Mutators": 2,
+        "Type Conversions": 1
+      },
+      "zig/zls/config_gen.zig": {
+        "Compute Cores": 1,
+        "Defensive Guards": 13,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 4
+      },
+      "zig/zls/langref.html.in": {
+        "I/O & Config Routines": 2
+      },
+      "zig/zls/print_ast.zig": {
+        "Defensive Guards": 18,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "zig"
+}

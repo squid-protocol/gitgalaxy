@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "dart/dart_sdk_language_tests": {
+      "dart/dart_sdk_language_tests/tests_language_identifier_built_in_identifier_test.dart": [
+        "fcall:dart/dart_sdk_language_tests/tests_language_abstract_beats_arguments_test.dart"
+      ]
+    },
+    "dart/flutter": {
+      "dart/flutter/editable_text.dart": [
+        "import:dart/flutter/framework.dart"
+      ],
+      "dart/flutter/navigator.dart": [
+        "import:dart/flutter/framework.dart"
+      ],
+      "dart/flutter/object.dart": [
+        "fcall:dart/flutter/semantics.dart"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "dart"
+}

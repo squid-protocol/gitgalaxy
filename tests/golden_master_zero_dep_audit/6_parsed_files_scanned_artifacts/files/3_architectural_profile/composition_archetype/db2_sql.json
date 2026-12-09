@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "db2_sql": {
+      "db2_sql/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "db2_sql/carddemo_ddl": {
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_AUTHFRDS.ddl": "Declarative / Non-Code",
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_XAUTHFRD.ddl": "Data / Markup / Trivial",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYCAT.ddl": "Data / Markup / Trivial",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYPE.ddl": "Data / Markup / Trivial",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYCAT.ddl": "Data / Markup / Trivial",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYPE.ddl": "Data / Markup / Trivial"
+    },
+    "db2_sql/db2unit": {
+      "db2_sql/db2unit/00-Prereqs.sql": "Large Core Modules (3)",
+      "db2_sql/db2unit/01-ObjectsAdmin.sql": "Declarative / Non-Code",
+      "db2_sql/db2unit/02-Objects.sql": "Large Core Modules (3)",
+      "db2_sql/db2unit/03-Headers.sql": "Large Core Modules (3)",
+      "db2_sql/db2unit/06-AssertsNoMessage.sql": "Large Core Modules (3)",
+      "db2_sql/db2unit/07-Version.sql": "Data / Markup / Trivial",
+      "db2_sql/db2unit/98-Clean.sql": "Declarative / Non-Code",
+      "db2_sql/db2unit/99-CleanAdmin.sql": "Data / Markup / Trivial",
+      "db2_sql/db2unit/LICENSE.txt": "Data / Markup / Trivial",
+      "db2_sql/db2unit/PROVENANCE.md": "Data / Markup / Trivial"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "db2_sql"
+}

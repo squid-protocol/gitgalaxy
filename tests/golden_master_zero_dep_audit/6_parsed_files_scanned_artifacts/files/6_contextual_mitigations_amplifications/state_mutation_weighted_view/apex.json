@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "apex/apex-recipes": {
+      "apex/apex-recipes/QueueableRecipes.cls": 6,
+      "apex/apex-recipes/SOQLRecipes.cls": 9,
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": 51
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": 22,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": 58,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": 49,
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": 50
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "apex"
+}

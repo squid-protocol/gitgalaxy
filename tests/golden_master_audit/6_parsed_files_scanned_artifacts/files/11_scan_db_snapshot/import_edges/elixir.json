@@ -1,0 +1,23 @@
+{
+  "groups": {
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/base.ex": [
+        "import:elixir/elixir_stdlib/bitwise.ex"
+      ]
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/agent_test.exs": [
+        "import:elixir/elixir_stdlib/agent.ex"
+      ],
+      "elixir/elixir_tests/application_test.exs": [
+        "import:elixir/elixir_stdlib/application.ex"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "elixir"
+}

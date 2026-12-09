@@ -1,0 +1,216 @@
+{
+  "groups": {
+    "crystal": {
+      "crystal/SOURCES.md": {}
+    },
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": {
+        "Callbacks & Closures": 9,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 14,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 8,
+        "Stateful Encapsulated Methods": 11
+      },
+      "crystal/crystal_stdlib_http/client_response.cr": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 3,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 7,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 3
+      },
+      "crystal/crystal_stdlib_http/common.cr": {
+        "Callbacks & Closures": 4,
+        "Compute Cores": 5,
+        "Defensive Guards": 3,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 5,
+        "Stateful Encapsulated Methods": 2,
+        "Type Conversions": 2
+      },
+      "crystal/crystal_stdlib_http/content.cr": {
+        "Compute Cores": 2,
+        "Encapsulated Accessors": 3,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 9,
+        "Parameter Forwarders": 5,
+        "Stateful Encapsulated Methods": 8,
+        "Type Conversions": 1
+      },
+      "crystal/crystal_stdlib_http/cookie.cr": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 2,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 3,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 6,
+        "Stateful Encapsulated Methods": 3
+      },
+      "crystal/crystal_stdlib_http/cookies.cr": {
+        "Callbacks & Closures": 10,
+        "Generic / Templated Code": 3,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 9
+      },
+      "crystal/crystal_stdlib_http/formdata.cr": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 2
+      },
+      "crystal/crystal_stdlib_http/formdata_builder.cr": {
+        "Callbacks & Closures": 1,
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 1,
+        "Type Conversions": 1
+      },
+      "crystal/crystal_stdlib_http/formdata_parser.cr": {
+        "Callbacks & Closures": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "crystal/crystal_stdlib_http/formdata_part.cr": {
+        "Defensive Guards": 1
+      },
+      "crystal/crystal_stdlib_http/headers.cr": {
+        "Callbacks & Closures": 7,
+        "Compute Cores": 6,
+        "Encapsulated Accessors": 7,
+        "Generic / Templated Code": 7,
+        "Interface Declarations": 5,
+        "Parameter Forwarders": 16,
+        "Stateful Encapsulated Methods": 6
+      },
+      "crystal/crystal_stdlib_http/log.cr": {
+        "Encapsulated Accessors": 1
+      },
+      "crystal/crystal_stdlib_http/params.cr": {},
+      "crystal/crystal_stdlib_http/request.cr": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 3,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 3,
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 10,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 7,
+        "Stateful Encapsulated Methods": 4,
+        "Type Conversions": 1
+      },
+      "crystal/crystal_stdlib_http/server.cr": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 2,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 2,
+        "Generic / Templated Code": 3,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 11,
+        "Stateful Encapsulated Methods": 1
+      },
+      "crystal/crystal_stdlib_http/server_context.cr": {
+        "Parameter Forwarders": 1
+      },
+      "crystal/crystal_stdlib_http/server_handler.cr": {
+        "Compute Cores": 1
+      },
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": {
+        "Compute Cores": 1,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 3,
+        "Stateful Encapsulated Methods": 1
+      }
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal.cr": {
+        "Callbacks & Closures": 1,
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 3,
+        "Stateful Encapsulated Methods": 2
+      },
+      "crystal/kemal_framework/kemal_base_log_handler.cr": {},
+      "crystal/kemal_framework/kemal_cli.cr": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "crystal/kemal_framework/kemal_config.cr": {
+        "Encapsulated Accessors": 6,
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 8,
+        "Parameter Forwarders": 6,
+        "Stateful Encapsulated Methods": 1,
+        "Type Conversions": 2
+      },
+      "crystal/kemal_framework/kemal_dsl.cr": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Generic / Templated Code": 1,
+        "Parameter Forwarders": 8
+      },
+      "crystal/kemal_framework/kemal_event_stream.cr": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 3,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 1
+      },
+      "crystal/kemal_framework/kemal_exception_handler.cr": {
+        "Defensive Guards": 1,
+        "Stateful Encapsulated Methods": 6
+      },
+      "crystal/kemal_framework/kemal_ext_context.cr": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 7,
+        "Parameter Forwarders": 9,
+        "Type Conversions": 3
+      },
+      "crystal/kemal_framework/kemal_ext_response.cr": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1
+      },
+      "crystal/kemal_framework/kemal_file_upload.cr": {
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 2,
+        "Interface Declarations": 1
+      },
+      "crystal/kemal_framework/kemal_filter_handler.cr": {
+        "Encapsulated Accessors": 3,
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 5,
+        "Stateful Encapsulated Methods": 2,
+        "Type Conversions": 1
+      },
+      "crystal/kemal_framework/kemal_handler.cr": {
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 5,
+        "Stateful Encapsulated Methods": 2
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "crystal"
+}

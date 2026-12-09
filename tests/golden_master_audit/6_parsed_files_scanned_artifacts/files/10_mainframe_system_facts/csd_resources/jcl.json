@@ -1,0 +1,1664 @@
+{
+  "groups": {
+    "jcl/cics-genapp": {
+      "jcl/cics-genapp/cdef121.jcl": [
+        {
+          "Attributes": "Group(GENASAT) Program(LGTESTC1) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENASAT",
+          "Line": 34,
+          "Name": "SSC1",
+          "Program": "LGTESTC1",
+          "Transid": "SSC1",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENASAT) Program(LGTESTP1) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENASAT",
+          "Line": 36,
+          "Name": "SSP1",
+          "Program": "LGTESTP1",
+          "Transid": "SSP1",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENASAT) Program(LGTESTP2) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENASAT",
+          "Line": 38,
+          "Name": "SSP2",
+          "Program": "LGTESTP2",
+          "Transid": "SSP2",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENASAT) Program(LGTESTP3) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENASAT",
+          "Line": 40,
+          "Name": "SSP3",
+          "Program": "LGTESTP3",
+          "Transid": "SSP3",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENASAT) Program(LGTESTP4) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENASAT",
+          "Line": 42,
+          "Name": "SSP4",
+          "Program": "LGTESTP4",
+          "Transid": "SSP4",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENASAT) Program(LGSETUP) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENASAT",
+          "Line": 44,
+          "Name": "LGSE",
+          "Program": "LGSETUP",
+          "Transid": "LGSE",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENASAT) Program(LGICVS01) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENASAT",
+          "Line": 46,
+          "Name": "LGCF",
+          "Program": "LGICVS01",
+          "Transid": "LGCF",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENASAT) Program(LGIPVS01) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENASAT",
+          "Line": 48,
+          "Name": "LGPF",
+          "Program": "LGIPVS01",
+          "Transid": "LGPF",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENASAP) Description(Solution Customer Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 52,
+          "Name": "LGTESTC1",
+          "Program": "LGTESTC1",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Description(Solution Motor Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 55,
+          "Name": "LGTESTP1",
+          "Program": "LGTESTP1",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Description(Solution Life Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 58,
+          "Name": "LGTESTP2",
+          "Program": "LGTESTP2",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Description(Solution House Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 61,
+          "Name": "LGTESTP3",
+          "Program": "LGTESTP3",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Description(Solution Commercial Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 64,
+          "Name": "LGTESTP4",
+          "Program": "LGTESTP4",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Description(BMS Map) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 67,
+          "Name": "SSMAP",
+          "Program": "SSMAP",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 71,
+          "Name": "LGACUS01",
+          "Program": "LGACUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 73,
+          "Name": "LGAPBR01",
+          "Program": "LGAPBR01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 75,
+          "Name": "LGAPOL01",
+          "Program": "LGAPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 77,
+          "Name": "LGDPOL01",
+          "Program": "LGDPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 79,
+          "Name": "LGICUS01",
+          "Program": "LGICUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 81,
+          "Name": "LGIPOL01",
+          "Program": "LGIPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 83,
+          "Name": "LGUCUS01",
+          "Program": "LGUCUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 85,
+          "Name": "LGUPOL01",
+          "Program": "LGUPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 87,
+          "Name": "LGACDB01",
+          "Program": "LGACDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 89,
+          "Name": "LGACDB02",
+          "Program": "LGACDB02",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 91,
+          "Name": "LGAPDB01",
+          "Program": "LGAPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 93,
+          "Name": "LGDPDB01",
+          "Program": "LGDPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 95,
+          "Name": "LGICDB01",
+          "Program": "LGICDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 97,
+          "Name": "LGIPDB01",
+          "Program": "LGIPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 99,
+          "Name": "LGUCDB01",
+          "Program": "LGUCDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 101,
+          "Name": "LGUPDB01",
+          "Program": "LGUPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 103,
+          "Name": "LGACVS01",
+          "Program": "LGACVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 105,
+          "Name": "LGAPVS01",
+          "Program": "LGAPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 107,
+          "Name": "LGDPVS01",
+          "Program": "LGDPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 109,
+          "Name": "LGICVS01",
+          "Program": "LGICVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 111,
+          "Name": "LGIPVS01",
+          "Program": "LGIPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 113,
+          "Name": "LGUCVS01",
+          "Program": "LGUCVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 115,
+          "Name": "LGUPVS01",
+          "Program": "LGUPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Description(Initial setup of TSQueue) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 118,
+          "Name": "LGSETUP",
+          "Program": "LGSETUP",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAP) Description(Message output to TSQueues) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENASAP",
+          "Line": 121,
+          "Name": "LGSTSQ",
+          "Program": "LGSTSQ",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENASAF) DSname(<USRHLQ>.GENAPP.KSDSCUST) Recordsize(82) Keylength(10) Status(Enabled) Opentime(Firstref)",
+          "DSNAME": "<USRHLQ>.GENAPP.KSDSCUST",
+          "Group": "GENASAF",
+          "Key Length": 10,
+          "Line": 137,
+          "Name": "KSDSCUST",
+          "Record Size": 82,
+          "Type": "FILE"
+        },
+        {
+          "Attributes": "Group(GENASAF) DSname(<USRHLQ>.GENAPP.KSDSPOLY) Recordsize(64) Keylength(21) Status(Enabled) Opentime(Firstref)",
+          "DSNAME": "<USRHLQ>.GENAPP.KSDSPOLY",
+          "Group": "GENASAF",
+          "Key Length": 21,
+          "Line": 143,
+          "Name": "KSDSPOLY",
+          "Record Size": 64,
+          "Type": "FILE"
+        },
+        {
+          "Attributes": "Group(GENA) Description(GRS for GENAPP) ENQscope(GENA) ENQname(GENACNTL)",
+          "Group": "GENA",
+          "Line": 150,
+          "Name": "GENAMOD",
+          "Type": "ENQMODEL"
+        }
+      ],
+      "jcl/cics-genapp/cdef122.jcl": [
+        {
+          "Attributes": "Group(GENATORT) Program(LGTESTC1) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 42,
+          "Name": "SSC1",
+          "Program": "LGTESTC1",
+          "Transid": "SSC1",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGTESTP1) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 44,
+          "Name": "SSP1",
+          "Program": "LGTESTP1",
+          "Transid": "SSP1",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGTESTP2) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 46,
+          "Name": "SSP2",
+          "Program": "LGTESTP2",
+          "Transid": "SSP2",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGTESTP3) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 48,
+          "Name": "SSP3",
+          "Program": "LGTESTP3",
+          "Transid": "SSP3",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGTESTP4) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 50,
+          "Name": "SSP4",
+          "Program": "LGTESTP4",
+          "Transid": "SSP4",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGSETUP) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 52,
+          "Name": "LGSE",
+          "Program": "LGSETUP",
+          "Transid": "LGSE",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGICVS01) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 54,
+          "Name": "LGCF",
+          "Program": "LGICVS01",
+          "Transid": "LGCF",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGIPVS01) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 56,
+          "Name": "LGPF",
+          "Program": "LGIPVS01",
+          "Transid": "LGPF",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENATORP",
+          "Line": 60,
+          "Name": "LGICVS01",
+          "Program": "LGICVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENATORP",
+          "Line": 63,
+          "Name": "LGIPVS01",
+          "Program": "LGIPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Solution Customer Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 66,
+          "Name": "LGTESTC1",
+          "Program": "LGTESTC1",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Solution Motor Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 69,
+          "Name": "LGTESTP1",
+          "Program": "LGTESTP1",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Solution Life Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 72,
+          "Name": "LGTESTP2",
+          "Program": "LGTESTP2",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Solution House Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 75,
+          "Name": "LGTESTP3",
+          "Program": "LGTESTP3",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Solution Commercial Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 78,
+          "Name": "LGTESTP4",
+          "Program": "LGTESTP4",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(BMS Map) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 81,
+          "Name": "SSMAP",
+          "Program": "SSMAP",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(AOR1)",
+          "Group": "GENATORP",
+          "Line": 85,
+          "Name": "LGACUS01",
+          "Program": "LGACUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(AOR1)",
+          "Group": "GENATORP",
+          "Line": 88,
+          "Name": "LGAPOL01",
+          "Program": "LGAPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(AOR1)",
+          "Group": "GENATORP",
+          "Line": 91,
+          "Name": "LGAPBR01",
+          "Program": "LGAPBR01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(AOR1)",
+          "Group": "GENATORP",
+          "Line": 94,
+          "Name": "LGDPOL01",
+          "Program": "LGDPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(AOR1)",
+          "Group": "GENATORP",
+          "Line": 97,
+          "Name": "LGICUS01",
+          "Program": "LGICUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(AOR1)",
+          "Group": "GENATORP",
+          "Line": 100,
+          "Name": "LGIPOL01",
+          "Program": "LGIPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(AOR1)",
+          "Group": "GENATORP",
+          "Line": 103,
+          "Name": "LGUCUS01",
+          "Program": "LGUCUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(AOR1)",
+          "Group": "GENATORP",
+          "Line": 106,
+          "Name": "LGUPOL01",
+          "Program": "LGUPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Initial setup of TSQueue) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 110,
+          "Name": "LGSETUP",
+          "Program": "LGSETUP",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENA) Description(Message output to TSQueues) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENA",
+          "Line": 113,
+          "Name": "LGSTSQ",
+          "Program": "LGSTSQ",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 120,
+          "Name": "LGACUS01",
+          "Program": "LGACUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 122,
+          "Name": "LGAPOL01",
+          "Program": "LGAPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 124,
+          "Name": "LGAPBR01",
+          "Program": "LGAPBR01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 126,
+          "Name": "LGDPOL01",
+          "Program": "LGDPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 128,
+          "Name": "LGICUS01",
+          "Program": "LGICUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 130,
+          "Name": "LGIPOL01",
+          "Program": "LGIPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 132,
+          "Name": "LGUCUS01",
+          "Program": "LGUCUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 134,
+          "Name": "LGUPOL01",
+          "Program": "LGUPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 137,
+          "Name": "LGACDB01",
+          "Program": "LGACDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 140,
+          "Name": "LGACDB02",
+          "Program": "LGACDB02",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 143,
+          "Name": "LGAPDB01",
+          "Program": "LGAPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 146,
+          "Name": "LGDPDB01",
+          "Program": "LGDPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 149,
+          "Name": "LGICDB01",
+          "Program": "LGICDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 152,
+          "Name": "LGIPDB01",
+          "Program": "LGIPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 155,
+          "Name": "LGUCDB01",
+          "Program": "LGUCDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 158,
+          "Name": "LGUPDB01",
+          "Program": "LGUPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 161,
+          "Name": "LGACVS01",
+          "Program": "LGACVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 164,
+          "Name": "LGAPVS01",
+          "Program": "LGAPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 167,
+          "Name": "LGDPVS01",
+          "Program": "LGDPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 170,
+          "Name": "LGICVS01",
+          "Program": "LGICVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 173,
+          "Name": "LGIPVS01",
+          "Program": "LGIPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 176,
+          "Name": "LGUCVS01",
+          "Program": "LGUCVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Remotesystem(DOR1)",
+          "Group": "GENAAORP",
+          "Line": 179,
+          "Name": "LGUPVS01",
+          "Program": "LGUPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 185,
+          "Name": "LGACDB01",
+          "Program": "LGACDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 187,
+          "Name": "LGACDB02",
+          "Program": "LGACDB02",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 189,
+          "Name": "LGAPDB01",
+          "Program": "LGAPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 191,
+          "Name": "LGDPDB01",
+          "Program": "LGDPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 193,
+          "Name": "LGICDB01",
+          "Program": "LGICDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 195,
+          "Name": "LGIPDB01",
+          "Program": "LGIPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 197,
+          "Name": "LGUCDB01",
+          "Program": "LGUCDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 199,
+          "Name": "LGUPDB01",
+          "Program": "LGUPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 201,
+          "Name": "LGACVS01",
+          "Program": "LGACVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 203,
+          "Name": "LGAPVS01",
+          "Program": "LGAPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 205,
+          "Name": "LGDPVS01",
+          "Program": "LGDPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 207,
+          "Name": "LGICVS01",
+          "Program": "LGICVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 209,
+          "Name": "LGIPVS01",
+          "Program": "LGIPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 211,
+          "Name": "LGUCVS01",
+          "Program": "LGUCVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 213,
+          "Name": "LGUPVS01",
+          "Program": "LGUPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENA) DSname(<USRHLQ>.GENAPP.KSDSCUST) Recordsize(82) Keylength(10) Status(Enabled) Opentime(Firstref)",
+          "DSNAME": "<USRHLQ>.GENAPP.KSDSCUST",
+          "Group": "GENA",
+          "Key Length": 10,
+          "Line": 231,
+          "Name": "KSDSCUST",
+          "Record Size": 82,
+          "Type": "FILE"
+        },
+        {
+          "Attributes": "Group(GENA) DSname(<USRHLQ>.GENAPP.KSDSPOLY) Recordsize(64) Keylength(21) Status(Enabled) Opentime(Firstref)",
+          "DSNAME": "<USRHLQ>.GENAPP.KSDSPOLY",
+          "Group": "GENA",
+          "Key Length": 21,
+          "Line": 237,
+          "Name": "KSDSPOLY",
+          "Record Size": 64,
+          "Type": "FILE"
+        }
+      ],
+      "jcl/cics-genapp/cdef123.jcl": [
+        {
+          "Attributes": "Group(GENATORT) Program(LGTESTC1) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 43,
+          "Name": "SSC1",
+          "Program": "LGTESTC1",
+          "Transid": "SSC1",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGTESTP1) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 45,
+          "Name": "SSP1",
+          "Program": "LGTESTP1",
+          "Transid": "SSP1",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGTESTP2) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 47,
+          "Name": "SSP2",
+          "Program": "LGTESTP2",
+          "Transid": "SSP2",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGTESTP3) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 49,
+          "Name": "SSP3",
+          "Program": "LGTESTP3",
+          "Transid": "SSP3",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGTESTP4) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 51,
+          "Name": "SSP4",
+          "Program": "LGTESTP4",
+          "Transid": "SSP4",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGSETUP) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 53,
+          "Name": "LGSE",
+          "Program": "LGSETUP",
+          "Transid": "LGSE",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGICVS01) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 55,
+          "Name": "LGCF",
+          "Program": "LGICVS01",
+          "Transid": "LGCF",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORT) Program(LGIPVS01) TaskDataLoc(Any) TaskDataKey(User)",
+          "Group": "GENATORT",
+          "Line": 57,
+          "Name": "LGPF",
+          "Program": "LGIPVS01",
+          "Transid": "LGPF",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(VSCI)",
+          "Group": "GENATORP",
+          "Line": 61,
+          "Name": "LGICVS01",
+          "Program": "LGICVS01",
+          "Transid": "VSCI",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(VSPI)",
+          "Group": "GENATORP",
+          "Line": 64,
+          "Name": "LGIPVS01",
+          "Program": "LGIPVS01",
+          "Transid": "VSPI",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Solution Customer Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 67,
+          "Name": "LGTESTC1",
+          "Program": "LGTESTC1",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Solution Motor Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 70,
+          "Name": "LGTESTP1",
+          "Program": "LGTESTP1",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Solution Life Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 73,
+          "Name": "LGTESTP2",
+          "Program": "LGTESTP2",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Solution House Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 76,
+          "Name": "LGTESTP3",
+          "Program": "LGTESTP3",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Solution Commercial Policy Menu) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 79,
+          "Name": "LGTESTP4",
+          "Program": "LGTESTP4",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(BMS Map) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 82,
+          "Name": "SSMAP",
+          "Program": "SSMAP",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes)",
+          "Group": "GENATORP",
+          "Line": 86,
+          "Name": "LGACUS01",
+          "Program": "LGACUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes)",
+          "Group": "GENATORP",
+          "Line": 89,
+          "Name": "LGAPOL01",
+          "Program": "LGAPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes)",
+          "Group": "GENATORP",
+          "Line": 92,
+          "Name": "LGAPBR01",
+          "Program": "LGAPBR01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes)",
+          "Group": "GENATORP",
+          "Line": 95,
+          "Name": "LGDPOL01",
+          "Program": "LGDPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes)",
+          "Group": "GENATORP",
+          "Line": 98,
+          "Name": "LGICUS01",
+          "Program": "LGICUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes)",
+          "Group": "GENATORP",
+          "Line": 101,
+          "Name": "LGIPOL01",
+          "Program": "LGIPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes)",
+          "Group": "GENATORP",
+          "Line": 104,
+          "Name": "LGUCUS01",
+          "Program": "LGUCUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes)",
+          "Group": "GENATORP",
+          "Line": 107,
+          "Name": "LGUPOL01",
+          "Program": "LGUPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENATORP) Description(Initial setup of TSQueue) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENATORP",
+          "Line": 111,
+          "Name": "LGSETUP",
+          "Program": "LGSETUP",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENA) Description(Message output to TSQueues) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENA",
+          "Line": 114,
+          "Name": "LGSTSQ",
+          "Program": "LGSTSQ",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 121,
+          "Name": "LGACUS01",
+          "Program": "LGACUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 123,
+          "Name": "LGAPOL01",
+          "Program": "LGAPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 125,
+          "Name": "LGAPBR01",
+          "Program": "LGAPBR01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 127,
+          "Name": "LGDPOL01",
+          "Program": "LGDPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 129,
+          "Name": "LGICUS01",
+          "Program": "LGICUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 131,
+          "Name": "LGIPOL01",
+          "Program": "LGIPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 133,
+          "Name": "LGUCUS01",
+          "Program": "LGUCUS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENAAORP",
+          "Line": 135,
+          "Name": "LGUPOL01",
+          "Program": "LGUPOL01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(DSCA)",
+          "Group": "GENAAORP",
+          "Line": 138,
+          "Name": "LGACDB01",
+          "Program": "LGACDB01",
+          "Transid": "DSCA",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(DSCA)",
+          "Group": "GENAAORP",
+          "Line": 141,
+          "Name": "LGACDB02",
+          "Program": "LGACDB02",
+          "Transid": "DSCA",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(DSPA)",
+          "Group": "GENAAORP",
+          "Line": 144,
+          "Name": "LGAPDB01",
+          "Program": "LGAPDB01",
+          "Transid": "DSPA",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(DSPD)",
+          "Group": "GENAAORP",
+          "Line": 147,
+          "Name": "LGDPDB01",
+          "Program": "LGDPDB01",
+          "Transid": "DSPD",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(DSCI)",
+          "Group": "GENAAORP",
+          "Line": 150,
+          "Name": "LGICDB01",
+          "Program": "LGICDB01",
+          "Transid": "DSCI",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(DSPI)",
+          "Group": "GENAAORP",
+          "Line": 153,
+          "Name": "LGIPDB01",
+          "Program": "LGIPDB01",
+          "Transid": "DSPI",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(DSCI)",
+          "Group": "GENAAORP",
+          "Line": 156,
+          "Name": "LGUCDB01",
+          "Program": "LGUCDB01",
+          "Transid": "DSCI",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(DSPI)",
+          "Group": "GENAAORP",
+          "Line": 159,
+          "Name": "LGUPDB01",
+          "Program": "LGUPDB01",
+          "Transid": "DSPI",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(VSCA)",
+          "Group": "GENAAORP",
+          "Line": 162,
+          "Name": "LGACVS01",
+          "Program": "LGACVS01",
+          "Transid": "VSCA",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(VSPA)",
+          "Group": "GENAAORP",
+          "Line": 165,
+          "Name": "LGAPVS01",
+          "Program": "LGAPVS01",
+          "Transid": "VSPA",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(VSPD)",
+          "Group": "GENAAORP",
+          "Line": 168,
+          "Name": "LGDPVS01",
+          "Program": "LGDPVS01",
+          "Transid": "VSPD",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(VSCI)",
+          "Group": "GENAAORP",
+          "Line": 171,
+          "Name": "LGICVS01",
+          "Program": "LGICVS01",
+          "Transid": "VSCI",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(VSPI)",
+          "Group": "GENAAORP",
+          "Line": 174,
+          "Name": "LGIPVS01",
+          "Program": "LGIPVS01",
+          "Transid": "VSPI",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(VSC1)",
+          "Group": "GENAAORP",
+          "Line": 177,
+          "Name": "LGUCVS01",
+          "Program": "LGUCVS01",
+          "Transid": "VSC1",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAAORP) Language(Cobol) DataLocation(Any) Execkey(User) Dynamic(Yes) TransID(VSP1)",
+          "Group": "GENAAORP",
+          "Line": 180,
+          "Name": "LGUPVS01",
+          "Program": "LGUPVS01",
+          "Transid": "VSP1",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 186,
+          "Name": "DSCA",
+          "Program": "DFHMIRS",
+          "Transid": "DSCA",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 188,
+          "Name": "DSCI",
+          "Program": "DFHMIRS",
+          "Transid": "DSCI",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 190,
+          "Name": "DSC1",
+          "Program": "DFHMIRS",
+          "Transid": "DSC1",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 192,
+          "Name": "DSPA",
+          "Program": "DFHMIRS",
+          "Transid": "DSPA",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 194,
+          "Name": "DSPD",
+          "Program": "DFHMIRS",
+          "Transid": "DSPD",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 196,
+          "Name": "DSPI",
+          "Program": "DFHMIRS",
+          "Transid": "DSPI",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 198,
+          "Name": "DSPU",
+          "Program": "DFHMIRS",
+          "Transid": "DSPU",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 200,
+          "Name": "DSP1",
+          "Program": "DFHMIRS",
+          "Transid": "DSP1",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 202,
+          "Name": "VSCA",
+          "Program": "DFHMIRS",
+          "Transid": "VSCA",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 204,
+          "Name": "VSCI",
+          "Program": "DFHMIRS",
+          "Transid": "VSCI",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 206,
+          "Name": "VSC1",
+          "Program": "DFHMIRS",
+          "Transid": "VSC1",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 208,
+          "Name": "VSPA",
+          "Program": "DFHMIRS",
+          "Transid": "VSPA",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 210,
+          "Name": "VSPD",
+          "Program": "DFHMIRS",
+          "Transid": "VSPD",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 212,
+          "Name": "VSPI",
+          "Program": "DFHMIRS",
+          "Transid": "VSPI",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORT) Program(DFHMIRS) Profile(DFHCICSA)",
+          "Group": "GENADORT",
+          "Line": 214,
+          "Name": "VSP1",
+          "Program": "DFHMIRS",
+          "Transid": "VSP1",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 217,
+          "Name": "LGACDB01",
+          "Program": "LGACDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 219,
+          "Name": "LGACDB02",
+          "Program": "LGACDB02",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 221,
+          "Name": "LGAPDB01",
+          "Program": "LGAPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 223,
+          "Name": "LGDPDB01",
+          "Program": "LGDPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 225,
+          "Name": "LGICDB01",
+          "Program": "LGICDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 227,
+          "Name": "LGIPDB01",
+          "Program": "LGIPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 229,
+          "Name": "LGUCDB01",
+          "Program": "LGUCDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 231,
+          "Name": "LGUPDB01",
+          "Program": "LGUPDB01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 233,
+          "Name": "LGACVS01",
+          "Program": "LGACVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 235,
+          "Name": "LGAPVS01",
+          "Program": "LGAPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 237,
+          "Name": "LGDPVS01",
+          "Program": "LGDPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 239,
+          "Name": "LGICVS01",
+          "Program": "LGICVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 241,
+          "Name": "LGIPVS01",
+          "Program": "LGIPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 243,
+          "Name": "LGUCVS01",
+          "Program": "LGUCVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENADORP) Language(Cobol) DataLocation(Any) Execkey(User)",
+          "Group": "GENADORP",
+          "Line": 245,
+          "Name": "LGUPVS01",
+          "Program": "LGUPVS01",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENA) DSname(<USRHLQ>.GENAPP.KSDSCUST) Recordsize(82) Keylength(10) Status(Enabled) Opentime(Firstref)",
+          "DSNAME": "<USRHLQ>.GENAPP.KSDSCUST",
+          "Group": "GENA",
+          "Key Length": 10,
+          "Line": 263,
+          "Name": "KSDSCUST",
+          "Record Size": 82,
+          "Type": "FILE"
+        },
+        {
+          "Attributes": "Group(GENA) DSname(<USRHLQ>.GENAPP.KSDSPOLY) Recordsize(64) Keylength(21) Status(Enabled) Opentime(Firstref)",
+          "DSNAME": "<USRHLQ>.GENAPP.KSDSPOLY",
+          "Group": "GENA",
+          "Key Length": 21,
+          "Line": 269,
+          "Name": "KSDSPOLY",
+          "Record Size": 64,
+          "Type": "FILE"
+        },
+        {
+          "Attributes": "Group(GENA) Description(GRS for GENAPP) ENQscope(GENA) ENQname(GENACNTL)",
+          "Group": "GENA",
+          "Line": 276,
+          "Name": "GENAMOD",
+          "Type": "ENQMODEL"
+        }
+      ],
+      "jcl/cics-genapp/cdef124.jcl": [
+        {
+          "Attributes": "Group(GENAWSRV) Portnumber(4321) Transaction(CWXN) Protocol(HTTP) URM(NONE)",
+          "Group": "GENAWSRV",
+          "Line": 21,
+          "Name": "GENATCP1",
+          "Transid": "CWXN",
+          "Type": "TCPIPSERVICE"
+        },
+        {
+          "Attributes": "Group(GENAWSRV) Configfile(/usr/lpp/cicsts/cics660/samples/pipelines/basicsoap11* provider.xml) Shelf(/var/cicstsge/) WSdir(/u/s8smith/genapp/wsdir) /*",
+          "Group": "GENAWSRV",
+          "Line": 26,
+          "Name": "GENAPIP1",
+          "Type": "PIPELINE"
+        }
+      ],
+      "jcl/cics-genapp/cdef125.jcl": [
+        {
+          "Attributes": "Group(GENAEVNT)",
+          "Group": "GENAEVNT",
+          "Line": 21,
+          "Name": "LGASTAT1",
+          "Program": "LGASTAT1",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAEVNT)",
+          "Group": "GENAEVNT",
+          "Line": 22,
+          "Name": "LGWEBST5",
+          "Program": "LGWEBST5",
+          "Type": "PROGRAM"
+        },
+        {
+          "Attributes": "Group(GENAEVNT) Program(LGASTAT1)",
+          "Group": "GENAEVNT",
+          "Line": 25,
+          "Name": "LGST",
+          "Program": "LGASTAT1",
+          "Transid": "LGST",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENAEVNT) Program(LGWEBST5)",
+          "Group": "GENAEVNT",
+          "Line": 27,
+          "Name": "SSST",
+          "Program": "LGWEBST5",
+          "Transid": "SSST",
+          "Type": "TRANSACTION"
+        },
+        {
+          "Attributes": "Group(GENAEVNT) BundleDir(/u/s8smith/genapp/genapp) /*",
+          "Group": "GENAEVNT",
+          "Line": 31,
+          "Name": "GENAEV01",
+          "Type": "BUNDLE"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "10. Mainframe System Facts",
+    "CSD Resources"
+  ],
+  "shard": "jcl"
+}

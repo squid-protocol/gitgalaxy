@@ -1,0 +1,36 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": "None Detected"
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "None Detected",
+      "solidity/openzeppelin/ReentrancyGuard.sol": "None Detected",
+      "solidity/openzeppelin/StorageSlot.sol": "None Detected"
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "None Detected",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "None Detected",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "None Detected",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "None Detected",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "None Detected",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "None Detected",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "None Detected"
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": "None Detected",
+      "solidity/solady_utils/src_Milady.sol": "None Detected",
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": "None Detected",
+      "solidity/solady_utils/src_utils_Base58.sol": "None Detected",
+      "solidity/solady_utils/src_utils_ECDSA.sol": "None Detected",
+      "solidity/solady_utils/src_utils_Initializable.sol": "None Detected",
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "None Detected",
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "solidity"
+}

@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "nix": {
+      "nix/SOURCES.md": 1
+    },
+    "nix/angular_nix": {
+      "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": 2,
+      "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": 2,
+      "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": 2,
+      "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": 2,
+      "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": 2,
+      "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": 2,
+      "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": 2
+    },
+    "nix/bun": {
+      "nix/bun/LICENSE.md": 1,
+      "nix/bun/flake.nix": 2,
+      "nix/bun/shell.nix": 2
+    },
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": 1,
+      "nix/ghostty/default.nix": 2,
+      "nix/ghostty/flake.nix": 2,
+      "nix/ghostty/shell.nix": 2
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Lock Tier"
+  ],
+  "shard": "nix"
+}

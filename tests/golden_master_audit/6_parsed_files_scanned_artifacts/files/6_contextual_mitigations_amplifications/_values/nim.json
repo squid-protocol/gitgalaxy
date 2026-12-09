@@ -1,0 +1,25 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": "None Detected"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/async.nim": "None Detected",
+      "nim/nim_stdlib/asyncstreams.nim": "None Detected",
+      "nim/nim_stdlib/cgi.nim": "None Detected",
+      "nim/nim_stdlib/collections_chains.nim": "None Detected",
+      "nim/nim_stdlib/collections_hashcommon.nim": "None Detected",
+      "nim/nim_stdlib/collections_intsets.nim": "None Detected",
+      "nim/nim_stdlib/collections_rtarrays.nim": "None Detected",
+      "nim/nim_stdlib/colors.nim": "None Detected",
+      "nim/nim_stdlib/complex.nim": "None Detected",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "None Detected",
+      "nim/nim_stdlib/copying.txt": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "nim"
+}

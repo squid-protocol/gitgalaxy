@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "db2_sql": {
+      "db2_sql/SOURCES.md": "Neutral / No Indentation"
+    },
+    "db2_sql/carddemo_ddl": {
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_AUTHFRDS.ddl": "Spaces",
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_XAUTHFRD.ddl": "Spaces",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYCAT.ddl": "Spaces",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYPE.ddl": "Spaces",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYCAT.ddl": "Spaces",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYPE.ddl": "Spaces"
+    },
+    "db2_sql/db2unit": {
+      "db2_sql/db2unit/00-Prereqs.sql": "Spaces",
+      "db2_sql/db2unit/01-ObjectsAdmin.sql": "Spaces",
+      "db2_sql/db2unit/02-Objects.sql": "Spaces",
+      "db2_sql/db2unit/03-Headers.sql": "Spaces",
+      "db2_sql/db2unit/06-AssertsNoMessage.sql": "Spaces",
+      "db2_sql/db2unit/07-Version.sql": "Spaces",
+      "db2_sql/db2unit/98-Clean.sql": "Spaces",
+      "db2_sql/db2unit/99-CleanAdmin.sql": "Neutral / No Indentation",
+      "db2_sql/db2unit/LICENSE.txt": "Neutral / No Indentation",
+      "db2_sql/db2unit/PROVENANCE.md": "Neutral / No Indentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "db2_sql"
+}

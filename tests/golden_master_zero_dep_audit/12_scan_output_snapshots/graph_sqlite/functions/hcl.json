@@ -1,0 +1,33 @@
+{
+  "items": {
+    "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": "3d75b4e01d5c",
+    "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": "700b3a12cc35",
+    "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": "ecfa94ae9401",
+    "hcl/terraform_aws_vpc/examples_complete_main.tf": "baa564a79c86",
+    "hcl/terraform_aws_vpc/examples_complete_outputs.tf": "512e2ca70aa2",
+    "hcl/terraform_aws_vpc/examples_complete_versions.tf": "ecfa94ae9401",
+    "hcl/terraform_aws_vpc/examples_flow-log_main.tf": "bb5d761d6603",
+    "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": "0b8f676ffd7a",
+    "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": "ecfa94ae9401",
+    "hcl/terraform_aws_vpc/examples_ipam_main.tf": "9c1e5124d5db",
+    "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": "2c37384c4421",
+    "hcl/terraform_aws_vpc/examples_ipam_versions.tf": "ecfa94ae9401",
+    "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": "5b13dc4324cb",
+    "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": "2c37384c4421",
+    "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": "ecfa94ae9401",
+    "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": "829147c0c3c3",
+    "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": "2c37384c4421",
+    "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": "ecfa94ae9401",
+    "hcl/terraform_aws_vpc/examples_issues_main.tf": "889ace81ea67",
+    "hcl/terraform_aws_vpc/examples_issues_outputs.tf": "69d1fb310025",
+    "hcl/terraform_aws_vpc/examples_issues_versions.tf": "ecfa94ae9401",
+    "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": "d7a6961f71d9",
+    "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": "2c37384c4421"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "hcl"
+}

@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": "Large Core Modules (3)",
+      "tcl/macports_port_api/library.tcl": "Parameter Forwarders Files",
+      "tcl/macports_port_api/portactivate.tcl": "Large Core Modules (2)",
+      "tcl/macports_port_api/portbuild.tcl": "Compute Cores Files",
+      "tcl/macports_port_api/portbump.tcl": "Large Core Modules (3)",
+      "tcl/macports_port_api/portchecksum.tcl": "Parameter Forwarders Files",
+      "tcl/macports_port_api/portclean.tcl": "Large Core Modules (2)",
+      "tcl/macports_port_api/portdeactivate.tcl": "Large Core Modules (2)",
+      "tcl/macports_port_api/portdepends.tcl": "Compute Cores Files",
+      "tcl/macports_port_api/portdestroot.tcl": "Large Core Modules (2)",
+      "tcl/macports_port_api/portdistcheck.tcl": "Compute Cores Files",
+      "tcl/macports_port_api/portdistfiles.tcl": "Large Core Modules (2)",
+      "tcl/macports_port_api/portextract.tcl": "Compute Cores Files",
+      "tcl/macports_port_api/portfetch.tcl": "Large Core Modules (2)",
+      "tcl/macports_port_api/portinstall.tcl": "Large Core Modules (3)",
+      "tcl/macports_port_api/portlint.tcl": "Compute Cores Files",
+      "tcl/macports_port_api/portlivecheck.tcl": "Large Core Modules (3)",
+      "tcl/macports_port_api/portload.tcl": "Large Core Modules (2)",
+      "tcl/macports_port_api/portmain.tcl": "Large Core Modules (3)"
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": "Parameter Forwarders Files",
+      "tcl/macports_registry/depends.tcl": "Large Core Modules",
+      "tcl/macports_registry/entry.tcl": "Large Core Modules",
+      "tcl/macports_registry/portimage.tcl": "Many-Argument Workhorses Files",
+      "tcl/macports_registry/portuninstall.tcl": "Many-Argument Workhorses Files",
+      "tcl/macports_registry/receipt_flat.tcl": "Large Core Modules (3)",
+      "tcl/macports_registry/receipt_sqlite.tcl": "Large Core Modules (3)",
+      "tcl/macports_registry/registry.tcl": "Parameter Forwarders Files",
+      "tcl/macports_registry/registry_util.tcl": "Parameter Forwarders Files"
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": "Data / Markup / Trivial",
+      "tcl/sqlite/README.md": "Data / Markup / Trivial",
+      "tcl/sqlite/malloc_common.tcl": "Large Core Modules (3)",
+      "tcl/sqlite/speedtest.tcl": "Declarative / Non-Code",
+      "tcl/sqlite/tester.tcl": "Large Core Modules (3)",
+      "tcl/sqlite/testrunner.tcl": "Large Core Modules (3)"
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": "Data / Markup / Trivial"
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": "Data / Markup / Trivial"
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": "Data / Markup / Trivial"
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": "Data / Markup / Trivial"
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": "Data / Markup / Trivial"
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": "Data / Markup / Trivial"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "tcl"
+}

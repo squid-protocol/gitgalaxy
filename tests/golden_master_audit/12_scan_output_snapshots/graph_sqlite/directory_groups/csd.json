@@ -1,0 +1,14 @@
+{
+  "items": {
+    "csd": "73e5365bc0a2",
+    "csd/carddemo": "8964d815a898",
+    "csd/cbsa": "18cd43a59a07",
+    "csd/z_sms_gateway": "663e5dfa651a"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "csd"
+}

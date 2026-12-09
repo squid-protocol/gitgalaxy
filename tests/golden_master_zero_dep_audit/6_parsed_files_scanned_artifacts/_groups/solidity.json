@@ -1,0 +1,144 @@
+{
+  "groups": {
+    "solidity": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "solidity/SOURCES.md"
+      ]
+    },
+    "solidity/openzeppelin": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.24%",
+        "Cognitive Load Exposure": "5.31%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "5.36%",
+        "Error & Exception Exposure": "46.7%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "26.83%",
+        "Tech Debt Exposure": "74.64%",
+        "Testing Exposure": "24.6%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 470.82,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_12": "14.3%",
+        "file_cluster_16": "57.1%",
+        "file_cluster_7": "28.6%"
+      },
+      "File Count": 7,
+      "Files": [
+        "solidity/openzeppelin/AccessControl.sol",
+        "solidity/openzeppelin/CrosschainRemoteExecutor.sol",
+        "solidity/openzeppelin/ERC2771Forwarder.sol",
+        "solidity/openzeppelin/Governor.sol",
+        "solidity/openzeppelin/Proxy.sol",
+        "solidity/openzeppelin/ReentrancyGuard.sol",
+        "solidity/openzeppelin/StorageSlot.sol"
+      ]
+    },
+    "solidity/openzeppelin_tokens": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.43%",
+        "Cognitive Load Exposure": "6.88%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "2.5%",
+        "Error & Exception Exposure": "16.53%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "28.69%",
+        "Tech Debt Exposure": "84.55%",
+        "Testing Exposure": "10.14%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 234.82,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "20.0%",
+        "file_cluster_12": "20.0%",
+        "file_cluster_15": "30.0%",
+        "file_cluster_16": "20.0%",
+        "file_cluster_2": "10.0%"
+      },
+      "File Count": 10,
+      "Files": [
+        "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol",
+        "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol",
+        "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol",
+        "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol",
+        "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol",
+        "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol",
+        "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol",
+        "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol",
+        "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol",
+        "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol"
+      ]
+    },
+    "solidity/solady_utils": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.08%",
+        "Cognitive Load Exposure": "9.9%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "10.47%",
+        "Error & Exception Exposure": "47.66%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "45.83%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "4.64%",
+        "Tech Debt Exposure": "44.44%",
+        "Testing Exposure": "40.98%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 901.04,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "8.3%",
+        "file_cluster_12": "33.3%",
+        "file_cluster_2": "8.3%",
+        "file_cluster_7": "41.7%",
+        "file_cluster_9": "8.3%"
+      },
+      "File Count": 12,
+      "Files": [
+        "solidity/solady_utils/LICENSE.txt",
+        "solidity/solady_utils/src_Milady.sol",
+        "solidity/solady_utils/src_accounts_LibEIP7702.sol",
+        "solidity/solady_utils/src_auth_OwnableRoles.sol",
+        "solidity/solady_utils/src_utils_Base58.sol",
+        "solidity/solady_utils/src_utils_ECDSA.sol",
+        "solidity/solady_utils/src_utils_Initializable.sol",
+        "solidity/solady_utils/src_utils_LibRLP.sol",
+        "solidity/solady_utils/src_utils_MetadataReaderLib.sol",
+        "solidity/solady_utils/src_utils_SafeCastLib.sol",
+        "solidity/solady_utils/src_utils_clz_LibRLP.sol",
+        "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "solidity"
+}

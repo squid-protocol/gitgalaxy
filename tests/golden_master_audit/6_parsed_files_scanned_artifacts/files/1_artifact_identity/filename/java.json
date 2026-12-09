@@ -1,0 +1,34 @@
+{
+  "groups": {
+    "java": {
+      "java/SOURCES.md": "SOURCES.md"
+    },
+    "java/flutter_android_editing_tests": {
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": "InputConnectionAdaptorTest.java"
+    },
+    "java/jenkins_cli": {
+      "java/jenkins_cli/LICENSE.txt": "LICENSE.txt",
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": "SetBuildDescriptionCommand.java"
+    },
+    "java/selenium_grid_session_queue": {
+      "java/selenium_grid_session_queue/NOTICE": "NOTICE",
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": "RemoteNewSessionQueue.java"
+    },
+    "java/springboot": {
+      "java/springboot/AutoConfigurationImportSelector.java": "AutoConfigurationImportSelector.java",
+      "java/springboot/Binder.java": "Binder.java",
+      "java/springboot/JarLauncher.java": "JarLauncher.java",
+      "java/springboot/LICENSE.txt": "LICENSE.txt",
+      "java/springboot/OnClassCondition.java": "OnClassCondition.java",
+      "java/springboot/ServletWebServerApplicationContext.java": "ServletWebServerApplicationContext.java",
+      "java/springboot/SpringApplication.java": "SpringApplication.java",
+      "java/springboot/WebMvcAutoConfiguration.java": "WebMvcAutoConfiguration.java"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "java"
+}

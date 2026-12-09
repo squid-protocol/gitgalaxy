@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "hlo": {
+      "hlo/SOURCES.md": 0
+    },
+    "hlo/xla/gpu_emitters": {
+      "hlo/xla/gpu_emitters/f4e2m1fn_intrinsics.hlo": 0,
+      "hlo/xla/gpu_emitters/reduction_groups_two_in_same_group.hlo": 0,
+      "hlo/xla/gpu_emitters/side_output.hlo": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Event Channels (emit/subscribe/poll)"
+  ],
+  "shard": "hlo"
+}

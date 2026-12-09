@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": 1.0
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": 406.66,
+      "elixir/elixir_stdlib/agent.ex": 70.24,
+      "elixir/elixir_stdlib/agent_server.ex": 30.4,
+      "elixir/elixir_stdlib/application.ex": 209.68,
+      "elixir/elixir_stdlib/atom.ex": 5.9,
+      "elixir/elixir_stdlib/base.ex": 820.1,
+      "elixir/elixir_stdlib/behaviour.ex": 62.08,
+      "elixir/elixir_stdlib/bitwise.ex": 33.84,
+      "elixir/elixir_stdlib/calendar.ex": 223.84,
+      "elixir/elixir_stdlib/calendar_date.ex": 244.84,
+      "elixir/elixir_stdlib/calendar_date_range.ex": 74.82,
+      "elixir/elixir_stdlib/calendar_duration.ex": 105.72,
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 236.14,
+      "elixir/elixir_stdlib/calendar_time.ex": 180.74,
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": 8.78,
+      "elixir/elixir_stdlib/code_fragment.ex": 741.7
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": 7.82,
+      "elixir/elixir_tests/agent_test.exs": 85.58,
+      "elixir/elixir_tests/application_test.exs": 21.6,
+      "elixir/elixir_tests/atom_test.exs": 1.52
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": 1.0,
+      "elixir/phoenix_framework/channel.ex": 56.76,
+      "elixir/phoenix_framework/channel_server.ex": 263.9,
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": 28.12,
+      "elixir/phoenix_framework/code_reloader_proxy.ex": 45.4,
+      "elixir/phoenix_framework/code_reloader_server.ex": 229.84,
+      "elixir/phoenix_framework/config.ex": 89.24,
+      "elixir/phoenix_framework/controller_pipeline.ex": 104.08,
+      "elixir/phoenix_framework/debug.ex": 49.52,
+      "elixir/phoenix_framework/digester.ex": 171.1,
+      "elixir/phoenix_framework/digester_compressor.ex": 24.84,
+      "elixir/phoenix_framework/digester_gzip.ex": 6.92,
+      "elixir/phoenix_framework/endpoint.ex": 192.24,
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 61.94
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Structural Magnitude"
+  ],
+  "shard": "elixir"
+}

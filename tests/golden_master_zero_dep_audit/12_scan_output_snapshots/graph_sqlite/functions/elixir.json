@@ -1,0 +1,42 @@
+{
+  "items": {
+    "elixir/elixir_stdlib/access.ex": "1c18b25159d3",
+    "elixir/elixir_stdlib/agent.ex": "103f163ec5b7",
+    "elixir/elixir_stdlib/agent_server.ex": "dc69be8e6ec6",
+    "elixir/elixir_stdlib/application.ex": "122e5d6977a1",
+    "elixir/elixir_stdlib/atom.ex": "6156ceab9e1a",
+    "elixir/elixir_stdlib/base.ex": "dd5f9c1bd9b5",
+    "elixir/elixir_stdlib/behaviour.ex": "ba1b784b9a6b",
+    "elixir/elixir_stdlib/bitwise.ex": "b84e5b1d6e11",
+    "elixir/elixir_stdlib/calendar.ex": "8f2ad2bb44bb",
+    "elixir/elixir_stdlib/calendar_date.ex": "b67b6f1b3f2f",
+    "elixir/elixir_stdlib/calendar_date_range.ex": "9e97fa228ccc",
+    "elixir/elixir_stdlib/calendar_duration.ex": "1d67b48e7a64",
+    "elixir/elixir_stdlib/calendar_naive_datetime.ex": "797589daa2e7",
+    "elixir/elixir_stdlib/calendar_time.ex": "4dcd51a4035e",
+    "elixir/elixir_stdlib/calendar_time_zone_database.ex": "93d49107e67f",
+    "elixir/elixir_stdlib/code_fragment.ex": "9052036b7f98",
+    "elixir/elixir_tests/access_test.exs": "31338999d8f2",
+    "elixir/elixir_tests/agent_test.exs": "e9af1dd057af",
+    "elixir/elixir_tests/application_test.exs": "3f56e73fbf46",
+    "elixir/elixir_tests/atom_test.exs": "1b8214c13adb",
+    "elixir/phoenix_framework/channel.ex": "73a902837e1b",
+    "elixir/phoenix_framework/channel_server.ex": "a1f4c1857a68",
+    "elixir/phoenix_framework/code_reloader_mix_listener.ex": "4031ec8cbad0",
+    "elixir/phoenix_framework/code_reloader_proxy.ex": "015a59598ee7",
+    "elixir/phoenix_framework/code_reloader_server.ex": "dfaf2a054c9c",
+    "elixir/phoenix_framework/config.ex": "6ce8794fec0a",
+    "elixir/phoenix_framework/controller_pipeline.ex": "5dee55ecb727",
+    "elixir/phoenix_framework/debug.ex": "3c2e0f67a6d8",
+    "elixir/phoenix_framework/digester.ex": "1cdb088f35a3",
+    "elixir/phoenix_framework/digester_gzip.ex": "0e09846a579f",
+    "elixir/phoenix_framework/endpoint.ex": "c1541fa3a4f2",
+    "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "00c7e78b107c"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "elixir"
+}

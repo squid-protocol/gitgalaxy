@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "fortran": {
+      "fortran/SOURCES.md": "Prose Extension (.md)"
+    },
+    "fortran/fpm_fortran": {
+      "fortran/fpm_fortran/app_main.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/fpm_fortran/example_packages_auto_with_nondefault_main_app_non_default_name.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/fpm_fortran/example_packages_features_with_dependency_app_main.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/fpm_fortran/example_packages_hello_world_app_main.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/fpm_fortran/src_fpm_environment.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "fortran/stdlib_fortran": {
+      "fortran/stdlib_fortran/example_ansi_example_ansi_color.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/stdlib_fortran/example_bitsets_example_bitsets_read_bitset.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/stdlib_fortran/example_hashmaps_example_hashmaps_fnv_1_hasher.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/stdlib_fortran/example_linalg_example_is_symmetric.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/stdlib_fortran/example_linalg_example_state1.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/stdlib_fortran/example_quadrature_example_simps_weights.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/stdlib_fortran/example_specialmatrices_example_specialmatrices_dp_spmv.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/stdlib_fortran/example_system_example_make_directory.f90": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "fortran/wrf": {
+      "fortran/wrf/LICENSE.txt": "Prose Extension (.txt)",
+      "fortran/wrf/cleanCMake.sh": "Absolute Consensus (Ext + Shebang)",
+      "fortran/wrf/configure_reader.py": "Single Indicator (Shebang)",
+      "fortran/wrf/gen_be_wrapper.ksh": "Absolute Consensus (Ext + Shebang)",
+      "fortran/wrf/module_configure.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf/module_domain.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf/module_initialize_real.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf/module_physics_init.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf/module_sf_noahdrv.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf/regtest.csh": "Absolute Consensus (Ext + Shebang)",
+      "fortran/wrf/regtest_hwrf.csh": "Absolute Consensus (Ext + Shebang)",
+      "fortran/wrf/regtest_nmmnest.csh": "Absolute Consensus (Ext + Shebang)",
+      "fortran/wrf/run_convert_e2c.ksh": "Absolute Consensus (Ext + Shebang)",
+      "fortran/wrf/sourcetree.py": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "fortran/wrf/wrf_timeseries.F": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/LICENSE.txt": "Prose Extension (.txt)",
+      "fortran/wrf_physics/phys_ccpp_kind_types.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf_physics/phys_module_bl_qnsepbl.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf_physics/phys_module_diag_pld.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf_physics/phys_module_sf_myjsfc.F": "Absolute Consensus (Ext + Internal Signature)",
+      "fortran/wrf_physics/phys_module_sf_sfcdiags.F": "Absolute Consensus (Ext + Internal Signature)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "fortran"
+}

@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": "0.0%"
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": "0.0%",
+      "matlab/eeglab/eeg_eval.m": "27.0%",
+      "matlab/eeglab/eeglab.m": "23.3%",
+      "matlab/eeglab/eegobj.m": "30.8%",
+      "matlab/eeglab/pop_loadset.m": "29.7%",
+      "matlab/eeglab/runica.m": "30.4%",
+      "matlab/eeglab/supergui.m": "24.9%"
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": "0.0%",
+      "matlab/fieldtrip_core/ft_analysispipeline.m": "28.3%",
+      "matlab/fieldtrip_core/ft_annotate.m": "5.0%",
+      "matlab/fieldtrip_core/ft_anonymizedata.m": "14.3%",
+      "matlab/fieldtrip_core/ft_appenddata.m": "35.9%",
+      "matlab/fieldtrip_core/ft_appendfreq.m": "38.4%",
+      "matlab/fieldtrip_core/ft_appendlayout.m": "25.1%",
+      "matlab/fieldtrip_core/ft_appendsens.m": "31.5%",
+      "matlab/fieldtrip_core/ft_appendsource.m": "37.0%",
+      "matlab/fieldtrip_core/ft_appendspike.m": "23.0%",
+      "matlab/fieldtrip_core/ft_appendtimelock.m": "32.1%"
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": "0.0%",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": "25.6%",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": "37.6%",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": "29.4%",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": "17.1%",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": "33.6%",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": "24.7%",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": "20.5%",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": "23.5%",
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": "21.4%",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": "28.6%",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": "59.3%",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": "37.1%"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Control Flow Ratio"
+  ],
+  "shard": "matlab"
+}

@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "php/guzzle": {
+      "php/guzzle/Client.php": "7 instances",
+      "php/guzzle/CurlFactory.php": "3 instances",
+      "php/guzzle/CurlMultiHandler.php": "1 instances",
+      "php/guzzle/StreamHandler.php": "1 instances"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Model.php": "2 instances"
+    },
+    "php/magento2": {
+      "php/magento2/Mysql.php": "3 instances"
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": "1 instances",
+      "php/symfony/ContainerBuilder.php": "8 instances",
+      "php/symfony/Parser.php": "1 instances",
+      "php/symfony/Request.php": "2 instances",
+      "php/symfony/Router.php": "1 instances"
+    },
+    "php/wordpress": {
+      "php/wordpress/class-wp-query.php": "3 instances",
+      "php/wordpress/wp-settings.php": "11 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "php"
+}

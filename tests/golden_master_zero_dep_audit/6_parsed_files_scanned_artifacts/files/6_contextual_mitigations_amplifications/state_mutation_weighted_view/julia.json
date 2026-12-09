@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": 19,
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": 19,
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": 39,
+      "julia/dataframes_jl/abstractdataframe_show.jl": 6,
+      "julia/dataframes_jl/abstractdataframe_sort.jl": 19,
+      "julia/dataframes_jl/abstractdataframe_subset.jl": 19,
+      "julia/dataframes_jl/dataframe_dataframe.jl": 68,
+      "julia/dataframes_jl/dataframe_insertion.jl": 200,
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": 6,
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": 22,
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": 9,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 6,
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 48,
+      "julia/dataframes_jl/groupeddataframe_utils.jl": 7,
+      "julia/dataframes_jl/join_core.jl": 60,
+      "julia/dataframes_jl/other_broadcasting.jl": 37,
+      "julia/dataframes_jl/other_index.jl": 78
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "julia"
+}

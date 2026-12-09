@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "go": {
+      "go/SOURCES.md": "Prose Extension (.md)"
+    },
+    "go/core": {
+      "go/core/PATENTS": "Metadata Anchor (PATENTS)",
+      "go/core/main.go": "Single Indicator (Ext: .go)",
+      "go/core/mgc.go": "Single Indicator (Ext: .go)",
+      "go/core/mutex.go": "Single Indicator (Ext: .go)",
+      "go/core/proc.go": "Single Indicator (Ext: .go)",
+      "go/core/server.go": "Single Indicator (Ext: .go)",
+      "go/core/syscall_linux.go": "Single Indicator (Ext: .go)",
+      "go/core/value.go": "Single Indicator (Ext: .go)"
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": "Single Indicator (Ext: .go)"
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": "Single Indicator (Ext: .go)",
+      "go/kubernetes/generic.go": "Single Indicator (Ext: .go)",
+      "go/kubernetes/kubelet.go": "Single Indicator (Ext: .go)",
+      "go/kubernetes/options.go": "Single Indicator (Ext: .go)",
+      "go/kubernetes/proxier.go": "Single Indicator (Ext: .go)",
+      "go/kubernetes/replica_set.go": "Single Indicator (Ext: .go)",
+      "go/kubernetes/scheduler.go": "Single Indicator (Ext: .go)"
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "Single Indicator (Ext: .go)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "go"
+}

@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "erlang": {
+      "erlang/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": "file_cluster_0",
+      "erlang/cowboy_http_server/cowboy_app.erl": "file_cluster_0",
+      "erlang/cowboy_http_server/cowboy_children.erl": "file_cluster_0",
+      "erlang/cowboy_http_server/cowboy_clear.erl": "file_cluster_0",
+      "erlang/cowboy_http_server/cowboy_clock.erl": "file_cluster_0",
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": "file_cluster_15",
+      "erlang/cowboy_http_server/cowboy_constraints.erl": "file_cluster_12",
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": "file_cluster_15",
+      "erlang/cowboy_http_server/cowboy_handler.erl": "file_cluster_0",
+      "erlang/cowboy_http_server/cowboy_http3.erl": "file_cluster_4",
+      "erlang/cowboy_http_server/cowboy_loop.erl": "file_cluster_0",
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": "file_cluster_4",
+      "erlang/cowboy_http_server/cowboy_middleware.erl": "file_cluster_0",
+      "erlang/cowboy_http_server/cowboy_quicer.erl": "file_cluster_0",
+      "erlang/cowboy_http_server/cowboy_req.erl": "file_cluster_0",
+      "erlang/cowboy_http_server/cowboy_router.erl": "file_cluster_15"
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": "file_cluster_0",
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": "file_cluster_0",
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": "file_cluster_0",
+      "erlang/ranch_socket_pool/ranch_app.erl": "file_cluster_0",
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": "file_cluster_4",
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": "file_cluster_0",
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": "file_cluster_13",
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": "file_cluster_0",
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": "file_cluster_0",
+      "erlang/ranch_socket_pool/ranch_protocol.erl": "file_cluster_0",
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": "file_cluster_4",
+      "erlang/ranch_socket_pool/ranch_server.erl": "file_cluster_0"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "erlang"
+}

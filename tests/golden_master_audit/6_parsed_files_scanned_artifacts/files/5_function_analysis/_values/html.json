@@ -1,0 +1,636 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": []
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": [],
+      "html/angular_adev_templates/app.component.html": [],
+      "html/angular_adev_templates/navigation.component.html": [],
+      "html/angular_adev_templates/playground.component.html": [],
+      "html/angular_adev_templates/update.component.html": []
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": [],
+      "html/baseline/control_standard.html": []
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": [],
+      "html/cesium_sandcastle/HelloWorld.html": [],
+      "html/cesium_sandcastle/LICENSE.md": [],
+      "html/cesium_sandcastle/bucket.html": [],
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 60,
+          "Function Name": "startup",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 32,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 29,
+          "Structural Impact": 2.4
+        }
+      ]
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": [],
+      "html/cpython_jinja/download.html": [],
+      "html/cpython_jinja/layout.html": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 40,
+          "Function Name": "media",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 40,
+          "Structural Impact": 2.0
+        }
+      ],
+      "html/cpython_jinja/search.html": []
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": [],
+      "html/html5_boilerplate/dist_404.html": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 52,
+          "Function Name": "media",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 40,
+          "Structural Impact": 2.6
+        }
+      ],
+      "html/html5_boilerplate/dist_index.html": [],
+      "html/html5_boilerplate/src_404.html": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 52,
+          "Function Name": "media",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 40,
+          "Structural Impact": 2.6
+        }
+      ],
+      "html/html5_boilerplate/src_index.html": []
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": [],
+      "html/jquery_test_fixtures/csp-nonce.html": [],
+      "html/jquery_test_fixtures/iframe.html": [],
+      "html/jquery_test_fixtures/name.html": [],
+      "html/jquery_test_fixtures/qunit-fixture.html": [],
+      "html/jquery_test_fixtures/table.html": [],
+      "html/jquery_test_fixtures/trusted-html.html": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 44,
+          "Function Name": "runTests",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 23,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 22,
+          "Structural Impact": 4.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 50,
+          "Function Name": "createHTML",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 48,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 55,
+          "Function Name": "wrapInTrustedHtml",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 53,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 67,
+          "Function Name": "toString",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 65,
+          "Structural Impact": 1.1
+        }
+      ]
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": [],
+      "html/odoo_mako/mako_footer.html": [],
+      "html/odoo_mako/mako_header.html": [],
+      "html/odoo_mako/status_display.html": []
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": [],
+      "html/playwright_dom_fixtures/dynamic-oopif.html": [
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 24,
+          "Function Name": "goRemote",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 18,
+          "Structural Impact": 4.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "goLocal",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 14,
+          "Structural Impact": 1.1
+        }
+      ],
+      "html/playwright_dom_fixtures/headings.html": [],
+      "html/playwright_dom_fixtures/historyapi.html": [],
+      "html/playwright_dom_fixtures/overflow-large.html": [],
+      "html/playwright_dom_fixtures/window-stop.html": []
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": [],
+      "html/polyglot_emscripten/pyrepl_index.html": []
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": [],
+      "html/polyglot_odoo/database_manager.qweb.html": []
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": [],
+      "html/polyglot_vscode/vscode_builtin.html": []
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": [],
+      "html/revealjs_decks/auto-animate.html": [],
+      "html/revealjs_decks/barebones.html": [],
+      "html/revealjs_decks/demo.html": [],
+      "html/revealjs_decks/math.html": []
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 146,
+          "Function Name": "init",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 75,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 72,
+          "Structural Impact": 3.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 177,
+          "Function Name": "animate",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 21,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 157,
+          "Structural Impact": 3.0
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 155,
+          "Function Name": "onWindowResize",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 148,
+          "Structural Impact": 1.4
+        }
+      ],
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 152,
+          "Function Name": "init",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 59,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 94,
+          "Structural Impact": 4.0
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 176,
+          "Function Name": "animate",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 163,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 161,
+          "Function Name": "onWindowResize",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 154,
+          "Structural Impact": 1.4
+        }
+      ],
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 151,
+          "Function Name": "init",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 71,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 81,
+          "Structural Impact": 3.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 177,
+          "Function Name": "animate",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 164,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 160,
+          "Function Name": "onWindowResize",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 153,
+          "Structural Impact": 1.4
+        }
+      ],
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": [
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 161,
+          "Function Name": "addLines",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 61,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 101,
+          "Structural Impact": 7.2
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "75.0%",
+          "End Line": 193,
+          "Function Name": "hideLines",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 24,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 170,
+          "Structural Impact": 5.2
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 210,
+          "Function Name": "showAllLines",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 16,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 195,
+          "Structural Impact": 2.8
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 99,
+          "Function Name": "init",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 28,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 72,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 232,
+          "Function Name": "animate",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 221,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 219,
+          "Function Name": "onWindowResize",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 212,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 168,
+          "Function Name": "updateCount",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 163,
+          "Structural Impact": 1.3
+        }
+      ],
+      "html/threejs_shader_examples/webgl_custom_attributes.html": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 142,
+          "Function Name": "init",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 61,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 82,
+          "Structural Impact": 3.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 184,
+          "Function Name": "render",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 25,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 160,
+          "Structural Impact": 3.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 151,
+          "Function Name": "onWindowResize",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 144,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 158,
+          "Function Name": "animate",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 153,
+          "Structural Impact": 1.3
+        }
+      ]
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": [],
+      "html/vscode_webviews/build_builtin_index.html": [],
+      "html/vscode_webviews/github_auth_media_index.html": [],
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": [
+        {
+          "Control Flow Branches": 7,
+          "Control Flow Ratio": "58.3%",
+          "End Line": 154,
+          "Function Name": "createWorker",
+          "Has Header Comment": 0,
+          "Input Parameters": 4,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 63,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 2,
+          "Start Line": 92,
+          "Structural Impact": 21.0
+        },
+        {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "71.4%",
+          "End Line": 137,
+          "Function Name": "onmessage",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 24,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 2,
+          "Start Line": 114,
+          "Structural Impact": 9.7
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 68,
+          "Function Name": "sendError",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 59,
+          "Structural Impact": 6.2
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 84,
+          "Function Name": "onmessage",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 78,
+          "Structural Impact": 4.6
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 90,
+          "Function Name": "start",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 21,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 70,
+          "Structural Impact": 4.0
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 149,
+          "Function Name": "onmessage",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 144,
+          "Structural Impact": 3.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 142,
+          "Function Name": "onerror",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 139,
+          "Structural Impact": 1.6
+        }
+      ],
+      "html/vscode_webviews/webview_pre_index.html": [],
+      "html/vscode_webviews/workbench.html": []
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": [],
+      "html/wordpress_blocks/index.html": [],
+      "html/wordpress_blocks/page.html": [],
+      "html/wordpress_blocks/search.html": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "html"
+}

@@ -1,0 +1,332 @@
+{
+  "items": {
+    "groovy": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "groovy/fineract_gradle_plugin": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 14.38,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 88.89,
+        "safety_score": 49.13,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 44.44,
+        "state_flux": 60.97,
+        "tech_debt": 55.78,
+        "verification": 2.13
+      },
+      "file_count": 9,
+      "total_mass": 250.54
+    },
+    "groovy/flutter_android_gradle": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 19.4,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 4.17,
+        "safety_score": 56.94,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 24,
+      "total_mass": 509.1
+    },
+    "groovy/godot_android_gradle": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 15.01,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 40.0,
+        "safety_score": 47.2,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 45.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.08
+      },
+      "file_count": 10,
+      "total_mass": 302.34
+    },
+    "groovy/gradle": {
+      "avg_exposures": {
+        "api_exposure": 10.33,
+        "churn": 0.0,
+        "cognitive_load": 20.16,
+        "concurrency": 16.71,
+        "dead_code": 1.76,
+        "documentation": 98.74,
+        "safety_score": 57.57,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 58.62,
+        "tech_debt": 82.0,
+        "verification": 80.0
+      },
+      "file_count": 3,
+      "total_mass": 1062.28
+    },
+    "groovy/gradle_buildlogic_groovy": {
+      "avg_exposures": {
+        "api_exposure": 0.41,
+        "churn": 0.0,
+        "cognitive_load": 9.25,
+        "concurrency": 1.74,
+        "dead_code": 0.0,
+        "documentation": 83.75,
+        "safety_score": 38.71,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 31.81,
+        "tech_debt": 47.9,
+        "verification": 5.62
+      },
+      "file_count": 24,
+      "total_mass": 427.3
+    },
+    "groovy/gradle_dsl_snippets": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 4.99,
+        "concurrency": 1.13,
+        "dead_code": 0.0,
+        "documentation": 48.0,
+        "safety_score": 36.41,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.32
+      },
+      "file_count": 25,
+      "total_mass": 364.18
+    },
+    "groovy/gradle_integtest_specs": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 4.27,
+        "concurrency": 16.27,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 21.34,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 11.68,
+        "tech_debt": 67.85,
+        "verification": 4.9
+      },
+      "file_count": 30,
+      "total_mass": 408.1
+    },
+    "groovy/gradle_sample_task_classes": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 4.95,
+        "concurrency": 7.76,
+        "dead_code": 0.0,
+        "documentation": 75.0,
+        "safety_score": 23.35,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 17.95,
+        "tech_debt": 32.7,
+        "verification": 2.33
+      },
+      "file_count": 20,
+      "total_mass": 199.28
+    },
+    "groovy/jenkins_view_groovy": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 3.58,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 3.33,
+        "safety_score": 16.62,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 48.33,
+        "state_flux": 6.13,
+        "tech_debt": 0.86,
+        "verification": 4.81
+      },
+      "file_count": 30,
+      "total_mass": 531.86
+    },
+    "groovy/kotlin_build_gradle": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 1.44,
+        "concurrency": 0.87,
+        "dead_code": 0.41,
+        "documentation": 12.0,
+        "safety_score": 30.9,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 48.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.21
+      },
+      "file_count": 25,
+      "total_mass": 417.92
+    },
+    "groovy/retrofit_gradle": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 5.23,
+        "concurrency": 6.67,
+        "dead_code": 0.0,
+        "documentation": 6.67,
+        "safety_score": 3.93,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.67,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.15
+      },
+      "file_count": 15,
+      "total_mass": 249.9
+    },
+    "groovy/spock": {
+      "avg_exposures": {
+        "api_exposure": 2.99,
+        "churn": 0.0,
+        "cognitive_load": 40.43,
+        "concurrency": 0.0,
+        "dead_code": 1.3,
+        "documentation": 92.86,
+        "safety_score": 62.08,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 74.91,
+        "tech_debt": 42.55,
+        "verification": 60.61
+      },
+      "file_count": 4,
+      "total_mass": 810.52
+    },
+    "groovy/spock_core_groovy": {
+      "avg_exposures": {
+        "api_exposure": 0.07,
+        "churn": 0.0,
+        "cognitive_load": 9.86,
+        "concurrency": 5.88,
+        "dead_code": 0.0,
+        "documentation": 85.39,
+        "safety_score": 45.63,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 35.65,
+        "tech_debt": 58.42,
+        "verification": 6.93
+      },
+      "file_count": 17,
+      "total_mass": 362.92
+    },
+    "groovy/spock_smoke_specs": {
+      "avg_exposures": {
+        "api_exposure": 0.03,
+        "churn": 0.0,
+        "cognitive_load": 3.87,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 90.86,
+        "safety_score": 21.35,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 14.05,
+        "tech_debt": 88.82,
+        "verification": 2.32
+      },
+      "file_count": 24,
+      "total_mass": 349.26
+    },
+    "groovy/spock_specs": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 3.0,
+        "concurrency": 1.3,
+        "dead_code": 0.0,
+        "documentation": 95.56,
+        "safety_score": 12.92,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 8.93,
+        "tech_debt": 69.87,
+        "verification": 2.32
+      },
+      "file_count": 30,
+      "total_mass": 331.8
+    },
+    "groovy/spring_boot_gradle": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 3.13,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 17.86,
+        "safety_score": 51.5,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 48.21,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.22
+      },
+      "file_count": 28,
+      "total_mass": 576.98
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "groovy"
+}

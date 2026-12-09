@@ -1,0 +1,1566 @@
+{
+  "groups": {
+    "groovy/fineract_gradle_plugin": {
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": {
+        "FineractPluginExtension@28": "State Mutators"
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": {
+        "ConfluenceService@44": "Stateful Encapsulated Methods",
+        "createContent@83": "State Mutators",
+        "deleteContent@91": "State Mutators",
+        "getContent@79": "State Mutators",
+        "intercept@58": "Defensive Guards",
+        "updateContent@87": "State Mutators"
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": {
+        "EmailService@33": "State Mutators",
+        "getPasswordAuthentication@59": "Encapsulated Accessors",
+        "send@55": "Stateful Encapsulated Methods"
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": {
+        "GitService@41": "Stateful Encapsulated Methods",
+        "canLocateSigningKey@52": "Parameter Forwarders",
+        "clone@69": "Parameter Forwarders",
+        "commit@86": "Compute Cores",
+        "config@100": "State Mutators",
+        "createTag@112": "Defensive Guards",
+        "pull@80": "State Mutators",
+        "removeTag@130": "State Mutators",
+        "sign@47": "State Mutators"
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": {
+        "GpgService@50": "Compute Cores",
+        "calc@127": "Stateful Encapsulated Methods",
+        "sha512@119": "Callbacks & Closures",
+        "sign@104": "Compute Cores",
+        "sign@94": "State Mutators"
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": {
+        "JiraService@39": "Stateful Encapsulated Methods",
+        "getProjectVersions@116": "Parameter Forwarders",
+        "getProjects@112": "Interface Declarations",
+        "getVersion@120": "Parameter Forwarders",
+        "intercept@53": "Defensive Guards",
+        "search@78": "Compute Cores",
+        "serverInfo@74": "Generic / Templated Code",
+        "updateVersion@124": "State Mutators"
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": {
+        "SubversionService@37": "State Mutators",
+        "checkCancelled@49": "Annotated & Test Methods",
+        "checkout@58": "State Mutators",
+        "commit@70": "State Mutators",
+        "handleEvent@44": "State Mutators"
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": {
+        "TemplateService@35": "Stateful Encapsulated Methods",
+        "handleTemplateException@47": "Defensive Guards",
+        "render@59": "Compute Cores"
+      }
+    },
+    "groovy/flutter_android_gradle": {
+      "groovy/flutter_android_gradle/dev_benchmarks_multiple_flutters_android_app_build.gradle": {
+        "getDefaultProguardFile@42": "I/O & Config Routines"
+      }
+    },
+    "groovy/godot_android_gradle": {
+      "groovy/godot_android_gradle/java_app_build.gradle": {
+        "fileTree@54": "I/O & Config Routines"
+      },
+      "groovy/godot_android_gradle/java_editor_build.gradle": {
+        "fileTree@196": "I/O & Config Routines",
+        "generateVersionCode@61": "Interface Declarations",
+        "generateVersionName@66": "Interface Declarations",
+        "generateVersionName@83": "I/O & Config Routines",
+        "getGodotSigningPassword@125": "I/O & Config Routines"
+      },
+      "groovy/godot_android_gradle/java_lib_build.gradle": {
+        "singleVariant@170": "State Mutators",
+        "singleVariant@174": "State Mutators",
+        "singleVariant@178": "State Mutators"
+      },
+      "groovy/godot_android_gradle/java_scripts_publish-module.gradle": {
+        "templateDebug@10": "I/O & Config Routines",
+        "templateRelease@62": "I/O & Config Routines",
+        "toolsRelease@114": "I/O & Config Routines"
+      }
+    },
+    "groovy/gradle": {
+      "groovy/gradle/DefaultPluginManager.java": {
+        "AddPluginBuildOperation@275": "Stateful Encapsulated Methods",
+        "DefaultPluginManager@71": "Many-Argument Workhorses",
+        "OperationDetails@314": "Encapsulated Accessors",
+        "addImperativePlugin@89": "Generic / Templated Code",
+        "addImperativePlugin@96": "Generic / Templated Code",
+        "addPlugin@182": "Stateful Encapsulated Methods",
+        "addPluginInternal@101": "Stateful Encapsulated Methods",
+        "apply@137": "Generic / Templated Code",
+        "apply@142": "Generic / Templated Code",
+        "apply@151": "Generic / Templated Code",
+        "computeApplyPluginBuildOperationDetails@294": "Stateful Encapsulated Methods",
+        "description@289": "Annotated & Test Methods",
+        "doApply@156": "Stateful Encapsulated Methods",
+        "execute@259": "Annotated & Test Methods",
+        "findInstance@215": "Stateful Encapsulated Methods",
+        "findPlugin@242": "Generic / Templated Code",
+        "findPluginIdForClass@128": "Generic / Templated Code",
+        "getApplicationId@348": "Annotated & Test Methods",
+        "getBuildPath@343": "Annotated & Test Methods",
+        "getCustomOperationTraceSerializableModel@353": "Annotated & Test Methods",
+        "getPluginClass@327": "Annotated & Test Methods",
+        "getPluginContainer@123": "Annotated & Test Methods",
+        "getPluginId@320": "Annotated & Test Methods",
+        "getTargetPath@337": "Annotated & Test Methods",
+        "getTargetType@332": "Annotated & Test Methods",
+        "hasPlugin@251": "Annotated & Test Methods",
+        "instantiatePlugin@81": "Encapsulated Accessors",
+        "pluginsForId@225": "Generic / Templated Code",
+        "producePluginInstance@204": "Stateful Encapsulated Methods",
+        "run@110": "Annotated & Test Methods",
+        "run@283": "Annotated & Test Methods",
+        "withPlugin@256": "Generic / Templated Code"
+      },
+      "groovy/gradle/DefaultProject.java": {
+        "DefaultProject@213": "Many-Argument Workhorses",
+        "LocalDetachedResolver@1547": "State Mutators",
+        "absoluteProjectPath@617": "Annotated & Test Methods",
+        "addDeferredConfiguration@1444": "Annotated & Test Methods",
+        "addRuleBasedPluginListener@1469": "Annotated & Test Methods",
+        "afterEvaluate@1079": "Annotated & Test Methods",
+        "afterEvaluate@1092": "Annotated & Test Methods",
+        "allprojects@714": "Annotated & Test Methods",
+        "allprojects@719": "Generic / Templated Code",
+        "allprojects@724": "Generic / Templated Code",
+        "ant@1223": "Annotated & Test Methods",
+        "ant@1228": "Generic / Templated Code",
+        "apply@1454": "Annotated & Test Methods",
+        "apply@1459": "Generic / Templated Code",
+        "apply@1464": "Generic / Templated Code",
+        "artifacts@1280": "Annotated & Test Methods",
+        "artifacts@1285": "Generic / Templated Code",
+        "assertEagerContext@1523": "Encapsulated Accessors",
+        "beforeEvaluate@1073": "Annotated & Test Methods",
+        "beforeEvaluate@1086": "Annotated & Test Methods",
+        "bindAllModelRules@800": "Annotated & Test Methods",
+        "buildscript@1290": "Annotated & Test Methods",
+        "collectionCallbackActionDecorator@276": "Annotated & Test Methods",
+        "compareTo@598": "Annotated & Test Methods",
+        "components@1123": "Generic / Templated Code",
+        "configurations@1265": "Generic / Templated Code",
+        "configure@1252": "Annotated & Test Methods",
+        "configure@1257": "Generic / Templated Code",
+        "configure@754": "Generic / Templated Code",
+        "container@1383": "Generic / Templated Code",
+        "container@1395": "Generic / Templated Code",
+        "container@1408": "Generic / Templated Code",
+        "copy@1184": "Annotated & Test Methods",
+        "copy@1189": "Generic / Templated Code",
+        "copySpec@1199": "Annotated & Test Methods",
+        "copySpec@1204": "Generic / Templated Code",
+        "copySpec@1209": "Annotated & Test Methods",
+        "createAntBuilder@770": "Annotated & Test Methods",
+        "createObjectConfigurationAction@1350": "Encapsulated Accessors",
+        "defaultTasks@815": "Generic / Templated Code",
+        "delete@1043": "Annotated & Test Methods",
+        "delete@1048": "Generic / Templated Code",
+        "dependencies@1275": "Annotated & Test Methods",
+        "dependencyLocking@1499": "Generic / Templated Code",
+        "depthCompare@593": "Annotated & Test Methods",
+        "equals@603": "Type Conversions",
+        "evaluate@788": "Annotated & Test Methods",
+        "evaluateUnchecked@794": "Annotated & Test Methods",
+        "evaluationDependsOn@860": "Annotated & Test Methods",
+        "evaluationDependsOn@869": "Encapsulated Accessors",
+        "evaluationDependsOnChildren@852": "Annotated & Test Methods",
+        "execute@901": "Type Conversions",
+        "execute@924": "Type Conversions",
+        "failAfterProjectIsEvaluated@1099": "Encapsulated Accessors",
+        "file@959": "Annotated & Test Methods",
+        "file@964": "Annotated & Test Methods",
+        "fileOperations@318": "Annotated & Test Methods",
+        "fileTree@1001": "Generic / Templated Code",
+        "fileTree@1008": "Generic / Templated Code",
+        "fileTree@991": "Annotated & Test Methods",
+        "fileTree@996": "Annotated & Test Methods",
+        "files@974": "Annotated & Test Methods",
+        "files@979": "Annotated & Test Methods",
+        "files@984": "Generic / Templated Code",
+        "findProject@692": "Annotated & Test Methods",
+        "findProject@697": "Annotated & Test Methods",
+        "findProperty@1164": "Annotated & Test Methods",
+        "fireDeferredConfiguration@1449": "Annotated & Test Methods",
+        "getAllTasks@897": "Generic / Templated Code",
+        "getAllprojects@704": "Annotated & Test Methods",
+        "getAllprojects@709": "Generic / Templated Code",
+        "getAnt@762": "Annotated & Test Methods",
+        "getAntBuilderFactory@1053": "Interface Declarations",
+        "getArtifacts@547": "Annotated & Test Methods",
+        "getAsDynamicObject@425": "Annotated & Test Methods",
+        "getBaseClassLoaderScope@1371": "Annotated & Test Methods",
+        "getBuildDir@834": "Annotated & Test Methods",
+        "getBuildFile@383": "Annotated & Test Methods",
+        "getBuildPath@648": "Annotated & Test Methods",
+        "getBuildScriptSource@394": "Annotated & Test Methods",
+        "getBuildTreePath@575": "Annotated & Test Methods",
+        "getBuildscript@379": "Annotated & Test Methods",
+        "getChildProjects@510": "Annotated & Test Methods",
+        "getChildProjects@515": "Generic / Templated Code",
+        "getClassLoaderScope@1366": "Annotated & Test Methods",
+        "getComponents@1119": "Annotated & Test Methods",
+        "getConfigurationActions@1342": "Annotated & Test Methods",
+        "getConfigurations@1562": "Annotated & Test Methods",
+        "getConfigurations@555": "Annotated & Test Methods",
+        "getCrossProjectModelAccess@590": "Encapsulated Accessors",
+        "getDefaultGroup@465": "Encapsulated Accessors",
+        "getDefaultTasks@520": "Annotated & Test Methods",
+        "getDeferredProjectConfiguration@1435": "Encapsulated Accessors",
+        "getDependencies@1060": "Annotated & Test Methods",
+        "getDependencies@1557": "Annotated & Test Methods",
+        "getDependencyFactory@1064": "Annotated & Test Methods",
+        "getDependencyLocking@1495": "Annotated & Test Methods",
+        "getDepth@585": "Annotated & Test Methods",
+        "getDescription@440": "Annotated & Test Methods",
+        "getDisplayName@887": "Annotated & Test Methods",
+        "getExtensions@1419": "Type Conversions",
+        "getFileOperations@943": "Annotated & Test Methods",
+        "getFileResolver@535": "Annotated & Test Methods",
+        "getGradle@371": "Annotated & Test Methods",
+        "getGroup@451": "Annotated & Test Methods",
+        "getIdentityPath@580": "Annotated & Test Methods",
+        "getInheritedScope@430": "Annotated & Test Methods",
+        "getInternalStatus@502": "Annotated & Test Methods",
+        "getIsolated@783": "Annotated & Test Methods",
+        "getLayout@955": "Annotated & Test Methods",
+        "getLifecycleActionsState@564": "Annotated & Test Methods",
+        "getListenerBuildOperationDecorator@1441": "Encapsulated Accessors",
+        "getLogger@1105": "Annotated & Test Methods",
+        "getLogging@1115": "Annotated & Test Methods",
+        "getModel@638": "Annotated & Test Methods",
+        "getModelRegistry@1346": "Annotated & Test Methods",
+        "getName@435": "Annotated & Test Methods",
+        "getNormalization@1486": "Annotated & Test Methods",
+        "getObjects@951": "Annotated & Test Methods",
+        "getOwner@1527": "Annotated & Test Methods",
+        "getParent@404": "Annotated & Test Methods",
+        "getParent@410": "Annotated & Test Methods",
+        "getParentIdentifier@419": "Annotated & Test Methods",
+        "getPath@570": "Annotated & Test Methods",
+        "getPluginManager@1356": "Annotated & Test Methods",
+        "getPlugins@643": "Annotated & Test Methods",
+        "getProcessOperations@1214": "Annotated & Test Methods",
+        "getProject@778": "Annotated & Test Methods",
+        "getProjectConfigurator@1438": "Encapsulated Accessors",
+        "getProjectDir@829": "Annotated & Test Methods",
+        "getProjectEvaluationBroadcaster@1068": "Annotated & Test Methods",
+        "getProjectEvaluator@376": "Encapsulated Accessors",
+        "getProjectIdentity@632": "Annotated & Test Methods",
+        "getProjectPath@627": "Annotated & Test Methods",
+        "getProperty@1135": "Annotated & Test Methods",
+        "getProviders@947": "Annotated & Test Methods",
+        "getRepositories@1552": "Annotated & Test Methods",
+        "getRepositories@551": "Annotated & Test Methods",
+        "getResources@1028": "Annotated & Test Methods",
+        "getRootDir@399": "Annotated & Test Methods",
+        "getRootProject@361": "Annotated & Test Methods",
+        "getRootProject@366": "Annotated & Test Methods",
+        "getScriptHandlerFactory@1363": "Encapsulated Accessors",
+        "getScriptPluginFactory@1360": "Encapsulated Accessors",
+        "getServices@1218": "Annotated & Test Methods",
+        "getStandardOutputCapture@1110": "Annotated & Test Methods",
+        "getState@530": "Annotated & Test Methods",
+        "getStatus@492": "Annotated & Test Methods",
+        "getSubprojects@729": "Annotated & Test Methods",
+        "getSubprojects@734": "Generic / Templated Code",
+        "getTaskDependencyFactory@539": "Annotated & Test Methods",
+        "getTasks@810": "Annotated & Test Methods",
+        "getTasksByName@917": "Generic / Templated Code",
+        "getVersion@482": "Annotated & Test Methods",
+        "hasProperty@1174": "Annotated & Test Methods",
+        "hashCode@612": "Annotated & Test Methods",
+        "identityPath@622": "Annotated & Test Methods",
+        "instanceDescriptorFor@357": "Encapsulated Accessors",
+        "instantiator@282": "Annotated & Test Methods",
+        "invokeMethod@1148": "Type Conversions",
+        "isPluginContext@668": "Annotated & Test Methods",
+        "isRootScript@663": "Annotated & Test Methods",
+        "isScript@658": "Annotated & Test Methods",
+        "mkdir@1038": "Annotated & Test Methods",
+        "model@1425": "Generic / Templated Code",
+        "newDetachedResolver@1532": "Annotated & Test Methods",
+        "newProjectEvaluationListenerBroadcast@325": "Encapsulated Accessors",
+        "nodeInitializerRegistry@306": "Annotated & Test Methods",
+        "normalization@1490": "Generic / Templated Code",
+        "objectFactory@264": "Annotated & Test Methods",
+        "passThrough@1379": "Parameter Forwarders",
+        "populateModelRegistry@329": "Encapsulated Accessors",
+        "prepareForRuleBasedPlugins@1478": "Annotated & Test Methods",
+        "project@1235": "Annotated & Test Methods",
+        "project@1240": "Generic / Templated Code",
+        "project@1245": "Generic / Templated Code",
+        "project@678": "Annotated & Test Methods",
+        "project@683": "Annotated & Test Methods",
+        "projectLayoutService@258": "Annotated & Test Methods",
+        "projectPath@653": "Annotated & Test Methods",
+        "property@1159": "Annotated & Test Methods",
+        "provider@1023": "Generic / Templated Code",
+        "proxyFactory@294": "Annotated & Test Methods",
+        "registerFactoryOn@342": "Encapsulated Accessors",
+        "registerInstanceOn@338": "Encapsulated Accessors",
+        "registerServiceOn@350": "Encapsulated Accessors",
+        "relativePath@1033": "Annotated & Test Methods",
+        "relativeProjectPath@673": "Annotated & Test Methods",
+        "repositories@1270": "Annotated & Test Methods",
+        "schemaStore@288": "Annotated & Test Methods",
+        "setAnt@543": "Parameter Forwarders",
+        "setBuildDir@840": "Type Conversions",
+        "setBuildDir@846": "Annotated & Test Methods",
+        "setDefaultTasks@525": "Generic / Templated Code",
+        "setDescription@446": "Annotated & Test Methods",
+        "setGroup@477": "Annotated & Test Methods",
+        "setLifecycleActionsState@559": "Annotated & Test Methods",
+        "setProperty@1169": "Annotated & Test Methods",
+        "setScript@388": "Annotated & Test Methods",
+        "setStatus@497": "Annotated & Test Methods",
+        "setVersion@487": "Annotated & Test Methods",
+        "stepEvaluationListener@1504": "Generic / Templated Code",
+        "structBindingsStore@300": "Annotated & Test Methods",
+        "subprojects@739": "Annotated & Test Methods",
+        "subprojects@744": "Generic / Templated Code",
+        "subprojects@749": "Generic / Templated Code",
+        "sync@1194": "Generic / Templated Code",
+        "tarTree@1018": "Annotated & Test Methods",
+        "task@1295": "Annotated & Test Methods",
+        "task@1301": "Annotated & Test Methods",
+        "task@1306": "Generic / Templated Code",
+        "task@1312": "Annotated & Test Methods",
+        "task@1318": "Parameter Forwarders",
+        "task@1322": "Annotated & Test Methods",
+        "task@1328": "Parameter Forwarders",
+        "task@1332": "Annotated & Test Methods",
+        "task@1338": "Parameter Forwarders",
+        "taskFactory@270": "Generic / Templated Code",
+        "toString@892": "Annotated & Test Methods",
+        "typeConverter@312": "Annotated & Test Methods",
+        "uri@969": "Annotated & Test Methods",
+        "zipTree@1013": "Annotated & Test Methods"
+      },
+      "groovy/gradle/DefaultTask.java": {
+        "compareTo@158": "Annotated & Test Methods",
+        "configure@320": "Annotated & Test Methods",
+        "dependsOn@133": "Annotated & Test Methods",
+        "doFirst@138": "Generic / Templated Code",
+        "doFirst@143": "Generic / Templated Code",
+        "doFirst@310": "Annotated & Test Methods",
+        "doLast@148": "Generic / Templated Code",
+        "doLast@153": "Generic / Templated Code",
+        "doLast@315": "Annotated & Test Methods",
+        "finalizedBy@240": "Annotated & Test Methods",
+        "getActions@68": "Annotated & Test Methods",
+        "getAnt@53": "Annotated & Test Methods",
+        "getDependsOn@78": "Annotated & Test Methods",
+        "getDescription@183": "Annotated & Test Methods",
+        "getDestroyables@205": "Annotated & Test Methods",
+        "getDidWork@108": "Annotated & Test Methods",
+        "getEnabled@118": "Annotated & Test Methods",
+        "getExtensions@325": "Annotated & Test Methods",
+        "getFinalizedBy@245": "Annotated & Test Methods",
+        "getGroup@194": "Annotated & Test Methods",
+        "getInputs@300": "Annotated & Test Methods",
+        "getLocalState@210": "Annotated & Test Methods",
+        "getLogger@163": "Annotated & Test Methods",
+        "getLogging@295": "Annotated & Test Methods",
+        "getMustRunAfter@230": "Annotated & Test Methods",
+        "getName@63": "Annotated & Test Methods",
+        "getOutputs@305": "Annotated & Test Methods",
+        "getPath@128": "Annotated & Test Methods",
+        "getProject@58": "Annotated & Test Methods",
+        "getShouldRunAfter@260": "Annotated & Test Methods",
+        "getState@275": "Annotated & Test Methods",
+        "getTaskDependencies@280": "Annotated & Test Methods",
+        "getTemporaryDir@215": "Annotated & Test Methods",
+        "getTimeout@265": "Annotated & Test Methods",
+        "hasProperty@173": "Annotated & Test Methods",
+        "mustRunAfter@225": "Annotated & Test Methods",
+        "onlyIf@285": "Annotated & Test Methods",
+        "onlyIf@88": "Generic / Templated Code",
+        "onlyIf@93": "Generic / Templated Code",
+        "property@168": "Annotated & Test Methods",
+        "setActions@73": "Generic / Templated Code",
+        "setDependsOn@83": "Generic / Templated Code",
+        "setDescription@189": "Annotated & Test Methods",
+        "setDidWork@113": "Annotated & Test Methods",
+        "setEnabled@123": "Annotated & Test Methods",
+        "setFinalizedBy@235": "Generic / Templated Code",
+        "setGroup@200": "Annotated & Test Methods",
+        "setMustRunAfter@220": "Generic / Templated Code",
+        "setOnlyIf@103": "Generic / Templated Code",
+        "setOnlyIf@290": "Annotated & Test Methods",
+        "setOnlyIf@98": "Generic / Templated Code",
+        "setProperty@178": "Annotated & Test Methods",
+        "setShouldRunAfter@255": "Generic / Templated Code",
+        "shouldRunAfter@250": "Annotated & Test Methods",
+        "usesService@270": "Generic / Templated Code"
+      }
+    },
+    "groovy/gradle_buildlogic_groovy": {
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": {
+        "acceptAllErrorCorrections@89": "I/O & Config Routines",
+        "appendErrorCorrections@66": "Callbacks & Closures",
+        "buildFixAllButton@55": "Encapsulated Accessors",
+        "enrichReport@49": "Encapsulated Accessors",
+        "getAcceptedApiChangesFile@44": "Encapsulated Accessors",
+        "getAllErrorCorrections@59": "Callbacks & Closures",
+        "render@26": "State Mutators"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": {
+        "toApiChange@24": "Generic / Templated Code"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": {
+        "fromAcceptedChangesMap@47": "Generic / Templated Code",
+        "parse@25": "Generic / Templated Code",
+        "toAcceptedChangesMap@41": "Callbacks & Closures"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": {
+        "emptyAcceptedApiChanges@24": "Callbacks & Closures"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": {
+        "AcceptedViolationsProvider@25": "State Mutators",
+        "get@29": "Callbacks & Closures"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": {
+        "parse@23": "Generic / Templated Code",
+        "toString@31": "Interface Declarations"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": {
+        "setupJApiCmpRichReportRules@46": "Many-Argument Workhorses"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_CleanAcceptedApiChanges.groovy": {
+        "clean@37": "Callbacks & Closures"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_AnonymousClassesFilter.groovy": {
+        "matches@31": "Annotated & Test Methods"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_BridgeForBytecodeUpgradeAdapterClassFilter.groovy": {
+        "matches@30": "Annotated & Test Methods"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInternalFilter.groovy": {
+        "matches@32": "Annotated & Test Methods",
+        "matches@37": "Annotated & Test Methods",
+        "matches@42": "Annotated & Test Methods"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInvokeDefaultBridgeFilter.groovy": {
+        "matches@26": "Annotated & Test Methods"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": {
+        "AbstractGradleViolationRule@49": "Stateful Encapsulated Methods",
+        "acceptOrReject@133": "Generic / Templated Code",
+        "acceptOrReject@138": "Many-Argument Workhorses",
+        "getCurrentVersion@212": "Interface Declarations",
+        "getRepository@62": "Encapsulated Accessors",
+        "isAnnotatedWithDeprecated@80": "Encapsulated Accessors",
+        "isAnnotatedWithIncubating@76": "Encapsulated Accessors",
+        "isAnnotatedWithInject@84": "Encapsulated Accessors",
+        "isIncubating@92": "Stateful Encapsulated Methods",
+        "isIncubatingClass@108": "Encapsulated Accessors",
+        "isIncubatingConstructor@120": "Encapsulated Accessors",
+        "isIncubatingField@116": "Encapsulated Accessors",
+        "isIncubatingOrOverrideMethod@112": "Encapsulated Accessors",
+        "isInject@88": "Encapsulated Accessors",
+        "isNewOrRemoved@66": "Stateful Encapsulated Methods",
+        "isOverride@124": "Encapsulated Accessors",
+        "prettyPrintJson@203": "Encapsulated Accessors",
+        "relativePathToMainApiChanges@216": "Encapsulated Accessors"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": {
+        "AbstractSuperClassChangesRule@28": "Encapsulated Accessors",
+        "isInternal@59": "Stateful Encapsulated Methods",
+        "maybeViolation@36": "Defensive Guards"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_BinaryBreakingSuperclassChangeRule.groovy": {
+        "BinaryBreakingSuperclassChangeRule@34": "Generic / Templated Code",
+        "changed@38": "Encapsulated Accessors",
+        "checkSuperClassChanges@43": "Encapsulated Accessors"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": {
+        "IncubatingInternalInterfaceAddedRule@27": "Generic / Templated Code",
+        "addedInterfaceIsIncubatingOrInternal@74": "Encapsulated Accessors",
+        "changed@31": "Encapsulated Accessors",
+        "checkSuperClassChanges@35": "Stateful Encapsulated Methods",
+        "collect@58": "Stateful Encapsulated Methods",
+        "collectImplementedInterfaces@52": "Encapsulated Accessors",
+        "filterChangesToReport@66": "Encapsulated Accessors",
+        "implementedDirectly@70": "Encapsulated Accessors",
+        "isIncubating@78": "Encapsulated Accessors"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": {
+        "KotlinModifiersBreakingChangeRule@28": "Generic / Templated Code",
+        "maybeViolation@32": "Compute Cores",
+        "modifierChangeDetail@69": "Encapsulated Accessors"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": {
+        "MethodsRemovedInInternalSuperClassRule@30": "Generic / Templated Code",
+        "changed@34": "Encapsulated Accessors",
+        "checkSuperClassChanges@38": "Stateful Encapsulated Methods",
+        "collect@61": "Stateful Encapsulated Methods",
+        "collectAllPublicApiMethods@55": "Encapsulated Accessors",
+        "containsMethod@105": "Encapsulated Accessors",
+        "filterChangesToReport@75": "Encapsulated Accessors",
+        "isFirstPublicClassInHierarchy@79": "Stateful Encapsulated Methods",
+        "isPublicApi@71": "Encapsulated Accessors",
+        "methodParametersFromSignature@118": "Encapsulated Accessors",
+        "methodSignaturesMatch@109": "Encapsulated Accessors"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": {
+        "transform@43": "Defensive Guards"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": {
+        "transform@38": "Callbacks & Closures"
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": {
+        "transform@39": "Callbacks & Closures"
+      },
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": {
+        "addAfter@73": "Callbacks & Closures",
+        "addBefore@58": "Callbacks & Closures",
+        "addBefore@68": "Parameter Forwarders",
+        "addFirst@48": "Callbacks & Closures",
+        "leftShift@37": "Parameter Forwarders",
+        "leftShift@44": "State Mutators",
+        "setChildren@30": "State Mutators",
+        "setText@23": "State Mutators"
+      },
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": {
+        "getSource@45": "Annotated & Test Methods",
+        "transform@84": "Callbacks & Closures"
+      },
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": {
+        "DomBuilder@28": "Parameter Forwarders",
+        "DomBuilder@33": "Parameter Forwarders",
+        "DomBuilder@38": "Parameter Forwarders",
+        "appendChild@78": "Type Conversions",
+        "appendChildren@86": "Callbacks & Closures",
+        "appendChildren@90": "Callbacks & Closures",
+        "createNode@43": "Encapsulated Accessors",
+        "createNode@52": "Encapsulated Accessors",
+        "createNode@60": "Stateful Encapsulated Methods",
+        "createNode@70": "Encapsulated Accessors",
+        "setParent@74": "Encapsulated Accessors",
+        "text@94": "Parameter Forwarders"
+      }
+    },
+    "groovy/gradle_dsl_snippets": {
+      "groovy/gradle_dsl_snippets/artifacts_defineRepository_groovy_build.gradle": {
+        "credentials@141": "State Mutators",
+        "credentials@37": "State Mutators",
+        "credentials@47": "State Mutators"
+      },
+      "groovy/gradle_dsl_snippets/buildCache_cacheable-bundle_groovy_build.gradle": {
+        "run@14": "Callbacks & Closures"
+      },
+      "groovy/gradle_dsl_snippets/codeQuality_codeQuality_groovy_build.gradle": {
+        "localGroovy@31": "I/O & Config Routines"
+      },
+      "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": {
+        "action@11": "Annotated & Test Methods"
+      },
+      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": {
+        "apply@3": "State Mutators"
+      },
+      "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": {
+        "registerTransform@45": "State Mutators",
+        "transform@13": "Callbacks & Closures"
+      },
+      "groovy/gradle_dsl_snippets/ivy-publish_conditional-publishing_groovy_build.gradle": {
+        "binary@17": "State Mutators",
+        "binaryAndSources@20": "State Mutators",
+        "onlyIf@48": "State Mutators"
+      },
+      "groovy/gradle_dsl_snippets/java-feature-variant_producer-separate-sourceset_groovy_build.gradle": {
+        "myLibrary@47": "State Mutators",
+        "registerFeature@27": "State Mutators"
+      },
+      "groovy/gradle_dsl_snippets/maven-publish_conditional-publishing_groovy_build.gradle": {
+        "binary@17": "State Mutators",
+        "binaryAndSources@20": "State Mutators",
+        "onlyIf@47": "State Mutators",
+        "onlyIf@55": "State Mutators"
+      },
+      "groovy/gradle_dsl_snippets/modelRules_basicRuleSourcePlugin_groovy_build.gradle": {
+        "createHelloTask@85": "Generic / Templated Code",
+        "getUserGroups@60": "Annotated & Test Methods",
+        "person@73": "Annotated & Test Methods",
+        "setFirstName@78": "State Mutators"
+      },
+      "groovy/gradle_dsl_snippets/native-binaries_assembler_groovy_build.gradle": {
+        "main@21": "State Mutators",
+        "platformAsm@26": "State Mutators",
+        "platformAsm@33": "State Mutators"
+      },
+      "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": {
+        "apply@30": "State Mutators"
+      }
+    },
+    "groovy/gradle_integtest_specs": {
+      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_plugins_HelpTasksPluginIntegrationTest.groovy": {
+        "\"can fetch tasks during configuration - #task\"@29": "I/O & Config Routines",
+        "getMainTask@24": "Annotated & Test Methods"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_tasks_diagnostics_PropertyReportTaskIntegrationTest.groovy": {
+        "\"lists all project properties\"@30": "Interface Declarations",
+        "\"lists selected project property\"@40": "Interface Declarations",
+        "\"lists unavailable project property\"@48": "Interface Declarations",
+        "setup@23": "Interface Declarations"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_AbstractConfigurationCacheIntegrationTest.groovy": {
+        "configurationCacheFails@53": "State Mutators",
+        "configurationCacheRun@45": "State Mutators",
+        "configurationCacheRunLenient@49": "State Mutators"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_CacheableComputationIntegrationTest.groovy": {
+        "\"cacheable computation that does not trigger execution-time deprecations\"@23": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheAllowedStartParametersIntegrationTest.groovy": {
+        "\"kotlin dsl cid property change doesn't invalidate cache entry\"@23": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": {
+        "\"can ignore unsupported build events listener\"@138": "I/O & Config Routines",
+        "\"can use build service provider as build events listener\"@30": "I/O & Config Routines",
+        "\"cannot use #object as build events listener in builds without work\"@103": "I/O & Config Routines",
+        "\"cannot use custom listener objects as build events listener\"@82": "I/O & Config Routines",
+        "\"cannot use mapped build service provider as build events listener\"@60": "Callbacks & Closures",
+        "assertUnsupportedListenerReported@209": "Encapsulated Accessors",
+        "nonServiceTaskListener@180": "Interface Declarations",
+        "taskListenerService@169": "Interface Declarations",
+        "withBuildEventsListenerRegistryPlugin@191": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": {
+        "\"build feature indicates requested and active status\"@21": "I/O & Config Routines",
+        "\"not active even if requested due to --export-keys flag\"@65": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": {
+        "\"invalidates cache upon change to #inputName used by buildSrc\"@64": "I/O & Config Routines",
+        "\"invalidates cache upon change to buildSrc #changeFixtureSpec\"@29": "I/O & Config Routines",
+        "\"invalidates cache upon change to presence of valid buildSrc by creating #buildSrcNewFile\"@141": "I/O & Config Routines",
+        "\"invalidates cache upon change to presence of valid buildSrc in #parentBuild build by creating #buildSrcNewFile\"@177": "I/O & Config Routines",
+        "\"reuses cache upon changing invalid buildSrc by creating #description\"@225": "I/O & Config Routines",
+        "withPlatformPath@263": "Encapsulated Accessors"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcIntegrationTest.groovy": {
+        "\"can use task types defined in buildSrc\"@25": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": {
+        "\"does not report configuration and runtime problems in buildSrc\"@20": "I/O & Config Routines",
+        "\"reports problems in buildSrc tasks that run in main build\"@87": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCircularReferenceIntegrationTest.groovy": {
+        "'circular reference in HashSet is fully initialized prior to insertion but problems are reported'@91": "I/O & Config Routines",
+        "'circular reference without hashCode override is no problem'@22": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": {
+        "\"reuses cached ClassLoaders\"@55": "I/O & Config Routines",
+        "\"reuses strict ClassLoaders but discards scripts with non-strict ones\"@124": "I/O & Config Routines",
+        "buildscriptWithCustomClasspath@181": "Encapsulated Accessors",
+        "configurationCacheRun@189": "Encapsulated Accessors",
+        "setup@23": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderValidationIntegrationTest.groovy": {
+        "\"invalidates entry when script classpath file dependency changes\"@25": "Annotated & Test Methods",
+        "jarWithPrintTask@68": "Stateful Encapsulated Methods"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": {
+        "\"cleanup deletes old entries\"@39": "Annotated & Test Methods",
+        "configurationCacheRunNoDaemon@77": "Encapsulated Accessors",
+        "daysAgo@56": "I/O & Config Routines",
+        "getConfigurationCacheDir@85": "Encapsulated Accessors",
+        "getGcFile@81": "Encapsulated Accessors",
+        "setup@34": "Interface Declarations",
+        "subDirsOf@89": "Encapsulated Accessors"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCompositeBuildProblemReportingIntegrationTest.groovy": {
+        "\"does not report problems in tasks that produce plugins\"@57": "I/O & Config Routines",
+        "\"reports task problems in tasks from included build that run in main build\"@23": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": {
+        "\"doesn't restore convention value to incompatible field type\"@28": "I/O & Config Routines",
+        "\"restores convention mapped task input property explicitly set to null\"@57": "I/O & Config Routines",
+        "\"restores convention mapped task input property named after field with value of type #typeName\"@74": "I/O & Config Routines",
+        "withConventionMappingForPropertyOfType@107": "State Mutators"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCustomClassLoaderErrorIntegrationTest.groovy": {
+        "'reports problem for custom classloader'@21": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": {
+        "\"logs categorized open/close frame events for state and fingerprint files\"@59": "I/O & Config Routines",
+        "\"logs oid and hashes\"@28": "I/O & Config Routines",
+        "collectOutputEvents@128": "Stateful Encapsulated Methods"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirIntegrationTest.groovy": {
+        "\"configuration cache dir is not created unless needed\"@21": "I/O & Config Routines",
+        "\"configuration cache honours --project-cache-dir\"@35": "I/O & Config Routines",
+        "\"configuration cache honours org.gradle.projectcachedir\"@58": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirectoryPluginIntegrationTest.groovy": {
+        "\"directory based plugins are instrumented and violations are reported\"@21": "I/O & Config Routines",
+        "generateExternalPlugin@51": "Stateful Encapsulated Methods"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheEnablementIntegrationTest.groovy": {
+        "\"can disable with a command line #cliOrigin when enabled in gradle.properties\"@86": "I/O & Config Routines",
+        "\"can enable configuration cache using incubating and final property variants\"@104": "I/O & Config Routines",
+        "\"can enable with a command line #origin\"@28": "I/O & Config Routines",
+        "\"can enable with a property in gradle user home gradle.properties\"@66": "I/O & Config Routines",
+        "\"can enable with a property in root directory gradle.properties\"@47": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFeatureFlagsIntegrationTest.groovy": {
+        "\"feature flag state is restored when running from cache\"@46": "I/O & Config Routines",
+        "\"toggling feature flag with system property invalidates cache\"@23": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileCollectionIntegrationTest.groovy": {
+        "\"directory tree is treated as build input when its contents are queried during configuration\"@22": "I/O & Config Routines",
+        "\"elements of fixed file collection are not treated as build inputs\"@170": "I/O & Config Routines",
+        "\"missing directory tree is treated as build input when its contents are queried during configuration\"@90": "I/O & Config Routines",
+        "'intricate ConfigurableFileCollection filter chain carries task dependencies'@214": "I/O & Config Routines",
+        "dir@35": "State Mutators"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileTreeIntegrationTest.groovy": {
+        "\"filter predicates and matching patterns are evaluated lazily\"@24": "I/O & Config Routines",
+        "fileTreeOperators@92": "Encapsulated Accessors",
+        "fileTrees@85": "Encapsulated Accessors"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFlowScopeIntegrationTest.groovy": {
+        "'#scriptTarget action can use build service registered #beforeOrAfter prior to the service being closed'@94": "I/O & Config Routines",
+        "'#target #injectionStyle with #parameter can react to build work result'@23": "I/O & Config Routines",
+        "'#target #injectionStyle with #parameter can react to configuration failure'@71": "I/O & Config Routines",
+        "applyPluginUsing@357": "Compute Cores",
+        "getFileName@270": "State Mutators",
+        "getTargetType@274": "State Mutators",
+        "scriptFileFor@372": "Encapsulated Accessors",
+        "toString@278": "Annotated & Test Methods",
+        "toString@289": "Annotated & Test Methods",
+        "toString@299": "Annotated & Test Methods",
+        "withLavaLampPluginFor@209": "Many-Argument Workhorses",
+        "withLavaLampServicePluginFor@305": "Many-Argument Workhorses",
+        "withSimpleLavaLampPluginFor@226": "Stateful Encapsulated Methods"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheGradlePropertiesFileIntegrationTest.groovy": {
+        "\"invalidates cache when builtin project property changes on disk\"@84": "I/O & Config Routines",
+        "\"invalidates cache when project property used at configuration time changes on disk\"@115": "I/O & Config Routines",
+        "\"invalidates cache when properties file with property used at configuration time is added\"@145": "I/O & Config Routines",
+        "\"invalidates cache when system property used at configuration time changes on disk\"@242": "I/O & Config Routines",
+        "\"reuses cache when project property changes on disk if used only at execution time via extra container\"@53": "I/O & Config Routines",
+        "\"reuses cache when properties file with unused property is added\"@178": "I/O & Config Routines",
+        "\"reuses cache when system property used at execution time changes on disk\"@209": "I/O & Config Routines",
+        "\"reuses cache when unused #kind property changes on disk\"@23": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildInputsChangesIntegrationTest.groovy": {
+        "\"invalidates cache upon change to #inputName used by included build\"@27": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildLogicChangesIntegrationTest.groovy": {
+        "\"invalidates cache upon change to included #fixtureSpec\"@23": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildLogicIntegrationTest.groovy": {
+        "\"does not run build logic tasks when loaded from cache\"@64": "I/O & Config Routines",
+        "\"does not run build logic tasks when loaded from the cache even when the tasks are also dependencies of requested tasks\"@146": "I/O & Config Routines",
+        "\"does not run build logic tasks when loaded from the cache even when the tasks are requested on the command-line\"@108": "I/O & Config Routines",
+        "setup@24": "I/O & Config Routines"
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildScriptChangesIntegrationTest.groovy": {
+        "\"invalidates cache upon change to #scriptChangeSpec of included build\"@23": "I/O & Config Routines"
+      }
+    },
+    "groovy/gradle_sample_task_classes": {
+      "groovy/gradle_sample_task_classes/base_customExternalTask_groovy_task_src_main_groovy_org_gradle_GreetingTask.groovy": {
+        "greet@12": "Annotated & Test Methods"
+      },
+      "groovy/gradle_sample_task_classes/base_customExternalTask_kotlin_task_src_main_groovy_org_gradle_GreetingTask.groovy": {
+        "greet@12": "Annotated & Test Methods"
+      },
+      "groovy/gradle_sample_task_classes/groovy_crossCompilation_common_src_main_groovy_org_gradle_PersonList.groovy": {
+        "find@4": "Parameter Forwarders"
+      },
+      "groovy/gradle_sample_task_classes/groovy_groovyDependency_common_src_main_groovy_org_gradle_PersonList.groovy": {
+        "find@4": "Parameter Forwarders"
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy": {
+        "Node@74": "State Mutators",
+        "add@4": "Stateful Encapsulated Methods",
+        "get@59": "Compute Cores",
+        "remove@25": "Compute Cores",
+        "size@49": "Interface Declarations",
+        "tail@17": "Encapsulated Accessors",
+        "unlink@41": "Stateful Encapsulated Methods"
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_JoinUtils.groovy": {
+        "join@8": "Compute Cores"
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy": {
+        "addIfValid@29": "Encapsulated Accessors",
+        "isTokenValid@35": "Encapsulated Accessors",
+        "split@8": "Compute Cores"
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_StringUtils.groovy": {
+        "join@6": "Parameter Forwarders",
+        "split@10": "Parameter Forwarders"
+      },
+      "groovy/gradle_sample_task_classes/groovy_quickstart_groovy_src_main_groovy_org_gradle_Person.groovy": {
+        "Person@4": "Callbacks & Closures"
+      },
+      "groovy/gradle_sample_task_classes/groovy_quickstart_kotlin_src_main_groovy_org_gradle_Person.groovy": {
+        "Person@4": "Callbacks & Closures"
+      },
+      "groovy/gradle_sample_task_classes/organizingGradleProjects_customGradleDistribution_groovy_buildSrc_src_main_groovy_org_gradle_distribution_DownloadGradle.groovy": {
+        "doDownloadGradle@26": "Annotated & Test Methods",
+        "getDistributionNameBase@32": "Annotated & Test Methods",
+        "getDownloadFileName@37": "Encapsulated Accessors"
+      },
+      "groovy/gradle_sample_task_classes/testKit_automaticClasspathInjectionCustomTestSourceSet_common_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": {
+        "apply@7": "State Mutators"
+      },
+      "groovy/gradle_sample_task_classes/testKit_automaticClasspathInjectionQuickstart_common_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": {
+        "apply@7": "State Mutators"
+      },
+      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": {
+        "apply@7": "State Mutators"
+      },
+      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_MyCacheableTask.groovy": {
+        "doSomething@13": "Annotated & Test Methods"
+      }
+    },
+    "groovy/jenkins_view_groovy": {
+      "groovy/jenkins_view_groovy/Jenkinsfile": {
+        "dir@197": "State Mutators",
+        "dir@94": "Parameter Forwarders",
+        "node@22": "Compute Cores",
+        "node@228": "Callbacks & Closures",
+        "node@79": "Compute Cores",
+        "recordIssues@155": "I/O & Config Routines",
+        "stage@141": "Compute Cores",
+        "stage@20": "Compute Cores",
+        "stage@82": "State Mutators",
+        "stage@89": "Compute Cores",
+        "withChecks@231": "Callbacks & Closures"
+      }
+    },
+    "groovy/kotlin_build_gradle": {
+      "groovy/kotlin_build_gradle/compiler_android-tests_android-module_build.gradle": {
+        "fileTree@93": "Callbacks & Closures",
+        "getDefaultProguardFile@34": "I/O & Config Routines",
+        "jarTestFolders@78": "Callbacks & Closures"
+      },
+      "groovy/kotlin_build_gradle/js_npm_settings.gradle": {
+        "create@3": "State Mutators"
+      },
+      "groovy/kotlin_build_gradle/libraries_examples_kotlin-gradle-subplugin-example_build.gradle": {
+        "create@87": "State Mutators",
+        "gradleApi@26": "I/O & Config Routines"
+      }
+    },
+    "groovy/retrofit_gradle": {
+      "groovy/retrofit_gradle/build.gradle": {
+        "into@108": "Callbacks & Closures"
+      }
+    },
+    "groovy/spock": {
+      "groovy/spock/DeepBlockRewriter.java": {
+        "DeepBlockRewriter@50": "State Mutators",
+        "DeepBlockRewriter@54": "State Mutators",
+        "defineRecorders@321": "Encapsulated Accessors",
+        "doVisitBinaryExpression@106": "Stateful Encapsulated Methods",
+        "doVisitClosureExpression@136": "Stateful Encapsulated Methods",
+        "doVisitExpressionStatement@81": "Stateful Encapsulated Methods",
+        "doVisitMethodCallExpression@151": "Stateful Encapsulated Methods",
+        "forbidUseOfSuperInFixtureMethod@333": "Stateful Encapsulated Methods",
+        "getCurrentWithOrMockClosure@350": "Encapsulated Accessors",
+        "getErrorCollectorSuffix@77": "Encapsulated Accessors",
+        "getValueRecorderSuffix@73": "Encapsulated Accessors",
+        "handleImplicitCallOnMethodParam@163": "Stateful Encapsulated Methods",
+        "handleImplicitCondition@203": "Stateful Encapsulated Methods",
+        "handleInteraction@180": "Stateful Encapsulated Methods",
+        "handleInteractionBlockCall@314": "Encapsulated Accessors",
+        "handleMockCall@257": "Stateful Encapsulated Methods",
+        "handleOldCall@292": "Stateful Encapsulated Methods",
+        "handleThrownCall@269": "Stateful Encapsulated Methods",
+        "isInteractionExpression@362": "Encapsulated Accessors",
+        "isThenOrExpectOrFilterBlock@358": "Encapsulated Accessors",
+        "referenceToCurrentClosure@249": "Encapsulated Accessors",
+        "replaceObjectExpressionWithCurrentClosure@241": "Encapsulated Accessors",
+        "visit@59": "Annotated & Test Methods",
+        "visitAssertStatement@64": "Annotated & Test Methods",
+        "visitDeclarationExpression@146": "Annotated & Test Methods",
+        "visitInteractionAwareExpressionStatement@94": "Stateful Encapsulated Methods"
+      },
+      "groovy/spock/SpecParser.java": {
+        "SpecParser@47": "State Mutators",
+        "addBlock@266": "Stateful Encapsulated Methods",
+        "build@52": "Parameter Forwarders",
+        "buildBlocks@219": "Stateful Encapsulated Methods",
+        "buildFeatureMethod@175": "Encapsulated Accessors",
+        "buildFixtureMethod@127": "Stateful Encapsulated Methods",
+        "buildHelperMethod@209": "Encapsulated Accessors",
+        "buildVerifyMethod@196": "Stateful Encapsulated Methods",
+        "checkIsValidSuccessor@292": "Encapsulated Accessors",
+        "getDescription@286": "Encapsulated Accessors",
+        "isFeatureMethod@160": "Stateful Encapsulated Methods",
+        "isFixtureMethod@108": "Stateful Encapsulated Methods",
+        "isIgnoredMethod@103": "Encapsulated Accessors",
+        "isVerifyMethod@186": "Stateful Encapsulated Methods",
+        "visitClass@58": "Annotated & Test Methods",
+        "visitConstructor@81": "Annotated & Test Methods",
+        "visitField@67": "Annotated & Test Methods",
+        "visitMethod@90": "Compute Cores",
+        "visitProperty@78": "Annotated & Test Methods"
+      },
+      "groovy/spock/SpecRewriter.java": {
+        "SpecRewriter@73": "Parameter Forwarders",
+        "addBlockListeners@429": "Stateful Encapsulated Methods",
+        "captureOldValue@680": "Annotated & Test Methods",
+        "changeFinalFieldInternalName@115": "Encapsulated Accessors",
+        "changeSharedFieldInternalName@111": "Encapsulated Accessors",
+        "checkFieldAccessInFixtureMethod@319": "Encapsulated Accessors",
+        "computeDepth@86": "Encapsulated Accessors",
+        "copyLhsVariableExpressions@874": "Stateful Encapsulated Methods",
+        "copyMethod@346": "Stateful Encapsulated Methods",
+        "copyVarExpr@886": "Encapsulated Accessors",
+        "createBlockListenerCall@467": "Stateful Encapsulated Methods",
+        "createCleanupTryCatch@614": "Stateful Encapsulated Methods",
+        "createDefaultValueInitializer@854": "Stateful Encapsulated Methods",
+        "createFinalFieldGetter@145": "Stateful Encapsulated Methods",
+        "createHandleSuppressedThrowableStatement@644": "Stateful Encapsulated Methods",
+        "createInternalName@342": "Encapsulated Accessors",
+        "createMockControllerCall@538": "Encapsulated Accessors",
+        "createSharedFieldGetter@119": "Stateful Encapsulated Methods",
+        "createSharedFieldSetter@168": "Stateful Encapsulated Methods",
+        "createThrowableAssignmentAndRethrowCatchStatement@627": "Stateful Encapsulated Methods",
+        "createVariableDeclarationStatement@604": "Encapsulated Accessors",
+        "determineVisibilityForFinalFieldAccessor@209": "Encapsulated Accessors",
+        "determineVisibilityForSharedFieldAccessor@199": "Stateful Encapsulated Methods",
+        "getAstNodeCache@722": "Annotated & Test Methods",
+        "getCurrentBlock@675": "Annotated & Test Methods",
+        "getCurrentMethod@670": "Annotated & Test Methods",
+        "getErrorRecorders@751": "Annotated & Test Methods",
+        "getErrorReporter@746": "Annotated & Test Methods",
+        "getInitializerMethod@727": "Stateful Encapsulated Methods",
+        "getMockInvocationMatcher@700": "Annotated & Test Methods",
+        "getPlainReference@362": "Stateful Encapsulated Methods",
+        "getSharedInitializerMethod@756": "Stateful Encapsulated Methods",
+        "getSharedInstance@715": "Interface Declarations",
+        "getSourceText@741": "Annotated & Test Methods",
+        "getSpecificationContext@695": "Interface Declarations",
+        "handleNonSharedField@276": "Stateful Encapsulated Methods",
+        "handleSharedField@99": "Stateful Encapsulated Methods",
+        "handleWhereBlock@378": "Stateful Encapsulated Methods",
+        "ifThrowableIsNotNull@458": "Encapsulated Accessors",
+        "makeSharedFieldProtectedAndVolatile@271": "Encapsulated Accessors",
+        "moveInitializer@295": "Encapsulated Accessors",
+        "moveInteractions@520": "Stateful Encapsulated Methods",
+        "moveSharedFieldInitializer@217": "Stateful Encapsulated Methods",
+        "moveVariableDeclarations@806": "Stateful Encapsulated Methods",
+        "restoreFailedBlock@454": "Encapsulated Accessors",
+        "rewriteWhenBlockForExceptionCondition@770": "Stateful Encapsulated Methods",
+        "setThrownException@708": "Parameter Forwarders",
+        "storeFailedBlock@449": "Encapsulated Accessors",
+        "transformRhsExpressionIfNecessary@830": "Stateful Encapsulated Methods",
+        "transplantMethod@325": "Stateful Encapsulated Methods",
+        "visitAnyBlock@478": "Defensive Guards",
+        "visitCleanupBlock@564": "Compute Cores",
+        "visitField@91": "Annotated & Test Methods",
+        "visitMethod@302": "Defensive Guards",
+        "visitMethodAgain@397": "Defensive Guards",
+        "visitSpec@80": "Annotated & Test Methods",
+        "visitThenBlock@500": "Compute Cores",
+        "visitVerifyBlock@490": "Defensive Guards"
+      },
+      "groovy/spock/SpockTransform.java": {
+        "SpockTransform@42": "Interface Declarations",
+        "isSpec@66": "Parameter Forwarders",
+        "processSpec@70": "Defensive Guards",
+        "visit@46": "Annotated & Test Methods",
+        "visit@55": "Generic / Templated Code"
+      }
+    },
+    "groovy/spock_core_groovy": {
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": {
+        "verifyAnchorlessCrossDocumentLinks@24": "Callbacks & Closures",
+        "verifyLinksAndAnchors@45": "Callbacks & Closures"
+      },
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": {
+        "asArguments@39": "Annotated & Test Methods",
+        "getName@27": "Annotated & Test Methods"
+      },
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": {
+        "apply@45": "State Mutators",
+        "applyPlugins@54": "Parameter Forwarders",
+        "compileTasks@61": "Stateful Encapsulated Methods",
+        "dependencyInsight@135": "Encapsulated Accessors",
+        "jacoco@126": "Encapsulated Accessors",
+        "jarTasks@79": "Stateful Encapsulated Methods",
+        "testTasks@100": "Stateful Encapsulated Methods"
+      },
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": {
+        "asArguments@39": "Annotated & Test Methods",
+        "getName@29": "Annotated & Test Methods"
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": {
+        "determineImportedFiles@31": "Annotated & Test Methods"
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": {
+        "execute@24": "Callbacks & Closures",
+        "getImportedFiles@39": "Callbacks & Closures"
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": {
+        "PreprocessGithubWorkflow@49": "State Mutators",
+        "getWorkflowFile@38": "Annotated & Test Methods",
+        "preprocessGithubWorkflow@53": "Callbacks & Closures"
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": {
+        "execute@17": "I/O & Config Routines"
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": {
+        "apply@29": "Callbacks & Closures"
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": {
+        "closeQuietly@38": "State Mutators",
+        "filterNullValues@42": "Callbacks & Closures",
+        "tryAll@22": "Defensive Guards"
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": {
+        "EmbeddedSpecCompiler@49": "Interface Declarations",
+        "EmbeddedSpecCompiler@65": "State Mutators",
+        "addClassImport@80": "State Mutators",
+        "addClassImport@84": "Generic / Templated Code",
+        "addClassMemberImport@92": "State Mutators",
+        "addClassMemberImport@96": "Generic / Templated Code",
+        "addPackageImport@72": "State Mutators",
+        "addPackageImport@76": "State Mutators",
+        "compile@104": "Generic / Templated Code",
+        "compileFeatureBody@121": "I/O & Config Routines",
+        "compileSpecBody@115": "State Mutators",
+        "compileWithImports@108": "Generic / Templated Code",
+        "doCompile@171": "Stateful Encapsulated Methods",
+        "doTranspile@160": "Stateful Encapsulated Methods",
+        "transpile@155": "State Mutators",
+        "transpileFeatureBody@146": "I/O & Config Routines",
+        "transpileSpecBody@137": "State Mutators",
+        "transpileWithImports@127": "Parameter Forwarders"
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": {
+        "EmbeddedSpecRunner@56": "State Mutators",
+        "EmbeddedSpecRunner@68": "State Mutators",
+        "EmbeddedSpecRunner@80": "State Mutators",
+        "SummarizedEngineExecutionResults@186": "Encapsulated Accessors",
+        "addClassImport@101": "Generic / Templated Code",
+        "addClassImport@97": "State Mutators",
+        "addClassMemberImport@105": "State Mutators",
+        "addClassMemberImport@109": "Generic / Templated Code",
+        "addPackageImport@89": "State Mutators",
+        "addPackageImport@93": "State Mutators",
+        "configurationScript@85": "State Mutators",
+        "doRunRequest@164": "Encapsulated Accessors",
+        "doRunRequestInner@170": "Stateful Encapsulated Methods",
+        "getContainersAbortedCount@260": "Annotated & Test Methods",
+        "getContainersFailedCount@270": "Annotated & Test Methods",
+        "getContainersFoundCount@245": "Annotated & Test Methods",
+        "getContainersSkippedCount@255": "Annotated & Test Methods",
+        "getContainersStartedCount@250": "Annotated & Test Methods",
+        "getContainersSucceededCount@265": "Annotated & Test Methods",
+        "getDynamicallyRegisteredCount@220": "Interface Declarations",
+        "getFailureCount@193": "Annotated & Test Methods",
+        "getFailures@315": "Callbacks & Closures",
+        "getIgnoreCount@203": "Annotated & Test Methods",
+        "getRunCount@198": "Annotated & Test Methods",
+        "getTestIdentifier@326": "Annotated & Test Methods",
+        "getTestsAbortedCount@290": "Annotated & Test Methods",
+        "getTestsFailedCount@300": "Annotated & Test Methods",
+        "getTestsFoundCount@275": "Annotated & Test Methods",
+        "getTestsSkippedCount@285": "Annotated & Test Methods",
+        "getTestsStartedCount@280": "Annotated & Test Methods",
+        "getTestsSucceededCount@295": "Annotated & Test Methods",
+        "getTimeFinished@213": "Callbacks & Closures",
+        "getTimeStarted@208": "Callbacks & Closures",
+        "getTotalAbortedCount@232": "Interface Declarations",
+        "getTotalFailureCount@240": "Annotated & Test Methods",
+        "getTotalSkippedCount@228": "Interface Declarations",
+        "getTotalStartedCount@224": "Interface Declarations",
+        "getTotalSucceededCount@236": "Interface Declarations",
+        "printFailuresTo@310": "State Mutators",
+        "printTo@305": "State Mutators",
+        "run@135": "State Mutators",
+        "runClass@129": "Generic / Templated Code",
+        "runClasses@123": "Callbacks & Closures",
+        "runFeatureBody@148": "I/O & Config Routines",
+        "runSpecBody@143": "State Mutators",
+        "runWithImports@139": "State Mutators",
+        "runWithSelectors@113": "State Mutators",
+        "runWithSelectors@117": "Generic / Templated Code",
+        "withNewContext@154": "Type Conversions"
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_concurrent_BlockingVariables.groovy": {
+        "BlockingVariables@57": "Encapsulated Accessors",
+        "BlockingVariables@71": "State Mutators",
+        "BlockingVariables@84": "State Mutators",
+        "getProperty@109": "State Mutators",
+        "setProperty@96": "State Mutators"
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_HamcrestMatchers.groovy": {
+        "closeTo@46": "Generic / Templated Code"
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_IsCloseTo.groovy": {
+        "IsCloseTo@28": "Encapsulated Accessors",
+        "delta@55": "Encapsulated Accessors",
+        "describeMismatchSafely@41": "State Mutators",
+        "describeTo@48": "State Mutators",
+        "matchesSafely@36": "State Mutators"
+      },
+      "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_extension_SpockSnapshotter.groovy": {
+        "SpockSnapshotter@42": "State Mutators",
+        "featureBody@57": "Type Conversions",
+        "specBody@52": "Type Conversions",
+        "wrappedAs@46": "Annotated & Test Methods"
+      },
+      "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_jacoco_JacocoAstDumpTrigger.groovy": {
+        "visit@23": "State Mutators"
+      }
+    },
+    "groovy/spock_smoke_specs": {
+      "groovy/spock_smoke_specs/AccessingOldValues.groovy": {
+        "\"basic usage\"@25": "Interface Declarations",
+        "\"behaves correctly when part of a failing condition\"@148": "Annotated & Test Methods",
+        "\"can access data-driven value\"@67": "Annotated & Test Methods",
+        "\"may occur in nested position\"@57": "Callbacks & Closures",
+        "\"may occur outside of a condition\"@137": "Interface Declarations",
+        "\"may only occur in a then-block\"@106": "I/O & Config Routines",
+        "\"multiple references are captured individually\"@46": "Interface Declarations",
+        "\"multiple references to old value are possible\"@35": "Interface Declarations",
+        "\"old() must have exactly one argument\"@119": "I/O & Config Routines",
+        "\"refers to an expression's value before entering the previous when-block\"@78": "I/O & Config Routines",
+        "\"works in presence of exception condition\"@94": "Type Conversions"
+      },
+      "groovy/spock_smoke_specs/AnonymousInnerClasses.groovy": {
+        "\"anonymous inner class and dot in feature name does not fail execution\"@22": "Interface Declarations",
+        "\"enclosing method of anonymous inner class can be accessed\"@35": "Interface Declarations"
+      },
+      "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": {
+        "\"assertion error returns (same) message for getMessage() and toString()\"@24": "Interface Declarations",
+        "createSpockAssertionError@33": "Defensive Guards"
+      },
+      "groovy/spock_smoke_specs/Blocks.groovy": {
+        "\"labels and comments\"@27": "I/O & Config Routines",
+        "\"unknown label\"@77": "Interface Declarations"
+      },
+      "groovy/spock_smoke_specs/BuiltInMembersOfClassSpecification.groovy": {
+        "\"can be referred to by 'this'\"@47": "I/O & Config Routines",
+        "\"can be referred to by simple name\"@29": "I/O & Config Routines",
+        "\"can be used in field initializers\"@82": "Annotated & Test Methods",
+        "\"cannot be referred to by 'super'\"@65": "I/O & Config Routines"
+      },
+      "groovy/spock_smoke_specs/CleanupBlocks.groovy": {
+        "\"basic usage\"@34": "Annotated & Test Methods",
+        "\"cleanup blocks don't destroy method reference when invocation is assigned to a multi-assignment with the same name\"@197": "Annotated & Test Methods",
+        "\"cleanup blocks don't destroy method reference when invocation is assigned to variable with the same name\"@185": "Annotated & Test Methods",
+        "\"declared type of variable is kept\"@140": "Annotated & Test Methods",
+        "\"feature exception and cleanup exception are both reported\"@86": "Annotated & Test Methods",
+        "\"if exception is thrown, code between occurrence of exception and cleanup-block is not executed\"@112": "Annotated & Test Methods",
+        "\"is executed if exception is thrown\"@67": "I/O & Config Routines",
+        "\"is executed if no exception is thrown\"@58": "Annotated & Test Methods",
+        "\"may access all previously defined local vars\"@41": "I/O & Config Routines",
+        "\"multi-declaration with all primitive types in presence of cleanup-block\"@163": "Defensive Guards",
+        "\"multi-declaration with primitive type in presence of cleanup-block\"@148": "Annotated & Test Methods",
+        "\"variable with primitive type can be declared in presence of cleanup-block\"@122": "Annotated & Test Methods",
+        "\"variable with primitive type can be read in cleanup-block\"@133": "Defensive Guards",
+        "consume@209": "Parameter Forwarders",
+        "foobar@213": "Interface Declarations",
+        "setup@28": "Interface Declarations"
+      },
+      "groovy/spock_smoke_specs/CompileTimeErrorReporting.groovy": {
+        "\"'old' method used outside then-block\"@44": "I/O & Config Routines",
+        "\"compiling with missing dependencies does not fail\"@92": "I/O & Config Routines",
+        "\"constructor declaration\"@24": "Interface Declarations",
+        "\"multiple thrown clauses\"@58": "I/O & Config Routines",
+        "\"non-parameterization in where-block\"@73": "I/O & Config Routines",
+        "\"wrong spelling of 'setup' method\"@34": "Interface Declarations",
+        "bar@89": "State Mutators",
+        "getDebug@88": "Interface Declarations"
+      },
+      "groovy/spock_smoke_specs/DisambiguationInConditions.groovy": {
+        "'test groovy class forwarding to groovy class with type cast'@48": "Type Conversions",
+        "'test groovy class forwarding to java class with type cast'@40": "Type Conversions",
+        "'test groovy class not forwarding'@56": "Type Conversions",
+        "'test java class forwarding to java class with type cast'@24": "Type Conversions",
+        "'test java class forwarding to java class without type cast'@16": "Type Conversions",
+        "'test java class not forwarding'@32": "Type Conversions",
+        "Groovy1@65": "Type Conversions",
+        "Groovy1@69": "Type Conversions",
+        "Groovy2@75": "Parameter Forwarders",
+        "Groovy2@79": "Parameter Forwarders",
+        "Groovy3@85": "Type Conversions",
+        "Groovy3@89": "Type Conversions",
+        "Groovy4@95": "Parameter Forwarders",
+        "Groovy4@99": "Parameter Forwarders"
+      },
+      "groovy/spock_smoke_specs/ExpectBlocks.groovy": {
+        "\"may not contain exception conditions\"@27": "Interface Declarations",
+        "\"may not contain interactions\"@37": "Interface Declarations"
+      },
+      "groovy/spock_smoke_specs/FeatureFiltering.groovy": {
+        "\"filter selected feature methods\"@23": "Interface Declarations",
+        "\"filtering across inheritance chain\"@61": "Annotated & Test Methods",
+        "\"filtering all feature methods results in empty result\"@43": "I/O & Config Routines"
+      },
+      "groovy/spock_smoke_specs/FeatureMethods.groovy": {
+        "\"are nevertheless reported with their original name\"@40": "Interface Declarations",
+        "\"can have names containing any characters in embedded specs\"@57": "Interface Declarations",
+        "\"can.have?names#con/tain!ing~any`char(act \\\\ers?!\"@53": "Interface Declarations",
+        "\"cannot be called from user code\"@26": "Interface Declarations",
+        "\"don't make it into the class file with their original name\"@34": "Annotated & Test Methods",
+        "featureMethod@71": "Interface Declarations"
+      },
+      "groovy/spock_smoke_specs/FinalFields.groovy": {
+        "\"can modify normal fields\"@20": "Annotated & Test Methods",
+        "\"can modify normal shared fields\"@31": "Annotated & Test Methods",
+        "\"cannot modify final fields\"@42": "I/O & Config Routines",
+        "\"cannot modify final shared fields\"@55": "I/O & Config Routines",
+        "\"final fields need an initializer\"@81": "Interface Declarations",
+        "\"final shared fields need an initializer\"@92": "Interface Declarations",
+        "\"normal fields don't need an initializer\"@70": "Annotated & Test Methods"
+      },
+      "groovy/spock_smoke_specs/FixtureMethods.groovy": {
+        "\"are run in correct order across class hierarchy\"@50": "I/O & Config Routines",
+        "\"are run in correct order\"@33": "I/O & Config Routines",
+        "\"cleanup() is not run when field initializer fails\"@126": "Type Conversions",
+        "\"cleanup() is run when setup() fails\"@111": "Type Conversions",
+        "\"cleanupSpec() may not access instance fields (only @Shared and static fields)\"@95": "Annotated & Test Methods",
+        "\"setupSpec() may not access instance fields (only @Shared and static fields)\"@79": "Annotated & Test Methods",
+        "BlowUp@144": "State Mutators",
+        "setup@27": "Interface Declarations"
+      },
+      "groovy/spock_smoke_specs/GroovyCallChain.groovy": {
+        "a@25": "State Mutators",
+        "b@29": "Encapsulated Accessors",
+        "c@34": "State Mutators",
+        "inner@39": "Interface Declarations",
+        "staticInner@45": "Interface Declarations"
+      },
+      "groovy/spock_smoke_specs/InteractionsAndExceptionConditions.groovy": {
+        "\"exception condition followed by interaction\"@38": "I/O & Config Routines",
+        "\"interaction followed by exception condition\"@26": "I/O & Config Routines"
+      },
+      "groovy/spock_smoke_specs/MethodAccessibility.groovy": {
+        "cleanup@34": "Encapsulated Accessors",
+        "cleanupSpec@42": "Defensive Guards",
+        "private@46": "Encapsulated Accessors",
+        "setup@30": "Encapsulated Accessors",
+        "setupSpec@38": "Encapsulated Accessors"
+      },
+      "groovy/spock_smoke_specs/MethodExecutionOrder.groovy": {
+        "\"first feature\"@40": "Interface Declarations",
+        "\"help, I need somebody\"@36": "Interface Declarations",
+        "\"helpless\"@75": "Interface Declarations",
+        "\"just helping out\"@50": "Interface Declarations",
+        "\"parameterized feature\"@83": "Interface Declarations",
+        "\"short one\"@64": "Interface Declarations",
+        "\"strangely named feature\"@54": "Interface Declarations",
+        "\"very very long name but still nothing but a feature\"@59": "Interface Declarations",
+        "cleanup@28": "Interface Declarations",
+        "cleanupSpec@32": "Defensive Guards",
+        "secondFeatureWithStandardName@45": "Interface Declarations",
+        "setup@71": "Interface Declarations",
+        "setupSpec@79": "Interface Declarations"
+      },
+      "groovy/spock_smoke_specs/MisspelledFixtureMethods.groovy": {
+        "\"correctly spelled setup compiles successfully\"@66": "Interface Declarations",
+        "\"misspelled cleanup causes compile error\"@36": "Interface Declarations",
+        "\"misspelled cleanupSpec causes compile error\"@56": "Interface Declarations",
+        "\"misspelled setup causes compile error\"@26": "Interface Declarations",
+        "\"misspelled setupSpec causes compile error\"@46": "Interface Declarations"
+      },
+      "groovy/spock_smoke_specs/MixingExpectAndWhenThenBlocks.groovy": {
+        "mix@24": "I/O & Config Routines"
+      },
+      "groovy/spock_smoke_specs/NameClashes.groovy": {
+        "'addArgName does not clash with rewritten interaction'@125": "Interface Declarations",
+        "'addBarrier does not clash with rewritten specification'@202": "Interface Declarations",
+        "'addCodeArg does not clash with rewritten interaction'@146": "Callbacks & Closures",
+        "'addCodeResponse does not clash with rewritten interaction'@167": "Interface Declarations",
+        "'addConstantResponse does not clash with rewritten interaction'@174": "Interface Declarations",
+        "'addEqualArg does not clash with rewritten interaction'@153": "Interface Declarations",
+        "'addEqualMethodName does not clash with rewritten interaction'@90": "Interface Declarations",
+        "'addEqualPropertyName does not clash with rewritten interaction'@104": "Interface Declarations",
+        "'addEqualTarget does not clash with rewritten interaction'@76": "Interface Declarations",
+        "'addInteraction does not clash with rewritten interaction'@55": "Interface Declarations",
+        "'addIterableResponse does not clash with rewritten interaction'@160": "Interface Declarations",
+        "'addRegexMethodName does not clash with rewritten interaction'@97": "Interface Declarations",
+        "'addRegexPropertyName does not clash with rewritten interaction'@111": "Interface Declarations",
+        "'addSuppressed does not clash with rewritten specification'@212": "Annotated & Test Methods",
+        "'addWildcardTarget does not clash with rewritten interaction'@83": "Interface Declarations",
+        "'build does not clash with rewritten interaction'@181": "Interface Declarations",
+        "'despreadList does not clash with rewritten condition'@37": "Interface Declarations",
+        "'enterScope does not clash with rewritten specification'@194": "Interface Declarations",
+        "'getAt data variable in multi assignment does not clash with getAt method in data processor method'@10": "Annotated & Test Methods",
+        "'getMockController does not clash with rewritten specification'@221": "Interface Declarations",
+        "'getSpecificationContext does not clash with rewritten specification'@245": "Interface Declarations",
+        "'isInstance does not clash with rewritten instanceof condition'@19": "Defensive Guards",
+        "'leaveScope does not clash with rewritten specification'@188": "Interface Declarations",
+        "'negateLastArg does not clash with rewritten interaction'@132": "Interface Declarations",
+        "'realizeNas does not clash with rewritten condition'@43": "Interface Declarations",
+        "'record does not clash with rewritten condition'@25": "Interface Declarations",
+        "'reset does not clash with rewritten condition'@49": "Interface Declarations",
+        "'setArgListKind does not clash with rewritten interaction'@118": "Interface Declarations",
+        "'setFixedCount does not clash with rewritten interaction'@69": "Interface Declarations",
+        "'setRangeCount does not clash with rewritten interaction'@62": "Interface Declarations",
+        "'setThrownException does not clash with rewritten specification'@227": "Interface Declarations",
+        "'startRecordingValue does not clash with rewritten condition'@31": "Interface Declarations",
+        "'typeLastArg does not clash with rewritten interaction'@139": "Type Conversions",
+        "'validateCollectedErrors does not clash with rewritten specification'@235": "Annotated & Test Methods"
+      },
+      "groovy/spock_smoke_specs/RecorderScope.groovy": {
+        "\"assert within closure\"@11": "Callbacks & Closures",
+        "\"assert within external closure\"@22": "Annotated & Test Methods",
+        "\"in verifyAll blocks\"@50": "Interface Declarations",
+        "\"in with blocks\"@30": "Interface Declarations",
+        "\"method condition\"@42": "Interface Declarations",
+        "\"nested conditions without top-level condition\"@72": "Annotated & Test Methods",
+        "externalClosure@61": "Callbacks & Closures",
+        "verifyAll@55": "State Mutators",
+        "with@36": "State Mutators",
+        "with@45": "State Mutators"
+      },
+      "groovy/spock_smoke_specs/SetupBlocks.groovy": {
+        "\"and-ed\"@45": "Interface Declarations",
+        "\"blocks are executed\"@85": "Interface Declarations",
+        "\"consecutive setup's\"@61": "Interface Declarations",
+        "\"explicit\"@31": "Interface Declarations",
+        "\"full house\"@50": "Interface Declarations",
+        "\"given is alias for setup\"@92": "Interface Declarations",
+        "\"implicit and explicit\"@35": "Interface Declarations",
+        "\"implicit\"@27": "Interface Declarations",
+        "\"multiple setup's\"@73": "Interface Declarations",
+        "\"named\"@40": "Interface Declarations"
+      },
+      "groovy/spock_smoke_specs/SharedFields.groovy": {
+        "\"can be accessed from subclass\"@23": "I/O & Config Routines",
+        "'can have name that starts with $'@42": "Annotated & Test Methods",
+        "'getters and setters generated for shared fields use the declared type of the field'@65": "Annotated & Test Methods"
+      },
+      "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": {
+        "\"can access shared private field\"@11": "Encapsulated Accessors",
+        "\"can access shared property\"@24": "Interface Declarations",
+        "\"can access shared protected field\"@16": "Encapsulated Accessors",
+        "\"can access shared public field\"@20": "Interface Declarations"
+      }
+    },
+    "groovy/spock_specs": {
+      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": {
+        "\"access field\"@141": "Interface Declarations",
+        "\"access local variable\"@125": "Interface Declarations",
+        "\"adding elements to collection\"@85": "Interface Declarations",
+        "\"configure collection property and choose collection type\"@71": "I/O & Config Routines",
+        "\"configure collection property that has concrete declared type\"@58": "Type Conversions",
+        "\"configure collection property\"@46": "Interface Declarations",
+        "\"configure nested property\"@34": "Interface Declarations",
+        "\"configure primitives\"@100": "I/O & Config Routines",
+        "\"configure top-level property\"@24": "Interface Declarations",
+        "\"parse enum value\"@153": "Interface Declarations"
+      },
+      "groovy/spock_specs/org_spockframework_buildsupport_SpecClassFileFinderSpec.groovy": {
+        "\"class file of abstract spec isn't considered a runnable spec\"@30": "Interface Declarations",
+        "\"class file of concrete spec is considered a runnable spec\"@35": "Interface Declarations",
+        "\"class file of regular class isn't considered a runnable spec\"@25": "Interface Declarations"
+      },
+      "groovy/spock_specs/org_spockframework_datapipes_DataPipesIteratorSpec.groovy": {
+        "\"Collection data provider will use size method to estimate number of iterations\"@33": "Interface Declarations",
+        "\"Iterable uses the Groovy default size method to estimate number of iterations\"@46": "Annotated & Test Methods",
+        "\"Iterable with size method shall use the size method to estimate number of iterations\"@59": "Annotated & Test Methods",
+        "\"Iterator shall be only called once\"@73": "Annotated & Test Methods",
+        "cleanup@29": "Interface Declarations",
+        "dataProvider@98": "Encapsulated Accessors",
+        "getDataProvider@103": "Defensive Guards",
+        "hasNext@156": "Annotated & Test Methods",
+        "iterator@113": "Annotated & Test Methods",
+        "iterator@135": "Annotated & Test Methods",
+        "iterator@145": "Annotated & Test Methods",
+        "next@165": "Annotated & Test Methods",
+        "runIterations@87": "Encapsulated Accessors",
+        "size@119": "Annotated & Test Methods",
+        "size@130": "Interface Declarations"
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": {
+        "\"#lastName\"@571": "Interface Declarations",
+        "\"#person is #person.age years old\"@550": "Interface Declarations",
+        "\"#person.name.toUpperCase()\"@560": "Interface Declarations",
+        "\"data pipes\"@537": "Interface Declarations",
+        "\"excluding iterations\"@584": "Interface Declarations",
+        "\"maximum of two numbers combined assignment\"@479": "I/O & Config Routines",
+        "\"maximum of two numbers data variable assignment\"@395": "I/O & Config Routines",
+        "\"maximum of two numbers multi-assignment star\"@468": "Interface Declarations",
+        "\"maximum of two numbers multi-assignment\"@458": "Interface Declarations",
+        "\"maximum of two numbers previous column access over multiple tables\"@434": "I/O & Config Routines",
+        "\"maximum of two numbers previous column access\"@421": "I/O & Config Routines",
+        "\"maximum of two numbers sql data variable assignment\"@407": "I/O & Config Routines",
+        "\"maximum of two numbers star\"@330": "Interface Declarations",
+        "\"maximum of two numbers\"@321": "Interface Declarations",
+        "\"multiple data provider combined\"@104": "I/O & Config Routines",
+        "\"multiple tables joined\"@70": "I/O & Config Routines",
+        "\"multiple tables with top border\"@84": "I/O & Config Routines",
+        "\"multiple tables\"@50": "I/O & Config Routines",
+        "\"named multi-variable data pipes\"@357": "I/O & Config Routines",
+        "\"nested and named multi-variable data pipes\"@380": "I/O & Config Routines",
+        "\"nested multi-variable data pipes\"@340": "I/O & Config Routines",
+        "\"only single data providers are combined - part 1\"@197": "I/O & Config Routines",
+        "\"only single data providers are combined - part 2\"@244": "I/O & Config Routines",
+        "\"single column\"@37": "I/O & Config Routines",
+        "\"type coercion for data variable values with own coercion\"@507": "I/O & Config Routines",
+        "\"type coercion for data variable values\"@497": "Defensive Guards",
+        "cleanupSpec@33": "Interface Declarations",
+        "in@586": "Annotated & Test Methods",
+        "setupSpec@17": "I/O & Config Routines"
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v1_MathSpec.groovy": {
+        "\"maximum of two numbers\"@7": "Interface Declarations"
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v2_MathSpec.groovy": {
+        "\"maximum of two numbers\"@8": "Parameter Forwarders"
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v3_MathSpec.groovy": {
+        "\"maximum of two numbers\"@7": "I/O & Config Routines"
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v4_MathSpec.groovy": {
+        "\"maximum of two numbers\"@8": "Annotated & Test Methods"
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v5_MathSpec.groovy": {
+        "\"maximum of #a and #b is #c\"@7": "I/O & Config Routines"
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v6_MathSpec.groovy": {
+        "\"maximum of two numbers\"@7": "Interface Declarations"
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v7_MathSpec.groovy": {
+        "\"maximum of two numbers\"@7": "I/O & Config Routines"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_ConfineMetaClassChangesDocSpec.groovy": {
+        "\"I run first\"@10": "Annotated & Test Methods",
+        "\"I run second\"@19": "Interface Declarations"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": {
+        "\"extension store example\"@36": "I/O & Config Routines",
+        "executionStart@113": "State Mutators",
+        "executionStop@119": "Callbacks & Closures",
+        "setup@30": "Interface Declarations",
+        "visitSpec@108": "State Mutators"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_FancyMockMakerDocSpec.groovy": {
+        "\"FancyMockMaker usage\"@24": "Callbacks & Closures"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_IgnoreIfDocSpec.groovy": {
+        "\"For the given reason, I will not run on MacOS\"@58": "Annotated & Test Methods",
+        "\"I will run everywhere but not on Windows\"@34": "Callbacks & Closures",
+        "\"I will run everywhere but on Windows\"@17": "Annotated & Test Methods",
+        "\"I'll run everywhere but on Windows and only if a != 5 and b < 6\"@43": "Annotated & Test Methods",
+        "\"I'll run everywhere but on Windows or anywhere on Java 8\"@25": "Annotated & Test Methods",
+        "\"I'll run everywhere but on Windows\"@10": "Interface Declarations",
+        "\"IgnoreIf can be configured to be inherited\"@65": "I/O & Config Routines"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_InterceptorSpec.groovy": {
+        "\"a method\"@32": "Annotated & Test Methods",
+        "I@40": "Parameter Forwarders",
+        "visitFeatureAnnotation@84": "Callbacks & Closures",
+        "visitSpecAnnotation@50": "State Mutators"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_IssueDocSpec.groovy": {
+        "\"Foo should do bar\"@9": "Annotated & Test Methods",
+        "\"I have three related issues\"@19": "Annotated & Test Methods",
+        "\"I have two related issues\"@14": "Annotated & Test Methods"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_MockMakerConfigurationDocSpec.groovy": {
+        "\"preferredMockMaker configuration setting\"@25": "Annotated & Test Methods"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_ParameterInjectionSpec.groovy": {
+        "\"test\"@26": "Parameter Forwarders",
+        "cleanup@34": "Defensive Guards",
+        "cleanupSpec@38": "Defensive Guards",
+        "setup@22": "Defensive Guards",
+        "setupSpec@17": "Defensive Guards",
+        "visitParameterAnnotation@51": "Generic / Templated Code"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": {
+        "\"I have various problems in certain situations\"@26": "Annotated & Test Methods",
+        "\"I'm not yet implemented on windows, but I am on other operating systems\"@10": "Annotated & Test Methods",
+        "\"This feature isn't deployed out to production yet, and isn't expected to pass\"@18": "Annotated & Test Methods"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_RequiresDocSpec.groovy": {
+        "\"I'll only run on Windows\"@8": "Annotated & Test Methods",
+        "\"I'll run only on Windows with Java 8\"@16": "Annotated & Test Methods"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_RetryDocSpec.groovy": {
+        "\"only retry if condition on failure holds\"@34": "Interface Declarations",
+        "\"only retry if condition on instance holds\"@38": "Annotated & Test Methods",
+        "\"only retry on IOException\"@28": "Annotated & Test Methods",
+        "\"retry 3 times\"@18": "Annotated & Test Methods",
+        "\"retry 5 times\"@23": "Annotated & Test Methods",
+        "\"retry after 1000 ms delay\"@59": "Annotated & Test Methods",
+        "\"retry failing feature methods\"@43": "Annotated & Test Methods",
+        "\"retry with setup and cleanup\"@51": "Annotated & Test Methods",
+        "\"will be retried using its own config\"@75": "Annotated & Test Methods",
+        "\"will be retried with config from class\"@71": "Interface Declarations",
+        "bar@98": "Interface Declarations",
+        "foo@91": "Interface Declarations",
+        "inherited@85": "Interface Declarations"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_SeeDocSpec.groovy": {
+        "\"And even more information is available on the feature\"@14": "Annotated & Test Methods",
+        "\"Even more information is available on the feature\"@9": "Annotated & Test Methods"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_SnapshotDocSpec.groovy": {
+        "\"custom matching\"@55": "Callbacks & Closures",
+        "\"multi snapshot\"@47": "Annotated & Test Methods",
+        "\"using field based snapshot\"@29": "Annotated & Test Methods",
+        "\"using parameter based snapshot\"@40": "Parameter Forwarders"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_StepwiseDocSpec.groovy": {
+        "\"Annotation on feature\"@28": "I/O & Config Routines",
+        "\"Annotation on spec\"@8": "I/O & Config Routines"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_TagDocSpec.groovy": {
+        "\"has one tag\"@9": "Interface Declarations",
+        "\"has two tags\"@13": "Annotated & Test Methods"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_TempDirDocSpec.groovy": {
+        "demo@43": "Defensive Guards",
+        "setup@38": "Defensive Guards",
+        "setupSpec@16": "Annotated & Test Methods"
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_UseDocSpec.groovy": {
+        "\"can use avg() method\"@12": "Annotated & Test Methods",
+        "avg@8": "State Mutators"
+      },
+      "groovy/spock_specs/org_spockframework_docs_interaction_BuilderExampleSpec.groovy": {
+        "\"build example\"@9": "I/O & Config Routines"
+      }
+    },
+    "groovy/spring_boot_gradle": {
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": {
+        "gradlePluginPortal@75": "State Mutators",
+        "optional@54": "State Mutators"
+      },
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": {
+        "dockerTestImplementation@41": "State Mutators",
+        "intTestImplementation@85": "State Mutators",
+        "optional@61": "State Mutators"
+      },
+      "groovy/spring_boot_gradle/cli_spring-boot-cli_build.gradle": {
+        "configureArchive@93": "I/O & Config Routines",
+        "getByName@136": "Callbacks & Closures",
+        "getByName@148": "State Mutators"
+      },
+      "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-metadata-changelog-generator_build.gradle": {
+        "bootArtifactsFromBom@66": "Callbacks & Closures"
+      },
+      "groovy/spring_boot_gradle/core_spring-boot-test_build.gradle": {
+        "optional@42": "State Mutators"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "groovy"
+}

@@ -1,0 +1,237 @@
+{
+  "items": {
+    "yaml": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "yaml/ansible": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 13.5
+    },
+    "yaml/ansible/blocks": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 2,
+      "total_mass": 29.78
+    },
+    "yaml/ansible/include_import_tasks/tasks": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 2,
+      "total_mass": 26.76
+    },
+    "yaml/ansible/yaml_parsing": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 1,
+      "total_mass": 12.6
+    },
+    "yaml/ansible/yaml_parsing/tasks": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 2,
+      "total_mass": 31.28
+    },
+    "yaml/black_action": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 3.34,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 49.69,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 13.23,
+        "tech_debt": 13.58,
+        "verification": 2.34
+      },
+      "file_count": 1,
+      "total_mass": 8.44
+    },
+    "yaml/grafana_compose": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 3,
+      "total_mass": 50.26
+    },
+    "yaml/moby_workflows": {
+      "avg_exposures": {
+        "api_exposure": 2.4,
+        "churn": 0.0,
+        "cognitive_load": 4.12,
+        "concurrency": 16.25,
+        "dead_code": 0.0,
+        "documentation": 35.79,
+        "safety_score": 27.58,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 1.94,
+        "tech_debt": 25.78,
+        "verification": 2.34
+      },
+      "file_count": 11,
+      "total_mass": 222.62
+    },
+    "yaml/serenity_composite_actions": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 3.82,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 33.01,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 7.61,
+        "tech_debt": 0.0,
+        "verification": 2.36
+      },
+      "file_count": 3,
+      "total_mass": 47.84
+    },
+    "yaml/sqlmap_openapi": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 2.46,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 1,
+      "total_mass": 20.94
+    },
+    "yaml/vscode_workflows": {
+      "avg_exposures": {
+        "api_exposure": 1.92,
+        "churn": 0.0,
+        "cognitive_load": 8.17,
+        "concurrency": 9.9,
+        "dead_code": 7.01,
+        "documentation": 92.06,
+        "safety_score": 50.53,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.43,
+        "state_flux": 28.68,
+        "tech_debt": 4.59,
+        "verification": 29.94
+      },
+      "file_count": 14,
+      "total_mass": 570.52
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "yaml"
+}

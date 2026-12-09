@@ -1,0 +1,225 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": []
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": [],
+      "yacc/freebsd/config.y": [
+        "assert.h",
+        "config.h",
+        "ctype.h",
+        "err.h",
+        "stdio.h",
+        "string.h"
+      ],
+      "yacc/freebsd/jailparse.y": [
+        "err.h",
+        "jailp.h",
+        "stdlib.h",
+        "string.h",
+        "sys/cdefs.h"
+      ]
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": [],
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": [
+        "ipsec_strerror.h",
+        "netdb.h",
+        "netinet/in.h",
+        "netipsec/ipsec.h",
+        "stdio.h",
+        "stdlib.h",
+        "string.h",
+        "sys/param.h",
+        "sys/socket.h",
+        "sys/types.h"
+      ],
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": [
+        "errno.h",
+        "limits.h",
+        "net/pfkeyv2.h",
+        "net/route.h",
+        "netinet/in.h",
+        "netipsec/ipsec.h",
+        "netipsec/keydb.h",
+        "stdlib.h",
+        "string.h",
+        "sys/param.h",
+        "sys/socket.h",
+        "sys/types.h",
+        "unistd.h",
+        "y.tab.h"
+      ],
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": [
+        "devd.h",
+        "stdio.h",
+        "string.h",
+        "sys/cdefs.h"
+      ],
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": [
+        "ctype.h",
+        "devd.h",
+        "stdlib.h",
+        "string.h",
+        "syslog.h",
+        "y.tab.h"
+      ],
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": [
+        "arpa/inet.h",
+        "err.h",
+        "errno.h",
+        "hast.h",
+        "pjdlog.h",
+        "stdio.h",
+        "string.h",
+        "sys/param.h",
+        "sys/queue.h",
+        "sys/socket.h",
+        "sys/sysctl.h",
+        "sysexits.h",
+        "unistd.h"
+      ],
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": [
+        "hast.h",
+        "stdio.h",
+        "string.h",
+        "y.tab.h"
+      ],
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": [
+        "arpa/inet.h",
+        "ctype.h",
+        "errno.h",
+        "libpfkey.h",
+        "net/pfkeyv2.h",
+        "net/route.h",
+        "netdb.h",
+        "netinet/in.h",
+        "netinet/udp.h",
+        "netipsec/ipsec.h",
+        "netipsec/key_var.h",
+        "stdbool.h",
+        "stdint.h",
+        "stdio.h",
+        "string.h",
+        "sys/param.h",
+        "sys/socket.h",
+        "sys/types.h",
+        "unistd.h",
+        "vchar.h"
+      ],
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": [
+        "errno.h",
+        "limits.h",
+        "net/pfkeyv2.h",
+        "net/route.h",
+        "netdb.h",
+        "netinet/in.h",
+        "netipsec/ipsec.h",
+        "netipsec/key_debug.h",
+        "netipsec/keydb.h",
+        "stdlib.h",
+        "string.h",
+        "sys/param.h",
+        "sys/socket.h",
+        "sys/types.h",
+        "unistd.h",
+        "vchar.h",
+        "y.tab.h"
+      ],
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": [
+        "err.h",
+        "errno.h",
+        "stdio.h",
+        "stdlib.h",
+        "string.h",
+        "sys/cdefs.h",
+        "y.tab.h"
+      ],
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": [
+        "ar.h",
+        "archive.h",
+        "archive_entry.h",
+        "dirent.h",
+        "errno.h",
+        "fcntl.h",
+        "stdio.h",
+        "stdlib.h",
+        "string.h",
+        "sys/cdefs.h",
+        "sys/mman.h",
+        "sys/param.h",
+        "sys/queue.h",
+        "sys/stat.h",
+        "unistd.h"
+      ],
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": [
+        "math.h",
+        "stdint.h"
+      ],
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": [
+        "assert.h",
+        "errno.h",
+        "limits.h",
+        "parser.h",
+        "stdint.h",
+        "stdlib.h"
+      ]
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": [],
+      "yacc/gnucobol_cobc/cobc_pplex.l": [
+        "cobc.h",
+        "config.h",
+        "ctype.h",
+        "ppparse.h",
+        "string.h",
+        "sys/stat.h",
+        "sys/types.h",
+        "tree.h",
+        "unistd.h"
+      ],
+      "yacc/gnucobol_cobc/cobc_ppparse.y": [
+        "cobc.h",
+        "config.h",
+        "ctype.h",
+        "ppparse.def",
+        "stdarg.h",
+        "stdio.h",
+        "stdlib.h",
+        "string.h",
+        "tree.h"
+      ],
+      "yacc/gnucobol_cobc/cobc_scanner.l": [
+        "cobc.h",
+        "config.h",
+        "ctype.h",
+        "limits.h",
+        "parser.h",
+        "tree.h",
+        "unistd.h"
+      ]
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": [],
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": [],
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": []
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": [],
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": [
+        "fts5Int.h",
+        "fts5parse.h"
+      ],
+      "yacc/sqlite_lemon/test_lemon-test01.y": [
+        "assert.h",
+        "lemon-test01.h"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "yacc"
+}

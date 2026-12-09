@@ -1,0 +1,328 @@
+{
+  "groups": {
+    "kotlin/okhttp": {
+      "kotlin/okhttp/Call.kt": {
+        "addEventListener@102": "Parameter Forwarders",
+        "cancel@72": "Interface Declarations",
+        "clone@181": "Interface Declarations",
+        "enqueue@69": "Parameter Forwarders",
+        "execute@55": "Annotated & Test Methods",
+        "isCanceled@80": "Interface Declarations",
+        "isExecuted@78": "Interface Declarations",
+        "newCall@184": "Parameter Forwarders",
+        "request@28": "Interface Declarations",
+        "tag@110": "Generic / Templated Code",
+        "tag@118": "Generic / Templated Code",
+        "tag@131": "Generic / Templated Code",
+        "tag@147": "Generic / Templated Code",
+        "timeout@89": "Interface Declarations"
+      },
+      "kotlin/okhttp/Dispatcher.kt": {
+        "cancelAll@141": "Annotated & Test Methods",
+        "constructor@119": "State Mutators",
+        "enqueue@123": "Encapsulated Accessors",
+        "executed@264": "Encapsulated Accessors",
+        "executorService@297": "Interface Declarations",
+        "findExistingCallWithHost@127": "Stateful Encapsulated Methods",
+        "finished@268": "Encapsulated Accessors",
+        "finished@273": "Encapsulated Accessors",
+        "promoteAndExecute@163": "Many-Argument Workhorses",
+        "queuedCalls@278": "Annotated & Test Methods",
+        "queuedCallsCount@285": "Annotated & Test Methods",
+        "runningCalls@282": "Annotated & Test Methods",
+        "runningCallsCount@288": "Annotated & Test Methods"
+      },
+      "kotlin/okhttp/OkHttp.android.kt": {
+        "initialize@33": "Parameter Forwarders"
+      }
+    },
+    "kotlin/retrofit_kotlin": {
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": {
+        "convert@11": "Parameter Forwarders"
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": {
+        "asConverterFactory@49": "Annotated & Test Methods",
+        "asConverterFactory@61": "Annotated & Test Methods",
+        "requestBodyConverter@30": "Generic / Templated Code",
+        "responseBodyConverter@20": "Generic / Templated Code"
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": {
+        "convert@13": "Parameter Forwarders"
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": {
+        "fromResponseBody@17": "Generic / Templated Code",
+        "fromResponseBody@25": "Generic / Templated Code",
+        "fromResponseBody@37": "Generic / Templated Code",
+        "serializer@22": "Generic / Templated Code",
+        "toRequestBody@18": "Generic / Templated Code",
+        "toRequestBody@30": "Generic / Templated Code",
+        "toRequestBody@42": "Generic / Templated Code"
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": {
+        "deserialize@32": "Annotated & Test Methods",
+        "deserialize@48": "Annotated & Test Methods",
+        "serialize@33": "Generic / Templated Code",
+        "serialize@54": "Annotated & Test Methods",
+        "setUp@39": "Annotated & Test Methods"
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": {
+        "deserialize@25": "Annotated & Test Methods",
+        "deserialize@41": "Annotated & Test Methods",
+        "serialize@26": "Generic / Templated Code",
+        "serialize@47": "Annotated & Test Methods",
+        "setUp@32": "Annotated & Test Methods"
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": {
+        "deserialize@33": "Annotated & Test Methods",
+        "deserialize@45": "Callbacks & Closures",
+        "deserialize@73": "Annotated & Test Methods",
+        "serialize@36": "Generic / Templated Code",
+        "serialize@50": "Encapsulated Accessors",
+        "serialize@80": "Annotated & Test Methods",
+        "setUp@63": "Annotated & Test Methods"
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": {
+        "deserialize@33": "Annotated & Test Methods",
+        "deserialize@45": "Callbacks & Closures",
+        "deserialize@73": "Annotated & Test Methods",
+        "serialize@36": "Generic / Templated Code",
+        "serialize@50": "Encapsulated Accessors",
+        "serialize@80": "Annotated & Test Methods",
+        "setUp@63": "Annotated & Test Methods"
+      },
+      "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": {
+        "create@18": "Generic / Templated Code"
+      },
+      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": {
+        "before@44": "Generic / Templated Code",
+        "body@31": "Interface Declarations",
+        "body@52": "Interface Declarations",
+        "body@70": "Annotated & Test Methods",
+        "bodyFailure@84": "Annotated & Test Methods",
+        "failure@104": "Annotated & Test Methods",
+        "failure@33": "Interface Declarations",
+        "failure@56": "Generic / Templated Code",
+        "response@126": "Annotated & Test Methods",
+        "response@35": "Generic / Templated Code",
+        "response@61": "Generic / Templated Code",
+        "responseFailure@140": "Annotated & Test Methods",
+        "responseWildcard@160": "Annotated & Test Methods",
+        "responseWildcard@37": "Generic / Templated Code",
+        "responseWildcard@66": "Interface Declarations"
+      },
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": {
+        "getSupportedAnnotationTypes@30": "Interface Declarations",
+        "getSupportedSourceVersion@29": "Interface Declarations",
+        "process@41": "Type Conversions",
+        "recursiveParameterizedTypesTo@86": "Stateful Encapsulated Methods"
+      },
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": {
+        "allHttpMethods@26": "I/O & Config Routines",
+        "kotlinSuspend@125": "I/O & Config Routines",
+        "nesting@84": "I/O & Config Routines"
+      },
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": {
+        "reifiedCreate@28": "Annotated & Test Methods"
+      },
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": {
+        "adapt@289": "Generic / Templated Code",
+        "body404@86": "Annotated & Test Methods",
+        "body@47": "Annotated & Test Methods",
+        "body@73": "Annotated & Test Methods",
+        "bodyFailure@103": "Annotated & Test Methods",
+        "bodyNullable@140": "Annotated & Test Methods",
+        "bodyNullable@50": "Annotated & Test Methods",
+        "bodyThrowsOnNull@119": "Annotated & Test Methods",
+        "bodyWithCallType@69": "Annotated & Test Methods",
+        "cancelationWorks@233": "Annotated & Test Methods",
+        "checkedExceptionsAreNotSynchronouslyThrownForBody@321": "Callbacks & Closures",
+        "checkedExceptionsAreNotSynchronouslyThrownForResponse@347": "Callbacks & Closures",
+        "dispatch@395": "Parameter Forwarders",
+        "doesNotUseCallbackExecutor@260": "Annotated & Test Methods",
+        "enqueue@291": "Generic / Templated Code",
+        "get@276": "Generic / Templated Code",
+        "headUnit@212": "Annotated & Test Methods",
+        "headUnit@59": "Annotated & Test Methods",
+        "isDispatchNeeded@394": "Parameter Forwarders",
+        "onResponse@293": "Generic / Templated Code",
+        "params@219": "Annotated & Test Methods",
+        "params@62": "Annotated & Test Methods",
+        "rejectCallReturnTypeWhenUsingSuspend@373": "Annotated & Test Methods",
+        "response404@169": "Annotated & Test Methods",
+        "response@155": "Annotated & Test Methods",
+        "response@53": "Annotated & Test Methods",
+        "responseFailure@182": "Annotated & Test Methods",
+        "responseType@288": "Interface Declarations",
+        "unit@198": "Annotated & Test Methods",
+        "unit@56": "Annotated & Test Methods",
+        "unitNullableBody@205": "Annotated & Test Methods",
+        "usesCallAdapterForCall@274": "Generic / Templated Code"
+      },
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": {
+        "await@31": "Generic / Templated Code",
+        "await@65": "Generic / Templated Code",
+        "await@87": "Annotated & Test Methods",
+        "awaitResponse@92": "Generic / Templated Code",
+        "create@29": "Generic / Templated Code",
+        "onFailure@101": "Generic / Templated Code",
+        "onFailure@57": "Generic / Templated Code",
+        "onFailure@79": "Generic / Templated Code",
+        "onResponse@36": "Generic / Templated Code",
+        "onResponse@71": "Generic / Templated Code",
+        "onResponse@97": "Generic / Templated Code",
+        "suspendAndThrow@118": "Encapsulated Accessors"
+      },
+      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": {
+        "intercept@72": "Callbacks & Closures",
+        "main@30": "I/O & Config Routines",
+        "one@55": "Annotated & Test Methods",
+        "two@58": "Annotated & Test Methods"
+      }
+    },
+    "kotlin/spring_boot_kotlin": {
+      "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": {
+        "main@20": "Generic / Templated Code"
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": {
+        "main@25": "Generic / Templated Code"
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": {
+        "fun@30": "Annotated & Test Methods"
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": {
+        "fromApplication@57": "Callbacks & Closures",
+        "runApplication@33": "Generic / Templated Code",
+        "runApplication@45": "Generic / Templated Code",
+        "with@77": "Parameter Forwarders"
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": {
+        "anotherExampleBean@105": "Annotated & Test Methods",
+        "exampleBean@95": "Annotated & Test Methods",
+        "fun@35": "Annotated & Test Methods",
+        "fun@41": "Annotated & Test Methods",
+        "fun@51": "Annotated & Test Methods",
+        "fun@59": "Annotated & Test Methods",
+        "fun@71": "Annotated & Test Methods",
+        "fun@77": "Annotated & Test Methods",
+        "fun@85": "Annotated & Test Methods"
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": {
+        "constructor@63": "State Mutators",
+        "constructor@65": "Annotated & Test Methods",
+        "fun@36": "Annotated & Test Methods",
+        "fun@45": "Annotated & Test Methods"
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": {
+        "cleanUp@41": "Annotated & Test Methods",
+        "fun@46": "Annotated & Test Methods",
+        "fun@56": "Annotated & Test Methods",
+        "fun@64": "Annotated & Test Methods",
+        "fun@72": "Annotated & Test Methods",
+        "fun@82": "Annotated & Test Methods"
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": {
+        "fun@32": "Annotated & Test Methods"
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": {
+        "constructor@239": "State Mutators",
+        "constructor@244": "State Mutators",
+        "constructor@246": "State Mutators",
+        "fun@103": "Annotated & Test Methods",
+        "fun@112": "Annotated & Test Methods",
+        "fun@127": "Annotated & Test Methods",
+        "fun@140": "Annotated & Test Methods",
+        "fun@153": "Annotated & Test Methods",
+        "fun@161": "Annotated & Test Methods",
+        "fun@172": "Annotated & Test Methods",
+        "fun@185": "Annotated & Test Methods",
+        "fun@197": "Annotated & Test Methods",
+        "fun@205": "Annotated & Test Methods",
+        "fun@213": "Annotated & Test Methods",
+        "fun@33": "Annotated & Test Methods",
+        "fun@50": "Annotated & Test Methods",
+        "fun@67": "Annotated & Test Methods",
+        "fun@84": "Annotated & Test Methods",
+        "fun@94": "Annotated & Test Methods"
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": {
+        "constructor@152": "Annotated & Test Methods",
+        "constructor@158": "Annotated & Test Methods",
+        "constructor@165": "State Mutators",
+        "constructor@170": "Annotated & Test Methods",
+        "constructor@179": "Annotated & Test Methods",
+        "constructor@186": "Annotated & Test Methods",
+        "constructor@192": "Annotated & Test Methods",
+        "constructor@199": "Annotated & Test Methods",
+        "constructor@206": "Annotated & Test Methods",
+        "constructor@212": "State Mutators",
+        "constructor@214": "Annotated & Test Methods",
+        "constructor@220": "Annotated & Test Methods",
+        "constructor@222": "Annotated & Test Methods",
+        "constructor@229": "Annotated & Test Methods",
+        "constructor@232": "Annotated & Test Methods",
+        "constructor@240": "Annotated & Test Methods",
+        "fun@104": "Annotated & Test Methods",
+        "fun@111": "Annotated & Test Methods",
+        "fun@118": "Annotated & Test Methods",
+        "fun@125": "Annotated & Test Methods",
+        "fun@133": "Annotated & Test Methods",
+        "fun@141": "Annotated & Test Methods",
+        "fun@34": "Annotated & Test Methods",
+        "fun@40": "Annotated & Test Methods",
+        "fun@46": "Annotated & Test Methods",
+        "fun@53": "Annotated & Test Methods",
+        "fun@60": "Annotated & Test Methods",
+        "fun@67": "Annotated & Test Methods",
+        "fun@74": "Annotated & Test Methods",
+        "fun@81": "Annotated & Test Methods",
+        "fun@88": "Annotated & Test Methods",
+        "fun@96": "Annotated & Test Methods"
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": {
+        "main@25": "Generic / Templated Code"
+      },
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": {
+        "find@27": "Generic / Templated Code",
+        "getId@49": "Generic / Templated Code",
+        "persistAndGetId@38": "Generic / Templated Code"
+      },
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": {
+        "bindEntityManager@87": "Encapsulated Accessors",
+        "fun@58": "Annotated & Test Methods",
+        "fun@67": "Annotated & Test Methods",
+        "fun@78": "Annotated & Test Methods",
+        "setup@53": "Annotated & Test Methods"
+      },
+      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": {
+        "customJsonBean@78": "Annotated & Test Methods",
+        "customKotlinSerializationJson@313": "Annotated & Test Methods",
+        "deserializeAlternativeNames@246": "Annotated & Test Methods",
+        "deserializeCoerceInputValues@174": "Annotated & Test Methods",
+        "deserializeComments@270": "Annotated & Test Methods",
+        "deserializeEnumsCaseInsensitive@235": "Annotated & Test Methods",
+        "deserializeFromString@69": "Annotated & Test Methods",
+        "deserializeIgnoreUnknownKeys@141": "Annotated & Test Methods",
+        "deserializeLenient@129": "Annotated & Test Methods",
+        "deserializeTrailingComma@258": "Annotated & Test Methods",
+        "serializeClassDiscriminator@211": "Annotated & Test Methods",
+        "serializeClassDiscriminatorNone@223": "Annotated & Test Methods",
+        "serializeDefaults@152": "Annotated & Test Methods",
+        "serializeExplicitNullsFalse@163": "Annotated & Test Methods",
+        "serializeKebabCase@101": "Annotated & Test Methods",
+        "serializePrettyPrint@112": "Annotated & Test Methods",
+        "serializeSnakeCase@90": "Annotated & Test Methods",
+        "serializeSpecialFloatingPointValues@200": "Annotated & Test Methods",
+        "serializeStructuredMapKeys@185": "Annotated & Test Methods",
+        "serializeToString@60": "Annotated & Test Methods",
+        "shouldNotSupplyJsonBean@51": "Annotated & Test Methods",
+        "shouldSupplyJsonBean@44": "Annotated & Test Methods"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "kotlin"
+}

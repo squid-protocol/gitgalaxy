@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": "State Mutators Files",
+      "csd/carddemo/CRDDEMO2.csd": "State Mutators Files",
+      "csd/carddemo/CRDDEMOD.csd": "State Mutators Files",
+      "csd/carddemo/CRDDEMOM.csd": "State Mutators Files",
+      "csd/carddemo/NOTICE": "Data / Markup / Trivial",
+      "csd/carddemo/PROVENANCE.md": "Data / Markup / Trivial"
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": "State Mutators Files",
+      "csd/cbsa/PROVENANCE.md": "Data / Markup / Trivial"
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": "Data / Markup / Trivial",
+      "csd/z_sms_gateway/ZSMSCSD.csd": "State Mutators Files"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "csd"
+}

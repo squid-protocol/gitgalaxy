@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": 0.0
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": 0.0,
+      "zig/bun/MimallocArena.zig": 0.296,
+      "zig/bun/Parser.zig": 0.713,
+      "zig/bun/comptime_string_map.zig": 0.527,
+      "zig/bun/napi.zig": 0.145
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": 1.07,
+      "zig/mach/StringTable.zig": 0.673,
+      "zig/mach/collision.zig": 0.481,
+      "zig/mach/graph.zig": 0.13,
+      "zig/mach/main.zig": 1.385,
+      "zig/mach/module.zig": 0.273,
+      "zig/mach/testing.zig": 0.191,
+      "zig/mach/win32.zig": 1.808
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": 0.751,
+      "zig/tigerbeetle/build.zig": 0.593,
+      "zig/tigerbeetle/build_multiversion.zig": -0.242,
+      "zig/tigerbeetle/cluster.zig": 0.456,
+      "zig/tigerbeetle/config.zig": 1.409,
+      "zig/tigerbeetle/constants.zig": 0.915,
+      "zig/tigerbeetle/copyhound.zig": -0.053,
+      "zig/tigerbeetle/counting_allocator.zig": 1.574,
+      "zig/tigerbeetle/direction.zig": 1.127,
+      "zig/tigerbeetle/download.sh": 1.618,
+      "zig/tigerbeetle/download.win.ps1": 0.712,
+      "zig/tigerbeetle/state_machine.zig": -0.163
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": -0.271,
+      "zig/zig/InternPool.zig": 0.143,
+      "zig/zig/Sema.zig": 0.237,
+      "zig/zig/Type.zig": 0.458,
+      "zig/zig/Zcu.zig": 0.805,
+      "zig/zig/main.zig": 0.025
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": 1.763
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": 0.316,
+      "zig/zls/DocumentStore.zig": -0.009,
+      "zig/zls/Server.zig": -0.082,
+      "zig/zls/analysis.zig": -0.1,
+      "zig/zls/ast.zig": 0.626,
+      "zig/zls/config_gen.zig": -0.257,
+      "zig/zls/langref.html.in": 0.0,
+      "zig/zls/print_ast.zig": 1.159
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Fit (Z-Score)"
+  ],
+  "shard": "zig"
+}

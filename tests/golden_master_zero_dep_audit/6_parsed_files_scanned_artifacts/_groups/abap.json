@@ -1,0 +1,190 @@
+{
+  "groups": {
+    "abap": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "abap/SOURCES.md"
+      ]
+    },
+    "abap/abap2xlsx": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.94%",
+        "Cognitive Load Exposure": "27.74%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "82.35%",
+        "Error & Exception Exposure": "43.92%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "61.53%",
+        "Tech Debt Exposure": "6.54%",
+        "Testing Exposure": "15.78%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1526.16,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "11.8%",
+        "file_cluster_12": "5.9%",
+        "file_cluster_15": "35.3%",
+        "file_cluster_17": "5.9%",
+        "file_cluster_2": "29.4%",
+        "file_cluster_4": "5.9%",
+        "file_cluster_6": "5.9%"
+      },
+      "File Count": 17,
+      "Files": [
+        "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_alv.clas.locals_def.abap",
+        "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap",
+        "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap",
+        "abap/abap2xlsx/src_zcl_excel.clas.abap",
+        "abap/abap2xlsx/src_zcl_excel_collection.clas.abap",
+        "abap/abap2xlsx/src_zcl_excel_columns.clas.abap",
+        "abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap",
+        "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap",
+        "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap",
+        "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap",
+        "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap",
+        "abap/abap2xlsx/src_zcl_excel_style.clas.abap",
+        "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap",
+        "abap/abap2xlsx/src_zif_excel_book_protection.intf.abap",
+        "abap/abap2xlsx/src_zif_excel_sheet_printsettings.intf.abap",
+        "abap/abap2xlsx/test_cl_excel_test.clas.abap",
+        "abap/abap2xlsx/test_cl_excel_test.clas.testclasses.abap"
+      ]
+    },
+    "abap/abapGit": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.57%",
+        "Cognitive Load Exposure": "31.49%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "75.0%",
+        "Error & Exception Exposure": "44.48%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "71.28%",
+        "Tech Debt Exposure": "14.39%",
+        "Testing Exposure": "41.17%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1771.44,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Unclassified": "12.5%",
+        "file_cluster_11": "25.0%",
+        "file_cluster_15": "50.0%",
+        "file_cluster_2": "12.5%"
+      },
+      "File Count": 8,
+      "Files": [
+        "abap/abapGit/package.devc.xml",
+        "abap/abapGit/zabapgit.prog.abap",
+        "abap/abapGit/zcl_abapgit_ajson.clas.abap",
+        "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap",
+        "abap/abapGit/zcl_abapgit_http_client.clas.abap",
+        "abap/abapGit/zcl_abapgit_objects.clas.abap",
+        "abap/abapGit/zcl_abapgit_persistence_db.clas.abap",
+        "abap/abapGit/zcl_abapgit_xml_output.clas.abap"
+      ]
+    },
+    "abap/abapgit_objects_core": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.1%",
+        "Cognitive Load Exposure": "18.86%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "80.0%",
+        "Error & Exception Exposure": "44.95%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "61.59%",
+        "Tech Debt Exposure": "22.79%",
+        "Testing Exposure": "33.39%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1031.06,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "20.0%",
+        "file_cluster_15": "10.0%",
+        "file_cluster_2": "50.0%",
+        "file_cluster_3": "10.0%",
+        "file_cluster_8": "10.0%"
+      },
+      "File Count": 10,
+      "Files": [
+        "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap",
+        "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap",
+        "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap",
+        "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap",
+        "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap",
+        "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap",
+        "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap",
+        "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap",
+        "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap",
+        "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap"
+      ]
+    },
+    "abap/abapgit_ui_pages": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.9%",
+        "Cognitive Load Exposure": "37.44%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "60.32%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "90.64%",
+        "Tech Debt Exposure": "30.95%",
+        "Testing Exposure": "56.71%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1939.8,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "10.0%",
+        "file_cluster_15": "70.0%",
+        "file_cluster_2": "10.0%",
+        "file_cluster_5": "10.0%"
+      },
+      "File Count": 10,
+      "Files": [
+        "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap",
+        "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap",
+        "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap",
+        "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap",
+        "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap",
+        "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap",
+        "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap",
+        "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap",
+        "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap",
+        "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "abap"
+}

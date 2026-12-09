@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": 0.0
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": 0.0,
+      "matlab/eeglab/eeg_eval.m": 6.06,
+      "matlab/eeglab/eeglab.m": 6.644,
+      "matlab/eeglab/eegobj.m": 6.579,
+      "matlab/eeglab/pop_loadset.m": 7.097,
+      "matlab/eeglab/runica.m": 6.802,
+      "matlab/eeglab/supergui.m": 6.327
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": 0.0,
+      "matlab/fieldtrip_core/ft_analysispipeline.m": 9.059,
+      "matlab/fieldtrip_core/ft_annotate.m": 5.728,
+      "matlab/fieldtrip_core/ft_anonymizedata.m": 7.173,
+      "matlab/fieldtrip_core/ft_appenddata.m": 4.298,
+      "matlab/fieldtrip_core/ft_appendfreq.m": 3.99,
+      "matlab/fieldtrip_core/ft_appendlayout.m": 5.894,
+      "matlab/fieldtrip_core/ft_appendsens.m": 4.42,
+      "matlab/fieldtrip_core/ft_appendsource.m": 4.518,
+      "matlab/fieldtrip_core/ft_appendspike.m": 4.582,
+      "matlab/fieldtrip_core/ft_appendtimelock.m": 4.062
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": 0.0,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": 5.227,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 4.985,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 4.824,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 6.575,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 4.305,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": 4.039,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": 5.558,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 6.981,
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": 6.581,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": 6.868,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 6.763,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 4.655
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "matlab"
+}

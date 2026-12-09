@@ -1,0 +1,52 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": "Unknown Architect"
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": "Unknown Architect",
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": "Unknown Architect",
+      "xml/apex/IterationRecipes_Tests.cls": "Unknown Architect",
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": "Unknown Architect",
+      "xml/apex/LICENSE.md": "Unknown Architect",
+      "xml/apex/ListSortingRecipes_Tests.cls": "Unknown Architect",
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": "Unknown Architect"
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": "Unknown Architect",
+      "xml/jenkins/XStreamDOMTest.data1.xml": "Unknown Architect",
+      "xml/jenkins/XStreamDOMTest.data2.xml": "Unknown Architect",
+      "xml/jenkins/excludesFilter.xml": "Unknown Architect"
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": "Unknown Architect"
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": "Unknown Architect",
+      "xml/odoo/views/test_orm_views.xml": "Unknown Architect",
+      "xml/odoo/views/views.xml": "Unknown Architect"
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": "Unknown Architect",
+      "xml/powertoys/MainWindow.xaml.cs": "Unknown Architect"
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": "Unknown Architect"
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": "Unknown Architect"
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": "Unknown Architect"
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "xml"
+}

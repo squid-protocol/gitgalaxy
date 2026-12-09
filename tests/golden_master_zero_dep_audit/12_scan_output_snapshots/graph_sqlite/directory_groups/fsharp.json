@@ -1,0 +1,12 @@
+{
+  "items": {
+    "fsharp": "7dd68774d5ab",
+    "fsharp/giraffe_web": "bd59dffa4ed1"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "fsharp"
+}

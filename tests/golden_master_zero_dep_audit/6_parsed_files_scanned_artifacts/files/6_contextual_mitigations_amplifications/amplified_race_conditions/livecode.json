@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "livecode/livecode": {
+      "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": "1 instances",
+      "livecode/livecode/builder_utilities.livecodescript": "3 instances",
+      "livecode/livecode/installer_utilities.livecodescript": "2 instances",
+      "livecode/livecode/revdeploylibraryandroid.livecodescript": "1 instances",
+      "livecode/livecode/revdeploylibraryemscripten.livecodescript": "1 instances",
+      "livecode/livecode/revdeploylibraryios.livecodescript": "4 instances",
+      "livecode/livecode/revliburl.livecodescript": "14 instances",
+      "livecode/livecode/revsaveasandroidstandalone.livecodescript": "3 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Race Conditions"
+  ],
+  "shard": "livecode"
+}

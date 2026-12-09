@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": 1.0
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": 81.1,
+      "csd/carddemo/CRDDEMO2.csd": 14.78,
+      "csd/carddemo/CRDDEMOD.csd": 9.5,
+      "csd/carddemo/CRDDEMOM.csd": 8.92,
+      "csd/carddemo/NOTICE": 1.0,
+      "csd/carddemo/PROVENANCE.md": 1.0
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": 79.28,
+      "csd/cbsa/PROVENANCE.md": 1.0
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": 1.0,
+      "csd/z_sms_gateway/ZSMSCSD.csd": 12.14
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Structural Magnitude"
+  ],
+  "shard": "csd"
+}

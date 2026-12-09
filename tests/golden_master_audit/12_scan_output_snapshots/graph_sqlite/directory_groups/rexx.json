@@ -1,0 +1,16 @@
+{
+  "items": {
+    "rexx": "d492340fdea2",
+    "rexx/dbb_mortgage_rexx": "eb7db6a9faf5",
+    "rexx/genapp_rexx": "02fc1d986e16",
+    "rexx/hercules_390_hyperion": "77a87c5fc919",
+    "rexx/hercules_hyperion": "bee7610c11d9",
+    "rexx/ibm_z_zos": "86fdc6707563"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "rexx"
+}

@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": "SOURCES.md"
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": "AccessControl.sol",
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "CrosschainRemoteExecutor.sol",
+      "solidity/openzeppelin/ERC2771Forwarder.sol": "ERC2771Forwarder.sol",
+      "solidity/openzeppelin/Governor.sol": "Governor.sol",
+      "solidity/openzeppelin/Proxy.sol": "Proxy.sol",
+      "solidity/openzeppelin/ReentrancyGuard.sol": "ReentrancyGuard.sol",
+      "solidity/openzeppelin/StorageSlot.sol": "StorageSlot.sol"
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "contracts_token_ERC1155_extensions_ERC1155Supply.sol",
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "contracts_token_ERC1155_utils_ERC1155Holder.sol",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "contracts_token_ERC20_extensions_ERC1363.sol",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "contracts_token_ERC20_extensions_ERC20Pausable.sol",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "contracts_token_ERC20_extensions_IERC20Metadata.sol",
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "contracts_token_ERC6909_ERC6909.sol",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "contracts_token_ERC721_extensions_ERC721Burnable.sol",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "contracts_token_ERC721_extensions_ERC721Royalty.sol",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "contracts_token_ERC721_extensions_IERC721Metadata.sol",
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "contracts_token_common_ERC2981.sol"
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": "LICENSE.txt",
+      "solidity/solady_utils/src_Milady.sol": "src_Milady.sol",
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": "src_accounts_LibEIP7702.sol",
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": "src_auth_OwnableRoles.sol",
+      "solidity/solady_utils/src_utils_Base58.sol": "src_utils_Base58.sol",
+      "solidity/solady_utils/src_utils_ECDSA.sol": "src_utils_ECDSA.sol",
+      "solidity/solady_utils/src_utils_Initializable.sol": "src_utils_Initializable.sol",
+      "solidity/solady_utils/src_utils_LibRLP.sol": "src_utils_LibRLP.sol",
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "src_utils_MetadataReaderLib.sol",
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": "src_utils_SafeCastLib.sol",
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": "src_utils_clz_LibRLP.sol",
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "src_utils_ext_zksync_ERC1967Proxy.sol"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "solidity"
+}

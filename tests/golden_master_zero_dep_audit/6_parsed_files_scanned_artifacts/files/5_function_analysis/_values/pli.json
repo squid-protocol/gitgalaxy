@@ -1,0 +1,954 @@
+{
+  "groups": {
+    "pli": {
+      "pli/SOURCES.md": []
+    },
+    "pli/dsf_cics_admin": {
+      "pli/dsf_cics_admin/LICENSE.md": [],
+      "pli/dsf_cics_admin/PROVENANCE.md": [],
+      "pli/dsf_cics_admin/R0010301.pli": [
+        {
+          "Control Flow Branches": 35,
+          "Control Flow Ratio": "50.7%",
+          "End Line": 537,
+          "Function Name": "R00103",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 512,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 23,
+          "Start Line": 26,
+          "Structural Impact": 76.5
+        },
+        {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "71.4%",
+          "End Line": 566,
+          "Function Name": "ATK_KONTROLL",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 28,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
+          "Start Line": 539,
+          "Structural Impact": 7.4
+        }
+      ],
+      "pli/dsf_cics_admin/R0010420.pli": [
+        {
+          "Control Flow Branches": 18,
+          "Control Flow Ratio": "54.5%",
+          "End Line": 179,
+          "Function Name": "R001B1",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 152,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 15,
+          "Start Line": 28,
+          "Structural Impact": 34.5
+        }
+      ],
+      "pli/dsf_cics_admin/R0010421.pli": [
+        {
+          "Control Flow Branches": 13,
+          "Control Flow Ratio": "61.9%",
+          "End Line": 100,
+          "Function Name": "R001B1",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 81,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 9,
+          "Start Line": 20,
+          "Structural Impact": 23.8
+        }
+      ],
+      "pli/dsf_cics_admin/R0010422.pli": [
+        {
+          "Control Flow Branches": 11,
+          "Control Flow Ratio": "45.8%",
+          "End Line": 175,
+          "Function Name": "R001B1",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 155,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 16,
+          "Start Line": 21,
+          "Structural Impact": 24.7
+        },
+        {
+          "Control Flow Branches": 12,
+          "Control Flow Ratio": "57.1%",
+          "End Line": 326,
+          "Function Name": "KONTROLL_AV_INPUT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 62,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 265,
+          "Structural Impact": 16.1
+        },
+        {
+          "Control Flow Branches": 7,
+          "Control Flow Ratio": "77.8%",
+          "End Line": 260,
+          "Function Name": "OVERFØR_FRA_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 21,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 240,
+          "Structural Impact": 9.1
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 237,
+          "Function Name": "OVERFØR_TIL_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 225,
+          "Structural Impact": 3.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 208,
+          "Function Name": "TEKST_UNP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 197,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 222,
+          "Function Name": "TEKST_PROT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 211,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 194,
+          "Function Name": "BLANK_TEKST",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 186,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 183,
+          "Function Name": "SEND_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
+          "Start Line": 180,
+          "Structural Impact": 1.2
+        }
+      ],
+      "pli/dsf_cics_admin/R0010423.pli": [
+        {
+          "Control Flow Branches": 11,
+          "Control Flow Ratio": "45.8%",
+          "End Line": 254,
+          "Function Name": "R001B1",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 232,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 15,
+          "Start Line": 23,
+          "Structural Impact": 28.6
+        },
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "44.4%",
+          "End Line": 341,
+          "Function Name": "KONTROLL_AV_INPUT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 27,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 315,
+          "Structural Impact": 6.3
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "60.0%",
+          "End Line": 310,
+          "Function Name": "OVERFØR_FRA_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 298,
+          "Structural Impact": 4.7
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 277,
+          "Function Name": "TEKST_UNP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 270,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 287,
+          "Function Name": "TEKST_PROT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 280,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 295,
+          "Function Name": "OVERFØR_TIL_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 290,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 260,
+          "Function Name": "SEND_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
+          "Start Line": 257,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 267,
+          "Function Name": "BLANK_TEKST",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 263,
+          "Structural Impact": 1.2
+        }
+      ],
+      "pli/dsf_cics_admin/R0010424.pli": [
+        {
+          "Control Flow Branches": 11,
+          "Control Flow Ratio": "45.8%",
+          "End Line": 253,
+          "Function Name": "R001B1",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 233,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 15,
+          "Start Line": 21,
+          "Structural Impact": 28.6
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 321,
+          "Function Name": "KONTROLL_AV_INPUT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 302,
+          "Structural Impact": 4.0
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 297,
+          "Function Name": "OVERFØR_FRA_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 289,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 272,
+          "Function Name": "TEKST_UNP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 267,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 280,
+          "Function Name": "TEKST_PROT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 275,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 259,
+          "Function Name": "SEND_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
+          "Start Line": 256,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 286,
+          "Function Name": "OVERFØR_TIL_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 283,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 264,
+          "Function Name": "BLANK_TEKST",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 262,
+          "Structural Impact": 1.1
+        }
+      ],
+      "pli/dsf_cics_admin/R0010425.pli": [
+        {
+          "Control Flow Branches": 11,
+          "Control Flow Ratio": "42.3%",
+          "End Line": 265,
+          "Function Name": "R001B1",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 244,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 15,
+          "Start Line": 22,
+          "Structural Impact": 29.2
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 330,
+          "Function Name": "KONTROLL_AV_INPUT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 311,
+          "Structural Impact": 4.0
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 309,
+          "Function Name": "OVERFØR_FRA_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 302,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 284,
+          "Function Name": "TEKST_UNP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 279,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 292,
+          "Function Name": "TEKST_PROT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 287,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 271,
+          "Function Name": "SEND_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
+          "Start Line": 268,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 299,
+          "Function Name": "OVERFØR_TIL_MAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 295,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 276,
+          "Function Name": "BLANK_TEKST",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 274,
+          "Structural Impact": 1.1
+        }
+      ],
+      "pli/dsf_cics_admin/R0010426.pli": [
+        {
+          "Control Flow Branches": 17,
+          "Control Flow Ratio": "65.4%",
+          "End Line": 161,
+          "Function Name": "R001B1",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 130,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 15,
+          "Start Line": 32,
+          "Structural Impact": 32.0
+        }
+      ],
+      "pli/dsf_cics_admin/R0010427.pli": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "14.3%",
+          "End Line": 108,
+          "Function Name": "R001427",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 87,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 9,
+          "Start Line": 22,
+          "Structural Impact": 7.2
+        }
+      ],
+      "pli/dsf_cics_admin/R001TK62.pli": [
+        {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "25.0%",
+          "End Line": 236,
+          "Function Name": "R001T62",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 205,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 14,
+          "Start Line": 32,
+          "Structural Impact": 18.7
+        }
+      ]
+    },
+    "pli/dsf_pli_more": {
+      "pli/dsf_pli_more/LICENSE.md": [],
+      "pli/dsf_pli_more/src_A0010301.pli": [
+        {
+          "Control Flow Branches": 35,
+          "Control Flow Ratio": "49.3%",
+          "End Line": 481,
+          "Function Name": "R00103",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 476,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 24,
+          "Start Line": 6,
+          "Structural Impact": 74.7
+        }
+      ],
+      "pli/dsf_pli_more/src_GML_R0011121.pli": [
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "54.5%",
+          "End Line": 75,
+          "Function Name": "OPPRETT_STATUS_BP_BARN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 52,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 24,
+          "Structural Impact": 9.6
+        }
+      ],
+      "pli/dsf_pli_more/src_GML_R0014155.pli": [
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "66.7%",
+          "End Line": 53,
+          "Function Name": "FAI_GRENSER_FRAVIK",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 34,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 20,
+          "Structural Impact": 13.8
+        }
+      ],
+      "pli/dsf_pli_more/src_GML_R0015314.pli": [
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "42.9%",
+          "End Line": 98,
+          "Function Name": "P140_SKRIV_E1_TRANS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 82,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 17,
+          "Structural Impact": 8.0
+        }
+      ],
+      "pli/dsf_pli_more/src_GML_R0019056.pli": [
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "66.7%",
+          "End Line": 40,
+          "Function Name": "BESTEMME_E_TEKST",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 24,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 17,
+          "Structural Impact": 6.2
+        }
+      ],
+      "pli/dsf_pli_more/src_GML_R001N522.pli": [
+        {
+          "Control Flow Branches": 58,
+          "Control Flow Ratio": "64.4%",
+          "End Line": 388,
+          "Function Name": "AJOURFØR_B02_MED_A1TRANS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 349,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 40,
+          "Structural Impact": 76.5
+        }
+      ],
+      "pli/dsf_pli_more/src_GML_R001U821.pli": [
+        {
+          "Control Flow Branches": 40,
+          "Control Flow Ratio": "67.8%",
+          "End Line": 346,
+          "Function Name": "OPPRETT_STATUS_EE_SØKER",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 330,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 17,
+          "Structural Impact": 57.5
+        }
+      ],
+      "pli/dsf_pli_more/src_R0011203.pli": [
+        {
+          "Control Flow Branches": 41,
+          "Control Flow Ratio": "48.2%",
+          "End Line": 285,
+          "Function Name": "KONTROLL_FT_SØKER",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 250,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 4,
+          "Start Line": 36,
+          "Structural Impact": 71.9
+        }
+      ],
+      "pli/dsf_pli_more/src_R0014153.pli": [
+        {
+          "Control Flow Branches": 89,
+          "Control Flow Ratio": "65.0%",
+          "End Line": 416,
+          "Function Name": "BEREGN_SPT_OPT_PÅ",
+          "Has Header Comment": 1,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 390,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 27,
+          "Structural Impact": 199.5
+        }
+      ],
+      "pli/dsf_pli_more/src_R0015308.pli": [
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "54.5%",
+          "End Line": 147,
+          "Function Name": "P080_SKRIV_EP_TRANS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 136,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 13.0
+        }
+      ],
+      "pli/dsf_pli_more/src_R0019934.pli": [
+        {
+          "Control Flow Branches": 8,
+          "Control Flow Ratio": "40.0%",
+          "End Line": 70,
+          "Function Name": "OPPHØR_KOBLING_TO_PERSONER",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 56,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 15,
+          "Structural Impact": 18.4
+        }
+      ],
+      "pli/dsf_pli_more/src_R001N802.pli": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 65,
+          "Function Name": "BLANK_E3_SØKER",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 32,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 34,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 175,
+          "Function Name": "BLANK_E3_MELDNR",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 58,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 118,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 202,
+          "Function Name": "BLANK_Y3_ETTERL",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 183,
+          "Structural Impact": 2.0
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 91,
+          "Function Name": "BLANK_E3_SPES_SØKER",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 18,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 74,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 226,
+          "Function Name": "BLANK_E3Y_MELDNR",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 17,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 210,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 109,
+          "Function Name": "BLANK_E3_SPES_AVDØDE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 100,
+          "Structural Impact": 1.5
+        }
+      ]
+    },
+    "pli/zopeneditor_sample": {
+      "pli/zopeneditor_sample/PROVENANCE.md": [],
+      "pli/zopeneditor_sample/PSAM1.pli": [
+        {
+          "Control Flow Branches": 11,
+          "Control Flow Ratio": "16.7%",
+          "End Line": 260,
+          "Function Name": "PSAM1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 260,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 2,
+          "Start Line": 1,
+          "Structural Impact": 25.0
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 302,
+          "Function Name": "TRANTOT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 41,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 262,
+          "Structural Impact": 5.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 308,
+          "Function Name": "PRTHDG1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 305,
+          "Structural Impact": 1.2
+        }
+      ],
+      "pli/zopeneditor_sample/PSAM1LIB.pli": [
+        {
+          "Control Flow Branches": 11,
+          "Control Flow Ratio": "20.0%",
+          "End Line": 250,
+          "Function Name": "PSAM1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 250,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 2,
+          "Start Line": 1,
+          "Structural Impact": 24.5
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "33.3%",
+          "End Line": 292,
+          "Function Name": "TRANTOT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 41,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 252,
+          "Structural Impact": 5.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 298,
+          "Function Name": "PRTHDG1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 295,
+          "Structural Impact": 1.2
+        }
+      ],
+      "pli/zopeneditor_sample/PSAM2.pli": [
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "36.4%",
+          "End Line": 85,
+          "Function Name": "PSAM2",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 84,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2,
+          "Structural Impact": 12.9
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "pli"
+}

@@ -1,0 +1,70 @@
+{
+  "groups": {
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": {
+        "CA00@327": [],
+        "CAUP@306": [],
+        "CAVW@317": [],
+        "CB00@337": [],
+        "CC00@378": [],
+        "CCDL@347": [],
+        "CCLI@357": [],
+        "CCUP@367": [],
+        "CDV1@388": [],
+        "CM00@399": [],
+        "CR00@409": [],
+        "CT00@419": [],
+        "CT01@429": [],
+        "CT02@439": [],
+        "CU00@449": [],
+        "CU01@459": [],
+        "CU02@469": [],
+        "CU03@479": []
+      },
+      "csd/carddemo/CRDDEMO2.csd": {
+        "CP00@59": [],
+        "CPVD@39": [],
+        "CPVS@49": []
+      },
+      "csd/carddemo/CRDDEMOD.csd": {
+        "CTLI@25": [],
+        "CTTU@35": []
+      },
+      "csd/carddemo/CRDDEMOM.csd": {
+        "CDRA@17": [],
+        "CDRD@27": []
+      }
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": {
+        "OCAC@315": [],
+        "OCCA@325": [],
+        "OCCS@335": [],
+        "OCR1@265": [],
+        "OCR2@275": [],
+        "OCR3@285": [],
+        "OCR4@295": [],
+        "OCR5@305": [],
+        "OCRA@345": [],
+        "ODAC@355": [],
+        "ODCS@365": [],
+        "OMEN@375": [],
+        "OTFN@385": [],
+        "OUAC@395": []
+      }
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/ZSMSCSD.csd": {
+        "BAL@19": [],
+        "HIST@18": [],
+        "MSGS@17": []
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "csd"
+}

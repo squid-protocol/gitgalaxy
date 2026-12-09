@@ -1,0 +1,28 @@
+{
+  "groups": {
+    "tabular": {
+      "tabular/SOURCES.md": 255.88
+    },
+    "tabular/baseline": {
+      "tabular/baseline/control_standard.csv": 187.56,
+      "tabular/baseline/control_standard.tsv": 221.85
+    },
+    "tabular/csv_erp": {
+      "tabular/csv_erp/LICENSE.txt": -172.25,
+      "tabular/csv_erp/ir.model.access.csv": -121.78,
+      "tabular/csv_erp/test.translation.import.model1-translated.csv": -201.25
+    },
+    "tabular/devsecops_payloads": {
+      "tabular/devsecops_payloads/weaponized_export.csv": 155.1
+    },
+    "tabular/tsv_genomics": {
+      "tabular/tsv_genomics/B.cell_eQTL.tsv": 83.46
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "tabular"
+}

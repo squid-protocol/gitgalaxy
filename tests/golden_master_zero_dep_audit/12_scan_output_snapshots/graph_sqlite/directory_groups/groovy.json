@@ -1,0 +1,27 @@
+{
+  "items": {
+    "groovy": "fddab471da27",
+    "groovy/fineract_gradle_plugin": "a2789a0575bd",
+    "groovy/flutter_android_gradle": "7e2b4cda30d4",
+    "groovy/godot_android_gradle": "684c1924b018",
+    "groovy/gradle": "9221a58fd394",
+    "groovy/gradle_buildlogic_groovy": "8647e9995f59",
+    "groovy/gradle_dsl_snippets": "f7c95f0104ce",
+    "groovy/gradle_integtest_specs": "f51388cc87a9",
+    "groovy/gradle_sample_task_classes": "6d54ca41a5f0",
+    "groovy/jenkins_view_groovy": "38afd818368e",
+    "groovy/kotlin_build_gradle": "14f974559730",
+    "groovy/retrofit_gradle": "425c902ef254",
+    "groovy/spock": "bfe268c2f19b",
+    "groovy/spock_core_groovy": "49ea6f445566",
+    "groovy/spock_smoke_specs": "d1ddbd052e9f",
+    "groovy/spock_specs": "e4984f15910f",
+    "groovy/spring_boot_gradle": "d72a51e68fa8"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "groovy"
+}

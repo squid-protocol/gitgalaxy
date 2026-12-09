@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "erlang": {
+      "erlang/SOURCES.md": "Unknown Architect"
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_app.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_children.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_clear.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_clock.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_constraints.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_handler.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_http3.erl": "ity = case {Scheme, Port} of",
+      "erlang/cowboy_http_server/cowboy_loop.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_middleware.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_quicer.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_req.erl": "Unknown Architect",
+      "erlang/cowboy_http_server/cowboy_router.erl": "Unknown Architect"
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": "Unknown Architect",
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": "Unknown Architect",
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": "Unknown Architect",
+      "erlang/ranch_socket_pool/ranch_app.erl": "Unknown Architect",
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": "Unknown Architect",
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": "Unknown Architect",
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": "Unknown Architect",
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": "Unknown Architect",
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": "Unknown Architect",
+      "erlang/ranch_socket_pool/ranch_protocol.erl": "Unknown Architect",
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": "Unknown Architect",
+      "erlang/ranch_socket_pool/ranch_server.erl": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "erlang"
+}

@@ -1,0 +1,1510 @@
+{
+  "groups": {
+    "jcl/cash-account-cobol": {
+      "jcl/cash-account-cobol/DB2BIND.jcl": {
+        "BIND@6": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cash-account-cobol/DB2DDL.jcl": {
+        "CREATE@8": [
+          "IKJEFT01"
+        ],
+        "CRGRACC@68": [
+          "IKJEFT01"
+        ],
+        "CRINDX@87": [
+          "IKJEFT01"
+        ],
+        "CRTABS@36": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cash-account-cobol/DEFKSDS.jcl": {
+        "STEPNAME@6": [
+          "IDCAMS"
+        ]
+      }
+    },
+    "jcl/cics-banking-sample-application-cbsa": {
+      "jcl/cics-banking-sample-application-cbsa/ABNDPROC.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/ACCLOAD.jcl": {
+        "Unknown_Block@7": [
+          "BATCH"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/ACCOFFL.jcl": {
+        "Unknown_Block@7": [
+          "BATCH"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BANKDATA.jcl": {
+        "BANKDAT0@36": [
+          "IDCAMS"
+        ],
+        "BANKDAT1@56": [
+          "IDCAMS"
+        ],
+        "BANKDAT5@94": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BATCH.jcl": {
+        "COBOL@5": [
+          "IGYCRCTL"
+        ],
+        "LKED@42": [
+          "IEWL"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1ACC.jcl": {
+        "BNK1ACC@7": [
+          "MAPGEN"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CAC.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CAM.jcl": {
+        "BNK1CAM@7": [
+          "MAPGEN"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCA.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCM.jcl": {
+        "BNK1CCM@7": [
+          "MAPGEN"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCS.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CDM.jcl": {
+        "BNK1CDM@7": [
+          "MAPGEN"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CRA.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1DAC.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1DAM.jcl": {
+        "BNK1DAM@7": [
+          "MAPGEN"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1DCM.jcl": {
+        "BNK1DCM@7": [
+          "MAPGEN"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1DCS.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1MAI.jcl": {
+        "BNK1MAI@7": [
+          "MAPGEN"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1TFM.jcl": {
+        "BNK1TFM@7": [
+          "MAPGEN"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1TFN.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1UAC.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1UAM.jcl": {
+        "BNK1UAM@7": [
+          "MAPGEN"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNKMENU.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/BTCHSQL.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl": {
+        "DFHCSDUP@17": [
+          "DFHCSDUP"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CICS.jcl": {
+        "COBOL@5": [
+          "IGYCRCTL"
+        ],
+        "LKED@43": [
+          "IEWL"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl": {
+        "CICS@43": [
+          "DFHSIP"
+        ],
+        "CICSCNTL@28": [
+          "IDCAMS"
+        ],
+        "DTCNTL@35": [
+          "IDCAMS"
+        ],
+        "PRTAUXT@167": [
+          "DFHTU730"
+        ],
+        "PRTBUXT@177": [
+          "DFHTU730"
+        ],
+        "PRTDMPA@143": [
+          "DFHDU730"
+        ],
+        "PRTDMPB@154": [
+          "DFHDU730"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/COMPALL.jcl": {
+        "ABNDPROC@12": [
+          "CICS"
+        ],
+        "BANKDATA@16": [
+          "BATCH"
+        ],
+        "BNK1ACC@104": [
+          "MAPGEN"
+        ],
+        "BNK1CAC@114": [
+          "CICS"
+        ],
+        "BNK1CAM@109": [
+          "MAPGEN"
+        ],
+        "BNK1CCA@118": [
+          "CICS"
+        ],
+        "BNK1CCM@122": [
+          "MAPGEN"
+        ],
+        "BNK1CCS@127": [
+          "CICS"
+        ],
+        "BNK1CDM@131": [
+          "MAPGEN"
+        ],
+        "BNK1CRA@136": [
+          "CICS"
+        ],
+        "BNK1DAC@145": [
+          "CICS"
+        ],
+        "BNK1DAM@140": [
+          "MAPGEN"
+        ],
+        "BNK1DCM@149": [
+          "MAPGEN"
+        ],
+        "BNK1DCS@154": [
+          "CICS"
+        ],
+        "BNK1MAI@20": [
+          "MAPGEN"
+        ],
+        "BNK1TFM@159": [
+          "MAPGEN"
+        ],
+        "BNK1TFN@164": [
+          "CICS"
+        ],
+        "BNK1UAC@173": [
+          "CICS"
+        ],
+        "BNK1UAM@168": [
+          "MAPGEN"
+        ],
+        "BNKMENU@25": [
+          "CICS"
+        ],
+        "CRDTAGY1@29": [
+          "CICS"
+        ],
+        "CRDTAGY2@33": [
+          "CICS"
+        ],
+        "CRDTAGY3@37": [
+          "CICS"
+        ],
+        "CRDTAGY4@41": [
+          "CICS"
+        ],
+        "CRDTAGY5@45": [
+          "CICS"
+        ],
+        "CREACC@49": [
+          "CICS"
+        ],
+        "CRECUST@53": [
+          "CICS"
+        ],
+        "DBCRFUN@57": [
+          "CICS"
+        ],
+        "DELACC@61": [
+          "CICS"
+        ],
+        "DELCUS@65": [
+          "CICS"
+        ],
+        "GETCOMPY@69": [
+          "CICS"
+        ],
+        "GETSCODE@73": [
+          "CICS"
+        ],
+        "INQACC@77": [
+          "CICS"
+        ],
+        "INQACCCU@81": [
+          "CICS"
+        ],
+        "INQCUST@85": [
+          "CICS"
+        ],
+        "UPDACC@89": [
+          "CICS"
+        ],
+        "UPDCUST@93": [
+          "CICS"
+        ],
+        "XFRFUN@97": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY1.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY2.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY3.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY4.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY5.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREACC.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRECUST.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREDB00.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREDB2L.jcl": {
+        "STEP10@12": [
+          "IEFBR14"
+        ],
+        "STEP20@21": [
+          "ICEGENER"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREI101.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREI201.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREI301.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL001.jcl": {
+        "STEP10@11": [
+          "IEFBR14"
+        ],
+        "STEP20@20": [
+          "ICEGENER"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL002.jcl": {
+        "STEP10@11": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL003.jcl": {
+        "STEP10@11": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL004.jcl": {
+        "STEP10@11": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL005.jcl": {
+        "STEP10@11": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL006.jcl": {
+        "STEP10@11": [
+          "IEFBR14"
+        ],
+        "STEP20@20": [
+          "ICEGENER"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL007.jcl": {
+        "STEP10@11": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL008.jcl": {
+        "STEP10@11": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL009.jcl": {
+        "STEP10@11": [
+          "IEFBR14"
+        ],
+        "STEP20@20": [
+          "ICEGENER"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL010.jcl": {
+        "STEP10@11": [
+          "IEFBR14"
+        ],
+        "STEP20@20": [
+          "ICEGENER"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL011.jcl": {
+        "STEP10@11": [
+          "IEFBR14"
+        ],
+        "STEP20@20": [
+          "ICEGENER"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl": {
+        "IEFBR14@8": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRESG01.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRESG02.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRESG03.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETB01.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETB02.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETB03.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETS01.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETS02.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETS03.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DB2BIND.jcl": {
+        "BIND@12": [
+          "IKJEFT01"
+        ],
+        "GRANT@90": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DBCRFUN.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DELACC.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DELCUS.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DROPDB2.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPDB00.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPI101.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPI201.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPI301.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPSG01.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPSG02.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPSG03.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTB01.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTB02.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTB03.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTS01.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTS02.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTS03.jcl": {
+        "GRANT@9": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/EXTDCUST.jcl": {
+        "Unknown_Block@7": [
+          "BATCH"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/GETCOMPY.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/GETSCODE.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/INQACC.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/INQACCCU.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/INQCUST.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/INSTDB2.jcl": {
+        "GRANT@16": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl": {
+        "ASMDSECT@40": [],
+        "ASMMAP@20": [],
+        "COPY@13": [
+          "IEBGENER"
+        ],
+        "LINKMAP@33": [
+          "IEWL"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/RACF001.jcl": {
+        "TSO@8": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/REPLCICS.jcl": {
+        "JOBSTEP@8": [
+          "IEBCOPY"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/REPLSIP.jcl": {
+        "JOBSTEP@8": [
+          "IEBCOPY"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/RESTCICS.jcl": {
+        "STEP0001@8": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/RESTZOSC.jcl": {
+        "STEP0001@8": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/SHUTCICS.jcl": {
+        "STEP0001@8": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/SHUTZOSC.jcl": {
+        "STEP0001@8": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/UPDACC.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/UPDCUST.jcl": {
+        "Unknown_Block@8": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/XFRFUN.jcl": {
+        "Unknown_Block@7": [
+          "CICS"
+        ]
+      },
+      "jcl/cics-banking-sample-application-cbsa/ZOSCSEC.jcl": {
+        "BPXIT@8": [
+          "BPXBATCH"
+        ]
+      }
+    },
+    "jcl/cics-genapp": {
+      "jcl/cics-genapp/adef121.jcl": {
+        "CUSTDATA@55": [
+          "IDCAMS"
+        ],
+        "DEFINE1@12": [
+          "IDCAMS"
+        ],
+        "DEFINE2@37": [
+          "IDCAMS"
+        ],
+        "DELETE1@5": [
+          "IDCAMS"
+        ],
+        "DELETE2@30": [
+          "IDCAMS"
+        ],
+        "POLYDATA@65": [
+          "IDCAMS"
+        ]
+      },
+      "jcl/cics-genapp/asmmap.jcl": {
+        "ASMDSECT@52": [
+          "ASMA90"
+        ],
+        "ASMMAP@20": [
+          "ASMA90"
+        ],
+        "COPY@8": [
+          "IEBGENER"
+        ],
+        "LINKMAP@39": [
+          "IEWL"
+        ]
+      },
+      "jcl/cics-genapp/cdef121.jcl": {
+        "CSDDEFS@8": [
+          "DFHCSDUP"
+        ]
+      },
+      "jcl/cics-genapp/cdef122.jcl": {
+        "CSDDEFS@8": [
+          "DFHCSDUP"
+        ]
+      },
+      "jcl/cics-genapp/cdef123.jcl": {
+        "CSDDEFS@8": [
+          "DFHCSDUP"
+        ]
+      },
+      "jcl/cics-genapp/cdef124.jcl": {
+        "CSDDEFS@8": [
+          "DFHCSDUP"
+        ]
+      },
+      "jcl/cics-genapp/cdef125.jcl": {
+        "CSDDEFS@8": [
+          "DFHCSDUP"
+        ]
+      },
+      "jcl/cics-genapp/cobol.jcl": {
+        "COBL@12": [
+          "IGYCRCTL"
+        ],
+        "COPYLINK@56": [
+          "IEBGENER"
+        ],
+        "LGACDB01@83": [
+          "DB2PROC"
+        ],
+        "LGACDB02@84": [
+          "DB2PROC"
+        ],
+        "LGACUS01@85": [
+          "DB2PROC"
+        ],
+        "LGACVS01@86": [
+          "DB2PROC"
+        ],
+        "LGAPDB01@87": [
+          "DB2PROC"
+        ],
+        "LGAPOL01@88": [
+          "DB2PROC"
+        ],
+        "LGAPVS01@89": [
+          "DB2PROC"
+        ],
+        "LGASTAT1@90": [
+          "DB2PROC"
+        ],
+        "LGDPDB01@91": [
+          "DB2PROC"
+        ],
+        "LGDPOL01@92": [
+          "DB2PROC"
+        ],
+        "LGDPVS01@93": [
+          "DB2PROC"
+        ],
+        "LGICDB01@94": [
+          "DB2PROC"
+        ],
+        "LGICUS01@95": [
+          "DB2PROC"
+        ],
+        "LGICVS01@96": [
+          "DB2PROC"
+        ],
+        "LGIPDB01@97": [
+          "DB2PROC"
+        ],
+        "LGIPOL01@98": [
+          "DB2PROC"
+        ],
+        "LGIPVS01@99": [
+          "DB2PROC"
+        ],
+        "LGSETUP@100": [
+          "DB2PROC"
+        ],
+        "LGSTSQ@101": [
+          "DB2PROC"
+        ],
+        "LGTESTC1@102": [
+          "DB2PROC"
+        ],
+        "LGTESTP1@103": [
+          "DB2PROC"
+        ],
+        "LGTESTP2@104": [
+          "DB2PROC"
+        ],
+        "LGTESTP3@105": [
+          "DB2PROC"
+        ],
+        "LGTESTP4@106": [
+          "DB2PROC"
+        ],
+        "LGUCDB01@107": [
+          "DB2PROC"
+        ],
+        "LGUCUS01@108": [
+          "DB2PROC"
+        ],
+        "LGUCVS01@109": [
+          "DB2PROC"
+        ],
+        "LGUPDB01@110": [
+          "DB2PROC"
+        ],
+        "LGUPOL01@111": [
+          "DB2PROC"
+        ],
+        "LGUPVS01@112": [
+          "DB2PROC"
+        ],
+        "LGWEBST5@113": [
+          "DB2PROC"
+        ],
+        "LKED@67": [
+          "HEWL"
+        ]
+      },
+      "jcl/cics-genapp/cpsmde2.jcl": {
+        "EYU9XDBT@11": [
+          "EYUJXBTP"
+        ]
+      },
+      "jcl/cics-genapp/db2bind.jcl": {
+        "BIND@6": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-genapp/db2cre.jcl": {
+        "CREATE@11": [
+          "IKJEFT01"
+        ],
+        "CRGRACC@375": [
+          "IKJEFT01"
+        ],
+        "CRTABS@142": [
+          "IKJEFT01"
+        ],
+        "CRTABS@184": [
+          "IKJEFT01"
+        ],
+        "CRTABS@221": [
+          "IKJEFT01"
+        ],
+        "CRTABS@256": [
+          "IKJEFT01"
+        ],
+        "CRTABS@294": [
+          "IKJEFT01"
+        ],
+        "CRTABS@342": [
+          "IKJEFT01"
+        ],
+        "CRTABS@91": [
+          "IKJEFT01"
+        ],
+        "INSERT@404": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-genapp/db2del.jcl": {
+        "DELETE@11": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cics-genapp/defdrep.jcl": {
+        "DEFDREP@19": [
+          "IDCAMS"
+        ],
+        "DELWREP@9": [
+          "IDCAMS"
+        ],
+        "DREPINIT@37": [
+          "EYU9XDUT"
+        ]
+      },
+      "jcl/cics-genapp/defwrep.jcl": {
+        "DEFWREP@19": [
+          "IDCAMS"
+        ],
+        "DELWREP@9": [
+          "IDCAMS"
+        ]
+      },
+      "jcl/cics-genapp/itpentr.jcl": {
+        "RUNSIM@6": [
+          "ITPENTER"
+        ]
+      },
+      "jcl/cics-genapp/itpll.jcl": {
+        "LOGLIST@6": [
+          "ITPLL"
+        ]
+      },
+      "jcl/cics-genapp/itpstl.jcl": {
+        "#ONCICS@17": [
+          "STL"
+        ],
+        "#SSVARS@18": [
+          "STL"
+        ],
+        "ITPSTL@7": [
+          "ITPSTL"
+        ],
+        "SSC1A1@19": [
+          "STL"
+        ],
+        "SSC1I1@20": [
+          "STL"
+        ],
+        "SSP1A1@21": [
+          "STL"
+        ],
+        "SSP1D1@22": [
+          "STL"
+        ],
+        "SSP1I1@23": [
+          "STL"
+        ],
+        "SSP1U1@24": [
+          "STL"
+        ],
+        "SSP2A1@25": [
+          "STL"
+        ],
+        "SSP2D1@26": [
+          "STL"
+        ],
+        "SSP2I1@27": [
+          "STL"
+        ],
+        "SSP2U1@28": [
+          "STL"
+        ],
+        "SSP3A1@29": [
+          "STL"
+        ],
+        "SSP3D1@30": [
+          "STL"
+        ],
+        "SSP3I1@31": [
+          "STL"
+        ],
+        "SSP3U1@32": [
+          "STL"
+        ],
+        "SSP4A1@33": [
+          "STL"
+        ],
+        "SSP4D1@34": [
+          "STL"
+        ],
+        "SSP4I1@35": [
+          "STL"
+        ],
+        "STOP@36": [
+          "STL"
+        ],
+        "WSC1A1@37": [
+          "STL"
+        ],
+        "WSC1I1@38": [
+          "STL"
+        ]
+      },
+      "jcl/cics-genapp/sampcma.jcl": {
+        "CMAS@6": [
+          "EYU9XECS"
+        ]
+      },
+      "jcl/cics-genapp/sampncs.jcl": {
+        "NCSERVER@5": [
+          "DFHNCMN"
+        ]
+      },
+      "jcl/cics-genapp/samptsq.jcl": {
+        "SHARETSQ@5": [
+          "DFHXQMN"
+        ]
+      },
+      "jcl/cics-genapp/sampwui.jcl": {
+        "GENAPP1@5": [
+          "DFHSIP"
+        ]
+      },
+      "jcl/cics-genapp/wsaac01.jcl": {
+        "LS2WS@13": [
+          "DFHLS2WS"
+        ]
+      },
+      "jcl/cics-genapp/wsaap01.jcl": {
+        "LS2WS@14": [
+          "DFHLS2WS"
+        ],
+        "LS2WS@36": [
+          "DFHLS2WS"
+        ],
+        "LS2WS@58": [
+          "DFHLS2WS"
+        ],
+        "LS2WS@80": [
+          "DFHLS2WS"
+        ]
+      },
+      "jcl/cics-genapp/wsaic01.jcl": {
+        "LS2WS@13": [
+          "DFHLS2WS"
+        ]
+      },
+      "jcl/cics-genapp/wsaip01.jcl": {
+        "LS2WSB@103": [
+          "DFHLS2WS"
+        ],
+        "LS2WSB@81": [
+          "DFHLS2WS"
+        ],
+        "LS2WSE@59": [
+          "DFHLS2WS"
+        ],
+        "LS2WSH@37": [
+          "DFHLS2WS"
+        ],
+        "LS2WSM@15": [
+          "DFHLS2WS"
+        ]
+      },
+      "jcl/cics-genapp/wsauc01.jcl": {
+        "LS2WS@13": [
+          "DFHLS2WS"
+        ]
+      },
+      "jcl/cics-genapp/wsaup01.jcl": {
+        "LS2WS@14": [
+          "DFHLS2WS"
+        ],
+        "LS2WS@36": [
+          "DFHLS2WS"
+        ],
+        "LS2WS@58": [
+          "DFHLS2WS"
+        ],
+        "LS2WS@80": [
+          "DFHLS2WS"
+        ]
+      },
+      "jcl/cics-genapp/wsavc01.jcl": {
+        "LS2WSVS@13": [
+          "DFHLS2WS"
+        ]
+      },
+      "jcl/cics-genapp/wsavp01.jcl": {
+        "LS2WSVS@13": [
+          "DFHLS2WS"
+        ]
+      }
+    },
+    "jcl/cics-java-jcics-samples": {
+      "jcl/cics-java-jcics-samples/etc_VSAM_DEFVSAM.jcl": {
+        "DEFINE@4": [
+          "IDCAMS"
+        ]
+      }
+    },
+    "jcl/cobol-programming-course": {
+      "jcl/cobol-programming-course/ADDAMT.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "STEP2@12": [
+          "ADDAMT"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0001J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0001"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0002J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0002"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0003J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0001"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0004J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0004"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0005J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0005"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0006J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0006"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0007J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0007"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0008J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0008"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0009J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0009"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0010J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0010"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0011J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0011"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0012J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0012"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0013J.jcl": {
+        "COBRUN@3": [
+          "IGYWCL"
+        ],
+        "RUN@9": [
+          "CBL0013"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0014J.jcl": {
+        "COBRUN@3": [
+          "IGYWCL"
+        ],
+        "RUN@9": [
+          "CBL0014"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0033J.jcl": {
+        "COBRUN@12": [
+          "IGYWCL"
+        ],
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@19": [
+          "CBL0033"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL006AJ.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL006A"
+        ]
+      },
+      "jcl/cobol-programming-course/CBL0106J.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "CBL0106"
+        ]
+      },
+      "jcl/cobol-programming-course/CBLDB21C.jcl": {
+        "COMPILE@6": [
+          "DB2CBL"
+        ]
+      },
+      "jcl/cobol-programming-course/CBLDB21R.jcl": {
+        "RUN@8": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cobol-programming-course/CBLDB22C.jcl": {
+        "COMPILE@6": [
+          "DB2CBL"
+        ]
+      },
+      "jcl/cobol-programming-course/CBLDB22R.jcl": {
+        "RUN@8": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cobol-programming-course/CBLDB23C.jcl": {
+        "COMPILE@6": [
+          "DB2CBL"
+        ]
+      },
+      "jcl/cobol-programming-course/CBLDB23R.jcl": {
+        "RUN@8": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cobol-programming-course/COBRUN.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "STEP2@12": [
+          "COBEXEC"
+        ]
+      },
+      "jcl/cobol-programming-course/CRETBL.jcl": {
+        "SQLEXEC@6": [
+          "DB2JCL"
+        ]
+      },
+      "jcl/cobol-programming-course/DB2CBL.jcl": {
+        "BIND@53": [
+          "IKJEFT01"
+        ],
+        "COBOL@9": [
+          "IGYCRCTL"
+        ],
+        "LKED@41": [
+          "IEWBLINK"
+        ]
+      },
+      "jcl/cobol-programming-course/DB2JCL.jcl": {
+        "SQL@6": [
+          "IKJEFT01"
+        ]
+      },
+      "jcl/cobol-programming-course/DB2SETUP.jcl": {
+        "DBRMLIB@33": [
+          "IEFBR14"
+        ],
+        "JOBSTEP@6": [
+          "IEBCOPY"
+        ]
+      },
+      "jcl/cobol-programming-course/DBRMLIB.jcl": {
+        "ALLOC@7": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/cobol-programming-course/DEPTPAY.JCL": {
+        "COBRUN@10": [
+          "IGYWCL"
+        ],
+        "COPY2DS1@2": [
+          "IKJEFT01"
+        ],
+        "RUN@13": [
+          "DEPTPAY"
+        ]
+      },
+      "jcl/cobol-programming-course/DSNUPROC.jcl": {
+        "DSNUPROC@3": [
+          "DSNUTILB"
+        ]
+      },
+      "jcl/cobol-programming-course/EMPPAY.JCL": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "EMPPAY"
+        ]
+      },
+      "jcl/cobol-programming-course/HELLO.jcl": {
+        "COBRUN@6": [
+          "IGYWCLG"
+        ]
+      },
+      "jcl/cobol-programming-course/IGYWC.jcl": {
+        "COBOL@6": [
+          "IGYCRCTL"
+        ]
+      },
+      "jcl/cobol-programming-course/IGYWCL.jcl": {
+        "COBOL@6": [
+          "IGYCRCTL"
+        ],
+        "LKED@31": [
+          "IEWBLINK"
+        ]
+      },
+      "jcl/cobol-programming-course/IGYWCLG.jcl": {
+        "COBOL@6": [
+          "IGYCRCTL"
+        ],
+        "GO@44": [],
+        "LKED@33": [
+          "IEWBLINK"
+        ]
+      },
+      "jcl/cobol-programming-course/LOADTBL.jcl": {
+        "LOAD@6": [
+          "DSNUPROC"
+        ],
+        "RUNSTAT@22": [
+          "DSNUPROC"
+        ]
+      },
+      "jcl/cobol-programming-course/PAYROL00.jcl": {
+        "PAYROLL@6": [
+          "IGYWCLG"
+        ]
+      },
+      "jcl/cobol-programming-course/PAYROL0X.jcl": {
+        "PAYROLL@6": [
+          "IGYWCLG"
+        ]
+      },
+      "jcl/cobol-programming-course/SELTBL.jcl": {
+        "SQLEXEC@6": [
+          "DB2JCL"
+        ]
+      },
+      "jcl/cobol-programming-course/SRCHBINJ.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "SRCHBIN"
+        ]
+      },
+      "jcl/cobol-programming-course/SRCHSERJ.jcl": {
+        "COBRUN@6": [
+          "IGYWCL"
+        ],
+        "RUN@12": [
+          "SRCHSER"
+        ]
+      }
+    },
+    "jcl/zopeneditor-sample": {
+      "jcl/zopeneditor-sample/ALLOCATE.jcl": {
+        "ALLOCAT@50": [
+          "IEFBR14"
+        ],
+        "DELETE@21": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/zopeneditor-sample/ASMALLOC.jcl": {
+        "ALLOCAT@44": [
+          "IEFBR14"
+        ],
+        "DELETE@21": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/zopeneditor-sample/COMPROC.jcl": {
+        "CMPLSAM2@30": [
+          "IGYCRCTL"
+        ]
+      },
+      "jcl/zopeneditor-sample/INCLUDE.jcl": {
+        "STEP1@23": [
+          "COMPROC"
+        ]
+      },
+      "jcl/zopeneditor-sample/PLIALLOC.jcl": {
+        "ALLOCAT@50": [
+          "IEFBR14"
+        ],
+        "DELETE@21": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/zopeneditor-sample/REXALLOC.jcl": {
+        "ALLOCAT@41": [
+          "IEFBR14"
+        ],
+        "DELETE@21": [
+          "IEFBR14"
+        ]
+      },
+      "jcl/zopeneditor-sample/RUN.jcl": {
+        "CMPLSAM1@72": [
+          "IGYCRCTL"
+        ],
+        "CMPLSAM2@42": [
+          "IGYCRCTL"
+        ],
+        "DELETE@135": [
+          "IEFBR14"
+        ],
+        "LINKSAM1@120": [
+          "IEWL"
+        ],
+        "LINKSAM2@103": [
+          "IEWL"
+        ],
+        "SAM1@147": [
+          "SAM1"
+        ]
+      },
+      "jcl/zopeneditor-sample/RUNASAM1.jcl": {
+        "ASM1@36": [
+          "ASMA90"
+        ],
+        "DELETE@26": [
+          "IEFBR14"
+        ],
+        "EXECUTE@64": [
+          "ASAM1"
+        ],
+        "LKED@51": [
+          "IEWL"
+        ]
+      },
+      "jcl/zopeneditor-sample/RUNPSAM1.jcl": {
+        "CMPPSAM1@46": [
+          "IBMZPLI"
+        ],
+        "CMPPSAM2@35": [
+          "IBMZPLI"
+        ],
+        "DELETE@25": [
+          "IEFBR14"
+        ],
+        "LNKPSAM1@59": [
+          "IEWL"
+        ],
+        "RUNPSAM1@74": [
+          "PSAM1"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "jcl"
+}

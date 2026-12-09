@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": "Neutral / No Indentation"
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": "Spaces",
+      "tcl/macports_port_api/library.tcl": "Spaces",
+      "tcl/macports_port_api/portactivate.tcl": "Spaces",
+      "tcl/macports_port_api/portbuild.tcl": "Spaces",
+      "tcl/macports_port_api/portbump.tcl": "Spaces",
+      "tcl/macports_port_api/portchecksum.tcl": "Spaces",
+      "tcl/macports_port_api/portclean.tcl": "Spaces",
+      "tcl/macports_port_api/portdeactivate.tcl": "Spaces",
+      "tcl/macports_port_api/portdepends.tcl": "Spaces",
+      "tcl/macports_port_api/portdestroot.tcl": "Spaces",
+      "tcl/macports_port_api/portdistcheck.tcl": "Spaces",
+      "tcl/macports_port_api/portdistfiles.tcl": "Spaces",
+      "tcl/macports_port_api/portextract.tcl": "Spaces",
+      "tcl/macports_port_api/portfetch.tcl": "Spaces",
+      "tcl/macports_port_api/portinstall.tcl": "Spaces",
+      "tcl/macports_port_api/portlint.tcl": "Spaces",
+      "tcl/macports_port_api/portlivecheck.tcl": "Spaces",
+      "tcl/macports_port_api/portload.tcl": "Spaces",
+      "tcl/macports_port_api/portmain.tcl": "Spaces"
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": "Spaces",
+      "tcl/macports_registry/depends.tcl": "Mixed (98.2% Spaces / 1.8% Tabs)",
+      "tcl/macports_registry/entry.tcl": "Spaces",
+      "tcl/macports_registry/portimage.tcl": "Spaces",
+      "tcl/macports_registry/portuninstall.tcl": "Spaces",
+      "tcl/macports_registry/receipt_flat.tcl": "Mixed (6.5% Spaces / 93.5% Tabs)",
+      "tcl/macports_registry/receipt_sqlite.tcl": "Spaces",
+      "tcl/macports_registry/registry.tcl": "Mixed (53.2% Spaces / 46.8% Tabs)",
+      "tcl/macports_registry/registry_util.tcl": "Spaces"
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": "Neutral / No Indentation",
+      "tcl/sqlite/README.md": "Neutral / No Indentation",
+      "tcl/sqlite/malloc_common.tcl": "Spaces",
+      "tcl/sqlite/speedtest.tcl": "Spaces",
+      "tcl/sqlite/tester.tcl": "Spaces",
+      "tcl/sqlite/testrunner.tcl": "Spaces"
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": "Neutral / No Indentation"
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": "Neutral / No Indentation"
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": "Neutral / No Indentation"
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": "Neutral / No Indentation"
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": "Neutral / No Indentation"
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": "Neutral / No Indentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "tcl"
+}

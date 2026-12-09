@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": "Prose Extension (.md)"
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": "Prose Extension (.md)",
+      "matlab/eeglab/eeg_eval.m": "Single Indicator (Internal Signature)",
+      "matlab/eeglab/eeglab.m": "Single Indicator (Internal Signature)",
+      "matlab/eeglab/eegobj.m": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "matlab/eeglab/pop_loadset.m": "Single Indicator (Internal Signature)",
+      "matlab/eeglab/runica.m": "Single Indicator (Internal Signature)",
+      "matlab/eeglab/supergui.m": "Single Indicator (Internal Signature)"
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": "Metadata Anchor (COPYING)",
+      "matlab/fieldtrip_core/ft_analysispipeline.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_core/ft_annotate.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_core/ft_anonymizedata.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_core/ft_appenddata.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_core/ft_appendfreq.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_core/ft_appendlayout.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_core/ft_appendsens.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_core/ft_appendsource.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_core/ft_appendspike.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_core/ft_appendtimelock.m": "Single Indicator (Internal Signature)"
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": "Metadata Anchor (COPYING)",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": "Single Indicator (Internal Signature)",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": "Single Indicator (Internal Signature)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "matlab"
+}

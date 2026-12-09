@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "proto": {
+      "proto/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "proto/tensorflow/framework": {
+      "proto/tensorflow/framework/dataset.proto": "Declarative / Non-Code",
+      "proto/tensorflow/framework/graph.proto": "Declarative / Non-Code",
+      "proto/tensorflow/framework/tensor.proto": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "proto"
+}

@@ -1,0 +1,77 @@
+{
+  "groups": {
+    "mlir": {
+      "mlir/SOURCES.md": {}
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": {
+        "file_cluster_0": 8.721,
+        "file_cluster_1": 100.562,
+        "file_cluster_10": 6.667,
+        "file_cluster_11": 6.535,
+        "file_cluster_12": 9.049,
+        "file_cluster_13": 6.278,
+        "file_cluster_14": 20.206,
+        "file_cluster_15": 6.45,
+        "file_cluster_16": 7.262,
+        "file_cluster_17": 4.951,
+        "file_cluster_2": 2.149,
+        "file_cluster_3": 53.333,
+        "file_cluster_4": 12.029,
+        "file_cluster_5": 13.087,
+        "file_cluster_6": 19.613,
+        "file_cluster_7": 12.202,
+        "file_cluster_8": 31.924,
+        "file_cluster_9": 10.945
+      },
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": {
+        "file_cluster_0": 8.662,
+        "file_cluster_1": 100.553,
+        "file_cluster_10": 6.577,
+        "file_cluster_11": 6.479,
+        "file_cluster_12": 8.946,
+        "file_cluster_13": 6.218,
+        "file_cluster_14": 20.178,
+        "file_cluster_15": 6.353,
+        "file_cluster_16": 7.156,
+        "file_cluster_17": 4.946,
+        "file_cluster_2": 1.999,
+        "file_cluster_3": 53.313,
+        "file_cluster_4": 11.917,
+        "file_cluster_5": 13.025,
+        "file_cluster_6": 19.548,
+        "file_cluster_7": 12.159,
+        "file_cluster_8": 31.887,
+        "file_cluster_9": 10.879
+      }
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": {
+        "file_cluster_0": 8.688,
+        "file_cluster_1": 100.553,
+        "file_cluster_10": 6.612,
+        "file_cluster_11": 6.503,
+        "file_cluster_12": 8.94,
+        "file_cluster_13": 6.253,
+        "file_cluster_14": 20.199,
+        "file_cluster_15": 6.358,
+        "file_cluster_16": 7.124,
+        "file_cluster_17": 4.896,
+        "file_cluster_2": 2.036,
+        "file_cluster_3": 53.31,
+        "file_cluster_4": 11.873,
+        "file_cluster_5": 13.034,
+        "file_cluster_6": 19.526,
+        "file_cluster_7": 12.196,
+        "file_cluster_8": 31.878,
+        "file_cluster_9": 10.898
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Fingerprint"
+  ],
+  "shard": "mlir"
+}

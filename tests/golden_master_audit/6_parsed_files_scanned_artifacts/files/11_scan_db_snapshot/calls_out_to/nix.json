@@ -1,0 +1,51 @@
+{
+  "groups": {
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": {
+        "build@19": [
+          "readFileAlloc",
+          "trim",
+          "init",
+          "option",
+          "step",
+          "install",
+          "isDarwin",
+          "installDummy",
+          "getInstallStep",
+          "dependOn",
+          "isWasm",
+          "initWasm",
+          "initShared",
+          "initStatic",
+          "addInstallLibFile",
+          "installHeader",
+          "addRunArtifact",
+          "addArgs",
+          "setEnvironmentVariable",
+          "getInstallPath",
+          "assert",
+          "addTestStepDependencies",
+          "baselineTarget",
+          "addSystemCommand",
+          "fmt",
+          "pathFromRoot",
+          "addArtifactArg",
+          "addTest",
+          "createModule",
+          "path",
+          "installArtifact",
+          "add",
+          "addTranslateC",
+          "addImport",
+          "addError"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "nix"
+}

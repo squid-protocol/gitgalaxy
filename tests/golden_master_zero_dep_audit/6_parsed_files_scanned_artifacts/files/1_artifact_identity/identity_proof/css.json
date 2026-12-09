@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": "Prose Extension (.md)"
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": "Single Indicator (Ext: .css)",
+      "css/bootstrap_dist/bootstrap-reboot.css": "Single Indicator (Ext: .css)",
+      "css/bootstrap_dist/bootstrap.rtl.css": "Single Indicator (Ext: .css)"
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": "Single Indicator (Ext: .css)",
+      "css/cytoscape_docs/solarized_dark.css": "Single Indicator (Ext: .css)",
+      "css/cytoscape_docs/style.css": "Single Indicator (Ext: .css)"
+    },
+    "css/element": {
+      "css/element/common.css": "Single Indicator (Ext: .css)",
+      "css/element/fonts-baseline.css": "Single Indicator (Ext: .css)"
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": "Prose Extension (.md)",
+      "css/gutenberg_css_modules/block-theme-style.css": "Single Indicator (Ext: .css)",
+      "css/gutenberg_css_modules/button.module.css": "Single Indicator (Ext: .css)",
+      "css/gutenberg_css_modules/card.module.css": "Single Indicator (Ext: .css)",
+      "css/gutenberg_css_modules/tabs.module.css": "Single Indicator (Ext: .css)"
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": "Metadata Anchor (COPYING)",
+      "css/mediawiki_resources/apihelp.css": "Single Indicator (Ext: .css)",
+      "css/mediawiki_resources/apisandbox.css": "Single Indicator (Ext: .css)",
+      "css/mediawiki_resources/diff.styles.print.css": "Single Indicator (Ext: .css)",
+      "css/mediawiki_resources/mediawiki.action.history.css": "Single Indicator (Ext: .css)",
+      "css/mediawiki_resources/toc.css": "Single Indicator (Ext: .css)"
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": "Single Indicator (Ext: .css)",
+      "css/odoo/icons-baseline.css": "Single Indicator (Ext: .css)"
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": "Single Indicator (Ext: .css)",
+      "css/tailwindcss_atrules/playground_vite_index.css": "Single Indicator (Ext: .css)",
+      "css/tailwindcss_atrules/preflight.css": "Single Indicator (Ext: .css)",
+      "css/tailwindcss_atrules/theme.css": "Single Indicator (Ext: .css)",
+      "css/tailwindcss_atrules/utilities.css": "Single Indicator (Ext: .css)"
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": "Single Indicator (Ext: .css)",
+      "css/threejs_app_ui/examples_main.css": "Single Indicator (Ext: .css)",
+      "css/threejs_app_ui/threejs-lessons.css": "Single Indicator (Ext: .css)"
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": "Prose Extension (.txt)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "css"
+}

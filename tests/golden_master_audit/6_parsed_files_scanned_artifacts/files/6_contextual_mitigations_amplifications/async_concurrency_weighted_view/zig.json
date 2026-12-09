@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "zig/mach": {
+      "zig/mach/graph.zig": 17,
+      "zig/mach/module.zig": 7
+    },
+    "zig/zig": {
+      "zig/zig/InternPool.zig": 269,
+      "zig/zig/Zcu.zig": 7
+    },
+    "zig/zls": {
+      "zig/zls/DocumentStore.zig": 19,
+      "zig/zls/Server.zig": 6
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "zig"
+}

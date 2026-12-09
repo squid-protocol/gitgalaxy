@@ -1,0 +1,194 @@
+{
+  "groups": {
+    "yacc": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "yacc/SOURCES.md"
+      ]
+    },
+    "yacc/freebsd": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "42.91%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "66.67%",
+        "Error & Exception Exposure": "46.29%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "33.33%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "66.66%",
+        "Tech Debt Exposure": "5.12%",
+        "Testing Exposure": "53.33%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 415.44,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "33.3%",
+        "file_cluster_12": "33.3%",
+        "file_cluster_4": "33.3%"
+      },
+      "File Count": 3,
+      "Files": [
+        "yacc/freebsd/COPYRIGHT",
+        "yacc/freebsd/config.y",
+        "yacc/freebsd/jailparse.y"
+      ]
+    },
+    "yacc/freebsd_yacc_lex": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "61.84%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "53.85%",
+        "Error & Exception Exposure": "62.07%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.15%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "90.69%",
+        "Tech Debt Exposure": "9.76%",
+        "Testing Exposure": "26.06%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2669.78,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "7.7%",
+        "file_cluster_0": "15.4%",
+        "file_cluster_11": "7.7%",
+        "file_cluster_15": "7.7%",
+        "file_cluster_17": "7.7%",
+        "file_cluster_2": "23.1%",
+        "file_cluster_4": "15.4%",
+        "file_cluster_6": "7.7%",
+        "file_cluster_9": "7.7%"
+      },
+      "File Count": 13,
+      "Files": [
+        "yacc/freebsd_yacc_lex/COPYRIGHT",
+        "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y",
+        "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l",
+        "yacc/freebsd_yacc_lex/sbin_devd_parse.y",
+        "yacc/freebsd_yacc_lex/sbin_devd_token.l",
+        "yacc/freebsd_yacc_lex/sbin_hastd_parse.y",
+        "yacc/freebsd_yacc_lex/sbin_hastd_token.l",
+        "yacc/freebsd_yacc_lex/sbin_setkey_parse.y",
+        "yacc/freebsd_yacc_lex/sbin_setkey_token.l",
+        "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l",
+        "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y",
+        "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y",
+        "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l"
+      ]
+    },
+    "yacc/gnucobol_cobc": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.09%",
+        "Cognitive Load Exposure": "53.3%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "75.0%",
+        "Error & Exception Exposure": "58.1%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "37.5%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "75.0%",
+        "Tech Debt Exposure": "9.4%",
+        "Testing Exposure": "60.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 3859.46,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "25.0%",
+        "file_cluster_1": "25.0%",
+        "file_cluster_3": "25.0%",
+        "file_cluster_4": "25.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "yacc/gnucobol_cobc/COPYING",
+        "yacc/gnucobol_cobc/cobc_pplex.l",
+        "yacc/gnucobol_cobc/cobc_ppparse.y",
+        "yacc/gnucobol_cobc/cobc_scanner.l"
+      ]
+    },
+    "yacc/prometheus_goyacc": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "82.86%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "65.91%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "99.96%",
+        "Tech Debt Exposure": "52.66%",
+        "Testing Exposure": "28.27%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1375.96,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "33.3%",
+        "file_cluster_9": "66.7%"
+      },
+      "File Count": 3,
+      "Files": [
+        "yacc/prometheus_goyacc/model_textparse_openmetricslex.l",
+        "yacc/prometheus_goyacc/model_textparse_promlex.l",
+        "yacc/prometheus_goyacc/promql_parser_generated_parser.y"
+      ]
+    },
+    "yacc/sqlite_lemon": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.15%",
+        "Cognitive Load Exposure": "6.12%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "33.33%",
+        "Error & Exception Exposure": "38.56%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "33.33%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "66.04%",
+        "Tech Debt Exposure": "5.49%",
+        "Testing Exposure": "1.56%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 62.38,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "33.3%",
+        "file_cluster_2": "66.7%"
+      },
+      "File Count": 3,
+      "Files": [
+        "yacc/sqlite_lemon/LICENSE.md",
+        "yacc/sqlite_lemon/ext_fts5_fts5parse.y",
+        "yacc/sqlite_lemon/test_lemon-test01.y"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "yacc"
+}

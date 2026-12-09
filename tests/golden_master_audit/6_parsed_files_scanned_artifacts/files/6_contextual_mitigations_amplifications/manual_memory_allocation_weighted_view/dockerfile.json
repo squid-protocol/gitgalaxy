@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 1,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 0
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": 0,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Manual Memory Allocation (Weighted View)"
+  ],
+  "shard": "dockerfile"
+}

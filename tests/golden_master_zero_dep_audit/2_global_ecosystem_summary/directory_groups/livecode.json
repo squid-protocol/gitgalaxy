@@ -1,0 +1,47 @@
+{
+  "items": {
+    "livecode": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "livecode/livecode": {
+      "avg_exposures": {
+        "api_exposure": 3.89,
+        "churn": 0.0,
+        "cognitive_load": 24.36,
+        "concurrency": 4.44,
+        "dead_code": 0.59,
+        "documentation": 82.0,
+        "safety_score": 43.62,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 55.11,
+        "tech_debt": 61.91,
+        "verification": 15.84
+      },
+      "file_count": 98,
+      "total_mass": 18320.44
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "livecode"
+}

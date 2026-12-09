@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "m4/nasm_autoconf_macros": {
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_arg_bool.m4": 6
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "m4"
+}

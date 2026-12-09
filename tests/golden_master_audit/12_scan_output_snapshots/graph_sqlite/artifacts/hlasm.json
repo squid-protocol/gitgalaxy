@@ -1,0 +1,35 @@
+{
+  "items": {
+    "hlasm/PROVENANCE.md": "f02dc3c2014a",
+    "hlasm/SOURCES.md": "5b6c1756f0e8",
+    "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": "267786825f81",
+    "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": "894fd13eebf6",
+    "hlasm/che4z_hlasm/A.hlasm": "482e7f730cdc",
+    "hlasm/che4z_hlasm/AAAAA.hlasm": "6cf02d232288",
+    "hlasm/che4z_hlasm/B.hlasm": "e069b6285b3d",
+    "hlasm/che4z_hlasm/BBBBB.hlasm": "a9238b6a1c0c",
+    "hlasm/che4z_hlasm/CCCCC.hlasm": "1c89c8dbe132",
+    "hlasm/che4z_hlasm/NOTICE.md": "07a3d5c5f008",
+    "hlasm/che4z_hlasm/code_action_1.hlasm": "6b5d90944fea",
+    "hlasm/che4z_hlasm/code_action_2.hlasm": "39e47ba8e54d",
+    "hlasm/che4z_hlasm/comments.hlasm": "51b44c7b89c8",
+    "hlasm/che4z_hlasm/factorial.hlasm": "8e27418c8b4b",
+    "hlasm/che4z_hlasm/forward_dependency.hlasm": "8b5b620034b6",
+    "hlasm/che4z_hlasm/infinite.hlasm": "5d7b750c57ab",
+    "hlasm/che4z_hlasm/output.hlasm": "0622058c432e",
+    "hlasm/che4z_hlasm/remote.hlasm": "9b5164ace355",
+    "hlasm/che4z_hlasm/remote2.hlasm": "14fed622b079",
+    "hlasm/che4z_hlasm/tutorial.hlasm": "cf697d64d8ba",
+    "hlasm/che4z_hlasm/virtual_file.hlasm": "47625b6f1763",
+    "hlasm/zecs/ZECS002.asm": "d5879b82f64e",
+    "hlasm/zecs/ZECSNC.asm": "29f7cd853f70",
+    "hlasm/zopeneditor_sample/ASAM1.asm": "ffdc53ff2616",
+    "hlasm/zopeneditor_sample/REGISTRS.asm": "bfd22c635c81"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "hlasm"
+}

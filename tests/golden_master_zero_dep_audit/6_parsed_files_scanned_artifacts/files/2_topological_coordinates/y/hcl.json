@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hcl": {
+      "hcl/SOURCES.md": -15.46
+    },
+    "hcl/terraform_aws_vpc": {
+      "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": 240.23,
+      "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": 96.0,
+      "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf": 124.92,
+      "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": 302.71,
+      "hcl/terraform_aws_vpc/examples_complete_main.tf": 211.19,
+      "hcl/terraform_aws_vpc/examples_complete_outputs.tf": 54.4,
+      "hcl/terraform_aws_vpc/examples_complete_variables.tf": 116.57,
+      "hcl/terraform_aws_vpc/examples_complete_versions.tf": -135.61,
+      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": 3.03,
+      "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": -72.82,
+      "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": -52.38,
+      "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": 186.62,
+      "hcl/terraform_aws_vpc/examples_ipam_main.tf": 172.3,
+      "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": 129.55,
+      "hcl/terraform_aws_vpc/examples_ipam_variables.tf": 279.6,
+      "hcl/terraform_aws_vpc/examples_ipam_versions.tf": 162.06,
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": 8.76,
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": -41.74,
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf": -41.62,
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": -113.22,
+      "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": 28.71,
+      "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": 108.54,
+      "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf": 52.32,
+      "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": 316.9,
+      "hcl/terraform_aws_vpc/examples_issues_main.tf": -94.83,
+      "hcl/terraform_aws_vpc/examples_issues_outputs.tf": -17.27,
+      "hcl/terraform_aws_vpc/examples_issues_variables.tf": 231.86,
+      "hcl/terraform_aws_vpc/examples_issues_versions.tf": 0.45,
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": 14.49,
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": 96.32
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "hcl"
+}

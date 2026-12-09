@@ -1,0 +1,123 @@
+{
+  "items": {
+    "yacc": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "yacc/freebsd": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 42.91,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 66.67,
+        "safety_score": 46.29,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 33.33,
+        "state_flux": 66.66,
+        "tech_debt": 5.12,
+        "verification": 53.33
+      },
+      "file_count": 3,
+      "total_mass": 415.44
+    },
+    "yacc/freebsd_yacc_lex": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 61.84,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 53.85,
+        "safety_score": 62.07,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.15,
+        "state_flux": 90.69,
+        "tech_debt": 9.76,
+        "verification": 26.06
+      },
+      "file_count": 13,
+      "total_mass": 2669.78
+    },
+    "yacc/gnucobol_cobc": {
+      "avg_exposures": {
+        "api_exposure": 0.09,
+        "churn": 0.0,
+        "cognitive_load": 53.3,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 75.0,
+        "safety_score": 58.1,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 37.5,
+        "state_flux": 75.0,
+        "tech_debt": 9.4,
+        "verification": 60.0
+      },
+      "file_count": 4,
+      "total_mass": 3859.46
+    },
+    "yacc/prometheus_goyacc": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 82.86,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 65.91,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 99.96,
+        "tech_debt": 52.66,
+        "verification": 28.27
+      },
+      "file_count": 3,
+      "total_mass": 1375.96
+    },
+    "yacc/sqlite_lemon": {
+      "avg_exposures": {
+        "api_exposure": 0.15,
+        "churn": 0.0,
+        "cognitive_load": 6.12,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 33.33,
+        "safety_score": 38.56,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 33.33,
+        "state_flux": 66.04,
+        "tech_debt": 5.49,
+        "verification": 1.56
+      },
+      "file_count": 3,
+      "total_mass": 62.38
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "yacc"
+}

@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "dockerfile": {
+      "dockerfile/SOURCES.md": "Prose Extension (.md)"
+    },
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/buildargs.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/builder.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/builder_windows.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/copy.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/copy_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/evaluator.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/imageprobe.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/internals.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/internals_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/metrics.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/dockerfile/utils_test.go": "Single Indicator (Ext: .go)"
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/archive.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/detect.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/detect_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/filehash.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/git.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/mimetype.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/mimetype_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/remote.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/remote_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/utils_test.go": "Single Indicator (Ext: .go)"
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": "Single Indicator (Ext: .go)"
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "Prose Extension (.md)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": "Single Indicator (Ext: .go)"
+    },
+    "dockerfile/moby/builder/remotecontext/urlutil": {
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": "Single Indicator (Ext: .go)",
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": "Single Indicator (Ext: .go)"
+    },
+    "dockerfile/moby/test_targets": {
+      "dockerfile/moby/test_targets/daemon.Dockerfile": "Single Indicator (Ext: .dockerfile)",
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": "Single Indicator (Ext: .dockerfile)",
+      "dockerfile/moby/test_targets/syscall.Dockerfile": "Single Indicator (Ext: .dockerfile)",
+      "dockerfile/moby/test_targets/windows.Dockerfile": "Single Indicator (Ext: .dockerfile)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "dockerfile"
+}

@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": 0
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": 0,
+      "css/bootstrap_dist/bootstrap-reboot.css": 0,
+      "css/bootstrap_dist/bootstrap.rtl.css": 0
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": 0,
+      "css/cytoscape_docs/solarized_dark.css": 0,
+      "css/cytoscape_docs/style.css": 0
+    },
+    "css/element": {
+      "css/element/common.css": 0,
+      "css/element/fonts-baseline.css": 0
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": 0,
+      "css/gutenberg_css_modules/block-theme-style.css": 0,
+      "css/gutenberg_css_modules/button.module.css": 0,
+      "css/gutenberg_css_modules/card.module.css": 0,
+      "css/gutenberg_css_modules/tabs.module.css": 0
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": 0,
+      "css/mediawiki_resources/apihelp.css": 0,
+      "css/mediawiki_resources/apisandbox.css": 0,
+      "css/mediawiki_resources/diff.styles.print.css": 0,
+      "css/mediawiki_resources/mediawiki.action.history.css": 0,
+      "css/mediawiki_resources/toc.css": 0
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": 0,
+      "css/odoo/icons-baseline.css": 0
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": 0,
+      "css/tailwindcss_atrules/playground_vite_index.css": 0,
+      "css/tailwindcss_atrules/preflight.css": 0,
+      "css/tailwindcss_atrules/theme.css": 0,
+      "css/tailwindcss_atrules/utilities.css": 0
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": 0,
+      "css/threejs_app_ui/examples_main.css": 0,
+      "css/threejs_app_ui/threejs-lessons.css": 0
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Comprehensions & Collection Pipelines"
+  ],
+  "shard": "css"
+}

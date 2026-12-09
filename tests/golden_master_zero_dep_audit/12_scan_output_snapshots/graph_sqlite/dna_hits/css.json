@@ -1,0 +1,37 @@
+{
+  "items": {
+    "css/SOURCES.md": "ff111c6ac112",
+    "css/bootstrap_dist/bootstrap-grid.css": "580f1a47e7f4",
+    "css/bootstrap_dist/bootstrap-reboot.css": "9d1f1d7c9270",
+    "css/bootstrap_dist/bootstrap.rtl.css": "9164c794b837",
+    "css/cytoscape_docs/reset.css": "390e446a8540",
+    "css/cytoscape_docs/solarized_dark.css": "cf51442f959b",
+    "css/cytoscape_docs/style.css": "a35972569594",
+    "css/element/common.css": "a23e7847a97c",
+    "css/element/fonts-baseline.css": "7510a108ce2f",
+    "css/gutenberg_css_modules/LICENSE.md": "df21fbd015b8",
+    "css/gutenberg_css_modules/button.module.css": "25af6e9444b7",
+    "css/gutenberg_css_modules/card.module.css": "a83cefd20784",
+    "css/gutenberg_css_modules/tabs.module.css": "3e86a754155f",
+    "css/mediawiki_resources/apihelp.css": "5b253d33fe10",
+    "css/mediawiki_resources/apisandbox.css": "48f318ec89c9",
+    "css/mediawiki_resources/diff.styles.print.css": "e191864c9383",
+    "css/mediawiki_resources/mediawiki.action.history.css": "f18b1c276990",
+    "css/mediawiki_resources/toc.css": "8dbe9cdfa09a",
+    "css/odoo/control_panel_mobile.css": "f3df87b38027",
+    "css/odoo/icons-baseline.css": "91923a0a6eb3",
+    "css/tailwindcss_atrules/index.css": "7aaf04f69dd8",
+    "css/tailwindcss_atrules/playground_vite_index.css": "828c37264669",
+    "css/tailwindcss_atrules/preflight.css": "14ce030503d1",
+    "css/tailwindcss_atrules/theme.css": "82b1ee9c247f",
+    "css/threejs_app_ui/editor_main.css": "5c876461f896",
+    "css/threejs_app_ui/examples_main.css": "be35f80ff53b",
+    "css/threejs_app_ui/threejs-lessons.css": "2f04811f0eef"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "css"
+}

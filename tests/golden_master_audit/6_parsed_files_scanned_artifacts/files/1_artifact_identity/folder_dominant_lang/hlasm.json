@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hlasm": {
+      "hlasm/PROVENANCE.md": "markdown",
+      "hlasm/SOURCES.md": "markdown"
+    },
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": "hlasm",
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": "hlasm"
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/A.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/AAAAA.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/B.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/BBBBB.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/CCCCC.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/NOTICE.md": "hlasm",
+      "hlasm/che4z_hlasm/code_action_1.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/code_action_2.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/comments.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/factorial.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/forward_dependency.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/infinite.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/output.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/remote.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/remote2.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/tutorial.hlasm": "hlasm",
+      "hlasm/che4z_hlasm/virtual_file.hlasm": "hlasm"
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": "hlasm",
+      "hlasm/zecs/ZECSNC.asm": "hlasm"
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": "hlasm",
+      "hlasm/zopeneditor_sample/REGISTRS.asm": "hlasm"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Folder Dominant Lang"
+  ],
+  "shard": "hlasm"
+}

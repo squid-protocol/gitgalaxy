@@ -1,0 +1,107 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": 31
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": 49,
+      "html/angular_adev_templates/app.component.html": 38,
+      "html/angular_adev_templates/navigation.component.html": 560,
+      "html/angular_adev_templates/playground.component.html": 30,
+      "html/angular_adev_templates/update.component.html": 209
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": 23,
+      "html/baseline/control_standard.html": 19
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": 23,
+      "html/cesium_sandcastle/HelloWorld.html": 35,
+      "html/cesium_sandcastle/LICENSE.md": 1126,
+      "html/cesium_sandcastle/bucket.html": 17,
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 72
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": 278,
+      "html/cpython_jinja/download.html": 80,
+      "html/cpython_jinja/layout.html": 53,
+      "html/cpython_jinja/search.html": 28
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": 20,
+      "html/html5_boilerplate/dist_404.html": 63,
+      "html/html5_boilerplate/dist_index.html": 34,
+      "html/html5_boilerplate/src_404.html": 63,
+      "html/html5_boilerplate/src_index.html": 34
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": 21,
+      "html/jquery_test_fixtures/csp-nonce.html": 14,
+      "html/jquery_test_fixtures/iframe.html": 9,
+      "html/jquery_test_fixtures/name.html": 2,
+      "html/jquery_test_fixtures/qunit-fixture.html": 310,
+      "html/jquery_test_fixtures/table.html": 46,
+      "html/jquery_test_fixtures/trusted-html.html": 76
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": 859,
+      "html/odoo_mako/mako_footer.html": 24,
+      "html/odoo_mako/mako_header.html": 62,
+      "html/odoo_mako/status_display.html": 19
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": 2,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 32,
+      "html/playwright_dom_fixtures/headings.html": 15,
+      "html/playwright_dom_fixtures/historyapi.html": 6,
+      "html/playwright_dom_fixtures/overflow-large.html": 23,
+      "html/playwright_dom_fixtures/window-stop.html": 5
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": 278,
+      "html/polyglot_emscripten/pyrepl_index.html": 36
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": 859,
+      "html/polyglot_odoo/database_manager.qweb.html": 310
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": 22,
+      "html/polyglot_vscode/vscode_builtin.html": 46
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": 530,
+      "html/revealjs_decks/auto-animate.html": 443,
+      "html/revealjs_decks/barebones.html": 32,
+      "html/revealjs_decks/demo.html": 701,
+      "html/revealjs_decks/math.html": 238
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 183,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 182,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 183,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 237,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 192
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": 22,
+      "html/vscode_webviews/build_builtin_index.html": 46,
+      "html/vscode_webviews/github_auth_media_index.html": 80,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 159,
+      "html/vscode_webviews/webview_pre_index.html": 46,
+      "html/vscode_webviews/workbench.html": 49
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": 385,
+      "html/wordpress_blocks/index.html": 28,
+      "html/wordpress_blocks/page.html": 18,
+      "html/wordpress_blocks/search.html": 34
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "html"
+}

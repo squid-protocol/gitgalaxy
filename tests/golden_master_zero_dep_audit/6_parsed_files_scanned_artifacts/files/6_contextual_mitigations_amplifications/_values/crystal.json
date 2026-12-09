@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "crystal": {
+      "crystal/SOURCES.md": "None Detected"
+    },
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/formdata_parser.cr": "None Detected",
+      "crystal/crystal_stdlib_http/log.cr": "None Detected",
+      "crystal/crystal_stdlib_http/params.cr": "None Detected",
+      "crystal/crystal_stdlib_http/server_context.cr": "None Detected",
+      "crystal/crystal_stdlib_http/server_handler.cr": "None Detected"
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal_base_log_handler.cr": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "crystal"
+}

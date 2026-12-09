@@ -1,0 +1,75 @@
+{
+  "groups": {
+    "proto": {
+      "proto/SOURCES.md": {}
+    },
+    "proto/tensorflow/framework": {
+      "proto/tensorflow/framework/dataset.proto": {
+        "file_cluster_0": 8.687,
+        "file_cluster_1": 100.555,
+        "file_cluster_10": 6.608,
+        "file_cluster_11": 6.517,
+        "file_cluster_12": 8.974,
+        "file_cluster_13": 6.255,
+        "file_cluster_14": 20.186,
+        "file_cluster_15": 6.393,
+        "file_cluster_16": 7.2,
+        "file_cluster_17": 5.025,
+        "file_cluster_2": 2.132,
+        "file_cluster_3": 53.318,
+        "file_cluster_4": 11.945,
+        "file_cluster_5": 13.041,
+        "file_cluster_6": 19.564,
+        "file_cluster_7": 12.172,
+        "file_cluster_8": 31.896,
+        "file_cluster_9": 10.898
+      },
+      "proto/tensorflow/framework/graph.proto": {
+        "file_cluster_0": 8.698,
+        "file_cluster_1": 100.556,
+        "file_cluster_10": 6.622,
+        "file_cluster_11": 6.534,
+        "file_cluster_12": 8.986,
+        "file_cluster_13": 6.271,
+        "file_cluster_14": 20.189,
+        "file_cluster_15": 6.411,
+        "file_cluster_16": 7.219,
+        "file_cluster_17": 5.054,
+        "file_cluster_2": 2.185,
+        "file_cluster_3": 53.32,
+        "file_cluster_4": 11.958,
+        "file_cluster_5": 13.049,
+        "file_cluster_6": 19.571,
+        "file_cluster_7": 12.178,
+        "file_cluster_8": 31.901,
+        "file_cluster_9": 10.906
+      },
+      "proto/tensorflow/framework/tensor.proto": {
+        "file_cluster_0": 8.693,
+        "file_cluster_1": 100.554,
+        "file_cluster_10": 6.611,
+        "file_cluster_11": 6.53,
+        "file_cluster_12": 8.958,
+        "file_cluster_13": 6.27,
+        "file_cluster_14": 20.188,
+        "file_cluster_15": 6.39,
+        "file_cluster_16": 7.185,
+        "file_cluster_17": 5.053,
+        "file_cluster_2": 2.175,
+        "file_cluster_3": 53.314,
+        "file_cluster_4": 11.916,
+        "file_cluster_5": 13.035,
+        "file_cluster_6": 19.548,
+        "file_cluster_7": 12.178,
+        "file_cluster_8": 31.888,
+        "file_cluster_9": 10.895
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Fingerprint"
+  ],
+  "shard": "proto"
+}

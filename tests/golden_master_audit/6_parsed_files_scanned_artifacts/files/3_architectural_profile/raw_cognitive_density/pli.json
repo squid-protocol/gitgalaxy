@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "pli": {
+      "pli/SOURCES.md": 0.0
+    },
+    "pli/dsf_cics_admin": {
+      "pli/dsf_cics_admin/LICENSE.md": 0.0,
+      "pli/dsf_cics_admin/PROVENANCE.md": 0.0,
+      "pli/dsf_cics_admin/R0010301.pli": 1.216,
+      "pli/dsf_cics_admin/R0010420.pli": 1.465,
+      "pli/dsf_cics_admin/R0010421.pli": 0.713,
+      "pli/dsf_cics_admin/R0010422.pli": 0.805,
+      "pli/dsf_cics_admin/R0010423.pli": 1.642,
+      "pli/dsf_cics_admin/R0010424.pli": 0.976,
+      "pli/dsf_cics_admin/R0010425.pli": 1.571,
+      "pli/dsf_cics_admin/R0010426.pli": 1.443,
+      "pli/dsf_cics_admin/R0010427.pli": 1.323,
+      "pli/dsf_cics_admin/R001TK62.pli": 0.767
+    },
+    "pli/dsf_pli_more": {
+      "pli/dsf_pli_more/LICENSE.md": 0.0,
+      "pli/dsf_pli_more/src_A0010301.pli": 1.277,
+      "pli/dsf_pli_more/src_GML_R0011121.pli": 0.507,
+      "pli/dsf_pli_more/src_GML_R0014155.pli": 0.231,
+      "pli/dsf_pli_more/src_GML_R0015314.pli": 0.59,
+      "pli/dsf_pli_more/src_GML_R0019056.pli": 0.12,
+      "pli/dsf_pli_more/src_GML_R001N522.pli": 0.607,
+      "pli/dsf_pli_more/src_GML_R001U821.pli": 0.778,
+      "pli/dsf_pli_more/src_R0011203.pli": 1.016,
+      "pli/dsf_pli_more/src_R0014153.pli": 1.034,
+      "pli/dsf_pli_more/src_R0015308.pli": 0.791,
+      "pli/dsf_pli_more/src_R0019934.pli": 0.845,
+      "pli/dsf_pli_more/src_R001N802.pli": 0.0
+    },
+    "pli/zopeneditor_sample": {
+      "pli/zopeneditor_sample/PROVENANCE.md": 0.0,
+      "pli/zopeneditor_sample/PSAM1.pli": 0.779,
+      "pli/zopeneditor_sample/PSAM1LIB.pli": 0.849,
+      "pli/zopeneditor_sample/PSAM2.pli": 0.83
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Raw Cognitive Density"
+  ],
+  "shard": "pli"
+}

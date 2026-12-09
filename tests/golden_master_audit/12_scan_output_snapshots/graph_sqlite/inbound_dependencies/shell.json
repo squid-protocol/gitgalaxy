@@ -1,0 +1,13 @@
+{
+  "items": {
+    "shell/brew/formula.rb": "4d631af79a1e",
+    "shell/kubernetes/util.sh": "a317a1d717a2",
+    "shell/serenity/builtin.sh": "61d149552295"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "shell"
+}

@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/ft_anonymizedata.m": 2,
+      "matlab/fieldtrip_core/ft_appendsource.m": 9
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Manual Memory Allocation (Weighted View)"
+  ],
+  "shard": "matlab"
+}

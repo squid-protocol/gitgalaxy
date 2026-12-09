@@ -1,0 +1,34 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": "None Detected"
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": "None Detected",
+      "cpp/NVDA/contributors.txt": "None Detected",
+      "cpp/NVDA/copying.txt": "None Detected",
+      "cpp/NVDA/nvdaControllerInternal.cpp": "None Detected",
+      "cpp/NVDA/readme.md": "None Detected"
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": "None Detected",
+      "cpp/godot/DONORS.md": "None Detected",
+      "cpp/godot/LICENSE.txt": "None Detected",
+      "cpp/godot/main.h": "None Detected"
+    },
+    "cpp/mlir": {
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": "None Detected",
+      "cpp/mlir/stablehlo.cc": "None Detected",
+      "cpp/mlir/tf_mlir_opt_main.cc": "None Detected"
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.h": "None Detected",
+      "cpp/powertoys/powertoy_module.h": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "cpp"
+}

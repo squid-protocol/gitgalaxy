@@ -1,0 +1,37 @@
+{
+  "items": {
+    "perl/SOURCES.md": "99c6b5698643",
+    "perl/ack3_tests/LICENSE.md": "4b38b24967a1",
+    "perl/ack3_tests/file-permission.t": "3062b2da126f",
+    "perl/bugzilla/Auth.pm": "be0b1ef430e0",
+    "perl/bugzilla/Bug.pm": "70eb2e5318be",
+    "perl/bugzilla/CGI.pm": "3f09c295a0eb",
+    "perl/bugzilla/DB.pm": "e5376d9ef147",
+    "perl/bugzilla/Requirements.pm": "e8a7bce05944",
+    "perl/exiftool/ExifTool.pm": "b7ed42e9419d",
+    "perl/exiftool/META.json": "fe4fa8f0c71a",
+    "perl/exiftool/Makefile.PL": "2c02f44d6c57",
+    "perl/exiftool/README": "cd4fa72a75a4",
+    "perl/exiftool/RandomAccess.pm": "ba96ebeb6c44",
+    "perl/exiftool/exiftool": "ccfd125cf748",
+    "perl/mojo/IOLoop.pm": "192368f1e834",
+    "perl/mojo/Makefile.PL": "941784d0e028",
+    "perl/mojo/Promise.pm": "11e0844e24a5",
+    "perl/mojo/Template.pm": "76e65fcdd63d",
+    "perl/mojo/WebSocket.pm": "25107b53f2af",
+    "perl/spamassassin/AsyncLoop.pm": "3763afed5084",
+    "perl/spamassassin/Bayes.pm": "3edb107f57f2",
+    "perl/spamassassin/HTML.pm": "8b3d980d0642",
+    "perl/spamassassin/Makefile.PL": "b010e71139a0",
+    "perl/spamassassin/Message.pm": "3458015acc97",
+    "perl/spamassassin/Parser.pm": "a54c39d1227a",
+    "perl/spamassassin/PerMsgStatus.pm": "c04ce3ba5d3e",
+    "perl/spamassassin/SpamAssassin.pm": "6f253a8d9bf5"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "perl"
+}

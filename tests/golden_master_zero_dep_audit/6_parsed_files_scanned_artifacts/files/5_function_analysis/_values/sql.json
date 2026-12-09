@@ -1,0 +1,304 @@
+{
+  "groups": {
+    "sql": {
+      "sql/SOURCES.md": []
+    },
+    "sql/baseline": {
+      "sql/baseline/schema.php": [
+        {
+          "Control Flow Branches": 19,
+          "Control Flow Ratio": "70.4%",
+          "End Line": 1221,
+          "Function Name": "populate_network",
+          "Has Header Comment": 1,
+          "Input Parameters": 6,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 214,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1008,
+          "Structural Impact": 63.6
+        },
+        {
+          "Control Flow Branches": 23,
+          "Control Flow Ratio": "85.2%",
+          "End Line": 1376,
+          "Function Name": "populate_network_meta",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 143,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1234,
+          "Structural Impact": 48.7
+        },
+        {
+          "Control Flow Branches": 19,
+          "Control Flow Ratio": "90.5%",
+          "End Line": 345,
+          "Function Name": "wp_get_db_schema",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 310,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 36,
+          "Structural Impact": 46.6
+        },
+        {
+          "Control Flow Branches": 18,
+          "Control Flow Ratio": "85.7%",
+          "End Line": 715,
+          "Function Name": "populate_options",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 354,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 362,
+          "Structural Impact": 38.4
+        },
+        {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "55.6%",
+          "End Line": 1426,
+          "Function Name": "populate_site_meta",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 39,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1388,
+          "Structural Impact": 12.3
+        },
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "75.0%",
+          "End Line": 886,
+          "Function Name": "populate_roles_210",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 42,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 845,
+          "Structural Impact": 9.1
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 746,
+          "Function Name": "populate_roles",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 25,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 722,
+          "Structural Impact": 3.2
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 972,
+          "Function Name": "populate_roles_300",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 960,
+          "Structural Impact": 2.6
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 899,
+          "Function Name": "populate_roles_230",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 893,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 912,
+          "Function Name": "populate_roles_250",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 906,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 926,
+          "Function Name": "populate_roles_260",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 919,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 940,
+          "Function Name": "populate_roles_270",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 933,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 953,
+          "Function Name": "populate_roles_280",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 947,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 986,
+          "Function Name": "install_network",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 980,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 838,
+          "Function Name": "populate_roles_160",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 86,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 753,
+          "Structural Impact": 2.0
+        }
+      ]
+    },
+    "sql/mediawiki_mysql": {
+      "sql/mediawiki_mysql/COPYING": [],
+      "sql/mediawiki_mysql/blobs.sql": []
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/COPYING": [],
+      "sql/mediawiki_postgresql/tables.sql": [
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "18.2%",
+          "End Line": 25,
+          "Function Name": "ts2_page_title",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
+          "Start Line": 15,
+          "Structural Impact": 5.7
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "18.2%",
+          "End Line": 42,
+          "Function Name": "ts2_page_text",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 1,
+          "Start Line": 32,
+          "Structural Impact": 5.7
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 28,
+          "Function Name": "ts2_page_title",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 27,
+          "Structural Impact": 1.8
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 45,
+          "Function Name": "ts2_page_text",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 44,
+          "Structural Impact": 1.8
+        }
+      ]
+    },
+    "sql/spamassassin_mysql": {
+      "sql/spamassassin_mysql/NOTICE": [],
+      "sql/spamassassin_mysql/neural_mysql.sql": []
+    },
+    "sql/sqlite": {
+      "sql/sqlite/000-mandelbrot.sql": [],
+      "sql/sqlite/001-sudoku.sql": [],
+      "sql/sqlite/LICENSE.md": [],
+      "sql/sqlite/dotcmd01.sql": []
+    },
+    "sql/sqlmap_postgresql": {
+      "sql/sqlmap_postgresql/dns_request.sql": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "sql"
+}

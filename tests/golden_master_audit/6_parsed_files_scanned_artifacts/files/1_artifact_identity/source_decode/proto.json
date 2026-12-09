@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "proto": {
+      "proto/SOURCES.md": "utf-8"
+    },
+    "proto/tensorflow/framework": {
+      "proto/tensorflow/framework/dataset.proto": "utf-8",
+      "proto/tensorflow/framework/graph.proto": "utf-8",
+      "proto/tensorflow/framework/tensor.proto": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "proto"
+}

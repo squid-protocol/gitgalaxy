@@ -1,0 +1,13 @@
+{
+  "items": {
+    "erlang": "aff7e51cb8b9",
+    "erlang/cowboy_http_server": "f49b0966deb8",
+    "erlang/ranch_socket_pool": "d54499312529"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "erlang"
+}

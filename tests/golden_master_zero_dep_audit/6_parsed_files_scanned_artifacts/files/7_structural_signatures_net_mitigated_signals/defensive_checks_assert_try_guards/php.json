@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": 0
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": 31,
+      "php/guzzle/CurlFactory.php": 35,
+      "php/guzzle/CurlMultiHandler.php": 7,
+      "php/guzzle/Middleware.php": 8,
+      "php/guzzle/Pool.php": 4,
+      "php/guzzle/RequestException.php": 6,
+      "php/guzzle/StreamHandler.php": 47
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": 18,
+      "php/laravel_core/BladeCompiler.php": 21,
+      "php/laravel_core/Collection.php": 34,
+      "php/laravel_core/Container.php": 72,
+      "php/laravel_core/Facade.php": 7,
+      "php/laravel_core/LICENSE.md": 0,
+      "php/laravel_core/Model.php": 54,
+      "php/laravel_core/Router.php": 29
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": 0,
+      "php/laravel_validation_rules/LICENSE.md": 0
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": 14,
+      "php/magento2/AbstractModel.php": 15,
+      "php/magento2/Application.php": 3,
+      "php/magento2/Http.php": 4,
+      "php/magento2/Interceptor.php": 3,
+      "php/magento2/LICENSE.txt": 0,
+      "php/magento2/Mysql.php": 122,
+      "php/magento2/ObjectManager.php": 1
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": 78,
+      "php/symfony/ContainerBuilder.php": 119,
+      "php/symfony/EventDispatcher.php": 35,
+      "php/symfony/HttpKernel.php": 31,
+      "php/symfony/Parser.php": 3,
+      "php/symfony/Request.php": 70,
+      "php/symfony/Router.php": 10
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": 0
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": 3,
+      "php/wordpress/class-wp-query.php": 204,
+      "php/wordpress/formatting.php": 57,
+      "php/wordpress/functions.php": 140,
+      "php/wordpress/license.txt": 0,
+      "php/wordpress/plugin.php": 34,
+      "php/wordpress/wp-login.php": 60,
+      "php/wordpress/wp-settings.php": 1
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Defensive Checks (assert/try/guards)"
+  ],
+  "shard": "php"
+}

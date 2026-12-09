@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": "Markdown"
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": "Markdown",
+      "matlab/eeglab/eeg_eval.m": "Matlab",
+      "matlab/eeglab/eeglab.m": "Matlab",
+      "matlab/eeglab/eegobj.m": "Matlab",
+      "matlab/eeglab/pop_loadset.m": "Matlab",
+      "matlab/eeglab/runica.m": "Matlab",
+      "matlab/eeglab/supergui.m": "Matlab"
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": "Plaintext",
+      "matlab/fieldtrip_core/ft_analysispipeline.m": "Matlab",
+      "matlab/fieldtrip_core/ft_annotate.m": "Matlab",
+      "matlab/fieldtrip_core/ft_anonymizedata.m": "Matlab",
+      "matlab/fieldtrip_core/ft_appenddata.m": "Matlab",
+      "matlab/fieldtrip_core/ft_appendfreq.m": "Matlab",
+      "matlab/fieldtrip_core/ft_appendlayout.m": "Matlab",
+      "matlab/fieldtrip_core/ft_appendsens.m": "Matlab",
+      "matlab/fieldtrip_core/ft_appendsource.m": "Matlab",
+      "matlab/fieldtrip_core/ft_appendspike.m": "Matlab",
+      "matlab/fieldtrip_core/ft_appendtimelock.m": "Matlab"
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": "Plaintext",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": "Matlab",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": "Matlab",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": "Matlab",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": "Matlab",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": "Matlab",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": "Matlab",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": "Matlab",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": "Matlab",
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": "Matlab",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": "Matlab",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": "Matlab",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": "Matlab"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "matlab"
+}

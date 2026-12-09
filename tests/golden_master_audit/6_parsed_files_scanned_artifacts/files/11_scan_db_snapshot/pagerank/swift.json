@@ -1,0 +1,462 @@
+{
+  "groups": {
+    "swift/alamofire": {
+      "swift/alamofire/AFError.swift": {
+        "asAFError@239": 9e-06,
+        "asAFError@247": 9e-06,
+        "init@151": 9e-06
+      },
+      "swift/alamofire/ParameterEncoder.swift": {
+        "encode@159": 9e-06,
+        "encode@38": 9e-06,
+        "encode@75": 1.3e-05,
+        "encodesParametersInURL@131": 1.7e-05,
+        "init@154": 1.7e-05,
+        "init@71": 2.1e-05,
+        "json@103": 9e-06,
+        "urlEncodedForm@209": 9e-06
+      },
+      "swift/alamofire/Request.swift": {
+        "==@1119": 9e-06,
+        "adapt@988": 9e-06,
+        "appendResponseSerializer@561": 9e-06,
+        "authenticate@772": 9e-06,
+        "authenticate@784": 9e-06,
+        "cURLDescription@1148": 3e-05,
+        "cURLDescription@876": 9e-06,
+        "cURLDescription@898": 9e-06,
+        "cacheResponse@854": 9e-06,
+        "callCURLHandlerIfNecessary@375": 2.5e-05,
+        "canTransitionTo@50": 4.3e-05,
+        "cancel@692": 9e-06,
+        "cleanup@1087": 3.2e-05,
+        "didAdaptInitialRequest@330": 9e-06,
+        "didCancel@435": 1.1e-05,
+        "didCancelTask@448": 1.1e-05,
+        "didCompleteTask@487": 9e-06,
+        "didCreateInitialURLRequest@300": 9e-06,
+        "didCreateTask@388": 9e-06,
+        "didCreateURLRequest@360": 9e-06,
+        "didFailTask@470": 9e-06,
+        "didFailToAdaptURLRequest@345": 9e-06,
+        "didFailToCreateURLRequest@313": 9e-06,
+        "didGatherMetrics@457": 9e-06,
+        "didResume@403": 1.3e-05,
+        "didResumeTask@412": 1.3e-05,
+        "didSuspend@419": 1.2e-05,
+        "didSuspendTask@428": 1.2e-05,
+        "downloadProgress@800": 9e-06,
+        "eventMonitor@1044": 9e-06,
+        "finish@535": 3.2e-05,
+        "hash@1125": 9e-06,
+        "init@276": 9e-06,
+        "interceptor@960": 9e-06,
+        "onFinish@1071": 9e-06,
+        "onURLRequestCreation@915": 9e-06,
+        "onURLSessionTaskCreation@940": 9e-06,
+        "prepareForRetry@501": 9e-06,
+        "processNextResponseSerializer@585": 4.8e-05,
+        "redirect@834": 9e-06,
+        "reset@637": 1.7e-05,
+        "responseSerializerDidComplete@628": 9e-06,
+        "resume@739": 1.3e-05,
+        "retry@1015": 9e-06,
+        "retryOrFinish@515": 2.5e-05,
+        "suspend@718": 9e-06,
+        "task@679": 9e-06,
+        "updateUploadProgress@656": 9e-06,
+        "uploadProgress@817": 9e-06,
+        "withState@666": 9e-06
+      },
+      "swift/alamofire/Response.swift": {
+        "description@398": 9e-06,
+        "description@410": 9e-06,
+        "description@418": 9e-06,
+        "description@428": 1.7e-05,
+        "indentingNewlines@449": 3.9e-05,
+        "init@256": 4e-05,
+        "init@70": 4e-05,
+        "map@139": 9e-06,
+        "map@320": 9e-06,
+        "mapError@181": 9e-06,
+        "mapError@364": 9e-06,
+        "tryMap@162": 9e-06,
+        "tryMap@344": 9e-06,
+        "tryMapError@202": 9e-06,
+        "tryMapError@386": 9e-06
+      },
+      "swift/alamofire/Session.swift": {
+        "adapter@1329": 3.8e-05,
+        "asURLRequest@284": 9e-06,
+        "asURLRequest@334": 9e-06,
+        "asURLRequest@731": 9e-06,
+        "asURLRequest@747": 9e-06,
+        "cancelAllRequests@262": 9e-06,
+        "cancelRequestsForSessionInvalidation@1452": 9e-06,
+        "cleanup@1375": 9e-06,
+        "createUploadable@743": 2.1e-05,
+        "credential@1445": 9e-06,
+        "didCompleteTask@1433": 9e-06,
+        "didCreateURLRequest@1278": 3.8e-05,
+        "didGatherMetricsForTask@1422": 9e-06,
+        "didReceiveResumeData@1292": 2.1e-05,
+        "download@602": 9e-06,
+        "download@639": 9e-06,
+        "download@668": 9e-06,
+        "download@705": 9e-06,
+        "finishRequestsForDeinit@1347": 9e-06,
+        "init@129": 9e-06,
+        "init@197": 9e-06,
+        "perform@1156": 7.6e-05,
+        "performDataRequest@1186": 2.3e-05,
+        "performDataStreamRequest@1192": 2.3e-05,
+        "performDownloadRequest@1222": 2.3e-05,
+        "performEagerlyIfNecessary@1147": 6e-05,
+        "performSetupOperations@1233": 0.000101,
+        "performUploadRequest@1207": 2.3e-05,
+        "performWebSocketRequest@1199": 2.3e-05,
+        "readyToPerform@1365": 9e-06,
+        "request@1416": 9e-06,
+        "request@308": 1.3e-05,
+        "request@357": 9e-06,
+        "request@383": 9e-06,
+        "retrier@1337": 1.7e-05,
+        "retryRequest@1395": 9e-06,
+        "retryResult@1379": 9e-06,
+        "streamRequest@421": 9e-06,
+        "streamRequest@459": 9e-06,
+        "streamRequest@491": 9e-06,
+        "updateStatesForTask@1304": 5e-05,
+        "upload@1006": 9e-06,
+        "upload@1052": 9e-06,
+        "upload@1100": 9e-06,
+        "upload@1117": 9e-06,
+        "upload@1127": 9e-06,
+        "upload@769": 9e-06,
+        "upload@799": 9e-06,
+        "upload@827": 9e-06,
+        "upload@859": 9e-06,
+        "upload@889": 9e-06,
+        "upload@915": 9e-06,
+        "upload@956": 9e-06,
+        "webSocketRequest@510": 9e-06,
+        "webSocketRequest@530": 9e-06,
+        "webSocketRequest@561": 9e-06,
+        "withAllRequests@247": 9e-06
+      }
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": {
+        "init@8": 9e-06
+      },
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": {
+        "performDefaultImplementation@11": 9e-06
+      },
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": {
+        "controller@136": 1.7e-05,
+        "handleActivateWindow@178": 9e-06,
+        "handleCloseWindow@194": 9e-06,
+        "init@32": 9e-06,
+        "stableID@239": 3.1e-05,
+        "stableID@252": 9e-06,
+        "stableID@257": 9e-06,
+        "tabIndex@112": 9e-06,
+        "tabIsSelected@118": 9e-06,
+        "valueInTabs@82": 9e-06,
+        "valueInTerminals@101": 9e-06
+      },
+      "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": {
+        "init?@8": 9e-06
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": {
+        "<@18": 9e-06,
+        "==@22": 9e-06
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": {
+        "setImageIfDesired@5": 9e-06
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": {
+        "temporaryFile@11": 9e-06,
+        "truncate@2": 9e-06
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": {
+        "restore@31": 9e-06,
+        "save@9": 9e-06
+      }
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": {
+        "valueCompletion@330": 9e-06
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": {
+        "argumentActionAndSetupScript@187": 9e-06,
+        "variableName@233": 1.7e-05,
+        "zshEscapeForSingleQuotedDescribeCompletion@276": 9e-06,
+        "zshEscapeForSingleQuotedOptionSpec@282": 9e-06
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": {
+        "append@44": 9e-06,
+        "counter@185": 9e-06,
+        "errorForMissingValue@274": 1.3e-05,
+        "first@227": 2.7e-05,
+        "firstPositional@233": 9e-06,
+        "flag@136": 9e-06,
+        "flag@73": 9e-06,
+        "init@260": 9e-06,
+        "init@34": 9e-06,
+        "init@36": 6.9e-05,
+        "init@40": 9e-06,
+        "next@566": 1.1e-05,
+        "parse@624": 9e-06,
+        "parseOptionalUnaryValue@474": 1e-05,
+        "parsePositionalValues@529": 1e-05,
+        "parseValue@293": 1.3e-05,
+        "positional@239": 9e-06,
+        "setInitialValues@211": 1e-05,
+        "subscript@64": 9e-06,
+        "updateFlag@103": 1.3e-05
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": {
+        "<@117": 9e-06,
+        "forEach@105": 9e-06,
+        "formUnion@101": 9e-06,
+        "init@73": 4.5e-05,
+        "init@77": 9e-06,
+        "init@81": 9e-06,
+        "init@85": 9e-06,
+        "insert@89": 1.7e-05,
+        "inserting@94": 9e-06
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": {
+        "element@55": 1.4e-05,
+        "set@37": 9e-06,
+        "set@42": 1.4e-05,
+        "update@59": 9e-06,
+        "update@73": 9e-06
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": {
+        "allArguments@33": 3e-05,
+        "init?@137": 9e-06,
+        "init?@191": 9e-06,
+        "init?@96": 9e-06,
+        "init@157": 9e-06,
+        "init@17": 1.3e-05,
+        "init@178": 9e-06,
+        "init@21": 9e-06,
+        "init@46": 1.7e-05,
+        "init@58": 2.4e-05,
+        "rendered@25": 9e-06
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": {
+        "fullText@160": 9e-06,
+        "init@17": 9e-06
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": {
+        "describe@19": 9e-06,
+        "encode@37": 1.7e-05
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": {
+        "uniquing@15": 9e-06,
+        "uniquingAdjacentElements@25": 9e-06
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": {
+        "==@34": 9e-06,
+        "addChild@27": 1.7e-05,
+        "firstChild@83": 9e-06,
+        "firstChild@87": 9e-06,
+        "hash@38": 9e-06,
+        "init@21": 9e-06,
+        "init@94": 9e-06,
+        "path@46": 9e-06,
+        "path@79": 9e-06
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": {
+        "validate@35": 9e-06
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": {
+        "validate@30": 9e-06
+      }
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": {
+        "init@23": 1.1e-05,
+        "init@42": 9e-06,
+        "init@65": 9e-06
+      },
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": {
+        "==@113": 9e-06,
+        "init@101": 9e-06,
+        "init@75": 9e-06,
+        "moveReaderIndex@89": 9e-06
+      },
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": {
+        "_decodeLoop@253": 2.1e-05,
+        "_postDecodeCheck@345": 1.8e-05,
+        "_withNonCoWBuffer@236": 1.8e-05,
+        "append@226": 1.3e-05,
+        "decode@58": 1.7e-05,
+        "decodeLast@53": 2.6e-05,
+        "decodeLast@67": 9e-06,
+        "decodeNext@314": 9e-06,
+        "decodeOnce@271": 9e-06,
+        "decodeOnce@330": 9e-06,
+        "finishProcessing@393": 9e-06,
+        "init@219": 9e-06,
+        "process@378": 9e-06
+      },
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": {
+        "activeThreadPool@456": 1e-05,
+        "clearSource@167": 1.2e-05,
+        "didReadBytes@484": 1.1e-05,
+        "didReadNextChunk@261": 1e-05,
+        "didTerminate@309": 9e-06,
+        "done@514": 3.3e-05,
+        "fileReadingState@465": 1.8e-05,
+        "init@139": 1.6e-05,
+        "init@360": 9e-06,
+        "init@40": 9e-06,
+        "init@73": 1.7e-05,
+        "makeAsyncIterator@66": 9e-06,
+        "makeFileChunksStream@101": 1.7e-05,
+        "next@77": 9e-06,
+        "pauseProducing@505": 1.1e-05,
+        "performedProduceMore@421": 1e-05,
+        "produceMore@179": 9e-06,
+        "readNextChunk@235": 1e-05,
+        "requestedProduceMore@377": 1e-05,
+        "setSource@154": 1.6e-05,
+        "updateRangeWithReadBytes@529": 1.4e-05
+      },
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": {
+        "channelRead@27": 9e-06,
+        "write@45": 9e-06
+      },
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": {
+        "buffer@112": 2.3e-05,
+        "init@28": 9e-06,
+        "run@82": 9e-06,
+        "runWithCoWs@92": 1.3e-05,
+        "runWithoutCoWs@99": 1.3e-05,
+        "setUp@68": 9e-06,
+        "tearDown@78": 9e-06,
+        "write@138": 2.6e-05
+      },
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": {
+        "asyncDo@31": 9e-06
+      },
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": {
+        "_addCustom@159": 2.5e-05,
+        "_shouldAllowUpgrade@166": 2.5e-05,
+        "_upgrade@184": 2.5e-05,
+        "addCustom@113": 9e-06,
+        "addCustom@58": 9e-06,
+        "init@43": 9e-06,
+        "init@99": 9e-06,
+        "randomRequestKey@136": 3.3e-05,
+        "randomRequestKey@151": 9e-06,
+        "shouldAllowUpgrade@117": 9e-06,
+        "shouldAllowUpgrade@62": 9e-06,
+        "upgrade@121": 9e-06,
+        "upgrade@66": 9e-06
+      },
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": {
+        "<@153": 9e-06,
+        "Unknown_Block@143": 9e-06,
+        "Unknown_Block@147": 9e-06,
+        "bytes@22": 9e-06,
+        "gibibytes@100": 9e-06,
+        "gigabytes@61": 9e-06,
+        "kibibytes@74": 9e-06,
+        "kilobytes@35": 9e-06,
+        "mebibytes@87": 9e-06,
+        "megabytes@48": 9e-06,
+        "multipliedSaturating@108": 5.6e-05
+      }
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": {
+        "asyncBoot@261": 2.5e-05,
+        "asyncShutdown@308": 9e-06,
+        "boot@247": 9e-06,
+        "execute@203": 9e-06,
+        "init@126": 9e-06,
+        "init@138": 1.3e-05,
+        "init@54": 9e-06,
+        "init@77": 9e-06,
+        "insertOrReturn@350": 1.7e-05,
+        "lock@82": 9e-06,
+        "make@169": 9e-06,
+        "make@173": 9e-06,
+        "run@187": 2.5e-05,
+        "shutdown@279": 9e-06,
+        "start@221": 3e-05,
+        "startup@232": 4.2e-05,
+        "use@58": 3.2e-05
+      },
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": {
+        "connect@101": 1.7e-05,
+        "connect@122": 9e-06,
+        "connect@81": 9e-06,
+        "webSocket@10": 9e-06,
+        "webSocket@46": 9e-06,
+        "webSocket@66": 9e-06
+      },
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": {
+        "init?@51": 9e-06,
+        "init@160": 9e-06,
+        "init@184": 9e-06,
+        "init@238": 9e-06,
+        "init@242": 9e-06,
+        "init@251": 9e-06,
+        "serialize@191": 9e-06,
+        "subscript@287": 9e-06
+      },
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": {
+        "extract@93": 1.3e-05,
+        "init@10": 9e-06,
+        "init@17": 1.3e-05,
+        "respond@23": 9e-06
+      },
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": {
+        "decodeRequest@25": 9e-06,
+        "decodeRequest@29": 9e-06,
+        "encodeResponse@13": 9e-06,
+        "encodeResponse@50": 9e-06,
+        "encodeResponse@67": 9e-06,
+        "encodeResponse@74": 9e-06,
+        "encodeResponse@82": 9e-06,
+        "encodeResponse@90": 9e-06
+      },
+      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": {
+        "init@4": 9e-06
+      },
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": {
+        "encodeResponse@47": 9e-06,
+        "init@43": 9e-06
+      },
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": {
+        "??@29": 9e-06,
+        "makeOptionalType@47": 9e-06,
+        "makeOptionalType@65": 9e-06,
+        "unwrap@13": 9e-06
+      },
+      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": {
+        "count@13": 9e-06,
+        "count@18": 9e-06,
+        "count@23": 9e-06,
+        "count@27": 4.8e-05,
+        "count@3": 9e-06,
+        "count@8": 9e-06
+      },
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": {
+        "init@4": 9e-06
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "PageRank"
+  ],
+  "shard": "swift"
+}

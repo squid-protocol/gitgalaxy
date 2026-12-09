@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "blueprint": {
+      "blueprint/SOURCES.md": -437.53
+    },
+    "blueprint/ghostty": {
+      "blueprint/ghostty/command-palette.blp": -11116.0,
+      "blueprint/ghostty/imgui-widget.blp": -11676.1,
+      "blueprint/ghostty/split-tree-split.blp": -11504.12,
+      "blueprint/ghostty/split-tree.blp": -10909.62,
+      "blueprint/ghostty/window.blp": -11327.6
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "blueprint"
+}

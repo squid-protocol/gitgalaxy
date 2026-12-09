@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "cpp/NVDA": {
+      "cpp/NVDA/__init__.py": "412 instances",
+      "cpp/NVDA/braille.py": "563 instances",
+      "cpp/NVDA/core.py": "58 instances",
+      "cpp/NVDA/ensureuv.ps1": "8 instances",
+      "cpp/NVDA/espeak.py": "57 instances",
+      "cpp/NVDA/inProcess.cpp": "12 instances",
+      "cpp/NVDA/storage.cpp": "197 instances"
+    },
+    "cpp/godot": {
+      "cpp/godot/editor_node.cpp": "560 instances",
+      "cpp/godot/editor_node.h": "1 instances",
+      "cpp/godot/gdscript_vm.cpp": "357 instances",
+      "cpp/godot/main.cpp": "549 instances",
+      "cpp/godot/node.cpp": "377 instances",
+      "cpp/godot/node.h": "6 instances",
+      "cpp/godot/object.cpp": "246 instances",
+      "cpp/godot/object.h": "11 instances",
+      "cpp/godot/rendering_server_default.cpp": "21 instances",
+      "cpp/godot/rendering_server_default.h": "2 instances",
+      "cpp/godot/variant.cpp": "266 instances",
+      "cpp/godot/variant.h": "12 instances"
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": "209 instances",
+      "cpp/mlir/glob_lit_test.bzl": "7 instances",
+      "cpp/mlir/mlir_graph_optimization_pass.cc": "15 instances",
+      "cpp/mlir/tf_tfl_translate.cc": "15 instances"
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": "25 instances",
+      "cpp/powertoys/ImageResizerExt.cpp": "2 instances",
+      "cpp/powertoys/centralized_kb_hook.cpp": "17 instances",
+      "cpp/powertoys/logger.cpp": "5 instances",
+      "cpp/powertoys/main.cpp": "15 instances"
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "3 instances",
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "27 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "cpp"
+}

@@ -1,0 +1,218 @@
+{
+  "groups": {
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": {
+        "media@1734": 9e-06,
+        "media@2197": 9e-06,
+        "media@22": 9e-06,
+        "media@2660": 9e-06,
+        "media@27": 9e-06,
+        "media@283": 9e-06,
+        "media@3123": 9e-06,
+        "media@32": 9e-06,
+        "media@3586": 9e-06,
+        "media@37": 9e-06,
+        "media@4049": 9e-06,
+        "media@42": 9e-06,
+        "media@452": 9e-06,
+        "media@621": 9e-06,
+        "media@790": 9e-06,
+        "media@959": 9e-06
+      },
+      "css/bootstrap_dist/bootstrap-reboot.css": {
+        "media@189": 9e-06,
+        "media@227": 9e-06,
+        "media@236": 9e-06,
+        "media@245": 9e-06,
+        "media@254": 9e-06,
+        "media@522": 9e-06
+      },
+      "css/bootstrap_dist/bootstrap.rtl.css": {
+        "media@1015": 9e-06,
+        "media@10289": 9e-06,
+        "media@10850": 9e-06,
+        "media@11411": 9e-06,
+        "media@1184": 9e-06,
+        "media@11972": 9e-06,
+        "media@11986": 9e-06,
+        "media@1353": 9e-06,
+        "media@1522": 9e-06,
+        "media@1691": 9e-06,
+        "media@190": 9e-06,
+        "media@2057": 9e-06,
+        "media@2063": 9e-06,
+        "media@2069": 9e-06,
+        "media@2075": 9e-06,
+        "media@2081": 9e-06,
+        "media@2134": 9e-06,
+        "media@2200": 9e-06,
+        "media@228": 9e-06,
+        "media@2327": 9e-06,
+        "media@237": 9e-06,
+        "media@246": 9e-06,
+        "media@2462": 9e-06,
+        "media@2536": 9e-06,
+        "media@255": 9e-06,
+        "media@2565": 9e-06,
+        "media@2621": 9e-06,
+        "media@2986": 9e-06,
+        "media@3343": 9e-06,
+        "media@3361": 9e-06,
+        "media@3371": 9e-06,
+        "media@3467": 9e-06,
+        "media@3483": 9e-06,
+        "media@3499": 9e-06,
+        "media@3515": 9e-06,
+        "media@3531": 9e-06,
+        "media@3820": 9e-06,
+        "media@4030": 9e-06,
+        "media@4060": 9e-06,
+        "media@4107": 9e-06,
+        "media@4154": 9e-06,
+        "media@4201": 9e-06,
+        "media@4248": 9e-06,
+        "media@4505": 9e-06,
+        "media@4583": 9e-06,
+        "media@4608": 9e-06,
+        "media@4750": 9e-06,
+        "media@4963": 9e-06,
+        "media@4985": 9e-06,
+        "media@5100": 9e-06,
+        "media@5124": 9e-06,
+        "media@5148": 9e-06,
+        "media@5172": 9e-06,
+        "media@5196": 9e-06,
+        "media@523": 9e-06,
+        "media@5497": 9e-06,
+        "media@5603": 9e-06,
+        "media@5617": 9e-06,
+        "media@5623": 9e-06,
+        "media@5647": 9e-06,
+        "media@5667": 9e-06,
+        "media@5687": 9e-06,
+        "media@5707": 9e-06,
+        "media@5727": 9e-06,
+        "media@6018": 9e-06,
+        "media@6057": 9e-06,
+        "media@6083": 9e-06,
+        "media@610": 9e-06,
+        "media@6155": 9e-06,
+        "media@621": 9e-06,
+        "media@6251": 9e-06,
+        "media@6272": 9e-06,
+        "media@6288": 9e-06,
+        "media@6293": 9e-06,
+        "media@632": 9e-06,
+        "media@6332": 9e-06,
+        "media@6350": 9e-06,
+        "media@6366": 9e-06,
+        "media@6371": 9e-06,
+        "media@6410": 9e-06,
+        "media@6428": 9e-06,
+        "media@643": 9e-06,
+        "media@6444": 9e-06,
+        "media@6449": 9e-06,
+        "media@6488": 9e-06,
+        "media@6506": 9e-06,
+        "media@6522": 9e-06,
+        "media@6527": 9e-06,
+        "media@654": 9e-06,
+        "media@6566": 9e-06,
+        "media@6584": 9e-06,
+        "media@6600": 9e-06,
+        "media@6605": 9e-06,
+        "media@6644": 9e-06,
+        "media@665": 9e-06,
+        "media@6676": 9e-06,
+        "media@6974": 9e-06,
+        "media@7047": 9e-06,
+        "media@7061": 9e-06,
+        "media@7075": 9e-06,
+        "media@7089": 9e-06,
+        "media@7103": 9e-06,
+        "media@755": 9e-06,
+        "media@760": 9e-06,
+        "media@765": 9e-06,
+        "media@770": 9e-06,
+        "media@775": 9e-06,
+        "media@9167": 9e-06,
+        "media@9728": 9e-06,
+        "placeholder-glow@6788": 9e-06,
+        "placeholder-wave@6801": 9e-06,
+        "progress-bar-stripes@4929": 9e-06,
+        "spinner-border@6205": 9e-06,
+        "spinner-grow@6227": 9e-06
+      }
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/style.css": {
+        "media@905": 9e-06,
+        "media@936": 9e-06,
+        "media@980": 9e-06
+      }
+    },
+    "css/element": {
+      "css/element/common.css": {
+        "media@153": 9e-06,
+        "media@160": 9e-06
+      }
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/button.module.css": {
+        "layer@3": 9e-06,
+        "loading-animation@237": 9e-06,
+        "media@121": 9e-06,
+        "media@223": 9e-06,
+        "media@55": 9e-06,
+        "media@92": 9e-06
+      },
+      "css/gutenberg_css_modules/card.module.css": {
+        "layer@3": 9e-06
+      },
+      "css/gutenberg_css_modules/tabs.module.css": {
+        "layer@3": 9e-06,
+        "media@139": 9e-06,
+        "media@163": 9e-06,
+        "media@240": 9e-06,
+        "media@54": 9e-06
+      }
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/apihelp.css": {
+        "media@94": 9e-06
+      }
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": {
+        "media@1": 9e-06
+      }
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/preflight.css": {
+        "supports@291": 9e-06
+      },
+      "css/tailwindcss_atrules/theme.css": {
+        "bounce@463": 9e-06,
+        "ping@449": 9e-06,
+        "pulse@457": 9e-06,
+        "spin@443": 9e-06
+      }
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": {
+        "media@660": 9e-06,
+        "media@720": 9e-06,
+        "media@939": 9e-06
+      },
+      "css/threejs_app_ui/examples_main.css": {
+        "media@48": 9e-06
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "PageRank"
+  ],
+  "shard": "css"
+}

@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "powershell/core": {
+      "powershell/core/RegisterMicrosoftUpdate.ps1": 18,
+      "powershell/core/SSHRemoting.Basic.Tests.ps1": 6
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "powershell"
+}

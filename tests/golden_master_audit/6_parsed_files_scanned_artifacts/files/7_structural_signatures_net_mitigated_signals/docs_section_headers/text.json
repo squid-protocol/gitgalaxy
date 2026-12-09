@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "text": {
+      "text/SOURCES.md": 1
+    },
+    "text/baseline": {
+      "text/baseline/control-readme.md": 12
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Docs: Section Headers"
+  ],
+  "shard": "text"
+}

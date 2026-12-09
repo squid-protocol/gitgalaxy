@@ -1,0 +1,18 @@
+{
+  "items": {
+    "sql/baseline/schema.php": "2d0ecf8d387c",
+    "sql/mediawiki_mysql/blobs.sql": "bfe3049dfaeb",
+    "sql/mediawiki_postgresql/tables.sql": "d2c29b22bf55",
+    "sql/spamassassin_mysql/neural_mysql.sql": "7af1c1306fbe",
+    "sql/sqlite/000-mandelbrot.sql": "3edc1afa880a",
+    "sql/sqlite/001-sudoku.sql": "2108c2c04a8c",
+    "sql/sqlite/dotcmd01.sql": "4bb7442d73f2",
+    "sql/sqlmap_postgresql/dns_request.sql": "eda6246735f4"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "sql"
+}

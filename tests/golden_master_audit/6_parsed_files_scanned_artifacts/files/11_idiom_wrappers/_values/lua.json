@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "lua/redis": {
+      "lua/redis/printf.lua": [
+        {
+          "Call Sites": 139,
+          "Calling Files": 17,
+          "Kind": "function",
+          "Name": "printf",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "lua"
+}

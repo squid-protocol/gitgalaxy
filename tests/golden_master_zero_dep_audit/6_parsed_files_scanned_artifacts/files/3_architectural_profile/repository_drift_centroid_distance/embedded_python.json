@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": 0.0
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": 6.471,
+      "embedded_python/meow_turtle/app.py": 9.426,
+      "embedded_python/meow_turtle/bldc_driver.py": 7.824,
+      "embedded_python/meow_turtle/boot.py": 9.493,
+      "embedded_python/meow_turtle/diagnostics.py": 6.979,
+      "embedded_python/meow_turtle/logging.py": 6.786,
+      "embedded_python/meow_turtle/meowprotocol.py": 7.151,
+      "embedded_python/meow_turtle/mpu6050.py": 7.35,
+      "embedded_python/meow_turtle/ota.py": 8.375,
+      "embedded_python/meow_turtle/pio_programs.py": 6.563,
+      "embedded_python/meow_turtle/sensors.py": 7.605,
+      "embedded_python/meow_turtle/tester.py": 9.078,
+      "embedded_python/meow_turtle/tsl2591.py": 6.984,
+      "embedded_python/meow_turtle/vibration_driver.py": 9.176
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "embedded_python"
+}

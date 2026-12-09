@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": "Static: Literature & Documentation",
+      "yacc/freebsd/config.y": "file_cluster_4",
+      "yacc/freebsd/jailparse.y": "file_cluster_12"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": "Static: Literature & Documentation",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "file_cluster_6",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "file_cluster_2",
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "file_cluster_0",
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": "file_cluster_11",
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "file_cluster_15",
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "file_cluster_17",
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "file_cluster_4",
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "file_cluster_0",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "file_cluster_2",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "file_cluster_4",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "file_cluster_9",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "file_cluster_2"
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": "Static: Literature & Documentation",
+      "yacc/gnucobol_cobc/cobc_pplex.l": "file_cluster_1",
+      "yacc/gnucobol_cobc/cobc_ppparse.y": "file_cluster_4",
+      "yacc/gnucobol_cobc/cobc_scanner.l": "file_cluster_3"
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "file_cluster_9",
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": "file_cluster_9",
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "file_cluster_15"
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": "Static: Literature & Documentation",
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "file_cluster_2",
+      "yacc/sqlite_lemon/test_lemon-test01.y": "file_cluster_2"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "yacc"
+}

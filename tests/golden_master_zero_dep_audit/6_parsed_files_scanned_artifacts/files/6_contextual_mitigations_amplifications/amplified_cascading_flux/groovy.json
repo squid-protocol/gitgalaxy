@@ -1,0 +1,97 @@
+{
+  "groups": {
+    "groovy/fineract_gradle_plugin": {
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": "6 instances",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": "1 instances",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": "4 instances",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": "7 instances",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": "1 instances",
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": "3 instances"
+    },
+    "groovy/flutter_android_gradle": {
+      "groovy/flutter_android_gradle/dev_a11y_assessments_android_app_build.gradle": "3 instances",
+      "groovy/flutter_android_gradle/dev_benchmarks_complex_layout_android_app_build.gradle": "4 instances",
+      "groovy/flutter_android_gradle/dev_benchmarks_macrobenchmarks_android_app_build.gradle": "4 instances",
+      "groovy/flutter_android_gradle/dev_benchmarks_microbenchmarks_android_app_build.gradle": "4 instances",
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_android_app_build.gradle": "4 instances",
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_hybrid_composition_android_app_build.gradle": "3 instances",
+      "groovy/flutter_android_gradle/dev_benchmarks_test_apps_stocks_android_app_build.gradle": "4 instances"
+    },
+    "groovy/godot_android_gradle": {
+      "groovy/godot_android_gradle/java_editor_build.gradle": "8 instances",
+      "groovy/godot_android_gradle/java_lib_build.gradle": "7 instances",
+      "groovy/godot_android_gradle/java_nativeSrcsConfigs_build.gradle": "2 instances",
+      "groovy/godot_android_gradle/java_scripts_publish-root.gradle": "5 instances"
+    },
+    "groovy/gradle": {
+      "groovy/gradle/DefaultPluginManager.java": "10 instances",
+      "groovy/gradle/DefaultProject.java": "16 instances"
+    },
+    "groovy/gradle_buildlogic_groovy": {
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": "2 instances",
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": "1 instances",
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": "1 instances",
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": "5 instances",
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": "1 instances",
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": "2 instances",
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": "5 instances",
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": "1 instances"
+    },
+    "groovy/gradle_dsl_snippets": {
+      "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": "6 instances",
+      "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": "1 instances"
+    },
+    "groovy/gradle_integtest_specs": {
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": "1 instances",
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFlowScopeIntegrationTest.groovy": "2 instances"
+    },
+    "groovy/gradle_sample_task_classes": {
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy": "12 instances",
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_JoinUtils.groovy": "1 instances",
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy": "3 instances"
+    },
+    "groovy/jenkins_view_groovy": {
+      "groovy/jenkins_view_groovy/Jenkinsfile": "6 instances",
+      "groovy/jenkins_view_groovy/jenkins_model_ArtifactManagerConfiguration_config.groovy": "1 instances"
+    },
+    "groovy/kotlin_build_gradle": {
+      "groovy/kotlin_build_gradle/kotlin-native_gradle_loadRootProperties.gradle": "1 instances",
+      "groovy/kotlin_build_gradle/libraries_examples_kotlin-gradle-subplugin-example_build.gradle": "1 instances"
+    },
+    "groovy/retrofit_gradle": {
+      "groovy/retrofit_gradle/build.gradle": "4 instances"
+    },
+    "groovy/spock": {
+      "groovy/spock/DeepBlockRewriter.java": "19 instances",
+      "groovy/spock/SpecParser.java": "21 instances",
+      "groovy/spock/SpecRewriter.java": "31 instances"
+    },
+    "groovy/spock_core_groovy": {
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": "4 instances",
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": "1 instances",
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": "1 instances",
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": "1 instances",
+      "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_jacoco_JacocoAstDumpTrigger.groovy": "1 instances"
+    },
+    "groovy/spock_smoke_specs": {
+      "groovy/spock_smoke_specs/CleanupBlocks.groovy": "1 instances",
+      "groovy/spock_smoke_specs/FinalFields.groovy": "2 instances"
+    },
+    "groovy/spock_specs": {
+      "groovy/spock_specs/org_spockframework_datapipes_DataPipesIteratorSpec.groovy": "2 instances",
+      "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": "5 instances",
+      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": "1 instances"
+    },
+    "groovy/spring_boot_gradle": {
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": "1 instances",
+      "groovy/spring_boot_gradle/cli_spring-boot-cli_build.gradle": "2 instances",
+      "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-metadata-changelog-generator_build.gradle": "2 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "groovy"
+}

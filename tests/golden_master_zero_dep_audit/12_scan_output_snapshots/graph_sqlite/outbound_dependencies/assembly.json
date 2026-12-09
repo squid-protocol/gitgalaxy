@@ -1,0 +1,35 @@
+{
+  "items": {
+    "assembly/cosmopolitan/ape.S": "a440b891b3e9",
+    "assembly/cosmopolitan/loader.c": "688ce000e09c",
+    "assembly/cpm65_6502/apps_adm3atst.asm": "2589b8ce1129",
+    "assembly/cpm65_6502/apps_bedit.asm": "2589b8ce1129",
+    "assembly/cpm65_6502/apps_capsdrv.asm": "f0dee7883a46",
+    "assembly/cpm65_6502/apps_cls.asm": "f0dee7883a46",
+    "assembly/cpm65_6502/apps_cpuinfo.asm": "2589b8ce1129",
+    "assembly/cpm65_6502/apps_devices.asm": "f0dee7883a46",
+    "assembly/cpm65_6502/apps_dinfo.asm": "2589b8ce1129",
+    "assembly/cpm65_6502/apps_dump.asm": "2589b8ce1129",
+    "assembly/cpm65_6502/apps_kbdtest.asm": "f0dee7883a46",
+    "assembly/cpm65_6502/apps_ls.asm": "2589b8ce1129",
+    "assembly/cpm65_6502/apps_more.asm": "f0dee7883a46",
+    "assembly/cpm65_6502/apps_scrntest.asm": "f0dee7883a46",
+    "assembly/cpm65_6502/apps_vt52drv.asm": "f0dee7883a46",
+    "assembly/cpm65_6502/apps_vt52test.asm": "f0dee7883a46",
+    "assembly/cpm65_6502/apps_xrecv.asm": "f0dee7883a46",
+    "assembly/cpm65_6502/apps_xsend.asm": "f0dee7883a46",
+    "assembly/hellosilicon_aarch64/Chapter_06_mainmacro.s": "c9767b10fec3",
+    "assembly/hellosilicon_aarch64/Chapter_09_addexamp2.s": "b7ece967a043",
+    "assembly/os_tutorial_x86/05-bootsector-functions-strings_boot_sect_main.asm": "167293d42b77",
+    "assembly/os_tutorial_x86/07-bootsector-disk_boot_sect_main.asm": "16510fa865bb",
+    "assembly/os_tutorial_x86/10-32bit-enter_32bit-main.asm": "e23f45b75c37",
+    "assembly/os_tutorial_x86/13-kernel-barebones_bootsect.asm": "8b55d91621c9",
+    "assembly/os_tutorial_x86/14-checkpoint_boot_bootsect.asm": "6e59717218e1"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "assembly"
+}

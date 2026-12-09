@@ -1,0 +1,24 @@
+{
+  "items": {
+    "java/SOURCES.md": "424aa7db3d7f",
+    "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": "3c16b0fe57ee",
+    "java/jenkins_cli/LICENSE.txt": "b02128c8b1f1",
+    "java/jenkins_cli/SetBuildDescriptionCommand.java": "56694fc439dc",
+    "java/selenium_grid_session_queue/NOTICE": "0984d7134e3e",
+    "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": "744e361707b2",
+    "java/springboot/AutoConfigurationImportSelector.java": "f4f95c54406e",
+    "java/springboot/Binder.java": "033b51e616c0",
+    "java/springboot/JarLauncher.java": "ed9e9c1600a7",
+    "java/springboot/LICENSE.txt": "84a228fbc132",
+    "java/springboot/OnClassCondition.java": "1354dbbe643a",
+    "java/springboot/ServletWebServerApplicationContext.java": "ad93f2de5fb8",
+    "java/springboot/SpringApplication.java": "44168435d527",
+    "java/springboot/WebMvcAutoConfiguration.java": "176a1aa118f2"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "java"
+}

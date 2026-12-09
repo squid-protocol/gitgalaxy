@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": [
+        "import:shell/serenity/builtin.sh"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "nix"
+}

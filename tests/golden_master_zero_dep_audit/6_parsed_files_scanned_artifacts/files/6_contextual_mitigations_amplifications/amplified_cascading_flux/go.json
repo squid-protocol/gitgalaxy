@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "go/core": {
+      "go/core/main.go": "30 instances",
+      "go/core/mgc.go": "91 instances",
+      "go/core/proc.go": "486 instances",
+      "go/core/server.go": "209 instances",
+      "go/core/syscall_linux.go": "107 instances",
+      "go/core/value.go": "151 instances"
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": "16 instances"
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": "29 instances",
+      "go/kubernetes/generic.go": "33 instances",
+      "go/kubernetes/kubelet.go": "9 instances",
+      "go/kubernetes/proxier.go": "59 instances",
+      "go/kubernetes/replica_set.go": "26 instances",
+      "go/kubernetes/scheduler.go": "28 instances"
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "go"
+}

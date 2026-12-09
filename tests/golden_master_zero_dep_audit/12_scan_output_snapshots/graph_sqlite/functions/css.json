@@ -1,0 +1,24 @@
+{
+  "items": {
+    "css/bootstrap_dist/bootstrap-grid.css": "4208f4f068dc",
+    "css/bootstrap_dist/bootstrap-reboot.css": "5d0e9e431d01",
+    "css/bootstrap_dist/bootstrap.rtl.css": "fdd482808f84",
+    "css/cytoscape_docs/style.css": "861456e9be37",
+    "css/element/common.css": "ae2779f751af",
+    "css/gutenberg_css_modules/button.module.css": "d660005452f9",
+    "css/gutenberg_css_modules/card.module.css": "57f17fbf98a4",
+    "css/gutenberg_css_modules/tabs.module.css": "328101742852",
+    "css/mediawiki_resources/apihelp.css": "10d799d07f0e",
+    "css/odoo/control_panel_mobile.css": "7393d5127997",
+    "css/tailwindcss_atrules/preflight.css": "cbb7191bf354",
+    "css/tailwindcss_atrules/theme.css": "439ac2f302ba",
+    "css/threejs_app_ui/editor_main.css": "7a426fc9da0b",
+    "css/threejs_app_ui/examples_main.css": "49c3993a4385"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "css"
+}

@@ -1,0 +1,66 @@
+{
+  "groups": {
+    "csharp": {
+      "csharp/SOURCES.md": "Unknown Architect"
+    },
+    "csharp/powershell_commands_utility": {
+      "csharp/powershell_commands_utility/LICENSE.txt": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": "Unknown Architect",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": "Unknown Architect"
+    },
+    "csharp/powertoys_common": {
+      "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": "Unknown Architect",
+      "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": "Unknown Architect",
+      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": "Unknown Architect",
+      "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": "Unknown Architect",
+      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": "Unknown Architect",
+      "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": "Unknown Architect",
+      "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": "Unknown Architect",
+      "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": "Unknown Architect",
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": "Unknown Architect",
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": "Unknown Architect",
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": "Unknown Architect",
+      "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": "Unknown Architect"
+    },
+    "csharp/roslyn": {
+      "csharp/roslyn/CSharpCompilation.cs": "Unknown Architect",
+      "csharp/roslyn/CSharpSyntaxTree.cs": "Unknown Architect",
+      "csharp/roslyn/DiagnosticAnalyzer.cs": "Unknown Architect",
+      "csharp/roslyn/LanguageParser.cs": "Unknown Architect",
+      "csharp/roslyn/License.txt": "Unknown Architect",
+      "csharp/roslyn/MethodCompiler.cs": "Unknown Architect",
+      "csharp/roslyn/Workspace.cs": "Unknown Architect"
+    },
+    "csharp/runtime_linq": {
+      "csharp/runtime_linq/LICENSE.TXT": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": "Unknown Architect",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "csharp"
+}

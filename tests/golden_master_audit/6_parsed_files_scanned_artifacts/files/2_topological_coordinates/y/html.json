@@ -1,0 +1,107 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": 266.93
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": -203.86,
+      "html/angular_adev_templates/app.component.html": -180.88,
+      "html/angular_adev_templates/navigation.component.html": -178.65,
+      "html/angular_adev_templates/playground.component.html": -225.46,
+      "html/angular_adev_templates/update.component.html": -192.36
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": 252.02,
+      "html/baseline/control_standard.html": 281.75
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": 9.11,
+      "html/cesium_sandcastle/HelloWorld.html": 47.43,
+      "html/cesium_sandcastle/LICENSE.md": 10.06,
+      "html/cesium_sandcastle/bucket.html": 46.7,
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 6.34
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": 213.48,
+      "html/cpython_jinja/download.html": 213.28,
+      "html/cpython_jinja/layout.html": 333.18,
+      "html/cpython_jinja/search.html": 166.52
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": -222.59,
+      "html/html5_boilerplate/dist_404.html": -176.94,
+      "html/html5_boilerplate/dist_index.html": -189.39,
+      "html/html5_boilerplate/src_404.html": -224.2,
+      "html/html5_boilerplate/src_index.html": -268.52
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": -162.08,
+      "html/jquery_test_fixtures/csp-nonce.html": -201.9,
+      "html/jquery_test_fixtures/iframe.html": -107.95,
+      "html/jquery_test_fixtures/name.html": -157.63,
+      "html/jquery_test_fixtures/qunit-fixture.html": -102.36,
+      "html/jquery_test_fixtures/table.html": -127.74,
+      "html/jquery_test_fixtures/trusted-html.html": -71.27
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": -134.52,
+      "html/odoo_mako/mako_footer.html": -115.04,
+      "html/odoo_mako/mako_header.html": -116.02,
+      "html/odoo_mako/status_display.html": -163.93
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": -168.45,
+      "html/playwright_dom_fixtures/dynamic-oopif.html": -145.85,
+      "html/playwright_dom_fixtures/headings.html": -164.03,
+      "html/playwright_dom_fixtures/historyapi.html": -175.22,
+      "html/playwright_dom_fixtures/overflow-large.html": -198.3,
+      "html/playwright_dom_fixtures/window-stop.html": -163.83
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": -96.74,
+      "html/polyglot_emscripten/pyrepl_index.html": -88.78
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": 112.5,
+      "html/polyglot_odoo/database_manager.qweb.html": 183.94
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": 14.34,
+      "html/polyglot_vscode/vscode_builtin.html": 0.64
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": 148.92,
+      "html/revealjs_decks/auto-animate.html": 147.56,
+      "html/revealjs_decks/barebones.html": 236.34,
+      "html/revealjs_decks/demo.html": 190.15,
+      "html/revealjs_decks/math.html": 198.68
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": -75.96,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": -101.94,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": -105.5,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": -42.6,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 8.1
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": -267.01,
+      "html/vscode_webviews/build_builtin_index.html": -287.07,
+      "html/vscode_webviews/github_auth_media_index.html": -313.88,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": -183.9,
+      "html/vscode_webviews/webview_pre_index.html": -141.91,
+      "html/vscode_webviews/workbench.html": -216.37
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": 179.76,
+      "html/wordpress_blocks/index.html": 259.77,
+      "html/wordpress_blocks/page.html": 114.06,
+      "html/wordpress_blocks/search.html": 242.79
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "html"
+}

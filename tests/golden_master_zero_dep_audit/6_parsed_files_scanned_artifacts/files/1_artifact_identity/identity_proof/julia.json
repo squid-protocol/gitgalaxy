@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "julia": {
+      "julia/SOURCES.md": "Prose Extension (.md)"
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/LICENSE.md": "Prose Extension (.md)",
+      "julia/dataframes_jl/abstractdataframe_io.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/abstractdataframe_prettytables.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/abstractdataframe_show.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/abstractdataframe_sort.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/abstractdataframe_subset.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/abstractdataframe_unique.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/dataframe_dataframe.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/dataframe_insertion.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/dataframerow_show.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/deprecated.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/groupeddataframe_show.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/groupeddataframe_utils.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/join_core.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/join_inplace.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/other_broadcasting.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/other_index.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/other_metadata.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/other_names.jl": "Single Indicator (Ext: .jl)",
+      "julia/dataframes_jl/other_precompile.jl": "Single Indicator (Ext: .jl)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "julia"
+}

@@ -1,0 +1,273 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": {}
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": {},
+      "cpp/NVDA/__init__.py": {
+        "Compute Cores": 9,
+        "Defensive Guards": 7,
+        "Encapsulated Accessors": 58,
+        "Many-Argument Workhorses": 10,
+        "Parameter Forwarders": 18,
+        "Stateful Encapsulated Methods": 43,
+        "Type Conversions": 2
+      },
+      "cpp/NVDA/braille.py": {
+        "Annotated & Test Methods": 1,
+        "Compute Cores": 22,
+        "Defensive Guards": 16,
+        "Encapsulated Accessors": 49,
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 22,
+        "Stateful Encapsulated Methods": 46,
+        "Type Conversions": 2
+      },
+      "cpp/NVDA/contributors.txt": {},
+      "cpp/NVDA/copying.txt": {},
+      "cpp/NVDA/core.py": {
+        "Compute Cores": 7,
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 3,
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 5,
+        "Stateful Encapsulated Methods": 6
+      },
+      "cpp/NVDA/ensureuv.ps1": {
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 1
+      },
+      "cpp/NVDA/espeak.py": {
+        "Annotated & Test Methods": 1,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 18,
+        "Parameter Forwarders": 3,
+        "Stateful Encapsulated Methods": 4
+      },
+      "cpp/NVDA/inProcess.cpp": {
+        "Compute Cores": 6,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "cpp/NVDA/nvdaControllerInternal.cpp": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 14
+      },
+      "cpp/NVDA/readme.md": {},
+      "cpp/NVDA/storage.cpp": {
+        "Compute Cores": 17,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 6,
+        "Many-Argument Workhorses": 9,
+        "Parameter Forwarders": 19,
+        "State Mutators": 6,
+        "Type Conversions": 1
+      }
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": {},
+      "cpp/godot/DONORS.md": {},
+      "cpp/godot/LICENSE.txt": {},
+      "cpp/godot/editor_node.cpp": {
+        "Compute Cores": 112,
+        "I/O & Config Routines": 48,
+        "Interface Declarations": 57,
+        "Many-Argument Workhorses": 23,
+        "Parameter Forwarders": 56,
+        "Type Conversions": 4
+      },
+      "cpp/godot/editor_node.h": {
+        "Compute Cores": 1,
+        "Interface Declarations": 27,
+        "Parameter Forwarders": 3,
+        "State Mutators": 2,
+        "Type Conversions": 1
+      },
+      "cpp/godot/gdscript_vm.cpp": {
+        "Compute Cores": 5,
+        "Many-Argument Workhorses": 3
+      },
+      "cpp/godot/main.cpp": {
+        "Compute Cores": 3,
+        "I/O & Config Routines": 8,
+        "Interface Declarations": 9,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 5,
+        "State Mutators": 1
+      },
+      "cpp/godot/main.h": {},
+      "cpp/godot/node.cpp": {
+        "Compute Cores": 78,
+        "I/O & Config Routines": 26,
+        "Interface Declarations": 61,
+        "Many-Argument Workhorses": 18,
+        "Parameter Forwarders": 47,
+        "Type Conversions": 6
+      },
+      "cpp/godot/node.h": {
+        "Compute Cores": 7,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 5,
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 23,
+        "Parameter Forwarders": 6,
+        "State Mutators": 3
+      },
+      "cpp/godot/object.cpp": {
+        "Compute Cores": 43,
+        "I/O & Config Routines": 18,
+        "Interface Declarations": 22,
+        "Many-Argument Workhorses": 13,
+        "Parameter Forwarders": 25,
+        "State Mutators": 3,
+        "Type Conversions": 2
+      },
+      "cpp/godot/object.h": {
+        "Compute Cores": 3,
+        "Defensive Guards": 5,
+        "Encapsulated Accessors": 9,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 8,
+        "Type Conversions": 1
+      },
+      "cpp/godot/rendering_server_default.cpp": {
+        "Compute Cores": 5,
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 12,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 10,
+        "State Mutators": 1
+      },
+      "cpp/godot/rendering_server_default.h": {
+        "Compute Cores": 1,
+        "Defensive Guards": 7,
+        "Interface Declarations": 3
+      },
+      "cpp/godot/variant.cpp": {
+        "Compute Cores": 20,
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 10,
+        "Interface Declarations": 15,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 6,
+        "State Mutators": 54,
+        "Type Conversions": 46
+      },
+      "cpp/godot/variant.h": {
+        "Annotated & Test Methods": 4,
+        "Compute Cores": 5,
+        "Generic / Templated Code": 6,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 13,
+        "Parameter Forwarders": 4,
+        "State Mutators": 5,
+        "Type Conversions": 12
+      }
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 18,
+        "Defensive Guards": 11,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 27,
+        "Parameter Forwarders": 7,
+        "State Mutators": 1,
+        "Type Conversions": 9
+      },
+      "cpp/mlir/glob_lit_test.bzl": {
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1
+      },
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": {
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "cpp/mlir/mlir_graph_optimization_pass.cc": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "cpp/mlir/stablehlo.cc": {
+        "State Mutators": 1
+      },
+      "cpp/mlir/tf_mlir_opt_main.cc": {
+        "Many-Argument Workhorses": 1
+      },
+      "cpp/mlir/tf_tfl_translate.cc": {
+        "Many-Argument Workhorses": 1
+      }
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": {
+        "Compute Cores": 10,
+        "Defensive Guards": 7,
+        "I/O & Config Routines": 7,
+        "Many-Argument Workhorses": 3,
+        "Type Conversions": 3
+      },
+      "cpp/powertoys/FancyZones.h": {},
+      "cpp/powertoys/ImageResizerExt.cpp": {
+        "Compute Cores": 1,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 2
+      },
+      "cpp/powertoys/centralized_kb_hook.cpp": {
+        "Compute Cores": 1,
+        "Defensive Guards": 4,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 2
+      },
+      "cpp/powertoys/logger.cpp": {
+        "Compute Cores": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "cpp/powertoys/main.cpp": {
+        "Compute Cores": 3,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 2,
+        "Type Conversions": 1
+      },
+      "cpp/powertoys/powertoy_module.h": {
+        "Compute Cores": 1,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 1
+      }
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": {
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 1
+      },
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": {
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 2,
+        "Type Conversions": 2
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "cpp"
+}

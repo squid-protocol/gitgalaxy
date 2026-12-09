@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": "file_cluster_2"
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": "file_cluster_2",
+      "json/kafka/message/SaslAuthenticateRequest.json": "file_cluster_2",
+      "json/kafka/message/VoteRequest.json": "file_cluster_2"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "json"
+}

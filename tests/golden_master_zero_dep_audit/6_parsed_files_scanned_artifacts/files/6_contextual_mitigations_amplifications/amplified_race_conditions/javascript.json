@@ -1,0 +1,24 @@
+{
+  "groups": {
+    "javascript/jquery": {
+      "javascript/jquery/ajax.js": "2 instances",
+      "javascript/jquery/deferred.js": "2 instances"
+    },
+    "javascript/react": {
+      "javascript/react/ReactFiberWorkLoop.js": "1 instances",
+      "javascript/react/ReactFlightServer.js": "13 instances",
+      "javascript/react/build.js": "2 instances"
+    },
+    "javascript/threejs": {
+      "javascript/threejs/Editor.js": "1 instances",
+      "javascript/threejs/GLTFLoader.js": "61 instances",
+      "javascript/threejs/WebGLRenderer.js": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Race Conditions"
+  ],
+  "shard": "javascript"
+}

@@ -1,0 +1,13 @@
+{
+  "items": {
+    "scheme": "bad45f2cb8f1",
+    "scheme/racket": "1a2c340e9f8c",
+    "scheme/racket_scheme": "69d978194e44"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "scheme"
+}

@@ -1,0 +1,104 @@
+{
+  "items": {
+    "fortran": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "fortran/fpm_fortran": {
+      "avg_exposures": {
+        "api_exposure": 1.81,
+        "churn": 0.0,
+        "cognitive_load": 8.78,
+        "concurrency": 0.0,
+        "dead_code": 0.54,
+        "documentation": 85.58,
+        "safety_score": 24.29,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 32.62,
+        "tech_debt": 30.9,
+        "verification": 2.15
+      },
+      "file_count": 12,
+      "total_mass": 572.98
+    },
+    "fortran/stdlib_fortran": {
+      "avg_exposures": {
+        "api_exposure": 0.79,
+        "churn": 0.0,
+        "cognitive_load": 4.18,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 93.33,
+        "safety_score": 41.61,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 37.91,
+        "tech_debt": 34.61,
+        "verification": 2.32
+      },
+      "file_count": 12,
+      "total_mass": 391.46
+    },
+    "fortran/wrf": {
+      "avg_exposures": {
+        "api_exposure": 13.82,
+        "churn": 0.0,
+        "cognitive_load": 43.13,
+        "concurrency": 0.0,
+        "dead_code": 7.98,
+        "documentation": 76.91,
+        "safety_score": 71.73,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.67,
+        "state_flux": 66.45,
+        "tech_debt": 5.7,
+        "verification": 59.15
+      },
+      "file_count": 15,
+      "total_mass": 49929.4
+    },
+    "fortran/wrf_physics": {
+      "avg_exposures": {
+        "api_exposure": 3.7,
+        "churn": 0.0,
+        "cognitive_load": 50.34,
+        "concurrency": 10.28,
+        "dead_code": 3.67,
+        "documentation": 81.82,
+        "safety_score": 57.85,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 45.45,
+        "state_flux": 81.81,
+        "tech_debt": 11.34,
+        "verification": 44.54
+      },
+      "file_count": 11,
+      "total_mass": 6702.0
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "fortran"
+}

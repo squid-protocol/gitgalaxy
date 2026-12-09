@@ -1,0 +1,55 @@
+{
+  "groups": {
+    "bms": {
+      "bms/SOURCES.md": 13
+    },
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": 516,
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": 295,
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": 339,
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": 138,
+      "bms/carddemo_bms/app_bms_COACTUP.bms": 513,
+      "bms/carddemo_bms/app_bms_COACTVW.bms": 379,
+      "bms/carddemo_bms/app_bms_COADM01.bms": 168,
+      "bms/carddemo_bms/app_bms_COBIL00.bms": 142,
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": 345,
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": 158,
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": 173,
+      "bms/carddemo_bms/app_bms_COMEN01.bms": 168,
+      "bms/carddemo_bms/app_bms_CORPT00.bms": 232,
+      "bms/carddemo_bms/app_bms_COSGN00.bms": 211,
+      "bms/carddemo_bms/app_bms_COTRN00.bms": 465,
+      "bms/carddemo_bms/app_bms_COTRN01.bms": 274,
+      "bms/carddemo_bms/app_bms_COTRN02.bms": 308,
+      "bms/carddemo_bms/app_bms_COUSR00.bms": 464,
+      "bms/carddemo_bms/app_bms_COUSR01.bms": 165,
+      "bms/carddemo_bms/app_bms_COUSR02.bms": 170,
+      "bms/carddemo_bms/app_bms_COUSR03.bms": 154
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": 60,
+      "bms/cbsa/BNK1CAM.bms": 117,
+      "bms/cbsa/BNK1CCM.bms": 128,
+      "bms/cbsa/BNK1CDM.bms": 70,
+      "bms/cbsa/BNK1DAM.bms": 120,
+      "bms/cbsa/BNK1DCM.bms": 110,
+      "bms/cbsa/BNK1MAI.bms": 65,
+      "bms/cbsa/BNK1TFM.bms": 91,
+      "bms/cbsa/BNK1UAM.bms": 124,
+      "bms/cbsa/PROVENANCE.md": 10
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": 113,
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": 43
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": 689
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "bms"
+}

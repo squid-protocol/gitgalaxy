@@ -1,0 +1,21 @@
+{
+  "items": {
+    "java/SOURCES.md": "ff111c6ac112",
+    "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": "0dbac08bd369",
+    "java/jenkins_cli/SetBuildDescriptionCommand.java": "1b539efaddc5",
+    "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": "9292edebf08e",
+    "java/springboot/AutoConfigurationImportSelector.java": "fd52a2fecd28",
+    "java/springboot/Binder.java": "793a5c7e3457",
+    "java/springboot/JarLauncher.java": "c75332b9e21e",
+    "java/springboot/OnClassCondition.java": "02cd7e67f399",
+    "java/springboot/ServletWebServerApplicationContext.java": "ff752b93e90b",
+    "java/springboot/SpringApplication.java": "a005ac563372",
+    "java/springboot/WebMvcAutoConfiguration.java": "5c793872dea1"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "java"
+}

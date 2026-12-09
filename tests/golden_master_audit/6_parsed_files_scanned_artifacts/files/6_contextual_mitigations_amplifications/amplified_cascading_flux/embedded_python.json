@@ -1,0 +1,25 @@
+{
+  "groups": {
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": "93 instances",
+      "embedded_python/meow_turtle/app.py": "245 instances",
+      "embedded_python/meow_turtle/bldc_driver.py": "14 instances",
+      "embedded_python/meow_turtle/boot.py": "45 instances",
+      "embedded_python/meow_turtle/diagnostics.py": "10 instances",
+      "embedded_python/meow_turtle/logging.py": "5 instances",
+      "embedded_python/meow_turtle/meowprotocol.py": "30 instances",
+      "embedded_python/meow_turtle/mpu6050.py": "6 instances",
+      "embedded_python/meow_turtle/ota.py": "17 instances",
+      "embedded_python/meow_turtle/sensors.py": "80 instances",
+      "embedded_python/meow_turtle/tester.py": "13 instances",
+      "embedded_python/meow_turtle/tsl2591.py": "8 instances",
+      "embedded_python/meow_turtle/vibration_driver.py": "13 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "embedded_python"
+}

@@ -1,0 +1,300 @@
+{
+  "groups": {
+    "csharp": {
+      "csharp/SOURCES.md": []
+    },
+    "csharp/powershell_commands_utility": {
+      "csharp/powershell_commands_utility/LICENSE.txt": [],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": [
+        "System",
+        "System.Collections",
+        "System.Collections.Generic",
+        "System.Collections.ObjectModel",
+        "System.Globalization",
+        "System.Management.Automation",
+        "System.Management.Automation.Host",
+        "System.Management.Automation.Internal",
+        "System.Reflection"
+      ],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": [
+        "System.Management.Automation"
+      ],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": [
+        "Microsoft.PowerShell.Commands.Internal.Format",
+        "System.IO",
+        "System.Management.Automation",
+        "System.Management.Automation.Internal",
+        "System.Text"
+      ],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": [
+        "Microsoft.PowerShell.Commands.Internal.Format",
+        "System.Management.Automation",
+        "System.Text"
+      ],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": [
+        "System.Management.Automation"
+      ],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": [
+        "System",
+        "System.Collections.Generic",
+        "System.Diagnostics.CodeAnalysis",
+        "System.Globalization",
+        "System.IO",
+        "System.Management.Automation",
+        "System.Management.Automation.Internal",
+        "System.Management.Automation.Security"
+      ],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": [
+        "System.IO",
+        "System.Management.Automation"
+      ],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": [
+        "System",
+        "System.Management.Automation"
+      ],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Management.Automation"
+      ],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": [
+        "System",
+        "System.Collections.Generic",
+        "System.Diagnostics",
+        "System.Diagnostics.CodeAnalysis",
+        "System.IO",
+        "System.Management.Automation",
+        "System.Net.Http",
+        "System.Text",
+        "System.Text.RegularExpressions",
+        "System.Threading"
+      ],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": [
+        "System",
+        "System.Collections.ObjectModel"
+      ],
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": [
+        "System",
+        "System.Management.Automation",
+        "System.Management.Automation.Internal.Host",
+        "System.Text"
+      ]
+    },
+    "csharp/powertoys_common": {
+      "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": [],
+      "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": [
+        "CommunityToolkit.WinUI.Controls",
+        "Microsoft.UI.Xaml",
+        "Microsoft.UI.Xaml.Controls",
+        "System.Collections.Generic"
+      ],
+      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": [
+        "System.Collections.Generic",
+        "System.IO",
+        "System.IO.Compression",
+        "System.Linq"
+      ],
+      "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": [],
+      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": [
+        "System.Text.Json.Serialization"
+      ],
+      "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": [
+        "System.Collections.Generic"
+      ],
+      "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": [
+        "System"
+      ],
+      "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": [
+        "System",
+        "System.Collections.Generic",
+        "System.Linq",
+        "System.Text",
+        "System.Threading.Tasks"
+      ],
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": [
+        "System",
+        "System.Diagnostics.Tracing",
+        "System.Reflection"
+      ],
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": [],
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": [
+        "Microsoft.VisualStudio.TestTools.UnitTesting",
+        "OpenQA.Selenium.Appium.Windows",
+        "OpenQA.Selenium.Interactions"
+      ],
+      "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": [
+        "System",
+        "System.Collections.Generic",
+        "System.Runtime.CompilerServices"
+      ]
+    },
+    "csharp/roslyn": {
+      "csharp/roslyn/CSharpCompilation.cs": [
+        "Microsoft.Cci",
+        "Microsoft.CodeAnalysis",
+        "Microsoft.CodeAnalysis.CSharp.Binder",
+        "Microsoft.CodeAnalysis.CSharp.Emit",
+        "Microsoft.CodeAnalysis.CSharp.Symbols",
+        "Microsoft.CodeAnalysis.CSharp.Syntax",
+        "Microsoft.CodeAnalysis.CodeGen",
+        "Microsoft.CodeAnalysis.Collections",
+        "Microsoft.CodeAnalysis.Debugging",
+        "Microsoft.CodeAnalysis.Diagnostics",
+        "Microsoft.CodeAnalysis.Emit",
+        "Microsoft.CodeAnalysis.Operations",
+        "Microsoft.CodeAnalysis.PooledObjects",
+        "Microsoft.CodeAnalysis.Symbols",
+        "Microsoft.CodeAnalysis.Text",
+        "Roslyn.Utilities",
+        "System",
+        "System.Buffers.Binary",
+        "System.Collections.Concurrent",
+        "System.Collections.Generic",
+        "System.Collections.Immutable",
+        "System.Diagnostics",
+        "System.Diagnostics.CodeAnalysis",
+        "System.IO",
+        "System.Linq",
+        "System.Reflection",
+        "System.Reflection.Metadata",
+        "System.Threading"
+      ],
+      "csharp/roslyn/CSharpSyntaxTree.cs": [
+        "Microsoft.CodeAnalysis.CSharp.Syntax",
+        "Microsoft.CodeAnalysis.CSharp.Syntax.InternalSyntax",
+        "Microsoft.CodeAnalysis.Collections",
+        "Microsoft.CodeAnalysis.PooledObjects",
+        "Microsoft.CodeAnalysis.Text",
+        "Roslyn.Utilities",
+        "System",
+        "System.Collections.Generic",
+        "System.Collections.Immutable",
+        "System.ComponentModel",
+        "System.Diagnostics",
+        "System.Diagnostics.CodeAnalysis",
+        "System.Text",
+        "System.Threading",
+        "System.Threading.Tasks"
+      ],
+      "csharp/roslyn/DiagnosticAnalyzer.cs": [
+        "Roslyn.Utilities",
+        "System.Collections.Immutable"
+      ],
+      "csharp/roslyn/LanguageParser.cs": [
+        "Microsoft.CodeAnalysis.CSharp.Symbols",
+        "Microsoft.CodeAnalysis.PooledObjects",
+        "Microsoft.CodeAnalysis.Syntax.InternalSyntax",
+        "Microsoft.CodeAnalysis.Text",
+        "Roslyn.Utilities",
+        "System",
+        "System.Collections.Generic",
+        "System.Diagnostics",
+        "System.Diagnostics.CodeAnalysis",
+        "System.Linq",
+        "System.Threading"
+      ],
+      "csharp/roslyn/License.txt": [],
+      "csharp/roslyn/MethodCompiler.cs": [
+        "Microsoft.CodeAnalysis.CSharp.Emit",
+        "Microsoft.CodeAnalysis.CSharp.Symbols",
+        "Microsoft.CodeAnalysis.CSharp.Syntax",
+        "Microsoft.CodeAnalysis.CodeGen",
+        "Microsoft.CodeAnalysis.Debugging",
+        "Microsoft.CodeAnalysis.Diagnostics",
+        "Microsoft.CodeAnalysis.Emit",
+        "Microsoft.CodeAnalysis.ErrorReporting",
+        "Microsoft.CodeAnalysis.PooledObjects",
+        "Roslyn.Utilities",
+        "System",
+        "System.Collections.Concurrent",
+        "System.Collections.Generic",
+        "System.Collections.Immutable",
+        "System.Diagnostics",
+        "System.Linq",
+        "System.Threading",
+        "System.Threading.Tasks"
+      ],
+      "csharp/roslyn/Workspace.cs": [
+        "Microsoft.CodeAnalysis",
+        "Microsoft.CodeAnalysis.Collections",
+        "Microsoft.CodeAnalysis.Diagnostics",
+        "Microsoft.CodeAnalysis.ErrorReporting",
+        "Microsoft.CodeAnalysis.Host",
+        "Microsoft.CodeAnalysis.Internal.Log",
+        "Microsoft.CodeAnalysis.Options",
+        "Microsoft.CodeAnalysis.PooledObjects",
+        "Microsoft.CodeAnalysis.Shared.Extensions",
+        "Microsoft.CodeAnalysis.Shared.TestHooks",
+        "Microsoft.CodeAnalysis.Text",
+        "Microsoft.CodeAnalysis.Threading",
+        "Microsoft.CodeAnalysis.WorkspaceEventMap",
+        "Roslyn.Utilities",
+        "System",
+        "System.Collections.Generic",
+        "System.Collections.Immutable",
+        "System.Diagnostics",
+        "System.Diagnostics.CodeAnalysis",
+        "System.Linq",
+        "System.Threading",
+        "System.Threading.Tasks"
+      ]
+    },
+    "csharp/runtime_linq": {
+      "csharp/runtime_linq/LICENSE.TXT": [],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": [
+        "System.Collections.Generic",
+        "System.Runtime.InteropServices"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": [
+        "System.Collections",
+        "System.Collections.Generic",
+        "System.Diagnostics"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": [
+        "System.Collections.Generic",
+        "System.Runtime.InteropServices"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": [
+        "System.Collections.Generic"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": [
+        "System.Collections.Generic"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": [
+        "System.Collections.Generic"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": [
+        "System.Collections.Generic",
+        "System.Numerics",
+        "System.Runtime.Intrinsics"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": [
+        "System.Collections",
+        "System.Collections.Generic",
+        "System.Diagnostics"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": [
+        "System.Collections.Generic",
+        "System.Diagnostics"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": [
+        "System.Collections.Generic",
+        "System.Diagnostics"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": [
+        "System.Collections.Generic",
+        "System.Diagnostics"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": [
+        "System.Collections.Generic",
+        "System.Diagnostics"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "csharp"
+}

@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "apex": {
+      "apex/SOURCES.md": "Prose Extension (.md)"
+    },
+    "apex/apex-recipes": {
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": "Single Indicator (Ext: .cls)",
+      "apex/apex-recipes/LICENSE.md": "Prose Extension (.md)",
+      "apex/apex-recipes/QueueableRecipes.cls": "Single Indicator (Ext: .cls)",
+      "apex/apex-recipes/SOQLRecipes.cls": "Single Indicator (Ext: .cls)",
+      "apex/apex-recipes/SOQLRecipes.cls-meta.xml": "Single Indicator (Ext: .xml)",
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": "Single Indicator (Ext: .cls)",
+      "apex/apex-recipes/project-scratch-def.json": "Single Indicator (Ext: .json)",
+      "apex/apex-recipes/sfdx-project.json": "Single Indicator (Ext: .json)"
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": "Single Indicator (Ext: .cls)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": "Single Indicator (Ext: .cls)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": "Single Indicator (Ext: .cls)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": "Single Indicator (Ext: .cls)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": "Single Indicator (Ext: .cls)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": "Single Indicator (Ext: .cls)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": "Single Indicator (Ext: .cls)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "Single Indicator (Ext: .cls)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "Single Indicator (Ext: .cls)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "Single Indicator (Ext: .cls)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "Single Indicator (Ext: .cls)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": "Single Indicator (Ext: .cls)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "apex"
+}

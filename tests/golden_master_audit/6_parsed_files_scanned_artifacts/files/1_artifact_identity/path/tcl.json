@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": "tcl/SOURCES.md"
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": "tcl/macports_port_api/fetch_common.tcl",
+      "tcl/macports_port_api/library.tcl": "tcl/macports_port_api/library.tcl",
+      "tcl/macports_port_api/portactivate.tcl": "tcl/macports_port_api/portactivate.tcl",
+      "tcl/macports_port_api/portbuild.tcl": "tcl/macports_port_api/portbuild.tcl",
+      "tcl/macports_port_api/portbump.tcl": "tcl/macports_port_api/portbump.tcl",
+      "tcl/macports_port_api/portchecksum.tcl": "tcl/macports_port_api/portchecksum.tcl",
+      "tcl/macports_port_api/portclean.tcl": "tcl/macports_port_api/portclean.tcl",
+      "tcl/macports_port_api/portdeactivate.tcl": "tcl/macports_port_api/portdeactivate.tcl",
+      "tcl/macports_port_api/portdepends.tcl": "tcl/macports_port_api/portdepends.tcl",
+      "tcl/macports_port_api/portdestroot.tcl": "tcl/macports_port_api/portdestroot.tcl",
+      "tcl/macports_port_api/portdistcheck.tcl": "tcl/macports_port_api/portdistcheck.tcl",
+      "tcl/macports_port_api/portdistfiles.tcl": "tcl/macports_port_api/portdistfiles.tcl",
+      "tcl/macports_port_api/portextract.tcl": "tcl/macports_port_api/portextract.tcl",
+      "tcl/macports_port_api/portfetch.tcl": "tcl/macports_port_api/portfetch.tcl",
+      "tcl/macports_port_api/portinstall.tcl": "tcl/macports_port_api/portinstall.tcl",
+      "tcl/macports_port_api/portlint.tcl": "tcl/macports_port_api/portlint.tcl",
+      "tcl/macports_port_api/portlivecheck.tcl": "tcl/macports_port_api/portlivecheck.tcl",
+      "tcl/macports_port_api/portload.tcl": "tcl/macports_port_api/portload.tcl",
+      "tcl/macports_port_api/portmain.tcl": "tcl/macports_port_api/portmain.tcl"
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": "tcl/macports_registry/common.tcl",
+      "tcl/macports_registry/depends.tcl": "tcl/macports_registry/depends.tcl",
+      "tcl/macports_registry/entry.tcl": "tcl/macports_registry/entry.tcl",
+      "tcl/macports_registry/portimage.tcl": "tcl/macports_registry/portimage.tcl",
+      "tcl/macports_registry/portuninstall.tcl": "tcl/macports_registry/portuninstall.tcl",
+      "tcl/macports_registry/receipt_flat.tcl": "tcl/macports_registry/receipt_flat.tcl",
+      "tcl/macports_registry/receipt_sqlite.tcl": "tcl/macports_registry/receipt_sqlite.tcl",
+      "tcl/macports_registry/registry.tcl": "tcl/macports_registry/registry.tcl",
+      "tcl/macports_registry/registry_util.tcl": "tcl/macports_registry/registry_util.tcl"
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": "tcl/sqlite/LICENSE.md",
+      "tcl/sqlite/README.md": "tcl/sqlite/README.md",
+      "tcl/sqlite/malloc_common.tcl": "tcl/sqlite/malloc_common.tcl",
+      "tcl/sqlite/speedtest.tcl": "tcl/sqlite/speedtest.tcl",
+      "tcl/sqlite/tester.tcl": "tcl/sqlite/tester.tcl",
+      "tcl/sqlite/testrunner.tcl": "tcl/sqlite/testrunner.tcl"
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": "tcl/sqlite_core_dml/LICENSE.md"
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": "tcl/sqlite_cte_window/LICENSE.md"
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": "tcl/sqlite_fts5/LICENSE.md"
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": "tcl/sqlite_json_triggers/LICENSE.md"
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": "tcl/sqlite_query_planner/LICENSE.md"
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": "tcl/sqlite_rtree/LICENSE.md"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "tcl"
+}

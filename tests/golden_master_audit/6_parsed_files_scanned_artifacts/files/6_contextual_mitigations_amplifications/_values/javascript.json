@@ -1,0 +1,30 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": "None Detected"
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/LICENSE.md": "None Detected"
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": "None Detected"
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "None Detected",
+      "javascript/node_tls_security_tests/test-fs-lchown.js": "None Detected",
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "None Detected",
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "None Detected"
+    },
+    "javascript/react": {
+      "javascript/react/ReactSymbols.js": "None Detected"
+    },
+    "javascript/threejs": {
+      "javascript/threejs/Nodes.js": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "javascript"
+}

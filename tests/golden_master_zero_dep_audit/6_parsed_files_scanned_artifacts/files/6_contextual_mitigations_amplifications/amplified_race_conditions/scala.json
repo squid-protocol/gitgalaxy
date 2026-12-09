@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "scala/kafka": {
+      "scala/kafka/ReplicaManager.scala": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Race Conditions"
+  ],
+  "shard": "scala"
+}

@@ -1,0 +1,55 @@
+{
+  "groups": {
+    "powershell": {
+      "powershell/SOURCES.md": "None Detected"
+    },
+    "powershell/PowerToys": {
+      "powershell/PowerToys/Check-ProcessIdentity.ps1": "None Detected",
+      "powershell/PowerToys/Invoke-XamlFormat.ps1": "None Detected"
+    },
+    "powershell/core": {
+      "powershell/core/CimCmdlets.psd1": "None Detected",
+      "powershell/core/LICENSE.txt": "None Detected",
+      "powershell/core/Microsoft.PowerShell.Diagnostics.psd1": "None Detected",
+      "powershell/core/Microsoft.PowerShell.Host.psd1": "None Detected",
+      "powershell/core/Microsoft.PowerShell.Security.psd1": "None Detected",
+      "powershell/core/Microsoft.PowerShell.Security__Microsoft.PowerShell.Security.psd1": "None Detected",
+      "powershell/core/Microsoft.PowerShell.Utility.psd1": "None Detected",
+      "powershell/core/Microsoft.PowerShell.Utility__Microsoft.PowerShell.Utility.psd1": "None Detected",
+      "powershell/core/Microsoft.WSMan.Management.psd1": "None Detected",
+      "powershell/core/PSDiagnostics.psd1": "None Detected",
+      "powershell/core/nanoserver.tests.ps1": "None Detected",
+      "powershell/core/packaging.psd1": "None Detected",
+      "powershell/core/packaging.tests.ps1": "None Detected"
+    },
+    "powershell/nvda": {
+      "powershell/nvda/beforeTests.ps1": "None Detected",
+      "powershell/nvda/copying.txt": "None Detected",
+      "powershell/nvda/translationCheck.ps1": "None Detected"
+    },
+    "powershell/roslyn": {
+      "powershell/roslyn/License.txt": "None Detected",
+      "powershell/roslyn/PSScriptAnalyzerSettings.psd1": "None Detected",
+      "powershell/roslyn/build-utils-win.ps1": "None Detected",
+      "powershell/roslyn/nuget-validation.ps1": "None Detected"
+    },
+    "powershell/runtime": {
+      "powershell/runtime/Build-Local.ps1": "None Detected",
+      "powershell/runtime/ClearReuseUnicastPort.ps1": "None Detected",
+      "powershell/runtime/GenClrDebugResource.ps1": "None Detected",
+      "powershell/runtime/HttpStress__build-local.ps1": "None Detected",
+      "powershell/runtime/LICENSE.TXT": "None Detected",
+      "powershell/runtime/PSScriptAnalyzerSettings.psd1": "None Detected",
+      "powershell/runtime/aspnetcore-sync-checkdiff.ps1": "None Detected",
+      "powershell/runtime/generate-wasi-http-bindings.ps1": "None Detected",
+      "powershell/runtime/generate-wasi-poll-bindings.ps1": "None Detected",
+      "powershell/runtime/run-benchmark.ps1": "None Detected",
+      "powershell/runtime/update-machine-certs.ps1": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "powershell"
+}

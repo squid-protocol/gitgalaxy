@@ -1,0 +1,16 @@
+{
+  "items": {
+    "yacc": "e46a7cae3bd7",
+    "yacc/freebsd": "504876fbdbeb",
+    "yacc/freebsd_yacc_lex": "d93295a7d22e",
+    "yacc/gnucobol_cobc": "ef99b20a2fd4",
+    "yacc/prometheus_goyacc": "5a868dce500e",
+    "yacc/sqlite_lemon": "85fd7453c1ea"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "yacc"
+}

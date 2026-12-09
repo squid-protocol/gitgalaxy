@@ -1,0 +1,14 @@
+{
+  "items": {
+    "markdown/SOURCES.md": "f58adcf200ee",
+    "markdown/airflow_job_lifecycle/JOB_LIFECYCLE.md": "397392107773",
+    "markdown/airflow_job_lifecycle/NOTICE": "c8b1f850a55c",
+    "markdown/kubernetes_client_go/ARCHITECTURE.md": "1cff12c2d685"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "markdown"
+}

@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/ReentrancyGuard.sol": [
+        "import:solidity/openzeppelin/StorageSlot.sol"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "solidity"
+}

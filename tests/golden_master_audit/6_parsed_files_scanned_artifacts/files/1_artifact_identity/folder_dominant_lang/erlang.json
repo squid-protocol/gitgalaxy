@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "erlang": {
+      "erlang/SOURCES.md": "markdown"
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_app.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_children.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_clear.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_clock.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_constraints.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_handler.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_http3.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_loop.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_middleware.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_quicer.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_req.erl": "erlang",
+      "erlang/cowboy_http_server/cowboy_router.erl": "erlang"
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": "erlang",
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": "erlang",
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": "erlang",
+      "erlang/ranch_socket_pool/ranch_app.erl": "erlang",
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": "erlang",
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": "erlang",
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": "erlang",
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": "erlang",
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": "erlang",
+      "erlang/ranch_socket_pool/ranch_protocol.erl": "erlang",
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": "erlang",
+      "erlang/ranch_socket_pool/ranch_server.erl": "erlang"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Folder Dominant Lang"
+  ],
+  "shard": "erlang"
+}

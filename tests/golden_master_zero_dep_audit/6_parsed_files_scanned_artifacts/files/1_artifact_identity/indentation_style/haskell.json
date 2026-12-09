@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "haskell": {
+      "haskell/SOURCES.md": "Neutral / No Indentation"
+    },
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": "Spaces",
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": "Spaces",
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": "Spaces",
+      "haskell/aeson_core/examples_src_Generic.hs": "Spaces",
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": "Spaces",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": "Spaces",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": "Spaces",
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": "Spaces",
+      "haskell/aeson_core/tests_DataFamilies_Instances.hs": "Spaces",
+      "haskell/aeson_core/tests_PropUtils.hs": "Spaces",
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": "Spaces",
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": "Spaces"
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/AUTHORS.md": "Neutral / No Indentation",
+      "haskell/pandoc/App.hs": "Spaces",
+      "haskell/pandoc/CONTRIBUTING.md": "Neutral / No Indentation",
+      "haskell/pandoc/COPYING.md": "Neutral / No Indentation",
+      "haskell/pandoc/COPYRIGHT": "Neutral / No Indentation",
+      "haskell/pandoc/Class.hs": "Spaces",
+      "haskell/pandoc/Filter.hs": "Spaces",
+      "haskell/pandoc/Options.hs": "Spaces",
+      "haskell/pandoc/Pandoc.hs": "Spaces",
+      "haskell/pandoc/Parsing.hs": "Spaces",
+      "haskell/pandoc/Shared.hs": "Spaces"
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/COPYING.md": "Neutral / No Indentation",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": "Spaces",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": "Spaces",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": "Spaces",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": "Spaces",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": "Spaces",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": "Spaces",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": "Spaces",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": "Spaces",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": "Spaces",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": "Spaces"
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": "Neutral / No Indentation",
+      "haskell/xmonad_core/src_XMonad.hs": "Spaces",
+      "haskell/xmonad_core/src_XMonad_Core.hs": "Spaces",
+      "haskell/xmonad_core/src_XMonad_Main.hs": "Spaces",
+      "haskell/xmonad_core/src_XMonad_Operations.hs": "Spaces",
+      "haskell/xmonad_core/tests_Instances.hs": "Spaces",
+      "haskell/xmonad_core/tests_Properties_Delete.hs": "Spaces",
+      "haskell/xmonad_core/tests_Properties_Floating.hs": "Spaces",
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": "Spaces",
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": "Spaces",
+      "haskell/xmonad_core/tests_Properties_Screen.hs": "Spaces",
+      "haskell/xmonad_core/tests_Properties_Stack.hs": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "haskell"
+}

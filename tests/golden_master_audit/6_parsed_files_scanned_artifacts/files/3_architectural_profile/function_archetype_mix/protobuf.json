@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "protobuf": {
+      "protobuf/SOURCES.md": {}
+    },
+    "protobuf/baseline": {
+      "protobuf/baseline/control.proto": {}
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "protobuf"
+}

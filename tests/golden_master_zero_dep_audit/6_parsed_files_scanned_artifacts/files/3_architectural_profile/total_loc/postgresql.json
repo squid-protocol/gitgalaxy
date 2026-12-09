@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "postgresql": {
+      "postgresql/SOURCES.md": 11
+    },
+    "postgresql/pgvector_extension": {
+      "postgresql/pgvector_extension/vector--0.1.0--0.1.1.sql": 40,
+      "postgresql/pgvector_extension/vector--0.1.1--0.1.3.sql": 3,
+      "postgresql/pgvector_extension/vector--0.1.3--0.1.4.sql": 3,
+      "postgresql/pgvector_extension/vector--0.1.4--0.1.5.sql": 3,
+      "postgresql/pgvector_extension/vector--0.1.5--0.1.6.sql": 3,
+      "postgresql/pgvector_extension/vector--0.1.6--0.1.7.sql": 9,
+      "postgresql/pgvector_extension/vector--0.1.7--0.1.8.sql": 9,
+      "postgresql/pgvector_extension/vector--0.1.8--0.2.0.sql": 3
+    },
+    "postgresql/pgvector_tests": {
+      "postgresql/pgvector_tests/cast.sql": 134,
+      "postgresql/pgvector_tests/halfvec.sql": 170,
+      "postgresql/pgvector_tests/hnsw_sparsevec.sql": 75,
+      "postgresql/pgvector_tests/hnsw_vector.sql": 143,
+      "postgresql/pgvector_tests/ivfflat_vector.sql": 153,
+      "postgresql/pgvector_tests/sparsevec.sql": 143,
+      "postgresql/pgvector_tests/vector_type.sql": 188
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "postgresql"
+}

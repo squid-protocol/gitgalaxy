@@ -1,0 +1,31 @@
+{
+  "items": {
+    "apex/SOURCES.md": "1b3a01774cd8",
+    "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": "04c69a934bb6",
+    "apex/apex-recipes/LICENSE.md": "153ec97b7ce8",
+    "apex/apex-recipes/QueueableRecipes.cls": "4f9a19529004",
+    "apex/apex-recipes/SOQLRecipes.cls": "66cc7b4c82f8",
+    "apex/apex-recipes/SOQLRecipes.cls-meta.xml": "9de8a4b2ce92",
+    "apex/apex-recipes/SOQLRecipes_Tests.cls": "8dc3f054f1b7",
+    "apex/apex-recipes/project-scratch-def.json": "1250f019bda1",
+    "apex/apex-recipes/sfdx-project.json": "9b16b6cc5a94",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": "36b0fa9c09b5",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": "46b40fbda51b",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": "31229e3eae1b",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": "8cc83f2eebac",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": "ecbccc1a63a5",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": "ea4ac7051b3a",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": "664a5944a4e7",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "558a4ecb468a",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "951c6a4df38f",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "c2833301b42a",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "c43cb23dd305",
+    "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": "e4dacfe56575"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "apex"
+}

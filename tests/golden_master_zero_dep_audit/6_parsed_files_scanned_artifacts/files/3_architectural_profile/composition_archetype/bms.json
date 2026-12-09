@@ -1,0 +1,55 @@
+{
+  "groups": {
+    "bms": {
+      "bms/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COACTUP.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COACTVW.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COADM01.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COBIL00.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COMEN01.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_CORPT00.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COSGN00.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COTRN00.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COTRN01.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COTRN02.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COUSR00.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COUSR01.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COUSR02.bms": "Large Core Modules",
+      "bms/carddemo_bms/app_bms_COUSR03.bms": "Large Core Modules"
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": "Large Core Modules",
+      "bms/cbsa/BNK1CAM.bms": "Large Core Modules",
+      "bms/cbsa/BNK1CCM.bms": "Large Core Modules",
+      "bms/cbsa/BNK1CDM.bms": "Large Core Modules",
+      "bms/cbsa/BNK1DAM.bms": "Large Core Modules",
+      "bms/cbsa/BNK1DCM.bms": "Large Core Modules",
+      "bms/cbsa/BNK1MAI.bms": "Large Core Modules",
+      "bms/cbsa/BNK1TFM.bms": "Large Core Modules",
+      "bms/cbsa/BNK1UAM.bms": "Large Core Modules",
+      "bms/cbsa/PROVENANCE.md": "Data / Markup / Trivial"
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": "Large Core Modules",
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": "Parameter Forwarders Files"
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": "Large Core Modules"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "bms"
+}

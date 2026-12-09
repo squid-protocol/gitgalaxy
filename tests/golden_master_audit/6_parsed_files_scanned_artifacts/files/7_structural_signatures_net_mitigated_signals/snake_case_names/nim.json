@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": 0
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": 127,
+      "nim/nim_stdlib/async.nim": 0,
+      "nim/nim_stdlib/asyncfile.nim": 79,
+      "nim/nim_stdlib/asyncfutures.nim": 40,
+      "nim/nim_stdlib/asynchttpserver.nim": 52,
+      "nim/nim_stdlib/asyncmacro.nim": 29,
+      "nim/nim_stdlib/asyncnet.nim": 111,
+      "nim/nim_stdlib/asyncstreams.nim": 7,
+      "nim/nim_stdlib/base64.nim": 30,
+      "nim/nim_stdlib/bitops.nim": 142,
+      "nim/nim_stdlib/browsers.nim": 6,
+      "nim/nim_stdlib/cgi.nim": 49,
+      "nim/nim_stdlib/collections_chains.nim": 0,
+      "nim/nim_stdlib/collections_critbits.nim": 82,
+      "nim/nim_stdlib/collections_deques.nim": 51,
+      "nim/nim_stdlib/collections_hashcommon.nim": 10,
+      "nim/nim_stdlib/collections_heapqueue.nim": 47,
+      "nim/nim_stdlib/collections_intsets.nim": 0,
+      "nim/nim_stdlib/collections_lists.nim": 113,
+      "nim/nim_stdlib/collections_rtarrays.nim": 1,
+      "nim/nim_stdlib/collections_sequtils.nim": 202,
+      "nim/nim_stdlib/collections_setimpl.nim": 29,
+      "nim/nim_stdlib/collections_sets.nim": 116,
+      "nim/nim_stdlib/collections_sharedlist.nim": 12,
+      "nim/nim_stdlib/collections_sharedtables.nim": 18,
+      "nim/nim_stdlib/collections_tableimpl.nim": 26,
+      "nim/nim_stdlib/colors.nim": 47,
+      "nim/nim_stdlib/complex.nim": 89,
+      "nim/nim_stdlib/concurrency_atomics.nim": 13,
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": 13,
+      "nim/nim_stdlib/copying.txt": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "snake_case Names"
+  ],
+  "shard": "nim"
+}

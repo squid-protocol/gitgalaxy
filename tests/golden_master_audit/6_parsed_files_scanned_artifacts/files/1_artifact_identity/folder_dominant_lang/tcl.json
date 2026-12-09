@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": "markdown"
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": "tcl",
+      "tcl/macports_port_api/library.tcl": "tcl",
+      "tcl/macports_port_api/portactivate.tcl": "tcl",
+      "tcl/macports_port_api/portbuild.tcl": "tcl",
+      "tcl/macports_port_api/portbump.tcl": "tcl",
+      "tcl/macports_port_api/portchecksum.tcl": "tcl",
+      "tcl/macports_port_api/portclean.tcl": "tcl",
+      "tcl/macports_port_api/portdeactivate.tcl": "tcl",
+      "tcl/macports_port_api/portdepends.tcl": "tcl",
+      "tcl/macports_port_api/portdestroot.tcl": "tcl",
+      "tcl/macports_port_api/portdistcheck.tcl": "tcl",
+      "tcl/macports_port_api/portdistfiles.tcl": "tcl",
+      "tcl/macports_port_api/portextract.tcl": "tcl",
+      "tcl/macports_port_api/portfetch.tcl": "tcl",
+      "tcl/macports_port_api/portinstall.tcl": "tcl",
+      "tcl/macports_port_api/portlint.tcl": "tcl",
+      "tcl/macports_port_api/portlivecheck.tcl": "tcl",
+      "tcl/macports_port_api/portload.tcl": "tcl",
+      "tcl/macports_port_api/portmain.tcl": "tcl"
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": "tcl",
+      "tcl/macports_registry/depends.tcl": "tcl",
+      "tcl/macports_registry/entry.tcl": "tcl",
+      "tcl/macports_registry/portimage.tcl": "tcl",
+      "tcl/macports_registry/portuninstall.tcl": "tcl",
+      "tcl/macports_registry/receipt_flat.tcl": "tcl",
+      "tcl/macports_registry/receipt_sqlite.tcl": "tcl",
+      "tcl/macports_registry/registry.tcl": "tcl",
+      "tcl/macports_registry/registry_util.tcl": "tcl"
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": "tcl",
+      "tcl/sqlite/README.md": "tcl",
+      "tcl/sqlite/malloc_common.tcl": "tcl",
+      "tcl/sqlite/speedtest.tcl": "tcl",
+      "tcl/sqlite/tester.tcl": "tcl",
+      "tcl/sqlite/testrunner.tcl": "tcl"
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": "markdown"
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": "markdown"
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": "markdown"
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": "markdown"
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": "markdown"
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": "markdown"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Folder Dominant Lang"
+  ],
+  "shard": "tcl"
+}

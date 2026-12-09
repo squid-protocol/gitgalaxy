@@ -1,0 +1,185 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": []
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": [
+        "std/assertions",
+        "std/private/since",
+        "std/sugar"
+      ],
+      "nim/nim_stdlib/async.nim": [
+        "std/asyncfutures",
+        "std/asyncjs",
+        "std/asyncmacro"
+      ],
+      "nim/nim_stdlib/asyncfile.nim": [
+        "std/assertions",
+        "std/asyncdispatch",
+        "std/os",
+        "std/posix",
+        "std/syncio",
+        "std/widestrs",
+        "std/winlean"
+      ],
+      "nim/nim_stdlib/asyncfutures.nim": [
+        "std/assertions",
+        "std/cstrutils",
+        "std/deques",
+        "std/hashes",
+        "std/heapqueue",
+        "std/objectdollar",
+        "std/options",
+        "std/os",
+        "std/sets",
+        "std/strutils",
+        "std/tables",
+        "std/times",
+        "std/typetraits",
+        "system/stacktraces"
+      ],
+      "nim/nim_stdlib/asynchttpserver.nim": [
+        "std/assertions",
+        "std/asyncdispatch",
+        "std/asyncnet",
+        "std/httpcore",
+        "std/nativesockets",
+        "std/parseutils",
+        "std/private/since",
+        "std/strutils",
+        "std/uri"
+      ],
+      "nim/nim_stdlib/asyncmacro.nim": [
+        "std/asyncfutures",
+        "std/macros",
+        "std/strutils"
+      ],
+      "nim/nim_stdlib/asyncnet.nim": [
+        "std/assertions",
+        "std/asyncdispatch",
+        "std/nativesockets",
+        "std/net",
+        "std/openssl",
+        "std/os",
+        "std/private/since",
+        "std/syncio"
+      ],
+      "nim/nim_stdlib/asyncstreams.nim": [
+        "std/assertions",
+        "std/asyncfutures",
+        "std/deques"
+      ],
+      "nim/nim_stdlib/base64.nim": [],
+      "nim/nim_stdlib/bitops.nim": [
+        "std/macros",
+        "std/private/bitops_utils",
+        "std/private/since",
+        "system/countbits_impl"
+      ],
+      "nim/nim_stdlib/browsers.nim": [
+        "std/assertions",
+        "std/os",
+        "std/osproc",
+        "std/private/since",
+        "std/strutils",
+        "std/widestrs",
+        "std/winlean"
+      ],
+      "nim/nim_stdlib/cgi.nim": [
+        "std/cookies",
+        "std/os",
+        "std/strtabs",
+        "std/strutils",
+        "std/syncio",
+        "std/uri"
+      ],
+      "nim/nim_stdlib/collections_chains.nim": [],
+      "nim/nim_stdlib/collections_critbits.nim": [
+        "std/assertions",
+        "std/private/since",
+        "std/sequtils"
+      ],
+      "nim/nim_stdlib/collections_deques.nim": [
+        "std/assertions",
+        "std/hashes",
+        "std/math",
+        "std/private/since",
+        "std/sequtils",
+        "std/typetraits"
+      ],
+      "nim/nim_stdlib/collections_hashcommon.nim": [
+        "std / outparams",
+        "std/assertions"
+      ],
+      "nim/nim_stdlib/collections_heapqueue.nim": [
+        "std/assertions",
+        "std/private/since"
+      ],
+      "nim/nim_stdlib/collections_intsets.nim": [
+        "std/packedsets",
+        "std/private/since"
+      ],
+      "nim/nim_stdlib/collections_lists.nim": [
+        "std/assertions",
+        "std/enumerate",
+        "std/private/since",
+        "std/sequtils",
+        "std/sugar"
+      ],
+      "nim/nim_stdlib/collections_rtarrays.nim": [],
+      "nim/nim_stdlib/collections_sequtils.nim": [
+        "std/assertions",
+        "std/macros",
+        "std/private/since",
+        "std/random",
+        "std/strutils",
+        "std/sugar",
+        "std/typetraits"
+      ],
+      "nim/nim_stdlib/collections_setimpl.nim": [
+        "hashcommon"
+      ],
+      "nim/nim_stdlib/collections_sets.nim": [
+        "setimpl",
+        "std/hashes",
+        "std/math"
+      ],
+      "nim/nim_stdlib/collections_sharedlist.nim": [
+        "std/locks"
+      ],
+      "nim/nim_stdlib/collections_sharedtables.nim": [
+        "std/hashes",
+        "std/locks",
+        "std/math",
+        "tableimpl"
+      ],
+      "nim/nim_stdlib/collections_tableimpl.nim": [
+        "hashcommon",
+        "std/typetraits"
+      ],
+      "nim/nim_stdlib/colors.nim": [
+        "std/algorithm",
+        "std/strutils"
+      ],
+      "nim/nim_stdlib/complex.nim": [
+        "std/math",
+        "std/strformat",
+        "std/strutils"
+      ],
+      "nim/nim_stdlib/concurrency_atomics.nim": [],
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": [
+        "genode/env",
+        "std/jsffi",
+        "std/posix",
+        "std/private/win_getsysteminfo"
+      ],
+      "nim/nim_stdlib/copying.txt": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "nim"
+}

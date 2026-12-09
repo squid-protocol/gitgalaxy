@@ -1,0 +1,24 @@
+{
+  "groups": {
+    "scala/cobrix_scala": {
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": 81,
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala": 6,
+      "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_parser_decoders_BinaryNumbersSpec.scala": 14,
+      "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala": 3,
+      "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": 3
+    },
+    "scala/kafka": {
+      "scala/kafka/KafkaApis.scala": 314,
+      "scala/kafka/LogManager.scala": 98,
+      "scala/kafka/Partition.scala": 96,
+      "scala/kafka/ReplicaManager.scala": 128,
+      "scala/kafka/SocketServer.scala": 119
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "scala"
+}

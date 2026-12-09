@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "perl": {
+      "perl/SOURCES.md": "Unknown Architect"
+    },
+    "perl/ack3_tests": {
+      "perl/ack3_tests/LICENSE.md": "Unknown Architect",
+      "perl/ack3_tests/file-permission.t": "Unknown Architect"
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": "Unknown Architect",
+      "perl/bugzilla/Bug.pm": "Unknown Architect",
+      "perl/bugzilla/CGI.pm": "Unknown Architect",
+      "perl/bugzilla/DB.pm": "Unknown Architect",
+      "perl/bugzilla/Requirements.pm": "Unknown Architect"
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": "Unknown Architect",
+      "perl/exiftool/META.json": "Unknown Architect",
+      "perl/exiftool/Makefile.PL": "Unknown Architect",
+      "perl/exiftool/README": "Unknown Architect",
+      "perl/exiftool/RandomAccess.pm": "Unknown Architect",
+      "perl/exiftool/exiftool": "Unknown Architect"
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": "Unknown Architect",
+      "perl/mojo/Makefile.PL": "Unknown Architect",
+      "perl/mojo/Promise.pm": "Unknown Architect",
+      "perl/mojo/Template.pm": "Unknown Architect",
+      "perl/mojo/WebSocket.pm": "Unknown Architect"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": "Unknown Architect",
+      "perl/spamassassin/Bayes.pm": "Unknown Architect",
+      "perl/spamassassin/HTML.pm": "Unknown Architect",
+      "perl/spamassassin/Makefile.PL": "Unknown Architect",
+      "perl/spamassassin/Message.pm": "Unknown Architect",
+      "perl/spamassassin/Parser.pm": "Unknown Architect",
+      "perl/spamassassin/PerMsgStatus.pm": "Unknown Architect",
+      "perl/spamassassin/SpamAssassin.pm": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "perl"
+}

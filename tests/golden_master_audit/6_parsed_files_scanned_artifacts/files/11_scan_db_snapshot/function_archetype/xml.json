@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": {
+        "canCrudAccountCreatePositive@6": "Annotated & Test Methods",
+        "canCrudAccountDeletePositive@54": "Annotated & Test Methods",
+        "canCrudAccountReadPositive@22": "Annotated & Test Methods",
+        "canCrudAccountUpdatePositive@38": "Annotated & Test Methods",
+        "canCrudCreateAccountPositive@14": "Annotated & Test Methods",
+        "canCrudDestroyAccountPositive@62": "Annotated & Test Methods",
+        "canCrudEditAccountPositive@46": "Annotated & Test Methods",
+        "canCrudReadAccountPositive@30": "Annotated & Test Methods",
+        "getBulkFLSAccessibleWithAccountPositive@86": "Annotated & Test Methods",
+        "getBulkFLSAccessibleWithAccountPositiveWithNegativeResults@101": "Annotated & Test Methods",
+        "getBulkFLSUpdatableWithAccountPositive@120": "Annotated & Test Methods",
+        "getBulkFLSUpdatableWithAccountPositiveWithNegativeResults@135": "Annotated & Test Methods",
+        "getFLSofAccountIDNegative@78": "Annotated & Test Methods",
+        "getFLSofAccountNamePositive@70": "Annotated & Test Methods",
+        "memoizedFLSMDCcomparesAccesibleToUpdatable@154": "Annotated & Test Methods"
+      },
+      "xml/apex/IterationRecipes_Tests.cls": {
+        "testIterableApiClientRecipeNegativeWhenRecordPageRequestFails@46": "Annotated & Test Methods",
+        "testIterableApiClientRecipePositive@19": "Annotated & Test Methods",
+        "testIterateOnAccountListPositive@6": "Annotated & Test Methods"
+      },
+      "xml/apex/ListSortingRecipes_Tests.cls": {
+        "testASCComparatorException@95": "Annotated & Test Methods",
+        "testSortAccountsByNumberOfEmployees@118": "I/O & Config Routines",
+        "testSortAccountsByShippingCountry@35": "Annotated & Test Methods",
+        "testSortAccountsByShippingCountryInDescending@65": "Annotated & Test Methods"
+      }
+    },
+    "xml/powertoys": {
+      "xml/powertoys/MainWindow.xaml.cs": {
+        "Grid_MouseMove@28": "Many-Argument Workhorses",
+        "MainWindow@20": "State Mutators",
+        "MyHitTestResult@99": "Parameter Forwarders"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "xml"
+}

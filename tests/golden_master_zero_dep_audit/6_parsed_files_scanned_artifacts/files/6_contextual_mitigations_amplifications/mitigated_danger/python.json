@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "python/fastapi/tests": {
+      "python/fastapi/tests/test_fastapi_cli.py": "1 instances"
+    },
+    "python/numpy": {
+      "python/numpy/crackfortran.py": "8 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Danger"
+  ],
+  "shard": "python"
+}

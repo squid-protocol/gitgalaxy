@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "markdown": {
+      "markdown/SOURCES.md": "Unknown Architect"
+    },
+    "markdown/airflow_job_lifecycle": {
+      "markdown/airflow_job_lifecycle/JOB_LIFECYCLE.md": "Unknown Architect",
+      "markdown/airflow_job_lifecycle/NOTICE": "Unknown Architect"
+    },
+    "markdown/kubernetes_client_go": {
+      "markdown/kubernetes_client_go/ARCHITECTURE.md": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "markdown"
+}

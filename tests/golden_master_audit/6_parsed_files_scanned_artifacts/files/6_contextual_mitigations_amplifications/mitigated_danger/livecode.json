@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "livecode/livecode": {
+      "livecode/livecode/builder_utilities.livecodescript": "1 instances",
+      "livecode/livecode/installer_utilities.livecodescript": "8 instances",
+      "livecode/livecode/revdeploylibraryemscripten.livecodescript": "1 instances",
+      "livecode/livecode/revdeploylibraryios.livecodescript": "2 instances",
+      "livecode/livecode/revliburl.livecodescript": "3 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Danger"
+  ],
+  "shard": "livecode"
+}

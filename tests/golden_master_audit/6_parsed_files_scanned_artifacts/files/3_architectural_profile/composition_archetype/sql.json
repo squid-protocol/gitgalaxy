@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "sql": {
+      "sql/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "sql/baseline": {
+      "sql/baseline/schema.php": "Large Core Modules (2)"
+    },
+    "sql/mediawiki_mysql": {
+      "sql/mediawiki_mysql/COPYING": "Data / Markup / Trivial",
+      "sql/mediawiki_mysql/blobs.sql": "Data / Markup / Trivial"
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/COPYING": "Data / Markup / Trivial",
+      "sql/mediawiki_postgresql/tables.sql": "State Mutators Files"
+    },
+    "sql/spamassassin_mysql": {
+      "sql/spamassassin_mysql/NOTICE": "Data / Markup / Trivial",
+      "sql/spamassassin_mysql/neural_mysql.sql": "Declarative / Non-Code"
+    },
+    "sql/sqlite": {
+      "sql/sqlite/000-mandelbrot.sql": "Declarative / Non-Code",
+      "sql/sqlite/001-sudoku.sql": "Declarative / Non-Code",
+      "sql/sqlite/LICENSE.md": "Data / Markup / Trivial",
+      "sql/sqlite/dotcmd01.sql": "Declarative / Non-Code"
+    },
+    "sql/sqlmap_postgresql": {
+      "sql/sqlmap_postgresql/dns_request.sql": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "sql"
+}

@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "ocaml/janestreet_base": {
+      "ocaml/janestreet_base/applicative.ml": "1 instances",
+      "ocaml/janestreet_base/array.ml": "28 instances",
+      "ocaml/janestreet_base/array0.ml": "1 instances",
+      "ocaml/janestreet_base/avltree.ml": "24 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "ocaml"
+}

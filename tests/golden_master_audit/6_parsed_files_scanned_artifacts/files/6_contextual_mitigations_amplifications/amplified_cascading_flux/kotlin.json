@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "kotlin/okhttp": {
+      "kotlin/okhttp/Dispatcher.kt": "9 instances",
+      "kotlin/okhttp/OkHttp.android.kt": "1 instances",
+      "kotlin/okhttp/build.gradle.kts": "9 instances"
+    },
+    "kotlin/retrofit_kotlin": {
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "kotlin"
+}

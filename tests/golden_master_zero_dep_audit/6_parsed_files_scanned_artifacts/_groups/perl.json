@@ -1,0 +1,189 @@
+{
+  "groups": {
+    "perl": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "perl/SOURCES.md"
+      ]
+    },
+    "perl/ack3_tests": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.45%",
+        "Cognitive Load Exposure": "8.11%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "25.0%",
+        "Error & Exception Exposure": "21.93%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "44.68%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.16%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 21.66,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_15": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "perl/ack3_tests/LICENSE.md",
+        "perl/ack3_tests/file-permission.t"
+      ]
+    },
+    "perl/bugzilla": {
+      "Average Risk Exposures": {
+        "API Exposure": "9.13%",
+        "Cognitive Load Exposure": "32.42%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "99.57%",
+        "Error & Exception Exposure": "58.38%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "88.13%",
+        "Tech Debt Exposure": "45.03%",
+        "Testing Exposure": "80.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 5142.28,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "20.0%",
+        "file_cluster_4": "80.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "perl/bugzilla/Auth.pm",
+        "perl/bugzilla/Bug.pm",
+        "perl/bugzilla/CGI.pm",
+        "perl/bugzilla/DB.pm",
+        "perl/bugzilla/Requirements.pm"
+      ]
+    },
+    "perl/exiftool": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.13%",
+        "Cognitive Load Exposure": "45.53%",
+        "Commented Logic Exposure": "1.63%",
+        "Concurrency Exposure": "2.03%",
+        "Documentation Exposure": "50.0%",
+        "Error & Exception Exposure": "37.01%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "41.67%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "50.0%",
+        "Tech Debt Exposure": "19.78%",
+        "Testing Exposure": "40.77%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 14926.76,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "16.7%",
+        "file_cluster_2": "33.3%",
+        "file_cluster_6": "33.3%",
+        "file_cluster_8": "16.7%"
+      },
+      "File Count": 6,
+      "Files": [
+        "perl/exiftool/ExifTool.pm",
+        "perl/exiftool/META.json",
+        "perl/exiftool/Makefile.PL",
+        "perl/exiftool/README",
+        "perl/exiftool/RandomAccess.pm",
+        "perl/exiftool/exiftool"
+      ]
+    },
+    "perl/mojo": {
+      "Average Risk Exposures": {
+        "API Exposure": "6.96%",
+        "Cognitive Load Exposure": "40.32%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "22.0%",
+        "Documentation Exposure": "80.0%",
+        "Error & Exception Exposure": "46.71%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "77.99%",
+        "Tech Debt Exposure": "13.21%",
+        "Testing Exposure": "64.46%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 982.02,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "60.0%",
+        "file_cluster_2": "20.0%",
+        "file_cluster_8": "20.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "perl/mojo/IOLoop.pm",
+        "perl/mojo/Makefile.PL",
+        "perl/mojo/Promise.pm",
+        "perl/mojo/Template.pm",
+        "perl/mojo/WebSocket.pm"
+      ]
+    },
+    "perl/spamassassin": {
+      "Average Risk Exposures": {
+        "API Exposure": "9.46%",
+        "Cognitive Load Exposure": "53.97%",
+        "Commented Logic Exposure": "3.2%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "70.96%",
+        "Error & Exception Exposure": "65.71%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "89.02%",
+        "Tech Debt Exposure": "66.93%",
+        "Testing Exposure": "80.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 9338.74,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "25.0%",
+        "file_cluster_4": "37.5%",
+        "file_cluster_6": "25.0%",
+        "file_cluster_8": "12.5%"
+      },
+      "File Count": 8,
+      "Files": [
+        "perl/spamassassin/AsyncLoop.pm",
+        "perl/spamassassin/Bayes.pm",
+        "perl/spamassassin/HTML.pm",
+        "perl/spamassassin/Makefile.PL",
+        "perl/spamassassin/Message.pm",
+        "perl/spamassassin/Parser.pm",
+        "perl/spamassassin/PerMsgStatus.pm",
+        "perl/spamassassin/SpamAssassin.pm"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "perl"
+}

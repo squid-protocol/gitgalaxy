@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "td": {
+      "td/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "td/tensorflow/compiler/mlir/tfrt": {
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": "file_cluster_2",
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": "file_cluster_2"
+    },
+    "td/tensorflow/core/ir": {
+      "td/tensorflow/core/ir/dialect.td": "file_cluster_2",
+      "td/tensorflow/core/ir/ops.td": "file_cluster_2"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "td"
+}

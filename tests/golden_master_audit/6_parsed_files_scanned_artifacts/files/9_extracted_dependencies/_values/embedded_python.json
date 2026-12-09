@@ -1,0 +1,105 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": []
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": [
+        "_thread",
+        "bldc_driver",
+        "lib.logging",
+        "machine",
+        "time",
+        "vibration_driver"
+      ],
+      "embedded_python/meow_turtle/app.py": [
+        "_thread",
+        "actuators",
+        "diagnostics",
+        "gc",
+        "io",
+        "json",
+        "lib.logging",
+        "machine",
+        "meowprotocol",
+        "os",
+        "ota",
+        "sensors",
+        "struct",
+        "sys",
+        "time"
+      ],
+      "embedded_python/meow_turtle/bldc_driver.py": [
+        "lib.logging",
+        "machine"
+      ],
+      "embedded_python/meow_turtle/boot.py": [
+        "app",
+        "binascii",
+        "hashlib",
+        "json",
+        "lib.diagnostics",
+        "lib.logging",
+        "machine",
+        "os",
+        "struct",
+        "sys",
+        "time",
+        "uos"
+      ],
+      "embedded_python/meow_turtle/diagnostics.py": [
+        "json",
+        "lib.logging",
+        "os"
+      ],
+      "embedded_python/meow_turtle/logging.py": [
+        "_thread",
+        "collections"
+      ],
+      "embedded_python/meow_turtle/meowprotocol.py": [
+        "binascii",
+        "lib.logging",
+        "struct"
+      ],
+      "embedded_python/meow_turtle/mpu6050.py": [
+        "lib.logging",
+        "micropython",
+        "time"
+      ],
+      "embedded_python/meow_turtle/ota.py": [
+        "hashlib",
+        "lib.logging",
+        "os",
+        "ubinascii"
+      ],
+      "embedded_python/meow_turtle/pio_programs.py": [
+        "rp2"
+      ],
+      "embedded_python/meow_turtle/sensors.py": [
+        "_thread",
+        "lib.logging",
+        "lib.pio_programs",
+        "machine",
+        "rp2",
+        "time"
+      ],
+      "embedded_python/meow_turtle/tester.py": [
+        "lib.logging",
+        "time"
+      ],
+      "embedded_python/meow_turtle/tsl2591.py": [
+        "micropython",
+        "time"
+      ],
+      "embedded_python/meow_turtle/vibration_driver.py": [
+        "lib.logging",
+        "machine"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "embedded_python"
+}

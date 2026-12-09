@@ -1,0 +1,35 @@
+{
+  "groups": {
+    "scheme": {
+      "scheme/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "scheme/racket": {
+      "scheme/racket/LICENSE.txt": "Data / Markup / Trivial",
+      "scheme/racket/cpnanopass.ss": "Large Core Modules",
+      "scheme/racket/eval.c": "Large Core Modules (3)",
+      "scheme/racket/fun.c": "Large Core Modules (3)",
+      "scheme/racket/io.ss": "Large Core Modules",
+      "scheme/racket/schemify.rkt": "Many-Argument Workhorses Files",
+      "scheme/racket/thread.rkt": "Large Core Modules"
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/LICENSE.txt": "Data / Markup / Trivial",
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": "State Mutators Files",
+      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": "Declarative / Non-Code",
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": "Large Core Modules",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": "Declarative / Non-Code",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": "Declarative / Non-Code",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": "Declarative / Non-Code",
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": "Large Core Modules",
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": "Callbacks & Closures Files",
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": "Many-Argument Workhorses Files",
+      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "scheme"
+}

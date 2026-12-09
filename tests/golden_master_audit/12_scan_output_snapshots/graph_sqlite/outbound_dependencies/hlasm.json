@@ -1,0 +1,12 @@
+{
+  "items": {
+    "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": "dcea3e3de167",
+    "hlasm/zopeneditor_sample/ASAM1.asm": "47fb8d42f2eb"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "hlasm"
+}

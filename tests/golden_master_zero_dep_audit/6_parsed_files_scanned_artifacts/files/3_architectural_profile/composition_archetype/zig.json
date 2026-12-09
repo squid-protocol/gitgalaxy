@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": "Data / Markup / Trivial",
+      "zig/bun/MimallocArena.zig": "Large Core Modules (3)",
+      "zig/bun/Parser.zig": "Large Core Modules (2)",
+      "zig/bun/comptime_string_map.zig": "Large Core Modules (3)",
+      "zig/bun/napi.zig": "State Mutators Files"
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": "Large Core Modules (3)",
+      "zig/mach/StringTable.zig": "Large Core Modules (3)",
+      "zig/mach/collision.zig": "Large Core Modules (3)",
+      "zig/mach/graph.zig": "Large Core Modules (2)",
+      "zig/mach/main.zig": "Declarative / Non-Code",
+      "zig/mach/module.zig": "Large Core Modules (3)",
+      "zig/mach/testing.zig": "Large Core Modules (2)",
+      "zig/mach/win32.zig": "Type Conversions Files"
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": "Large Core Modules (2)",
+      "zig/tigerbeetle/build.zig": "Large Core Modules (3)",
+      "zig/tigerbeetle/build_multiversion.zig": "Large Core Modules (2)",
+      "zig/tigerbeetle/cluster.zig": "Large Core Modules (3)",
+      "zig/tigerbeetle/config.zig": "Large Core Modules (3)",
+      "zig/tigerbeetle/constants.zig": "Compute Cores Files",
+      "zig/tigerbeetle/copyhound.zig": "Large Core Modules (2)",
+      "zig/tigerbeetle/counting_allocator.zig": "Type Conversions Files",
+      "zig/tigerbeetle/direction.zig": "Generic / Templated Code Files",
+      "zig/tigerbeetle/download.sh": "Large Core Modules (2)",
+      "zig/tigerbeetle/download.win.ps1": "Parameter Forwarders Files",
+      "zig/tigerbeetle/state_machine.zig": "Large Core Modules (3)"
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": "Large Core Modules (2)",
+      "zig/zig/InternPool.zig": "Large Core Modules (3)",
+      "zig/zig/Sema.zig": "Large Core Modules (2)",
+      "zig/zig/Type.zig": "Large Core Modules (2)",
+      "zig/zig/Zcu.zig": "Large Core Modules (2)",
+      "zig/zig/main.zig": "Large Core Modules (2)"
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": "Parameter Forwarders Files"
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": "Large Core Modules (2)",
+      "zig/zls/DocumentStore.zig": "Large Core Modules (2)",
+      "zig/zls/Server.zig": "Large Core Modules (2)",
+      "zig/zls/analysis.zig": "Large Core Modules (2)",
+      "zig/zls/ast.zig": "Large Core Modules (2)",
+      "zig/zls/config_gen.zig": "Large Core Modules (2)",
+      "zig/zls/langref.html.in": "Data / Markup / Trivial",
+      "zig/zls/print_ast.zig": "Large Core Modules (2)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "zig"
+}

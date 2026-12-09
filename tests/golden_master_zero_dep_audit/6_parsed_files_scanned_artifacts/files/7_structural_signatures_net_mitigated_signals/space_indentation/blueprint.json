@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "blueprint": {
+      "blueprint/SOURCES.md": 0
+    },
+    "blueprint/ghostty": {
+      "blueprint/ghostty/command-palette.blp": 85,
+      "blueprint/ghostty/imgui-widget.blp": 36,
+      "blueprint/ghostty/split-tree-split.blp": 10,
+      "blueprint/ghostty/split-tree.blp": 11,
+      "blueprint/ghostty/window.blp": 253
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Space Indentation"
+  ],
+  "shard": "blueprint"
+}

@@ -1,0 +1,40 @@
+{
+  "groups": {
+    "yacc/freebsd": {
+      "yacc/freebsd/config.y": "36 instances",
+      "yacc/freebsd/jailparse.y": "37 instances"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "56 instances",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "1 instances",
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "7 instances",
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": "12 instances",
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "60 instances",
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "228 instances",
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "21 instances",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "2 instances",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "53 instances",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "24 instances",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "12 instances"
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/cobc_pplex.l": "325 instances",
+      "yacc/gnucobol_cobc/cobc_ppparse.y": "265 instances",
+      "yacc/gnucobol_cobc/cobc_scanner.l": "352 instances"
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "6 instances",
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": "5 instances",
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "201 instances"
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/test_lemon-test01.y": "2 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "yacc"
+}

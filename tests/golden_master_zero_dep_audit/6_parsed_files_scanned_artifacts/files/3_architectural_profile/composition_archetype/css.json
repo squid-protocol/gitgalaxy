@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": "Large Core Modules",
+      "css/bootstrap_dist/bootstrap-reboot.css": "Large Core Modules",
+      "css/bootstrap_dist/bootstrap.rtl.css": "Large Core Modules"
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": "Declarative / Non-Code",
+      "css/cytoscape_docs/solarized_dark.css": "Declarative / Non-Code",
+      "css/cytoscape_docs/style.css": "Large Core Modules"
+    },
+    "css/element": {
+      "css/element/common.css": "Large Core Modules",
+      "css/element/fonts-baseline.css": "Declarative / Non-Code"
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": "Data / Markup / Trivial",
+      "css/gutenberg_css_modules/block-theme-style.css": "Data / Markup / Trivial",
+      "css/gutenberg_css_modules/button.module.css": "Large Core Modules",
+      "css/gutenberg_css_modules/card.module.css": "Large Core Modules",
+      "css/gutenberg_css_modules/tabs.module.css": "Large Core Modules"
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": "Data / Markup / Trivial",
+      "css/mediawiki_resources/apihelp.css": "Large Core Modules",
+      "css/mediawiki_resources/apisandbox.css": "Data / Markup / Trivial",
+      "css/mediawiki_resources/diff.styles.print.css": "Declarative / Non-Code",
+      "css/mediawiki_resources/mediawiki.action.history.css": "Data / Markup / Trivial",
+      "css/mediawiki_resources/toc.css": "Data / Markup / Trivial"
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": "Large Core Modules",
+      "css/odoo/icons-baseline.css": "Declarative / Non-Code"
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": "Data / Markup / Trivial",
+      "css/tailwindcss_atrules/playground_vite_index.css": "Data / Markup / Trivial",
+      "css/tailwindcss_atrules/preflight.css": "Large Core Modules",
+      "css/tailwindcss_atrules/theme.css": "Interface Declarations Files",
+      "css/tailwindcss_atrules/utilities.css": "Data / Markup / Trivial"
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": "Large Core Modules",
+      "css/threejs_app_ui/examples_main.css": "Large Core Modules",
+      "css/threejs_app_ui/threejs-lessons.css": "Declarative / Non-Code"
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": "Data / Markup / Trivial"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "css"
+}

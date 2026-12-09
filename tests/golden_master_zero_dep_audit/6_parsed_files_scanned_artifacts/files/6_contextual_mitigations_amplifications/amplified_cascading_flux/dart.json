@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "dart/dart_sdk_analyzer": {
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": "2 instances",
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": "42 instances",
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": "8 instances",
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": "1 instances",
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": "5 instances",
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": "1 instances",
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": "4 instances"
+    },
+    "dart/dart_sdk_language_tests": {
+      "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": "13 instances",
+      "dart/dart_sdk_language_tests/tests_language_patterns_exhaustiveness_null_type_test.dart": "4 instances"
+    },
+    "dart/flutter": {
+      "dart/flutter/editable_text.dart": "147 instances",
+      "dart/flutter/events.dart": "1 instances",
+      "dart/flutter/framework.dart": "141 instances",
+      "dart/flutter/navigator.dart": "166 instances",
+      "dart/flutter/object.dart": "341 instances",
+      "dart/flutter/semantics.dart": "300 instances",
+      "dart/flutter/theme_data.dart": "109 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "dart"
+}

@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "scala/kafka": {
+      "scala/kafka/ReplicaManager.scala": 9
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "scala"
+}

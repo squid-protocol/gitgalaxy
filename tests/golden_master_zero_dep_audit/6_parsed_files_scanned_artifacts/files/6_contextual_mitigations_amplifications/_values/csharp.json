@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "csharp": {
+      "csharp/SOURCES.md": "None Detected"
+    },
+    "csharp/powershell_commands_utility": {
+      "csharp/powershell_commands_utility/LICENSE.txt": "None Detected",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": "None Detected",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": "None Detected"
+    },
+    "csharp/powertoys_common": {
+      "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": "None Detected",
+      "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": "None Detected",
+      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": "None Detected",
+      "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": "None Detected",
+      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": "None Detected",
+      "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": "None Detected",
+      "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": "None Detected",
+      "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": "None Detected",
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": "None Detected",
+      "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": "None Detected"
+    },
+    "csharp/roslyn": {
+      "csharp/roslyn/DiagnosticAnalyzer.cs": "None Detected",
+      "csharp/roslyn/License.txt": "None Detected"
+    },
+    "csharp/runtime_linq": {
+      "csharp/runtime_linq/LICENSE.TXT": "None Detected",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": "None Detected",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "csharp"
+}

@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "cobol/gnucobol_internals": {
+      "cobol/gnucobol_internals/numeric.c": {
+        "Literal Sites": 1,
+        "Wrapped Sites": 7
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "memory_alloc"
+  ],
+  "shard": "cobol"
+}

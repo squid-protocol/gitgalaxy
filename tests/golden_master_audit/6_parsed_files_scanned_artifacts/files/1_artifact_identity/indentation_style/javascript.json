@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": "Neutral / No Indentation"
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": "Spaces",
+      "javascript/cesium_particle_emitters/LICENSE.md": "Neutral / No Indentation"
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": "Spaces"
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": "Neutral / No Indentation",
+      "javascript/jquery/ajax.js": "Tabs",
+      "javascript/jquery/buildFragment.js": "Tabs",
+      "javascript/jquery/core.js": "Tabs",
+      "javascript/jquery/css.js": "Tabs",
+      "javascript/jquery/deferred.js": "Tabs",
+      "javascript/jquery/event.js": "Tabs",
+      "javascript/jquery/tokenize.js": "Tabs"
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": "Spaces",
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "Spaces",
+      "javascript/node_tls_security_tests/test-fs-lchown.js": "Spaces",
+      "javascript/node_tls_security_tests/test-https-host-headers.js": "Spaces",
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "Spaces",
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": "Spaces",
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "Spaces"
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": "Spaces",
+      "javascript/react/ReactFiberBeginWork.js": "Spaces",
+      "javascript/react/ReactFiberWorkLoop.js": "Spaces",
+      "javascript/react/ReactFlightServer.js": "Spaces",
+      "javascript/react/ReactSymbols.js": "Spaces",
+      "javascript/react/build.js": "Spaces"
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": "Spaces"
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": "Tabs",
+      "javascript/threejs/Editor.js": "Tabs",
+      "javascript/threejs/GLTFLoader.js": "Tabs",
+      "javascript/threejs/Matrix4.js": "Tabs",
+      "javascript/threejs/Nodes.js": "Neutral / No Indentation",
+      "javascript/threejs/WebGLProgram.js": "Tabs",
+      "javascript/threejs/WebGLRenderer.js": "Tabs"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "javascript"
+}

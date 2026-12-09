@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "fsharp": {
+      "fsharp/SOURCES.md": "Neutral / No Indentation"
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Auth.fs": "Spaces",
+      "fsharp/giraffe_web/ComputationExpressions.fs": "Spaces",
+      "fsharp/giraffe_web/Core.fs": "Spaces",
+      "fsharp/giraffe_web/Csrf.fs": "Spaces",
+      "fsharp/giraffe_web/DateTimeExtensions.fs": "Spaces",
+      "fsharp/giraffe_web/EndpointRouting.fs": "Spaces",
+      "fsharp/giraffe_web/FormatExpressions.fs": "Spaces",
+      "fsharp/giraffe_web/Helpers.fs": "Spaces",
+      "fsharp/giraffe_web/HttpContextExtensions.fs": "Spaces",
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": "Spaces",
+      "fsharp/giraffe_web/Json.fs": "Spaces",
+      "fsharp/giraffe_web/Middleware.fs": "Spaces",
+      "fsharp/giraffe_web/ModelParser.fs": "Spaces",
+      "fsharp/giraffe_web/ModelValidation.fs": "Spaces",
+      "fsharp/giraffe_web/Negotiation.fs": "Spaces",
+      "fsharp/giraffe_web/Preconditional.fs": "Spaces",
+      "fsharp/giraffe_web/RequestLimitation.fs": "Spaces",
+      "fsharp/giraffe_web/ResponseCaching.fs": "Spaces",
+      "fsharp/giraffe_web/Routing.fs": "Spaces",
+      "fsharp/giraffe_web/ShortGuid.fs": "Spaces",
+      "fsharp/giraffe_web/Streaming.fs": "Spaces",
+      "fsharp/giraffe_web/Xml.fs": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "fsharp"
+}

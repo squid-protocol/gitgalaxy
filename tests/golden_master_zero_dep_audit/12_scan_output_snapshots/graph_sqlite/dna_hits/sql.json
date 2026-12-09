@@ -1,0 +1,20 @@
+{
+  "items": {
+    "sql/SOURCES.md": "ff111c6ac112",
+    "sql/baseline/schema.php": "7f1cf769a150",
+    "sql/mediawiki_mysql/blobs.sql": "9df08529c4b3",
+    "sql/mediawiki_postgresql/tables.sql": "2c022df4df5b",
+    "sql/spamassassin_mysql/neural_mysql.sql": "29a35a119d70",
+    "sql/sqlite/000-mandelbrot.sql": "3c2c5fce4b04",
+    "sql/sqlite/001-sudoku.sql": "f9f468e2f052",
+    "sql/sqlite/LICENSE.md": "2ac38d45a381",
+    "sql/sqlite/dotcmd01.sql": "24abd06fb92b",
+    "sql/sqlmap_postgresql/dns_request.sql": "6e6b8760330b"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "sql"
+}

@@ -1,0 +1,14 @@
+{
+  "items": {
+    "proto/SOURCES.md": "a02a6ef35b47",
+    "proto/tensorflow/framework/dataset.proto": "8fab63ddf13d",
+    "proto/tensorflow/framework/graph.proto": "b8a069fac8c0",
+    "proto/tensorflow/framework/tensor.proto": "eec812633c20"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "proto"
+}

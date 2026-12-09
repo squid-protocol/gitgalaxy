@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": "Neutral / No Indentation"
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": "Neutral / No Indentation",
+      "yacc/freebsd/config.y": "Tabs",
+      "yacc/freebsd/jailparse.y": "Tabs"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": "Neutral / No Indentation",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "Mixed (0.5% Spaces / 99.5% Tabs)",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "Tabs",
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "Tabs",
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": "Tabs",
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "Tabs",
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "Neutral / No Indentation",
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "Mixed (0.5% Spaces / 99.5% Tabs)",
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "Tabs",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "Tabs",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "Tabs",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "Tabs",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "Tabs"
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": "Neutral / No Indentation",
+      "yacc/gnucobol_cobc/cobc_pplex.l": "Mixed (12.6% Spaces / 87.4% Tabs)",
+      "yacc/gnucobol_cobc/cobc_ppparse.y": "Mixed (29.2% Spaces / 70.8% Tabs)",
+      "yacc/gnucobol_cobc/cobc_scanner.l": "Mixed (0.7% Spaces / 99.3% Tabs)"
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "Spaces",
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": "Spaces",
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "Mixed (99.6% Spaces / 0.4% Tabs)"
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": "Neutral / No Indentation",
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "Spaces",
+      "yacc/sqlite_lemon/test_lemon-test01.y": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "yacc"
+}

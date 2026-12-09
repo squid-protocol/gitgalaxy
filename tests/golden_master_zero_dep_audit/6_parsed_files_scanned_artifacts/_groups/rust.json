@@ -1,0 +1,302 @@
+{
+  "groups": {
+    "rust": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "rust/SOURCES.md"
+      ]
+    },
+    "rust/bevy": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.13%",
+        "Cognitive Load Exposure": "8.72%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "13.08%",
+        "Documentation Exposure": "35.44%",
+        "Error & Exception Exposure": "37.73%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "38.89%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "28.27%",
+        "Tech Debt Exposure": "48.43%",
+        "Testing Exposure": "27.72%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1650.3,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "22.2%",
+        "file_cluster_0": "55.6%",
+        "file_cluster_13": "11.1%",
+        "file_cluster_5": "11.1%"
+      },
+      "File Count": 9,
+      "Files": [
+        "rust/bevy/LICENSE-APACHE",
+        "rust/bevy/LICENSE-MIT",
+        "rust/bevy/bevy_ecs_macros.rs",
+        "rust/bevy/bevy_ecs_query.rs",
+        "rust/bevy/bevy_ecs_table.rs",
+        "rust/bevy/bevy_ecs_world.rs",
+        "rust/bevy/bevy_reflect_path.rs",
+        "rust/bevy/bevy_render_phase.rs",
+        "rust/bevy/bevy_schedule_graph.rs"
+      ]
+    },
+    "rust/bevy_asset_examples": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "2.5%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "33.85%",
+        "Documentation Exposure": "17.5%",
+        "Error & Exception Exposure": "12.92%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "19.78%",
+        "Tech Debt Exposure": "13.13%",
+        "Testing Exposure": "1.19%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 65.42,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_0": "50.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "rust/bevy_asset_examples/LICENSE-APACHE",
+        "rust/bevy_asset_examples/LICENSE-MIT",
+        "rust/bevy_asset_examples/image_node.rs",
+        "rust/bevy_asset_examples/rotation.rs"
+      ]
+    },
+    "rust/holylang": {
+      "Average Risk Exposures": {
+        "API Exposure": "6.12%",
+        "Cognitive Load Exposure": "15.33%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "56.79%",
+        "Error & Exception Exposure": "48.26%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "52.51%",
+        "Tech Debt Exposure": "15.41%",
+        "Testing Exposure": "35.62%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1376.26,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "28.6%",
+        "file_cluster_14": "28.6%",
+        "file_cluster_6": "28.6%",
+        "file_cluster_8": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "rust/holylang/ast.rs",
+        "rust/holylang/compile.rs",
+        "rust/holylang/error.rs",
+        "rust/holylang/main.rs",
+        "rust/holylang/parser.rs",
+        "rust/holylang/semantic.rs",
+        "rust/holylang/transpiler.rs"
+      ]
+    },
+    "rust/serde": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.44%",
+        "Cognitive Load Exposure": "4.57%",
+        "Commented Logic Exposure": "1.25%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "51.47%",
+        "Error & Exception Exposure": "30.44%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "38.89%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "13.4%",
+        "Tech Debt Exposure": "36.79%",
+        "Testing Exposure": "36.34%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2874.42,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "22.2%",
+        "file_cluster_0": "66.7%",
+        "file_cluster_4": "11.1%"
+      },
+      "File Count": 9,
+      "Files": [
+        "rust/serde/LICENSE-APACHE",
+        "rust/serde/LICENSE-MIT",
+        "rust/serde/serde_core_de_impls.rs",
+        "rust/serde/serde_core_de_mod.rs",
+        "rust/serde/serde_core_macros.rs",
+        "rust/serde/serde_derive_de.rs",
+        "rust/serde/serde_internals_ast.rs",
+        "rust/serde/serde_internals_attr.rs",
+        "rust/serde/test_annotations.rs"
+      ]
+    },
+    "rust/syn": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.55%",
+        "Cognitive Load Exposure": "15.62%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "1.86%",
+        "Documentation Exposure": "62.21%",
+        "Error & Exception Exposure": "33.55%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "43.75%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "31.28%",
+        "Tech Debt Exposure": "52.76%",
+        "Testing Exposure": "40.89%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 649.8,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "12.5%",
+        "file_cluster_0": "12.5%",
+        "file_cluster_13": "25.0%",
+        "file_cluster_16": "12.5%",
+        "file_cluster_4": "25.0%",
+        "file_cluster_8": "12.5%"
+      },
+      "File Count": 8,
+      "Files": [
+        "rust/syn/LICENSE-APACHE",
+        "rust/syn/bigint.rs",
+        "rust/syn/buffer.rs",
+        "rust/syn/classify.rs",
+        "rust/syn/custom_keyword.rs",
+        "rust/syn/custom_punctuation.rs",
+        "rust/syn/data.rs",
+        "rust/syn/derive.rs"
+      ]
+    },
+    "rust/tokio": {
+      "Average Risk Exposures": {
+        "API Exposure": "12.26%",
+        "Cognitive Load Exposure": "12.8%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "53.46%",
+        "Documentation Exposure": "38.26%",
+        "Error & Exception Exposure": "28.73%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "14.86%",
+        "Tech Debt Exposure": "48.74%",
+        "Testing Exposure": "26.06%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1602.32,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "69.2%",
+        "file_cluster_10": "7.7%",
+        "file_cluster_13": "7.7%",
+        "file_cluster_2": "7.7%",
+        "file_cluster_5": "7.7%"
+      },
+      "File Count": 13,
+      "Files": [
+        "rust/tokio/addr_of.rs",
+        "rust/tokio/block_on.rs",
+        "rust/tokio/blocking.rs",
+        "rust/tokio/builder.rs",
+        "rust/tokio/config.rs",
+        "rust/tokio/fuzz.rs",
+        "rust/tokio/interval.rs",
+        "rust/tokio/lib.rs",
+        "rust/tokio/maybe_done.rs",
+        "rust/tokio/tests.rs",
+        "rust/tokio/tokio_mpsc_bounded.rs",
+        "rust/tokio/tokio_named_pipe.rs",
+        "rust/tokio/tokio_udp.rs"
+      ]
+    },
+    "rust/tokio_util_rand": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.9%",
+        "Cognitive Load Exposure": "8.13%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "30.0%",
+        "Error & Exception Exposure": "52.53%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "88.54%",
+        "Tech Debt Exposure": "74.49%",
+        "Testing Exposure": "2.4%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 28.76,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_16": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "rust/tokio_util_rand/rand.rs"
+      ]
+    },
+    "rust/wasmtime": {
+      "Average Risk Exposures": {
+        "API Exposure": "7.89%",
+        "Cognitive Load Exposure": "9.09%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "6.48%",
+        "Documentation Exposure": "71.42%",
+        "Error & Exception Exposure": "42.61%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "37.89%",
+        "Tech Debt Exposure": "70.98%",
+        "Testing Exposure": "64.47%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 4239.16,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "40.0%",
+        "file_cluster_13": "20.0%",
+        "file_cluster_5": "20.0%",
+        "file_cluster_6": "20.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "rust/wasmtime/wasmtime_component_macro.rs",
+        "rust/wasmtime/wasmtime_instance.rs",
+        "rust/wasmtime/wasmtime_ir_instructions.rs",
+        "rust/wasmtime/wasmtime_isle_parser.rs",
+        "rust/wasmtime/wasmtime_pulley_interp.rs"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "rust"
+}

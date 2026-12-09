@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "markdown": {
+      "markdown/SOURCES.md": 0
+    },
+    "markdown/airflow_job_lifecycle": {
+      "markdown/airflow_job_lifecycle/JOB_LIFECYCLE.md": 0,
+      "markdown/airflow_job_lifecycle/NOTICE": 0
+    },
+    "markdown/kubernetes_client_go": {
+      "markdown/kubernetes_client_go/ARCHITECTURE.md": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Cloud LLM API Calls"
+  ],
+  "shard": "markdown"
+}

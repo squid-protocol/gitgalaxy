@@ -1,0 +1,4305 @@
+{
+  "groups": {
+    "livecode/livecode": {
+      "livecode/livecode/_clipboard_private_setter.livecodescript": {
+        "startup@19": [
+          "set",
+          "quit"
+        ]
+      },
+      "livecode/livecode/_commandname.livecodescript": {
+        "startup@2": [
+          "get",
+          "quit"
+        ]
+      },
+      "livecode/livecode/_log.livecodescript": {
+        "log@25": [
+          "write",
+          "quit"
+        ],
+        "logPrivate@34": [
+          "write"
+        ],
+        "logPublic@30": [
+          "write"
+        ],
+        "startup@19": [
+          "set",
+          "log",
+          "quit"
+        ]
+      },
+      "livecode/livecode/accountsignupcardbehavior.livecodescript": {
+        "accountSignup@15": [
+          "put",
+          "accountSignUpMessage",
+          "accountCreate"
+        ],
+        "focusIn@56": [
+          "accountSignupMessageClose"
+        ],
+        "openField@52": [
+          "accountSignupMessageClose"
+        ],
+        "preOpenCard@2": [
+          "put",
+          "set",
+          "hide",
+          "selectIndicator"
+        ]
+      },
+      "livecode/livecode/accountsignuppasswordfieldbehaviorbuttonbehavior.livecodescript": {
+        "backspaceKey@25": [
+          "put",
+          "delete",
+          "set"
+        ],
+        "bulletize@65": [
+          "put"
+        ],
+        "deleteKey@42": [
+          "put",
+          "delete",
+          "set"
+        ],
+        "keydown@2": [
+          "put",
+          "delete",
+          "set"
+        ],
+        "openField@59": [
+          "put",
+          "accountSignupMessageClose"
+        ]
+      },
+      "livecode/livecode/arithmetic-commands.livecodescript": {
+        "DoAdd@38": [
+          "add"
+        ],
+        "DoDivide@101": [
+          "divide"
+        ],
+        "DoMultiply@80": [
+          "multiply"
+        ],
+        "DoSubtract@59": [
+          "subtract"
+        ],
+        "MapError@21": [],
+        "TestAdd@46": [
+          "put",
+          "TestAssert"
+        ],
+        "TestDivide@109": [
+          "put",
+          "TestAssert"
+        ],
+        "TestMultiply@88": [
+          "put",
+          "TestAssert"
+        ],
+        "TestSubtract@67": [
+          "put",
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/array.livecodescript": {
+        "TestEncodeDecode@280": [
+          "__encodeDecodeArrayType",
+          "put",
+          "delete",
+          "__encodeDecodeArray"
+        ],
+        "TestExtents@90": [
+          "put",
+          "TestAssert",
+          "item"
+        ],
+        "TestExtentsDecimal@116": [
+          "put",
+          "TestAssertBroken",
+          "delete",
+          "TestAssert"
+        ],
+        "TestIsAmongTheKeys@183": [
+          "__testIsAmong"
+        ],
+        "TestIsNotAmongTheKeys@187": [
+          "__testIsAmong"
+        ],
+        "TestKeys@191": [
+          "put",
+          "delete",
+          "sort",
+          "TestAssert"
+        ],
+        "TestMatrixMultiply@208": [
+          "put",
+          "TestAssert"
+        ],
+        "TestMatrixTranspose@236": [
+          "put",
+          "TestAssert"
+        ],
+        "__encodeDecodeArray@257": [
+          "put",
+          "TestAssert"
+        ],
+        "__encodeDecodeArrayType@265": [
+          "put",
+          "__encodeDecodeArray"
+        ],
+        "__keysAreEqual@73": [
+          "sort"
+        ],
+        "__keysForArray@80": [],
+        "__numericTemplate@59": [
+          "put"
+        ],
+        "__sequenceTemplate@45": [
+          "put"
+        ],
+        "__stringTemplate@30": [
+          "put"
+        ],
+        "__testIsAmong@135": [
+          "put",
+          "delete",
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/assert.lcb": {
+        "MCAssertExpectPrecondition@79": [],
+        "MCAssertExpectPreconditionWithReason@133": [
+          "MCStringExecPutStringBefore"
+        ]
+      },
+      "livecode/livecode/assign-ops.lcb": {
+        "TestAssignArrayOpForeignBridge@19": [
+          "put",
+          "MCNameCreate",
+          "MCArrayFetchValue",
+          "test",
+          "when"
+        ],
+        "TestAssignListOpForeignBridge@35": [
+          "put",
+          "test",
+          "when"
+        ]
+      },
+      "livecode/livecode/automaticactivationactivationgroupbehavior.livecodescript": {
+        "attemptActivation@38": [
+          "performAutomaticActivation",
+          "show",
+          "updateErrorMessage"
+        ],
+        "keyDown@106": [
+          "selectionChanged"
+        ],
+        "preOpenBackground@5": [
+          "set"
+        ],
+        "rawKeyUp@113": [
+          "selectionChanged",
+          "updateActivateEnablement"
+        ],
+        "selectionChanged@120": [
+          "select",
+          "get",
+          "put",
+          "updatePassword",
+          "updateActivateEnablement"
+        ],
+        "setLogin@33": [
+          "put",
+          "updateActivateEnablement"
+        ],
+        "setPassword@87": [
+          "put",
+          "updatePassword"
+        ],
+        "updateActivateEnablement@54": [
+          "set"
+        ],
+        "updateErrorMessage@60": [
+          "put",
+          "hide",
+          "lock",
+          "set",
+          "show",
+          "unlock"
+        ],
+        "updatePassword@93": [
+          "lock",
+          "put",
+          "set",
+          "unlock"
+        ]
+      },
+      "livecode/livecode/automaticactivationactivationinputpassfieldbehavior.livecodescript": {
+        "returnInField@2": [
+          "click"
+        ]
+      },
+      "livecode/livecode/automaticactivationbackgroundgroupbehavior.livecodescript": {
+        "preOpenBackground@2": [
+          "set",
+          "put"
+        ]
+      },
+      "livecode/livecode/automaticactivationcardbehavior.livecodescript": {
+        "preOpenCard@2": [
+          "put",
+          "set",
+          "show",
+          "setLogin",
+          "setPassword",
+          "updateActivateEnablement",
+          "updateErrorMessage"
+        ]
+      },
+      "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": {
+        "doLoading@9": [
+          "put",
+          "get",
+          "set",
+          "send"
+        ],
+        "startLoading@4": [
+          "put",
+          "doLoading"
+        ],
+        "stopLoading@23": [
+          "put"
+        ]
+      },
+      "livecode/livecode/background-pattern-scroll.livecodescript": {
+        "TestBackgroundPatternScroll@19": [
+          "create",
+          "set",
+          "put",
+          "hide",
+          "lock",
+          "TestAssert",
+          "delete",
+          "unlock"
+        ]
+      },
+      "livecode/livecode/basic.livecodescript": {
+        "TestBeginsWith@75": [
+          "set",
+          "TestAssert"
+        ],
+        "TestComparison@159": [
+          "set",
+          "TestAssert"
+        ],
+        "TestContains@111": [
+          "set",
+          "TestAssert"
+        ],
+        "TestEndsWith@93": [
+          "set",
+          "TestAssert"
+        ],
+        "TestIs@141": [
+          "set",
+          "TestAssert"
+        ],
+        "TestStringOptions@39": [
+          "set",
+          "TestAssert"
+        ],
+        "TestToLower@68": [
+          "set",
+          "TestAssert"
+        ],
+        "TestToUpper@61": [
+          "set",
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/bom.livecodescript": {
+        "TestLoadBomScriptOnlyStackFile@24": [
+          "put",
+          "open",
+          "TestAssert",
+          "kStackName"
+        ],
+        "TestLoadBomScriptOnlyStackFromString@41": [
+          "put",
+          "open",
+          "TestAssert",
+          "kStackName"
+        ],
+        "TestLoadNoBomScriptOnlyStackFromString@54": [
+          "put",
+          "open",
+          "TestAssert",
+          "kStackName"
+        ]
+      },
+      "livecode/livecode/builder_tool.livecodescript": {
+        "__builderLog@182": [
+          "put",
+          "write",
+          "quit"
+        ],
+        "__loadExternal@166": [
+          "set",
+          "create",
+          "start",
+          "__builderLog"
+        ],
+        "errorDialog@204": [
+          "write",
+          "quit"
+        ],
+        "startup@5": [
+          "set",
+          "start",
+          "__loadExternal",
+          "put",
+          "get",
+          "__builderLog",
+          "add",
+          "builderSetTargetArch",
+          "builderSetEngineDir",
+          "builderSetPrivateDir",
+          "builderSetOutputDir",
+          "builderSetWorkDir",
+          "builderSetDocsDir",
+          "builderSetBuiltDocsDir",
+          "builderBuild",
+          "quit"
+        ]
+      },
+      "livecode/livecode/builder_utilities.livecodescript": {
+        "__DeleteByteOrderMarks@830": [
+          "put",
+          "delete"
+        ],
+        "builderAPIFolder@331": [
+          "put"
+        ],
+        "builderArchiveBuilderStack@435": [],
+        "builderBuild@62": [
+          "builderInitialize",
+          "put",
+          "dispatch",
+          "builderFinalize"
+        ],
+        "builderBuildsFolder@402": [
+          "set"
+        ],
+        "builderBuiltDocsFolder@354": [],
+        "builderBuiltGuidesFolder@380": [],
+        "builderBuiltNotesFolder@361": [],
+        "builderCommercialFolder@384": [
+          "set"
+        ],
+        "builderCommercialResourceFolder@389": [],
+        "builderCommunityFolder@393": [
+          "set"
+        ],
+        "builderCommunityResourceFolder@398": [],
+        "builderComponentCategories@727": [],
+        "builderComponentFolders@741": [
+          "put",
+          "set",
+          "delete"
+        ],
+        "builderDocsBuilderStack@423": [],
+        "builderDocsFolder@347": [],
+        "builderEngineBuilderStack@419": [],
+        "builderEnsureFolder@491": [
+          "set",
+          "create",
+          "builderLog"
+        ],
+        "builderEnsureFolderForFile@511": [
+          "set",
+          "builderEnsureFolder"
+        ],
+        "builderEnsureZip@620": [
+          "builderEnsureFolderForFile",
+          "builderLog",
+          "get"
+        ],
+        "builderExtUnpack@697": [
+          "put",
+          "builderLog",
+          "get",
+          "builderMergExtUnpack",
+          "builderTSNetUnpack"
+        ],
+        "builderExtractedDocsFolder@453": [
+          "builderFetchEngine"
+        ],
+        "builderFMPackageBuilderStack@439": [],
+        "builderFetchEngine@156": [
+          "put",
+          "write",
+          "builderLog",
+          "get"
+        ],
+        "builderFileGetContents@813": [
+          "put",
+          "__DeleteByteOrderMarks"
+        ],
+        "builderFileGetUTF8Contents@792": [],
+        "builderFileSetContents@873": [
+          "open",
+          "put",
+          "write",
+          "close"
+        ],
+        "builderFileSetUTF8Contents@852": [
+          "builderFileSetContents"
+        ],
+        "builderFinalize@28": [
+          "stop"
+        ],
+        "builderGetBuildNumber@527": [
+          "put",
+          "replace",
+          "split"
+        ],
+        "builderGetGitFullHash@542": [],
+        "builderGetGitShortHash@538": [],
+        "builderGetVersion@518": [
+          "put",
+          "replace",
+          "split"
+        ],
+        "builderGuideBuilderStack@427": [],
+        "builderGuideFolder@343": [],
+        "builderIDEDocsFolder@326": [],
+        "builderIDEFolder@322": [],
+        "builderIdeRepoFolder@281": [],
+        "builderInitialize@24": [
+          "start"
+        ],
+        "builderInputFolder@305": [],
+        "builderInstallerEngine@459": [
+          "builderFetchEngine",
+          "put"
+        ],
+        "builderLog@16": [
+          "dispatch"
+        ],
+        "builderMakeTemporaryFile@479": [
+          "put",
+          "add"
+        ],
+        "builderMergExtDownloadedFilePath@651": [],
+        "builderMergExtUnpack@655": [
+          "put",
+          "builderEnsureZip",
+          "builderUnpackZip"
+        ],
+        "builderMergExtUrl@647": [],
+        "builderMergExtVersion@365": [],
+        "builderModuleInterfaceFolder@443": [
+          "builderFetchEngine"
+        ],
+        "builderNotesBuilderStack@431": [],
+        "builderOutputFolder@310": [],
+        "builderPackagedExtensionsFolder@448": [
+          "builderFetchEngine"
+        ],
+        "builderPlatform@125": [],
+        "builderPrivateRepoFolder@273": [],
+        "builderRepoFolder@267": [
+          "set"
+        ],
+        "builderResourceStack@407": [],
+        "builderServerBuilderStack@415": [],
+        "builderSetBuiltDocsDir@48": [
+          "put"
+        ],
+        "builderSetDocsDir@44": [
+          "put"
+        ],
+        "builderSetEngineDir@32": [
+          "put"
+        ],
+        "builderSetOutputDir@52": [
+          "put"
+        ],
+        "builderSetPrivateDir@36": [
+          "put"
+        ],
+        "builderSetTargetArch@56": [
+          "put"
+        ],
+        "builderSetWorkDir@40": [
+          "put"
+        ],
+        "builderSystemFolder@286": [
+          "set"
+        ],
+        "builderSystemPrivateFolder@292": [],
+        "builderTSNetDownloadedFilePath@676": [],
+        "builderTSNetUnpack@680": [
+          "put",
+          "builderEnsureZip",
+          "builderUnpackZip"
+        ],
+        "builderTSNetUrl@672": [],
+        "builderTSNetVersion@374": [],
+        "builderTargetArch@262": [],
+        "builderToolsBuilderStack@411": [],
+        "builderUnpackFolder@369": [
+          "replace"
+        ],
+        "builderUnpackZip@633": [
+          "builderLog",
+          "builderEnsureFolder",
+          "get"
+        ],
+        "builderWorkFolder@297": [],
+        "builderWorkspaceFolder@318": [],
+        "copyFile@222": [
+          "set",
+          "put"
+        ],
+        "copyFolder@234": [
+          "put",
+          "set",
+          "create"
+        ],
+        "dietAndStrip@556": [
+          "put",
+          "delete",
+          "get"
+        ],
+        "getExecutableArchs@548": [
+          "get",
+          "set",
+          "replace"
+        ],
+        "macPList@614": [],
+        "windowsManifest@610": []
+      },
+      "livecode/livecode/button.livecodescript": {
+        "TestBug18293@53": [
+          "TestSkipIfNot",
+          "TestSkipIf",
+          "create",
+          "go",
+          "set",
+          "click",
+          "delete",
+          "TestAssert"
+        ],
+        "TestBug20405@69": [
+          "put",
+          "create",
+          "set",
+          "TestAssert"
+        ],
+        "TestIconGravity@39": [
+          "create",
+          "set",
+          "TestAssert",
+          "clone"
+        ],
+        "TestInterface92@20": [
+          "create",
+          "set",
+          "select",
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/bytecode.lcb": {
+        "DoTestInvoke@152": [
+          "put"
+        ],
+        "Return100@195": []
+      },
+      "livecode/livecode/canvas.livecodescript": {
+        "TestCanvasGetPixelHeight@26": [
+          "TestAssert",
+          "CanvasTestPixelHeight"
+        ],
+        "TestCanvasImageFromFile@36": [
+          "put",
+          "set",
+          "create",
+          "TestAssert",
+          "TestCanvas_ImageFromFile",
+          "tPath"
+        ],
+        "TestCanvasImageFromResourceFile@31": [
+          "TestAssert",
+          "CanvasTestImageFromResourceFile"
+        ],
+        "TestSetup@19": [
+          "TestSkipIfNot",
+          "TestLoadAuxiliaryExtension"
+        ]
+      },
+      "livecode/livecode/case-senstive-db-type.livecodescript": {
+        "TestOpenDBWithMixedCaseForType@33": [
+          "put",
+          "TestAssert"
+        ],
+        "TestSetup@21": [
+          "TestSkipIfNot",
+          "TestLoadExternal",
+          "put",
+          "create"
+        ],
+        "TestTeardown@29": [
+          "delete"
+        ]
+      },
+      "livecode/livecode/char.livecodescript": {
+        "DoGraphemeTest@90": [
+          "put",
+          "TestAssert"
+        ],
+        "TestBug16124@45": [
+          "TestAssert"
+        ],
+        "TestCharExpressions@35": [
+          "TestAssert"
+        ],
+        "TestCharExpressionsEmpty@40": [
+          "TestAssert"
+        ],
+        "TestCharRanges@19": [
+          "TestAssert"
+        ],
+        "TestCharRangesEmpty@24": [
+          "TestAssert"
+        ],
+        "TestCharRangesSingle@30": [
+          "TestAssert"
+        ],
+        "TestGraphemeBoundaries@107": [
+          "put",
+          "sort",
+          "DoGraphemeTest"
+        ],
+        "isHangul@103": [],
+        "itemSum@86": []
+      },
+      "livecode/livecode/clipmessages.livecodescript": {
+        "TestAudioclipMessages@21": [
+          "put",
+          "TestAssert",
+          "delete"
+        ],
+        "TestVideoclipMessages@30": [
+          "put",
+          "TestAssert",
+          "delete"
+        ],
+        "deleteAudioclip@13": [
+          "put"
+        ],
+        "deleteVideoclip@17": [
+          "put"
+        ],
+        "newAudioclip@5": [
+          "put"
+        ],
+        "newVideoclip@9": [
+          "put"
+        ]
+      },
+      "livecode/livecode/code.livecodescript": {
+        "TestLoadCodeLibrary@24": [
+          "TestAssert",
+          "put"
+        ],
+        "TestSetup@19": [
+          "TestSkipIfNot",
+          "TestLoadExtension"
+        ]
+      },
+      "livecode/livecode/combine.livecodescript": {
+        "TestArrayCombineByColumn@105": [
+          "put",
+          "delete",
+          "combine",
+          "sort",
+          "TestAssert"
+        ],
+        "TestArrayCombineByRow@84": [
+          "put",
+          "delete",
+          "combine",
+          "sort",
+          "TestAssert"
+        ],
+        "TestCombineMixed@57": [
+          "put",
+          "delete",
+          "combine",
+          "sort",
+          "TestAssert"
+        ],
+        "TestCombineNumbers@42": [
+          "put",
+          "delete",
+          "combine",
+          "TestAssert"
+        ],
+        "TestCombineStrings@20": [
+          "put",
+          "delete",
+          "combine",
+          "sort",
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/compound.livecodescript": {
+        "TestBug17112@19": [
+          "put",
+          "TestAssert"
+        ],
+        "TestBug17391@25": [
+          "put",
+          "TestAssert"
+        ],
+        "TestPutIntoItemOfLineAdd@31": [
+          "put",
+          "TestAssert"
+        ],
+        "TestPutIntoItemOfLineReplace@46": [
+          "put",
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/connect.livecodescript": {
+        "TestCONNECTHeader@14": [
+          "set",
+          "put",
+          "TestAssert"
+        ],
+        "TestSetup@3": [
+          "TestSkipIfNot",
+          "TestSkipIf",
+          "put",
+          "send"
+        ]
+      },
+      "livecode/livecode/constants.livecodescript": {
+        "TestConstantNameEqualToConstantValue@19": [
+          "TestAssert",
+          "tInfinity",
+          "tTrue",
+          "true",
+          "tFalse"
+        ],
+        "TestConstantUqlNoExplicitVars@61": [
+          "set",
+          "TestAssert"
+        ],
+        "TestNumericConstants@68": [
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/dashes.livecodescript": {
+        "TestEmptyInTheBeginning@20": [
+          "create",
+          "set",
+          "put",
+          "TestAssert",
+          "delete"
+        ],
+        "TestEmptyInTheEnd@39": [
+          "create",
+          "set",
+          "put",
+          "TestAssert",
+          "delete"
+        ],
+        "TestEmptyInTheMiddle@30": [
+          "create",
+          "set",
+          "put",
+          "TestAssert",
+          "delete"
+        ]
+      },
+      "livecode/livecode/datetime.livecodescript": {
+        "Test2038Problem@31": [
+          "put",
+          "convert",
+          "TestAssertBroken",
+          "TestAssert"
+        ],
+        "TestLongTime24Hours@20": [
+          "set",
+          "put",
+          "convert",
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/db_getters.livecodescript": {
+        "TestDBTableGettersMySQL@41": [
+          "TestSkip",
+          "TestSkipIfNot",
+          "TestLoadExternal",
+          "put",
+          "createTables",
+          "TestAssert"
+        ],
+        "createTables@31": [
+          "put",
+          "revExecuteSQL"
+        ],
+        "generateStrings@20": [
+          "put"
+        ]
+      },
+      "livecode/livecode/default-values.lcb": {
+        "DoTestDefaultValueOfOutParameter@67": [],
+        "TestDefaultValueOfArray@44": [
+          "test"
+        ],
+        "TestDefaultValueOfBoolean@24": [
+          "test"
+        ],
+        "TestDefaultValueOfData@39": [
+          "test"
+        ],
+        "TestDefaultValueOfModuleVariable@61": [
+          "test"
+        ],
+        "TestDefaultValueOfNumber@29": [
+          "test"
+        ],
+        "TestDefaultValueOfOptional@51": [
+          "test"
+        ],
+        "TestDefaultValueOfOutParameter@70": [
+          "DoTestDefaultValueOfOutParameter",
+          "test"
+        ],
+        "TestDefaultValueOfString@34": [
+          "test"
+        ],
+        "TestDefaultValueOfUntyped@56": [
+          "test"
+        ]
+      },
+      "livecode/livecode/docs_builder.livecodescript": {
+        "addFolderToListIfExists@52": [
+          "addToList",
+          "logError",
+          "builderLog"
+        ],
+        "addToDictionaryFromFolder@140": [
+          "docsBuilderProgressUpdate",
+          "get",
+          "filter",
+          "wait",
+          "put",
+          "addToList"
+        ],
+        "addToList@46": [
+          "put"
+        ],
+        "docsBuilderAddExtFolders@85": [
+          "put",
+          "addFolderToListIfExists"
+        ],
+        "docsBuilderGenerateDistributedAPI@217": [
+          "docsBuilderGetAdditionalFolders",
+          "put",
+          "logError",
+          "addToList",
+          "set",
+          "docsBuilderProgressUpdate",
+          "get",
+          "add",
+          "builderLog",
+          "filter",
+          "docsBuilderPopulateDatabase",
+          "pathEnsure"
+        ],
+        "docsBuilderGenerateDistributedGuide@98": [
+          "docsBuilderGetGuideFolders",
+          "docsBuilderGetAdditionalFolders",
+          "put",
+          "addToList",
+          "docsBuilderProgressUpdate",
+          "delete"
+        ],
+        "docsBuilderGenerateZip@368": [
+          "put",
+          "docsBuilderGetGuideFolders",
+          "merge",
+          "builderLog",
+          "logError"
+        ],
+        "docsBuilderGetAdditionalFolders@94": [
+          "docsBuilderAddExtFolders"
+        ],
+        "docsBuilderGetGuideFolders@65": [
+          "put",
+          "addFolderToListIfExists"
+        ],
+        "docsBuilderParseAdditionalFoldersToLibraryArray@189": [
+          "addToDictionaryFromFolder"
+        ],
+        "docsBuilderParseDictionary@196": [
+          "put",
+          "docsBuilderParseDictionaryToLibraryArray",
+          "docsBuilderParseAdditionalFoldersToLibraryArray"
+        ],
+        "docsBuilderParseDictionaryToLibraryArray@164": [
+          "put",
+          "delete",
+          "addToDictionaryFromFolder"
+        ],
+        "docsBuilderPopulateDatabase@336": [
+          "put",
+          "delete",
+          "revDocsOpenAPIDatabase",
+          "logError",
+          "revExecuteSQL",
+          "builderLog",
+          "revDocsUpdateDatabase",
+          "revCloseDatabase"
+        ],
+        "docsBuilderProgressUpdate@3": [
+          "builderLog"
+        ],
+        "docsBuilderRun@29": [
+          "start",
+          "builderExtUnpack",
+          "builderLog",
+          "pathEnsure",
+          "docsBuilderGenerateDistributedGuide",
+          "docsBuilderGenerateDistributedAPI",
+          "docsBuilderGenerateZip"
+        ],
+        "docsFileGetUTF8Contents@127": [
+          "put",
+          "replace"
+        ],
+        "logError@7": [
+          "put",
+          "builderLog"
+        ],
+        "pathEnsure@14": [
+          "set",
+          "put",
+          "create"
+        ]
+      },
+      "livecode/livecode/docsparser.livecodescript": {
+        "TestBug16323@32": [
+          "put",
+          "TestAssert"
+        ],
+        "TestBug17523@54": [
+          "put",
+          "TestAssert"
+        ],
+        "TestSetup@19": [
+          "TestSkipIfNot",
+          "put",
+          "start"
+        ]
+      },
+      "livecode/livecode/dynamic-call.lcb": {
+        "InvokeArgument@13": [],
+        "InvokeForeignArgument@33": [],
+        "TestDynamicForeignInvokeArgument@43": [
+          "test"
+        ],
+        "TestDynamicForeignInvokeVariable@37": [
+          "put",
+          "test"
+        ],
+        "TestDynamicInvokeArgument@23": [
+          "test"
+        ],
+        "TestDynamicInvokeVariable@17": [
+          "put",
+          "test"
+        ],
+        "Yes@9": []
+      },
+      "livecode/livecode/edition_utilities.livecodescript": {
+        "editionBaseEditionType@46": [],
+        "editionCompare@38": [
+          "put"
+        ],
+        "editionDisplayName@22": [],
+        "editionIsInPrivateRepo@55": [],
+        "editionNames@3": [],
+        "editionTitleCase@7": []
+      },
+      "livecode/livecode/encrypt.livecodescript": {
+        "TestRSA@23": [
+          "put",
+          "__TestRoundTripRSA"
+        ],
+        "TestRSAPass@37": [
+          "put",
+          "encrypt",
+          "decrypt",
+          "TestAssert",
+          "get"
+        ],
+        "TestSetup@19": [
+          "TestSkipIf"
+        ],
+        "__TestRoundTripRSA@61": [
+          "encrypt",
+          "put",
+          "TestAssert",
+          "decrypt",
+          "TestDiagnostic"
+        ]
+      },
+      "livecode/livecode/engine.livecodescript": {
+        "CallerCallback@156": [
+          "TestDiagnostic",
+          "put"
+        ],
+        "TestEngineCaller@161": [
+          "create",
+          "put",
+          "set",
+          "send",
+          "TestAssert"
+        ],
+        "TestEngineResolvePath@174": [
+          "put",
+          "create",
+          "set",
+          "TestAssert",
+          "tPath",
+          "TestEngine_ResolveFile",
+          "is"
+        ],
+        "TestExtensionExecuteScript@42": [
+          "TestExtensionExecuteScript_Do",
+          "TestAssert",
+          "create",
+          "put",
+          "set",
+          "get",
+          "delete"
+        ],
+        "TestExtensionLibraryDelimiterAccess@26": [
+          "set",
+          "put",
+          "combine",
+          "TestDiagnostic",
+          "TestAssert"
+        ],
+        "TestExtensionLogArray@106": [
+          "TestSkipIf",
+          "get",
+          "wait",
+          "TestAssert"
+        ],
+        "TestExtensionLogInteger@88": [
+          "TestSkipIf",
+          "get",
+          "wait",
+          "TestAssert"
+        ],
+        "TestExtensionLogList@97": [
+          "TestSkipIf",
+          "get",
+          "wait",
+          "TestAssert"
+        ],
+        "TestExtensionLogScriptObject@124": [
+          "TestSkipIf",
+          "create",
+          "get",
+          "wait",
+          "TestDiagnostic",
+          "TestAssert",
+          "sLastLog",
+          "quote",
+          "set"
+        ],
+        "TestExtensionLogString@115": [
+          "TestSkipIf",
+          "get",
+          "wait",
+          "TestAssert"
+        ],
+        "TestSetup@19": [
+          "TestSkipIfNot",
+          "TestLoadAuxiliaryExtension"
+        ],
+        "logChanged@84": [
+          "put"
+        ]
+      },
+      "livecode/livecode/engine_builder.livecodescript": {
+        "engineBuilderBuildAndroid@84": [
+          "builderLog",
+          "put",
+          "get"
+        ],
+        "engineBuilderBuildEnvironment@156": [
+          "builderLog",
+          "put",
+          "delete",
+          "post",
+          "get"
+        ],
+        "engineBuilderBuildIOS@70": [
+          "builderLog",
+          "put",
+          "get"
+        ],
+        "engineBuilderBuildLinux@98": [
+          "builderLog",
+          "put",
+          "get"
+        ],
+        "engineBuilderBuildMac@56": [
+          "builderLog",
+          "put",
+          "get"
+        ],
+        "engineBuilderBuildWindows@134": [
+          "builderLog",
+          "put",
+          "get"
+        ],
+        "engineBuilderLinuxVMCommercialPath@24": [],
+        "engineBuilderLinuxVMPath@16": [],
+        "engineBuilderLinuxVMRepoPath@20": [],
+        "engineBuilderLogFolder@36": [],
+        "engineBuilderLogFolderLinuxVM@40": [],
+        "engineBuilderLogFolderWindowsVM@44": [],
+        "engineBuilderRun@201": [
+          "builderEnsureFolder",
+          "engineBuilderBuildEnvironment",
+          "engineBuilderBuildMac",
+          "engineBuilderBuildLinux",
+          "engineBuilderBuildWindows",
+          "engineBuilderBuildAndroid",
+          "engineBuilderBuildiOS"
+        ],
+        "engineBuilderVMFolder@8": [],
+        "engineBuilderVMRunPath@4": [],
+        "engineBuilderWindowsVMCommercialPath@28": [],
+        "engineBuilderWindowsVMPath@12": [],
+        "engineBuilderWindowsVMRepoPath@32": [],
+        "wrapQ@50": []
+      },
+      "livecode/livecode/ext-urls.livecodescript": {
+        "TestMergExtURL@30": [
+          "put",
+          "replace",
+          "convert",
+          "TestAssert",
+          "get"
+        ],
+        "TestSetup@20": [
+          "TestSkipIfNot",
+          "TestSkipIf",
+          "put",
+          "start"
+        ],
+        "TestTSNetURL@51": [
+          "put",
+          "get",
+          "TestAssert"
+        ],
+        "TestTeardown@66": [
+          "delete"
+        ]
+      },
+      "livecode/livecode/filters.livecodescript": {
+        "MessageDigest_Check@172": [
+          "put",
+          "TestDiagnostic",
+          "TestAssert"
+        ],
+        "MessageDigest_ToString@164": [
+          "put"
+        ],
+        "TestFiltersBase64decode@19": [
+          "TestAssert"
+        ],
+        "TestFiltersBase64encode@24": [
+          "TestAssert"
+        ],
+        "TestFiltersCompress@125": [
+          "TestAssert"
+        ],
+        "TestFiltersConversionTests2@86": [
+          "TestAssert"
+        ],
+        "TestFiltersConversionTests@29": [
+          "TestAssert"
+        ],
+        "TestFiltersFunctionality@132": [
+          "TestAssert"
+        ],
+        "TestFiltersIsoToMac@139": [
+          "TestAssert"
+        ],
+        "TestFiltersMacToIso@144": [
+          "TestAssert"
+        ],
+        "TestFiltersMd5digest@149": [
+          "TestAssert"
+        ],
+        "TestFiltersMessageDigest@185": [
+          "MessageDigest_Check"
+        ],
+        "TestFiltersSha1digest@156": [
+          "TestAssert"
+        ],
+        "TestFiltersUrldecode@213": [
+          "TestAssert"
+        ],
+        "TestFiltersUrlencode@220": [
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/foreign-aggregate.lcb": {
+        "TestForeignAggregateNullPointerRoundTrip@32": [
+          "put",
+          "test",
+          "tList"
+        ],
+        "TestForeignAggregate_Roundtrip@16": [
+          "put",
+          "test"
+        ]
+      },
+      "livecode/livecode/foreign-binding.lcb": {
+        "TestForeignBinding_C@25": [
+          "MCUnitTestHandlerThrowsNamed",
+          "MCUnitTestHandlerDoesntThrow",
+          "test"
+        ],
+        "TestForeignBinding_ExistentC@18": [
+          "MCValueCopyDescription"
+        ],
+        "TestForeignBinding_ExistentJava@44": [
+          "CreateJavaObject"
+        ],
+        "TestForeignBinding_Java@50": [
+          "skip",
+          "MCUnitTestHandlerThrowsNamed",
+          "MCUnitTestHandlerDoesntThrow",
+          "test"
+        ],
+        "TestForeignBinding_NonExistentC@12": [
+          "SomeCFunctionWhichDoesNotExist"
+        ],
+        "TestForeignBinding_NonExistentJava@38": [
+          "CreateJavaObjectDoesntExist"
+        ]
+      },
+      "livecode/livecode/getstartedgetstartedstatusgroupbehavior.livecodescript": {
+        "selectIndicator@2": [
+          "set"
+        ]
+      },
+      "livecode/livecode/infinity.livecodescript": {
+        "TestInfinityComparisons@19": [
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/installer_utilities.livecodescript": {
+        "actionInstall@385": [
+          "set",
+          "put",
+          "reportPhase",
+          "actionUninstall",
+          "log",
+          "payloadOpen",
+          "installExtractManifest",
+          "replace",
+          "installParseManifest",
+          "installInstrumentManifest",
+          "installEnsureRecord",
+          "reportProgress",
+          "installEnsureFolder",
+          "installRecord",
+          "reportCheckCancel",
+          "wait",
+          "payloadExtractItemToFile",
+          "installMakeExecutable",
+          "installCopyUninstaller",
+          "get",
+          "installSetRegistryKey",
+          "installSetRegistryValue",
+          "item",
+          "installMakeShortcut",
+          "installDesktopApplication",
+          "installDesktopIcon",
+          "installRename",
+          "reportError",
+          "payloadClose",
+          "reportFinished"
+        ],
+        "actionUninstall@1051": [
+          "log",
+          "put",
+          "reportError",
+          "split",
+          "set",
+          "add",
+          "reportProgress",
+          "delete",
+          "get",
+          "rename",
+          "replace",
+          "open",
+          "wait",
+          "close",
+          "uninstallRemoveDocsCache",
+          "reportFinished"
+        ],
+        "configureFonts@1589": [
+          "set"
+        ],
+        "elevationNotSupported@118": [
+          "set"
+        ],
+        "ensureStringOption@367": [
+          "put",
+          "log",
+          "reportError"
+        ],
+        "getInstallerType@1585": [],
+        "installCopyUninstaller@709": [
+          "log",
+          "set",
+          "installCopyUninstallerFolder",
+          "reportError",
+          "put",
+          "get"
+        ],
+        "installCopyUninstallerFolder@744": [
+          "put",
+          "log",
+          "create",
+          "set",
+          "installMakeExecutable"
+        ],
+        "installDesktopApplication@865": [
+          "put",
+          "installEnsureFolder",
+          "payloadExtractItemToVariable",
+          "replace",
+          "get",
+          "installRecord"
+        ],
+        "installDesktopIcon@881": [
+          "put",
+          "installEnsureFolder",
+          "payloadExtractItemToFile",
+          "get",
+          "installRecord"
+        ],
+        "installEnsureFolder@679": [
+          "log",
+          "get",
+          "set",
+          "put",
+          "create",
+          "reportError"
+        ],
+        "installEnsureRecord@898": [
+          "log",
+          "set",
+          "installEnsureFolder",
+          "put",
+          "reportError"
+        ],
+        "installEnsureRegistryKey@953": [
+          "log",
+          "set",
+          "put",
+          "get",
+          "reportError"
+        ],
+        "installExtractManifest@554": [
+          "payloadExtractItemToVariable",
+          "replace"
+        ],
+        "installInstrumentManifest@660": [
+          "put",
+          "add",
+          "divide"
+        ],
+        "installMakeExecutable@777": [
+          "log",
+          "put",
+          "reportError"
+        ],
+        "installMakeShortcut@795": [
+          "log",
+          "set",
+          "put",
+          "delete",
+          "installEnsureFolder",
+          "create",
+          "reportError",
+          "get"
+        ],
+        "installParseManifest@563": [
+          "log",
+          "set",
+          "put",
+          "word",
+          "replace",
+          "get",
+          "reportError"
+        ],
+        "installRecord@983": [
+          "put",
+          "log",
+          "open",
+          "reportError",
+          "write",
+          "close"
+        ],
+        "installRename@973": [
+          "log",
+          "rename",
+          "reportError",
+          "installRecord"
+        ],
+        "installSetRegistryKey@914": [
+          "log",
+          "put",
+          "replace",
+          "set",
+          "installEnsureRegistryKey",
+          "get",
+          "reportError"
+        ],
+        "installSetRegistryValue@934": [
+          "log",
+          "put",
+          "replace",
+          "installEnsureRegistryKey",
+          "get",
+          "reportError"
+        ],
+        "installShortenPath@1007": [
+          "set",
+          "put",
+          "get"
+        ],
+        "installerCancel@186": [
+          "write"
+        ],
+        "installerDispatchFinished@200": [
+          "put",
+          "dispatch"
+        ],
+        "installerDispatchPhase@192": [
+          "dispatch"
+        ],
+        "installerDispatchProgress@196": [
+          "dispatch"
+        ],
+        "installerMonitor@133": [
+          "set",
+          "put",
+          "installerDispatchFinished",
+          "read",
+          "get",
+          "installerDispatchPhase",
+          "installerDispatchProgress",
+          "close",
+          "send"
+        ],
+        "installerRun@29": [
+          "put",
+          "log",
+          "open",
+          "do",
+          "installerDispatchFinished",
+          "installerMonitor"
+        ],
+        "installerRunUninstall@78": [
+          "put",
+          "log",
+          "open",
+          "do",
+          "installerDispatchFinished",
+          "installerMonitor"
+        ],
+        "isInstallerEnvironment@16": [],
+        "log@1528": [
+          "put",
+          "set",
+          "create",
+          "open",
+          "write",
+          "close"
+        ],
+        "parseBooleanOptions@321": [
+          "put",
+          "log"
+        ],
+        "parseStringOption@337": [
+          "put",
+          "log",
+          "delete",
+          "reportError"
+        ],
+        "payloadClose@1370": [
+          "do",
+          "revZipCloseArchive",
+          "put"
+        ],
+        "payloadDescribeItem@1380": [
+          "do",
+          "get",
+          "log",
+          "reportError"
+        ],
+        "payloadExtractItemToFile@1410": [
+          "put",
+          "log",
+          "do",
+          "revZipExtractItemToFile",
+          "reportError"
+        ],
+        "payloadExtractItemToVariable@1397": [
+          "do",
+          "revZipExtractItemToVariable",
+          "log",
+          "reportError"
+        ],
+        "payloadOpen@1349": [
+          "set",
+          "put",
+          "do",
+          "revZipOpenArchive",
+          "log",
+          "reportError"
+        ],
+        "reportCheckCancel@1436": [
+          "read",
+          "get",
+          "log"
+        ],
+        "reportError@1506": [
+          "replace",
+          "write",
+          "put"
+        ],
+        "reportFinished@1491": [
+          "log",
+          "write"
+        ],
+        "reportPhase@1467": [
+          "write",
+          "log"
+        ],
+        "reportProgress@1479": [
+          "replace",
+          "write",
+          "log"
+        ],
+        "resolveImageId@1577": [],
+        "resolveImageLongId@1581": [],
+        "runFacelessInstall@238": [
+          "put",
+          "send",
+          "quit"
+        ],
+        "runFacelessUninstall@250": [
+          "put",
+          "send",
+          "quit"
+        ],
+        "runInstallerActions@268": [
+          "log",
+          "put",
+          "actionInstall",
+          "quit"
+        ],
+        "runInstallerUI@217": [
+          "hide",
+          "go"
+        ],
+        "runUninstallerActions@293": [
+          "log",
+          "put",
+          "reportPhase",
+          "actionUninstall",
+          "quit"
+        ],
+        "runUninstallerUI@228": [
+          "hide",
+          "go"
+        ],
+        "setTitleField@1614": [
+          "set"
+        ],
+        "uninstallCanRemoveFolder@1324": [
+          "put",
+          "set"
+        ],
+        "uninstallCanRemoveRegistryKey@1338": [],
+        "uninstallDeleteFolder@1281": [
+          "uninstallSetWindowsShellCommand",
+          "get"
+        ],
+        "uninstallRemoveDocsCache@1291": [
+          "put",
+          "log",
+          "uninstallDeleteFolder"
+        ],
+        "uninstallSetWindowsShellCommand@1266": [
+          "set"
+        ],
+        "uninstallWindowsFromUnixPath@1276": [
+          "replace"
+        ],
+        "xdgDataPath@1032": []
+      },
+      "livecode/livecode/installeruiconfirmcardbehavior.livecodescript": {
+        "actionBack@56": [
+          "go"
+        ],
+        "preOpenCard@2": [
+          "setTitleField",
+          "put",
+          "set",
+          "show"
+        ]
+      },
+      "livecode/livecode/installeruicustomizecardbehavior.livecodescript": {
+        "onCheckChanged@45": [
+          "setCustomTargetSetting",
+          "synchronizeUI",
+          "setCustomDesktopShortcutSetting",
+          "setCustomStartMenuShortcutsSetting"
+        ],
+        "preOpenCard@2": [
+          "setTitleField",
+          "put",
+          "set",
+          "show",
+          "synchronizeUI"
+        ],
+        "synchronizeUI@26": [
+          "set",
+          "put"
+        ]
+      },
+      "livecode/livecode/installeruicustomizechangelocationbuttonbehavior.livecodescript": {
+        "mouseDown@26": [],
+        "mouseUp@2": [
+          "answer",
+          "put",
+          "setCustomLocationSetting",
+          "synchronizeUI"
+        ]
+      },
+      "livecode/livecode/installeruifinishcardbehavior.livecodescript": {
+        "actionBack@95": [
+          "quitInstaller"
+        ],
+        "actionNext@62": [
+          "launch",
+          "get",
+          "set",
+          "replace",
+          "put",
+          "quitInstaller",
+          "go"
+        ],
+        "preOpenCard@2": [
+          "setTitleField",
+          "put",
+          "hide",
+          "set",
+          "show"
+        ]
+      },
+      "livecode/livecode/installeruiinstallcardbehavior.livecodescript": {
+        "actionCancel@45": [
+          "put",
+          "installerCancel"
+        ],
+        "installerFinished@89": [
+          "set",
+          "go"
+        ],
+        "installerPhaseChanged@54": [
+          "set",
+          "put"
+        ],
+        "installerProgressChanged@76": [
+          "put",
+          "updateProgress"
+        ],
+        "openCard@23": [
+          "put",
+          "installerRun",
+          "installerFinished"
+        ],
+        "preOpenCard@8": [
+          "setTitleField",
+          "put",
+          "set",
+          "hide"
+        ],
+        "updateProgress@104": [
+          "put",
+          "set"
+        ]
+      },
+      "livecode/livecode/installeruilicensecardbehavior.livecodescript": {
+        "onCheckChanged@24": [
+          "set"
+        ],
+        "preOpenCard@2": [
+          "setTitleField",
+          "put",
+          "set",
+          "show"
+        ]
+      },
+      "livecode/livecode/invoke.lcb": {
+        "DoMutateInOut@41": [
+          "add"
+        ],
+        "TestInvokeInOutIndex@45": [
+          "put",
+          "DoMutateInOut",
+          "test"
+        ],
+        "TestInvokeIndexes@21": [
+          "put",
+          "test"
+        ]
+      },
+      "livecode/livecode/iterator.lcb": {
+        "TestIteratorTempReg@20": [
+          "put"
+        ]
+      },
+      "livecode/livecode/java.lcb": {
+        "DataFromJByteArray@173": [
+          "MCJavaDataFromJByteArray"
+        ],
+        "DataToJByteArray@165": [
+          "MCJavaDataToJByteArray"
+        ],
+        "GetJavaClassName@87": [
+          "MCJavaGetClassName"
+        ],
+        "PointerFromJObject@202": [
+          "MCJavaUnwrapJObject"
+        ],
+        "PointerToJObject@240": [
+          "MCJavaWrapJObject"
+        ],
+        "StringFromJString@124": [
+          "MCJavaStringFromJString"
+        ],
+        "StringToJString@157": [
+          "MCJavaStringToJString"
+        ]
+      },
+      "livecode/livecode/java.livecodescript": {
+        "TestLoadJar@31": [
+          "TestAssert"
+        ],
+        "TestSetup@19": [
+          "TestSkipIfNot",
+          "TestEnsureJVM",
+          "TestLoadAuxiliaryExtension",
+          "set",
+          "put",
+          "TestDiagnostic"
+        ]
+      },
+      "livecode/livecode/lexical-scoping.lcb": {
+        "TestIfLexicalScoping@20": [
+          "put",
+          "test"
+        ],
+        "TestRepeatLexicalScoping@49": [
+          "put",
+          "add",
+          "test"
+        ]
+      },
+      "livecode/livecode/literal-evaluation.livecodescript": {
+        "TestEvaluateHexOverflowIgnored@35": [
+          "TestAssert"
+        ],
+        "TestEvaluateHexSigned@29": [
+          "TestAssert"
+        ],
+        "TestEvaluateNumericLiteral@19": [
+          "set",
+          "TestAssert",
+          "put"
+        ],
+        "TestParseOctals@40": [
+          "set",
+          "TestAssertBroken",
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/log.livecodescript": {
+        "TestLog@19": [
+          "put",
+          "set",
+          "TestRunStack",
+          "TestDiagnostic",
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/math.lcb": {
+        "Acos@254": [
+          "MCMathEvalAcosNumber"
+        ],
+        "Asin@221": [
+          "MCMathEvalAsinNumber"
+        ],
+        "Atan@287": [
+          "MCMathEvalAtanNumber"
+        ],
+        "Cos@158": [
+          "MCMathEvalCosNumber"
+        ],
+        "Exp@407": [
+          "MCMathEvalExpNumber"
+        ],
+        "Ln@379": [
+          "MCMathEvalNaturalLogNumber"
+        ],
+        "Max@525": [
+          "MCMathEvalMaxNumber"
+        ],
+        "Min@501": [
+          "MCMathEvalMinNumber"
+        ],
+        "Sin@132": [
+          "MCMathEvalSinNumber"
+        ],
+        "Sqrt@597": [
+          "MCMathEvalSqrtNumber"
+        ],
+        "Tan@188": [
+          "MCMathEvalTanNumber"
+        ],
+        "atan2@322": [
+          "MCMathEvalAtan2Number"
+        ],
+        "log10@350": [
+          "MCMathEvalBase10LogNumber"
+        ]
+      },
+      "livecode/livecode/network.livecodescript": {
+        "TestAcceptConnectionsInEphemeralPortRange@233": [
+          "accept",
+          "put",
+          "TestAssert",
+          "open",
+          "close"
+        ],
+        "TestNetwork13@59": [
+          "put",
+          "open",
+          "TestAssert",
+          "close"
+        ],
+        "TestNetwork4@54": [
+          "TestAssert"
+        ],
+        "TestNetworkDNSServers@25": [
+          "TestAssert",
+          "set",
+          "put",
+          "baseConvert"
+        ],
+        "TestOpenSocketFrom@88": [
+          "put",
+          "open",
+          "TestAssert",
+          "close"
+        ],
+        "TestOpenSocketFromMultipleHostsSameAddress@164": [
+          "put",
+          "open",
+          "TestAssert",
+          "close"
+        ],
+        "TestOpenSocketFromMultipleHostsSamePort@106": [
+          "put",
+          "open",
+          "TestAssert",
+          "close"
+        ],
+        "TestOpenSocketFromSameHostDifferentAddress@187": [
+          "put",
+          "filter",
+          "open",
+          "TestAssert",
+          "add",
+          "close"
+        ],
+        "TestOpenSocketFromSameHostDifferentPort@119": [
+          "put",
+          "open",
+          "TestAssert",
+          "close"
+        ],
+        "TestOpenSocketFromWithAddress@130": [
+          "put",
+          "open",
+          "TestAssert",
+          "close"
+        ],
+        "TestOpenSocketFromWithAddressAndPort@147": [
+          "put",
+          "open",
+          "TestAssert",
+          "close"
+        ],
+        "TestOpenSocketFromWithAddressAndPortUsingLocalServer@221": [
+          "accept",
+          "wait",
+          "open",
+          "TestAssert",
+          "close"
+        ],
+        "TestOpenSocketFromWithAddressUsingLocalServer@209": [
+          "accept",
+          "wait",
+          "open",
+          "TestAssert",
+          "close"
+        ],
+        "TestOpenSocketFromWithLSOF@96": [
+          "put",
+          "open",
+          "get",
+          "TestAssert",
+          "close"
+        ],
+        "TestPeerAddress@68": [
+          "put",
+          "open",
+          "get",
+          "TestAssert",
+          "close",
+          "TestSkip"
+        ],
+        "TestSetup@19": []
+      },
+      "livecode/livecode/printing.livecodescript": {
+        "TestOpenPrintingBadDest@38": [
+          "TestAssertThrow",
+          "_TestOpenPrintingBadDest",
+          "EE_PRINT_UNKNOWNDST"
+        ],
+        "TestPDFPrinter@19": [
+          "TestSkipIfNot",
+          "put",
+          "create",
+          "open",
+          "print",
+          "close",
+          "TestAssert"
+        ],
+        "_TestOpenPrintingBadDest@32": [
+          "put",
+          "open"
+        ]
+      },
+      "livecode/livecode/recursion.livecodescript": {
+        "TestSelfRecursion@19": [
+          "put",
+          "TestAssert",
+          "_DoSelfRecursion",
+          "tA",
+          "tB",
+          "_DoSelfRecursionRefs",
+          "_DoSelfRecursion_Private",
+          "_DoSelfRecursionRefs_Private"
+        ],
+        "_DoSelfRecursion@79": [
+          "put"
+        ],
+        "_DoSelfRecursionRefs@90": [
+          "put"
+        ],
+        "_DoSelfRecursionRefs_Private@112": [
+          "put"
+        ],
+        "_DoSelfRecursion_Private@101": [
+          "put"
+        ]
+      },
+      "livecode/livecode/repeat.livecodescript": {
+        "TestRepeatCount@31": [
+          "put",
+          "subtract",
+          "TestAssert"
+        ],
+        "TestRepeatForEachByte@110": [
+          "put",
+          "TestAssert"
+        ],
+        "TestRepeatForEachChar@130": [
+          "put",
+          "TestAssert",
+          "TestAssertBroken"
+        ],
+        "TestRepeatForEachDelimitedChunk@208": [
+          "put",
+          "TestAssert",
+          "TestAssertBroken",
+          "replace"
+        ],
+        "TestRepeatForEachElementInArray@75": [
+          "put",
+          "add",
+          "TestAssert"
+        ],
+        "TestRepeatForEachElementInSequence@95": [
+          "put",
+          "TestAssert"
+        ],
+        "TestRepeatForEachKeyInArray@40": [
+          "put",
+          "add",
+          "TestAssert"
+        ],
+        "TestRepeatForEachKeyInSequence@60": [
+          "put",
+          "TestAssertBroken"
+        ],
+        "TestRepeatForEachSegment@253": [
+          "put",
+          "TestAssert",
+          "TestAssertBroken"
+        ],
+        "TestRepeatForEachTrueWord@271": [
+          "put",
+          "TestAssert",
+          "TestAssertBroken"
+        ],
+        "TestRepeatForever@19": [
+          "put",
+          "add",
+          "TestAssert"
+        ]
+      },
+      "livecode/livecode/revdeploylibraryandroid.livecodescript": {
+        "__ABIArch@114": [],
+        "androidDevicesChanged@178": [
+          "put",
+          "revIDEDeployTargetsChanged"
+        ],
+        "configureJavaRootWindows@557": [
+          "put"
+        ],
+        "deployAutoconfigure@128": [
+          "put",
+          "set",
+          "deployAutoconfigureJDK"
+        ],
+        "deployAutoconfigureJDK@153": [
+          "configureJavaRootWindows",
+          "put"
+        ],
+        "deployAutoconfigureSDK@174": [],
+        "deployDo@43": [
+          "put",
+          "revStandaloneProgress",
+          "executeShellCommand",
+          "dispatch",
+          "pTargetStack",
+          "close",
+          "delete"
+        ],
+        "deployGetApiFromVersion@299": [
+          "put"
+        ],
+        "deployGetJDK@278": [],
+        "deployGetSDK@274": [],
+        "deployGetVersionsMap@284": [
+          "put"
+        ],
+        "deployInitialize@9": [
+          "deployAutoconfigure",
+          "revAndroidSetADBPath",
+          "androidDevicesChanged"
+        ],
+        "deployIsAvailable@31": [
+          "put"
+        ],
+        "deployIsValidJDK@195": [
+          "answer"
+        ],
+        "deployIsValidSDK@228": [],
+        "deployListTargets@20": [
+          "get",
+          "sort",
+          "put",
+          "delete"
+        ],
+        "deployRequiredSDK@220": [
+          "put"
+        ],
+        "deployTargetSdkVersion@216": [],
+        "doShellCommand@332": [
+          "set",
+          "put",
+          "replace",
+          "get"
+        ],
+        "executableName@456": [],
+        "executeShellCommand@317": [
+          "put",
+          "get"
+        ],
+        "getRegistryValue@572": [
+          "put",
+          "set"
+        ],
+        "listRegistryRecursive@595": [
+          "put",
+          "delete"
+        ],
+        "pathToAapt@482": [],
+        "pathToAdb@486": [
+          "put"
+        ],
+        "pathToCommonClasses@385": [
+          "put",
+          "filter"
+        ],
+        "pathToDex@513": [],
+        "pathToJar@541": [
+          "put"
+        ],
+        "pathToJarSigner@534": [
+          "put"
+        ],
+        "pathToJava@527": [
+          "put"
+        ],
+        "pathToJavaC@520": [
+          "put"
+        ],
+        "pathToPlatformTool@464": [
+          "put"
+        ],
+        "pathToPlayServices@548": [
+          "put"
+        ],
+        "pathToRootClasses@366": [],
+        "pathToRootPlatform@358": [
+          "put"
+        ],
+        "pathToSDKClasses@370": [
+          "put",
+          "filter"
+        ],
+        "pathToZipAlign@493": [
+          "put"
+        ],
+        "searchBuildTools@410": [
+          "put",
+          "set",
+          "sort"
+        ],
+        "searchMobileRuntimeFolder@445": [
+          "put"
+        ],
+        "searchTools@395": [
+          "put"
+        ]
+      },
+      "livecode/livecode/revdeploylibraryemscripten.livecodescript": {
+        "__deployBrowserSupportsPrivateMode@211": [],
+        "__deployGetBrowserArgs@207": [],
+        "__deployGetBrowserList@140": [
+          "_internal",
+          "put",
+          "queryRegistry",
+          "replace",
+          "split",
+          "set",
+          "get",
+          "combine"
+        ],
+        "__deployGetBrowserPrivateModeArgs@215": [],
+        "__deployLaunchURLInBrowser@239": [
+          "launch",
+          "put",
+          "set",
+          "get"
+        ],
+        "__wrapInQuotes@132": [],
+        "deployDo@63": [
+          "put",
+          "revStandaloneProgress",
+          "httpdStop",
+          "httpdStart",
+          "revDeleteFolder",
+          "create",
+          "dispatch",
+          "pTargetStack",
+          "__deployLaunchURLInBrowser",
+          "close"
+        ],
+        "deployEmscriptenNewHTTPRequest@286": [
+          "set",
+          "put",
+          "httpdResponse"
+        ],
+        "deployInitialize@25": [
+          "put",
+          "split",
+          "create"
+        ],
+        "deployIsAvailable@43": [
+          "get"
+        ],
+        "deployListTargets@48": [
+          "put",
+          "sort"
+        ]
+      },
+      "livecode/livecode/revdeploylibraryios.livecodescript": {
+        "deployAutoconfigureSDKs@611": [
+          "put",
+          "set",
+          "get",
+          "delete"
+        ],
+        "deployBuild@432": [],
+        "deployCheckLatestSDKIsInstalled@541": [
+          "put",
+          "get",
+          "replace"
+        ],
+        "deployDo@145": [
+          "put",
+          "create",
+          "get",
+          "sort",
+          "dispatch",
+          "pTargetStack",
+          "revStandaloneProgress",
+          "revIPhoneTerminateAppInSimulator",
+          "wait",
+          "revIDEDeployIOSKillOtherSimulators",
+          "revIPhoneSetToolset",
+          "revIPhoneSetSimulatorSDK",
+          "tBootedDevice",
+          "do",
+          "answer",
+          "close"
+        ],
+        "deployGetDeviceSDK@599": [],
+        "deployGetInvalidityMessage@521": [
+          "put"
+        ],
+        "deployGetIosMinimumVersions@61": [],
+        "deployGetIphoneOSes@25": [
+          "put",
+          "answer"
+        ],
+        "deployGetSDKVersions@581": [
+          "get",
+          "sort"
+        ],
+        "deployGetSimulatorFamilies@588": [],
+        "deployGetSimulatorVersions@574": [
+          "get",
+          "sort"
+        ],
+        "deployInitialize@68": [
+          "deployAutoconfigureSDKs",
+          "deployUpdateSDKs"
+        ],
+        "deployIsAvailable@78": [
+          "put"
+        ],
+        "deployIsValidSDK@667": [
+          "put",
+          "set",
+          "tSDKVersion"
+        ],
+        "deployListTargets@93": [
+          "put",
+          "delete",
+          "sort"
+        ],
+        "deploySanitizeSystemVersion@699": [
+          "set",
+          "get",
+          "delete",
+          "put",
+          "replace"
+        ],
+        "deployUpdateSDKs@455": [
+          "put",
+          "set",
+          "get",
+          "revIDEDeployTargetsChanged"
+        ],
+        "deployUsableIosSdk@20": [],
+        "revIDEDeployIOSGetSDKVersionFromSimulatorVersion@129": [
+          "put"
+        ],
+        "revIDEDeployIOSGetSimulatorVersionFromSDKVersion@115": [
+          "put"
+        ],
+        "revIDEDeployIOSKillOtherSimulators@440": [
+          "get",
+          "put"
+        ]
+      },
+      "livecode/livecode/revdocsparser.livecodescript": {
+        "__arrayElementRegex@1020": [],
+        "__elementRegex@1014": [],
+        "__formatParamsAsItalic@2356": [
+          "put"
+        ],
+        "__nameToKeyAndType@1165": [
+          "put"
+        ],
+        "__revDocsFormatCustomArrayAsJSON@2452": [],
+        "__revDocsFormatDisplaySyntaxArrayAsJSON@2365": [
+          "put",
+          "delete"
+        ],
+        "__revDocsFormatExamplesArrayAsJSON@2326": [
+          "put",
+          "delete"
+        ],
+        "__revDocsFormatParamArrayAsJSON@2293": [
+          "put",
+          "delete"
+        ],
+        "__revDocsFormatReferencesArrayAsJSON@2436": [
+          "put",
+          "get",
+          "delete"
+        ],
+        "__revDocsFormatSyntaxArrayAsJSON@2376": [
+          "put",
+          "delete"
+        ],
+        "__revDocsFormatValuesArrayAsJSON@2306": [
+          "put",
+          "delete"
+        ],
+        "__revDocsParamIsDefinedType@2190": [],
+        "__revDocsParseDirectoryToLibraryArray@756": [
+          "put",
+          "filter",
+          "revDocsParseFileToArray",
+          "add"
+        ],
+        "__tabs@2142": [
+          "put"
+        ],
+        "__updateParamsFromSyntaxLine@1355": [
+          "put"
+        ],
+        "addToList@2767": [
+          "put"
+        ],
+        "escape@2391": [
+          "replace"
+        ],
+        "extensionsFromType@745": [],
+        "formatSyntaxLine@1611": [
+          "put",
+          "delete",
+          "replace"
+        ],
+        "groupOrder@2838": [
+          "put"
+        ],
+        "groupOrderYaml@2860": [],
+        "keyValue@2387": [],
+        "log@733": [
+          "write"
+        ],
+        "logError@737": [
+          "log"
+        ],
+        "logWarning@741": [
+          "log"
+        ],
+        "outputArrayElement@2412": [],
+        "outputElement@2420": [
+          "put"
+        ],
+        "outputElementIfExists@2429": [],
+        "pushNotificationRegistrationError@2935": [],
+        "revDocsAPIDatabasePath@2584": [],
+        "revDocsArrayParamToJSON@2220": [
+          "put",
+          "delete"
+        ],
+        "revDocsCollectGlossarySynonyms@978": [
+          "put",
+          "get",
+          "filter",
+          "tLine"
+        ],
+        "revDocsCreateAPIJSON@2167": [
+          "put"
+        ],
+        "revDocsEnumParamToJSON@2242": [
+          "put",
+          "delete"
+        ],
+        "revDocsExtractDocBlocks@431": [
+          "put",
+          "delete",
+          "revDocsParseHandler",
+          "revDocsUpdateDocBlocks",
+          "revDocsUpdateDocBlocksForLCIDL",
+          "revDocsUpdateModularSyntaxDocBlocks",
+          "revDocsUpdateDocBlocksForProperty",
+          "logError"
+        ],
+        "revDocsExtractElements@1160": [],
+        "revDocsExtractElementsWithRegex@1029": [
+          "put",
+          "get",
+          "add",
+          "subtract",
+          "tInternalBlankLines",
+          "tNextElementName",
+          "delete"
+        ],
+        "revDocsFormatAPIAsJSON@281": [
+          "put"
+        ],
+        "revDocsFormatDocFileAsJSON@1363": [
+          "put"
+        ],
+        "revDocsFormatDocTextAsJSON@1369": [
+          "put"
+        ],
+        "revDocsFormatGuideDataAsJSON@2924": [
+          "put"
+        ],
+        "revDocsFormatInlineComments@793": [
+          "put",
+          "subtract",
+          "get",
+          "delete"
+        ],
+        "revDocsFormatLibrariesArrayAsJSON@171": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "revDocsFormatLibraryArrayAsJSON@2182": [
+          "put",
+          "pLibraryA"
+        ],
+        "revDocsFormatLibraryDataAsJSON@2477": [
+          "put",
+          "pDocDataA",
+          "logError",
+          "delete"
+        ],
+        "revDocsFormatLibraryDocArrayAsJSON@2150": [
+          "put",
+          "add",
+          "delete"
+        ],
+        "revDocsGenerateDocsFileFromModular@370": [],
+        "revDocsGenerateDocsFileFromModularFile@360": [
+          "put"
+        ],
+        "revDocsGenerateDocsFileFromText@374": [
+          "put",
+          "revDocsExtractDocBlocks",
+          "logWarning",
+          "logError"
+        ],
+        "revDocsGenerateDocsFilesFromBuiltIn@102": [
+          "put",
+          "filter",
+          "set",
+          "get",
+          "add"
+        ],
+        "revDocsGenerateDocsFilesFromModularDirectory@324": [
+          "put",
+          "filter",
+          "get",
+          "add"
+        ],
+        "revDocsGetBuiltinModuleList@58": [
+          "put",
+          "filter",
+          "set"
+        ],
+        "revDocsGroupElements@1403": [
+          "put",
+          "get",
+          "add"
+        ],
+        "revDocsGroupOrder@2864": [
+          "put",
+          "addToList"
+        ],
+        "revDocsGuideData@2792": [
+          "put",
+          "revDocsSplitMetadata",
+          "replace"
+        ],
+        "revDocsGuideDataFromFolder@2824": [
+          "put"
+        ],
+        "revDocsGuideNameFromFile@2787": [
+          "set"
+        ],
+        "revDocsInlineDocsParsingTest@54": [],
+        "revDocsItemListToJSONArray@2338": [
+          "put",
+          "delete"
+        ],
+        "revDocsListGuides@2815": [
+          "put",
+          "filter"
+        ],
+        "revDocsModifyForURL@2407": [
+          "replace"
+        ],
+        "revDocsOpenAPIDatabase@2588": [
+          "put"
+        ],
+        "revDocsOrderedGuideData@2885": [
+          "put",
+          "union",
+          "sort",
+          "addToList"
+        ],
+        "revDocsParseDescriptionForType@1930": [
+          "put"
+        ],
+        "revDocsParseDescriptionOfArray@2066": [
+          "put",
+          "get",
+          "subtract"
+        ],
+        "revDocsParseDescriptionOfEnum@2099": [
+          "put",
+          "add"
+        ],
+        "revDocsParseDictionaryToLibraryArray@237": [
+          "put",
+          "get",
+          "filter",
+          "wait",
+          "add"
+        ],
+        "revDocsParseDirectoryToLibraryArray@209": [
+          "put"
+        ],
+        "revDocsParseDocFile@1397": [
+          "put"
+        ],
+        "revDocsParseDocFileToLibraryArray@1380": [
+          "put"
+        ],
+        "revDocsParseDocText@1455": [
+          "put",
+          "get",
+          "add",
+          "logError",
+          "tParsedA",
+          "tKey",
+          "tEntryCount",
+          "delete",
+          "__updateParamsFromSyntaxLine"
+        ],
+        "revDocsParseDocTextToLibraryArray@1386": [
+          "put"
+        ],
+        "revDocsParseElements@1235": [
+          "put",
+          "__nameToKeyAndType",
+          "get",
+          "add",
+          "logWarning"
+        ],
+        "revDocsParseFileContentsToArray@300": [
+          "put",
+          "add"
+        ],
+        "revDocsParseFileToArray@292": [
+          "put"
+        ],
+        "revDocsParseHandler@1648": [
+          "get",
+          "put"
+        ],
+        "revDocsParseKeyValuePair@1951": [
+          "put"
+        ],
+        "revDocsParseReferences@1916": [
+          "put"
+        ],
+        "revDocsParseSubArray@1978": [
+          "put",
+          "delete",
+          "add",
+          "subtract",
+          "get"
+        ],
+        "revDocsParseYaml@2729": [
+          "put",
+          "set",
+          "add"
+        ],
+        "revDocsParseYamlList@2773": [
+          "set",
+          "put",
+          "addToList"
+        ],
+        "revDocsRemoveLibrary@2676": [
+          "put",
+          "revExecuteSQL"
+        ],
+        "revDocsSplitMetadata@2705": [
+          "put"
+        ],
+        "revDocsTypedParamToJSON@2258": [
+          "put",
+          "get"
+        ],
+        "revDocsUpdateDatabase@2599": [
+          "put",
+          "revExecuteSQL",
+          "revDocsUpdateLibrary"
+        ],
+        "revDocsUpdateDocBlocks@1770": [
+          "get",
+          "put",
+          "delete"
+        ],
+        "revDocsUpdateDocBlocksForLCIDL@1833": [
+          "split",
+          "put",
+          "delete",
+          "get"
+        ],
+        "revDocsUpdateDocBlocksForProperty@1673": [
+          "put"
+        ],
+        "revDocsUpdateLibrary@2639": [
+          "put",
+          "revExecuteSQL"
+        ],
+        "revDocsUpdateModularSyntaxDocBlocks@1681": [
+          "put",
+          "add",
+          "get",
+          "set",
+          "delete"
+        ],
+        "revDocsUtf8FileContents@2848": [
+          "put",
+          "replace"
+        ]
+      },
+      "livecode/livecode/revhtml5urllibrary.livecodescript": {
+        "__ulExtCallJS@425": [
+          "put",
+          "replace",
+          "do"
+        ],
+        "__ulExtCleanupURL@414": [
+          "put",
+          "__ulExtXMLHTTPDestroy",
+          "ulExtRemoveLoadingVars"
+        ],
+        "__ulExtIsValidXMLHTTP@249": [],
+        "__ulExtSetURLStatus@394": [
+          "ulExtSetErrorStatus",
+          "ulExtSetLoadStatus",
+          "ulSendCallback"
+        ],
+        "__ulExtXMLHTTPCancel@269": [
+          "get"
+        ],
+        "__ulExtXMLHTTPCreate@253": [
+          "get",
+          "put"
+        ],
+        "__ulExtXMLHTTPDestroy@259": [
+          "delete",
+          "get"
+        ],
+        "__ulExtXMLHTTPDestroyAll@243": [
+          "__ulExtXMLHTTPDestroy"
+        ],
+        "__ulExtXMLHTTPFromURL@239": [],
+        "__ulExtXMLHTTPGetRequestHeaders@289": [],
+        "__ulExtXMLHTTPGetResponse@297": [],
+        "__ulExtXMLHTTPGetResponseHeaders@293": [],
+        "__ulExtXMLHTTPGetStatus@301": [],
+        "__ulExtXMLHTTPGetStatusCode@305": [],
+        "__ulExtXMLHTTPGetURL@309": [],
+        "__ulExtXMLHTTPSend@265": [],
+        "__ulExtXMLHTTPSetHeaders@278": [
+          "set",
+          "get"
+        ],
+        "__ulExtXMLHTTPSetTimeout@274": [],
+        "__ulExtXMLHTTPToURL@235": [],
+        "extensionFinalize@34": [
+          "revSBRemoveDependencyForInclusion",
+          "libURLSetDriver"
+        ],
+        "extensionInitialize@20": [
+          "revSBAddDependencyForInclusion",
+          "libURLSetDriver"
+        ],
+        "ulExtCancelRequest@187": [
+          "__ulExtCleanupURL"
+        ],
+        "ulExtFollowHttpRedirects@202": [],
+        "ulExtFtpCommand@213": [],
+        "ulExtHandleRequest@88": [
+          "set",
+          "put",
+          "__ulExtSetURLStatus",
+          "__ulExtCleanupURL",
+          "__ulExtXMLHTTPSetTimeout",
+          "__ulExtXMLHTTPSetHeaders",
+          "__ulExtXMLHTTPSend",
+          "ulExtSetErrorStatus",
+          "ulExtSetLastRHHeaders",
+          "ulExtSetLastHTTPHeaders",
+          "ulExtSetData"
+        ],
+        "ulExtInitDriver@52": [
+          "set",
+          "do"
+        ],
+        "ulExtIsBlocked@76": [],
+        "ulExtRemoveDriver@67": [
+          "__ulExtXMLHTTPDestroyAll"
+        ],
+        "ulExtResetDriver@71": [
+          "ulExtRemoveDriver"
+        ],
+        "ulExtSetFtpListCommand@221": [],
+        "ulExtSetFtpMode@217": [],
+        "ulExtSetLogField@80": [],
+        "ulExtSetSSLVerification@195": [],
+        "ulExtXMLHTTPCallback@317": [
+          "__ulExtSetURLStatus",
+          "ulSendMessage",
+          "__ulExtCleanupURL",
+          "put",
+          "ulExtSetLastRHHeaders",
+          "ulExtSetLastHTTPHeaders",
+          "ulExtSetAsLoaded",
+          "ulExtSetErrorStatus",
+          "ulExtSetLoadStatus"
+        ]
+      },
+      "livecode/livecode/revliburl.livecodescript": {
+        "_AddProxyAuthToRequest@2011": [
+          "set",
+          "put",
+          "filter",
+          "delete"
+        ],
+        "_extractHost@4603": [
+          "put",
+          "set"
+        ],
+        "_printCharXTimes@4241": [
+          "put"
+        ],
+        "_proxyConfig_ConfigureBypassList@4675": [
+          "put",
+          "set",
+          "add",
+          "delete",
+          "libURLSetProxyBypassList",
+          "get",
+          "replace"
+        ],
+        "_proxyConfig_ExtractDomainFromNetExe@5034": [
+          "put",
+          "set",
+          "delete"
+        ],
+        "_proxyConfig_InitializePacFile@5013": [
+          "ulLogIt",
+          "put"
+        ],
+        "_proxyConfig_LocatePACFileUsingWPAD@4834": [
+          "set",
+          "put",
+          "ulLogIt",
+          "add",
+          "get",
+          "replace",
+          "delete"
+        ],
+        "_proxyConfig_ProcessPACURL@4932": [
+          "put",
+          "replace",
+          "get",
+          "delete",
+          "ulLogIt",
+          "set",
+          "_proxyConfig_InitializePacFile"
+        ],
+        "_proxyConfig_SetHTTPProxy@4658": [
+          "_proxyConfig_SetHTTPProxyUsingWPADAndPAC",
+          "put",
+          "_proxyConfig_SetHTTPProxyManually"
+        ],
+        "_proxyConfig_SetHTTPProxyManually@5074": [
+          "put",
+          "set",
+          "_proxyConfig_ProcessPACURL",
+          "ulLogIt",
+          "get",
+          "split"
+        ],
+        "_proxyConfig_SetHTTPProxyUsingWPADAndPAC@4736": [
+          "put",
+          "ulLogIt",
+          "_proxyConfig_ProcessPACURL"
+        ],
+        "_proxyConfig_SystemUsesWPAD@4776": [
+          "put",
+          "set",
+          "ulLogit"
+        ],
+        "_proxyForURL@5245": [
+          "ulLogIt",
+          "libURLInitializeProxy"
+        ],
+        "_proxyfromHTTPProxy@5307": [
+          "put"
+        ],
+        "_proxyfromPACofURL@5281": [
+          "get",
+          "set",
+          "put"
+        ],
+        "deleteUrl@399": [
+          "put",
+          "ulGetFormat",
+          "delete"
+        ],
+        "extensionFinalize@13": [
+          "remove",
+          "unloadExternalDriver"
+        ],
+        "extensionInitialize@4": [
+          "insert",
+          "initialiseCustomProps"
+        ],
+        "getCachedUrls@435": [
+          "put"
+        ],
+        "getUrl@260": [
+          "put",
+          "ulGetFormat",
+          "ulDecodeData",
+          "delete"
+        ],
+        "getUrlStatus@451": [
+          "put"
+        ],
+        "initialiseCustomProps@144": [
+          "put",
+          "split",
+          "set",
+          "x",
+          "replace"
+        ],
+        "isIPNumber@3989": [
+          "replace"
+        ],
+        "libURLInitializeProxy@4630": [
+          "put",
+          "_proxyConfig_SetHTTPProxy",
+          "_proxyConfig_ConfigureBypassList"
+        ],
+        "libURLSetProxyBypassList@5207": [
+          "replace",
+          "put"
+        ],
+        "libURLURLBypassesProxy@5212": [
+          "put",
+          "replace"
+        ],
+        "libUrlBasicAuthToken@3853": [
+          "get",
+          "replace"
+        ],
+        "libUrlCancel@3293": [
+          "ulExtResetDriver",
+          "put"
+        ],
+        "libUrlDownloadToFile@3456": [
+          "put",
+          "ulGetFormat",
+          "ulSendMessage",
+          "delete"
+        ],
+        "libUrlErrorData@3511": [],
+        "libUrlFollowHttpRedirects@3872": [
+          "ulExtFollowHttpRedirects",
+          "put"
+        ],
+        "libUrlFormData@3619": [
+          "put",
+          "add",
+          "delete"
+        ],
+        "libUrlFtpCommand@4365": [
+          "put",
+          "replace",
+          "get",
+          "delete",
+          "send"
+        ],
+        "libUrlFtpUpload@3352": [
+          "put",
+          "ulGetFormat",
+          "ulSendMessage",
+          "delete"
+        ],
+        "libUrlFtpUploadFile@3398": [
+          "put",
+          "ulGetFormat",
+          "ulSendMessage",
+          "delete"
+        ],
+        "libUrlLastHttpHeaders@3591": [],
+        "libUrlLastRhHeaders@3599": [],
+        "libUrlMultipartFormAddPart@3728": [
+          "put",
+          "delete",
+          "set"
+        ],
+        "libUrlMultipartFormData@3643": [
+          "put",
+          "sort",
+          "set",
+          "add"
+        ],
+        "libUrlResetAll@3271": [
+          "ulDeleteLocals",
+          "ulExtResetDriver",
+          "close",
+          "put",
+          "send"
+        ],
+        "libUrlSetAuthCallback@3772": [
+          "put",
+          "add",
+          "delete"
+        ],
+        "libUrlSetBehavior@107": [
+          "set"
+        ],
+        "libUrlSetCustomHttpHeaders@3595": [
+          "set"
+        ],
+        "libUrlSetDriver@88": [
+          "libUrlResetAll",
+          "unloadExternalDriver",
+          "put",
+          "send"
+        ],
+        "libUrlSetExpect100@3611": [
+          "put"
+        ],
+        "libUrlSetFtpListCommand@3530": [
+          "ulExtSetFtpListCommand",
+          "put"
+        ],
+        "libUrlSetFtpMode@3515": [
+          "ulExtSetFtpMode",
+          "put"
+        ],
+        "libUrlSetFtpStopTime@3603": [
+          "put"
+        ],
+        "libUrlSetLogField@3547": [
+          "put",
+          "ulExtSetLogField"
+        ],
+        "libUrlSetSSLVerification@3859": [
+          "ulExtSetSSLVerification",
+          "put"
+        ],
+        "libUrlSetStatusCallback@3576": [
+          "put"
+        ],
+        "libUrlVersion@3543": [],
+        "libUrl_authcb_Resend@3789": [
+          "put",
+          "get",
+          "post"
+        ],
+        "libUrl_authcb_SetAuthToken@3812": [
+          "put",
+          "get",
+          "set",
+          "filter",
+          "delete"
+        ],
+        "libraryStack@79": [
+          "initialiseCustomProps"
+        ],
+        "loadExternalDriver@115": [
+          "set",
+          "put",
+          "send"
+        ],
+        "loadUrl@181": [
+          "put",
+          "ulGetFormat",
+          "ulDecodeData",
+          "ulSendMessage",
+          "delete"
+        ],
+        "md5@171": [
+          "get"
+        ],
+        "postUrl@306": [
+          "put",
+          "ulGetFormat",
+          "delete"
+        ],
+        "putUrl@352": [
+          "put",
+          "ulGetFormat",
+          "delete"
+        ],
+        "resetAll@3315": [
+          "libUrlResetAll"
+        ],
+        "socketClosed@3115": [
+          "delete",
+          "ulLogIt",
+          "put",
+          "ulSendCallback",
+          "close"
+        ],
+        "socketError@3225": [
+          "ulLogit",
+          "put",
+          "ulHttpLateCleanUp"
+        ],
+        "socketTimeout@3184": [
+          "ulLogit",
+          "put",
+          "delete",
+          "close"
+        ],
+        "ulBuildHttpRequest@2044": [
+          "put",
+          "set",
+          "_AddProxyAuthToRequest",
+          "replace",
+          "delete"
+        ],
+        "ulCancelRequest@4119": [
+          "put",
+          "ulExtCancelRequest",
+          "ulStopRequest"
+        ],
+        "ulCleanUpFtp@4059": [
+          "put",
+          "ulCleanUpFtpLocals",
+          "delete",
+          "close"
+        ],
+        "ulCleanUpFtpLocals@4099": [
+          "delete"
+        ],
+        "ulCleanUpHttp@3996": [
+          "put",
+          "ulCleanUpHttpLocals",
+          "delete"
+        ],
+        "ulCleanUpHttpLocals@4025": [
+          "delete"
+        ],
+        "ulConnection@1750": [
+          "put"
+        ],
+        "ulDecodeData@1773": [
+          "put"
+        ],
+        "ulDeleteHttp@1608": [
+          "put",
+          "ulStartTickle",
+          "get",
+          "ulSendCallback",
+          "ulLogit",
+          "write",
+          "read",
+          "wait",
+          "ulHttpLateCleanUp",
+          "ulHttpEarlyCleanUp"
+        ],
+        "ulDeleteLocals@3303": [
+          "get",
+          "do"
+        ],
+        "ulDoProcess@1197": [
+          "ulLogIt",
+          "ulParseHeaders",
+          "put",
+          "delete",
+          "add",
+          "ulStoreData",
+          "ulSendCallback",
+          "subtract",
+          "secure",
+          "ulHttpRequest",
+          "ulDoProcessChunked",
+          "ulDoProcessNoLength"
+        ],
+        "ulDoProcessChunked@1401": [
+          "put",
+          "get",
+          "read",
+          "set",
+          "replace",
+          "delete",
+          "ulSendCallback",
+          "ulStoreData",
+          "add"
+        ],
+        "ulDoProcessLength@1342": [
+          "ulStoreData",
+          "add",
+          "put",
+          "ulSendCallback",
+          "delete",
+          "read"
+        ],
+        "ulDoProcessNoLength@1529": [
+          "ulStoreData",
+          "add",
+          "read",
+          "put",
+          "ulSendCallback",
+          "delete"
+        ],
+        "ulExitToTop@889": [],
+        "ulExtGetMaxPostWithoutExpect@5366": [],
+        "ulExtIsFileTransfer@5354": [],
+        "ulExtIsLoadReq@5350": [],
+        "ulExtRemoveLoadingVars@5341": [
+          "delete"
+        ],
+        "ulExtSetAsLoaded@5337": [
+          "put"
+        ],
+        "ulExtSetData@5346": [
+          "put"
+        ],
+        "ulExtSetErrorStatus@5333": [
+          "put"
+        ],
+        "ulExtSetLastHTTPHeaders@5358": [
+          "set"
+        ],
+        "ulExtSetLastRHHeaders@5362": [
+          "set"
+        ],
+        "ulExtSetLoadStatus@5329": [
+          "put"
+        ],
+        "ulFileLength@3942": [
+          "put",
+          "set",
+          "delete",
+          "split"
+        ],
+        "ulFormBoundary@4547": [
+          "put"
+        ],
+        "ulFtpCommand@4250": [
+          "put",
+          "ulLogit",
+          "write",
+          "read",
+          "wait"
+        ],
+        "ulFtpDelete@3083": [
+          "put",
+          "replace"
+        ],
+        "ulFtpEarlyExit@2342": [
+          "put",
+          "replace",
+          "close",
+          "delete",
+          "ulCleanUpFtp",
+          "ulSendMessage",
+          "send"
+        ],
+        "ulFtpGet@2497": [
+          "put",
+          "ulSendCallback",
+          "ulFtpSetError",
+          "close",
+          "delete",
+          "get",
+          "ulTransferActive",
+          "ulTransferPassive",
+          "wait",
+          "read",
+          "replace"
+        ],
+        "ulFtpGoodReply@4351": [
+          "put"
+        ],
+        "ulFtpLoad@2221": [
+          "put",
+          "ulNextFtpLoadRequest"
+        ],
+        "ulFtpLogon@4455": [
+          "put",
+          "ulStartTickle",
+          "get"
+        ],
+        "ulFtpRequest@2207": [
+          "ulFtpLoad",
+          "put",
+          "ulCleanUpFtpLocals",
+          "ulFtpSocket"
+        ],
+        "ulFtpSend@2789": [
+          "put",
+          "ulSendCallback",
+          "ulFtpSetError",
+          "set",
+          "delete",
+          "ulMakeDirectory",
+          "close",
+          "ulTransferActive",
+          "ulTransferPassive",
+          "wait",
+          "replace"
+        ],
+        "ulFtpSetError@2366": [
+          "replace",
+          "put"
+        ],
+        "ulFtpSocket@2282": [
+          "put",
+          "ulStartTickle",
+          "get",
+          "ulFtpEarlyExit",
+          "ulSendCallback",
+          "write",
+          "wait"
+        ],
+        "ulFtpStartPoint@2375": [
+          "set",
+          "put",
+          "replace",
+          "ulFtpSetError",
+          "close",
+          "delete",
+          "ulSendCallback",
+          "open",
+          "ulFtpGet",
+          "ulFtpSend",
+          "ulFtpDelete",
+          "wait",
+          "send",
+          "seek",
+          "ulCleanUpFtp",
+          "ulSendMessage"
+        ],
+        "ulFtpStopWatch@3321": [
+          "put",
+          "delete",
+          "get",
+          "close",
+          "add",
+          "send"
+        ],
+        "ulFtpWaitResponse@4276": [
+          "put",
+          "read",
+          "wait"
+        ],
+        "ulGetCaller@4594": [
+          "get",
+          "delete"
+        ],
+        "ulGetData@2769": [
+          "put",
+          "ulStoreData",
+          "add",
+          "ulSendCallback",
+          "read"
+        ],
+        "ulGetFormat@457": [
+          "put",
+          "delete",
+          "ulLogIt",
+          "replace",
+          "set",
+          "add",
+          "ulExtHandleRequest",
+          "get",
+          "ulHostNameToAddressCallback",
+          "wait"
+        ],
+        "ulGetFtpReply@4289": [
+          "ulLogIt",
+          "put",
+          "get",
+          "read"
+        ],
+        "ulGetHttp@814": [
+          "put",
+          "ulStartTickle",
+          "get",
+          "ulSendCallback",
+          "open",
+          "ulLogit",
+          "write",
+          "wait",
+          "ulHttpEarlyCleanUp"
+        ],
+        "ulGetHttpHeader@1819": [
+          "put",
+          "delete",
+          "ulLogit"
+        ],
+        "ulGotSocket@4534": [
+          "put"
+        ],
+        "ulHandleAuth@968": [
+          "put",
+          "add",
+          "close",
+          "ulSendAuthMessage",
+          "subtract"
+        ],
+        "ulHostNameToAddressCallback@641": [
+          "put",
+          "delete",
+          "ulSendMessage",
+          "ulHttpRequest",
+          "ulFtpRequest",
+          "subtract"
+        ],
+        "ulHttpEarlyCleanUp@865": [
+          "put",
+          "ulCleanUpHttp",
+          "ulExitToTop",
+          "ulSendMessage",
+          "send"
+        ],
+        "ulHttpLateCleanUp@1091": [
+          "close",
+          "put",
+          "ulCleanUpHttp",
+          "delete",
+          "ulSendMessage",
+          "send"
+        ],
+        "ulHttpLoad@752": [
+          "put",
+          "ulNextHttpLoadRequest"
+        ],
+        "ulHttpRequest@731": [
+          "ulHttpLoad",
+          "ulGetHttp",
+          "ulDeleteHttp",
+          "ulPutHttp",
+          "ulPostHttp"
+        ],
+        "ulIsSecure@4530": [],
+        "ulLogIt@3962": [
+          "put",
+          "do"
+        ],
+        "ulMakeDirectory@2929": [
+          "set",
+          "put",
+          "delete"
+        ],
+        "ulNextData@4172": [
+          "put",
+          "delete",
+          "read",
+          "ulStopRequest"
+        ],
+        "ulNextFtpLoadRequest@2241": [
+          "put",
+          "wait",
+          "delete",
+          "ulFtpSocket",
+          "ulCleanUpFtpLocals",
+          "send"
+        ],
+        "ulNextHttpLoadRequest@771": [
+          "put",
+          "wait",
+          "delete",
+          "ulGetHttp",
+          "ulCleanUpHttpLocals",
+          "send"
+        ],
+        "ulNormaliseEncoding@1766": [
+          "replace"
+        ],
+        "ulOpenSocket@4489": [
+          "put",
+          "open",
+          "send",
+          "wait",
+          "cancel",
+          "delete",
+          "close"
+        ],
+        "ulParseHeaders@1035": [
+          "set",
+          "filter",
+          "put"
+        ],
+        "ulPortMessageGet@2753": [
+          "put",
+          "read",
+          "ulFtpSetError"
+        ],
+        "ulPortMessageSend@2970": [
+          "put",
+          "add",
+          "write",
+          "close",
+          "delete"
+        ],
+        "ulPostHttp@1650": [
+          "put",
+          "ulStartTickle",
+          "get",
+          "ulSendCallback",
+          "ulLogit",
+          "write",
+          "wait",
+          "ulHandleAuth",
+          "close",
+          "ulHttpLateCleanUp",
+          "ulRemoveAuthSocketRefs",
+          "ulHttpEarlyCleanUp"
+        ],
+        "ulPostResponse@1713": [
+          "read"
+        ],
+        "ulPutHttp@1893": [
+          "put",
+          "ulStartTickle",
+          "get",
+          "ulSendCallback",
+          "ulLogit",
+          "write",
+          "wait",
+          "ulHandleAuth",
+          "close",
+          "ulHttpLateCleanUp",
+          "ulRemoveAuthSocketRefs",
+          "ulHttpEarlyCleanUp"
+        ],
+        "ulReadPostResponse@1717": [
+          "put",
+          "ulGetHttpHeader",
+          "ulWriteSome",
+          "ulParseHeaders"
+        ],
+        "ulReadmore@1128": [
+          "put",
+          "delete",
+          "ulLogit",
+          "get",
+          "ulDoProcess",
+          "read"
+        ],
+        "ulRemoveAuthSocketRefs@953": [
+          "put",
+          "delete"
+        ],
+        "ulSendAuthMessage@3885": [
+          "put",
+          "add",
+          "send"
+        ],
+        "ulSendCallback@3924": [
+          "put",
+          "send"
+        ],
+        "ulSendDataP@3033": [
+          "put",
+          "add",
+          "write",
+          "close",
+          "delete"
+        ],
+        "ulSendMessage@3906": [
+          "put",
+          "replace",
+          "send",
+          "delete"
+        ],
+        "ulSocketTimeout@4538": [
+          "put",
+          "send"
+        ],
+        "ulStartRead@893": [
+          "put",
+          "ulSendCallback",
+          "read",
+          "wait",
+          "ulHandleAuth",
+          "close",
+          "ulHttpLateCleanUp",
+          "ulRemoveAuthSocketRefs"
+        ],
+        "ulStartTickle@3971": [
+          "put",
+          "send"
+        ],
+        "ulStopRequest@4133": [
+          "put",
+          "delete"
+        ],
+        "ulStoreData@4156": [
+          "write",
+          "put",
+          "ulStopRequest"
+        ],
+        "ulStripUrl@4190": [
+          "put",
+          "delete"
+        ],
+        "ulSubForm@4556": [
+          "put",
+          "add",
+          "set"
+        ],
+        "ulTickleMe@3980": [
+          "send",
+          "put"
+        ],
+        "ulTransferActive@2717": [
+          "put",
+          "add",
+          "replace",
+          "accept",
+          "ulFtpSetError"
+        ],
+        "ulTransferCompleteResponse@4318": [
+          "put",
+          "read",
+          "wait"
+        ],
+        "ulTransferPassive@2682": [
+          "set",
+          "put",
+          "ulFtpSetError",
+          "replace",
+          "get"
+        ],
+        "ulWhichSocket@1956": [
+          "put",
+          "set",
+          "add",
+          "ulLogit",
+          "delete"
+        ],
+        "ulWriteMoreA@3004": [
+          "put",
+          "add",
+          "ulSendCallback",
+          "write",
+          "close",
+          "delete"
+        ],
+        "ulWriteMoreP@3056": [
+          "put",
+          "add",
+          "ulSendCallback",
+          "write",
+          "close",
+          "delete"
+        ],
+        "ulWriteOver@1887": [
+          "put",
+          "read"
+        ],
+        "ulWriteSome@1853": [
+          "put",
+          "get",
+          "write",
+          "wait",
+          "add",
+          "ulSendCallback"
+        ],
+        "ul_PrintKeys@4221": [
+          "put",
+          "sort"
+        ],
+        "ul_TraceLocals@4204": [
+          "put",
+          "do"
+        ],
+        "unloadExternalDriver@132": [
+          "ulExtRemoveDriver",
+          "put",
+          "set"
+        ],
+        "unloadUrl@239": [
+          "put",
+          "delete",
+          "ulCancelRequest"
+        ]
+      },
+      "livecode/livecode/revsaveasandroidstandalone.livecodescript": {
+        "ConvertArrayDimensionToXML@2062": [
+          "put",
+          "replace",
+          "revSetXMLAttribute",
+          "EncodeString",
+          "pArrayEncoding",
+          "revPutIntoXMLNode",
+          "add",
+          "revAddXMLNode",
+          "pNode",
+          "tChildNode"
+        ],
+        "ConvertArrayToXML@2012": [
+          "put",
+          "pStoreEncodedAs",
+          "replace",
+          "ConvertArrayDimensionToXML",
+          "tName",
+          "revDeleteXMLTree",
+          "revXMLText"
+        ],
+        "ConvertXMLNodeToArray@2122": [
+          "put",
+          "split",
+          "set",
+          "add"
+        ],
+        "ConvertXMLToArray@1952": [
+          "put",
+          "revDeleteXMLTree"
+        ],
+        "ConvertXMLTreeToArray@1989": [],
+        "EncodeString@2167": [
+          "put"
+        ],
+        "FindEndOfBlockIndex@1867": [],
+        "FindIndex@1858": [],
+        "MergeManifestArray@1877": [
+          "put",
+          "tData",
+          "xManifestArrayA",
+          "insertIntoList",
+          "add"
+        ],
+        "MergeManifestArrays@1848": [
+          "MergeManifestArray"
+        ],
+        "__ArchABI@105": [],
+        "addAssetsFromFolderToArchive@1340": [
+          "set",
+          "delete",
+          "put",
+          "revZipAddUncompressedItemWithFile"
+        ],
+        "addAssetsToArchive@1288": [
+          "put",
+          "revZipAddUncompressedItemWithFile",
+          "addAssetsFromFolderToArchive",
+          "revZipAddUncompressedItemWithData",
+          "set"
+        ],
+        "addExternalFromFile@1398": [
+          "set",
+          "get",
+          "put",
+          "revZipOpenArchive",
+          "filter",
+          "revZipExtractItemToFile",
+          "pClassesFolder",
+          "pArchLibsFolders",
+          "revZipCloseArchive"
+        ],
+        "addExternalFromFolder@1468": [
+          "set",
+          "get",
+          "put",
+          "filter",
+          "revSBCopyFile",
+          "pClassesFolder",
+          "tClassesFile",
+          "tLibFileA"
+        ],
+        "addPlayServiceAARsToSettings@1212": [
+          "put",
+          "set",
+          "delete",
+          "tPlayVersion",
+          "appendToStringList"
+        ],
+        "androidCreateAppManifest@1837": [
+          "put",
+          "appendToList",
+          "MergeManifestArrays"
+        ],
+        "androidManifestToArray@1933": [
+          "put"
+        ],
+        "appendToList@1563": [
+          "get",
+          "put"
+        ],
+        "appendToStringList@1204": [
+          "put"
+        ],
+        "badAndroidApiMessage@101": [],
+        "buildAPK@61": [
+          "put",
+          "executeShellCommand"
+        ],
+        "doShellCommand@1609": [
+          "set",
+          "put",
+          "replace",
+          "write",
+          "get"
+        ],
+        "escapeLabel@1145": [
+          "replace"
+        ],
+        "executeAdbCommand@1551": [
+          "put",
+          "get"
+        ],
+        "executeShellCommand@1585": [
+          "appendToList",
+          "executeShellCommandWithParams"
+        ],
+        "executeShellCommandWithParams@1595": [
+          "put",
+          "get"
+        ],
+        "expandAARsAndComputeSettings@1237": [
+          "put",
+          "add",
+          "revSBEnsureFolder",
+          "set",
+          "executeShellCommand",
+          "updateSettingsForExtractedAAR"
+        ],
+        "fileIsZipArchive@1383": [
+          "open",
+          "read",
+          "close"
+        ],
+        "generateResourceClasses@1168": [
+          "pManifest",
+          "put",
+          "revSBEnsureFolder",
+          "executeShellCommand",
+          "tOutputFolder",
+          "processAaptResult",
+          "filter"
+        ],
+        "insertIntoList@1572": [
+          "put"
+        ],
+        "mapFilePath@1722": [
+          "set",
+          "put"
+        ],
+        "pathIsRelative@52": [],
+        "pathToAapt@1662": [
+          "dispatch"
+        ],
+        "pathToAdb@1667": [
+          "dispatch"
+        ],
+        "pathToCommonClasses@1657": [
+          "dispatch"
+        ],
+        "pathToDex@1688": [
+          "dispatch"
+        ],
+        "pathToJar@1708": [
+          "dispatch"
+        ],
+        "pathToJarSigner@1703": [
+          "dispatch"
+        ],
+        "pathToJava@1698": [
+          "dispatch"
+        ],
+        "pathToJavaC@1693": [
+          "dispatch"
+        ],
+        "pathToPlayServices@1713": [
+          "dispatch"
+        ],
+        "pathToRepoAndroidBinaries@1678": [
+          "put"
+        ],
+        "pathToRootClasses@1647": [
+          "dispatch"
+        ],
+        "pathToSDKClasses@1652": [
+          "dispatch"
+        ],
+        "pathToZipAlign@1672": [
+          "dispatch"
+        ],
+        "prependToList@1568": [
+          "insertIntoList"
+        ],
+        "processAaptResult@1156": [
+          "delete"
+        ],
+        "revMobileRuntimeFolder@1527": [
+          "put"
+        ],
+        "revSaveAsMobileStandalone@8": [
+          "put",
+          "dispatch",
+          "revSaveAsMobileStandaloneMain"
+        ],
+        "revSaveAsMobileStandaloneMain@121": [
+          "put",
+          "combine",
+          "dispatch",
+          "revSBSearchForInclusions",
+          "revSBUpdateForDependencies",
+          "revSBEnsurePerExtensionSettings",
+          "revSBRemoveInclusions",
+          "revSBConvertSettingsForPlatform",
+          "set",
+          "delete",
+          "lock",
+          "revSBRelativeStackFilesList",
+          "unlock",
+          "create",
+          "revSBEnsureFolder",
+          "revStandaloneProgress",
+          "revSBUpdateSettingsForExtensions",
+          "revSBResolveCopyFilesList",
+          "addPlayServiceAARsToSettings",
+          "expandAARsAndComputeSettings",
+          "appendToStringList",
+          "replace",
+          "get",
+          "appendToList",
+          "executeShellCommand",
+          "add",
+          "generateResourceClasses",
+          "tManifestFile",
+          "split",
+          "executeShellCommandWithParams",
+          "filter",
+          "with",
+          "url",
+          "revSBUpdateDeployParams",
+          "_internal",
+          "tAarResFolderOpts",
+          "processAaptResult",
+          "revZipOpenArchive",
+          "addAssetsToArchive",
+          "revZipCloseArchive",
+          "buildAPK",
+          "ask"
+        ],
+        "targetSDKVersion@1642": [
+          "dispatch"
+        ],
+        "updateMinimumAPI@82": [
+          "put",
+          "answer",
+          "pVersionSet",
+          "with",
+          "titled"
+        ],
+        "updateSettingsForExtractedAAR@1255": [
+          "put",
+          "appendToStringList"
+        ]
+      },
+      "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": {
+        "getEngineFiles@498": [
+          "put"
+        ],
+        "getEngineType@611": [],
+        "getHtmlTemplateFile@528": [],
+        "getPreparedStackAsData@314": [
+          "put",
+          "set",
+          "delete",
+          "lock",
+          "save",
+          "revert",
+          "unlock",
+          "open",
+          "read",
+          "close"
+        ],
+        "getRepoBinariesFolder@566": [],
+        "getRepoResourceFolder@571": [],
+        "getRuntimeFolder@539": [
+          "put"
+        ],
+        "getStandaloneTemplateFiles@521": [],
+        "getStandaloneTemplateFolder@514": [],
+        "getStartupScript@244": [
+          "put",
+          "open",
+          "read",
+          "close",
+          "replace"
+        ],
+        "getStartupTemplateFile@534": [],
+        "getTemporaryBuildFile@577": [
+          "put"
+        ],
+        "isCommercialDeployment@602": [],
+        "isPermittedDeployment@593": [],
+        "logDebug@21": [
+          "write"
+        ],
+        "mapBinPath@400": [],
+        "mapResPath@416": [],
+        "revGetEmscriptenFiles@492": [],
+        "revSaveAsEmscriptenStandalone@29": [
+          "logDebug",
+          "put",
+          "set",
+          "revStandaloneResetWarnings",
+          "revSBSearchForInclusions",
+          "revSBUpdateForDependencies",
+          "revSBUpdateSettingsForExtensions",
+          "revSBResolveCopyFilesList",
+          "revSBUpdateDeployParams",
+          "revStandaloneProgress",
+          "revZipOpenArchive",
+          "revZipAddUncompressedItemWithFile",
+          "storeDeployedStack",
+          "storeAssets",
+          "revZipCloseArchive",
+          "revSBCopyFileToFolder",
+          "revSBCopyFileToFile",
+          "revDeleteFolder"
+        ],
+        "scanFolder@430": [
+          "put",
+          "revIDEPushDefaultFolder",
+          "scanFolder_recurse",
+          "revIDEPopDefaultFolder"
+        ],
+        "scanFolder_recurse@457": [
+          "add",
+          "put",
+          "set"
+        ],
+        "storeAssets@270": [
+          "put",
+          "add",
+          "logDebug",
+          "revZipAddUncompressedItemWithFile"
+        ],
+        "storeDeployedStack@187": [
+          "logDebug",
+          "put",
+          "_internal",
+          "open",
+          "read",
+          "close",
+          "revZipAddUncompressedItemWithData",
+          "delete"
+        ]
+      },
+      "livecode/livecode/stdlib__arithmetic.lcb": {
+        "ModInvariantDiagnostic@129": [
+          "test",
+          "pZ",
+          "pR"
+        ],
+        "ModInvariantInteger@137": [
+          "put",
+          "ModInvariantDiagnostic"
+        ],
+        "ModInvariantReal@148": [
+          "put",
+          "ModInvariantDiagnostic"
+        ],
+        "TestAdd@29": [
+          "put",
+          "add",
+          "test",
+          "broken"
+        ],
+        "TestDivide@104": [
+          "put",
+          "divide",
+          "test",
+          "broken"
+        ],
+        "TestFormatString@210": [
+          "test",
+          "format"
+        ],
+        "TestGreaterThan@178": [
+          "test"
+        ],
+        "TestGreaterThanEqual@186": [
+          "test"
+        ],
+        "TestLessThan@194": [
+          "test"
+        ],
+        "TestLessThanEqual@202": [
+          "test"
+        ],
+        "TestModInteger@159": [
+          "broken",
+          "test"
+        ],
+        "TestMultiply@83": [
+          "put",
+          "multiply",
+          "test"
+        ],
+        "TestParseString@224": [
+          "test",
+          "parse"
+        ],
+        "TestParseStringList@237": [
+          "test",
+          "parse",
+          "put"
+        ],
+        "TestSubtract@56": [
+          "put",
+          "subtract",
+          "test",
+          "broken"
+        ],
+        "TestUnarySigns@20": [
+          "put",
+          "test"
+        ],
+        "TestWrap@171": [
+          "test"
+        ]
+      },
+      "livecode/livecode/stdlib__array.lcb": {
+        "TestIsAmongTheElementsOf@29": [
+          "put",
+          "test"
+        ],
+        "TestSubscriptPrecedence@20": [
+          "put",
+          "test"
+        ]
+      },
+      "livecode/livecode/stdlib__assert.lcb": {
+        "testExpect@25": [
+          "test",
+          "MCUnitTestHandlerThrows"
+        ],
+        "testExpectReason_Fail@20": [
+          "expect"
+        ],
+        "testExpectReason_Pass@15": [
+          "expect"
+        ],
+        "testExpect_Fail@10": [
+          "expect"
+        ],
+        "testExpect_Pass@5": [
+          "expect"
+        ]
+      },
+      "livecode/livecode/stdlib__bitwise.lcb": {
+        "TestAnd@23": [
+          "test"
+        ],
+        "TestNot@35": [
+          "test"
+        ],
+        "TestOr@29": [
+          "test"
+        ],
+        "TestShift@45": [
+          "test",
+          "skip",
+          "MCUnitTestHandlerThrows"
+        ],
+        "TestShift_OverflowNegative@42": [],
+        "TestShift_OverflowPositive@39": []
+      },
+      "livecode/livecode/stdlib__byte.lcb": {
+        "EncodeUTF8@317": [
+          "MCStringEncode"
+        ],
+        "TestByteWithCode@37": [
+          "put",
+          "test",
+          "MCUnitTestHandlerThrows"
+        ],
+        "TestByteWithCode_Negative@31": [],
+        "TestByteWithCode_Overflow@34": [],
+        "TestCodeOfByte@58": [
+          "test",
+          "MCUnitTestHandlerThrows"
+        ],
+        "TestCodeOfByte_Empty@53": [
+          "put"
+        ],
+        "TestCodeOfByte_Long@47": [
+          "put"
+        ],
+        "TestEmpty@23": [
+          "test"
+        ],
+        "TestFirstOffsetAfter_SingleInvalidNegative@153": [
+          "get"
+        ],
+        "TestFirstOffsetAfter_SingleInvalidPositive@149": [
+          "get"
+        ],
+        "TestFirstOffsetBefore_SingleInvalidNegative@238": [
+          "get"
+        ],
+        "TestFirstOffsetBefore_SingleInvalidPositive@234": [
+          "get"
+        ],
+        "TestLastOffsetAfter_SingleInvalidNegative@161": [
+          "get"
+        ],
+        "TestLastOffsetAfter_SingleInvalidPositive@157": [
+          "get"
+        ],
+        "TestLastOffsetBefore_SingleInvalidNegative@246": [
+          "get"
+        ],
+        "TestLastOffsetBefore_SingleInvalidPositive@242": [
+          "get"
+        ],
+        "TestOffset@69": [
+          "put",
+          "test"
+        ],
+        "TestOffsetAfter@107": [
+          "put",
+          "test",
+          "MCUnitTestHandlerThrows"
+        ],
+        "TestOffsetAfterZero@165": [
+          "put",
+          "test"
+        ],
+        "TestOffsetAfter_SingleInvalidNegative@145": [
+          "get"
+        ],
+        "TestOffsetAfter_SingleInvalidPositive@141": [
+          "get"
+        ],
+        "TestOffsetBefore@192": [
+          "put",
+          "test",
+          "MCUnitTestHandlerThrows"
+        ],
+        "TestOffsetBeforeZero@250": [
+          "put",
+          "test"
+        ],
+        "TestOffsetBefore_SingleInvalidNegative@230": [
+          "get"
+        ],
+        "TestOffsetBefore_SingleInvalidPositive@226": [
+          "get"
+        ],
+        "TestReverse@279": [
+          "put",
+          "reverse",
+          "test"
+        ]
+      },
+      "livecode/livecode/testlib.lcb": {
+        "TestUnitTestHandlerDoesntThrow@26": [
+          "MCUnitTestHandlerDoesntThrow"
+        ],
+        "TestUnitTestHandlerThrows@13": [
+          "MCUnitTestHandlerThrows"
+        ],
+        "_DoesntThrow2@22": [],
+        "_DoesntThrow@18": [],
+        "_Throws2@9": [],
+        "_Throws@5": []
+      },
+      "livecode/livecode/trivial.livecodescript": {
+        "TestTrivialBroken@30": [
+          "TestAssertBroken"
+        ],
+        "TestTrivialFail@34": [],
+        "TestTrivialPass@26": [
+          "TestAssert"
+        ],
+        "TestTrivialSkip@22": [
+          "TestSkip"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "livecode"
+}

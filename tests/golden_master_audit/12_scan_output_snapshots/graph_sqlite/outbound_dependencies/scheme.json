@@ -1,0 +1,18 @@
+{
+  "items": {
+    "scheme/racket/cpnanopass.ss": "4970213e41be",
+    "scheme/racket/eval.c": "86532ccb7824",
+    "scheme/racket/fun.c": "b255a11b63c8",
+    "scheme/racket/io.ss": "11db1dcb389a",
+    "scheme/racket/schemify.rkt": "b6d0188fdd6e",
+    "scheme/racket/thread.rkt": "77e9aa50c888",
+    "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": "f8bc54a3304b",
+    "scheme/racket_scheme/racket_src_cs_demo_expander.ss": "3184b6b5af9d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "scheme"
+}

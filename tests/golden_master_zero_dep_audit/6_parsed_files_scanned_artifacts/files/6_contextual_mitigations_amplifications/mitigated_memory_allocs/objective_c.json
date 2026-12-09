@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": "1 instances",
+      "objective-c/worldwideweb/HText.c": "3 instances",
+      "objective-c/worldwideweb/HyperManager.m": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "objective-c"
+}

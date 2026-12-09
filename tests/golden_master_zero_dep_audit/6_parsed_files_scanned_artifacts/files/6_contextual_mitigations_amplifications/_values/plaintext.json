@@ -1,0 +1,28 @@
+{
+  "groups": {
+    "plaintext": {
+      "plaintext/SOURCES.md": "None Detected"
+    },
+    "plaintext/ansible": {
+      "plaintext/ansible/COPYING": "None Detected",
+      "plaintext/ansible/requirements.txt": "None Detected"
+    },
+    "plaintext/cpython/Lib/test/tokenizedata": {
+      "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": "None Detected"
+    },
+    "plaintext/cpython/Tools/unittestgui": {
+      "plaintext/cpython/Tools/unittestgui/README.txt": "None Detected"
+    },
+    "plaintext/opencv/data": {
+      "plaintext/opencv/data/CMakeLists.txt": "None Detected"
+    },
+    "plaintext/opencv/include": {
+      "plaintext/opencv/include/CMakeLists.txt": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "plaintext"
+}

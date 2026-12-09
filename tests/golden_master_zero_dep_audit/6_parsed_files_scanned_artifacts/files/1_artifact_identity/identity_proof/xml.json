@@ -1,0 +1,52 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": "Prose Extension (.md)"
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": "Single Indicator (Ext: .cls)",
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": "Single Indicator (Ext: .xml)",
+      "xml/apex/IterationRecipes_Tests.cls": "Single Indicator (Ext: .cls)",
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": "Single Indicator (Ext: .xml)",
+      "xml/apex/LICENSE.md": "Prose Extension (.md)",
+      "xml/apex/ListSortingRecipes_Tests.cls": "Single Indicator (Ext: .cls)",
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": "Single Indicator (Ext: .xml)"
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": "Prose Extension (.txt)",
+      "xml/jenkins/XStreamDOMTest.data1.xml": "Single Indicator (Ext: .xml)",
+      "xml/jenkins/XStreamDOMTest.data2.xml": "Single Indicator (Ext: .xml)",
+      "xml/jenkins/excludesFilter.xml": "Single Indicator (Ext: .xml)"
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": "Ecosystem Consensus Lock (75% Local Dominance)"
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": "Single Indicator (Ext: .xml)",
+      "xml/odoo/views/test_orm_views.xml": "Single Indicator (Ext: .xml)",
+      "xml/odoo/views/views.xml": "Single Indicator (Ext: .xml)"
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": "Single Indicator (Ext: .cs)",
+      "xml/powertoys/MainWindow.xaml.cs": "Single Indicator (Ext: .cs)"
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": "Prose Extension (.txt)"
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": "Metadata Anchor (pom.xml)"
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": "Metadata Anchor (pom.xml)"
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": "Metadata Anchor (pom.xml)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "xml"
+}

@@ -1,0 +1,75 @@
+{
+  "groups": {
+    "hlo": {
+      "hlo/SOURCES.md": {}
+    },
+    "hlo/xla/gpu_emitters": {
+      "hlo/xla/gpu_emitters/f4e2m1fn_intrinsics.hlo": {
+        "file_cluster_0": 8.755,
+        "file_cluster_1": 100.564,
+        "file_cluster_10": 6.703,
+        "file_cluster_11": 6.603,
+        "file_cluster_12": 9.08,
+        "file_cluster_13": 6.339,
+        "file_cluster_14": 20.21,
+        "file_cluster_15": 6.511,
+        "file_cluster_16": 7.335,
+        "file_cluster_17": 5.149,
+        "file_cluster_2": 2.39,
+        "file_cluster_3": 53.338,
+        "file_cluster_4": 12.065,
+        "file_cluster_5": 13.102,
+        "file_cluster_6": 19.633,
+        "file_cluster_7": 12.21,
+        "file_cluster_8": 31.935,
+        "file_cluster_9": 10.962
+      },
+      "hlo/xla/gpu_emitters/reduction_groups_two_in_same_group.hlo": {
+        "file_cluster_0": 8.658,
+        "file_cluster_1": 100.552,
+        "file_cluster_10": 6.57,
+        "file_cluster_11": 6.473,
+        "file_cluster_12": 8.937,
+        "file_cluster_13": 6.213,
+        "file_cluster_14": 20.177,
+        "file_cluster_15": 6.343,
+        "file_cluster_16": 7.143,
+        "file_cluster_17": 4.933,
+        "file_cluster_2": 1.976,
+        "file_cluster_3": 53.311,
+        "file_cluster_4": 11.905,
+        "file_cluster_5": 13.02,
+        "file_cluster_6": 19.541,
+        "file_cluster_7": 12.158,
+        "file_cluster_8": 31.884,
+        "file_cluster_9": 10.875
+      },
+      "hlo/xla/gpu_emitters/side_output.hlo": {
+        "file_cluster_0": 8.715,
+        "file_cluster_1": 100.558,
+        "file_cluster_10": 6.646,
+        "file_cluster_11": 6.554,
+        "file_cluster_12": 9.015,
+        "file_cluster_13": 6.291,
+        "file_cluster_14": 20.195,
+        "file_cluster_15": 6.442,
+        "file_cluster_16": 7.255,
+        "file_cluster_17": 5.085,
+        "file_cluster_2": 2.249,
+        "file_cluster_3": 53.326,
+        "file_cluster_4": 11.992,
+        "file_cluster_5": 13.065,
+        "file_cluster_6": 19.591,
+        "file_cluster_7": 12.187,
+        "file_cluster_8": 31.911,
+        "file_cluster_9": 10.923
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Fingerprint"
+  ],
+  "shard": "hlo"
+}

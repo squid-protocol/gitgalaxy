@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hcl": {
+      "hcl/SOURCES.md": "Markdown"
+    },
+    "hcl/terraform_aws_vpc": {
+      "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_complete_main.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_complete_outputs.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_complete_variables.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_complete_versions.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipam_main.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipam_variables.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipam_versions.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_issues_main.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_issues_outputs.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_issues_variables.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_issues_versions.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": "Hcl",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": "Hcl"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "hcl"
+}

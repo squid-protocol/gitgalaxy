@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": "None Detected"
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": "None Detected",
+      "elixir/elixir_stdlib/agent.ex": "None Detected",
+      "elixir/elixir_stdlib/agent_server.ex": "None Detected",
+      "elixir/elixir_stdlib/application.ex": "None Detected",
+      "elixir/elixir_stdlib/atom.ex": "None Detected",
+      "elixir/elixir_stdlib/base.ex": "None Detected",
+      "elixir/elixir_stdlib/behaviour.ex": "None Detected",
+      "elixir/elixir_stdlib/bitwise.ex": "None Detected",
+      "elixir/elixir_stdlib/calendar.ex": "None Detected",
+      "elixir/elixir_stdlib/calendar_date.ex": "None Detected",
+      "elixir/elixir_stdlib/calendar_date_range.ex": "None Detected",
+      "elixir/elixir_stdlib/calendar_duration.ex": "None Detected",
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": "None Detected",
+      "elixir/elixir_stdlib/calendar_time.ex": "None Detected",
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": "None Detected",
+      "elixir/elixir_stdlib/code_fragment.ex": "None Detected"
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": "None Detected",
+      "elixir/elixir_tests/application_test.exs": "None Detected",
+      "elixir/elixir_tests/atom_test.exs": "None Detected"
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": "None Detected",
+      "elixir/phoenix_framework/channel.ex": "None Detected",
+      "elixir/phoenix_framework/channel_server.ex": "None Detected",
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": "None Detected",
+      "elixir/phoenix_framework/code_reloader_proxy.ex": "None Detected",
+      "elixir/phoenix_framework/code_reloader_server.ex": "None Detected",
+      "elixir/phoenix_framework/controller_pipeline.ex": "None Detected",
+      "elixir/phoenix_framework/debug.ex": "None Detected",
+      "elixir/phoenix_framework/digester.ex": "None Detected",
+      "elixir/phoenix_framework/digester_compressor.ex": "None Detected",
+      "elixir/phoenix_framework/digester_gzip.ex": "None Detected",
+      "elixir/phoenix_framework/endpoint.ex": "None Detected",
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "elixir"
+}

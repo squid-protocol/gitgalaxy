@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": "file_cluster_8",
+      "embedded_python/meow_turtle/app.py": "file_cluster_6",
+      "embedded_python/meow_turtle/bldc_driver.py": "file_cluster_12",
+      "embedded_python/meow_turtle/boot.py": "file_cluster_7",
+      "embedded_python/meow_turtle/diagnostics.py": "file_cluster_12",
+      "embedded_python/meow_turtle/logging.py": "file_cluster_15",
+      "embedded_python/meow_turtle/meowprotocol.py": "file_cluster_12",
+      "embedded_python/meow_turtle/mpu6050.py": "file_cluster_12",
+      "embedded_python/meow_turtle/ota.py": "file_cluster_12",
+      "embedded_python/meow_turtle/pio_programs.py": "file_cluster_13",
+      "embedded_python/meow_turtle/sensors.py": "file_cluster_12",
+      "embedded_python/meow_turtle/tester.py": "file_cluster_12",
+      "embedded_python/meow_turtle/tsl2591.py": "file_cluster_12",
+      "embedded_python/meow_turtle/vibration_driver.py": "file_cluster_12"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "embedded_python"
+}

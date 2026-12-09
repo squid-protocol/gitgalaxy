@@ -1,0 +1,11 @@
+{
+  "items": {
+    "powershell/core/Microsoft.PowerShell.Security.psd1": "6a0763da0e4a"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "powershell"
+}

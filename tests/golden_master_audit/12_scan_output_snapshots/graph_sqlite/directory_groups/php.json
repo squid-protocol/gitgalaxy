@@ -1,0 +1,18 @@
+{
+  "items": {
+    "php": "f7aac32a5c86",
+    "php/guzzle": "b6f729dd7403",
+    "php/laravel_core": "b5c62b7b74a8",
+    "php/laravel_validation_rules": "218c0da3fcf2",
+    "php/magento2": "1570800e5025",
+    "php/symfony": "7bb771422979",
+    "php/symfony_emoji_data": "134a7466ea7d",
+    "php/wordpress": "d1f575b94c67"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "php"
+}

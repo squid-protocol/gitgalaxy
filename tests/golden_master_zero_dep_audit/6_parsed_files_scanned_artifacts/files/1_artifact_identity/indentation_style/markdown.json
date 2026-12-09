@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "markdown": {
+      "markdown/SOURCES.md": "Neutral / No Indentation"
+    },
+    "markdown/airflow_job_lifecycle": {
+      "markdown/airflow_job_lifecycle/JOB_LIFECYCLE.md": "Neutral / No Indentation",
+      "markdown/airflow_job_lifecycle/NOTICE": "Neutral / No Indentation"
+    },
+    "markdown/kubernetes_client_go": {
+      "markdown/kubernetes_client_go/ARCHITECTURE.md": "Neutral / No Indentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "markdown"
+}

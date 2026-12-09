@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "text": {
+      "text/SOURCES.md": "Prose Extension (.md)"
+    },
+    "text/baseline": {
+      "text/baseline/control-readme.md": "Prose Extension (.md)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "text"
+}

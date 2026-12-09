@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "go/core": {
+      "go/core/main.go": 113,
+      "go/core/mgc.go": 314,
+      "go/core/proc.go": 1554,
+      "go/core/server.go": 656,
+      "go/core/syscall_linux.go": 353,
+      "go/core/value.go": 470
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": 55
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": 101,
+      "go/kubernetes/generic.go": 102,
+      "go/kubernetes/kubelet.go": 28,
+      "go/kubernetes/proxier.go": 206,
+      "go/kubernetes/replica_set.go": 92,
+      "go/kubernetes/scheduler.go": 102
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 5
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "go"
+}

@@ -1,0 +1,42 @@
+{
+  "items": {
+    "php/guzzle/Client.php": "5c007208acc2",
+    "php/guzzle/CurlFactory.php": "1918d2d17f89",
+    "php/guzzle/CurlMultiHandler.php": "3d2f8cb67511",
+    "php/guzzle/Middleware.php": "2205574044bc",
+    "php/guzzle/Pool.php": "4ec2554e731a",
+    "php/guzzle/RequestException.php": "478af136870e",
+    "php/guzzle/StreamHandler.php": "6cd6343884c0",
+    "php/laravel_core/Application.php": "4636fb876d7e",
+    "php/laravel_core/BladeCompiler.php": "178f2b92565f",
+    "php/laravel_core/Collection.php": "5420f3c5df50",
+    "php/laravel_core/Container.php": "9d3089e484cf",
+    "php/laravel_core/Facade.php": "0f5469157870",
+    "php/laravel_core/Model.php": "4e3ef6bf8b9f",
+    "php/laravel_core/Router.php": "0f3886c32cb1",
+    "php/laravel_validation_rules/Can.php": "685c28c0e00e",
+    "php/magento2/AbstractBlock.php": "a9706f13b66f",
+    "php/magento2/AbstractModel.php": "41ae4a91b2d4",
+    "php/magento2/Application.php": "edaa708de211",
+    "php/magento2/Http.php": "7e7029f874d9",
+    "php/magento2/Interceptor.php": "a8cfe8a31432",
+    "php/magento2/Mysql.php": "1cee6396c709",
+    "php/symfony/Application.php": "f173d476f29c",
+    "php/symfony/ContainerBuilder.php": "61675d2465e0",
+    "php/symfony/EventDispatcher.php": "71f04e22e307",
+    "php/symfony/HttpKernel.php": "e72ded432f43",
+    "php/symfony/Request.php": "ac1c85c1fe6a",
+    "php/symfony/Router.php": "236bb9cc1219",
+    "php/wordpress/admin-ajax.php": "fd10a3b068d3",
+    "php/wordpress/functions.php": "39181194f93b",
+    "php/wordpress/plugin.php": "def9f1a61d25",
+    "php/wordpress/wp-login.php": "7a2f899740ce",
+    "php/wordpress/wp-settings.php": "34550310a6c6"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "php"
+}

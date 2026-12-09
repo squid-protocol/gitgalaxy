@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": 0
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": 59,
+      "php/guzzle/CurlFactory.php": 112,
+      "php/guzzle/CurlMultiHandler.php": 29,
+      "php/guzzle/Middleware.php": 13,
+      "php/guzzle/Pool.php": 9,
+      "php/guzzle/RequestException.php": 14,
+      "php/guzzle/StreamHandler.php": 76
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": 64,
+      "php/laravel_core/BladeCompiler.php": 69,
+      "php/laravel_core/Collection.php": 137,
+      "php/laravel_core/Container.php": 138,
+      "php/laravel_core/Facade.php": 14,
+      "php/laravel_core/LICENSE.md": 0,
+      "php/laravel_core/Model.php": 151,
+      "php/laravel_core/Router.php": 74
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": 1,
+      "php/laravel_validation_rules/LICENSE.md": 0
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": 63,
+      "php/magento2/AbstractModel.php": 48,
+      "php/magento2/Application.php": 4,
+      "php/magento2/Http.php": 6,
+      "php/magento2/Interceptor.php": 11,
+      "php/magento2/LICENSE.txt": 0,
+      "php/magento2/Mysql.php": 491,
+      "php/magento2/ObjectManager.php": 1
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": 236,
+      "php/symfony/ContainerBuilder.php": 294,
+      "php/symfony/EventDispatcher.php": 62,
+      "php/symfony/HttpKernel.php": 38,
+      "php/symfony/Parser.php": 62,
+      "php/symfony/Request.php": 288,
+      "php/symfony/Router.php": 32
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": 0
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": 8,
+      "php/wordpress/class-wp-query.php": 681,
+      "php/wordpress/formatting.php": 518,
+      "php/wordpress/functions.php": 836,
+      "php/wordpress/license.txt": 0,
+      "php/wordpress/plugin.php": 54,
+      "php/wordpress/wp-login.php": 163,
+      "php/wordpress/wp-settings.php": 25
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Branches & Conditionals"
+  ],
+  "shard": "php"
+}

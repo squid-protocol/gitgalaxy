@@ -1,0 +1,66 @@
+{
+  "items": {
+    "erlang": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "erlang/cowboy_http_server": {
+      "avg_exposures": {
+        "api_exposure": 1.77,
+        "churn": 0.0,
+        "cognitive_load": 14.52,
+        "concurrency": 17.0,
+        "dead_code": 0.0,
+        "documentation": 93.75,
+        "safety_score": 11.56,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 3.61,
+        "tech_debt": 16.24,
+        "verification": 50.94
+      },
+      "file_count": 16,
+      "total_mass": 3081.62
+    },
+    "erlang/ranch_socket_pool": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 23.71,
+        "concurrency": 54.68,
+        "dead_code": 0.0,
+        "documentation": 91.67,
+        "safety_score": 15.58,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 13.64,
+        "tech_debt": 0.67,
+        "verification": 34.76
+      },
+      "file_count": 12,
+      "total_mass": 2197.52
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "erlang"
+}

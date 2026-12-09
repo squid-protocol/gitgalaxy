@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "blueprint": {
+      "blueprint/SOURCES.md": "Unknown Architect"
+    },
+    "blueprint/ghostty": {
+      "blueprint/ghostty/command-palette.blp": "Unknown Architect",
+      "blueprint/ghostty/imgui-widget.blp": "Unknown Architect",
+      "blueprint/ghostty/split-tree-split.blp": "Unknown Architect",
+      "blueprint/ghostty/split-tree.blp": "Unknown Architect",
+      "blueprint/ghostty/window.blp": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "blueprint"
+}

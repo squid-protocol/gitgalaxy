@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": "Markdown"
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": "Markdown",
+      "cpp/NVDA/__init__.py": "Python",
+      "cpp/NVDA/braille.py": "Python",
+      "cpp/NVDA/contributors.txt": "Plaintext",
+      "cpp/NVDA/copying.txt": "Plaintext",
+      "cpp/NVDA/core.py": "Python",
+      "cpp/NVDA/ensureuv.ps1": "Powershell",
+      "cpp/NVDA/espeak.py": "Python",
+      "cpp/NVDA/inProcess.cpp": "Cpp",
+      "cpp/NVDA/nvdaControllerInternal.cpp": "Cpp",
+      "cpp/NVDA/readme.md": "Markdown",
+      "cpp/NVDA/storage.cpp": "Cpp"
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": "Markdown",
+      "cpp/godot/DONORS.md": "Markdown",
+      "cpp/godot/LICENSE.txt": "Plaintext",
+      "cpp/godot/editor_node.cpp": "Cpp",
+      "cpp/godot/editor_node.h": "Cpp",
+      "cpp/godot/gdscript_vm.cpp": "Cpp",
+      "cpp/godot/main.cpp": "Cpp",
+      "cpp/godot/main.h": "Cpp",
+      "cpp/godot/node.cpp": "Cpp",
+      "cpp/godot/node.h": "Cpp",
+      "cpp/godot/object.cpp": "Cpp",
+      "cpp/godot/object.h": "C",
+      "cpp/godot/rendering_server_default.cpp": "Cpp",
+      "cpp/godot/rendering_server_default.h": "Cpp",
+      "cpp/godot/variant.cpp": "Cpp",
+      "cpp/godot/variant.h": "Cpp"
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": "Cpp",
+      "cpp/mlir/glob_lit_test.bzl": "Python",
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": "Cpp",
+      "cpp/mlir/mlir_graph_optimization_pass.cc": "Cpp",
+      "cpp/mlir/stablehlo.cc": "Cpp",
+      "cpp/mlir/tf_mlir_opt_main.cc": "Cpp",
+      "cpp/mlir/tf_tfl_translate.cc": "Cpp"
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": "Cpp",
+      "cpp/powertoys/FancyZones.h": "Cpp",
+      "cpp/powertoys/ImageResizerExt.cpp": "Cpp",
+      "cpp/powertoys/centralized_kb_hook.cpp": "Cpp",
+      "cpp/powertoys/logger.cpp": "Cpp",
+      "cpp/powertoys/main.cpp": "Cpp",
+      "cpp/powertoys/powertoy_module.h": "Cpp"
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "Cpp",
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "Cpp"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "cpp"
+}

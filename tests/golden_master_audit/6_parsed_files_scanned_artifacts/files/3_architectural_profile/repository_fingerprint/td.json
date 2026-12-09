@@ -1,0 +1,97 @@
+{
+  "groups": {
+    "td": {
+      "td/SOURCES.md": {}
+    },
+    "td/tensorflow/compiler/mlir/tfrt": {
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": {
+        "file_cluster_0": 8.739,
+        "file_cluster_1": 100.552,
+        "file_cluster_10": 6.663,
+        "file_cluster_11": 6.6,
+        "file_cluster_12": 8.927,
+        "file_cluster_13": 6.353,
+        "file_cluster_14": 20.218,
+        "file_cluster_15": 6.404,
+        "file_cluster_16": 7.136,
+        "file_cluster_17": 5.105,
+        "file_cluster_2": 2.355,
+        "file_cluster_3": 53.303,
+        "file_cluster_4": 11.814,
+        "file_cluster_5": 13.037,
+        "file_cluster_6": 19.494,
+        "file_cluster_7": 12.233,
+        "file_cluster_8": 31.864,
+        "file_cluster_9": 10.914
+      },
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": {
+        "file_cluster_0": 8.661,
+        "file_cluster_1": 100.551,
+        "file_cluster_10": 6.571,
+        "file_cluster_11": 6.484,
+        "file_cluster_12": 8.919,
+        "file_cluster_13": 6.225,
+        "file_cluster_14": 20.179,
+        "file_cluster_15": 6.338,
+        "file_cluster_16": 7.126,
+        "file_cluster_17": 4.958,
+        "file_cluster_2": 2.014,
+        "file_cluster_3": 53.307,
+        "file_cluster_4": 11.874,
+        "file_cluster_5": 13.013,
+        "file_cluster_6": 19.524,
+        "file_cluster_7": 12.163,
+        "file_cluster_8": 31.875,
+        "file_cluster_9": 10.871
+      }
+    },
+    "td/tensorflow/core/ir": {
+      "td/tensorflow/core/ir/dialect.td": {
+        "file_cluster_0": 8.664,
+        "file_cluster_1": 100.55,
+        "file_cluster_10": 6.573,
+        "file_cluster_11": 6.485,
+        "file_cluster_12": 8.902,
+        "file_cluster_13": 6.23,
+        "file_cluster_14": 20.184,
+        "file_cluster_15": 6.325,
+        "file_cluster_16": 7.094,
+        "file_cluster_17": 4.927,
+        "file_cluster_2": 2.0,
+        "file_cluster_3": 53.302,
+        "file_cluster_4": 11.838,
+        "file_cluster_5": 13.009,
+        "file_cluster_6": 19.505,
+        "file_cluster_7": 12.173,
+        "file_cluster_8": 31.866,
+        "file_cluster_9": 10.87
+      },
+      "td/tensorflow/core/ir/ops.td": {
+        "file_cluster_0": 8.781,
+        "file_cluster_1": 100.554,
+        "file_cluster_10": 6.716,
+        "file_cluster_11": 6.655,
+        "file_cluster_12": 8.949,
+        "file_cluster_13": 6.414,
+        "file_cluster_14": 20.24,
+        "file_cluster_15": 6.446,
+        "file_cluster_16": 7.157,
+        "file_cluster_17": 5.155,
+        "file_cluster_2": 2.494,
+        "file_cluster_3": 53.306,
+        "file_cluster_4": 11.81,
+        "file_cluster_5": 13.059,
+        "file_cluster_6": 19.494,
+        "file_cluster_7": 12.269,
+        "file_cluster_8": 31.866,
+        "file_cluster_9": 10.944
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Fingerprint"
+  ],
+  "shard": "td"
+}

@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": "file_cluster_16",
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "file_cluster_16",
+      "solidity/openzeppelin/ERC2771Forwarder.sol": "file_cluster_12",
+      "solidity/openzeppelin/Governor.sol": "file_cluster_16",
+      "solidity/openzeppelin/Proxy.sol": "file_cluster_7",
+      "solidity/openzeppelin/ReentrancyGuard.sol": "file_cluster_16",
+      "solidity/openzeppelin/StorageSlot.sol": "file_cluster_7"
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "file_cluster_12",
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "file_cluster_15",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "file_cluster_15",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "file_cluster_16",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "file_cluster_11",
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "file_cluster_12",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "file_cluster_2",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "file_cluster_15",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "file_cluster_11",
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "file_cluster_16"
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": "Static: Literature & Documentation",
+      "solidity/solady_utils/src_Milady.sol": "file_cluster_2",
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": "file_cluster_7",
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": "file_cluster_12",
+      "solidity/solady_utils/src_utils_Base58.sol": "file_cluster_9",
+      "solidity/solady_utils/src_utils_ECDSA.sol": "file_cluster_7",
+      "solidity/solady_utils/src_utils_Initializable.sol": "file_cluster_7",
+      "solidity/solady_utils/src_utils_LibRLP.sol": "file_cluster_12",
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "file_cluster_12",
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": "file_cluster_7",
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": "file_cluster_12",
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "file_cluster_7"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "solidity"
+}

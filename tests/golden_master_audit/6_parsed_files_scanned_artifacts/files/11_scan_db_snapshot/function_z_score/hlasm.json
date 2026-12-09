@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": {
+        "COBDATFT@17": 0.0
+      },
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": {
+        "MVSWAIT@17": 0.0
+      }
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/AAAAA.hlasm": {
+        "TEST@3": 0.0
+      },
+      "hlasm/che4z_hlasm/factorial.hlasm": {
+        "FACT@4": 0.0
+      },
+      "hlasm/che4z_hlasm/infinite.hlasm": {
+        "MAC@4": 0.0
+      },
+      "hlasm/che4z_hlasm/virtual_file.hlasm": {
+        "MAC@9": 0.0
+      }
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": {
+        "ZECS002@68": 0.0
+      },
+      "hlasm/zecs/ZECSNC.asm": {
+        "ZECSNC@91": 0.0
+      }
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": {
+        "ASAM1@2": 0.0
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Z-Score"
+  ],
+  "shard": "hlasm"
+}

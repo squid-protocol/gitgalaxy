@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": "Neutral / No Indentation"
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": "Spaces",
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "Spaces",
+      "solidity/openzeppelin/ERC2771Forwarder.sol": "Spaces",
+      "solidity/openzeppelin/Governor.sol": "Spaces",
+      "solidity/openzeppelin/Proxy.sol": "Spaces",
+      "solidity/openzeppelin/ReentrancyGuard.sol": "Spaces",
+      "solidity/openzeppelin/StorageSlot.sol": "Spaces"
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "Spaces",
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "Spaces",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "Spaces",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "Spaces",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "Spaces",
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "Spaces",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "Spaces",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "Spaces",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "Spaces",
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "Spaces"
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": "Neutral / No Indentation",
+      "solidity/solady_utils/src_Milady.sol": "Spaces",
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": "Spaces",
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": "Spaces",
+      "solidity/solady_utils/src_utils_Base58.sol": "Spaces",
+      "solidity/solady_utils/src_utils_ECDSA.sol": "Spaces",
+      "solidity/solady_utils/src_utils_Initializable.sol": "Spaces",
+      "solidity/solady_utils/src_utils_LibRLP.sol": "Spaces",
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "Spaces",
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": "Spaces",
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": "Spaces",
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "solidity"
+}

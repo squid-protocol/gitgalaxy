@@ -1,0 +1,14 @@
+{
+  "items": {
+    "nix": "b8cf44ab97c0",
+    "nix/angular_nix": "c577c5afb0fc",
+    "nix/bun": "f2a4f4048cff",
+    "nix/ghostty": "dbceb5623a4d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "nix"
+}

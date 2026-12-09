@@ -1,0 +1,34 @@
+{
+  "items": {
+    "yaml/black_action/action.yml": "46e00f85f4e4",
+    "yaml/moby_workflows/arm64.yml": "620d52421458",
+    "yaml/moby_workflows/buildkit.yml": "1167a7acad23",
+    "yaml/moby_workflows/ci.yml": "dc4926bafefc",
+    "yaml/moby_workflows/test.yml": "2d3099aa5656",
+    "yaml/moby_workflows/validate-pr.yml": "1b214354dbde",
+    "yaml/moby_workflows/windows-2022.yml": "9f3cf8ceef81",
+    "yaml/moby_workflows/windows-2025.yml": "9f3cf8ceef81",
+    "yaml/serenity_composite_actions/cache-restore_action.yml": "b5930957bc92",
+    "yaml/serenity_composite_actions/cache-save_action.yml": "fb1bc225db1c",
+    "yaml/serenity_composite_actions/setup_action.yml": "42a40851e397",
+    "yaml/vscode_workflows/api-proposal-version-check.yml": "0a03090c82a3",
+    "yaml/vscode_workflows/copilot-setup-steps.yml": "562f2969417e",
+    "yaml/vscode_workflows/monaco-editor.yml": "19d05511d27d",
+    "yaml/vscode_workflows/no-engineering-system-changes.yml": "030dd265b575",
+    "yaml/vscode_workflows/pr-darwin-test.yml": "6776d77d05d3",
+    "yaml/vscode_workflows/pr-linux-cli-test.yml": "a8f5fb3d086a",
+    "yaml/vscode_workflows/pr-linux-test.yml": "9ee6ea8142e7",
+    "yaml/vscode_workflows/pr-node-modules.yml": "c8261b44e816",
+    "yaml/vscode_workflows/pr-win32-test.yml": "46f4451bc99b",
+    "yaml/vscode_workflows/pr.yml": "6375628dac6e",
+    "yaml/vscode_workflows/screenshot-test.yml": "41c2ba763adc",
+    "yaml/vscode_workflows/sessions-e2e.yml": "a7826a172adb",
+    "yaml/vscode_workflows/telemetry.yml": "34e48b6bd2dd"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "yaml"
+}

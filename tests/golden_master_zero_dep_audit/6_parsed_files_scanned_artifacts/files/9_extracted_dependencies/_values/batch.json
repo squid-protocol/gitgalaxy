@@ -1,0 +1,19 @@
+{
+  "groups": {
+    "batch": {
+      "batch/SOURCES.md": []
+    },
+    "batch/cpython/Tools/buildbot": {
+      "batch/cpython/Tools/buildbot/clean.bat": []
+    },
+    "batch/cpython/Tools/msi": {
+      "batch/cpython/Tools/msi/build.bat": [],
+      "batch/cpython/Tools/msi/buildrelease.bat": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "batch"
+}

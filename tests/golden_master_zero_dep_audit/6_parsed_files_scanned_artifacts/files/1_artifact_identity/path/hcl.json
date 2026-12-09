@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hcl": {
+      "hcl/SOURCES.md": "hcl/SOURCES.md"
+    },
+    "hcl/terraform_aws_vpc": {
+      "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": "hcl/terraform_aws_vpc/examples_block-public-access_main.tf",
+      "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf",
+      "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf": "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf",
+      "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf",
+      "hcl/terraform_aws_vpc/examples_complete_main.tf": "hcl/terraform_aws_vpc/examples_complete_main.tf",
+      "hcl/terraform_aws_vpc/examples_complete_outputs.tf": "hcl/terraform_aws_vpc/examples_complete_outputs.tf",
+      "hcl/terraform_aws_vpc/examples_complete_variables.tf": "hcl/terraform_aws_vpc/examples_complete_variables.tf",
+      "hcl/terraform_aws_vpc/examples_complete_versions.tf": "hcl/terraform_aws_vpc/examples_complete_versions.tf",
+      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": "hcl/terraform_aws_vpc/examples_flow-log_main.tf",
+      "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf",
+      "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": "hcl/terraform_aws_vpc/examples_flow-log_variables.tf",
+      "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": "hcl/terraform_aws_vpc/examples_flow-log_versions.tf",
+      "hcl/terraform_aws_vpc/examples_ipam_main.tf": "hcl/terraform_aws_vpc/examples_ipam_main.tf",
+      "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": "hcl/terraform_aws_vpc/examples_ipam_outputs.tf",
+      "hcl/terraform_aws_vpc/examples_ipam_variables.tf": "hcl/terraform_aws_vpc/examples_ipam_variables.tf",
+      "hcl/terraform_aws_vpc/examples_ipam_versions.tf": "hcl/terraform_aws_vpc/examples_ipam_versions.tf",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf": "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf": "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf",
+      "hcl/terraform_aws_vpc/examples_issues_main.tf": "hcl/terraform_aws_vpc/examples_issues_main.tf",
+      "hcl/terraform_aws_vpc/examples_issues_outputs.tf": "hcl/terraform_aws_vpc/examples_issues_outputs.tf",
+      "hcl/terraform_aws_vpc/examples_issues_variables.tf": "hcl/terraform_aws_vpc/examples_issues_variables.tf",
+      "hcl/terraform_aws_vpc/examples_issues_versions.tf": "hcl/terraform_aws_vpc/examples_issues_versions.tf",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "hcl"
+}

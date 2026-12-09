@@ -1,0 +1,14 @@
+{
+  "items": {
+    "proto/SOURCES.md": "ff111c6ac112",
+    "proto/tensorflow/framework/dataset.proto": "bd7e55b29d23",
+    "proto/tensorflow/framework/graph.proto": "efc23ca153e5",
+    "proto/tensorflow/framework/tensor.proto": "7a23c2d58f35"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "proto"
+}

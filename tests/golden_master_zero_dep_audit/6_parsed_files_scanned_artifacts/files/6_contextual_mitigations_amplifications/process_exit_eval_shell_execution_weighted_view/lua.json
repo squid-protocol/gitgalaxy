@@ -1,0 +1,36 @@
+{
+  "groups": {
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/all.lua": 0,
+      "lua/cosmopolitan/api.lua": 5,
+      "lua/cosmopolitan/big.lua": 0,
+      "lua/cosmopolitan/bitwise.lua": 0,
+      "lua/cosmopolitan/calls.lua": 2,
+      "lua/cosmopolitan/constructs.lua": 0,
+      "lua/cosmopolitan/db.lua": 2,
+      "lua/cosmopolitan/errors.lua": 0,
+      "lua/cosmopolitan/files.lua": 0,
+      "lua/cosmopolitan/gc.lua": 0,
+      "lua/cosmopolitan/goto.lua": 0,
+      "lua/cosmopolitan/heavy.lua": 1,
+      "lua/cosmopolitan/literals.lua": 0,
+      "lua/cosmopolitan/locals.lua": 2,
+      "lua/cosmopolitan/main.lua": 2,
+      "lua/cosmopolitan/math.lua": 0,
+      "lua/cosmopolitan/nextvar.lua": 0,
+      "lua/cosmopolitan/strings.lua": 0
+    },
+    "lua/freebsd-src": {
+      "lua/freebsd-src/config.lua": 10
+    },
+    "lua/redis": {
+      "lua/redis/luac.lua": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Process Exit, Eval & Shell Execution (Weighted View)"
+  ],
+  "shard": "lua"
+}

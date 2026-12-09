@@ -1,0 +1,4714 @@
+{
+  "groups": {
+    "scala/cobrix_scala": {
+      "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": {
+        "create@135": [
+          "map"
+        ],
+        "foreach@146": [
+          "foreach",
+          "test",
+          "ObjectMapper",
+          "registerModule",
+          "StructHandler",
+          "extractRecord",
+          "create",
+          "writeValueAsString",
+          "assert"
+        ],
+        "toSeq@142": []
+      },
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": {
+        "decodeAsciiBigDecimal@421": [
+          "BigDecimal",
+          "decodeAsciiNumber"
+        ],
+        "decodeAsciiBigNumber@383": [
+          "BigDecimal",
+          "addDecimalPoint",
+          "decodeAsciiNumber"
+        ],
+        "decodeAsciiInt@307": [
+          "decodeAsciiNumber"
+        ],
+        "decodeAsciiLong@343": [
+          "decodeAsciiNumber"
+        ],
+        "decodeAsciiNumber@221": [
+          "isNumberNull",
+          "StringBuffer",
+          "decodeOverpunchedSign",
+          "append",
+          "bytes",
+          "contains"
+        ],
+        "decodeAsciiString@70": [
+          "isArrayNull",
+          "StringBuffer",
+          "bytes",
+          "append",
+          "trimLeft",
+          "trimRight"
+        ],
+        "decodeEbcdicBigDecimal@402": [
+          "BigDecimal",
+          "decodeEbcdicNumber"
+        ],
+        "decodeEbcdicBigNumber@363": [
+          "BigDecimal",
+          "addDecimalPoint",
+          "decodeEbcdicNumber"
+        ],
+        "decodeEbcdicInt@289": [
+          "decodeEbcdicNumber"
+        ],
+        "decodeEbcdicLong@325": [
+          "decodeEbcdicNumber"
+        ],
+        "decodeEbcdicNumber@148": [
+          "isNumberNull",
+          "StringBuffer",
+          "bytes",
+          "append"
+        ],
+        "decodeEbcdicString@45": [
+          "isArrayNull",
+          "convert",
+          "trimLeft",
+          "trimRight"
+        ],
+        "decodeOverpunchedSign@231": [
+          "indexOf",
+          "append"
+        ],
+        "decodeRaw@131": [],
+        "decodeUtf16String@104": [
+          "isArrayNull",
+          "String",
+          "trimLeft",
+          "trimRight"
+        ]
+      },
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala": {
+        "getCodePageByClass@99": [
+          "info",
+          "forName",
+          "currentThread",
+          "newInstance"
+        ],
+        "getCodePageByName@60": [
+          "CodePageCommon",
+          "CodePageCommonExt",
+          "CodePage037",
+          "CodePage037Ext",
+          "CodePage300",
+          "CodePage273",
+          "CodePage274",
+          "CodePage275",
+          "CodePage277",
+          "CodePage278",
+          "CodePage280",
+          "CodePage284",
+          "CodePage285",
+          "CodePage297",
+          "CodePage500",
+          "CodePage838",
+          "CodePage870",
+          "CodePage875",
+          "CodePage1025",
+          "CodePage1047",
+          "CodePage1140",
+          "CodePage1141",
+          "CodePage1142",
+          "CodePage1143",
+          "CodePage1144",
+          "CodePage1145",
+          "CodePage1146",
+          "CodePage1147",
+          "CodePage1148",
+          "CodePage1160",
+          "CodePage1364",
+          "CodePage1388",
+          "IllegalArgumentException"
+        ],
+        "supportsEncoding@52": []
+      },
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala": {
+        "processStreamInPlace@39": [
+          "next",
+          "CobolProcessorContext",
+          "processRecord",
+          "write"
+        ],
+        "processStreamToRdw@83": [
+          "next",
+          "CobolProcessorContext",
+          "processRecord",
+          "Array",
+          "write"
+        ]
+      },
+      "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_reader_FixedLenNestedReaderSpec.scala": {
+        "getUseCase@203": [
+          "ReaderParameters",
+          "FixedLenNestedReader",
+          "SimpleRecordHandler"
+        ]
+      },
+      "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala": {
+        "main@49": [
+          "Array",
+          "BufferedOutputStream",
+          "FileOutputStream",
+          "currencies",
+          "nextInt",
+          "companies",
+          "putStringToArray",
+          "putDecimalToArray",
+          "write",
+          "close"
+        ]
+      },
+      "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": {
+        "create@25": [
+          "GenericRow"
+        ],
+        "foreach@29": [
+          "f",
+          "record"
+        ],
+        "toSeq@27": []
+      }
+    },
+    "scala/gradle_scala": {
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_compilerPlugin_groovy_src_main_scala_org_gradle_sample_Test.scala": {
+        "main@4": [
+          "A"
+        ]
+      },
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_force_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala": {
+        "person@8": [
+          "Person",
+          "List"
+        ],
+        "personCreationShouldSuccessfullyCreatePerson@6": [
+          "Person",
+          "List"
+        ]
+      },
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_mixedJavaAndScala_groovy_src_main_scala_org_gradle_sample_Person.scala": {
+        "getName@4": []
+      },
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_zinc_kotlin_src_main_scala_org_gradle_sample_Person.scala": {
+        "importedList@6": [
+          "GrowthList"
+        ]
+      },
+      "scala/gradle_scala/platforms_jvm_scala_src_integTest_resources_org_gradle_scala_compile_IncrementalScalaCompileIntegrationTest_recompilesSourceWhenPropertiesChange_src_main_scala_PersonImpl.scala": {
+        "getName@2": []
+      }
+    },
+    "scala/kafka": {
+      "scala/kafka/Kafka.scala": {
+        "buildServer@64": [
+          "fromProps",
+          "KafkaRaftServer"
+        ],
+        "getPropsFromArgs@30": [
+          "OptionParser",
+          "accepts",
+          "withRequiredArg",
+          "ofType",
+          "contains",
+          "printUsageAndExit",
+          "format",
+          "split",
+          "printVersionAndExit",
+          "loadProps",
+          "args",
+          "parse",
+          "slice",
+          "nonOptionArguments",
+          "size",
+          "mkString",
+          "parseKeyValueArgs",
+          "valuesOf"
+        ],
+        "main@72": [
+          "getPropsFromArgs",
+          "buildServer",
+          "LoggingSignalHandler",
+          "register",
+          "warn",
+          "addShutdownHook",
+          "shutdown",
+          "fatal",
+          "halt",
+          "startup",
+          "exit",
+          "awaitShutdown"
+        ]
+      },
+      "scala/kafka/KafkaApis.scala": {
+        "addResultAndMaybeComplete@1784": [
+          "put",
+          "decrementAndGet",
+          "maybeSendResponseCallback"
+        ],
+        "addResultAndMaybeSendResponse@1887": [
+          "synchronized",
+          "add",
+          "sendResponseMaybeThrottle"
+        ],
+        "allowTokenRequests@2353": [],
+        "authorizeClusterOperation@4270": [
+          "authorize"
+        ],
+        "authorizeRequester@2344": [
+          "authorize"
+        ],
+        "authorizeToken@2343": [
+          "authorize"
+        ],
+        "buildErrorResponse@1134": [
+          "OffsetFetchResponseTopics",
+          "setTopicId",
+          "setName",
+          "forEach",
+          "add",
+          "OffsetFetchResponsePartitions",
+          "setPartitionIndex",
+          "setCommittedOffset",
+          "setErrorCode"
+        ],
+        "buildErrorResponse@788": [
+          "ListOffsetsPartitionResponse",
+          "setPartitionIndex",
+          "setErrorCode",
+          "setTimestamp",
+          "setOffset"
+        ],
+        "checkValidTopic@2532": [
+          "validate",
+          "Some",
+          "fromThrowable"
+        ],
+        "close@127": [
+          "close",
+          "info"
+        ],
+        "combineShareFetchAndShareAcknowledgeResponses@3319": [
+          "thenCombine",
+          "processShareFetchResponse",
+          "Map",
+          "foreach",
+          "get",
+          "forEach",
+          "setAcknowledgeErrorCode",
+          "setAcknowledgeErrorMessage",
+          "remove",
+          "PartitionData",
+          "setPartitionIndex",
+          "setErrorCode",
+          "setRecords",
+          "add",
+          "ShareFetchableTopicResponse",
+          "setTopicId",
+          "releaseSession",
+          "whenComplete",
+          "error",
+          "info"
+        ],
+        "createResponse@1209": [
+          "FindCoordinatorResponse",
+          "FindCoordinatorResponseData",
+          "setCoordinators",
+          "setThrottleTimeMs",
+          "trace",
+          "format"
+        ],
+        "createResponse@1225": [
+          "FindCoordinatorResponse",
+          "FindCoordinatorResponseData",
+          "setErrorCode",
+          "setErrorMessage",
+          "message",
+          "setNodeId",
+          "setHost",
+          "setPort",
+          "setThrottleTimeMs",
+          "trace",
+          "format"
+        ],
+        "createResponse@1624": [
+          "InitProducerIdResponseData",
+          "setProducerId",
+          "setProducerEpoch",
+          "setThrottleTimeMs",
+          "setErrorCode",
+          "InitProducerIdResponse",
+          "trace"
+        ],
+        "createResponse@1675": [
+          "EndTxnResponse",
+          "EndTxnResponseData",
+          "setErrorCode",
+          "setProducerId",
+          "setProducerEpoch",
+          "setThrottleTimeMs",
+          "trace"
+        ],
+        "createResponse@1872": [
+          "AddPartitionsToTxnResponseData",
+          "forEach",
+          "setResultsByTopicV3AndBelow",
+          "topicResults",
+          "setThrottleTimeMs",
+          "AddPartitionsToTxnResponse",
+          "setResultsByTransaction"
+        ],
+        "createResponse@1988": [
+          "AddOffsetsToTxnResponse",
+          "AddOffsetsToTxnResponseData",
+          "setErrorCode",
+          "setThrottleTimeMs",
+          "trace"
+        ],
+        "createResponse@4155": [
+          "LinkedHashMap",
+          "forEach",
+          "TopicIdPartition",
+          "TopicPartition",
+          "get",
+          "forCode",
+          "debug",
+          "put",
+          "getResponsePartitionData",
+          "of",
+          "recordLockDurationMsOrDefault",
+          "updateBytesOut",
+          "recordsSize"
+        ],
+        "createResponseCallback@1526": [
+          "getErrorResponse",
+          "apiVersionResponse",
+          "apiVersion"
+        ],
+        "describeShareGroupAllOffsetsForGroup@3791": [
+          "describeShareGroupAllOffsets",
+          "handle",
+          "forException",
+          "DescribeShareGroupOffsetsResponseGroup",
+          "setGroupId",
+          "setErrorCode",
+          "setErrorMessage",
+          "partitionSeqByAuthorized",
+          "setTopics"
+        ],
+        "describeShareGroupOffsetsForGroup@3817": [
+          "partitionSeqByAuthorized",
+          "describeShareGroupOffsets",
+          "DescribeShareGroupOffsetsRequestGroup",
+          "setGroupId",
+          "setTopics",
+          "handle",
+          "forException",
+          "DescribeShareGroupOffsetsResponseGroup",
+          "setErrorCode",
+          "setErrorMessage",
+          "errorCode",
+          "ArrayList",
+          "addAll",
+          "foreach",
+          "DescribeShareGroupOffsetsResponseTopic",
+          "setTopicName",
+          "setTopicId",
+          "partitions",
+          "forEach",
+          "add",
+          "DescribeShareGroupOffsetsResponsePartition",
+          "setPartitionIndex",
+          "setStartOffset",
+          "setLag"
+        ],
+        "eligible@2345": [
+          "filterToken",
+          "getTokens",
+          "sendResponseCallback"
+        ],
+        "fetchAllOffsetsForGroup@1055": [
+          "useTopicIds",
+          "fetchOffsets",
+          "handle",
+          "groupError",
+          "forException",
+          "apiVersion",
+          "errorCode",
+          "filterByAuthorized",
+          "ArrayBuffer",
+          "forEach",
+          "contains",
+          "setTopicId",
+          "getTopicId",
+          "setTopics"
+        ],
+        "fetchOffsetsForGroup@1108": [
+          "useTopicIds",
+          "forEach",
+          "getTopicName",
+          "ifPresent",
+          "setName",
+          "filterByAuthorized",
+          "ArrayBuffer",
+          "buildErrorResponse",
+          "contains",
+          "fetchOffsets",
+          "OffsetFetchRequestGroup",
+          "setGroupId",
+          "setMemberId",
+          "setMemberEpoch",
+          "setTopics",
+          "handle",
+          "groupError",
+          "forException",
+          "apiVersion",
+          "errorCode",
+          "ArrayList",
+          "addAll"
+        ],
+        "forwardToController@132": [
+          "forwardRequest"
+        ],
+        "getAcknowledgeBatchesFromShareAcknowledgeRequest@3974": [
+          "Map",
+          "data",
+          "topics",
+          "forEach",
+          "containsKey",
+          "TopicIdPartition",
+          "TopicPartition",
+          "partitionResponse",
+          "partitions",
+          "topicId",
+          "get",
+          "partitionIndex",
+          "ArrayList",
+          "acknowledgementBatches",
+          "add",
+          "ShareAcknowledgementBatch",
+          "firstOffset",
+          "lastOffset",
+          "acknowledgeTypes"
+        ],
+        "getAcknowledgeBatchesFromShareFetchRequest@4010": [
+          "Map",
+          "data",
+          "topics",
+          "forEach",
+          "containsKey",
+          "TopicIdPartition",
+          "TopicPartition",
+          "partitionResponse",
+          "partitions",
+          "topicId",
+          "get",
+          "partitionIndex",
+          "ArrayList",
+          "acknowledgementBatches",
+          "add",
+          "ShareAcknowledgementBatch",
+          "firstOffset",
+          "lastOffset",
+          "acknowledgeTypes"
+        ],
+        "getCoordinator@1245": [
+          "authorize",
+          "authorizeClusterOperation",
+          "validate",
+          "error",
+          "forId",
+          "partitionFor",
+          "getInstance",
+          "getTopicMetadata",
+          "Set",
+          "newPermissiveQuotaFor",
+          "createTopics",
+          "Seq",
+          "stream",
+          "filter",
+          "partitionIndex",
+          "flatMap",
+          "getAliveBrokerNode",
+          "findFirst"
+        ],
+        "getCurrentLeader@379": [
+          "getPartitionOrError",
+          "getOrElse",
+          "debug",
+          "toScala",
+          "getLeaderAndIsr",
+          "leader",
+          "leaderEpoch",
+          "LeaderNode",
+          "getAliveBrokerNode"
+        ],
+        "getResponsePartitionData@4219": [
+          "recordsOrFail",
+          "PartitionData",
+          "setPartitionIndex",
+          "setErrorCode",
+          "forCode",
+          "setRecords",
+          "setAcquiredRecords",
+          "setCurrentLeader"
+        ],
+        "getTopicMetadata@838": [
+          "getTopicMetadata",
+          "diff",
+          "map",
+          "newPermissiveQuotaFor",
+          "clientId",
+          "createTopics",
+          "Some",
+          "validate",
+          "metadataResponseTopic",
+          "getTopicId",
+          "isInternal",
+          "emptyList"
+        ],
+        "groupVersion@2596": [
+          "fromFeatureLevel",
+          "getOrDefault"
+        ],
+        "handle@153": [
+          "handleError",
+          "requestDesc",
+          "trace",
+          "isApiEnabled",
+          "IllegalStateException",
+          "handleProduceRequest",
+          "handleFetchRequest",
+          "handleListOffsetRequest",
+          "handleTopicMetadataRequest",
+          "handleOffsetCommitRequest",
+          "exceptionally",
+          "handleOffsetFetchRequest",
+          "handleFindCoordinatorRequest",
+          "handleJoinGroupRequest",
+          "handleHeartbeatRequest",
+          "handleLeaveGroupRequest",
+          "handleSyncGroupRequest",
+          "handleDescribeGroupsRequest",
+          "handleListGroupsRequest",
+          "handleSaslHandshakeRequest",
+          "handleApiVersionsRequest",
+          "forwardToController",
+          "handleDeleteRecordsRequest",
+          "handleInitProducerIdRequest",
+          "handleOffsetForLeaderEpochRequest",
+          "handleAddPartitionsToTxnRequest",
+          "handleAddOffsetsToTxnRequest",
+          "handleEndTxnRequest",
+          "handleWriteTxnMarkersRequest",
+          "handleTxnOffsetCommitRequest",
+          "handleDescribeAcls",
+          "handleAlterConfigsRequest",
+          "handleDescribeConfigsRequest",
+          "handleAlterReplicaLogDirsRequest",
+          "handleDescribeLogDirsRequest",
+          "handleSaslAuthenticateRequest",
+          "handleCreateTokenRequest",
+          "handleRenewTokenRequest",
+          "handleExpireTokenRequest",
+          "handleDescribeTokensRequest",
+          "handleDeleteGroupsRequest",
+          "handleIncrementalAlterConfigsRequest",
+          "handleOffsetDeleteRequest",
+          "handleDescribeClientQuotasRequest",
+          "handleDescribeUserScramCredentialsRequest",
+          "handleDescribeCluster",
+          "handleDescribeProducersRequest",
+          "handleDescribeTransactionsRequest",
+          "handleListTransactionsRequest",
+          "handleConsumerGroupHeartbeat",
+          "handleConsumerGroupDescribe",
+          "handleDescribeTopicPartitionsRequest",
+          "handleGetTelemetrySubscriptionsRequest",
+          "handlePushTelemetryRequest",
+          "handleListConfigResources",
+          "handleShareGroupHeartbeat",
+          "handleShareGroupDescribe",
+          "handleShareFetchRequest",
+          "handleShareAcknowledgeRequest",
+          "handleInitializeShareGroupStateRequest",
+          "handleReadShareGroupStateRequest",
+          "handleWriteShareGroupStateRequest",
+          "handleDeleteShareGroupStateRequest",
+          "handleReadShareGroupStateSummaryRequest",
+          "handleDescribeShareGroupOffsetsRequest",
+          "handleAlterShareGroupOffsetsRequest",
+          "handleDeleteShareGroupOffsetsRequest",
+          "handleStreamsGroupDescribe",
+          "handleStreamsGroupHeartbeat",
+          "tryCompleteActions"
+        ],
+        "handleAcknowledgements@3492": [
+          "validateAcknowledgementBatches",
+          "foreach",
+          "remove",
+          "Map",
+          "contains",
+          "partitionResponse",
+          "size",
+          "completedFuture",
+          "acknowledge",
+          "thenApply"
+        ],
+        "handleAddOffsetsToTxnRequest@1969": [
+          "TopicPartition",
+          "partitionFor",
+          "authorize",
+          "sendResponseMaybeThrottle",
+          "AddOffsetsToTxnResponse",
+          "AddOffsetsToTxnResponseData",
+          "setErrorCode",
+          "setThrottleTimeMs",
+          "handleAddPartitionsToTransaction",
+          "of"
+        ],
+        "handleAddPartitionsToTxnRequest@1857": [
+          "apiVersion",
+          "normalizeRequest",
+          "AddPartitionsToTxnResultCollection",
+          "partitionsByTransaction",
+          "authorizeClusterOperation",
+          "forEach",
+          "addResultAndMaybeSendResponse",
+          "add",
+          "InvalidRequestException",
+          "get",
+          "authorize",
+          "errorResponseForTransaction",
+          "Map",
+          "HashSet",
+          "filterByAuthorized",
+          "filterNot",
+          "isInternal",
+          "map",
+          "contains",
+          "resultForTransaction",
+          "handleAddPartitionsToTransaction",
+          "transactionVersionForAddPartitionsToTxn",
+          "handleVerifyPartitionsInTransaction"
+        ],
+        "handleAlterConfigsRequest@2159": [
+          "preprocess",
+          "data",
+          "copyWithoutPreprocessed",
+          "sendResponse",
+          "resources",
+          "Some",
+          "AlterConfigsResponseData",
+          "forwardRequest",
+          "AlterConfigsRequest",
+          "apiVersion",
+          "map"
+        ],
+        "handleAlterReplicaLogDirsRequest@2216": [
+          "authorize",
+          "alterReplicaLogDirs",
+          "sendResponseMaybeThrottle",
+          "AlterReplicaLogDirsResponse",
+          "AlterReplicaLogDirsResponseData",
+          "setResults",
+          "groupBy",
+          "map",
+          "AlterReplicaLogDirTopicResult",
+          "setTopicName",
+          "setPartitions",
+          "AlterReplicaLogDirPartitionResult",
+          "setPartitionIndex",
+          "setErrorCode",
+          "setThrottleTimeMs",
+          "getErrorResponse"
+        ],
+        "handleAlterShareGroupOffsetsRequest@3866": [
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "authorize",
+          "Builder",
+          "AlterShareGroupOffsetsRequestTopicCollection",
+          "forEach",
+          "Some",
+          "ApiError",
+          "contains",
+          "addPartition",
+          "add",
+          "AlterShareGroupOffsetsRequestData",
+          "setGroupId",
+          "setTopics",
+          "alterShareGroupOffsets",
+          "handle",
+          "merge",
+          "build"
+        ],
+        "handleApiVersionsRequest@1519": [
+          "sendResponseMaybeThrottle"
+        ],
+        "handleConsumerGroupDescribe@2645": [
+          "isConsumerGroupProtocolEnabled",
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "ConsumerGroupDescribeResponseData",
+          "ArrayBuffer",
+          "forEach",
+          "authorize",
+          "add",
+          "DescribedGroup",
+          "setGroupId",
+          "setErrorCode",
+          "consumerGroupDescribe",
+          "handle",
+          "setAuthorizedOperations",
+          "authorizedOperations",
+          "Resource",
+          "setGroups",
+          "addAll",
+          "stream",
+          "flatMap",
+          "of",
+          "map",
+          "collect",
+          "filterByAuthorized",
+          "anyMatch",
+          "contains",
+          "setErrorMessage",
+          "setMembers",
+          "ConsumerGroupDescribeResponse"
+        ],
+        "handleConsumerGroupHeartbeat@2605": [
+          "isConsumerGroupProtocolEnabled",
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "authorize",
+          "filterByAuthorized",
+          "ConsumerGroupHeartbeatResponseData",
+          "setErrorCode",
+          "ConsumerGroupHeartbeatResponse",
+          "consumerGroupHeartbeat",
+          "handle"
+        ],
+        "handleCreateTokenRequest@2261": [
+          "KafkaPrincipal",
+          "map",
+          "allowTokenRequests",
+          "sendResponseMaybeThrottle",
+          "prepareResponse",
+          "equals",
+          "authorize",
+          "exists",
+          "forwardToController"
+        ],
+        "handleDeleteGroupsRequest@1429": [
+          "partitionSeqByAuthorized",
+          "deleteGroups",
+          "handle",
+          "DeleteGroupsResponseData",
+          "forException",
+          "foreach",
+          "add",
+          "DeletableGroupResult",
+          "setGroupId",
+          "setErrorCode",
+          "setResults",
+          "sendMaybeThrottle",
+          "DeleteGroupsResponse"
+        ],
+        "handleDeleteRecordsRequest@1539": [
+          "Map",
+          "filterByAuthorized",
+          "flatMap",
+          "map",
+          "TopicPartition",
+          "contains",
+          "DeleteRecordsPartitionResult",
+          "setLowWatermark",
+          "setErrorCode",
+          "sendResponseCallback",
+          "deleteRecords"
+        ],
+        "handleDeleteShareGroupOffsetsRequest@3917": [
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "authorize",
+          "ArrayList",
+          "forEach",
+          "add",
+          "DeleteShareGroupOffsetsResponseTopic",
+          "setTopicName",
+          "setErrorCode",
+          "setErrorMessage",
+          "deleteShareGroupOffsets",
+          "DeleteShareGroupOffsetsRequestData",
+          "setGroupId",
+          "setTopics",
+          "handle",
+          "forException",
+          "errorCode",
+          "DeleteShareGroupOffsetsResponse",
+          "DeleteShareGroupOffsetsResponseData",
+          "setResponses"
+        ],
+        "handleDeleteShareGroupStateRequest@3704": [
+          "authorizeClusterOperation",
+          "sendMaybeThrottle",
+          "DeleteShareGroupStateResponse",
+          "toGlobalErrorResponse",
+          "data",
+          "completedFuture",
+          "deleteState",
+          "handle",
+          "getErrorResponse"
+        ],
+        "handleDescribeAcls@2120": [
+          "handleDescribeAcls"
+        ],
+        "handleDescribeClientQuotasRequest@2430": [
+          "authorize",
+          "sendResponseMaybeThrottle",
+          "getErrorResponse",
+          "describeClientQuotas",
+          "data",
+          "setThrottleTimeMs",
+          "DescribeClientQuotasResponse"
+        ],
+        "handleDescribeCluster@2458": [
+          "computeDescribeClusterResponse",
+          "DescribeClusterBrokerCollection",
+          "getBrokerNodes",
+          "forEach",
+          "data",
+          "includeFencedBrokers",
+          "add",
+          "DescribeClusterBroker",
+          "setBrokerId",
+          "setHost",
+          "setPort",
+          "setRack",
+          "setIsFenced",
+          "orElse",
+          "sendResponseMaybeThrottle",
+          "DescribeClusterResponse",
+          "setThrottleTimeMs"
+        ],
+        "handleDescribeConfigsRequest@2210": [
+          "handleDescribeConfigsRequest",
+          "sendResponseMaybeThrottle",
+          "DescribeConfigsResponse",
+          "setThrottleTimeMs"
+        ],
+        "handleDescribeGroupsRequest@1303": [
+          "DescribeGroupsResponseData",
+          "ArrayBuffer",
+          "forEach",
+          "authorize",
+          "add",
+          "groupError",
+          "describeGroups",
+          "handle",
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "setAuthorizedOperations",
+          "authorizedOperations",
+          "Resource",
+          "setGroups",
+          "addAll",
+          "DescribeGroupsResponse"
+        ],
+        "handleDescribeLogDirsRequest@2238": [
+          "authorize",
+          "map",
+          "flatMap",
+          "TopicPartition",
+          "toSet",
+          "describeLogDirs",
+          "sendResponseMaybeThrottle",
+          "DescribeLogDirsResponse",
+          "DescribeLogDirsResponseData",
+          "setThrottleTimeMs",
+          "setResults",
+          "setErrorCode"
+        ],
+        "handleDescribeProducersRequest@2486": [
+          "partitionError",
+          "DescribeProducersResponseData",
+          "forEach",
+          "TopicResponse",
+          "setName",
+          "checkValidTopic",
+          "orElse",
+          "authorize",
+          "Some",
+          "ApiError",
+          "contains",
+          "TopicPartition",
+          "activeProducerState",
+          "add",
+          "sendResponseMaybeThrottle",
+          "DescribeProducersResponse",
+          "setThrottleTimeMs"
+        ],
+        "handleDescribeShareGroupOffsetsRequest@3752": [
+          "groups",
+          "ArrayBuffer",
+          "forEach",
+          "completedFuture",
+          "DescribeShareGroupOffsetsResponseGroup",
+          "setGroupId",
+          "setErrorCode",
+          "authorize",
+          "describeShareGroupAllOffsetsForGroup",
+          "describeShareGroupOffsetsForGroup",
+          "allOf",
+          "handle",
+          "DescribeShareGroupOffsetsResponseData",
+          "setGroups",
+          "foreach",
+          "sendMaybeThrottle",
+          "DescribeShareGroupOffsetsResponse"
+        ],
+        "handleDescribeTokensRequest@2317": [
+          "sendResponseCallback",
+          "allowTokenRequests",
+          "ownersListEmpty",
+          "empty",
+          "of",
+          "stream",
+          "map",
+          "KafkaPrincipal",
+          "principalType",
+          "filterToken",
+          "getTokens"
+        ],
+        "handleDescribeTopicPartitionsRequest@1005": [
+          "handleDescribeTopicPartitionsRequest",
+          "trace",
+          "format",
+          "topics",
+          "mkString",
+          "sendResponseMaybeThrottle",
+          "setThrottleTimeMs",
+          "DescribeTopicPartitionsResponse"
+        ],
+        "handleDescribeTransactionsRequest@2541": [
+          "DescribeTransactionsResponseData",
+          "forEach",
+          "authorize",
+          "TransactionState",
+          "setTransactionalId",
+          "setErrorCode",
+          "handleDescribeTransactions",
+          "iterator",
+          "next",
+          "remove",
+          "add",
+          "sendResponseMaybeThrottle",
+          "DescribeTransactionsResponse",
+          "setThrottleTimeMs"
+        ],
+        "handleDescribeUserScramCredentialsRequest@2445": [
+          "authorize",
+          "sendResponseMaybeThrottle",
+          "getErrorResponse",
+          "describeScramCredentials",
+          "data",
+          "DescribeUserScramCredentialsResponse",
+          "setThrottleTimeMs"
+        ],
+        "handleEndTxnRequest@1669": [
+          "authorize",
+          "EndTxnResponse",
+          "EndTxnResponseData",
+          "setErrorCode",
+          "setThrottleTimeMs",
+          "sendResponseMaybeThrottle",
+          "handleEndTransaction",
+          "result",
+          "transactionVersionForEndTxn"
+        ],
+        "handleError@154": [
+          "handleError",
+          "error",
+          "requestDesc"
+        ],
+        "handleExpireTokenRequest@2291": [
+          "allowTokenRequests",
+          "sendResponseMaybeThrottle",
+          "ExpireDelegationTokenResponse",
+          "ExpireDelegationTokenResponseData",
+          "setThrottleTimeMs",
+          "setErrorCode",
+          "setExpiryTimestampMs",
+          "forwardToController"
+        ],
+        "handleFetchFromShareFetchRequest@3412": [
+          "forEach",
+          "put",
+          "ArrayList",
+          "contains",
+          "partitionResponse",
+          "add",
+          "completedFuture",
+          "maxValueInQuotaWindow",
+          "min",
+          "of",
+          "DefaultClientMetadata",
+          "FetchParams",
+          "groupConfig",
+          "map",
+          "shareIsolationLevel",
+          "orElse",
+          "fetchMessages",
+          "thenApply",
+          "foreach"
+        ],
+        "handleFetchRequest@564": [
+          "version",
+          "topicIdsToNames",
+          "emptyMap",
+          "fetchData",
+          "forgottenTopics",
+          "newContext",
+          "ArrayBuffer",
+          "authorize",
+          "foreachPartition",
+          "partitionResponse",
+          "contains",
+          "filterByAuthorized",
+          "foreach",
+          "processResponseCallback",
+          "maxValueInQuotaWindow",
+          "min",
+          "of",
+          "DefaultClientMetadata",
+          "empty",
+          "FetchParams",
+          "fetchMessages",
+          "replicationQuota"
+        ],
+        "handleFindCoordinatorRequest@1188": [
+          "handleFindCoordinatorRequestLessThanV4",
+          "handleFindCoordinatorRequestV4AndAbove"
+        ],
+        "handleFindCoordinatorRequestLessThanV4@1221": [
+          "getCoordinator",
+          "sendResponseMaybeThrottle",
+          "sendErrorResponseMaybeThrottle"
+        ],
+        "handleFindCoordinatorRequestV4AndAbove@1197": [
+          "map",
+          "getCoordinator",
+          "Coordinator",
+          "setKey",
+          "setErrorCode",
+          "setHost",
+          "setNodeId",
+          "setPort",
+          "sendResponseMaybeThrottle"
+        ],
+        "handleGetTelemetrySubscriptionsRequest@2970": [
+          "sendMaybeThrottle",
+          "processGetTelemetrySubscriptionRequest",
+          "getErrorResponse"
+        ],
+        "handleHeartbeatRequest@1467": [
+          "authorize",
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "heartbeat",
+          "handle",
+          "HeartbeatResponse"
+        ],
+        "handleIncrementalAlterConfigsRequest@2183": [
+          "preprocess",
+          "data",
+          "authorize",
+          "copyWithoutPreprocessed",
+          "sendResponse",
+          "resources",
+          "Some",
+          "IncrementalAlterConfigsResponseData",
+          "forwardRequest",
+          "IncrementalAlterConfigsRequest",
+          "apiVersion",
+          "map"
+        ],
+        "handleInitProducerIdRequest@1604": [
+          "authorize",
+          "sendErrorResponseMaybeThrottle",
+          "enable2Pc",
+          "authorizeByResourceType",
+          "Right",
+          "Left",
+          "Some",
+          "ProducerIdAndEpoch",
+          "keepPreparedTxn",
+          "handleInitProducerId"
+        ],
+        "handleInitializeShareGroupStateRequest@3632": [
+          "authorizeClusterOperation",
+          "sendMaybeThrottle",
+          "InitializeShareGroupStateResponse",
+          "toGlobalErrorResponse",
+          "data",
+          "completedFuture",
+          "initializeState",
+          "handle",
+          "getErrorResponse"
+        ],
+        "handleInvalidVersionsDuringForwarding@143": [
+          "info",
+          "closeConnection",
+          "emptyMap"
+        ],
+        "handleJoinGroupRequest@1377": [
+          "authorize",
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "joinGroup",
+          "handle",
+          "JoinGroupResponse"
+        ],
+        "handleLeaveGroupRequest@1487": [
+          "authorize",
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "leaveGroup",
+          "normalizedData",
+          "handle",
+          "LeaveGroupResponse"
+        ],
+        "handleListConfigResources@2995": [
+          "authorize",
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "ListConfigResourcesResponseData",
+          "supportedResourceTypes",
+          "data",
+          "resourceTypes",
+          "stream",
+          "forEach",
+          "contains",
+          "ListConfigResourcesResponse",
+          "setErrorCode",
+          "code",
+          "ArrayList",
+          "groupIds",
+          "add",
+          "ConfigResource",
+          "setResourceName",
+          "setResourceType",
+          "getBrokerNodes",
+          "setConfigResources"
+        ],
+        "handleListGroupsRequest@1351": [
+          "authorize",
+          "listGroups",
+          "handle",
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "ListGroupsResponse",
+          "filter",
+          "setGroups"
+        ],
+        "handleListOffsetRequest@782": [
+          "buildErrorResponse",
+          "partitionSeqByAuthorized",
+          "map",
+          "ListOffsetsTopicResponse",
+          "setName",
+          "setPartitions",
+          "sendResponseCallback",
+          "fetchOffset",
+          "duplicatePartitions",
+          "isolationLevel",
+          "replicaId",
+          "timeoutMs"
+        ],
+        "handleListTransactionsRequest@2569": [
+          "map",
+          "durationFilter",
+          "handleListTransactions",
+          "iterator",
+          "next",
+          "authorize",
+          "remove",
+          "sendResponseMaybeThrottle",
+          "ListTransactionsResponse",
+          "setThrottleTimeMs"
+        ],
+        "handleOffsetCommitRequest@274": [
+          "authorize",
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "useTopicIds",
+          "forEach",
+          "getTopicName",
+          "ifPresent",
+          "setName",
+          "filterByAuthorized",
+          "newBuilder",
+          "ArrayBuffer",
+          "addPartitions",
+          "contains",
+          "setTopicId",
+          "getTopicId",
+          "OffsetCommitRequestTopic",
+          "getLeaderAndIsr",
+          "add",
+          "addPartition",
+          "build",
+          "commitOffsets",
+          "OffsetCommitRequestData",
+          "setGroupId",
+          "setMemberId",
+          "setGenerationIdOrMemberEpoch",
+          "setRetentionTimeMs",
+          "setGroupInstanceId",
+          "setTopics",
+          "handle",
+          "merge"
+        ],
+        "handleOffsetDeleteRequest@2364": [
+          "authorize",
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "filterByAuthorized",
+          "Builder",
+          "OffsetDeleteRequestTopicCollection",
+          "forEach",
+          "contains",
+          "addPartitions",
+          "OffsetDeleteRequestTopic",
+          "setName",
+          "getLeaderAndIsr",
+          "add",
+          "addPartition",
+          "OffsetDeleteRequestData",
+          "setGroupId",
+          "setTopics",
+          "deleteOffsets",
+          "handle",
+          "merge",
+          "build"
+        ],
+        "handleOffsetFetchRequest@1019": [
+          "groups",
+          "requireStable",
+          "ArrayBuffer",
+          "forEach",
+          "requestAllOffsets",
+          "authorize",
+          "completedFuture",
+          "groupError",
+          "apiVersion",
+          "fetchAllOffsetsForGroup",
+          "fetchOffsetsForGroup",
+          "allOf",
+          "handle",
+          "foreach",
+          "get",
+          "sendMaybeThrottle",
+          "Builder",
+          "build"
+        ],
+        "handleOffsetForLeaderEpochRequest@2124": [
+          "authorize",
+          "partitionSeqByAuthorized",
+          "lastOffsetForLeaderEpoch",
+          "map",
+          "EpochEndOffset",
+          "setPartition",
+          "setErrorCode",
+          "OffsetForLeaderTopicResult",
+          "setTopic",
+          "setPartitions",
+          "OffsetForLeaderTopicResultCollection",
+          "sendResponseMaybeThrottle",
+          "OffsetsForLeaderEpochResponse",
+          "OffsetForLeaderEpochResponseData",
+          "setThrottleTimeMs",
+          "setTopics"
+        ],
+        "handleProduceRequest@397": [
+          "hasTransactionalRecords",
+          "authorize",
+          "sendErrorResponseMaybeThrottle",
+          "Map",
+          "ArrayBuffer",
+          "forEach",
+          "topicId",
+          "equals",
+          "name",
+          "getTopicId",
+          "getTopicName",
+          "orElse",
+          "TopicPartition",
+          "index",
+          "TopicIdPartition",
+          "PartitionResponse",
+          "filterByAuthorized",
+          "foreach",
+          "contains",
+          "validateRecords",
+          "forException",
+          "sendResponseCallback",
+          "produceRequestVersionToTransactionSupportedOperation",
+          "apiVersion",
+          "handleProduceAppend",
+          "clearPartitionRecords"
+        ],
+        "handlePushTelemetryRequest@2980": [
+          "sendMaybeThrottle",
+          "processPushTelemetryRequest",
+          "getErrorResponse"
+        ],
+        "handleReadShareGroupStateRequest@3656": [
+          "authorizeClusterOperation",
+          "sendMaybeThrottle",
+          "ReadShareGroupStateResponse",
+          "toGlobalErrorResponse",
+          "data",
+          "completedFuture",
+          "readState",
+          "handle",
+          "getErrorResponse"
+        ],
+        "handleReadShareGroupStateSummaryRequest@3728": [
+          "authorizeClusterOperation",
+          "sendMaybeThrottle",
+          "ReadShareGroupStateSummaryResponse",
+          "toGlobalErrorResponse",
+          "data",
+          "completedFuture",
+          "readStateSummary",
+          "handle",
+          "getErrorResponse"
+        ],
+        "handleRenewTokenRequest@2304": [
+          "allowTokenRequests",
+          "sendResponseMaybeThrottle",
+          "RenewDelegationTokenResponse",
+          "RenewDelegationTokenResponseData",
+          "setThrottleTimeMs",
+          "setErrorCode",
+          "setExpiryTimestampMs",
+          "forwardToController"
+        ],
+        "handleSaslAuthenticateRequest@1512": [
+          "SaslAuthenticateResponseData",
+          "setErrorCode",
+          "setErrorMessage",
+          "sendResponseMaybeThrottle",
+          "SaslAuthenticateResponse"
+        ],
+        "handleSaslHandshakeRequest@1507": [
+          "SaslHandshakeResponseData",
+          "setErrorCode",
+          "sendResponseMaybeThrottle",
+          "SaslHandshakeResponse"
+        ],
+        "handleShareAcknowledgeRequest@3547": [
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "exception",
+          "authorize",
+          "isMemberIdValid",
+          "acknowledgeSessionUpdate",
+          "Set",
+          "topicIdsToNames",
+          "forEach",
+          "TopicIdPartition",
+          "TopicPartition",
+          "get",
+          "filterByAuthorized",
+          "Map",
+          "getAcknowledgeBatchesFromShareAcknowledgeRequest",
+          "handleAcknowledgements",
+          "handle",
+          "releaseSession",
+          "whenComplete",
+          "debug",
+          "info",
+          "processShareAcknowledgeResponse"
+        ],
+        "handleShareFetchRequest@3175": [
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "exception",
+          "authorize",
+          "isMemberIdValid",
+          "topicIdsToNames",
+          "shareFetchData",
+          "forgottenTopics",
+          "error",
+          "newContext",
+          "createIdleShareFetchTimerTask",
+          "handle",
+          "Set",
+          "forEach",
+          "contains",
+          "filterByAuthorized",
+          "Map",
+          "getAcknowledgeBatchesFromShareFetchRequest",
+          "handleAcknowledgements",
+          "version",
+          "handleFetchFromShareFetchRequest",
+          "combineShareFetchAndShareAcknowledgeResponses",
+          "sendResponse"
+        ],
+        "handleShareGroupDescribe@3090": [
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "ShareGroupDescribeResponseData",
+          "ArrayBuffer",
+          "forEach",
+          "authorize",
+          "add",
+          "DescribedGroup",
+          "setGroupId",
+          "setErrorCode",
+          "shareGroupDescribe",
+          "handle",
+          "setAuthorizedOperations",
+          "authorizedOperations",
+          "Resource",
+          "setGroups",
+          "addAll",
+          "stream",
+          "flatMap",
+          "map",
+          "collect",
+          "filterByAuthorized",
+          "anyMatch",
+          "contains",
+          "setErrorMessage",
+          "setMembers",
+          "ShareGroupDescribeResponse"
+        ],
+        "handleShareGroupHeartbeat@3047": [
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "authorize",
+          "isMemberIdValid",
+          "exception",
+          "filterByAuthorized",
+          "ShareGroupHeartbeatResponseData",
+          "setErrorCode",
+          "ShareGroupHeartbeatResponse",
+          "shareGroupHeartbeat",
+          "handle"
+        ],
+        "handleStreamsGroupDescribe@2870": [
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "StreamsGroupDescribeResponseData",
+          "ArrayBuffer",
+          "forEach",
+          "authorize",
+          "add",
+          "DescribedGroup",
+          "setGroupId",
+          "setErrorCode",
+          "streamsGroupDescribe",
+          "handle",
+          "setAuthorizedOperations",
+          "authorizedOperations",
+          "Resource",
+          "setGroups",
+          "addAll",
+          "stream",
+          "filter",
+          "flatMap",
+          "concat",
+          "map",
+          "collect",
+          "filterByAuthorized",
+          "anyMatch",
+          "contains",
+          "setErrorMessage",
+          "setMembers",
+          "setTopology",
+          "StreamsGroupDescribeResponse"
+        ],
+        "handleStreamsGroupHeartbeat@2740": [
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "authorize",
+          "data",
+          "topology",
+          "subtopologies",
+          "iterator",
+          "flatMap",
+          "sourceTopics",
+          "repartitionSinkTopics",
+          "repartitionSourceTopics",
+          "map",
+          "name",
+          "stateChangelogTopics",
+          "filter",
+          "StreamsGroupHeartbeatResponseData",
+          "setErrorCode",
+          "setErrorMessage",
+          "mkString",
+          "StreamsGroupHeartbeatResponse",
+          "filterNot",
+          "filterByAuthorized",
+          "streamsGroupHeartbeat",
+          "handle",
+          "creatableTopics",
+          "partitionSeqByAuthorized",
+          "status",
+          "setStatus",
+          "ArrayList",
+          "stream",
+          "statusCode",
+          "code",
+          "findFirst",
+          "get",
+          "setStatusDetail",
+          "statusDetail",
+          "add",
+          "Status",
+          "setStatusCode",
+          "Option",
+          "groupConfig",
+          "orElse",
+          "streamsHeartbeatIntervalMs",
+          "getOrElse",
+          "streamsGroupHeartbeatIntervalMs",
+          "createStreamsInternalTopics",
+          "anyMatch",
+          "milliseconds",
+          "getStreamsInternalTopicCreationErrors",
+          "take"
+        ],
+        "handleSyncGroupRequest@1401": [
+          "areMandatoryProtocolTypeAndNamePresent",
+          "sendMaybeThrottle",
+          "getErrorResponse",
+          "completedFuture",
+          "authorize",
+          "syncGroup",
+          "handle",
+          "SyncGroupResponse"
+        ],
+        "handleTopicMetadataRequest@881": [
+          "forEach",
+          "InvalidRequestException",
+          "filterNot",
+          "filter",
+          "getTopicName",
+          "flatMap",
+          "toScala",
+          "map",
+          "metadataResponseTopic",
+          "emptyList",
+          "filterByAuthorized",
+          "partition",
+          "Set",
+          "authorize",
+          "diff",
+          "isInternal",
+          "getTopicId",
+          "getTopicMetadata",
+          "authorizedOperations",
+          "setTopicAuthorizedOperations",
+          "getAliveBrokerNodes",
+          "trace",
+          "format",
+          "mkString",
+          "orElse",
+          "sendResponseMaybeThrottle",
+          "prepareResponse"
+        ],
+        "handleTxnOffsetCommitRequest@2019": [
+          "sendResponse",
+          "forEach",
+          "authorize",
+          "getErrorResponse",
+          "completedFuture",
+          "filterByAuthorized",
+          "Builder",
+          "ArrayBuffer",
+          "contains",
+          "addPartitions",
+          "TxnOffsetCommitRequestTopic",
+          "setName",
+          "getLeaderAndIsr",
+          "isPresent",
+          "add",
+          "addPartition",
+          "build",
+          "TxnOffsetCommitRequestData",
+          "setGroupId",
+          "setMemberId",
+          "setGenerationId",
+          "setGroupInstanceId",
+          "setProducerEpoch",
+          "setProducerId",
+          "setTransactionalId",
+          "setTopics",
+          "commitTransactionalOffsets",
+          "handle",
+          "merge"
+        ],
+        "handleWriteShareGroupStateRequest@3680": [
+          "authorizeClusterOperation",
+          "sendMaybeThrottle",
+          "WriteShareGroupStateResponse",
+          "toGlobalErrorResponse",
+          "data",
+          "completedFuture",
+          "writeState",
+          "handle",
+          "getErrorResponse"
+        ],
+        "handleWriteTxnMarkersRequest@1712": [
+          "authorize",
+          "authorizeClusterOperation",
+          "ConcurrentHashMap",
+          "AtomicInteger",
+          "sendResponseExemptThrottle",
+          "WriteTxnMarkersResponse",
+          "updateErrors",
+          "decrementAndGet",
+          "ArrayBuffer",
+          "forEach",
+          "onlinePartition",
+          "put",
+          "addResultAndMaybeComplete",
+          "foreach",
+          "completeTransaction",
+          "whenComplete",
+          "forException",
+          "topicIdPartition",
+          "withEndTransactionMarker",
+          "EndTransactionMarker",
+          "appendRecords",
+          "topicPartition"
+        ],
+        "isAcknowledgeDataPresentInFetchRequest@3206": [
+          "flatMap",
+          "partitions",
+          "exists"
+        ],
+        "isConsumerGroupProtocolEnabled@2600": [
+          "contains",
+          "groupVersion"
+        ],
+        "isMemberIdValid@4246": [],
+        "isShareGroupProtocolEnabled@4234": [
+          "shareVersion"
+        ],
+        "isStreamsGroupProtocolEnabled@2735": [
+          "contains",
+          "streamsVersion"
+        ],
+        "maybeDownConvertStorageError@623": [],
+        "maybeSendResponseCallback@1742": [
+          "trace",
+          "updateErrors",
+          "decrementAndGet",
+          "sendResponseExemptThrottle",
+          "WriteTxnMarkersResponse"
+        ],
+        "metadataResponseTopic@825": [
+          "MetadataResponseTopic",
+          "setErrorCode",
+          "setName",
+          "setTopicId",
+          "setIsInternal",
+          "setPartitions"
+        ],
+        "partitionError@2489": [
+          "PartitionResponse",
+          "setPartitionIndex",
+          "setErrorCode",
+          "setErrorMessage"
+        ],
+        "processResponseCallback@636": [
+          "LinkedHashMap",
+          "Set",
+          "HashMap",
+          "foreach",
+          "orElse",
+          "add",
+          "PartitionData",
+          "setPartitionIndex",
+          "setErrorCode",
+          "maybeDownConvertStorageError",
+          "setHighWatermark",
+          "setLastStableOffset",
+          "setLogStartOffset",
+          "setAbortedTransactions",
+          "setRecords",
+          "setPreferredReadReplica",
+          "getCurrentLeader",
+          "topicPartition",
+          "put",
+          "id",
+          "currentLeader",
+          "setLeaderId",
+          "setLeaderEpoch",
+          "ifPresent",
+          "setDivergingEpoch",
+          "recordBytesOutMetric",
+          "updateAndGenerateResponseData",
+          "sizeOfThrottledPartitions",
+          "record",
+          "data",
+          "responses",
+          "stream",
+          "mapToInt",
+          "partitions",
+          "size",
+          "sum",
+          "trace",
+          "sendResponseExemptThrottle",
+          "getResponseSize",
+          "milliseconds",
+          "maybeRecordAndGetThrottleTimeMs",
+          "clientId",
+          "max",
+          "unrecordQuotaSensor",
+          "throttle",
+          "getThrottledResponse",
+          "sendResponse"
+        ],
+        "processShareAcknowledgeResponse@4047": [
+          "LinkedHashMap",
+          "HashMap",
+          "foreach",
+          "errorCode",
+          "getCurrentLeader",
+          "topicPartition",
+          "put",
+          "id",
+          "currentLeader",
+          "setLeaderId",
+          "setLeaderEpoch",
+          "of",
+          "recordLockDurationMsOrDefault"
+        ],
+        "processShareFetchResponse@4127": [
+          "HashMap",
+          "foreach",
+          "getCurrentLeader",
+          "put",
+          "setLeaderId",
+          "setLeaderEpoch",
+          "LinkedHashMap",
+          "createResponse",
+          "responseSize",
+          "milliseconds",
+          "maybeRecordAndGetThrottleTimeMs",
+          "clientId",
+          "max",
+          "unrecordQuotaSensor",
+          "throttle",
+          "throttleResponse",
+          "updateAndGenerateResponseData",
+          "stream",
+          "mapToInt",
+          "size",
+          "sum",
+          "trace"
+        ],
+        "processingStatsCallback@532": [
+          "foreachEntry",
+          "updateRecordConversionStats",
+          "topicPartition"
+        ],
+        "recordBytesOutMetric@673": [
+          "forEach",
+          "TopicIdPartition",
+          "TopicPartition",
+          "updateBytesOut",
+          "contains",
+          "recordsSize"
+        ],
+        "replicationQuota@779": [],
+        "responseCallback@133": [
+          "sendForwardedResponse",
+          "handleInvalidVersionsDuringForwarding"
+        ],
+        "sendResponse@2025": [
+          "forEach",
+          "setErrorCode",
+          "sendMaybeThrottle"
+        ],
+        "sendResponse@2163": [
+          "sendResponseMaybeThrottle",
+          "AlterConfigsResponse",
+          "reassembleLegacyResponse",
+          "data",
+          "setThrottleTimeMs",
+          "handleInvalidVersionsDuringForwarding"
+        ],
+        "sendResponse@2189": [
+          "sendResponseMaybeThrottle",
+          "IncrementalAlterConfigsResponse",
+          "reassembleIncrementalResponse",
+          "data",
+          "setThrottleTimeMs",
+          "handleInvalidVersionsDuringForwarding"
+        ],
+        "sendResponseCallback@1567": [
+          "foreachEntry",
+          "debug",
+          "format",
+          "forCode",
+          "sendResponseMaybeThrottle",
+          "DeleteRecordsResponse",
+          "DeleteRecordsResponseData",
+          "setThrottleTimeMs",
+          "setTopics",
+          "DeleteRecordsTopicResultCollection",
+          "groupBy",
+          "map",
+          "DeleteRecordsTopicResult",
+          "setName",
+          "setPartitions",
+          "DeleteRecordsPartitionResultCollection",
+          "DeleteRecordsPartitionResult",
+          "setPartitionIndex",
+          "setLowWatermark",
+          "setErrorCode",
+          "iterator"
+        ],
+        "sendResponseCallback@1623": [
+          "sendResponseMaybeThrottle"
+        ],
+        "sendResponseCallback@1674": [
+          "sendResponseMaybeThrottle"
+        ],
+        "sendResponseCallback@1936": [
+          "addResultAndMaybeSendResponse",
+          "errorResponseForTransaction"
+        ],
+        "sendResponseCallback@1987": [
+          "sendResponseMaybeThrottle"
+        ],
+        "sendResponseCallback@2321": [
+          "sendResponseMaybeThrottle",
+          "DescribeDelegationTokenResponse",
+          "requestVersion",
+          "trace",
+          "format"
+        ],
+        "sendResponseCallback@457": [
+          "HashMap",
+          "foreachEntry",
+          "debug",
+          "format",
+          "getCurrentLeader",
+          "topicPartition",
+          "foreach",
+          "put",
+          "id",
+          "setLeaderId",
+          "setLeaderEpoch",
+          "milliseconds",
+          "maybeRecordAndGetThrottleTimeMs",
+          "clientId",
+          "max",
+          "throttle",
+          "map",
+          "mkString",
+          "info",
+          "closeConnection",
+          "ProduceResponse",
+          "sendNoOpResponseExemptThrottle",
+          "sendResponse"
+        ],
+        "sendResponseCallback@806": [
+          "ArrayList",
+          "addAll",
+          "sendResponseMaybeThrottle",
+          "ListOffsetsResponse",
+          "ListOffsetsResponseData",
+          "setThrottleTimeMs",
+          "setTopics"
+        ],
+        "setTopicAuthorizedOperations@975": [
+          "setTopicAuthorizedOperations",
+          "foreach",
+          "authorizedOperations",
+          "Resource"
+        ],
+        "shareVersion@4230": [
+          "fromFeatureLevel",
+          "getOrDefault"
+        ],
+        "sizeOfThrottledPartitions@4279": [
+          "LinkedHashMap",
+          "responses",
+          "forEach",
+          "partitions",
+          "put",
+          "TopicIdPartition",
+          "TopicPartition",
+          "topic",
+          "sizeOf",
+          "filter",
+          "isThrottled"
+        ],
+        "streamsVersion@2731": [
+          "fromFeatureLevel",
+          "getOrDefault"
+        ],
+        "tryCompleteActions@267": [
+          "tryCompleteActions"
+        ],
+        "updateErrors@1730": [
+          "putIfAbsent",
+          "putAll"
+        ],
+        "updateRecordConversionStats@4250": [
+          "topicStats",
+          "mark",
+          "IllegalStateException"
+        ],
+        "validateAcknowledgementBatches@4079": [
+          "foreach",
+          "forEach",
+          "partitionResponse",
+          "add",
+          "size",
+          "stream",
+          "anyMatch"
+        ]
+      },
+      "scala/kafka/KafkaRaftManager.scala": {
+        "buildMetadataLog@193": [
+          "createLog",
+          "MetadataLogConfig"
+        ],
+        "buildNetworkChannel@183": [
+          "buildNetworkClient",
+          "KafkaNetworkChannel"
+        ],
+        "buildNetworkClient@205": [
+          "ListenerName",
+          "get",
+          "Option",
+          "getOrElse",
+          "forName",
+          "value",
+          "clientChannelBuilder",
+          "Selector",
+          "NetworkClient",
+          "ManualMetadataUpdater"
+        ],
+        "buildRaftClient@163": [
+          "KafkaRaftClient",
+          "of",
+          "contains",
+          "supportedVersionRange"
+        ],
+        "createDataDir@188": [
+          "logDirName",
+          "createLogDirectory",
+          "File"
+        ],
+        "createLogDirectory@52": [
+          "File",
+          "createDirectories"
+        ],
+        "handleRequest@154": [
+          "handleRequest"
+        ],
+        "hasDifferentLogDir@75": [
+          "map",
+          "get",
+          "contains"
+        ],
+        "lockDataDir@59": [
+          "FileLock",
+          "File",
+          "tryLock",
+          "KafkaException"
+        ],
+        "recordSerde@262": [],
+        "shutdown@144": [
+          "shutdown",
+          "swallow",
+          "closeQuietly",
+          "foreach",
+          "destroy"
+        ],
+        "startup@133": [
+          "initialize",
+          "get",
+          "FileQuorumStateStore",
+          "File",
+          "start"
+        ]
+      },
+      "scala/kafka/LogManager.scala": {
+        "abortAndPauseCleaning@894": [
+          "abortAndPauseCleaning",
+          "info"
+        ],
+        "abortCleaning@904": [
+          "abortCleaning",
+          "info"
+        ],
+        "addLogRecoveryMetrics@562": [
+          "debug",
+          "newGauge",
+          "get",
+          "Map",
+          "logRecoveryThreadName"
+        ],
+        "addLogToBeDeleted@324": [
+          "add",
+          "milliseconds"
+        ],
+        "addStrayLog@328": [
+          "put"
+        ],
+        "addToDir@1472": [
+          "getOrElseUpdate",
+          "AnyRefMap",
+          "put"
+        ],
+        "allLogs@1456": [],
+        "apply@1554": [
+          "validateBrokerLogConfigValues",
+          "LogConfig",
+          "CleanerConfig",
+          "TransactionLogConfig",
+          "LogManager",
+          "map",
+          "File",
+          "TransactionStateManagerConfig",
+          "ProducerStateManagerConfig"
+        ],
+        "asyncDelete@1299": [
+          "synchronized",
+          "removeLogAndMetrics",
+          "abortCleaning",
+          "updateCheckpoints",
+          "of",
+          "renameDir",
+          "logStrayDirName",
+          "warn",
+          "logDeleteDirName",
+          "addLogToBeDeleted",
+          "info",
+          "logsInDir",
+          "checkpointRecoveryOffsetsInDir",
+          "checkpointLogStartOffsetsInDir",
+          "KafkaStorageException",
+          "mkString"
+        ],
+        "asyncDelete@1348": [
+          "foreach",
+          "getLog",
+          "errorHandler",
+          "updateCheckpoints",
+          "empty",
+          "logsInDir",
+          "checkpointRecoveryOffsetsInDir",
+          "checkpointLogStartOffsetsInDir"
+        ],
+        "brokerConfigUpdated@993": [
+          "foreach",
+          "replace"
+        ],
+        "checkpointLogRecoveryOffsets@810": [
+          "foreach",
+          "logsInDir",
+          "checkpointRecoveryOffsetsInDir"
+        ],
+        "checkpointLogStartOffsets@822": [
+          "foreach",
+          "checkpointLogStartOffsetsInDir",
+          "logsInDir"
+        ],
+        "checkpointLogStartOffsetsInDir@868": [
+          "get",
+          "foreach",
+          "collect",
+          "remoteLogEnabled",
+          "long2Long",
+          "write",
+          "error"
+        ],
+        "checkpointRecoveryOffsetsInDir@835": [
+          "logsInDir"
+        ],
+        "checkpointRecoveryOffsetsInDir@845": [
+          "get",
+          "foreach",
+          "map",
+          "long2Long",
+          "write",
+          "error",
+          "maybeAddOfflineLogDir"
+        ],
+        "cleaner@163": [
+          "newGauge",
+          "cordonedLogDirs",
+          "contains",
+          "Map"
+        ],
+        "cleanupLogs@1410": [
+          "debug",
+          "pauseCleaningForNonCompactedPartitions",
+          "entrySet",
+          "stream",
+          "filter",
+          "collect",
+          "toMap",
+          "forEach",
+          "deleteOldSegments",
+          "get",
+          "resumeCleaning",
+          "keySet"
+        ],
+        "cordonedLogDirs@136": [],
+        "createAndValidateLogDirs@185": [
+          "ConcurrentLinkedQueue",
+          "contains",
+          "IOException",
+          "info",
+          "mkdirs",
+          "flushDir",
+          "add",
+          "KafkaException",
+          "mkString",
+          "maybeAddOfflineLogDir",
+          "fatal",
+          "halt"
+        ],
+        "createLogDirectory@1116": [
+          "isLogDirOnline",
+          "File",
+          "createDirectories",
+          "Success",
+          "maybeAddOfflineLogDir",
+          "warn",
+          "Failure",
+          "KafkaStorageException"
+        ],
+        "currentDefaultConfig@118": [],
+        "decNumRemainingLogs@416": [
+          "compute"
+        ],
+        "deleteLogs@1142": [
+          "take",
+          "delete",
+          "info",
+          "error",
+          "scheduleOnce"
+        ],
+        "directoryId@295": [
+          "get"
+        ],
+        "directoryIdsSet@130": [],
+        "directoryPath@297": [
+          "find",
+          "map"
+        ],
+        "fetchLogConfig@610": [
+          "fetchTopicConfigOverrides",
+          "Set",
+          "getOrElse"
+        ],
+        "fetchTopicConfigOverrides@596": [
+          "Map",
+          "originals",
+          "foreach",
+          "topicConfig",
+          "fromProps",
+          "topicConfigOverrides"
+        ],
+        "findAbandonedFutureLogs@1202": [
+          "flatMap",
+          "orElseThrow",
+          "RuntimeException",
+          "partition",
+          "Option",
+          "getPartition",
+          "filter",
+          "directoryId",
+          "contains",
+          "directory",
+          "map",
+          "get"
+        ],
+        "finishedInitializingLog@1006": [
+          "remove",
+          "contains",
+          "foreach",
+          "updateConfig",
+          "fetchLogConfig"
+        ],
+        "flushDirtyLogs@1501": [
+          "debug",
+          "flush",
+          "error"
+        ],
+        "getLog@937": [
+          "Option",
+          "get"
+        ],
+        "getOrCreateLog@1028": [
+          "synchronized",
+          "getLog",
+          "getOrElse",
+          "KafkaStorageException",
+          "mkString",
+          "filterNot",
+          "Seq",
+          "containsKey",
+          "find",
+          "map",
+          "get",
+          "IllegalStateException",
+          "List",
+          "File",
+          "nextLogDirs",
+          "logFutureDirName",
+          "logDirName",
+          "createLogDirectory",
+          "Failure",
+          "fetchLogConfig",
+          "create",
+          "ConcurrentHashMap",
+          "put",
+          "info",
+          "remove",
+          "ifPresent",
+          "InconsistentTopicIdException"
+        ],
+        "handleIOException@436": [
+          "add",
+          "error"
+        ],
+        "handleLogDirFailure@235": [
+          "handleLogDirFailure",
+          "warn",
+          "synchronized",
+          "remove",
+          "File",
+          "fatal",
+          "mkString",
+          "halt",
+          "filter",
+          "removeOfflineLogs",
+          "foreach",
+          "swallow",
+          "destroy"
+        ],
+        "hasLogsToBeDeleted@333": [],
+        "hasOfflineLogDirs@147": [],
+        "initializingLog@949": [
+          "partitionsInitializing"
+        ],
+        "isLogDirOnline@1490": [
+          "exists",
+          "LogDirNotFoundException",
+          "contains",
+          "File"
+        ],
+        "liveLogDirs@120": [],
+        "loadDirectoryIds@304": [
+          "HashMap",
+          "foreach",
+          "readPropertiesFile",
+          "File",
+          "Builder",
+          "build",
+          "directoryId",
+          "ifPresent",
+          "info",
+          "maybeAddOfflineLogDir"
+        ],
+        "loadLog@335": [
+          "parseTopicPartitionName",
+          "getOrElse",
+          "getOrDefault",
+          "create",
+          "endsWith",
+          "addLogToBeDeleted",
+          "addStrayLog",
+          "warn",
+          "isStray",
+          "renameDir",
+          "logStrayDirName",
+          "put",
+          "IllegalStateException"
+        ],
+        "loadLogs@424": [
+          "info",
+          "hiResClockMs",
+          "ConcurrentHashMap",
+          "handleIOException",
+          "error",
+          "newFixedThreadPool",
+          "LogRecoveryThreadFactory",
+          "append",
+          "CleanShutdownFileHandler",
+          "exists",
+          "delete",
+          "put",
+          "recoveryPointCheckpoints",
+          "read",
+          "warn",
+          "logStartOffsetCheckpoints",
+          "Option",
+          "getOrElse",
+          "filter",
+          "equals",
+          "parseTopicPartitionName",
+          "map",
+          "debug",
+          "Some",
+          "loadLog",
+          "decNumRemainingLogs",
+          "localLogStartOffset",
+          "addLogRecoveryMetrics",
+          "foreach",
+          "maybeAddOfflineLogDir",
+          "removeLogRecoveryMetrics",
+          "shutdown"
+        ],
+        "lockLogDirs@276": [
+          "flatMap",
+          "FileLock",
+          "File",
+          "tryLock",
+          "KafkaException",
+          "Some",
+          "maybeAddOfflineLogDir"
+        ],
+        "logRecoveryThreadName@410": [],
+        "logsByDir@1467": [
+          "AnyRefMap",
+          "foreachEntry"
+        ],
+        "logsByTopic@1458": [
+          "collect"
+        ],
+        "logsInDir@1480": [
+          "getOrElse"
+        ],
+        "logsInDir@1484": [
+          "getOrElse"
+        ],
+        "maybeTruncateCleanerCheckpointToActiveSegmentBaseOffset@925": [
+          "maybeTruncateCheckpoint"
+        ],
+        "maybeUpdatePreferredLogDir@884": [
+          "getLog",
+          "exists",
+          "put"
+        ],
+        "newThread@404": [
+          "nonDaemon",
+          "logRecoveryThreadName",
+          "getAndIncrement"
+        ],
+        "nextDeleteDelayMs@1146": [
+          "peek",
+          "milliseconds",
+          "max"
+        ],
+        "nextLogDirs@1385": [
+          "List",
+          "peek",
+          "groupBy",
+          "map",
+          "filter",
+          "cordonedLogDirs",
+          "contains",
+          "sortBy",
+          "File"
+        ],
+        "offlineLogDirs@150": [
+          "Set",
+          "forEach"
+        ],
+        "onlineLogDirId@148": [
+          "exists"
+        ],
+        "readBrokerEpochFromCleanShutdownFiles@1528": [
+          "empty",
+          "CleanShutdownFileHandler",
+          "info",
+          "of"
+        ],
+        "reconfigureDefaultLogConfig@114": [],
+        "recoverAbandonedFutureLogs@1185": [
+          "findAbandonedFutureLogs",
+          "foreach",
+          "abortAndPauseCleaning",
+          "info",
+          "replaceCurrentWithFutureLog"
+        ],
+        "removeLogAndMetrics@1518": [
+          "remove",
+          "removeLogMetrics",
+          "Some"
+        ],
+        "removeLogRecoveryMetrics@576": [
+          "debug",
+          "removeMetric",
+          "Map"
+        ],
+        "removeOfflineLogs@250": [
+          "collect",
+          "foreach",
+          "removeLogAndMetrics",
+          "closeHandlers"
+        ],
+        "replaceCurrentWithFutureLog@1222": [
+          "synchronized",
+          "get",
+          "KafkaStorageException",
+          "info",
+          "Option"
+        ],
+        "replaceCurrentWithFutureLog@1238": [
+          "renameDir",
+          "logDirName",
+          "removeLogMetrics",
+          "updateHighWatermark",
+          "remove",
+          "put",
+          "foreach",
+          "alterCheckpointDir",
+          "resumeCleaning",
+          "logDeleteDirName",
+          "logsInDir",
+          "checkpointRecoveryOffsetsInDir",
+          "checkpointLogStartOffsetsInDir",
+          "addLogToBeDeleted",
+          "newMetrics",
+          "closeHandlers"
+        ],
+        "resizeRecoveryThreadPool@225": [
+          "info"
+        ],
+        "resumeCleaning@914": [
+          "resumeCleaning",
+          "of",
+          "info"
+        ],
+        "shutdown@659": [
+          "shutdown",
+          "info",
+          "removeMetric",
+          "Map",
+          "swallow",
+          "debug",
+          "newFixedThreadPool",
+          "nonDaemon",
+          "append",
+          "logsInDir",
+          "map",
+          "flush",
+          "close",
+          "jobs",
+          "foreachEntry",
+          "waitForAllToComplete",
+          "warn",
+          "checkpointRecoveryOffsetsInDir",
+          "checkpointLogStartOffsetsInDir",
+          "getOrDefault",
+          "CleanShutdownFileHandler",
+          "write",
+          "foreach",
+          "destroy"
+        ],
+        "startup@589": [
+          "startupWithConfigOverrides",
+          "fetchTopicConfigOverrides"
+        ],
+        "startupWithConfigOverrides@617": [
+          "loadLogs",
+          "info",
+          "format",
+          "schedule",
+          "cleanupLogs",
+          "flushDirtyLogs",
+          "checkpointLogRecoveryOffsets",
+          "checkpointLogStartOffsets",
+          "scheduleOnce",
+          "deleteLogs",
+          "cleanerFactory",
+          "startup",
+          "warn"
+        ],
+        "topicConfigUpdated@957": [
+          "filter",
+          "topic",
+          "foreach",
+          "replace"
+        ],
+        "truncateFullyAndStartAt@779": [
+          "truncateFullyAndStartAt",
+          "get",
+          "abortAndPauseCleaning",
+          "maybeTruncateCleanerCheckpointToActiveSegmentBaseOffset",
+          "resumeCleaning",
+          "checkpointRecoveryOffsetsInDir"
+        ],
+        "truncateTo@739": [
+          "truncateTo",
+          "get",
+          "abortAndPauseCleaning",
+          "maybeTruncateCleanerCheckpointToActiveSegmentBaseOffset",
+          "resumeCleaning",
+          "map",
+          "checkpointRecoveryOffsetsInDir"
+        ],
+        "updateCordonedLogDirs@132": [],
+        "updateTopicConfig@966": [
+          "topicConfigUpdated",
+          "logsByTopic",
+          "fromProps",
+          "remoteStorageEnable",
+          "validateRemoteStorageOnlyIfSystemEnabled",
+          "values",
+          "validateTurningOffRemoteStorageWithDelete",
+          "validateRetentionConfigsWhenRemoteCopyDisabled",
+          "foreach",
+          "updateConfig",
+          "abortCleaning"
+        ]
+      },
+      "scala/kafka/Partition.scala": {
+        "activeProducerState@1484": [
+          "PartitionResponse",
+          "setPartitionIndex",
+          "partition",
+          "map",
+          "setErrorCode",
+          "setActiveProducers"
+        ],
+        "addBrokerEpochToIsr@1661": [
+          "map",
+          "BrokerState",
+          "setBrokerId",
+          "setBrokerEpoch",
+          "localBrokerEpochSupplier",
+          "get"
+        ],
+        "appendRecordsToFollowerOrFutureReplica@1189": [
+          "doAppendRecordsToFollowerOrFutureReplica",
+          "info",
+          "truncateFullyAndStartAt"
+        ],
+        "appendRecordsToLeader@1219": [
+          "inReadLock",
+          "effectiveMinIsr",
+          "NotEnoughReplicasException",
+          "appendAsLeader",
+          "maybeIncrementLeaderHW",
+          "NotLeaderOrFollowerException",
+          "format",
+          "copy"
+        ],
+        "apply@87": [
+          "Partition",
+          "Some"
+        ],
+        "apply@96": [
+          "AlterPartitionListener",
+          "mark",
+          "DelayedOperations",
+          "Partition"
+        ],
+        "canAddReplicaToIsr@900": [
+          "contains",
+          "isReplicaIsrEligible"
+        ],
+        "checkAndCompleteAll@69": [
+          "TopicPartitionOperationKey",
+          "swallow",
+          "checkAndComplete",
+          "DelayedShareFetchPartitionKey",
+          "partition"
+        ],
+        "checkCurrentLeaderEpoch@369": [],
+        "checkEnoughReplicasReachOffset@947": [
+          "map",
+          "flatMap",
+          "partition",
+          "trace",
+          "effectiveMinIsr"
+        ],
+        "clear@568": [
+          "clear",
+          "SimpleAssignmentState",
+          "of",
+          "CommittedPartitionState",
+          "removeMetrics"
+        ],
+        "createLog@343": [
+          "updateHighWatermark",
+          "initializingLog",
+          "getOrCreateLog",
+          "setLogOffsetsListener",
+          "Some",
+          "finishedInitializingLog"
+        ],
+        "createLogIfNotExists@321": [
+          "maybeCreate",
+          "Some"
+        ],
+        "createLogInAssignedDirectoryId@745": [
+          "onlineLogDirId",
+          "hasOfflineLogDirs",
+          "createLogIfNotExists",
+          "warn"
+        ],
+        "delete@533": [
+          "inWriteLock",
+          "clear",
+          "forEach",
+          "onDeleted"
+        ],
+        "deleteRecordsOnLeader@1520": [
+          "inReadLock",
+          "PolicyViolationException",
+          "OffsetOutOfRangeException",
+          "maybeIncrementLogStartOffset",
+          "LogDeleteRecordsResult",
+          "empty",
+          "NotLeaderOrFollowerException"
+        ],
+        "doAppendRecordsToFollowerOrFutureReplica@1167": [
+          "inReadLock",
+          "map",
+          "appendAsFollower",
+          "synchronized",
+          "Some"
+        ],
+        "effectiveMinIsr@246": [
+          "min"
+        ],
+        "equals@1827": [],
+        "fetchOffsetForTimestamp@1433": [
+          "inReadLock",
+          "localLogWithEpochOrThrow",
+          "filter",
+          "map",
+          "exception",
+          "getOrElse",
+          "OffsetResultHolder",
+          "TimestampAndOffset",
+          "of",
+          "maybeOffsetsError",
+          "toJava",
+          "lastFetchableOffset"
+        ],
+        "fetchOffsetSnapshot@1501": [
+          "inReadLock",
+          "localLogWithEpochOrThrow"
+        ],
+        "fetchRecords@1278": [
+          "readFromLocalLog",
+          "inReadLock",
+          "localLogWithEpochOrThrow",
+          "followerReplicaOrThrow",
+          "updateFollowerFetchState"
+        ],
+        "followerReplicaOrThrow@1336": [
+          "getReplica",
+          "getOrElse",
+          "debug",
+          "mkString",
+          "exception"
+        ],
+        "futureLocalLogOrException@408": [
+          "getOrElse",
+          "NotLeaderOrFollowerException"
+        ],
+        "futureReplicaDirChanged@465": [
+          "inReadLock",
+          "exists"
+        ],
+        "futureReplicaDirectoryId@527": [
+          "flatMap",
+          "directoryId"
+        ],
+        "getLeaderEpoch@579": [],
+        "getLocalLog@384": [
+          "checkCurrentLeaderEpoch",
+          "Right",
+          "Left"
+        ],
+        "getOffsetByTimestamp@1462": [
+          "getLog",
+          "map",
+          "fetchOffsetByTimestamp",
+          "getOrElse",
+          "OffsetResultHolder",
+          "empty"
+        ],
+        "getOutOfSyncReplicas@1155": [
+          "map",
+          "milliseconds",
+          "filter",
+          "isFollowerOutOfSync"
+        ],
+        "getPartitionEpoch@581": [],
+        "getReplica@367": [
+          "Option",
+          "get"
+        ],
+        "handleAlterPartitionError@1733": [
+          "markFailed",
+          "info",
+          "debug",
+          "warn"
+        ],
+        "handleAlterPartitionUpdate@1794": [
+          "debug",
+          "markFailed",
+          "CommittedPartitionState",
+          "info",
+          "mkString",
+          "markIsrExpand",
+          "markIsrShrink",
+          "exists",
+          "maybeIncrementLeaderHW"
+        ],
+        "hasLateTransaction@230": [
+          "hasLateTransaction",
+          "exists"
+        ],
+        "hashCode@1832": [],
+        "inSyncReplicaIds@267": [
+          "map"
+        ],
+        "invokeOnBecomingFollowerListeners@562": [
+          "forEach",
+          "onBecomingFollower"
+        ],
+        "isAddingLocalReplica@258": [
+          "isAddingReplica"
+        ],
+        "isAddingReplica@260": [
+          "isAddingReplica"
+        ],
+        "isAtMinIsr@254": [
+          "exists",
+          "effectiveMinIsr"
+        ],
+        "isBrokerEpochIsrEligible@934": [],
+        "isFollowerInSync@907": [
+          "exists"
+        ],
+        "isFollowerOutOfSync@1133": [
+          "getReplica",
+          "fold",
+          "isCaughtUp"
+        ],
+        "isLeader@420": [
+          "contains"
+        ],
+        "isReassigning@256": [],
+        "isReplicaIsrEligible@914": [
+          "getReplica",
+          "warn",
+          "getAliveBrokerEpoch",
+          "isBrokerFenced",
+          "isBrokerShuttingDown",
+          "isBrokerEpochIsrEligible"
+        ],
+        "isUnderMinIsr@237": [
+          "exists",
+          "effectiveMinIsr"
+        ],
+        "isUnderReplicated@232": [],
+        "lastOffsetForLeaderEpoch@1585": [
+          "inReadLock",
+          "getLocalLog",
+          "endOffsetForEpoch",
+          "EpochEndOffset",
+          "setPartition",
+          "setErrorCode",
+          "setLeaderEpoch",
+          "epoch",
+          "setEndOffset"
+        ],
+        "leaderIdIfLocal@422": [
+          "filter"
+        ],
+        "leaderLogIfLocal@413": [
+          "filter"
+        ],
+        "localLogOrException@403": [
+          "getOrElse",
+          "NotLeaderOrFollowerException"
+        ],
+        "localLogWithEpochOrThrow@426": [
+          "getLocalLog",
+          "exception"
+        ],
+        "logDirectoryId@528": [
+          "flatMap",
+          "directoryId"
+        ],
+        "logEndOffsetString@1041": [],
+        "logEndOffsetString@954": [],
+        "logStartOffset@1508": [
+          "inReadLock",
+          "map",
+          "getOrElse"
+        ],
+        "lowWatermarkIfLeader@1060": [
+          "NotLeaderOrFollowerException",
+          "foreach",
+          "hasAliveBroker",
+          "min"
+        ],
+        "makeFollower@694": [
+          "inWriteLock",
+          "info",
+          "Option",
+          "updateAssignmentAndIsr",
+          "createLogInAssignedDirectoryId"
+        ],
+        "makeLeader@588": [
+          "inWriteLock",
+          "info",
+          "updateAssignmentAndIsr",
+          "createLogInAssignedDirectoryId",
+          "mkString",
+          "assignEpochStartOffset",
+          "foreach",
+          "resetReplicaState",
+          "contains",
+          "Some",
+          "maybeIncrementLeaderHW",
+          "tryCompleteDelayedRequests"
+        ],
+        "markFailed@110": [
+          "mark",
+          "DelayedOperations",
+          "Partition"
+        ],
+        "markIsrExpand@102": [
+          "mark"
+        ],
+        "markIsrShrink@106": [
+          "mark"
+        ],
+        "markOffline@548": [
+          "inWriteLock",
+          "clear",
+          "forEach",
+          "onFailed"
+        ],
+        "maybeAddListener@269": [
+          "inReadLock",
+          "add"
+        ],
+        "maybeCreate@323": [
+          "trace",
+          "foreach",
+          "createLog"
+        ],
+        "maybeCreateFutureReplica@295": [
+          "inWriteLock",
+          "info",
+          "IllegalStateException",
+          "createLogIfNotExists"
+        ],
+        "maybeExpandIsr@876": [
+          "canAddReplicaToIsr",
+          "inReadLock",
+          "needsExpandIsr",
+          "inWriteLock",
+          "Some",
+          "prepareIsrExpand",
+          "foreach"
+        ],
+        "maybeIncrementLeaderHW@1010": [
+          "trace",
+          "forEach",
+          "contains",
+          "maybeIncrementHighWatermark",
+          "debug",
+          "map"
+        ],
+        "maybeReplaceCurrentWithFutureReplica@491": [
+          "runCallbackIfFutureReplicaCaughtUp",
+          "replaceCurrentWithFutureLog",
+          "setLogOffsetsListener",
+          "removeFutureLocalReplica"
+        ],
+        "maybeShrinkIsr@1089": [
+          "inWriteLock",
+          "flatMap",
+          "getOutOfSyncReplicas",
+          "map",
+          "getReplica",
+          "getOrElse",
+          "mkString",
+          "diff",
+          "info",
+          "Some",
+          "prepareIsrShrink",
+          "foreach"
+        ],
+        "maybeStartTransactionVerification@481": [
+          "maybeStartTransactionVerification",
+          "NotLeaderOrFollowerException"
+        ],
+        "needsExpandIsr@896": [
+          "canAddReplicaToIsr",
+          "isFollowerInSync"
+        ],
+        "needsIsrUpdate@1090": [
+          "inReadLock",
+          "needsShrinkIsr"
+        ],
+        "needsShrinkIsr@1129": [
+          "exists",
+          "getOutOfSyncReplicas"
+        ],
+        "numDelayedDelete@78": [
+          "numDelayed",
+          "KafkaMetricsGroup"
+        ],
+        "onHighWatermarkUpdated@210": [
+          "onHighWatermarkUpdated",
+          "forEach"
+        ],
+        "partitionId@178": [
+          "StateChangeLogger",
+          "ConcurrentHashMap",
+          "ReentrantReadWriteLock",
+          "Object",
+          "CommittedPartitionState",
+          "of",
+          "SimpleAssignmentState",
+          "CopyOnWriteArrayList",
+          "LogOffsetsListener"
+        ],
+        "prepareIsrExpand@1609": [
+          "map",
+          "addBrokerEpochToIsr",
+          "LeaderAndIsr",
+          "PendingExpandIsr"
+        ],
+        "prepareIsrShrink@1636": [
+          "map",
+          "diff",
+          "addBrokerEpochToIsr",
+          "LeaderAndIsr",
+          "PendingShrinkIsr"
+        ],
+        "producerIdCount@262": [
+          "map",
+          "getOrElse"
+        ],
+        "readFromLocalLog@1286": [
+          "readRecords"
+        ],
+        "readRecords@1367": [
+          "ifPresent",
+          "lastOffsetForLeaderEpoch",
+          "forCode",
+          "exception",
+          "OffsetOutOfRangeException",
+          "EpochEndOffset",
+          "setEpoch",
+          "setEndOffset",
+          "LogReadInfo",
+          "empty",
+          "of",
+          "read"
+        ],
+        "remoteReplicas@462": [],
+        "removeExpiredProducers@265": [
+          "removeExpiredProducers",
+          "foreach"
+        ],
+        "removeFutureLocalReplica@471": [
+          "inWriteLock",
+          "asyncDelete"
+        ],
+        "removeListener@283": [
+          "remove"
+        ],
+        "removeMetrics@134": [
+          "Map",
+          "removeMetric"
+        ],
+        "runCallbackIfFutureReplicaCaughtUp@500": [
+          "synchronized",
+          "map",
+          "contains",
+          "inWriteLock",
+          "exists",
+          "callback"
+        ],
+        "setLog@440": [
+          "Some",
+          "setLogOffsetsListener"
+        ],
+        "shouldWaitForReplicaToJoinIsr@1022": [
+          "isCaughtUp",
+          "isReplicaIsrEligible"
+        ],
+        "submitAlterPartition@1687": [
+          "debug",
+          "submit",
+          "common",
+          "TopicIdPartition",
+          "getOrElse",
+          "IllegalStateException",
+          "whenComplete",
+          "inWriteLock",
+          "handleAlterPartitionUpdate",
+          "handleAlterPartitionError",
+          "forException",
+          "tryCompleteDelayedRequests"
+        ],
+        "toString@1835": [
+          "StringBuilder",
+          "append",
+          "mkString",
+          "addingReplicas",
+          "removingReplicas"
+        ],
+        "topic@177": [],
+        "topicId@454": [
+          "contains",
+          "orElse",
+          "getLog",
+          "flatMap"
+        ],
+        "truncateFullyAndStartAt@1562": [
+          "truncateFullyAndStartAt",
+          "inReadLock"
+        ],
+        "truncateTo@1547": [
+          "truncateTo",
+          "inReadLock",
+          "Map"
+        ],
+        "tryCompleteDelayedRequests@1085": [
+          "checkAndCompleteAll"
+        ],
+        "unifiedLog@228": [],
+        "updateAssignmentAndIsr@835": [
+          "filter",
+          "foreach",
+          "computeIfAbsent",
+          "Replica",
+          "removeIf",
+          "contains",
+          "clear",
+          "OngoingReassignmentState",
+          "map",
+          "SimpleAssignmentState",
+          "CommittedPartitionState"
+        ],
+        "updateFollowerFetchState@767": [
+          "inReadLock",
+          "updateFetchStateOrThrow",
+          "maybeExpandIsr",
+          "exists",
+          "maybeIncrementLeaderHW",
+          "tryCompleteDelayedRequests",
+          "debug"
+        ],
+        "updateHighWatermark@345": [
+          "updateHighWatermark",
+          "fetch",
+          "orElseGet",
+          "info"
+        ]
+      },
+      "scala/kafka/ReplicaManager.scala": {
+        "activeProducerState@2300": [
+          "getPartitionOrError",
+          "PartitionResponse",
+          "setPartitionIndex",
+          "setErrorCode"
+        ],
+        "addCompletePurgatoryAction@853": [
+          "add",
+          "foreach",
+          "TopicPartitionOperationKey",
+          "checkAndComplete",
+          "DelayedShareFetchPartitionKey"
+        ],
+        "addDelayedShareFetchRequest@339": [
+          "tryCompleteElseWatch"
+        ],
+        "addOnlinePartition@463": [
+          "put",
+          "Online"
+        ],
+        "addShareFetchTimerRequest@348": [
+          "add"
+        ],
+        "addToActionQueue@562": [
+          "add"
+        ],
+        "adjustForLargeFileSystems@1277": [],
+        "alterReplicaLogDirs@1126": [
+          "synchronized",
+          "map",
+          "logFutureDirName",
+          "InvalidTopicException",
+          "isLogDirOnline",
+          "KafkaStorageException",
+          "cordonedLogDirs",
+          "contains",
+          "InvalidReplicaAssignmentException",
+          "getPartition",
+          "futureReplicaDirChanged",
+          "removeFetcherForPartitions",
+          "Set",
+          "removeFutureLocalReplica",
+          "resumeCleaning",
+          "maybeUpdatePreferredLogDir",
+          "getPartitionOrException",
+          "LazyOffsetCheckpoints",
+          "maybeCreateFutureReplica",
+          "futureLocalLogOrException",
+          "abortAndPauseCleaning",
+          "InitialFetchState",
+          "BrokerEndPoint",
+          "addFetcherForPartitions",
+          "Map",
+          "warn",
+          "forException",
+          "error",
+          "format"
+        ],
+        "appendRecords@638": [
+          "isValidRequiredAcks",
+          "sendInvalidRequiredAcksResponse",
+          "appendRecordsToLeader",
+          "buildProducePartitionStatus",
+          "recordValidationStatsCallback",
+          "map",
+          "logAppendSummary",
+          "recordValidationStats",
+          "maybeAddDelayedProduce"
+        ],
+        "appendRecordsToLeader@586": [
+          "appendToLocalLog",
+          "debug",
+          "format",
+          "addCompletePurgatoryAction"
+        ],
+        "appendToLocalLog@1376": [
+          "processFailedRecord",
+          "topicPartition",
+          "map",
+          "getOrElse",
+          "topicStats",
+          "mark",
+          "trace",
+          "isInternal",
+          "LogAppendResult",
+          "fromAppendInfo",
+          "of",
+          "InvalidTopicException",
+          "getPartitionOrException",
+          "appendRecordsToLeader",
+          "empty",
+          "recordErrors",
+          "unknownLogAppendInfoWithAdditionalInfo",
+          "unknownLogAppendInfoWithLogStartOffset"
+        ],
+        "applyDelta@2360": [
+          "localChanges",
+          "features",
+          "metadataVersionOrThrow",
+          "synchronized",
+          "map",
+          "Option",
+          "image",
+          "getTopic",
+          "topic",
+          "partitions",
+          "get",
+          "partition",
+          "exists",
+          "topicWasDeleted",
+          "StopPartition",
+          "info",
+          "stopPartitions",
+          "foreachEntry",
+          "error",
+          "LazyOffsetCheckpoints",
+          "HashSet",
+          "applyLocalLeadersDelta",
+          "applyLocalFollowersDelta",
+          "maybeAddLogDirFetchers",
+          "topics",
+          "id",
+          "shutdownIdleFetcherThreads",
+          "foreach",
+          "onLeadershipChange",
+          "topicIds",
+          "forEach"
+        ],
+        "applyLocalFollowersDelta@2449": [
+          "info",
+          "HashMap",
+          "HashSet",
+          "foreachEntry",
+          "getOrCreatePartition",
+          "foreach",
+          "add",
+          "find",
+          "topicPartition",
+          "map",
+          "makeFollower",
+          "Some",
+          "contains",
+          "put",
+          "invokeOnBecomingFollowerListeners",
+          "error",
+          "addFailedPartition",
+          "markPartitionOffline",
+          "removeFetcherForPartitions",
+          "flatMap",
+          "Option",
+          "broker",
+          "node",
+          "InitialFetchState",
+          "BrokerEndPoint",
+          "initialFetchOffset",
+          "trace",
+          "addFetcherForPartitions",
+          "completeDelayedOperationsWhenNotPartitionLeader",
+          "removePartitionMetrics",
+          "updateLeaderAndFollowerMetrics",
+          "StopPartition",
+          "stopPartitions"
+        ],
+        "applyLocalLeadersDelta@2418": [
+          "info",
+          "removeFetcherForPartitions",
+          "foreachEntry",
+          "getOrCreatePartition",
+          "foreach",
+          "find",
+          "topicPartition",
+          "map",
+          "makeLeader",
+          "Some",
+          "add",
+          "markPartitionOffline"
+        ],
+        "beginControlledShutdown@2208": [],
+        "buildProducePartitionStatus@835": [
+          "map",
+          "ProducePartitionStatus",
+          "PartitionResponse"
+        ],
+        "checkFetchDataInfo@1760": [
+          "shouldLeaderThrottle",
+          "FetchDataInfo"
+        ],
+        "checkpointHighWatermarks@2116": [
+          "putHw",
+          "AnyRefMap",
+          "foreach",
+          "get",
+          "write",
+          "error"
+        ],
+        "completeDelayedFetchRequests@319": [
+          "foreach",
+          "checkAndComplete",
+          "TopicPartitionOperationKey"
+        ],
+        "completeDelayedOperationsWhenNotPartitionLeader@304": [
+          "TopicPartitionOperationKey",
+          "checkAndComplete",
+          "DelayedShareFetchPartitionKey",
+          "partition"
+        ],
+        "completeDelayedShareFetchRequest@329": [
+          "checkAndComplete"
+        ],
+        "createLogReadResult@133": [
+          "LogReadResult",
+          "FetchDataInfo",
+          "empty",
+          "forException"
+        ],
+        "createPartition@456": [
+          "Partition",
+          "addOnlinePartition"
+        ],
+        "createReplicaAlterLogDirsManager@2246": [
+          "ReplicaAlterLogDirsManager"
+        ],
+        "createReplicaFetcherManager@2242": [
+          "ReplicaFetcherManager",
+          "metadataVersion"
+        ],
+        "createReplicaSelector@2250": [
+          "map",
+          "newInstance",
+          "configure",
+          "originals",
+          "wrapInstance"
+        ],
+        "delayedDeleteRecordsRequired@1115": [
+          "exists"
+        ],
+        "delayedProduceRequestRequired@1361": [
+          "count",
+          "exception"
+        ],
+        "delayedRemoteListOffsetsRequired@1581": [
+          "exists"
+        ],
+        "delegate@891": [
+          "getPartitionOrError",
+          "fold",
+          "checkEnoughReplicasReachOffset",
+          "Result"
+        ],
+        "deleteRecords@1296": [
+          "deleteRecordsOnLocalLog",
+          "debug",
+          "format",
+          "map",
+          "DeleteRecordsPartitionStatus",
+          "DeleteRecordsPartitionResult",
+          "setLowWatermark",
+          "setErrorCode",
+          "setPartitionIndex",
+          "delayedDeleteRecordsRequired",
+          "DelayedDeleteRecords",
+          "responseCallback",
+          "TopicPartitionOperationKey",
+          "tryCompleteElseWatch"
+        ],
+        "deleteRecordsOnLocalLog@1082": [
+          "trace",
+          "format",
+          "map",
+          "isInternal",
+          "LogDeleteRecordsResult",
+          "of",
+          "InvalidTopicException",
+          "getPartitionOrException",
+          "deleteRecordsOnLeader",
+          "debug",
+          "error"
+        ],
+        "describeLogDirs@1217": [
+          "groupBy",
+          "stream",
+          "distinct",
+          "map",
+          "get",
+          "isLogDirOnline",
+          "KafkaStorageException",
+          "getFileStore",
+          "adjustForLargeFileSystems",
+          "DescribeLogDirsTopic",
+          "setName",
+          "setPartitions",
+          "filter",
+          "contains",
+          "DescribeLogDirsPartition",
+          "setPartitionSize",
+          "setPartitionIndex",
+          "setOffsetLag",
+          "getLogEndOffsetLag",
+          "setIsFutureKey",
+          "filterNot",
+          "partitions",
+          "emptyList",
+          "metadataVersion",
+          "cordonedLogDirs",
+          "DescribeLogDirsResult",
+          "setLogDir",
+          "setTopics",
+          "setErrorCode",
+          "setTotalBytes",
+          "setUsableBytes",
+          "setIsCordoned",
+          "warn",
+          "format",
+          "error",
+          "forException",
+          "toList"
+        ],
+        "doWork@228": [
+          "takeNextOfflineLogDir",
+          "handleLogDirFailure"
+        ],
+        "fetchMessages@1665": [
+          "readFromLog",
+          "LinkedHashMap",
+          "foreach",
+          "topicStats",
+          "mark",
+          "put",
+          "get",
+          "map",
+          "isAddingReplica",
+          "toFetchPartitionData",
+          "responseCallback",
+          "FetchPartitionStatus",
+          "processRemoteFetches",
+          "DelayedFetch",
+          "keySet",
+          "stream",
+          "TopicPartitionOperationKey",
+          "toList",
+          "tryCompleteElseWatch"
+        ],
+        "fetchOffset@1459": [
+          "Map",
+          "foreach",
+          "TopicPartition",
+          "contains",
+          "debug",
+          "builder",
+          "responseOpt",
+          "of",
+          "buildErrorResponse",
+          "build",
+          "isListOffsetsTimestampUnsupported",
+          "timestamp",
+          "Some",
+          "fetchOffsetForTimestamp",
+          "empty",
+          "timestampAndOffsetOpt",
+          "map",
+          "ListOffsetsPartitionResponse",
+          "setPartitionIndex",
+          "setErrorCode",
+          "setTimestamp",
+          "setOffset",
+          "setLeaderEpoch",
+          "futureHolderOpt",
+          "lastFetchableOffset",
+          "maybeOffsetsError",
+          "IllegalStateException",
+          "forException",
+          "error",
+          "delayedRemoteListOffsetsRequired",
+          "remoteListOffsetsRequestTimeoutMs",
+          "DelayedRemoteListOffsets",
+          "getPartitionOrException",
+          "TopicPartitionOperationKey",
+          "tryCompleteElseWatch",
+          "groupBy",
+          "topic",
+          "ListOffsetsTopicResponse",
+          "setName",
+          "setPartitions",
+          "flatMap",
+          "get",
+          "accept"
+        ],
+        "fetchOffsetForTimestamp@1585": [
+          "fetchOffsetForTimestamp",
+          "getPartitionOrException"
+        ],
+        "findPreferredReadReplica@1964": [
+          "flatMap",
+          "isValidBrokerId",
+          "getPartitionReplicaEndpoints",
+          "ListenerName",
+          "Set",
+          "foreach",
+          "contains",
+          "add",
+          "DefaultReplicaView",
+          "getOrElse",
+          "noNode",
+          "DefaultPartitionView",
+          "select",
+          "collect"
+        ],
+        "futureLocalLogOrException@544": [
+          "getPartitionOrException"
+        ],
+        "futureLogExists@548": [
+          "getPartitionOrException"
+        ],
+        "futureLogOrException@552": [
+          "getPartitionOrException"
+        ],
+        "generalizedCallback@964": [
+          "callback",
+          "getOrElse"
+        ],
+        "getLog@280": [
+          "getLog"
+        ],
+        "getLogConfig@2024": [
+          "localLog",
+          "map"
+        ],
+        "getLogEndOffset@2112": [
+          "onlinePartition",
+          "flatMap",
+          "map"
+        ],
+        "getLogEndOffsetLag@1283": [
+          "localLog",
+          "max"
+        ],
+        "getOrCreatePartition@2309": [
+          "getPartition",
+          "flatMap",
+          "contains",
+          "warn",
+          "info",
+          "Partition",
+          "TopicIdPartition",
+          "put",
+          "Online",
+          "Some",
+          "exists",
+          "IllegalStateException",
+          "image",
+          "topicsById",
+          "containsKey",
+          "error"
+        ],
+        "getPartition@444": [
+          "Option",
+          "get",
+          "getOrElse",
+          "None"
+        ],
+        "getPartitionOrError@520": [
+          "getPartition",
+          "Right",
+          "Left",
+          "contains"
+        ],
+        "getPartitionOrException@487": [
+          "getPartitionOrError",
+          "KafkaStorageException",
+          "exception"
+        ],
+        "getPartitionOrException@499": [
+          "getPartitionOrError",
+          "topicPartition",
+          "KafkaStorageException",
+          "exception",
+          "getOrElse",
+          "getTopicId",
+          "topic",
+          "topicId",
+          "UnknownTopicIdException"
+        ],
+        "handleLogDirFailure@2157": [
+          "handleLogDirFailure",
+          "isLogDirOnline",
+          "directoryId",
+          "warn",
+          "synchronized",
+          "filter",
+          "exists",
+          "map",
+          "removeFetcherForPartitions",
+          "foreach",
+          "removeFutureLocalReplica",
+          "markPartitionOffline",
+          "maybeRemoveTopicMetrics",
+          "mkString",
+          "File",
+          "fatal",
+          "halt",
+          "handleFailure"
+        ],
+        "handleOffsetOutOfRangeError@1895": [
+          "remoteLogEnabled",
+          "localLogStartOffset",
+          "createLogReadResult",
+          "OffsetMovedToTieredStorageException",
+          "fetchThrottleTimeSensor",
+          "record",
+          "milliseconds",
+          "FetchDataInfo",
+          "empty",
+          "of",
+          "RemoteStorageFetchInfo",
+          "LogOffsetMetadata",
+          "LogReadResult",
+          "forException"
+        ],
+        "handleProduceAppend@697": [
+          "HashSet",
+          "Map",
+          "map",
+          "topic",
+          "topicId",
+          "foreachEntry",
+          "filter",
+          "foreach",
+          "add",
+          "put",
+          "topicPartition",
+          "InvalidPidMappingException",
+          "postVerificationCallback",
+          "wrapAsyncCallback",
+          "min",
+          "addPartitionsToTxnRetryBackoffMaxMs",
+          "addPartitionsToTxnRetryBackoffMs",
+          "maybeSendPartitionsToTransactionCoordinator"
+        ],
+        "hasConsistentTopicId@2039": [
+          "contains"
+        ],
+        "initialFetchOffset@2093": [],
+        "invokeCallback@1044": [
+          "callback"
+        ],
+        "isAddingReplica@448": [
+          "isAddingReplica",
+          "getPartition"
+        ],
+        "isListOffsetsTimestampUnsupported@148": [
+          "contains",
+          "timestampMinSupportedVersion"
+        ],
+        "isValidRequiredAcks@1369": [],
+        "lastOffsetForLeaderEpoch@2258": [
+          "lastOffsetForLeaderEpoch",
+          "map",
+          "TopicPartition",
+          "getPartition",
+          "of",
+          "EpochEndOffset",
+          "setPartition",
+          "setErrorCode",
+          "contains",
+          "OffsetForLeaderTopicResult",
+          "setTopic",
+          "setPartitions"
+        ],
+        "lateTransactionsCount@250": [
+          "milliseconds",
+          "count",
+          "hasLateTransaction"
+        ],
+        "leaderPartitionsIterator@2109": [
+          "filter"
+        ],
+        "localLog@556": [
+          "onlinePartition",
+          "flatMap"
+        ],
+        "localLogOrException@540": [
+          "getPartitionOrException"
+        ],
+        "markPartitionOffline@2140": [
+          "synchronized",
+          "get",
+          "put",
+          "Offline",
+          "of",
+          "markOffline",
+          "empty"
+        ],
+        "maybeAddDelayedProduce@878": [
+          "delayedProduceRequestRequired",
+          "DelayedProduce",
+          "map",
+          "TopicPartitionOperationKey",
+          "tryCompleteElseWatch",
+          "HashMap",
+          "foreach",
+          "put",
+          "responseCallback"
+        ],
+        "maybeAddListener@355": [
+          "maybeAddListener",
+          "getPartition"
+        ],
+        "maybeAddLogDirFetchers@2058": [
+          "HashMap",
+          "getLog",
+          "foreach",
+          "BrokerEndPoint",
+          "maybeCreateFutureReplica",
+          "topicIds",
+          "abortAndPauseCleaning",
+          "put",
+          "InitialFetchState",
+          "addFetcherForPartitions"
+        ],
+        "maybeRemoveTopicMetrics@294": [
+          "exists",
+          "removeMetrics"
+        ],
+        "maybeRetryOnConcurrentTransactions@799": [
+          "milliseconds",
+          "wrappedPostVerificationCallback",
+          "exists",
+          "scheduleOnce",
+          "maybeSendPartitionsToTransactionCoordinator"
+        ],
+        "maybeSendPartitionToTransactionCoordinator@955": [
+          "maybeSendPartitionsToTransactionCoordinator",
+          "Map"
+        ],
+        "maybeSendPartitionsToTransactionCoordinator@1000": [
+          "callback",
+          "Map",
+          "map",
+          "maybeStartTransactionVerificationForPartition",
+          "put",
+          "foreach",
+          "addOrVerifyTransaction"
+        ],
+        "maybeShrinkIsr@2100": [
+          "maybeShrinkIsr",
+          "trace",
+          "forEach",
+          "onlinePartition",
+          "foreach"
+        ],
+        "maybeStartTransactionVerificationForPartition@1061": [
+          "getPartitionOrException",
+          "maybeStartTransactionVerification",
+          "Right",
+          "Left",
+          "forException"
+        ],
+        "maybeUpdateTopicAssignment@2556": [
+          "getLog",
+          "topicPartition",
+          "directoryId",
+          "handleAssignment",
+          "TopicIdPartition",
+          "partition"
+        ],
+        "newResponseCallback@763": [
+          "responseCallback"
+        ],
+        "offlinePartitionCount@483": [
+          "count"
+        ],
+        "onAcks@1315": [
+          "getPartition",
+          "lowWatermarkIfLeader",
+          "setAcksPending",
+          "setErrorCode",
+          "setLowWatermark"
+        ],
+        "onlinePartition@467": [
+          "getPartition",
+          "Some"
+        ],
+        "onlinePartitionsIterator@476": [
+          "flatMap",
+          "Some"
+        ],
+        "postVerificationCallback@720": [
+          "map",
+          "Some",
+          "exception",
+          "NotEnoughReplicasException",
+          "TopicIdPartition",
+          "getOrElse",
+          "topic",
+          "LogAppendResult",
+          "fromAppendInfo",
+          "ofNullable",
+          "filter",
+          "contains",
+          "buildProducePartitionStatus",
+          "appendRecords"
+        ],
+        "processFailedRecord@1385": [
+          "onlinePartition",
+          "topicPartition",
+          "map",
+          "getOrElse",
+          "topicStats",
+          "mark",
+          "info",
+          "error"
+        ],
+        "processRemoteFetch@1605": [
+          "TopicPartitionOperationKey",
+          "CompletableFuture",
+          "asyncRead",
+          "complete",
+          "checkAndComplete",
+          "warn",
+          "RemoteLogReadResult",
+          "of"
+        ],
+        "processRemoteFetches@1628": [
+          "HashMap",
+          "forEach",
+          "processRemoteFetch",
+          "put",
+          "remoteFetchMaxWaitMs",
+          "DelayedRemoteFetch",
+          "getPartitionOrException",
+          "responseCallback",
+          "map",
+          "TopicPartitionOperationKey",
+          "tryCompleteElseWatch"
+        ],
+        "producerIdCount@255": [
+          "map",
+          "newMeter"
+        ],
+        "putHw@2117": [
+          "getOrElseUpdate",
+          "AnyRefMap",
+          "put"
+        ],
+        "read@1773": [
+          "min",
+          "trace",
+          "getPartitionOrException",
+          "Some",
+          "hasConsistentTopicId",
+          "InconsistentTopicIdException",
+          "flatMap",
+          "findPreferredReadReplica",
+          "foreach",
+          "debug",
+          "fetchOffsetSnapshot",
+          "LogReadResult",
+          "FetchDataInfo",
+          "empty",
+          "of",
+          "localLogWithEpochOrThrow",
+          "fetchOnlyLeader",
+          "fetchRecords",
+          "checkFetchDataInfo",
+          "forException",
+          "handleOffsetOutOfRangeError",
+          "topicStats",
+          "mark",
+          "describeReplicaId",
+          "error"
+        ],
+        "readFromLog@1753": [
+          "read",
+          "foreach",
+          "ArrayBuffer",
+          "max"
+        ],
+        "reassigningPartitionsCount@248": [
+          "count"
+        ],
+        "removeAllTopicMetrics@2234": [
+          "HashSet",
+          "forEach",
+          "add",
+          "topic",
+          "removeMetrics"
+        ],
+        "removeListener@367": [
+          "removeListener",
+          "getPartition"
+        ],
+        "removeMetrics@2204": [
+          "foreach"
+        ],
+        "resizeFetcherThreadPool@276": [
+          "resizeThreadPool"
+        ],
+        "sendInvalidRequiredAcksResponse@920": [
+          "HashMap",
+          "foreach",
+          "put",
+          "PartitionResponse",
+          "responseCallback"
+        ],
+        "shouldLeaderThrottle@2019": [
+          "contains",
+          "isThrottled"
+        ],
+        "shutdown@2213": [
+          "shutdown",
+          "info",
+          "removeMetrics",
+          "checkpointHighWatermarks",
+          "foreach",
+          "removeAllTopicMetrics"
+        ],
+        "shutdownIdleReplicaAlterLogDirsThread@272": [
+          "shutdownIdleFetcherThreads"
+        ],
+        "startHighWatermarkCheckPointThread@263": [
+          "compareAndSet",
+          "schedule",
+          "checkpointHighWatermarks"
+        ],
+        "startup@282": [
+          "schedule",
+          "maybeShrinkIsr",
+          "shutdownIdleReplicaAlterLogDirsThread",
+          "LogDirFailureHandler",
+          "start",
+          "foreach",
+          "setDelayedOperationPurgatory"
+        ],
+        "stopPartitions@384": [
+          "stopPartitions",
+          "map",
+          "removeFetcherForPartitions",
+          "foreach",
+          "getPartition",
+          "remove",
+          "maybeRemoveTopicMetrics",
+          "delete",
+          "completeDelayedOperationsWhenNotPartitionLeader",
+          "removePartitionMetrics",
+          "HashMap",
+          "filter",
+          "getLog",
+          "exists",
+          "remoteLogEnabled",
+          "asyncDelete",
+          "put",
+          "filterNot",
+          "contains"
+        ],
+        "topicIdPartition@439": [
+          "getTopicId",
+          "topic",
+          "TopicIdPartition"
+        ],
+        "transactionPartitionVerificationEnable@1008": [
+          "TransactionLogConfig"
+        ],
+        "tryCompleteActions@560": [
+          "tryCompleteActions"
+        ],
+        "underReplicatedPartitionCount@261": [
+          "count"
+        ],
+        "updateLeaderAndFollowerMetrics@2052": [
+          "map",
+          "diff",
+          "foreach"
+        ]
+      },
+      "scala/kafka/SocketServer.scala": {
+        "accept@1144": [
+          "offer",
+          "put",
+          "mark",
+          "nanoseconds",
+          "wakeup"
+        ],
+        "accept@663": [
+          "accept",
+          "channel",
+          "normalised",
+          "inc",
+          "configureAcceptedSocketChannel",
+          "Some",
+          "info",
+          "closeChannel",
+          "debug",
+          "DelayedCloseSocket",
+          "error"
+        ],
+        "acceptNewConnections@623": [
+          "select",
+          "selectedKeys",
+          "iterator",
+          "get",
+          "remove",
+          "accept",
+          "foreach",
+          "synchronized",
+          "processors",
+          "assignNewConnection",
+          "IllegalStateException",
+          "error"
+        ],
+        "addListener@1388": [
+          "synchronized",
+          "contains",
+          "ListenerConnectionQuota",
+          "put",
+          "addReconfigurable",
+          "configure",
+          "valuesWithPrefixOverride",
+          "notifyAll"
+        ],
+        "addListeners@281": [
+          "synchronized",
+          "RuntimeException",
+          "info",
+          "foreach",
+          "createDataPlaneAcceptorAndProcessors",
+          "get",
+          "whenComplete",
+          "completeExceptionally",
+          "start"
+        ],
+        "addProcessors@725": [
+          "synchronized",
+          "normalised",
+          "ArrayBuffer",
+          "newProcessor",
+          "nextProcessorId",
+          "addProcessor",
+          "start"
+        ],
+        "assignNewConnection@709": [
+          "accept",
+          "debug"
+        ],
+        "beginShutdown@1255": [
+          "getAndSet",
+          "wakeup"
+        ],
+        "beginShutdown@549": [
+          "beginShutdown",
+          "getAndSet",
+          "wakeup",
+          "synchronized",
+          "foreach"
+        ],
+        "boundPort@264": [
+          "get",
+          "endpoints",
+          "KafkaException"
+        ],
+        "chainAcceptorFuture@180": [
+          "find",
+          "equals",
+          "listener",
+          "whenComplete",
+          "completeExceptionally",
+          "start"
+        ],
+        "channel@1241": [
+          "channel",
+          "Option"
+        ],
+        "close@1126": [
+          "close",
+          "openOrClosingChannel",
+          "foreach",
+          "debug",
+          "dec",
+          "swallow",
+          "onDisconnect",
+          "remove",
+          "updateRequestMetrics"
+        ],
+        "close@1261": [
+          "beginShutdown",
+          "join",
+          "swallow",
+          "closeAll",
+          "removeMetric",
+          "Map"
+        ],
+        "close@1623": [
+          "close",
+          "removeSensor",
+          "foreach"
+        ],
+        "close@1665": [
+          "removeSensor"
+        ],
+        "close@558": [
+          "close",
+          "beginShutdown",
+          "join",
+          "closeAll",
+          "synchronized",
+          "foreach"
+        ],
+        "closeAll@1190": [
+          "poll",
+          "close",
+          "forEach",
+          "removeMetric",
+          "Map"
+        ],
+        "closeAll@593": [
+          "debug",
+          "closeQuietly",
+          "foreach",
+          "closeSocket",
+          "clear"
+        ],
+        "closeChannel@1698": [
+          "debug",
+          "dec",
+          "closeSocket"
+        ],
+        "closeExcessConnections@1111": [
+          "maxConnectionsExceeded",
+          "lowestPriorityChannel",
+          "close"
+        ],
+        "closeThrottledConnections@700": [
+          "exists",
+          "dequeue",
+          "debug",
+          "closeSocket"
+        ],
+        "compare@536": [],
+        "configure@1638": [
+          "maxConnections",
+          "updateConnectionRateQuota",
+          "maxConnectionCreationRate",
+          "listenerQuotaEntity"
+        ],
+        "configure@450": [
+          "addProcessors",
+          "get"
+        ],
+        "configureAcceptedSocketChannel@689": [
+          "configureBlocking",
+          "socket",
+          "setTcpNoDelay",
+          "setKeepAlive",
+          "setSendBufferSize"
+        ],
+        "configureNewConnections@1168": [
+          "poll",
+          "debug",
+          "register",
+          "connectionId",
+          "closeChannel",
+          "processException"
+        ],
+        "connectionCount@343": [
+          "Option",
+          "fold",
+          "get"
+        ],
+        "connectionId@1202": [
+          "generateConnectionId"
+        ],
+        "connectionRateForIp@1384": [
+          "getOrDefault"
+        ],
+        "connectionRateMetricName@1608": [
+          "metricName"
+        ],
+        "connectionSlotAvailable@1467": [
+          "listenerCounts",
+          "maxListenerConnections",
+          "protectedListener"
+        ],
+        "createConnectionRateThrottleSensor@1684": [
+          "sensor",
+          "metricName",
+          "Map",
+          "add",
+          "Avg"
+        ],
+        "createDataPlaneAcceptor@230": [
+          "DataPlaneAcceptor"
+        ],
+        "createDataPlaneAcceptorAndProcessors@213": [
+          "synchronized",
+          "RuntimeException",
+          "normalised",
+          "valuesFromThisConfigWithPrefixOverride",
+          "addListener",
+          "createDataPlaneAcceptor",
+          "addReconfigurable",
+          "configure",
+          "put",
+          "info"
+        ],
+        "createSelector@864": [
+          "addReconfigurable",
+          "KSelector"
+        ],
+        "dataPlaneAcceptor@347": [
+          "foreach",
+          "Some"
+        ],
+        "dec@1414": [
+          "synchronized",
+          "getOrElse",
+          "IllegalArgumentException",
+          "remove",
+          "put",
+          "error",
+          "contains",
+          "listenerCounts",
+          "notifyAll"
+        ],
+        "dequeueResponse@1213": [
+          "poll"
+        ],
+        "enableRequestProcessing@173": [
+          "synchronized",
+          "RuntimeException",
+          "info",
+          "values",
+          "forEach",
+          "chainFuture",
+          "allOf",
+          "CompletableFuture",
+          "map"
+        ],
+        "endpoints@228": [
+          "map",
+          "normalised"
+        ],
+        "enqueueResponse@1208": [
+          "put",
+          "wakeup"
+        ],
+        "get@1438": [
+          "synchronized",
+          "getOrElse"
+        ],
+        "getOrCreateConnectionRateQuotaSensor@1586": [
+          "Option",
+          "getSensor",
+          "getOrElse",
+          "sensor",
+          "rateQuotaMetricConfig",
+          "add",
+          "connectionRateMetricName",
+          "Rate"
+        ],
+        "handleChannelMuteEvent@1232": [
+          "handleChannelMuteEvent",
+          "openOrClosingChannel",
+          "foreach"
+        ],
+        "inc@1294": [
+          "synchronized",
+          "waitForConnectionSlot",
+          "recordIpConnectionMaybeThrottle",
+          "getOrElseUpdate",
+          "put",
+          "contains",
+          "listenerCounts",
+          "getOrElse",
+          "TooManyConnectionsException"
+        ],
+        "inflightResponseCount@1223": [],
+        "isIpConnectionRateMetric@1341": [
+          "containsKey"
+        ],
+        "listenerName@1636": [],
+        "listenerName@391": [
+          "normalised"
+        ],
+        "maxConnectionCreationRate@1675": [
+          "Option",
+          "get",
+          "map",
+          "getOrElse"
+        ],
+        "maxConnections@1634": [],
+        "maxConnections@1671": [
+          "Option",
+          "get",
+          "map",
+          "getOrElse"
+        ],
+        "maxConnectionsExceeded@1463": [
+          "protectedListener"
+        ],
+        "maxListenerConnections@1479": [
+          "get",
+          "map",
+          "getOrElse"
+        ],
+        "newProcessor@742": [
+          "Processor"
+        ],
+        "nextProcessorId@154": [
+          "getAndIncrement"
+        ],
+        "openOrClosingChannel@1227": [
+          "Option",
+          "channel",
+          "orElse",
+          "closingChannel"
+        ],
+        "openServerSocket@605": [
+          "openServerSocket",
+          "isBlank",
+          "InetSocketAddress",
+          "info"
+        ],
+        "parseRequestHeader@775": [
+          "parse",
+          "isApiEnabled",
+          "isApiVersionSupported",
+          "InvalidRequestException",
+          "apiKey",
+          "UnsupportedVersionException"
+        ],
+        "poll@991": [
+          "poll",
+          "error"
+        ],
+        "processChannelException@925": [
+          "openOrClosingChannel",
+          "error",
+          "close",
+          "processException"
+        ],
+        "processCompletedReceives@1002": [
+          "forEach",
+          "openOrClosingChannel",
+          "parseRequestHeader",
+          "maybeBeginServerReauthentication",
+          "nanoseconds",
+          "trace",
+          "serverAuthenticationSessionExpired",
+          "debug",
+          "close",
+          "record",
+          "RequestContext",
+          "of",
+          "socketPort",
+          "Request",
+          "registerClientInformation",
+          "ClientInformation",
+          "sendRequest",
+          "mute",
+          "handleChannelMuteEvent",
+          "IllegalStateException",
+          "processChannelException",
+          "clearCompletedReceives"
+        ],
+        "processCompletedSends@1062": [
+          "forEach",
+          "remove",
+          "getOrElse",
+          "IllegalStateException",
+          "foreach",
+          "onComplete",
+          "updateRequestMetrics",
+          "handleChannelMuteEvent",
+          "tryUnmuteChannel",
+          "processChannelException",
+          "clearCompletedSends"
+        ],
+        "processDisconnected@1093": [
+          "forEach",
+          "fromString",
+          "orElseThrow",
+          "IllegalStateException",
+          "remove",
+          "foreach",
+          "dec",
+          "getByName",
+          "swallow",
+          "onDisconnect",
+          "processException"
+        ],
+        "processException@918": [
+          "error"
+        ],
+        "processNewResponses@933": [
+          "dequeueResponse",
+          "updateRequestMetrics",
+          "trace",
+          "handleChannelMuteEvent",
+          "tryUnmuteChannel",
+          "sendResponse",
+          "close",
+          "IllegalArgumentException",
+          "processChannelException"
+        ],
+        "protectedListener@1476": [],
+        "rateQuotaMetricConfig@1616": [
+          "MetricConfig",
+          "timeWindow",
+          "samples",
+          "quota",
+          "Quota"
+        ],
+        "reconfigurableConfigs@1643": [],
+        "reconfigurableConfigs@313": [],
+        "reconfigurableConfigs@396": [],
+        "reconfigure@1657": [
+          "synchronized",
+          "maxConnections",
+          "updateConnectionRateQuota",
+          "maxConnectionCreationRate",
+          "listenerQuotaEntity",
+          "notifyAll"
+        ],
+        "reconfigure@319": [
+          "info",
+          "updateMaxConnectionsPerIp",
+          "map",
+          "mkString",
+          "updateMaxConnectionsPerIpOverride",
+          "intValue",
+          "updateBrokerMaxConnections",
+          "updateBrokerMaxConnectionRate"
+        ],
+        "reconfigure@434": [
+          "get",
+          "info",
+          "addProcessors",
+          "removeProcessors"
+        ],
+        "recordAndGetListenerThrottleTime@1491": [
+          "get",
+          "map",
+          "recordAndGetThrottleTimeMs",
+          "max",
+          "record",
+          "getOrElse"
+        ],
+        "recordAndGetThrottleTimeMs@1568": [
+          "record",
+          "boundedThrottleTime",
+          "debug"
+        ],
+        "recordConnectionAndGetThrottleTimeMs@1490": [
+          "recordAndGetListenerThrottleTime",
+          "recordAndGetThrottleTimeMs",
+          "protectedListener"
+        ],
+        "recordIpConnectionMaybeThrottle@1544": [
+          "connectionRateForIp",
+          "getOrCreateConnectionRateQuotaSensor",
+          "ipQuotaEntity",
+          "recordAndGetThrottleTimeMs",
+          "trace",
+          "record",
+          "updateListenerMetrics",
+          "ConnectionThrottledException"
+        ],
+        "removeListener@1401": [
+          "synchronized",
+          "remove",
+          "foreach",
+          "close",
+          "notifyAll",
+          "removeReconfigurable"
+        ],
+        "removeListeners@301": [
+          "synchronized",
+          "info",
+          "foreach",
+          "removeListener",
+          "normalised",
+          "remove",
+          "beginShutdown",
+          "close",
+          "removeReconfigurable"
+        ],
+        "removeProcessors@539": [
+          "synchronized",
+          "takeRight",
+          "remove",
+          "foreach",
+          "close",
+          "removeProcessor"
+        ],
+        "responseQueueSize@1220": [],
+        "run@572": [
+          "register",
+          "get",
+          "acceptNewConnections",
+          "closeThrottledConnections",
+          "error",
+          "closeAll"
+        ],
+        "run@889": [
+          "get",
+          "configureNewConnections",
+          "processNewResponses",
+          "poll",
+          "processCompletedReceives",
+          "processCompletedSends",
+          "processDisconnected",
+          "closeExcessConnections",
+          "processException",
+          "debug",
+          "swallow",
+          "closeAll"
+        ],
+        "sendResponse@974": [
+          "trace",
+          "channel",
+          "warn",
+          "updateRequestMetrics",
+          "openOrClosingChannel",
+          "send",
+          "NetworkSend"
+        ],
+        "shouldUpdateQuota@1347": [],
+        "shutdown@252": [
+          "shutdown",
+          "info",
+          "completeExceptionally",
+          "TimeoutException",
+          "synchronized",
+          "stopProcessingRequests",
+          "close"
+        ],
+        "start@1244": [
+          "start",
+          "getAndSet"
+        ],
+        "start@510": [
+          "start",
+          "synchronized",
+          "get",
+          "ClosedChannelException",
+          "openServerSocket",
+          "debug",
+          "foreach",
+          "complete",
+          "set",
+          "completeExceptionally",
+          "error",
+          "RuntimeException"
+        ],
+        "stopProcessingRequests@237": [
+          "synchronized",
+          "info",
+          "foreach",
+          "beginShutdown",
+          "close",
+          "clear"
+        ],
+        "tryUnmuteChannel@1236": [
+          "openOrClosingChannel",
+          "foreach",
+          "unmute"
+        ],
+        "updateBrokerMaxConnectionRate@1326": [
+          "updateConnectionRateQuota",
+          "brokerQuotaEntity"
+        ],
+        "updateBrokerMaxConnections@1319": [
+          "synchronized",
+          "notifyAll"
+        ],
+        "updateConnectionRateQuota@1601": [
+          "Option",
+          "metric",
+          "connectionRateMetricName",
+          "foreach",
+          "config",
+          "rateQuotaMetricConfig",
+          "info"
+        ],
+        "updateIpConnectionRateQuota@1340": [
+          "synchronized",
+          "isIpConnectionRateMetric",
+          "shouldUpdateQuota",
+          "info",
+          "put",
+          "remove",
+          "updateConnectionRateQuota",
+          "connectionRateForIp",
+          "ipQuotaEntity",
+          "getOrElse",
+          "intValue",
+          "forEach",
+          "getByName",
+          "get",
+          "debug",
+          "config",
+          "rateQuotaMetricConfig"
+        ],
+        "updateListenerMetrics@1522": [
+          "protectedListener",
+          "record",
+          "get",
+          "foreach"
+        ],
+        "updateMaxConnectionsPerIp@1311": [],
+        "updateMaxConnectionsPerIpOverride@1315": [
+          "map",
+          "getByName"
+        ],
+        "updateRequestMetrics@1087": [
+          "updateRequestMetrics",
+          "openOrClosingChannel",
+          "fold",
+          "getAndResetNetworkThreadTimeNanos"
+        ],
+        "validateReconfiguration@1647": [
+          "maxConnections",
+          "ConfigException",
+          "maxConnectionCreationRate"
+        ],
+        "validateReconfiguration@315": [],
+        "validateReconfiguration@409": [
+          "forEach",
+          "reconfigurableConfigs",
+          "contains",
+          "ConfigException"
+        ],
+        "waitForConnectionSlot@1442": [
+          "synchronized",
+          "max",
+          "recordConnectionAndGetThrottleTimeMs",
+          "connectionSlotAvailable",
+          "wait",
+          "mark"
+        ],
+        "wakeup@1253": [
+          "wakeup"
+        ],
+        "wakeup@723": [
+          "wakeup"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "scala"
+}

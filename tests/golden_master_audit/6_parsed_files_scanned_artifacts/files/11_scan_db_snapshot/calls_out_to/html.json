@@ -1,0 +1,310 @@
+{
+  "groups": {
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": {
+        "startup@29": [
+          "Viewer",
+          "add",
+          "fromDegrees",
+          "withAlpha",
+          "zoomTo"
+        ]
+      }
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/layout.html": {
+        "media@40": []
+      }
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/dist_404.html": {
+        "media@40": []
+      },
+      "html/html5_boilerplate/src_404.html": {
+        "media@40": []
+      }
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/trusted-html.html": {
+        "createHTML@48": [],
+        "runTests@22": [
+          "jQuery",
+          "getHtmlWrapper",
+          "append",
+          "find",
+          "toArray",
+          "map",
+          "toLowerCase",
+          "push",
+          "join",
+          "html"
+        ],
+        "toString@65": [],
+        "wrapInTrustedHtml@53": [
+          "createHTML"
+        ]
+      }
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/dynamic-oopif.html": {
+        "goLocal@14": [
+          "querySelector",
+          "replace"
+        ],
+        "goRemote@18": [
+          "querySelector",
+          "URL",
+          "toString"
+        ]
+      }
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": {
+        "animate@157": [
+          "now",
+          "sin",
+          "render",
+          "update"
+        ],
+        "init@72": [
+          "PerspectiveCamera",
+          "Scene",
+          "TextureLoader",
+          "load",
+          "ShaderMaterial",
+          "getElementById",
+          "BufferGeometry",
+          "Color",
+          "push",
+          "random",
+          "setHSL",
+          "setAttribute",
+          "Float32BufferAttribute",
+          "setUsage",
+          "Points",
+          "add",
+          "WebGLRenderer",
+          "setPixelRatio",
+          "setSize",
+          "setAnimationLoop",
+          "appendChild",
+          "Stats",
+          "addEventListener"
+        ],
+        "onWindowResize@148": [
+          "updateProjectionMatrix",
+          "setSize"
+        ]
+      },
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": {
+        "animate@163": [
+          "now",
+          "render",
+          "update"
+        ],
+        "init@94": [
+          "createElement",
+          "appendChild",
+          "PerspectiveCamera",
+          "Scene",
+          "CircleGeometry",
+          "InstancedBufferGeometry",
+          "Float32Array",
+          "random",
+          "setAttribute",
+          "InstancedBufferAttribute",
+          "RawShaderMaterial",
+          "TextureLoader",
+          "load",
+          "getElementById",
+          "Mesh",
+          "set",
+          "add",
+          "WebGLRenderer",
+          "setPixelRatio",
+          "setSize",
+          "setAnimationLoop",
+          "Stats",
+          "addEventListener"
+        ],
+        "onWindowResize@154": [
+          "updateProjectionMatrix",
+          "setSize"
+        ]
+      },
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": {
+        "animate@164": [
+          "now",
+          "render",
+          "update"
+        ],
+        "init@81": [
+          "getElementById",
+          "PerspectiveCamera",
+          "Scene",
+          "Color",
+          "BufferGeometry",
+          "push",
+          "random",
+          "Float32BufferAttribute",
+          "Uint8BufferAttribute",
+          "setAttribute",
+          "RawShaderMaterial",
+          "Mesh",
+          "add",
+          "WebGLRenderer",
+          "setPixelRatio",
+          "setSize",
+          "setAnimationLoop",
+          "appendChild",
+          "Stats",
+          "addEventListener"
+        ],
+        "onWindowResize@153": [
+          "updateProjectionMatrix",
+          "setSize"
+        ]
+      },
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": {
+        "addLines@101": [
+          "BufferGeometry",
+          "Float32Array",
+          "random",
+          "sin",
+          "cos",
+          "Color",
+          "setHSL",
+          "setAttribute",
+          "BufferAttribute",
+          "computeBoundingSphere",
+          "ShaderMaterial",
+          "getElementById",
+          "LineSegments",
+          "add",
+          "updateCount"
+        ],
+        "animate@221": [
+          "now",
+          "render",
+          "update"
+        ],
+        "hideLines@170": [
+          "random",
+          "updateCount"
+        ],
+        "init@72": [
+          "Scene",
+          "PerspectiveCamera",
+          "Stats",
+          "appendChild",
+          "addEventListener",
+          "addLines",
+          "getElementById",
+          "WebGLRenderer",
+          "setPixelRatio",
+          "setSize",
+          "setAnimationLoop"
+        ],
+        "onWindowResize@212": [
+          "updateProjectionMatrix",
+          "setSize"
+        ],
+        "showAllLines@195": [
+          "updateCount"
+        ],
+        "updateCount@163": [
+          "getElementById",
+          "replace",
+          "B"
+        ]
+      },
+      "html/threejs_shader_examples/webgl_custom_attributes.html": {
+        "animate@153": [
+          "render",
+          "update"
+        ],
+        "init@82": [
+          "PerspectiveCamera",
+          "Scene",
+          "Color",
+          "TextureLoader",
+          "load",
+          "ShaderMaterial",
+          "getElementById",
+          "SphereGeometry",
+          "Float32Array",
+          "random",
+          "setAttribute",
+          "BufferAttribute",
+          "Mesh",
+          "add",
+          "WebGLRenderer",
+          "setPixelRatio",
+          "setSize",
+          "setAnimationLoop",
+          "appendChild",
+          "Stats",
+          "addEventListener"
+        ],
+        "onWindowResize@144": [
+          "updateProjectionMatrix",
+          "setSize"
+        ],
+        "render@160": [
+          "render",
+          "now",
+          "sin",
+          "offsetHSL",
+          "random",
+          "clamp"
+        ]
+      }
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": {
+        "createWorker@92": [
+          "Blob",
+          "stringify",
+          "join",
+          "Worker",
+          "createObjectURL",
+          "Map",
+          "error",
+          "sendError"
+        ],
+        "onerror@139": [
+          "error",
+          "sendError"
+        ],
+        "onmessage@114": [
+          "Worker",
+          "postMessage",
+          "bind",
+          "set",
+          "has",
+          "get",
+          "terminate",
+          "delete"
+        ],
+        "onmessage@144": [
+          "postMessage"
+        ],
+        "onmessage@78": [
+          "createWorker"
+        ],
+        "sendError@59": [
+          "postMessage"
+        ],
+        "start@70": [
+          "postMessage"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "html"
+}

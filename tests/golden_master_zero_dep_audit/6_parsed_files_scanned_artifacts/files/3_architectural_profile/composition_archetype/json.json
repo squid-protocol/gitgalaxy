@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": "Data / Markup / Trivial"
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": "Data / Markup / Trivial",
+      "json/kafka/message/SaslAuthenticateRequest.json": "Data / Markup / Trivial",
+      "json/kafka/message/VoteRequest.json": "Data / Markup / Trivial"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "json"
+}

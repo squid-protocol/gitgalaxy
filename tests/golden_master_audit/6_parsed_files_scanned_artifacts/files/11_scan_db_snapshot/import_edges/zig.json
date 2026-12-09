@@ -1,0 +1,126 @@
+{
+  "groups": {
+    "zig/mach": {
+      "zig/mach/Core.zig": [
+        "import:shell/serenity/builtin.sh",
+        "import:zig/mach/main.zig"
+      ],
+      "zig/mach/collision.zig": [
+        "import:zig/mach/main.zig",
+        "import:zig/mach/testing.zig"
+      ],
+      "zig/mach/module.zig": [
+        "import:zig/mach/StringTable.zig",
+        "import:zig/mach/graph.zig",
+        "import:zig/mach/main.zig"
+      ],
+      "zig/mach/testing.zig": [
+        "import:zig/mach/main.zig"
+      ],
+      "zig/mach/win32.zig": [
+        "import:shell/serenity/builtin.sh"
+      ]
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": [
+        "import:zig/tigerbeetle/constants.zig"
+      ],
+      "zig/tigerbeetle/build.zig": [
+        "import:shell/serenity/builtin.sh"
+      ],
+      "zig/tigerbeetle/build_multiversion.zig": [
+        "import:shell/serenity/builtin.sh"
+      ],
+      "zig/tigerbeetle/cluster.zig": [
+        "import:zig/tigerbeetle/aof.zig",
+        "import:zig/tigerbeetle/constants.zig"
+      ],
+      "zig/tigerbeetle/config.zig": [
+        "import:shell/serenity/builtin.sh",
+        "import:zig/tigerbeetle/constants.zig"
+      ],
+      "zig/tigerbeetle/constants.zig": [
+        "import:zig/tigerbeetle/config.zig"
+      ],
+      "zig/tigerbeetle/state_machine.zig": [
+        "import:zig/tigerbeetle/constants.zig",
+        "import:zig/tigerbeetle/direction.zig"
+      ]
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": [
+        "import:shell/serenity/builtin.sh",
+        "import:zig/zig/InternPool.zig",
+        "import:zig/zig/Sema.zig",
+        "import:zig/zig/Type.zig",
+        "import:zig/zig/Zcu.zig",
+        "import:zig/zig/main.zig"
+      ],
+      "zig/zig/InternPool.zig": [
+        "import:shell/serenity/builtin.sh",
+        "import:zig/zig/Zcu.zig"
+      ],
+      "zig/zig/Sema.zig": [
+        "import:zig/zig/Compilation.zig",
+        "import:zig/zig/InternPool.zig",
+        "import:zig/zig/Type.zig",
+        "import:zig/zig/Zcu.zig"
+      ],
+      "zig/zig/Type.zig": [
+        "import:shell/serenity/builtin.sh",
+        "import:zig/zig/InternPool.zig",
+        "import:zig/zig/Sema.zig",
+        "import:zig/zig/Zcu.zig"
+      ],
+      "zig/zig/Zcu.zig": [
+        "import:shell/serenity/builtin.sh",
+        "import:zig/zig/Compilation.zig",
+        "import:zig/zig/InternPool.zig",
+        "import:zig/zig/Sema.zig",
+        "import:zig/zig/Type.zig"
+      ],
+      "zig/zig/main.zig": [
+        "import:shell/serenity/builtin.sh",
+        "import:zig/zig/Compilation.zig",
+        "import:zig/zig/Zcu.zig"
+      ]
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": [
+        "import:shell/serenity/builtin.sh"
+      ]
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": [
+        "import:shell/serenity/builtin.sh",
+        "import:zig/zls/ast.zig"
+      ],
+      "zig/zls/DocumentStore.zig": [
+        "import:shell/serenity/builtin.sh",
+        "import:zig/zls/DocumentScope.zig",
+        "import:zig/zls/analysis.zig"
+      ],
+      "zig/zls/Server.zig": [
+        "import:shell/serenity/builtin.sh",
+        "import:zig/zls/DocumentStore.zig",
+        "import:zig/zls/analysis.zig"
+      ],
+      "zig/zls/analysis.zig": [
+        "import:shell/serenity/builtin.sh",
+        "import:zig/zig/InternPool.zig",
+        "import:zig/zls/DocumentScope.zig",
+        "import:zig/zls/DocumentStore.zig",
+        "import:zig/zls/ast.zig"
+      ],
+      "zig/zls/print_ast.zig": [
+        "import:zig/mach/testing.zig"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "zig"
+}

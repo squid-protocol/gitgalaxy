@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "mlir": {
+      "mlir/SOURCES.md": 12080.8
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": 2400.16,
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": 2431.46
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": -11601.54
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "mlir"
+}

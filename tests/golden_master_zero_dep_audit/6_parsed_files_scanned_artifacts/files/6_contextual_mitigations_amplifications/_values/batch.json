@@ -1,0 +1,19 @@
+{
+  "groups": {
+    "batch": {
+      "batch/SOURCES.md": "None Detected"
+    },
+    "batch/cpython/Tools/buildbot": {
+      "batch/cpython/Tools/buildbot/clean.bat": "None Detected"
+    },
+    "batch/cpython/Tools/msi": {
+      "batch/cpython/Tools/msi/build.bat": "None Detected",
+      "batch/cpython/Tools/msi/buildrelease.bat": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "batch"
+}

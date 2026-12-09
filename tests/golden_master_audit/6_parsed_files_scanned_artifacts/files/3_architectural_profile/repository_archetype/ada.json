@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "ada": {
+      "ada/PROVENANCE.md": "Static: Literature & Documentation",
+      "ada/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "ada/alire": {
+      "ada/alire/LICENSE.txt": "Static: Literature & Documentation",
+      "ada/alire/alire-conditional_trees.adb": "file_cluster_15",
+      "ada/alire/alire-crate_configuration.adb": "file_cluster_15",
+      "ada/alire/alire-dependencies-states.ads": "file_cluster_15",
+      "ada/alire/alire-directories.adb": "file_cluster_15",
+      "ada/alire/alire-index_on_disk-loading.adb": "file_cluster_15",
+      "ada/alire/alire-origins.adb": "file_cluster_4",
+      "ada/alire/alire-properties-configurations.adb": "file_cluster_4",
+      "ada/alire/alire-publish.adb": "file_cluster_4",
+      "ada/alire/alire-releases.adb": "file_cluster_4",
+      "ada/alire/alire-releases.ads": "file_cluster_15",
+      "ada/alire/alire-roots-editable.adb": "file_cluster_15",
+      "ada/alire/alire-roots.adb": "file_cluster_15",
+      "ada/alire/alire-roots.ads": "file_cluster_15",
+      "ada/alire/alire-solutions-diffs.adb": "file_cluster_6",
+      "ada/alire/alire-solutions.adb": "file_cluster_4",
+      "ada/alire/alire-solutions.ads": "file_cluster_15",
+      "ada/alire/alire-solver.adb": "file_cluster_4",
+      "ada/alire/alire-test-runner.adb": "file_cluster_15",
+      "ada/alire/alire-toml_index.adb": "file_cluster_4",
+      "ada/alire/alire-toolchains.adb": "file_cluster_4",
+      "ada/alire/alire-user_pins.adb": "file_cluster_4",
+      "ada/alire/alire-vcss-git.adb": "file_cluster_15",
+      "ada/alire/alr-commands-init.adb": "file_cluster_15",
+      "ada/alire/alr-commands-self_update.adb": "file_cluster_4",
+      "ada/alire/alr-commands-show.adb": "file_cluster_8",
+      "ada/alire/alr-commands.adb": "file_cluster_4"
+    },
+    "ada/functional": {
+      "ada/functional/functional-either.adb": "file_cluster_15",
+      "ada/functional/functional-either.ads": "file_cluster_0",
+      "ada/functional/functional-option.adb": "file_cluster_15",
+      "ada/functional/functional-option.ads": "file_cluster_0",
+      "ada/functional/functional-result.adb": "file_cluster_15",
+      "ada/functional/functional-result.ads": "file_cluster_0",
+      "ada/functional/functional-scoped.adb": "file_cluster_15",
+      "ada/functional/functional-scoped.ads": "file_cluster_0",
+      "ada/functional/functional-try-map_to_result.adb": "file_cluster_15",
+      "ada/functional/functional-try-map_to_result.ads": "file_cluster_0",
+      "ada/functional/functional-try-map_to_result_with_param.adb": "file_cluster_15",
+      "ada/functional/functional-try-map_to_result_with_param.ads": "file_cluster_0",
+      "ada/functional/functional-try-to_option.adb": "file_cluster_2",
+      "ada/functional/functional-try-to_option.ads": "file_cluster_0",
+      "ada/functional/functional-try-to_result.adb": "file_cluster_2",
+      "ada/functional/functional-try-to_result.ads": "file_cluster_0",
+      "ada/functional/functional-try.adb": "file_cluster_11",
+      "ada/functional/functional-try.ads": "file_cluster_0",
+      "ada/functional/functional.ads": "file_cluster_13",
+      "ada/functional/functional_tests_config.ads": "file_cluster_17",
+      "ada/functional/test_framework.adb": "file_cluster_11",
+      "ada/functional/test_framework.ads": "file_cluster_2",
+      "ada/functional/test_try_map_to_result.adb": "file_cluster_15"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "ada"
+}

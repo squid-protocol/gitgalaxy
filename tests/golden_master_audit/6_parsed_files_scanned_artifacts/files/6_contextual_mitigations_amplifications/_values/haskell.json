@@ -1,0 +1,58 @@
+{
+  "groups": {
+    "haskell": {
+      "haskell/SOURCES.md": "None Detected"
+    },
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": "None Detected",
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": "None Detected",
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": "None Detected",
+      "haskell/aeson_core/examples_src_Generic.hs": "None Detected",
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": "None Detected",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": "None Detected",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": "None Detected",
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": "None Detected",
+      "haskell/aeson_core/tests_DataFamilies_Instances.hs": "None Detected",
+      "haskell/aeson_core/tests_PropUtils.hs": "None Detected",
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": "None Detected",
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": "None Detected"
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/AUTHORS.md": "None Detected",
+      "haskell/pandoc/CONTRIBUTING.md": "None Detected",
+      "haskell/pandoc/COPYING.md": "None Detected",
+      "haskell/pandoc/COPYRIGHT": "None Detected",
+      "haskell/pandoc/Class.hs": "None Detected",
+      "haskell/pandoc/Filter.hs": "None Detected",
+      "haskell/pandoc/Options.hs": "None Detected",
+      "haskell/pandoc/Pandoc.hs": "None Detected",
+      "haskell/pandoc/Parsing.hs": "None Detected",
+      "haskell/pandoc/Shared.hs": "None Detected"
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/COPYING.md": "None Detected",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": "None Detected",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": "None Detected",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": "None Detected",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": "None Detected",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": "None Detected"
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": "None Detected",
+      "haskell/xmonad_core/src_XMonad.hs": "None Detected",
+      "haskell/xmonad_core/src_XMonad_Core.hs": "None Detected",
+      "haskell/xmonad_core/tests_Instances.hs": "None Detected",
+      "haskell/xmonad_core/tests_Properties_Delete.hs": "None Detected",
+      "haskell/xmonad_core/tests_Properties_Floating.hs": "None Detected",
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": "None Detected",
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": "None Detected",
+      "haskell/xmonad_core/tests_Properties_Screen.hs": "None Detected",
+      "haskell/xmonad_core/tests_Properties_Stack.hs": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "haskell"
+}

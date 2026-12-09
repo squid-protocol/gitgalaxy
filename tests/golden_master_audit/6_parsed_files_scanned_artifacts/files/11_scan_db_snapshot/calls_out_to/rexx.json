@@ -1,0 +1,363 @@
+{
+  "groups": {
+    "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": {
+        "GetBrCMD@395": []
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": {
+        "BuildDYN@109": [],
+        "DispPanel@140": [],
+        "Fit2Line@162": [],
+        "GenShadowLine@487": [],
+        "ProcessColorCode@554": [],
+        "ReadASCII@154": [],
+        "ReadOutput@301": [],
+        "Scroll@188": [],
+        "runShell@73": [
+          "ReadOutput"
+        ],
+        "setsize@178": []
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": {
+        "GetPMCMD@488": [],
+        "getDeps@517": [
+          "getMetaData"
+        ],
+        "getMetaData@598": [],
+        "startDaemon@633": []
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": {
+        "GetCMD@623": []
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": {
+        "DISPUSS@65": [
+          "Getuss",
+          "GetLSinf",
+          "GetUss",
+          "Dispuss",
+          "GetUSS",
+          "bpxwunix",
+          "BGZADD",
+          "BGZCOMMP",
+          "BGZDBBUB"
+        ],
+        "GetLSinf@816": [
+          "bpxwunix"
+        ],
+        "GetUDCMD@899": [],
+        "Getuss@623": [
+          "bpxwunix"
+        ],
+        "XLATBITS@879": []
+      }
+    },
+    "rexx/hercules_hyperion": {
+      "rexx/hercules_hyperion/cmpsc.rexx": {
+        "defsym_filename@579": [],
+        "defsym_value@572": [],
+        "delfile@623": [
+          "SysFileDelete"
+        ],
+        "dirnamefmt@629": [],
+        "do_test@376": [
+          "panel_command",
+          "logmsg",
+          "delfile"
+        ],
+        "fullpath@614": [],
+        "help@645": [],
+        "herror@677": [
+          "logmsg"
+        ],
+        "hfailure@683": [
+          "logmsg"
+        ],
+        "isnum@610": [],
+        "logmsg@605": [],
+        "panel_command@592": [],
+        "test_wait@490": [
+          "SysSleep",
+          "panel_command",
+          "logmsg"
+        ]
+      },
+      "rexx/hercules_hyperion/hcommand.rexx": {
+        "herror@177": [],
+        "hfailure@182": [],
+        "show_results@165": [],
+        "technique_10@158": [
+          "awscmd"
+        ],
+        "technique_1@107": [],
+        "technique_2@113": [],
+        "technique_3@119": [],
+        "technique_4@125": [],
+        "technique_5@131": [],
+        "technique_6@137": [],
+        "technique_7@143": [
+          "awscmd"
+        ],
+        "technique_8@148": [
+          "awscmd"
+        ],
+        "technique_9@153": [
+          "awscmd"
+        ]
+      }
+    },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/bpxget.rexx": {
+        "err@94": [
+          "msg"
+        ],
+        "makepath@107": [],
+        "makevpath@124": [],
+        "msg@101": []
+      },
+      "rexx/ibm_z_zos/bpxput.rexx": {
+        "err@117": [
+          "msg"
+        ],
+        "makepath@130": [],
+        "makevpath@147": [],
+        "msg@124": []
+      },
+      "rexx/ibm_z_zos/bpxwtabs.rexx": {
+        "exptabs@70": [],
+        "instabs@99": []
+      },
+      "rexx/ibm_z_zos/colonies.rexx": {
+        "fetch@91": [],
+        "ofs@86": []
+      },
+      "rexx/ibm_z_zos/devinfo.rexx": {
+        "Channel_Summary@526": [],
+        "DEVINW@66": [
+          "Initialize",
+          "GetPhysical_Chp"
+        ],
+        "Find_Specific_DDs@613": [],
+        "GetPhysical_Chp@410": [
+          "Issue_Command",
+          "Channel_Summary"
+        ],
+        "GetSSID_Info@845": [],
+        "Get_Cmd_Output@640": [],
+        "Getdev_Info@668": [],
+        "Initialize@246": [
+          "Find_Specific_DDs",
+          "Issue_Command",
+          "Getdev_Info",
+          "GetSSID_Info"
+        ],
+        "Issue_Command@623": []
+      },
+      "rexx/ibm_z_zos/domchk.rexx": {
+        "LOGMSGS@317": [],
+        "PROCESS_DOM_MAIN@148": [
+          "LOGMSGS"
+        ],
+        "Process_DOM_Check_End@113": [
+          "LOGMSGS"
+        ],
+        "Process_DOM_Check_Parms@126": [
+          "LOGMSGS"
+        ],
+        "Process_DOM_Check_Report@218": [
+          "LOGMSGS"
+        ],
+        "Process_DOM_Check_Start@68": [
+          "LOGMSGS"
+        ]
+      },
+      "rexx/ibm_z_zos/ftpget.rexx": {
+        "ftpcleanup@149": [],
+        "ftperr@110": [
+          "say",
+          "ftpcleanup"
+        ],
+        "help@154": [
+          "say"
+        ],
+        "say@158": [],
+        "senddata@124": [
+          "say"
+        ]
+      },
+      "rexx/ibm_z_zos/i.rexx": {
+        "halt@81": [],
+        "nosu@106": [],
+        "su@89": []
+      },
+      "rexx/ibm_z_zos/rangelks.rexx": {
+        "dump@351": [],
+        "fetch@329": [],
+        "getofs@242": [],
+        "loadgfs@247": [
+          "fetch"
+        ],
+        "loadsysnames@264": [
+          "fetch"
+        ],
+        "loadvfs@310": [
+          "fetch"
+        ],
+        "ofs@237": [],
+        "runvnodes@116": [
+          "loadsysnames",
+          "loadgfs",
+          "loadvfs",
+          "dump",
+          "fetch",
+          "testlk"
+        ],
+        "testlk@63": []
+      },
+      "rexx/ibm_z_zos/rangelks2.rexx": {
+        "dump@281": [],
+        "dumplocks@73": [
+          "dump"
+        ],
+        "fetch@256": [],
+        "loadsysnames@178": [
+          "fetch"
+        ],
+        "ofs@173": []
+      },
+      "rexx/ibm_z_zos/which.rexx": {
+        "ISMEMBER@84": []
+      },
+      "rexx/ibm_z_zos/wjsacl.rexx": {
+        "copyacl@303": [
+          "say"
+        ],
+        "help@410": [
+          "say"
+        ],
+        "listacl@371": [
+          "say"
+        ],
+        "listacls@350": [
+          "say",
+          "listacl"
+        ],
+        "optflag@225": [],
+        "say@216": [
+          "axrwto"
+        ],
+        "setdir@239": [
+          "say"
+        ],
+        "setfile@275": [
+          "say"
+        ]
+      },
+      "rexx/ibm_z_zos/wjscrck.rexx": {
+        "ckerr@269": [
+          "say",
+          "bpxmtext"
+        ],
+        "config@279": [
+          "say",
+          "rpt"
+        ],
+        "dump@328": [
+          "put"
+        ],
+        "fsp@234": [
+          "put",
+          "rpt"
+        ],
+        "gotrecord@224": [
+          "fsp",
+          "put"
+        ],
+        "put@308": [],
+        "rpt@316": [],
+        "say@120": [
+          "axrwto"
+        ],
+        "server@143": [
+          "ckerr",
+          "say",
+          "config",
+          "dump",
+          "gotrecord"
+        ],
+        "start@79": [
+          "say"
+        ],
+        "stop@102": [
+          "say",
+          "ckerr"
+        ]
+      },
+      "rexx/ibm_z_zos/wjsdvino.rexx": {
+        "say@74": [
+          "axrwto"
+        ]
+      },
+      "rexx/ibm_z_zos/wjssh.rexx": {
+        "brstem@71": [
+          "axrwto",
+          "bpxwdyn"
+        ]
+      },
+      "rexx/ibm_z_zos/wjssmfr.rexx": {
+        "brout@147": [
+          "brstem"
+        ],
+        "brstem@524": [
+          "bpxwdyn"
+        ],
+        "buildpan@558": [
+          "bpxwdyn",
+          "getsrc",
+          "mkmem"
+        ],
+        "checksel@248": [],
+        "cleanup@612": [
+          "bpxwdyn"
+        ],
+        "done@142": [],
+        "dump@499": [
+          "put"
+        ],
+        "formatrec@286": [
+          "formatsec"
+        ],
+        "formatsec@301": [
+          "dump",
+          "put"
+        ],
+        "getargs@362": [
+          "buildpan",
+          "cleanup",
+          "put",
+          "brstem"
+        ],
+        "gethdr@198": [],
+        "getsrc@591": [],
+        "loadmaps@169": [
+          "outtrap"
+        ],
+        "mkmem@580": [],
+        "put@482": [],
+        "queryfilt@220": [
+          "put",
+          "queryloop"
+        ],
+        "queryloop@235": [
+          "put"
+        ],
+        "todcvt@351": []
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "rexx"
+}

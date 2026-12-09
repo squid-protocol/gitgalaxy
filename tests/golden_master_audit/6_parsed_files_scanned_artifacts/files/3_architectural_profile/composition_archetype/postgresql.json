@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "postgresql": {
+      "postgresql/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "postgresql/pgvector_extension": {
+      "postgresql/pgvector_extension/vector--0.1.0--0.1.1.sql": "Declarative / Non-Code",
+      "postgresql/pgvector_extension/vector--0.1.1--0.1.3.sql": "Data / Markup / Trivial",
+      "postgresql/pgvector_extension/vector--0.1.3--0.1.4.sql": "Data / Markup / Trivial",
+      "postgresql/pgvector_extension/vector--0.1.4--0.1.5.sql": "Data / Markup / Trivial",
+      "postgresql/pgvector_extension/vector--0.1.5--0.1.6.sql": "Data / Markup / Trivial",
+      "postgresql/pgvector_extension/vector--0.1.6--0.1.7.sql": "Data / Markup / Trivial",
+      "postgresql/pgvector_extension/vector--0.1.7--0.1.8.sql": "Data / Markup / Trivial",
+      "postgresql/pgvector_extension/vector--0.1.8--0.2.0.sql": "Data / Markup / Trivial"
+    },
+    "postgresql/pgvector_tests": {
+      "postgresql/pgvector_tests/cast.sql": "Declarative / Non-Code",
+      "postgresql/pgvector_tests/halfvec.sql": "Declarative / Non-Code",
+      "postgresql/pgvector_tests/hnsw_sparsevec.sql": "Declarative / Non-Code",
+      "postgresql/pgvector_tests/hnsw_vector.sql": "Declarative / Non-Code",
+      "postgresql/pgvector_tests/ivfflat_vector.sql": "Declarative / Non-Code",
+      "postgresql/pgvector_tests/sparsevec.sql": "Declarative / Non-Code",
+      "postgresql/pgvector_tests/vector_type.sql": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "postgresql"
+}

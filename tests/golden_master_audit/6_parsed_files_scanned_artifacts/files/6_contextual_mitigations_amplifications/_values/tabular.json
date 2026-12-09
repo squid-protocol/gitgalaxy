@@ -1,0 +1,27 @@
+{
+  "groups": {
+    "tabular": {
+      "tabular/SOURCES.md": "None Detected"
+    },
+    "tabular/baseline": {
+      "tabular/baseline/control_standard.csv": "None Detected",
+      "tabular/baseline/control_standard.tsv": "None Detected"
+    },
+    "tabular/csv_erp": {
+      "tabular/csv_erp/LICENSE.txt": "None Detected",
+      "tabular/csv_erp/ir.model.access.csv": "None Detected",
+      "tabular/csv_erp/test.translation.import.model1-translated.csv": "None Detected"
+    },
+    "tabular/devsecops_payloads": {
+      "tabular/devsecops_payloads/weaponized_export.csv": "None Detected"
+    },
+    "tabular/tsv_genomics": {
+      "tabular/tsv_genomics/B.cell_eQTL.tsv": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "tabular"
+}

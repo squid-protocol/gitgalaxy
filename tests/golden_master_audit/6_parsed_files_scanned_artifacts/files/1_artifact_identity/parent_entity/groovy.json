@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "groovy/gradle": {
+      "groovy/gradle/DefaultPluginManager.java": "PluginManagerInternal, RunnableBuildOperation, ApplyPluginBuildOperationType",
+      "groovy/gradle/DefaultProject.java": "AbstractPluginAware implements ProjectInternal, DynamicObjectAware, RuleSource, DetachedResolver",
+      "groovy/gradle/DefaultTask.java": "org"
+    },
+    "groovy/spock": {
+      "groovy/spock/DeepBlockRewriter.java": "AbstractDeepBlockRewriter",
+      "groovy/spock/SpecParser.java": "GroovyClassVisitor",
+      "groovy/spock/SpecRewriter.java": "AbstractSpecVisitor implements IRewriteResources",
+      "groovy/spock/SpockTransform.java": "ASTTransformation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Parent Entity"
+  ],
+  "shard": "groovy"
+}

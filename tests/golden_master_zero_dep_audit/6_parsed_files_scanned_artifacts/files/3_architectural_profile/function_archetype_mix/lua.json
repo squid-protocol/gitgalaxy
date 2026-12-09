@@ -1,0 +1,400 @@
+{
+  "groups": {
+    "lua": {
+      "lua/SOURCES.md": {}
+    },
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/all.lua": {
+        "Compute Cores": 1,
+        "Parameter Forwarders": 3
+      },
+      "lua/cosmopolitan/api.lua": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 4,
+        "Defensive Guards": 6,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 6
+      },
+      "lua/cosmopolitan/attrib.lua": {
+        "Callbacks & Closures": 2,
+        "Interface Declarations": 5,
+        "Parameter Forwarders": 6
+      },
+      "lua/cosmopolitan/big.lua": {},
+      "lua/cosmopolitan/binarytrees.lua": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "lua/cosmopolitan/bitwise.lua": {
+        "Compute Cores": 4,
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 8
+      },
+      "lua/cosmopolitan/bwcoercion.lua": {
+        "Compute Cores": 2,
+        "Type Conversions": 1
+      },
+      "lua/cosmopolitan/call-lua-module.lua": {},
+      "lua/cosmopolitan/calls.lua": {
+        "Callbacks & Closures": 4,
+        "Compute Cores": 6,
+        "Defensive Guards": 4,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 14
+      },
+      "lua/cosmopolitan/closedsource.lua": {},
+      "lua/cosmopolitan/closure.lua": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
+      },
+      "lua/cosmopolitan/code.lua": {
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 7,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "lua/cosmopolitan/constructs.lua": {
+        "Compute Cores": 7,
+        "Defensive Guards": 3,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 1
+      },
+      "lua/cosmopolitan/coroutine.lua": {
+        "Callbacks & Closures": 5,
+        "Compute Cores": 2,
+        "Defensive Guards": 9,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 9
+      },
+      "lua/cosmopolitan/crashreport.lua": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2
+      },
+      "lua/cosmopolitan/cstack.lua": {
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 4,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 2
+      },
+      "lua/cosmopolitan/db.lua": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 6,
+        "Defensive Guards": 19,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 15
+      },
+      "lua/cosmopolitan/errors.lua": {
+        "Defensive Guards": 9,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 4
+      },
+      "lua/cosmopolitan/events.lua": {
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 3,
+        "Parameter Forwarders": 5
+      },
+      "lua/cosmopolitan/fetch.lua": {
+        "I/O & Config Routines": 2
+      },
+      "lua/cosmopolitan/files.lua": {
+        "Compute Cores": 1,
+        "Defensive Guards": 5,
+        "Type Conversions": 1
+      },
+      "lua/cosmopolitan/finger.lua": {},
+      "lua/cosmopolitan/gc.lua": {
+        "Callbacks & Closures": 5,
+        "Defensive Guards": 2,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 1
+      },
+      "lua/cosmopolitan/gengc.lua": {
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
+      },
+      "lua/cosmopolitan/gensvg.lua": {
+        "Compute Cores": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "lua/cosmopolitan/goto.lua": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Defensive Guards": 2
+      },
+      "lua/cosmopolitan/heavy.lua": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 1,
+        "Defensive Guards": 4,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 1
+      },
+      "lua/cosmopolitan/hitcounter.lua": {},
+      "lua/cosmopolitan/literals.lua": {
+        "Compute Cores": 1,
+        "Defensive Guards": 4,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 1
+      },
+      "lua/cosmopolitan/locals.lua": {
+        "Callbacks & Closures": 16,
+        "Compute Cores": 1,
+        "Defensive Guards": 8,
+        "Interface Declarations": 11,
+        "Parameter Forwarders": 10
+      },
+      "lua/cosmopolitan/main.lua": {
+        "Defensive Guards": 5,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2
+      },
+      "lua/cosmopolitan/math.lua": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 3,
+        "Defensive Guards": 4,
+        "Parameter Forwarders": 4
+      },
+      "lua/cosmopolitan/maxmind.lua": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1
+      },
+      "lua/cosmopolitan/mymodule.lua": {
+        "Interface Declarations": 1
+      },
+      "lua/cosmopolitan/nextvar.lua": {
+        "Compute Cores": 1,
+        "Defensive Guards": 13,
+        "Parameter Forwarders": 2
+      },
+      "lua/cosmopolitan/opensource.lua": {},
+      "lua/cosmopolitan/pm.lua": {
+        "Callbacks & Closures": 2,
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 6,
+        "Type Conversions": 1
+      },
+      "lua/cosmopolitan/printpayload.lua": {
+        "Interface Declarations": 1
+      },
+      "lua/cosmopolitan/redbean-form.lua": {
+        "I/O & Config Routines": 1
+      },
+      "lua/cosmopolitan/sort.lua": {
+        "Compute Cores": 1,
+        "Defensive Guards": 6,
+        "Parameter Forwarders": 1
+      },
+      "lua/cosmopolitan/strings.lua": {
+        "Compute Cores": 1,
+        "Defensive Guards": 5,
+        "Parameter Forwarders": 1
+      },
+      "lua/cosmopolitan/tpack.lua": {
+        "Defensive Guards": 1
+      },
+      "lua/cosmopolitan/tracegc.lua": {
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 1
+      }
+    },
+    "lua/darwin-xnu": {
+      "lua/darwin-xnu/benchmark.lua": {
+        "Parameter Forwarders": 1
+      },
+      "lua/darwin-xnu/bridgetime.lua": {},
+      "lua/darwin-xnu/fault_throughput.lua": {
+        "Parameter Forwarders": 1
+      },
+      "lua/darwin-xnu/kqtrace.lua": {
+        "Callbacks & Closures": 5,
+        "Compute Cores": 4,
+        "I/O & Config Routines": 1
+      },
+      "lua/darwin-xnu/ktruss.lua": {},
+      "lua/darwin-xnu/perf_madvise.lua": {},
+      "lua/darwin-xnu/wqtrace.lua": {}
+    },
+    "lua/freebsd-src": {
+      "lua/freebsd-src/COPYRIGHT": {},
+      "lua/freebsd-src/cli.lua": {
+        "Compute Cores": 3,
+        "Parameter Forwarders": 4
+      },
+      "lua/freebsd-src/color.lua": {
+        "Compute Cores": 1,
+        "Interface Declarations": 5,
+        "Parameter Forwarders": 3
+      },
+      "lua/freebsd-src/config.lua": {
+        "Compute Cores": 14,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 6,
+        "Parameter Forwarders": 10
+      },
+      "lua/freebsd-src/core.lua": {
+        "Compute Cores": 10,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 19,
+        "Parameter Forwarders": 4,
+        "Type Conversions": 1
+      },
+      "lua/freebsd-src/drawer.lua": {
+        "Compute Cores": 8,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 6
+      },
+      "lua/freebsd-src/gfx-beastie.lua": {},
+      "lua/freebsd-src/gfx-beastiebw.lua": {},
+      "lua/freebsd-src/gfx-fbsdbw.lua": {},
+      "lua/freebsd-src/gfx-install.lua": {},
+      "lua/freebsd-src/gfx-orb.lua": {},
+      "lua/freebsd-src/gfx-orbbw.lua": {},
+      "lua/freebsd-src/hook.lua": {
+        "Compute Cores": 1,
+        "Parameter Forwarders": 2
+      },
+      "lua/freebsd-src/loader.lua": {},
+      "lua/freebsd-src/menu.lua": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 3
+      },
+      "lua/freebsd-src/password.lua": {
+        "Compute Cores": 2,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 1
+      },
+      "lua/freebsd-src/screen.lua": {
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 3
+      }
+    },
+    "lua/pandoc": {
+      "lua/pandoc/COPYING.md": {},
+      "lua/pandoc/COPYRIGHT": {},
+      "lua/pandoc/attr-test.lua": {
+        "Parameter Forwarders": 1
+      },
+      "lua/pandoc/block-count.lua": {
+        "Parameter Forwarders": 2
+      },
+      "lua/pandoc/blocks-filter.lua": {
+        "Type Conversions": 1
+      },
+      "lua/pandoc/bytestring-reader.lua": {
+        "Parameter Forwarders": 1
+      },
+      "lua/pandoc/bytestring.lua": {
+        "Parameter Forwarders": 1
+      },
+      "lua/pandoc/count_words.lua": {
+        "Parameter Forwarders": 1
+      },
+      "lua/pandoc/creole.lua": {
+        "Compute Cores": 1,
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
+      },
+      "lua/pandoc/extensions.lua": {
+        "Callbacks & Closures": 1
+      },
+      "lua/pandoc/extract-changes.lua": {
+        "Compute Cores": 1
+      },
+      "lua/pandoc/globals.lua": {},
+      "lua/pandoc/hello-world-doc.lua": {},
+      "lua/pandoc/implicit-doc-filter.lua": {
+        "Parameter Forwarders": 1
+      },
+      "lua/pandoc/init.lua": {},
+      "lua/pandoc/inlines-filter.lua": {
+        "Compute Cores": 2
+      },
+      "lua/pandoc/manfilter.lua": {
+        "Callbacks & Closures": 2,
+        "Parameter Forwarders": 2
+      },
+      "lua/pandoc/markdown-reader.lua": {},
+      "lua/pandoc/math.lua": {},
+      "lua/pandoc/pandoc-format.lua": {},
+      "lua/pandoc/pandoc-image.lua": {},
+      "lua/pandoc/pandoc-json.lua": {},
+      "lua/pandoc/pandoc-list.lua": {},
+      "lua/pandoc/pandoc-log.lua": {},
+      "lua/pandoc/pandoc-mediabag.lua": {},
+      "lua/pandoc/sample.lua": {
+        "Compute Cores": 4,
+        "Interface Declarations": 5,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 34
+      },
+      "lua/pandoc/writer-template.lua": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      }
+    },
+    "lua/redis": {
+      "lua/redis/COPYRIGHT": {},
+      "lua/redis/README": {},
+      "lua/redis/bisect.lua": {
+        "Compute Cores": 1,
+        "Parameter Forwarders": 2
+      },
+      "lua/redis/cf.lua": {},
+      "lua/redis/echo.lua": {},
+      "lua/redis/env.lua": {},
+      "lua/redis/factorial.lua": {
+        "Parameter Forwarders": 1
+      },
+      "lua/redis/fib.lua": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Parameter Forwarders": 1
+      },
+      "lua/redis/fibfor.lua": {
+        "Callbacks & Closures": 1
+      },
+      "lua/redis/globals.lua": {},
+      "lua/redis/hello.lua": {},
+      "lua/redis/life.lua": {
+        "Compute Cores": 4,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 1
+      },
+      "lua/redis/luac.lua": {},
+      "lua/redis/printf.lua": {
+        "Parameter Forwarders": 1
+      },
+      "lua/redis/readonly.lua": {},
+      "lua/redis/sieve.lua": {
+        "Callbacks & Closures": 2
+      },
+      "lua/redis/sort.lua": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 2,
+        "Many-Argument Workhorses": 1
+      },
+      "lua/redis/strict.lua": {
+        "Interface Declarations": 1
+      },
+      "lua/redis/table.lua": {},
+      "lua/redis/trace-calls.lua": {
+        "Compute Cores": 1
+      },
+      "lua/redis/trace-globals.lua": {},
+      "lua/redis/xd.lua": {}
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "lua"
+}

@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": "Neutral / No Indentation"
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": "Neutral / No Indentation",
+      "matlab/eeglab/eeg_eval.m": "Spaces",
+      "matlab/eeglab/eeglab.m": "Mixed (93.6% Spaces / 6.4% Tabs)",
+      "matlab/eeglab/eegobj.m": "Spaces",
+      "matlab/eeglab/pop_loadset.m": "Mixed (58.0% Spaces / 42.0% Tabs)",
+      "matlab/eeglab/runica.m": "Spaces",
+      "matlab/eeglab/supergui.m": "Mixed (91.2% Spaces / 8.8% Tabs)"
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": "Neutral / No Indentation",
+      "matlab/fieldtrip_core/ft_analysispipeline.m": "Spaces",
+      "matlab/fieldtrip_core/ft_annotate.m": "Spaces",
+      "matlab/fieldtrip_core/ft_anonymizedata.m": "Spaces",
+      "matlab/fieldtrip_core/ft_appenddata.m": "Spaces",
+      "matlab/fieldtrip_core/ft_appendfreq.m": "Spaces",
+      "matlab/fieldtrip_core/ft_appendlayout.m": "Spaces",
+      "matlab/fieldtrip_core/ft_appendsens.m": "Spaces",
+      "matlab/fieldtrip_core/ft_appendsource.m": "Spaces",
+      "matlab/fieldtrip_core/ft_appendspike.m": "Spaces",
+      "matlab/fieldtrip_core/ft_appendtimelock.m": "Spaces"
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": "Neutral / No Indentation",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": "Spaces",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": "Spaces",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": "Spaces",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": "Spaces",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": "Spaces",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": "Spaces",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": "Spaces",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": "Spaces",
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": "Spaces",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": "Spaces",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": "Spaces",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "matlab"
+}

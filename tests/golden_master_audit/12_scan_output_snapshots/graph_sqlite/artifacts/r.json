@@ -1,0 +1,43 @@
+{
+  "items": {
+    "r/SOURCES.md": "f8e48aa029d1",
+    "r/dplyr_package/LICENSE.md": "2ddfb7a2a478",
+    "r/dplyr_package/across.R": "09a810ab5783",
+    "r/dplyr_package/all-equal.R": "a3ee1ebcdbc2",
+    "r/dplyr_package/arrange.R": "b650d37c242f",
+    "r/dplyr_package/bind-cols.R": "a84754cc6dbc",
+    "r/dplyr_package/bind-rows.R": "a99ac6e1696b",
+    "r/dplyr_package/by.R": "7b86620e5f37",
+    "r/dplyr_package/case-match.R": "338b4e0bf6e7",
+    "r/dplyr_package/case-when.R": "4601bc773239",
+    "r/dplyr_package/coalesce.R": "5918b784df0f",
+    "r/dplyr_package/colwise-arrange.R": "f710358a88af",
+    "r/dplyr_package/colwise-distinct.R": "2a279350f6d3",
+    "r/dplyr_package/colwise-filter.R": "de00b6e3d852",
+    "r/dplyr_package/colwise-funs.R": "ba6d47d4aba0",
+    "r/dplyr_package/colwise-group-by.R": "e7e72b786b97",
+    "r/dplyr_package/colwise-mutate.R": "970eca2ae226",
+    "r/rlang_package/LICENSE.md": "59024fdd242f",
+    "r/rlang_package/aaa-topics.R": "8301695dbda2",
+    "r/rlang_package/aaa.R": "15435641cea4",
+    "r/rlang_package/arg.R": "895dc871c1b0",
+    "r/rlang_package/attr.R": "f5d880da41be",
+    "r/rlang_package/bytes.R": "a5775565c7ad",
+    "r/rlang_package/c-lib.R": "03abc4419792",
+    "r/rlang_package/call.R": "a89f6c9397a6",
+    "r/rlang_package/cnd-abort.R": "73d05df27a71",
+    "r/rlang_package/cnd-entrace.R": "24242c7e2bf4",
+    "r/rlang_package/cnd-handlers.R": "d3a365f5e853",
+    "r/rlang_package/cnd-last.R": "47085699a4ad",
+    "r/rlang_package/cnd-message.R": "55e9dfe8dd53",
+    "r/rlang_package/cnd-signal.R": "cc98e8a1254f",
+    "r/rlang_package/cnd.R": "03cb7b5125e0",
+    "r/rlang_package/deparse.R": "3bdbb12868c2"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "r"
+}

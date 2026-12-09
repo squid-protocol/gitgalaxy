@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "go/core": {
+      "go/core/proc.go": [
+        {
+          "Call Sites": 6,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "dumpgstatus",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "go"
+}

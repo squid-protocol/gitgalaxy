@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": 0
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": 0,
+      "csd/carddemo/CRDDEMO2.csd": 0,
+      "csd/carddemo/CRDDEMOD.csd": 0,
+      "csd/carddemo/CRDDEMOM.csd": 0,
+      "csd/carddemo/NOTICE": 0,
+      "csd/carddemo/PROVENANCE.md": 0
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": 0,
+      "csd/cbsa/PROVENANCE.md": 0
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": 0,
+      "csd/z_sms_gateway/ZSMSCSD.csd": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Security: Obfuscated / Dynamic Code"
+  ],
+  "shard": "csd"
+}

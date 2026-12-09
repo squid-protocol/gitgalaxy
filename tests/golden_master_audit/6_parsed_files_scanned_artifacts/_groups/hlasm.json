@@ -1,0 +1,159 @@
+{
+  "groups": {
+    "hlasm": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "hlasm/PROVENANCE.md",
+        "hlasm/SOURCES.md"
+      ]
+    },
+    "hlasm/carddemo_hlasm": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.32%",
+        "Cognitive Load Exposure": "3.23%",
+        "Commented Logic Exposure": "6.28%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "33.74%",
+        "Testing Exposure": "2.34%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 14.6,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "50.0%",
+        "file_cluster_9": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm",
+        "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm"
+      ]
+    },
+    "hlasm/che4z_hlasm": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "5.87%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "21.47%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "47.06%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "8.88%",
+        "Testing Exposure": "2.17%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 157.54,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "5.9%",
+        "Unclassified": "11.8%",
+        "file_cluster_17": "35.3%",
+        "file_cluster_2": "47.1%"
+      },
+      "File Count": 17,
+      "Files": [
+        "hlasm/che4z_hlasm/A.hlasm",
+        "hlasm/che4z_hlasm/AAAAA.hlasm",
+        "hlasm/che4z_hlasm/B.hlasm",
+        "hlasm/che4z_hlasm/BBBBB.hlasm",
+        "hlasm/che4z_hlasm/CCCCC.hlasm",
+        "hlasm/che4z_hlasm/NOTICE.md",
+        "hlasm/che4z_hlasm/code_action_1.hlasm",
+        "hlasm/che4z_hlasm/code_action_2.hlasm",
+        "hlasm/che4z_hlasm/comments.hlasm",
+        "hlasm/che4z_hlasm/factorial.hlasm",
+        "hlasm/che4z_hlasm/forward_dependency.hlasm",
+        "hlasm/che4z_hlasm/infinite.hlasm",
+        "hlasm/che4z_hlasm/output.hlasm",
+        "hlasm/che4z_hlasm/remote.hlasm",
+        "hlasm/che4z_hlasm/remote2.hlasm",
+        "hlasm/che4z_hlasm/tutorial.hlasm",
+        "hlasm/che4z_hlasm/virtual_file.hlasm"
+      ]
+    },
+    "hlasm/zecs": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "7.29%",
+        "Commented Logic Exposure": "6.08%",
+        "Concurrency Exposure": "8.24%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "60.28%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "11.56%",
+        "Testing Exposure": "2.37%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 78.04,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_1": "50.0%",
+        "file_cluster_9": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "hlasm/zecs/ZECS002.asm",
+        "hlasm/zecs/ZECSNC.asm"
+      ]
+    },
+    "hlasm/zopeneditor_sample": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.32%",
+        "Cognitive Load Exposure": "2.99%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "50.0%",
+        "Error & Exception Exposure": "25.37%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "7.69%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.33%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 33.92,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_17": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "hlasm/zopeneditor_sample/ASAM1.asm",
+        "hlasm/zopeneditor_sample/REGISTRS.asm"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "hlasm"
+}

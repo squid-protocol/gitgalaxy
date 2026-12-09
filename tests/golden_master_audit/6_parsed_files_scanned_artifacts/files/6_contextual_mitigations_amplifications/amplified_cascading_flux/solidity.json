@@ -1,0 +1,25 @@
+{
+  "groups": {
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": "2 instances",
+      "solidity/openzeppelin/ERC2771Forwarder.sol": "3 instances",
+      "solidity/openzeppelin/Governor.sol": "5 instances"
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "5 instances",
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "4 instances",
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "4 instances"
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": "1 instances",
+      "solidity/solady_utils/src_utils_LibRLP.sol": "1 instances",
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "solidity"
+}

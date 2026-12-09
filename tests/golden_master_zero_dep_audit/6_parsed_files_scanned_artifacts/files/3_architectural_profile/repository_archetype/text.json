@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "text": {
+      "text/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "text/baseline": {
+      "text/baseline/control-readme.md": "Static: Literature & Documentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "text"
+}

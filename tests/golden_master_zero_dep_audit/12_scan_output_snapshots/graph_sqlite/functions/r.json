@@ -1,0 +1,40 @@
+{
+  "items": {
+    "r/dplyr_package/across.R": "976c0957d576",
+    "r/dplyr_package/all-equal.R": "b6d3df1c73a5",
+    "r/dplyr_package/arrange.R": "d3a2d34de939",
+    "r/dplyr_package/bind-cols.R": "fa37b0b5ccea",
+    "r/dplyr_package/bind-rows.R": "1f4b9df510fa",
+    "r/dplyr_package/by.R": "df6eb20133e2",
+    "r/dplyr_package/case-match.R": "d9a5ddf26e9d",
+    "r/dplyr_package/case-when.R": "29d9a8347927",
+    "r/dplyr_package/coalesce.R": "713b24bfbd8c",
+    "r/dplyr_package/colwise-arrange.R": "c5f234c1c90e",
+    "r/dplyr_package/colwise-distinct.R": "78cebac1459a",
+    "r/dplyr_package/colwise-filter.R": "37179ac2b7b5",
+    "r/dplyr_package/colwise-funs.R": "e60e988f3277",
+    "r/dplyr_package/colwise-group-by.R": "f34c9e69f46d",
+    "r/dplyr_package/colwise-mutate.R": "e2d16c4c07df",
+    "r/rlang_package/aaa-topics.R": "6b2753cc81d1",
+    "r/rlang_package/aaa.R": "1904a96ba73c",
+    "r/rlang_package/arg.R": "dc7486f4366c",
+    "r/rlang_package/attr.R": "e5dc4fc09514",
+    "r/rlang_package/bytes.R": "ca7f2900b61f",
+    "r/rlang_package/c-lib.R": "a10d00dce722",
+    "r/rlang_package/call.R": "2e7c79f9e83a",
+    "r/rlang_package/cnd-abort.R": "6667fb57b992",
+    "r/rlang_package/cnd-entrace.R": "394611050166",
+    "r/rlang_package/cnd-handlers.R": "58bf32600688",
+    "r/rlang_package/cnd-last.R": "641bd0abdf2e",
+    "r/rlang_package/cnd-message.R": "07f7bee97c83",
+    "r/rlang_package/cnd-signal.R": "5fe344ebf1ee",
+    "r/rlang_package/cnd.R": "4a84eba6dfbe",
+    "r/rlang_package/deparse.R": "d819bcfa5a0f"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "r"
+}

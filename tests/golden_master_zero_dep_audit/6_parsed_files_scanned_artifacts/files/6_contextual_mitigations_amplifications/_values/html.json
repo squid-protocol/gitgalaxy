@@ -1,0 +1,93 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": "None Detected"
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": "None Detected",
+      "html/angular_adev_templates/app.component.html": "None Detected",
+      "html/angular_adev_templates/navigation.component.html": "None Detected",
+      "html/angular_adev_templates/playground.component.html": "None Detected",
+      "html/angular_adev_templates/update.component.html": "None Detected"
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": "None Detected",
+      "html/baseline/control_standard.html": "None Detected"
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": "None Detected",
+      "html/cesium_sandcastle/HelloWorld.html": "None Detected",
+      "html/cesium_sandcastle/LICENSE.md": "None Detected",
+      "html/cesium_sandcastle/bucket.html": "None Detected"
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": "None Detected",
+      "html/cpython_jinja/download.html": "None Detected",
+      "html/cpython_jinja/layout.html": "None Detected",
+      "html/cpython_jinja/search.html": "None Detected"
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": "None Detected",
+      "html/html5_boilerplate/dist_404.html": "None Detected",
+      "html/html5_boilerplate/dist_index.html": "None Detected",
+      "html/html5_boilerplate/src_404.html": "None Detected",
+      "html/html5_boilerplate/src_index.html": "None Detected"
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": "None Detected",
+      "html/jquery_test_fixtures/csp-nonce.html": "None Detected",
+      "html/jquery_test_fixtures/iframe.html": "None Detected",
+      "html/jquery_test_fixtures/name.html": "None Detected",
+      "html/jquery_test_fixtures/qunit-fixture.html": "None Detected",
+      "html/jquery_test_fixtures/table.html": "None Detected"
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": "None Detected",
+      "html/odoo_mako/mako_footer.html": "None Detected",
+      "html/odoo_mako/mako_header.html": "None Detected",
+      "html/odoo_mako/status_display.html": "None Detected"
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": "None Detected",
+      "html/playwright_dom_fixtures/headings.html": "None Detected",
+      "html/playwright_dom_fixtures/historyapi.html": "None Detected",
+      "html/playwright_dom_fixtures/window-stop.html": "None Detected"
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": "None Detected",
+      "html/polyglot_emscripten/pyrepl_index.html": "None Detected"
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": "None Detected",
+      "html/polyglot_odoo/database_manager.qweb.html": "None Detected"
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": "None Detected",
+      "html/polyglot_vscode/vscode_builtin.html": "None Detected"
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": "None Detected",
+      "html/revealjs_decks/auto-animate.html": "None Detected",
+      "html/revealjs_decks/barebones.html": "None Detected",
+      "html/revealjs_decks/demo.html": "None Detected",
+      "html/revealjs_decks/math.html": "None Detected"
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": "None Detected",
+      "html/vscode_webviews/build_builtin_index.html": "None Detected",
+      "html/vscode_webviews/webview_pre_index.html": "None Detected",
+      "html/vscode_webviews/workbench.html": "None Detected"
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": "None Detected",
+      "html/wordpress_blocks/index.html": "None Detected",
+      "html/wordpress_blocks/page.html": "None Detected",
+      "html/wordpress_blocks/search.html": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "html"
+}

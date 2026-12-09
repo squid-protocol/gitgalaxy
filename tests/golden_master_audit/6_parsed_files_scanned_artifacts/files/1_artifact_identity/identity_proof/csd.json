@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": "Prose Extension (.md)"
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": "Absolute Consensus (Ext + Internal Signature)",
+      "csd/carddemo/CRDDEMO2.csd": "Absolute Consensus (Ext + Internal Signature)",
+      "csd/carddemo/CRDDEMOD.csd": "Absolute Consensus (Ext + Internal Signature)",
+      "csd/carddemo/CRDDEMOM.csd": "Absolute Consensus (Ext + Internal Signature)",
+      "csd/carddemo/NOTICE": "Metadata Anchor (NOTICE)",
+      "csd/carddemo/PROVENANCE.md": "Prose Extension (.md)"
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": "Absolute Consensus (Ext + Internal Signature)",
+      "csd/cbsa/PROVENANCE.md": "Prose Extension (.md)"
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": "Prose Extension (.md)",
+      "csd/z_sms_gateway/ZSMSCSD.csd": "Absolute Consensus (Ext + Internal Signature)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "csd"
+}

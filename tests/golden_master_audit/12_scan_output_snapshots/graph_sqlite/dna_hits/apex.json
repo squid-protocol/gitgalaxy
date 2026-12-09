@@ -1,0 +1,29 @@
+{
+  "items": {
+    "apex/SOURCES.md": "ff111c6ac112",
+    "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": "6d0d110fe4e0",
+    "apex/apex-recipes/QueueableRecipes.cls": "a4754b07c177",
+    "apex/apex-recipes/SOQLRecipes.cls": "3789d2a7ff86",
+    "apex/apex-recipes/SOQLRecipes_Tests.cls": "14f132ed7f6e",
+    "apex/apex-recipes/project-scratch-def.json": "f7e6b8ecb579",
+    "apex/apex-recipes/sfdx-project.json": "64e0209c30db",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": "7c4f48e785e4",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": "07b8708af614",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": "d4778f61043d",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": "c23f529b5fc0",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": "962efb5728b0",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": "62129fafe834",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": "e34ef4110d75",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "3401633f11dc",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "9c3c30b3f9c9",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "7256622f4009",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "86c40f37dfe8",
+    "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": "2a99ba6bbe89"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "apex"
+}

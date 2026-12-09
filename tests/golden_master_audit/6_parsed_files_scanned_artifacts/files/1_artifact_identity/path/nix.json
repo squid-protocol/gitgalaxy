@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "nix": {
+      "nix/SOURCES.md": "nix/SOURCES.md"
+    },
+    "nix/angular_nix": {
+      "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix",
+      "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix",
+      "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix",
+      "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix",
+      "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix",
+      "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix",
+      "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix"
+    },
+    "nix/bun": {
+      "nix/bun/LICENSE.md": "nix/bun/LICENSE.md",
+      "nix/bun/flake.nix": "nix/bun/flake.nix",
+      "nix/bun/shell.nix": "nix/bun/shell.nix"
+    },
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": "nix/ghostty/build.zig",
+      "nix/ghostty/default.nix": "nix/ghostty/default.nix",
+      "nix/ghostty/flake.nix": "nix/ghostty/flake.nix",
+      "nix/ghostty/shell.nix": "nix/ghostty/shell.nix"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "nix"
+}

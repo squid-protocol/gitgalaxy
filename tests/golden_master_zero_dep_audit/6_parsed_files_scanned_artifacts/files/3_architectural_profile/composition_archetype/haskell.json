@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "haskell": {
+      "haskell/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": "State Mutators Files",
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": "Large Core Modules",
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": "Compute Cores Files",
+      "haskell/aeson_core/examples_src_Generic.hs": "Interface Declarations Files",
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": "Generic / Templated Code Files",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": "State Mutators Files",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": "State Mutators Files",
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": "Parameter Forwarders Files",
+      "haskell/aeson_core/tests_DataFamilies_Instances.hs": "Declarative / Non-Code",
+      "haskell/aeson_core/tests_PropUtils.hs": "State Mutators Files",
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": "Parameter Forwarders Files",
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": "Declarative / Non-Code"
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/AUTHORS.md": "Data / Markup / Trivial",
+      "haskell/pandoc/App.hs": "Large Core Modules (3)",
+      "haskell/pandoc/CONTRIBUTING.md": "Data / Markup / Trivial",
+      "haskell/pandoc/COPYING.md": "Data / Markup / Trivial",
+      "haskell/pandoc/COPYRIGHT": "Data / Markup / Trivial",
+      "haskell/pandoc/Class.hs": "Declarative / Non-Code",
+      "haskell/pandoc/Filter.hs": "State Mutators Files",
+      "haskell/pandoc/Options.hs": "State Mutators Files",
+      "haskell/pandoc/Pandoc.hs": "Declarative / Non-Code",
+      "haskell/pandoc/Parsing.hs": "Declarative / Non-Code",
+      "haskell/pandoc/Shared.hs": "State Mutators Files"
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/COPYING.md": "Data / Markup / Trivial",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": "State Mutators Files",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": "State Mutators Files",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": "State Mutators Files",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": "Large Core Modules (3)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": "Large Core Modules (3)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": "Large Core Modules (3)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": "Large Core Modules (3)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": "Large Core Modules (3)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": "Large Core Modules (3)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": "Large Core Modules (3)"
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": "Data / Markup / Trivial",
+      "haskell/xmonad_core/src_XMonad.hs": "Declarative / Non-Code",
+      "haskell/xmonad_core/src_XMonad_Core.hs": "Large Core Modules (3)",
+      "haskell/xmonad_core/src_XMonad_Main.hs": "Large Core Modules (3)",
+      "haskell/xmonad_core/src_XMonad_Operations.hs": "Large Core Modules (3)",
+      "haskell/xmonad_core/tests_Instances.hs": "Parameter Forwarders Files",
+      "haskell/xmonad_core/tests_Properties_Delete.hs": "Declarative / Non-Code",
+      "haskell/xmonad_core/tests_Properties_Floating.hs": "Declarative / Non-Code",
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": "Callbacks & Closures Files",
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": "Declarative / Non-Code",
+      "haskell/xmonad_core/tests_Properties_Screen.hs": "Declarative / Non-Code",
+      "haskell/xmonad_core/tests_Properties_Stack.hs": "State Mutators Files"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "haskell"
+}

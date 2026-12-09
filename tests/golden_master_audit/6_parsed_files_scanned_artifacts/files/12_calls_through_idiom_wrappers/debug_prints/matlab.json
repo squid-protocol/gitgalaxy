@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "matlab/eeglab": {
+      "matlab/eeglab/eeglab.m": {
+        "Literal Sites": 94,
+        "Wrapped Sites": 17
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "debug_prints"
+  ],
+  "shard": "matlab"
+}

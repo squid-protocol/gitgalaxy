@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "sql": {
+      "sql/SOURCES.md": 9510.56
+    },
+    "sql/baseline": {
+      "sql/baseline/schema.php": -5436.32
+    },
+    "sql/mediawiki_mysql": {
+      "sql/mediawiki_mysql/COPYING": 6864.94,
+      "sql/mediawiki_mysql/blobs.sql": 6889.34
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/COPYING": -3653.77,
+      "sql/mediawiki_postgresql/tables.sql": -3953.59
+    },
+    "sql/spamassassin_mysql": {
+      "sql/spamassassin_mysql/NOTICE": 8251.07,
+      "sql/spamassassin_mysql/neural_mysql.sql": 7989.93
+    },
+    "sql/sqlite": {
+      "sql/sqlite/000-mandelbrot.sql": -10567.16,
+      "sql/sqlite/001-sudoku.sql": -9875.52,
+      "sql/sqlite/LICENSE.md": -9995.34,
+      "sql/sqlite/dotcmd01.sql": -10071.81
+    },
+    "sql/sqlmap_postgresql": {
+      "sql/sqlmap_postgresql/dns_request.sql": 8930.21
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "sql"
+}

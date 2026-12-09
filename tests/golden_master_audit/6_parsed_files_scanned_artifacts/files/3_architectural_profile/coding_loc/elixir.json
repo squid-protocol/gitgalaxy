@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": 0
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": 968,
+      "elixir/elixir_stdlib/agent.ex": 387,
+      "elixir/elixir_stdlib/agent_server.ex": 40,
+      "elixir/elixir_stdlib/application.ex": 894,
+      "elixir/elixir_stdlib/atom.ex": 60,
+      "elixir/elixir_stdlib/base.ex": 1235,
+      "elixir/elixir_stdlib/behaviour.ex": 99,
+      "elixir/elixir_stdlib/bitwise.ex": 192,
+      "elixir/elixir_stdlib/calendar.ex": 847,
+      "elixir/elixir_stdlib/calendar_date.ex": 927,
+      "elixir/elixir_stdlib/calendar_date_range.ex": 171,
+      "elixir/elixir_stdlib/calendar_duration.ex": 466,
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 1212,
+      "elixir/elixir_stdlib/calendar_time.ex": 817,
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": 79,
+      "elixir/elixir_stdlib/code_fragment.ex": 1055
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": 326,
+      "elixir/elixir_tests/agent_test.exs": 79,
+      "elixir/elixir_tests/application_test.exs": 155,
+      "elixir/elixir_tests/atom_test.exs": 11
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": 0,
+      "elixir/phoenix_framework/channel.ex": 578,
+      "elixir/phoenix_framework/channel_server.ex": 475,
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": 56,
+      "elixir/phoenix_framework/code_reloader_proxy.ex": 55,
+      "elixir/phoenix_framework/code_reloader_server.ex": 397,
+      "elixir/phoenix_framework/config.ex": 132,
+      "elixir/phoenix_framework/controller_pipeline.ex": 179,
+      "elixir/phoenix_framework/debug.ex": 131,
+      "elixir/phoenix_framework/digester.ex": 335,
+      "elixir/phoenix_framework/digester_compressor.ex": 35,
+      "elixir/phoenix_framework/digester_gzip.ex": 16,
+      "elixir/phoenix_framework/endpoint.ex": 877,
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 117
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Coding LOC"
+  ],
+  "shard": "elixir"
+}

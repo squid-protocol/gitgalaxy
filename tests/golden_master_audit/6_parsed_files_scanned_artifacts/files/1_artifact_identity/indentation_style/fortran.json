@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "fortran": {
+      "fortran/SOURCES.md": "Neutral / No Indentation"
+    },
+    "fortran/fpm_fortran": {
+      "fortran/fpm_fortran/app_main.f90": "Spaces",
+      "fortran/fpm_fortran/example_packages_auto_with_nondefault_main_app_non_default_name.f90": "Spaces",
+      "fortran/fpm_fortran/example_packages_features_with_dependency_app_main.f90": "Spaces",
+      "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": "Spaces",
+      "fortran/fpm_fortran/example_packages_hello_world_app_main.f90": "Spaces",
+      "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": "Spaces",
+      "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": "Spaces",
+      "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": "Spaces",
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": "Spaces",
+      "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": "Spaces",
+      "fortran/fpm_fortran/src_fpm_environment.f90": "Spaces",
+      "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": "Spaces"
+    },
+    "fortran/stdlib_fortran": {
+      "fortran/stdlib_fortran/example_ansi_example_ansi_color.f90": "Spaces",
+      "fortran/stdlib_fortran/example_bitsets_example_bitsets_read_bitset.f90": "Spaces",
+      "fortran/stdlib_fortran/example_hashmaps_example_hashmaps_fnv_1_hasher.f90": "Spaces",
+      "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90": "Spaces",
+      "fortran/stdlib_fortran/example_linalg_example_is_symmetric.f90": "Spaces",
+      "fortran/stdlib_fortran/example_linalg_example_state1.f90": "Spaces",
+      "fortran/stdlib_fortran/example_quadrature_example_simps_weights.f90": "Spaces",
+      "fortran/stdlib_fortran/example_specialmatrices_example_specialmatrices_dp_spmv.f90": "Spaces",
+      "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90": "Spaces",
+      "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90": "Spaces",
+      "fortran/stdlib_fortran/example_system_example_make_directory.f90": "Spaces",
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": "Spaces"
+    },
+    "fortran/wrf": {
+      "fortran/wrf/LICENSE.txt": "Neutral / No Indentation",
+      "fortran/wrf/cleanCMake.sh": "Spaces",
+      "fortran/wrf/configure_reader.py": "Spaces",
+      "fortran/wrf/gen_be_wrapper.ksh": "Spaces",
+      "fortran/wrf/module_configure.F": "Spaces",
+      "fortran/wrf/module_domain.F": "Spaces",
+      "fortran/wrf/module_initialize_real.F": "Mixed (99.9% Spaces / 0.1% Tabs)",
+      "fortran/wrf/module_physics_init.F": "Spaces",
+      "fortran/wrf/module_sf_noahdrv.F": "Mixed (99.9% Spaces / 0.1% Tabs)",
+      "fortran/wrf/regtest.csh": "Mixed (3.7% Spaces / 96.3% Tabs)",
+      "fortran/wrf/regtest_hwrf.csh": "Mixed (3.8% Spaces / 96.2% Tabs)",
+      "fortran/wrf/regtest_nmmnest.csh": "Mixed (3.5% Spaces / 96.5% Tabs)",
+      "fortran/wrf/run_convert_e2c.ksh": "Spaces",
+      "fortran/wrf/sourcetree.py": "Spaces",
+      "fortran/wrf/wrf_timeseries.F": "Spaces"
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/LICENSE.txt": "Neutral / No Indentation",
+      "fortran/wrf_physics/phys_ccpp_kind_types.F": "Spaces",
+      "fortran/wrf_physics/phys_module_bl_qnsepbl.F": "Spaces",
+      "fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F": "Spaces",
+      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": "Spaces",
+      "fortran/wrf_physics/phys_module_diag_pld.F": "Spaces",
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": "Spaces",
+      "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F": "Spaces",
+      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": "Spaces",
+      "fortran/wrf_physics/phys_module_sf_myjsfc.F": "Spaces",
+      "fortran/wrf_physics/phys_module_sf_sfcdiags.F": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "fortran"
+}

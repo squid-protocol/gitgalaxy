@@ -1,0 +1,55 @@
+{
+  "groups": {
+    "bms": {
+      "bms/SOURCES.md": "Neutral / No Indentation"
+    },
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": "Spaces",
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": "Spaces",
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": "Spaces",
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COACTUP.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COACTVW.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COADM01.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COBIL00.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COMEN01.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_CORPT00.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COSGN00.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COTRN00.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COTRN01.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COTRN02.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COUSR00.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COUSR01.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COUSR02.bms": "Spaces",
+      "bms/carddemo_bms/app_bms_COUSR03.bms": "Spaces"
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": "Spaces",
+      "bms/cbsa/BNK1CAM.bms": "Spaces",
+      "bms/cbsa/BNK1CCM.bms": "Spaces",
+      "bms/cbsa/BNK1CDM.bms": "Spaces",
+      "bms/cbsa/BNK1DAM.bms": "Spaces",
+      "bms/cbsa/BNK1DCM.bms": "Spaces",
+      "bms/cbsa/BNK1MAI.bms": "Spaces",
+      "bms/cbsa/BNK1TFM.bms": "Spaces",
+      "bms/cbsa/BNK1UAM.bms": "Spaces",
+      "bms/cbsa/PROVENANCE.md": "Neutral / No Indentation"
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": "Spaces",
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": "Spaces"
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "bms"
+}

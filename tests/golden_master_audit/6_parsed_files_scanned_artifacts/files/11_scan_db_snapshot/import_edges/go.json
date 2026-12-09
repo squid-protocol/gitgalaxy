@@ -1,0 +1,34 @@
+{
+  "groups": {
+    "go/core": {
+      "go/core/main.go": [
+        "fcall:go/core/value.go"
+      ],
+      "go/core/mgc.go": [
+        "fcall:go/core/proc.go",
+        "fcall:go/core/server.go"
+      ],
+      "go/core/proc.go": [
+        "fcall:go/core/mgc.go",
+        "fcall:go/core/server.go"
+      ],
+      "go/core/server.go": [
+        "fcall:go/core/value.go"
+      ],
+      "go/core/syscall_linux.go": [
+        "fcall:go/core/value.go"
+      ]
+    },
+    "go/kubernetes": {
+      "go/kubernetes/proxier.go": [
+        "fcall:go/kubernetes/generic.go"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "go"
+}

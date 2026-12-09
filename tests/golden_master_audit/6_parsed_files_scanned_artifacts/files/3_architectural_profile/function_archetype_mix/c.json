@@ -1,0 +1,232 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": {}
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": {
+        "Many-Argument Workhorses": 1
+      }
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": {
+        "I/O & Config Routines": 205,
+        "Interface Declarations": 12,
+        "State Mutators": 27
+      },
+      "c/cpython/ceval.c": {
+        "Compute Cores": 20,
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 12,
+        "Many-Argument Workhorses": 45,
+        "Parameter Forwarders": 19,
+        "Stateful Encapsulated Methods": 9,
+        "Type Conversions": 3
+      },
+      "c/cpython/compile.c": {
+        "Compute Cores": 8,
+        "Defensive Guards": 9,
+        "Encapsulated Accessors": 1,
+        "Many-Argument Workhorses": 17,
+        "Parameter Forwarders": 15,
+        "Stateful Encapsulated Methods": 10
+      },
+      "c/cpython/dictobject.c": {
+        "Compute Cores": 19,
+        "Defensive Guards": 16,
+        "Encapsulated Accessors": 52,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 52,
+        "Parameter Forwarders": 35,
+        "Stateful Encapsulated Methods": 105,
+        "Type Conversions": 2
+      },
+      "c/cpython/frameobject.c": {
+        "Compute Cores": 4,
+        "Defensive Guards": 8,
+        "Encapsulated Accessors": 13,
+        "Many-Argument Workhorses": 8,
+        "Parameter Forwarders": 5,
+        "Stateful Encapsulated Methods": 43,
+        "Type Conversions": 1
+      },
+      "c/cpython/gc.c": {
+        "C Struct Operations": 14,
+        "Compute Cores": 13,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 18,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 10,
+        "Parameter Forwarders": 8,
+        "Stateful Encapsulated Methods": 30,
+        "Type Conversions": 4
+      },
+      "c/cpython/object.c": {
+        "Compute Cores": 34,
+        "Defensive Guards": 9,
+        "Encapsulated Accessors": 13,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 6,
+        "Many-Argument Workhorses": 15,
+        "Parameter Forwarders": 58,
+        "Stateful Encapsulated Methods": 14,
+        "Type Conversions": 2
+      },
+      "c/cpython/typeobject.c": {
+        "C Struct Operations": 2,
+        "Compute Cores": 25,
+        "Defensive Guards": 10,
+        "Encapsulated Accessors": 53,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 51,
+        "Parameter Forwarders": 40,
+        "Stateful Encapsulated Methods": 230,
+        "Type Conversions": 4
+      }
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": {},
+      "c/doom/README.TXT": {},
+      "c/doom/d_main.c": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 6,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "c/doom/doomdef.h": {},
+      "c/doom/i_system.c": {
+        "C Struct Operations": 1,
+        "Compute Cores": 1,
+        "Interface Declarations": 6,
+        "Parameter Forwarders": 4
+      },
+      "c/doom/m_fixed.c": {
+        "Compute Cores": 1,
+        "Type Conversions": 2
+      },
+      "c/doom/m_fixed.h": {},
+      "c/doom/p_mobj.c": {
+        "Compute Cores": 10,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 5
+      },
+      "c/doom/p_mobj.h": {},
+      "c/doom/r_bsp.c": {
+        "Compute Cores": 5,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1
+      },
+      "c/doom/r_defs.h": {},
+      "c/doom/w_wad.c": {
+        "Compute Cores": 6,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 5
+      },
+      "c/doom/z_zone.c": {
+        "Compute Cores": 4,
+        "I/O & Config Routines": 3,
+        "Many-Argument Workhorses": 1,
+        "Type Conversions": 2
+      }
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": {
+        "State Mutators": 1
+      }
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": {
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 28,
+        "Many-Argument Workhorses": 27,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 43
+      },
+      "c/micropython/compile.h": {},
+      "c/micropython/emitnative.c": {
+        "Compute Cores": 4,
+        "Encapsulated Accessors": 48,
+        "Many-Argument Workhorses": 7,
+        "Stateful Encapsulated Methods": 56
+      },
+      "c/micropython/gc.c": {
+        "Compute Cores": 6,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 4,
+        "Type Conversions": 3
+      },
+      "c/micropython/gc.h": {},
+      "c/micropython/modmachine.c": {
+        "Encapsulated Accessors": 6,
+        "Interface Declarations": 1,
+        "State Mutators": 2,
+        "Stateful Encapsulated Methods": 1
+      },
+      "c/micropython/modmachine.h": {},
+      "c/micropython/objtype.c": {
+        "C Struct Operations": 5,
+        "Compute Cores": 3,
+        "Encapsulated Accessors": 5,
+        "Many-Argument Workhorses": 9,
+        "Parameter Forwarders": 2,
+        "Stateful Encapsulated Methods": 11
+      },
+      "c/micropython/objtype.h": {},
+      "c/micropython/vfs.c": {
+        "C Struct Operations": 1,
+        "Compute Cores": 9,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 4,
+        "Stateful Encapsulated Methods": 4
+      },
+      "c/micropython/vfs.h": {},
+      "c/micropython/vm.c": {
+        "Compute Cores": 1
+      }
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": {},
+      "c/sqlite/README.md": {},
+      "c/sqlite/lemon.c": {
+        "C Struct Operations": 7,
+        "Compute Cores": 52,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 10,
+        "Interface Declarations": 9,
+        "Many-Argument Workhorses": 19,
+        "Parameter Forwarders": 14,
+        "Stateful Encapsulated Methods": 14,
+        "Type Conversions": 4
+      },
+      "c/sqlite/parse.y": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 25,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2,
+        "State Mutators": 47,
+        "Stateful Encapsulated Methods": 1,
+        "Type Conversions": 42
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "c"
+}

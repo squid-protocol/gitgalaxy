@@ -1,0 +1,34 @@
+{
+  "groups": {
+    "java": {
+      "java/SOURCES.md": "Unknown Architect"
+    },
+    "java/flutter_android_editing_tests": {
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": "Unknown Architect"
+    },
+    "java/jenkins_cli": {
+      "java/jenkins_cli/LICENSE.txt": "Unknown Architect",
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": "Unknown Architect"
+    },
+    "java/selenium_grid_session_queue": {
+      "java/selenium_grid_session_queue/NOTICE": "Unknown Architect",
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": "Unknown Architect"
+    },
+    "java/springboot": {
+      "java/springboot/AutoConfigurationImportSelector.java": "Phillip Webb",
+      "java/springboot/Binder.java": "Phillip Webb",
+      "java/springboot/JarLauncher.java": "Phillip Webb",
+      "java/springboot/LICENSE.txt": "Unknown Architect",
+      "java/springboot/OnClassCondition.java": "Phillip Webb",
+      "java/springboot/ServletWebServerApplicationContext.java": "Phillip Webb",
+      "java/springboot/SpringApplication.java": "Phillip Webb",
+      "java/springboot/WebMvcAutoConfiguration.java": "Phillip Webb"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "java"
+}

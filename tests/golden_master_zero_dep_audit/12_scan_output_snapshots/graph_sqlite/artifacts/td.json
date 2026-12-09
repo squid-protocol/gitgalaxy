@@ -1,0 +1,15 @@
+{
+  "items": {
+    "td/SOURCES.md": "6bbb082cdf93",
+    "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": "f7acdd674240",
+    "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": "d96018c45852",
+    "td/tensorflow/core/ir/dialect.td": "b39198cbd91e",
+    "td/tensorflow/core/ir/ops.td": "2e208fb2396d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "td"
+}

@@ -1,0 +1,12 @@
+{
+  "items": {
+    "blueprint": "e164dd992358",
+    "blueprint/ghostty": "b153b743d18a"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "blueprint"
+}

@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "r": {
+      "r/SOURCES.md": "Neutral / No Indentation"
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/LICENSE.md": "Neutral / No Indentation",
+      "r/dplyr_package/across.R": "Spaces",
+      "r/dplyr_package/all-equal.R": "Spaces",
+      "r/dplyr_package/arrange.R": "Spaces",
+      "r/dplyr_package/bind-cols.R": "Spaces",
+      "r/dplyr_package/bind-rows.R": "Spaces",
+      "r/dplyr_package/by.R": "Spaces",
+      "r/dplyr_package/case-match.R": "Spaces",
+      "r/dplyr_package/case-when.R": "Spaces",
+      "r/dplyr_package/coalesce.R": "Spaces",
+      "r/dplyr_package/colwise-arrange.R": "Spaces",
+      "r/dplyr_package/colwise-distinct.R": "Spaces",
+      "r/dplyr_package/colwise-filter.R": "Spaces",
+      "r/dplyr_package/colwise-funs.R": "Spaces",
+      "r/dplyr_package/colwise-group-by.R": "Spaces",
+      "r/dplyr_package/colwise-mutate.R": "Spaces"
+    },
+    "r/rlang_package": {
+      "r/rlang_package/LICENSE.md": "Neutral / No Indentation",
+      "r/rlang_package/aaa-topics.R": "Spaces",
+      "r/rlang_package/aaa.R": "Spaces",
+      "r/rlang_package/arg.R": "Spaces",
+      "r/rlang_package/attr.R": "Spaces",
+      "r/rlang_package/bytes.R": "Spaces",
+      "r/rlang_package/c-lib.R": "Spaces",
+      "r/rlang_package/call.R": "Spaces",
+      "r/rlang_package/cnd-abort.R": "Spaces",
+      "r/rlang_package/cnd-entrace.R": "Spaces",
+      "r/rlang_package/cnd-handlers.R": "Spaces",
+      "r/rlang_package/cnd-last.R": "Spaces",
+      "r/rlang_package/cnd-message.R": "Spaces",
+      "r/rlang_package/cnd-signal.R": "Spaces",
+      "r/rlang_package/cnd.R": "Spaces",
+      "r/rlang_package/deparse.R": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "r"
+}

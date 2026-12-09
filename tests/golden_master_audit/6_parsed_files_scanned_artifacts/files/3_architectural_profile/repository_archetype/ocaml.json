@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "ocaml": {
+      "ocaml/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "ocaml/janestreet_base": {
+      "ocaml/janestreet_base/LICENSE.md": "Static: Literature & Documentation",
+      "ocaml/janestreet_base/applicative.ml": "file_cluster_0",
+      "ocaml/janestreet_base/applicative.mli": "file_cluster_2",
+      "ocaml/janestreet_base/applicative_intf.ml": "file_cluster_0",
+      "ocaml/janestreet_base/array.ml": "file_cluster_15",
+      "ocaml/janestreet_base/array.mli": "file_cluster_2",
+      "ocaml/janestreet_base/array0.ml": "file_cluster_0",
+      "ocaml/janestreet_base/array0.mli": "file_cluster_0",
+      "ocaml/janestreet_base/array_intf.ml": "file_cluster_0",
+      "ocaml/janestreet_base/array_permute.ml": "file_cluster_15",
+      "ocaml/janestreet_base/array_permute.mli": "file_cluster_0",
+      "ocaml/janestreet_base/avltree.ml": "file_cluster_4",
+      "ocaml/janestreet_base/avltree.mli": "file_cluster_0",
+      "ocaml/janestreet_base/backtrace.ml": "file_cluster_11",
+      "ocaml/janestreet_base/backtrace.mli": "file_cluster_0",
+      "ocaml/janestreet_base/base.ml": "file_cluster_0",
+      "ocaml/janestreet_base/binary_search.ml": "file_cluster_15",
+      "ocaml/janestreet_base/binary_search.mli": "file_cluster_0",
+      "ocaml/janestreet_base/binary_searchable.ml": "file_cluster_0",
+      "ocaml/janestreet_base/binary_searchable.mli": "file_cluster_2",
+      "ocaml/janestreet_base/binary_searchable_intf.ml": "file_cluster_0",
+      "ocaml/janestreet_base/blit.ml": "file_cluster_0",
+      "ocaml/janestreet_base/blit.mli": "file_cluster_2",
+      "ocaml/janestreet_base/blit_intf.ml": "file_cluster_0",
+      "ocaml/janestreet_base/bool.ml": "file_cluster_15",
+      "ocaml/janestreet_base/bool.mli": "file_cluster_13",
+      "ocaml/janestreet_base/bool0.ml": "file_cluster_0",
+      "ocaml/janestreet_base/bool0.mli": "file_cluster_0",
+      "ocaml/janestreet_base/buffer.ml": "file_cluster_7",
+      "ocaml/janestreet_base/buffer.mli": "file_cluster_2",
+      "ocaml/janestreet_base/buffer_intf.ml": "file_cluster_13"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "ocaml"
+}

@@ -1,0 +1,41 @@
+{
+  "groups": {
+    "ada": {
+      "ada/PROVENANCE.md": "None Detected",
+      "ada/SOURCES.md": "None Detected"
+    },
+    "ada/alire": {
+      "ada/alire/LICENSE.txt": "None Detected",
+      "ada/alire/alire-dependencies-states.ads": "None Detected",
+      "ada/alire/alire-releases.ads": "None Detected",
+      "ada/alire/alire-solutions.ads": "None Detected"
+    },
+    "ada/functional": {
+      "ada/functional/functional-either.adb": "None Detected",
+      "ada/functional/functional-either.ads": "None Detected",
+      "ada/functional/functional-option.adb": "None Detected",
+      "ada/functional/functional-option.ads": "None Detected",
+      "ada/functional/functional-result.adb": "None Detected",
+      "ada/functional/functional-result.ads": "None Detected",
+      "ada/functional/functional-try-map_to_result.adb": "None Detected",
+      "ada/functional/functional-try-map_to_result.ads": "None Detected",
+      "ada/functional/functional-try-map_to_result_with_param.adb": "None Detected",
+      "ada/functional/functional-try-map_to_result_with_param.ads": "None Detected",
+      "ada/functional/functional-try-to_option.adb": "None Detected",
+      "ada/functional/functional-try-to_option.ads": "None Detected",
+      "ada/functional/functional-try-to_result.adb": "None Detected",
+      "ada/functional/functional-try-to_result.ads": "None Detected",
+      "ada/functional/functional-try.adb": "None Detected",
+      "ada/functional/functional-try.ads": "None Detected",
+      "ada/functional/functional.ads": "None Detected",
+      "ada/functional/functional_tests_config.ads": "None Detected",
+      "ada/functional/test_framework.adb": "None Detected",
+      "ada/functional/test_framework.ads": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "ada"
+}

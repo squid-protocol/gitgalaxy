@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": [
+        "import:hlasm/zopeneditor_sample/REGISTRS.asm"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "hlasm"
+}

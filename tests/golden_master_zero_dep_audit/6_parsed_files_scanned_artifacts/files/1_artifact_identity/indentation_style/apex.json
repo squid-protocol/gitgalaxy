@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "apex": {
+      "apex/SOURCES.md": "Neutral / No Indentation"
+    },
+    "apex/apex-recipes": {
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": "Spaces",
+      "apex/apex-recipes/LICENSE.md": "Neutral / No Indentation",
+      "apex/apex-recipes/QueueableRecipes.cls": "Spaces",
+      "apex/apex-recipes/SOQLRecipes.cls": "Spaces",
+      "apex/apex-recipes/SOQLRecipes.cls-meta.xml": "Neutral / No Indentation",
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": "Spaces",
+      "apex/apex-recipes/project-scratch-def.json": "Spaces",
+      "apex/apex-recipes/sfdx-project.json": "Spaces"
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": "Tabs",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": "Tabs",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": "Tabs",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": "Tabs",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": "Tabs",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": "Tabs",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": "Tabs",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "Tabs",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "Mixed (93.9% Spaces / 6.1% Tabs)",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "Tabs",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "Tabs",
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": "Tabs"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "apex"
+}

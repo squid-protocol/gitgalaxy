@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "ada": {
+      "ada/PROVENANCE.md": "utf-8",
+      "ada/SOURCES.md": "utf-8"
+    },
+    "ada/alire": {
+      "ada/alire/LICENSE.txt": "utf-8",
+      "ada/alire/alire-conditional_trees.adb": "utf-8",
+      "ada/alire/alire-crate_configuration.adb": "utf-8",
+      "ada/alire/alire-dependencies-states.ads": "utf-8",
+      "ada/alire/alire-directories.adb": "utf-8",
+      "ada/alire/alire-index_on_disk-loading.adb": "utf-8",
+      "ada/alire/alire-origins.adb": "utf-8",
+      "ada/alire/alire-properties-configurations.adb": "utf-8",
+      "ada/alire/alire-publish.adb": "utf-8",
+      "ada/alire/alire-releases.adb": "utf-8",
+      "ada/alire/alire-releases.ads": "utf-8",
+      "ada/alire/alire-roots-editable.adb": "utf-8",
+      "ada/alire/alire-roots.adb": "utf-8",
+      "ada/alire/alire-roots.ads": "utf-8",
+      "ada/alire/alire-solutions-diffs.adb": "utf-8",
+      "ada/alire/alire-solutions.adb": "utf-8",
+      "ada/alire/alire-solutions.ads": "utf-8",
+      "ada/alire/alire-solver.adb": "utf-8",
+      "ada/alire/alire-test-runner.adb": "utf-8",
+      "ada/alire/alire-toml_index.adb": "utf-8",
+      "ada/alire/alire-toolchains.adb": "utf-8",
+      "ada/alire/alire-user_pins.adb": "utf-8",
+      "ada/alire/alire-vcss-git.adb": "utf-8",
+      "ada/alire/alr-commands-init.adb": "utf-8",
+      "ada/alire/alr-commands-self_update.adb": "utf-8",
+      "ada/alire/alr-commands-show.adb": "utf-8",
+      "ada/alire/alr-commands.adb": "utf-8"
+    },
+    "ada/functional": {
+      "ada/functional/functional-either.adb": "utf-8",
+      "ada/functional/functional-either.ads": "utf-8",
+      "ada/functional/functional-option.adb": "utf-8",
+      "ada/functional/functional-option.ads": "utf-8",
+      "ada/functional/functional-result.adb": "utf-8",
+      "ada/functional/functional-result.ads": "utf-8",
+      "ada/functional/functional-scoped.adb": "utf-8",
+      "ada/functional/functional-scoped.ads": "utf-8",
+      "ada/functional/functional-try-map_to_result.adb": "utf-8",
+      "ada/functional/functional-try-map_to_result.ads": "utf-8",
+      "ada/functional/functional-try-map_to_result_with_param.adb": "utf-8",
+      "ada/functional/functional-try-map_to_result_with_param.ads": "utf-8",
+      "ada/functional/functional-try-to_option.adb": "utf-8",
+      "ada/functional/functional-try-to_option.ads": "utf-8",
+      "ada/functional/functional-try-to_result.adb": "utf-8",
+      "ada/functional/functional-try-to_result.ads": "utf-8",
+      "ada/functional/functional-try.adb": "utf-8",
+      "ada/functional/functional-try.ads": "utf-8",
+      "ada/functional/functional.ads": "utf-8",
+      "ada/functional/functional_tests_config.ads": "utf-8",
+      "ada/functional/test_framework.adb": "utf-8",
+      "ada/functional/test_framework.ads": "utf-8",
+      "ada/functional/test_try_map_to_result.adb": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "ada"
+}

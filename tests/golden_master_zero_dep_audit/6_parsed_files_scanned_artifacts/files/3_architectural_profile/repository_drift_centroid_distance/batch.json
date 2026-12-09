@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "batch": {
+      "batch/SOURCES.md": 0.0
+    },
+    "batch/cpython/Tools/buildbot": {
+      "batch/cpython/Tools/buildbot/clean.bat": 2.094
+    },
+    "batch/cpython/Tools/msi": {
+      "batch/cpython/Tools/msi/build.bat": 2.067,
+      "batch/cpython/Tools/msi/buildrelease.bat": 4.657
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "batch"
+}

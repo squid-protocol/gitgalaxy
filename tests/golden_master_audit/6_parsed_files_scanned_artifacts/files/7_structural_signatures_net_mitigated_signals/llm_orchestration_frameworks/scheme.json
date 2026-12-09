@@ -1,0 +1,35 @@
+{
+  "groups": {
+    "scheme": {
+      "scheme/SOURCES.md": 0
+    },
+    "scheme/racket": {
+      "scheme/racket/LICENSE.txt": 0,
+      "scheme/racket/cpnanopass.ss": 0,
+      "scheme/racket/eval.c": 0,
+      "scheme/racket/fun.c": 0,
+      "scheme/racket/io.ss": 0,
+      "scheme/racket/schemify.rkt": 0,
+      "scheme/racket/thread.rkt": 0
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/LICENSE.txt": 0,
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": 0,
+      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": 0,
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": 0,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 0,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 0,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": 0,
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": 0,
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": 0,
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": 0,
+      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "LLM Orchestration Frameworks"
+  ],
+  "shard": "scheme"
+}

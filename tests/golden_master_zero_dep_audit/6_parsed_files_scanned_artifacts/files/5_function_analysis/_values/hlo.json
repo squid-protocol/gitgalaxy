@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "hlo": {
+      "hlo/SOURCES.md": []
+    },
+    "hlo/xla/gpu_emitters": {
+      "hlo/xla/gpu_emitters/f4e2m1fn_intrinsics.hlo": [],
+      "hlo/xla/gpu_emitters/reduction_groups_two_in_same_group.hlo": [],
+      "hlo/xla/gpu_emitters/side_output.hlo": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "hlo"
+}

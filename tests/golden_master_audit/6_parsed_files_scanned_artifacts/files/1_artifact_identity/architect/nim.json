@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": "Unknown Architect"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": "Unknown Architect",
+      "nim/nim_stdlib/async.nim": "Unknown Architect",
+      "nim/nim_stdlib/asyncfile.nim": "Unknown Architect",
+      "nim/nim_stdlib/asyncfutures.nim": "Unknown Architect",
+      "nim/nim_stdlib/asynchttpserver.nim": "Unknown Architect",
+      "nim/nim_stdlib/asyncmacro.nim": "Unknown Architect",
+      "nim/nim_stdlib/asyncnet.nim": "Unknown Architect",
+      "nim/nim_stdlib/asyncstreams.nim": "Unknown Architect",
+      "nim/nim_stdlib/base64.nim": "Unknown Architect",
+      "nim/nim_stdlib/bitops.nim": "Unknown Architect",
+      "nim/nim_stdlib/browsers.nim": "Unknown Architect",
+      "nim/nim_stdlib/cgi.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_chains.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_critbits.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_deques.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_hashcommon.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_heapqueue.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_intsets.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_lists.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_rtarrays.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_sequtils.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_setimpl.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_sets.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_sharedlist.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_sharedtables.nim": "Unknown Architect",
+      "nim/nim_stdlib/collections_tableimpl.nim": "Unknown Architect",
+      "nim/nim_stdlib/colors.nim": "Unknown Architect",
+      "nim/nim_stdlib/complex.nim": "Unknown Architect",
+      "nim/nim_stdlib/concurrency_atomics.nim": "Unknown Architect",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "Unknown Architect",
+      "nim/nim_stdlib/copying.txt": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "nim"
+}

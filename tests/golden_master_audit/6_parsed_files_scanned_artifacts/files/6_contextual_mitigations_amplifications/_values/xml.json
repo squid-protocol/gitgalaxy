@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": "None Detected"
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": "None Detected",
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": "None Detected",
+      "xml/apex/IterationRecipes_Tests.cls": "None Detected",
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": "None Detected",
+      "xml/apex/LICENSE.md": "None Detected",
+      "xml/apex/ListSortingRecipes_Tests.cls": "None Detected",
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": "None Detected"
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": "None Detected",
+      "xml/jenkins/XStreamDOMTest.data1.xml": "None Detected",
+      "xml/jenkins/XStreamDOMTest.data2.xml": "None Detected",
+      "xml/jenkins/excludesFilter.xml": "None Detected"
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": "None Detected"
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": "None Detected",
+      "xml/odoo/views/test_orm_views.xml": "None Detected",
+      "xml/odoo/views/views.xml": "None Detected"
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": "None Detected"
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": "None Detected"
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": "None Detected"
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": "None Detected"
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "xml"
+}

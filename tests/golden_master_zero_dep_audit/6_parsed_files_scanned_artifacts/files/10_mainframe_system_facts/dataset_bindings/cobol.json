@@ -1,0 +1,3047 @@
+{
+  "groups": {
+    "cobol/CICS-Cobol": {
+      "cobol/CICS-Cobol/CBL0102v01DivisionAmbiente.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "TCANAL",
+          "DD Name": "TCANAL",
+          "DSN": null,
+          "Internal Name": "APXT01_CANAL",
+          "Line": 19,
+          "Step": null
+        }
+      ],
+      "cobol/CICS-Cobol/CBL0103v01DivisionData.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "INPUT",
+          "DD Name": "INPUT",
+          "DSN": null,
+          "Internal Name": "QGCOMPRA",
+          "Line": 12,
+          "Step": null
+        }
+      ],
+      "cobol/CICS-Cobol/CBL0901v01AccesoSecuencial.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "HOST01.TXT",
+          "DD Name": "HOST01.TXT",
+          "DSN": null,
+          "Internal Name": "HOST001",
+          "Line": 23,
+          "Step": null
+        }
+      ],
+      "cobol/CICS-Cobol/CBL0901v02AccesoSecuencialFiles.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "HOST01.TXT",
+          "DD Name": "HOST01.TXT",
+          "DSN": null,
+          "Internal Name": "HOST001",
+          "Line": 27,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "HOST02.TXT",
+          "DD Name": "HOST02.TXT",
+          "DSN": null,
+          "Internal Name": "HOST002",
+          "Line": 30,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "HOST03.TXT",
+          "DD Name": "HOST03.TXT",
+          "DSN": null,
+          "Internal Name": "HOST003",
+          "Line": 36,
+          "Step": null
+        }
+      ],
+      "cobol/CICS-Cobol/CBL0902v01AccesoAleatorio.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "HOST04.TXT",
+          "DD Name": "HOST04.TXT",
+          "DSN": null,
+          "Internal Name": "HOST004",
+          "Line": 27,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "HOST05.TXT",
+          "DD Name": "HOST05.TXT",
+          "DSN": null,
+          "Internal Name": "HOST005",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/CICS-Cobol/CBL0903v01AccesoDinamico.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "HOST06.TXT",
+          "DD Name": "HOST06.TXT",
+          "DSN": null,
+          "Internal Name": "HOST006",
+          "Line": 24,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "HOST07.TXT",
+          "DD Name": "HOST07.TXT",
+          "DSN": null,
+          "Internal Name": "HOST007",
+          "Line": 30,
+          "Step": null
+        }
+      ]
+    },
+    "cobol/aws-mainframe-modernization-carddemo": {
+      "cobol/aws-mainframe-modernization-carddemo/CBACT01C.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "ACCTFILE",
+          "DD Name": "ACCTFILE",
+          "DSN": null,
+          "Internal Name": "ACCTFILE-FILE",
+          "Line": 29,
+          "Step": null
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBACT02C.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "CARDFILE",
+          "DD Name": "CARDFILE",
+          "DSN": null,
+          "Internal Name": "CARDFILE-FILE",
+          "Line": 29,
+          "Step": null
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBACT03C.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XREFFILE",
+          "DD Name": "XREFFILE",
+          "DSN": null,
+          "Internal Name": "XREFFILE-FILE",
+          "Line": 29,
+          "Step": null
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBACT04C.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "TCATBALF",
+          "DD Name": "TCATBALF",
+          "DSN": null,
+          "Internal Name": "TCATBAL-FILE",
+          "Line": 28,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XREFFILE",
+          "DD Name": "XREFFILE",
+          "DSN": null,
+          "Internal Name": "XREF-FILE",
+          "Line": 33,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "ACCTFILE",
+          "DD Name": "ACCTFILE",
+          "DSN": null,
+          "Internal Name": "ACCOUNT-FILE",
+          "Line": 40,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "DISCGRP",
+          "DD Name": "DISCGRP",
+          "DSN": null,
+          "Internal Name": "DISCGRP-FILE",
+          "Line": 46,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "TRANSACT",
+          "DD Name": "TRANSACT",
+          "DSN": null,
+          "Internal Name": "TRANSACT-FILE",
+          "Line": 52,
+          "Step": null
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBCUS01C.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "CUSTFILE",
+          "DD Name": "CUSTFILE",
+          "DSN": null,
+          "Internal Name": "CUSTFILE-FILE",
+          "Line": 29,
+          "Step": null
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBTRN01C.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "DALYTRAN",
+          "DD Name": "DALYTRAN",
+          "DSN": null,
+          "Internal Name": "DALYTRAN-FILE",
+          "Line": 29,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "CUSTFILE",
+          "DD Name": "CUSTFILE",
+          "DSN": null,
+          "Internal Name": "CUSTOMER-FILE",
+          "Line": 33,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XREFFILE",
+          "DD Name": "XREFFILE",
+          "DSN": null,
+          "Internal Name": "XREF-FILE",
+          "Line": 39,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "CARDFILE",
+          "DD Name": "CARDFILE",
+          "DSN": null,
+          "Internal Name": "CARD-FILE",
+          "Line": 45,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "ACCTFILE",
+          "DD Name": "ACCTFILE",
+          "DSN": null,
+          "Internal Name": "ACCOUNT-FILE",
+          "Line": 51,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "TRANFILE",
+          "DD Name": "TRANFILE",
+          "DSN": null,
+          "Internal Name": "TRANSACT-FILE",
+          "Line": 57,
+          "Step": null
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBTRN02C.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "DALYTRAN",
+          "DD Name": "DALYTRAN",
+          "DSN": null,
+          "Internal Name": "DALYTRAN-FILE",
+          "Line": 29,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "TRANFILE",
+          "DD Name": "TRANFILE",
+          "DSN": null,
+          "Internal Name": "TRANSACT-FILE",
+          "Line": 33,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XREFFILE",
+          "DD Name": "XREFFILE",
+          "DSN": null,
+          "Internal Name": "XREF-FILE",
+          "Line": 39,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "DALYREJS",
+          "DD Name": "DALYREJS",
+          "DSN": null,
+          "Internal Name": "DALYREJS-FILE",
+          "Line": 45,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "ACCTFILE",
+          "DD Name": "ACCTFILE",
+          "DSN": null,
+          "Internal Name": "ACCOUNT-FILE",
+          "Line": 50,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "TCATBALF",
+          "DD Name": "TCATBALF",
+          "DSN": null,
+          "Internal Name": "TCATBAL-FILE",
+          "Line": 56,
+          "Step": null
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBTRN03C.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "TRANFILE",
+          "DD Name": "TRANFILE",
+          "DSN": null,
+          "Internal Name": "TRANSACT-FILE",
+          "Line": 29,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "CARDXREF",
+          "DD Name": "CARDXREF",
+          "DSN": null,
+          "Internal Name": "XREF-FILE",
+          "Line": 32,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "TRANTYPE",
+          "DD Name": "TRANTYPE",
+          "DSN": null,
+          "Internal Name": "TRANTYPE-FILE",
+          "Line": 38,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "TRANCATG",
+          "DD Name": "TRANCATG",
+          "DSN": null,
+          "Internal Name": "TRANCATG-FILE",
+          "Line": 44,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "TRANREPT",
+          "DD Name": "TRANREPT",
+          "DSN": null,
+          "Internal Name": "REPORT-FILE",
+          "Line": 50,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "DATEPARM",
+          "DD Name": "DATEPARM",
+          "DSN": null,
+          "Internal Name": "DATE-PARMS-FILE",
+          "Line": 54,
+          "Step": null
+        }
+      ]
+    },
+    "cobol/che-che4z_lsp_project_fixtures": {
+      "cobol/che-che4z_lsp_project_fixtures/HOVER.CBL": [
+        {
+          "Access Modes": [],
+          "Assign Name": "SOMETHING-ELSE",
+          "DD Name": "SOMETHING-ELSE",
+          "DSN": null,
+          "Internal Name": "TRANS-FILE-IN",
+          "Line": 21,
+          "Step": null
+        }
+      ]
+    },
+    "cobol/che-che4z_nist_ccvs85": {
+      "cobol/che-che4z_nist_ccvs85/DB1024.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 52,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/DB1034.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 50,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/DB1044.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 61,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT",
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX014",
+          "DD Name": "XXXXX014",
+          "DSN": null,
+          "Internal Name": "GEN-FILE",
+          "Line": 63,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX027",
+          "DD Name": "XXXXX027",
+          "DSN": null,
+          "Internal Name": "SORT-FILE",
+          "Line": 66,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/DB3014.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX014",
+          "DD Name": "XXXXX014",
+          "DSN": null,
+          "Internal Name": "TFIL",
+          "Line": 15,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/DB3024.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX014",
+          "DD Name": "XXXXX014",
+          "DSN": null,
+          "Internal Name": "TFIL",
+          "Line": 16,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/DB3054.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX014",
+          "DD Name": "XXXXX014",
+          "DSN": null,
+          "Internal Name": "TFIL",
+          "Line": 16,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1014.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 39,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1024.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 28,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1034.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 34,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1044.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 34,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1064.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 38,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1074.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 37,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1084.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 30,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1094.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 30,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1104.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 31,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1144.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 42,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1164.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 39,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2014.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2024.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 29,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2034.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 33,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2044.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 34,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2054.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 29,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2064.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 34,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2074.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2094.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 27,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2134.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 27,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2164.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 27,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2244.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 44,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2264.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 44,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2284.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 46,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2334.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 44,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXX018",
+          "DD Name": "XXXXX018",
+          "DSN": null,
+          "Internal Name": "TEST-FILE",
+          "Line": 46,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2344.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 57,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT",
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX014",
+          "DD Name": "XXXXX014",
+          "DSN": null,
+          "Internal Name": "TEST-FILE",
+          "Line": 59,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2374.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 30,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1024.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1054.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 22,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1074.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1084.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1094.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1104.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1114.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1124.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1134.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1144.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1154.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1184.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1204.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 17,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1214.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 17,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1224.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 17,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1244.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1254.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1274.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 22,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1284.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 22,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1294.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 22,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1314.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1324.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 17,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1334.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1344.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 17,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1374.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1384.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 17,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1404.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1414.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 16,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1424.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 18,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1014.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 50,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 55,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT",
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXP024",
+          "DD Name": "XXXXP024",
+          "DSN": null,
+          "Internal Name": "IX-FS1",
+          "Line": 57,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1024.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 62,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 67,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O",
+            "INPUT"
+          ],
+          "Assign Name": "XXXXP024",
+          "DD Name": "XXXXP024",
+          "DSN": null,
+          "Internal Name": "IX-FS1",
+          "Line": 69,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1034.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 59,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 64,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O",
+            "INPUT"
+          ],
+          "Assign Name": "XXXXD024",
+          "DD Name": "XXXXD024",
+          "DSN": null,
+          "Internal Name": "IX-FS1",
+          "Line": 66,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1044.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 64,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 69,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O",
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX025",
+          "DD Name": "XXXXX025",
+          "DSN": null,
+          "Internal Name": "IX-FS2",
+          "Line": 71,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1114.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 36,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXX025",
+          "DD Name": "XXXXX025",
+          "DSN": null,
+          "Internal Name": "IX-NOP",
+          "Line": 38,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1134.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 42,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 47,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX024",
+          "DD Name": "XXXXX024",
+          "DSN": null,
+          "Internal Name": "IX-FS3",
+          "Line": 50,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1144.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 38,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 43,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX024",
+          "DD Name": "XXXXX024",
+          "DSN": null,
+          "Internal Name": "IX-FS3",
+          "Line": 46,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1154.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 39,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 44,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX024",
+          "DD Name": "XXXXX024",
+          "DSN": null,
+          "Internal Name": "IX-FS3",
+          "Line": 47,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1164.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 39,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 44,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX024",
+          "DD Name": "XXXXX024",
+          "DSN": null,
+          "Internal Name": "IX-FS3",
+          "Line": 47,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1174.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 38,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 43,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX024",
+          "DD Name": "XXXXX024",
+          "DSN": null,
+          "Internal Name": "IX-FS3",
+          "Line": 46,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1184.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 38,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 43,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O",
+            "INPUT"
+          ],
+          "Assign Name": "XXXXX024",
+          "DD Name": "XXXXX024",
+          "DSN": null,
+          "Internal Name": "IX-FS3",
+          "Line": 46,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1194.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 41,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 46,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX024",
+          "DD Name": "XXXXX024",
+          "DSN": null,
+          "Internal Name": "IX-FS3",
+          "Line": 49,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1204.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 40,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 45,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX024",
+          "DD Name": "XXXXX024",
+          "DSN": null,
+          "Internal Name": "IX-FS3",
+          "Line": 48,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1214.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 45,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 50,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O",
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX024",
+          "DD Name": "XXXXX024",
+          "DSN": null,
+          "Internal Name": "IX-VS2",
+          "Line": 53,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX2014.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 51,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 56,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT",
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXP024",
+          "DD Name": "XXXXP024",
+          "DSN": null,
+          "Internal Name": "IX-FS1",
+          "Line": 58,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX2034.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 55,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 60,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O",
+            "INPUT"
+          ],
+          "Assign Name": "XXXXD024",
+          "DD Name": "XXXXD024",
+          "DSN": null,
+          "Internal Name": "IX-FD1",
+          "Line": 62,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX2044.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 73,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 78,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O",
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX025",
+          "DD Name": "XXXXX025",
+          "DSN": null,
+          "Internal Name": "IX-FD2",
+          "Line": 80,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX2174.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 58,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "I-O",
+            "INPUT"
+          ],
+          "Assign Name": "XXXXP024",
+          "DD Name": "XXXXP024",
+          "DSN": null,
+          "Internal Name": "IX-FS1",
+          "Line": 60,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "EXTEND",
+            "INPUT"
+          ],
+          "Assign Name": "XXXXP025",
+          "DD Name": "XXXXP025",
+          "DSN": null,
+          "Internal Name": "IX-VS1",
+          "Line": 68,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX2184.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 66,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 71,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXP024",
+          "DD Name": "XXXXP024",
+          "DSN": null,
+          "Internal Name": "IX-FS1",
+          "Line": 73,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXP025",
+          "DD Name": "XXXXP025",
+          "DSN": null,
+          "Internal Name": "IX-FS2",
+          "Line": 82,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX3014.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX024",
+          "DD Name": "XXXXX024",
+          "DSN": null,
+          "Internal Name": "TFIL",
+          "Line": 15,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX4014.2.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXX025",
+          "DD Name": "XXXXX025",
+          "DSN": null,
+          "Internal Name": "TFIL",
+          "Line": 15,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "EXTEND"
+          ],
+          "Assign Name": "XXXXX026",
+          "DD Name": "XXXXX026",
+          "DSN": null,
+          "Internal Name": "TFIL2",
+          "Line": 28,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1114.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1134.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 31,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1254.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 31,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1274.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1314.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 30,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1334.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1344.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 31,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1354.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1364.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 31,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1374.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 30,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1384.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 31,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1394.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1404.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 31,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1414.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 31,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2104.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 30,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2144.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 54,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2154.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 51,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2194.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 69,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2224.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 31,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2244.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 31,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2354.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2364.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2374.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2384.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2394.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 31,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2404.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 34,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2414.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 33,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2424.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 35,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2434.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 33,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2444.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2454.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2484.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/OBIC24.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX027",
+          "DD Name": "XXXXX027",
+          "DSN": null,
+          "Internal Name": "ST-FS1",
+          "Line": 36,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/OBIC34.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 34,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/OBSQ34.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 30,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 35,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXP004",
+          "DD Name": "XXXXP004",
+          "DSN": null,
+          "Internal Name": "SQ-FS1",
+          "Line": 37,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXP008",
+          "DD Name": "XXXXP008",
+          "DSN": null,
+          "Internal Name": "SQ-FS2",
+          "Line": 40,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXP009",
+          "DD Name": "XXXXP009",
+          "DSN": null,
+          "Internal Name": "SQ-FS3",
+          "Line": 43,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXP010",
+          "DD Name": "XXXXP010",
+          "DSN": null,
+          "Internal Name": "SQ-FS4",
+          "Line": 46,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXP005",
+          "DD Name": "XXXXP005",
+          "DSN": null,
+          "Internal Name": "SQ-FS5",
+          "Line": 49,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXP011",
+          "DD Name": "XXXXP011",
+          "DSN": null,
+          "Internal Name": "SQ-FS6",
+          "Line": 51,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXP012",
+          "DD Name": "XXXXP012",
+          "DSN": null,
+          "Internal Name": "SQ-FS7",
+          "Line": 54,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXP013",
+          "DD Name": "XXXXP013",
+          "DSN": null,
+          "Internal Name": "SQ-FS8",
+          "Line": 58,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/OBSQ44.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 27,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 32,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXP004",
+          "DD Name": "XXXXP004",
+          "DSN": null,
+          "Internal Name": "SQ-FS1",
+          "Line": 34,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXP008",
+          "DD Name": "XXXXP008",
+          "DSN": null,
+          "Internal Name": "SQ-FS2",
+          "Line": 36,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXP009",
+          "DD Name": "XXXXP009",
+          "DSN": null,
+          "Internal Name": "SQ-FS3",
+          "Line": 38,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXP010",
+          "DD Name": "XXXXP010",
+          "DSN": null,
+          "Internal Name": "SQ-FS4",
+          "Line": 40,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/OBSQ54.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX062",
+          "DD Name": "XXXXX062",
+          "DSN": null,
+          "Internal Name": "RAW-DATA",
+          "Line": 29,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 34,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXD009",
+          "DD Name": "XXXXD009",
+          "DSN": null,
+          "Internal Name": "SQ-FS3",
+          "Line": 36,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXD005",
+          "DD Name": "XXXXD005",
+          "DSN": null,
+          "Internal Name": "SQ-FS5",
+          "Line": 38,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXD011",
+          "DD Name": "XXXXD011",
+          "DSN": null,
+          "Internal Name": "SQ-FS6",
+          "Line": 40,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXD012",
+          "DD Name": "XXXXD012",
+          "DSN": null,
+          "Internal Name": "SQ-FS7",
+          "Line": 42,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXD013",
+          "DD Name": "XXXXD013",
+          "DSN": null,
+          "Internal Name": "SQ-FS8",
+          "Line": 44,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/RL3014.2.cbl": [
+        {
+          "Access Modes": [
+            "I-O"
+          ],
+          "Assign Name": "XXXXX021",
+          "DD Name": "XXXXX021",
+          "DSN": null,
+          "Internal Name": "TFIL",
+          "Line": 15,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/RL4014.2.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXX021",
+          "DD Name": "XXXXX021",
+          "DSN": null,
+          "Internal Name": "TFIL",
+          "Line": 15,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "EXTEND"
+          ],
+          "Assign Name": "XXXXX022",
+          "DD Name": "XXXXX022",
+          "DSN": null,
+          "Internal Name": "TFIL2",
+          "Line": 24,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/SM1074.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 30,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/SQ3034.2.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "XXXXX014",
+          "DD Name": "XXXXX014",
+          "DSN": null,
+          "Internal Name": "TFIL",
+          "Line": 15,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX008",
+          "DD Name": "XXXXX008",
+          "DSN": null,
+          "Internal Name": "TFIL2",
+          "Line": 19,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/ST1084.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 48,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX027",
+          "DD Name": "XXXXX027",
+          "DSN": null,
+          "Internal Name": "SORTFILE-1H",
+          "Line": 50,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/ST1184.2.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "XXXXX055",
+          "DD Name": "XXXXX055",
+          "DSN": null,
+          "Internal Name": "PRINT-FILE",
+          "Line": 58,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX027",
+          "DD Name": "XXXXX027",
+          "DSN": null,
+          "Internal Name": "SORTFILE-1H",
+          "Line": 60,
+          "Step": null
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/ST3014.2.cbl": [
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX027",
+          "DD Name": "XXXXX027",
+          "DSN": null,
+          "Internal Name": "TFIL",
+          "Line": 14,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX001",
+          "DD Name": "XXXXX001",
+          "DSN": null,
+          "Internal Name": "TFIL-2",
+          "Line": 16,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX002",
+          "DD Name": "XXXXX002",
+          "DSN": null,
+          "Internal Name": "TFIL-3",
+          "Line": 19,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX003",
+          "DD Name": "XXXXX003",
+          "DSN": null,
+          "Internal Name": "TFIL-4",
+          "Line": 22,
+          "Step": null
+        },
+        {
+          "Access Modes": [],
+          "Assign Name": "XXXXX004",
+          "DD Name": "XXXXX004",
+          "DSN": null,
+          "Internal Name": "TFIL-5",
+          "Line": 25,
+          "Step": null
+        }
+      ]
+    },
+    "cobol/cics-banking-sample-application-cbsa": {
+      "cobol/cics-banking-sample-application-cbsa/BANKDATA.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "VSAM",
+          "DD Name": "VSAM",
+          "DSN": null,
+          "Internal Name": "CUSTOMER-FILE",
+          "Line": 46,
+          "Step": null
+        }
+      ]
+    },
+    "cobol/cobol-check": {
+      "cobol/cobol-check/src_main_cobol_FileCopy.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "INFILE",
+          "DD Name": "INFILE",
+          "DSN": null,
+          "Internal Name": "INPUT-FILE",
+          "Line": 9,
+          "Step": null
+        }
+      ],
+      "cobol/cobol-check/src_main_cobol_WS88LEVEL.CBL": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "UT-S-LINEFILE",
+          "DD Name": "LINEFILE",
+          "DSN": null,
+          "Internal Name": "LINEFILE",
+          "Line": 13,
+          "Step": null
+        }
+      ]
+    },
+    "cobol/cobol-programming-course": {
+      "cobol/cobol-programming-course/CBL0106.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "PRTLINE",
+          "DD Name": "PRTLINE",
+          "DSN": null,
+          "Internal Name": "PRINT-LINE",
+          "Line": 14,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "ACCTREC",
+          "DD Name": "ACCTREC",
+          "DSN": null,
+          "Internal Name": "ACCT-REC",
+          "Line": 15,
+          "Step": null
+        }
+      ],
+      "cobol/cobol-programming-course/CBL0106C.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "PRTLINE",
+          "DD Name": "PRTLINE",
+          "DSN": null,
+          "Internal Name": "PRINT-LINE",
+          "Line": 14,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "ACCTREC",
+          "DD Name": "ACCTREC",
+          "DSN": null,
+          "Internal Name": "ACCT-REC",
+          "Line": 15,
+          "Step": null
+        }
+      ],
+      "cobol/cobol-programming-course/CBLDB21.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "UT-S-REPORT",
+          "DD Name": "REPORT",
+          "DSN": null,
+          "Internal Name": "REPOUT",
+          "Line": 15,
+          "Step": null
+        }
+      ],
+      "cobol/cobol-programming-course/CBLDB22.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "UT-S-REPORT",
+          "DD Name": "REPORT",
+          "DSN": null,
+          "Internal Name": "REPOUT",
+          "Line": 14,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "DA-S-RECIN",
+          "DD Name": "RECIN",
+          "DSN": null,
+          "Internal Name": "RECIN",
+          "Line": 15,
+          "Step": null
+        }
+      ],
+      "cobol/cobol-programming-course/CBLDB23.cbl": [
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "UT-S-REPORT",
+          "DD Name": "REPORT",
+          "DSN": null,
+          "Internal Name": "REPOUT",
+          "Line": 15,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "DA-S-CARDIN",
+          "DD Name": "CARDIN",
+          "DSN": null,
+          "Internal Name": "CARDIN",
+          "Line": 17,
+          "Step": null
+        }
+      ]
+    },
+    "cobol/zopeneditor-sample": {
+      "cobol/zopeneditor-sample/SAM1.cbl": [
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "CUSTFILE",
+          "DD Name": "CUSTFILE",
+          "DSN": null,
+          "Internal Name": "CUSTOMER-FILE",
+          "Line": 39,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "CUSTOUT",
+          "DD Name": "CUSTOUT",
+          "DSN": null,
+          "Internal Name": "CUSTOMER-FILE-OUT",
+          "Line": 43,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "INPUT"
+          ],
+          "Assign Name": "TRANFILE",
+          "DD Name": "TRANFILE",
+          "DSN": null,
+          "Internal Name": "TRANSACTION-FILE",
+          "Line": 47,
+          "Step": null
+        },
+        {
+          "Access Modes": [
+            "OUTPUT"
+          ],
+          "Assign Name": "CUSTRPT",
+          "DD Name": "CUSTRPT",
+          "DSN": null,
+          "Internal Name": "REPORT-FILE",
+          "Line": 50,
+          "Step": null
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "10. Mainframe System Facts",
+    "Dataset Bindings"
+  ],
+  "shard": "cobol"
+}

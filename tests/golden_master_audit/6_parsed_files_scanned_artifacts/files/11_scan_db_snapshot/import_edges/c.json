@@ -1,0 +1,124 @@
+{
+  "groups": {
+    "c/cpython": {
+      "c/cpython/ceval.c": [
+        "fcall:c/cpython/dictobject.c",
+        "fcall:c/cpython/frameobject.c",
+        "fcall:c/cpython/object.c",
+        "fcall:c/cpython/typeobject.c"
+      ],
+      "c/cpython/compile.c": [
+        "fcall:c/cpython/dictobject.c",
+        "fcall:c/cpython/object.c"
+      ],
+      "c/cpython/dictobject.c": [
+        "fcall:c/cpython/ceval.c",
+        "fcall:c/cpython/gc.c",
+        "fcall:c/cpython/object.c",
+        "fcall:c/cpython/typeobject.c"
+      ],
+      "c/cpython/frameobject.c": [
+        "fcall:c/cpython/dictobject.c",
+        "fcall:c/cpython/gc.c",
+        "fcall:c/cpython/object.c"
+      ],
+      "c/cpython/gc.c": [
+        "fcall:c/cpython/dictobject.c",
+        "fcall:c/cpython/object.c"
+      ],
+      "c/cpython/object.c": [
+        "fcall:c/cpython/ceval.c",
+        "fcall:c/cpython/dictobject.c",
+        "fcall:c/cpython/gc.c",
+        "fcall:c/cpython/typeobject.c"
+      ],
+      "c/cpython/typeobject.c": [
+        "fcall:c/cpython/ceval.c",
+        "fcall:c/cpython/dictobject.c",
+        "fcall:c/cpython/gc.c",
+        "fcall:c/cpython/object.c"
+      ]
+    },
+    "c/doom": {
+      "c/doom/d_main.c": [
+        "fcall:assembly/xv6_x86_kernel/initcode.S",
+        "fcall:c/doom/i_system.c",
+        "fcall:c/doom/w_wad.c",
+        "fcall:c/doom/z_zone.c",
+        "import:c/doom/doomdef.h"
+      ],
+      "c/doom/i_system.c": [
+        "fcall:assembly/xv6_x86_kernel/initcode.S",
+        "import:c/doom/doomdef.h"
+      ],
+      "c/doom/m_fixed.c": [
+        "fcall:c/doom/i_system.c",
+        "import:c/doom/m_fixed.h"
+      ],
+      "c/doom/p_mobj.c": [
+        "fcall:c/doom/i_system.c",
+        "fcall:c/doom/m_fixed.c",
+        "fcall:c/doom/z_zone.c",
+        "import:c/doom/doomdef.h"
+      ],
+      "c/doom/p_mobj.h": [
+        "import:c/doom/m_fixed.h"
+      ],
+      "c/doom/r_bsp.c": [
+        "fcall:c/doom/i_system.c",
+        "import:c/doom/doomdef.h"
+      ],
+      "c/doom/r_defs.h": [
+        "import:c/doom/doomdef.h",
+        "import:c/doom/m_fixed.h",
+        "import:c/doom/p_mobj.h"
+      ],
+      "c/doom/w_wad.c": [
+        "fcall:c/doom/i_system.c",
+        "fcall:c/doom/z_zone.c",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m"
+      ],
+      "c/doom/z_zone.c": [
+        "fcall:c/doom/i_system.c",
+        "import:c/doom/doomdef.h"
+      ]
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": [
+        "import:c/micropython/compile.h"
+      ],
+      "c/micropython/gc.c": [
+        "import:c/micropython/gc.h"
+      ],
+      "c/micropython/modmachine.c": [
+        "import:c/micropython/modmachine.h"
+      ],
+      "c/micropython/objtype.c": [
+        "import:c/micropython/objtype.h"
+      ],
+      "c/micropython/vfs.c": [
+        "fcall:c/micropython/objtype.c",
+        "import:c/micropython/vfs.h"
+      ],
+      "c/micropython/vm.c": [
+        "import:c/micropython/objtype.h"
+      ]
+    },
+    "c/sqlite": {
+      "c/sqlite/lemon.c": [
+        "fcall:assembly/xv6_x86_kernel/initcode.S",
+        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y"
+      ],
+      "c/sqlite/parse.y": [
+        "fcall:objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m",
+        "fcall:objective-c/worldwideweb/Anchor.m"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "c"
+}

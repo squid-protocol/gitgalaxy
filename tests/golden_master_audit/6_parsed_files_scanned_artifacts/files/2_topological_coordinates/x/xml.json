@@ -1,0 +1,52 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": -10344.19
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": -11747.04,
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": -11667.65,
+      "xml/apex/IterationRecipes_Tests.cls": -11368.64,
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": -11450.33,
+      "xml/apex/LICENSE.md": -11875.0,
+      "xml/apex/ListSortingRecipes_Tests.cls": -11985.46,
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": -12147.2
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": 9849.35,
+      "xml/jenkins/XStreamDOMTest.data1.xml": 9678.14,
+      "xml/jenkins/XStreamDOMTest.data2.xml": 9400.31,
+      "xml/jenkins/excludesFilter.xml": 9721.12
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": 13981.27
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": -12269.38,
+      "xml/odoo/views/test_orm_views.xml": -12542.45,
+      "xml/odoo/views/views.xml": -12301.22
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": -9079.99,
+      "xml/powertoys/MainWindow.xaml.cs": -8865.76
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": 7879.0
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": 10602.18
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": -7989.05
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": -10774.6
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "xml"
+}

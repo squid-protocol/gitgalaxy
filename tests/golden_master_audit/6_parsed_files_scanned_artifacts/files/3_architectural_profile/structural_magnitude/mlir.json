@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "mlir": {
+      "mlir/SOURCES.md": 1.0
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": 14.68,
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": 15.52
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": 16.94
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Structural Magnitude"
+  ],
+  "shard": "mlir"
+}

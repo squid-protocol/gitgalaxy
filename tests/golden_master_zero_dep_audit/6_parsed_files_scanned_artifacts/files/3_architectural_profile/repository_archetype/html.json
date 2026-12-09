@@ -1,0 +1,107 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": "file_cluster_13",
+      "html/angular_adev_templates/app.component.html": "file_cluster_13",
+      "html/angular_adev_templates/navigation.component.html": "file_cluster_2",
+      "html/angular_adev_templates/playground.component.html": "file_cluster_13",
+      "html/angular_adev_templates/update.component.html": "file_cluster_13"
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": "file_cluster_10",
+      "html/baseline/control_standard.html": "file_cluster_2"
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": "file_cluster_13",
+      "html/cesium_sandcastle/HelloWorld.html": "file_cluster_7",
+      "html/cesium_sandcastle/LICENSE.md": "Static: Literature & Documentation",
+      "html/cesium_sandcastle/bucket.html": "file_cluster_13",
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "file_cluster_13"
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": "Static: Literature & Documentation",
+      "html/cpython_jinja/download.html": "file_cluster_2",
+      "html/cpython_jinja/layout.html": "file_cluster_2",
+      "html/cpython_jinja/search.html": "file_cluster_13"
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": "Static: Literature & Documentation",
+      "html/html5_boilerplate/dist_404.html": "file_cluster_12",
+      "html/html5_boilerplate/dist_index.html": "file_cluster_2",
+      "html/html5_boilerplate/src_404.html": "file_cluster_12",
+      "html/html5_boilerplate/src_index.html": "file_cluster_2"
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": "Static: Literature & Documentation",
+      "html/jquery_test_fixtures/csp-nonce.html": "file_cluster_2",
+      "html/jquery_test_fixtures/iframe.html": "file_cluster_2",
+      "html/jquery_test_fixtures/name.html": "file_cluster_2",
+      "html/jquery_test_fixtures/qunit-fixture.html": "file_cluster_13",
+      "html/jquery_test_fixtures/table.html": "file_cluster_12",
+      "html/jquery_test_fixtures/trusted-html.html": "file_cluster_15"
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": "Static: Literature & Documentation",
+      "html/odoo_mako/mako_footer.html": "file_cluster_2",
+      "html/odoo_mako/mako_header.html": "file_cluster_2",
+      "html/odoo_mako/status_display.html": "file_cluster_13"
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": "file_cluster_2",
+      "html/playwright_dom_fixtures/dynamic-oopif.html": "file_cluster_10",
+      "html/playwright_dom_fixtures/headings.html": "file_cluster_2",
+      "html/playwright_dom_fixtures/historyapi.html": "file_cluster_10",
+      "html/playwright_dom_fixtures/overflow-large.html": "file_cluster_2",
+      "html/playwright_dom_fixtures/window-stop.html": "file_cluster_10"
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": "Static: Literature & Documentation",
+      "html/polyglot_emscripten/pyrepl_index.html": "file_cluster_2"
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": "Static: Literature & Documentation",
+      "html/polyglot_odoo/database_manager.qweb.html": "file_cluster_13"
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": "Static: Literature & Documentation",
+      "html/polyglot_vscode/vscode_builtin.html": "file_cluster_2"
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": "file_cluster_2",
+      "html/revealjs_decks/auto-animate.html": "file_cluster_13",
+      "html/revealjs_decks/barebones.html": "file_cluster_13",
+      "html/revealjs_decks/demo.html": "file_cluster_13",
+      "html/revealjs_decks/math.html": "file_cluster_2"
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": "file_cluster_12",
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": "file_cluster_12",
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": "file_cluster_12",
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": "file_cluster_12",
+      "html/threejs_shader_examples/webgl_custom_attributes.html": "file_cluster_12"
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": "Static: Literature & Documentation",
+      "html/vscode_webviews/build_builtin_index.html": "file_cluster_2",
+      "html/vscode_webviews/github_auth_media_index.html": "file_cluster_13",
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "file_cluster_10",
+      "html/vscode_webviews/webview_pre_index.html": "file_cluster_2",
+      "html/vscode_webviews/workbench.html": "file_cluster_2"
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": "Static: Literature & Documentation",
+      "html/wordpress_blocks/index.html": "file_cluster_13",
+      "html/wordpress_blocks/page.html": "file_cluster_13",
+      "html/wordpress_blocks/search.html": "file_cluster_13"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "html"
+}

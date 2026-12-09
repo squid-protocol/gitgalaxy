@@ -1,0 +1,20 @@
+{
+  "items": {
+    "css": "c4c26a034879",
+    "css/bootstrap_dist": "27415beac848",
+    "css/cytoscape_docs": "3efbd95e1573",
+    "css/element": "7774701f7eae",
+    "css/gutenberg_css_modules": "78e27dea78a0",
+    "css/mediawiki_resources": "d3499a00d7e7",
+    "css/odoo": "17579b2961dc",
+    "css/tailwindcss_atrules": "4013d41601c4",
+    "css/threejs_app_ui": "e8fe385750cf",
+    "css/wordpress": "f738eaa43e43"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "css"
+}

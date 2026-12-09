@@ -1,0 +1,161 @@
+{
+  "items": {
+    "php": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "php/guzzle": {
+      "avg_exposures": {
+        "api_exposure": 3.68,
+        "churn": 0.0,
+        "cognitive_load": 37.53,
+        "concurrency": 6.42,
+        "dead_code": 0.0,
+        "documentation": 21.0,
+        "safety_score": 65.84,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 99.97,
+        "tech_debt": 65.42,
+        "verification": 35.35
+      },
+      "file_count": 7,
+      "total_mass": 1907.32
+    },
+    "php/laravel_core": {
+      "avg_exposures": {
+        "api_exposure": 6.8,
+        "churn": 0.0,
+        "cognitive_load": 29.92,
+        "concurrency": 1.62,
+        "dead_code": 0.0,
+        "documentation": 0.46,
+        "safety_score": 54.4,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 43.75,
+        "state_flux": 87.48,
+        "tech_debt": 82.12,
+        "verification": 70.0
+      },
+      "file_count": 8,
+      "total_mass": 4945.0
+    },
+    "php/laravel_validation_rules": {
+      "avg_exposures": {
+        "api_exposure": 2.05,
+        "churn": 0.0,
+        "cognitive_load": 8.35,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 28.06,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 49.82,
+        "tech_debt": 49.8,
+        "verification": 1.19
+      },
+      "file_count": 2,
+      "total_mass": 23.88
+    },
+    "php/magento2": {
+      "avg_exposures": {
+        "api_exposure": 3.74,
+        "churn": 0.0,
+        "cognitive_load": 28.11,
+        "concurrency": 5.49,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 57.37,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 43.75,
+        "state_flux": 87.5,
+        "tech_debt": 76.38,
+        "verification": 31.21
+      },
+      "file_count": 8,
+      "total_mass": 4348.1
+    },
+    "php/symfony": {
+      "avg_exposures": {
+        "api_exposure": 5.38,
+        "churn": 0.0,
+        "cognitive_load": 51.35,
+        "concurrency": 2.43,
+        "dead_code": 0.0,
+        "documentation": 42.75,
+        "safety_score": 66.9,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 100.0,
+        "tech_debt": 55.38,
+        "verification": 57.88
+      },
+      "file_count": 7,
+      "total_mass": 5514.82
+    },
+    "php/symfony_emoji_data": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 1,
+      "total_mass": 24.92
+    },
+    "php/wordpress": {
+      "avg_exposures": {
+        "api_exposure": 1.18,
+        "churn": 0.0,
+        "cognitive_load": 26.7,
+        "concurrency": 2.42,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 60.58,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 43.75,
+        "state_flux": 80.31,
+        "tech_debt": 33.93,
+        "verification": 50.57
+      },
+      "file_count": 8,
+      "total_mass": 14050.32
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "php"
+}

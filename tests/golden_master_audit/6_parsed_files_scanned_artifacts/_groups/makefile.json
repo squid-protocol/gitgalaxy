@@ -1,0 +1,124 @@
+{
+  "groups": {
+    "makefile": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "makefile/SOURCES.md"
+      ]
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.35%",
+        "Cognitive Load Exposure": "0.87%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "22.51%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "13.25%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 107.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_12": "16.7%",
+        "file_cluster_2": "66.7%",
+        "file_cluster_7": "16.7%"
+      },
+      "File Count": 6,
+      "Files": [
+        "makefile/cosmopolitan_build_mk/ctl_BUILD.mk",
+        "makefile/cosmopolitan_build_mk/examples_BUILD.mk",
+        "makefile/cosmopolitan_build_mk/net_BUILD.mk",
+        "makefile/cosmopolitan_build_mk/test_BUILD.mk",
+        "makefile/cosmopolitan_build_mk/third_party_BUILD.mk",
+        "makefile/cosmopolitan_build_mk/tool_BUILD.mk"
+      ]
+    },
+    "makefile/freebsd": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "50.0%",
+        "Error & Exception Exposure": "26.43%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "34.5%",
+        "Tech Debt Exposure": "18.88%",
+        "Testing Exposure": "1.16%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 8.82,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "makefile/freebsd/COPYRIGHT",
+        "makefile/freebsd/Makefile"
+      ]
+    },
+    "makefile/micropython_make": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.41%",
+        "Cognitive Load Exposure": "25.78%",
+        "Commented Logic Exposure": "1.04%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "66.67%",
+        "Error & Exception Exposure": "42.01%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "41.67%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "66.42%",
+        "Tech Debt Exposure": "2.06%",
+        "Testing Exposure": "1.92%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 395.62,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "16.7%",
+        "file_cluster_11": "16.7%",
+        "file_cluster_2": "66.7%"
+      },
+      "File Count": 6,
+      "Files": [
+        "makefile/micropython_make/docs_Makefile",
+        "makefile/micropython_make/extmod_extmod.mk",
+        "makefile/micropython_make/py_dynruntime.mk",
+        "makefile/micropython_make/py_mkenv.mk",
+        "makefile/micropython_make/py_mkrules.mk",
+        "makefile/micropython_make/py_py.mk"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "makefile"
+}

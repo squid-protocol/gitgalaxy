@@ -1,0 +1,41 @@
+{
+  "groups": {
+    "swift/alamofire": {
+      "swift/alamofire/ParameterEncoder.swift": [
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift"
+      ],
+      "swift/alamofire/Request.swift": [
+        "fcall:swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift"
+      ]
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": [
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift",
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift",
+        "fcall:swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift"
+      ],
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": [
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift"
+      ],
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": [
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift",
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift"
+      ],
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": [
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift",
+        "fcall:swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift"
+      ]
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": [
+        "fcall:swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "swift"
+}

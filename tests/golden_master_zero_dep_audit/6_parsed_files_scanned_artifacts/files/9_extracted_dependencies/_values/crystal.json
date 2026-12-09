@@ -1,0 +1,129 @@
+{
+  "groups": {
+    "crystal": {
+      "crystal/SOURCES.md": []
+    },
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": [
+        "./common",
+        "base64",
+        "openssl",
+        "socket",
+        "uri"
+      ],
+      "crystal/crystal_stdlib_http/client_response.cr": [
+        "../common",
+        "mime/media_type"
+      ],
+      "crystal/crystal_stdlib_http/common.cr": [
+        "./client/response",
+        "./content",
+        "./cookie",
+        "./cookies",
+        "./formdata",
+        "./headers",
+        "./request",
+        "./status",
+        "compress/gzip",
+        "compress/zlib",
+        "mime/media_type"
+      ],
+      "crystal/crystal_stdlib_http/content.cr": [
+        "./common",
+        "Content"
+      ],
+      "crystal/crystal_stdlib_http/cookie.cr": [
+        "./common"
+      ],
+      "crystal/crystal_stdlib_http/cookies.cr": [
+        "./cookie",
+        "Enumerable"
+      ],
+      "crystal/crystal_stdlib_http/formdata.cr": [
+        "./formdata/**",
+        "mime/multipart"
+      ],
+      "crystal/crystal_stdlib_http/formdata_builder.cr": [],
+      "crystal/crystal_stdlib_http/formdata_parser.cr": [],
+      "crystal/crystal_stdlib_http/formdata_part.cr": [],
+      "crystal/crystal_stdlib_http/headers.cr": [
+        "Enumerable",
+        "http/common"
+      ],
+      "crystal/crystal_stdlib_http/log.cr": [
+        "log"
+      ],
+      "crystal/crystal_stdlib_http/params.cr": [
+        "uri/params"
+      ],
+      "crystal/crystal_stdlib_http/request.cr": [
+        "./common",
+        "./params",
+        "socket",
+        "uri"
+      ],
+      "crystal/crystal_stdlib_http/server.cr": [
+        "./common",
+        "./server/context",
+        "./server/handler",
+        "./server/request_processor",
+        "./server/response",
+        "log",
+        "openssl",
+        "socket",
+        "uri"
+      ],
+      "crystal/crystal_stdlib_http/server_context.cr": [
+        "../request",
+        "./response"
+      ],
+      "crystal/crystal_stdlib_http/server_handler.cr": [
+        "./context",
+        "./handlers/*"
+      ],
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": [
+        "HTTP::Handler",
+        "compress/gzip",
+        "compress/zlib"
+      ]
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal.cr": [
+        "./kemal/*",
+        "./kemal/ext/*",
+        "./kemal/helpers/*",
+        "http",
+        "json",
+        "log",
+        "uri"
+      ],
+      "crystal/kemal_framework/kemal_base_log_handler.cr": [
+        "HTTP::Handler"
+      ],
+      "crystal/kemal_framework/kemal_cli.cr": [
+        "option_parser"
+      ],
+      "crystal/kemal_framework/kemal_config.cr": [],
+      "crystal/kemal_framework/kemal_dsl.cr": [],
+      "crystal/kemal_framework/kemal_event_stream.cr": [],
+      "crystal/kemal_framework/kemal_exception_handler.cr": [
+        "HTTP::Handler"
+      ],
+      "crystal/kemal_framework/kemal_ext_context.cr": [],
+      "crystal/kemal_framework/kemal_ext_response.cr": [],
+      "crystal/kemal_framework/kemal_file_upload.cr": [],
+      "crystal/kemal_framework/kemal_filter_handler.cr": [
+        "HTTP::Handler"
+      ],
+      "crystal/kemal_framework/kemal_handler.cr": [
+        "HTTP::Handler",
+        "HandlerInterface"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "crystal"
+}

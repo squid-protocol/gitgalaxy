@@ -1,0 +1,123 @@
+{
+  "items": {
+    "powershell": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "powershell/PowerToys": {
+      "avg_exposures": {
+        "api_exposure": 1.46,
+        "churn": 0.0,
+        "cognitive_load": 43.44,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 44.0,
+        "safety_score": 69.57,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 93.07,
+        "tech_debt": 0.77,
+        "verification": 11.64
+      },
+      "file_count": 25,
+      "total_mass": 2388.2
+    },
+    "powershell/core": {
+      "avg_exposures": {
+        "api_exposure": 3.09,
+        "churn": 0.0,
+        "cognitive_load": 33.26,
+        "concurrency": 3.93,
+        "dead_code": 0.0,
+        "documentation": 45.54,
+        "safety_score": 44.41,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 48.53,
+        "state_flux": 66.24,
+        "tech_debt": 6.19,
+        "verification": 18.25
+      },
+      "file_count": 34,
+      "total_mass": 13622.66
+    },
+    "powershell/nvda": {
+      "avg_exposures": {
+        "api_exposure": 0.19,
+        "churn": 0.0,
+        "cognitive_load": 24.85,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 13.33,
+        "safety_score": 52.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.67,
+        "state_flux": 66.99,
+        "tech_debt": 4.15,
+        "verification": 2.16
+      },
+      "file_count": 15,
+      "total_mass": 397.2
+    },
+    "powershell/roslyn": {
+      "avg_exposures": {
+        "api_exposure": 1.17,
+        "churn": 0.0,
+        "cognitive_load": 47.62,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 43.68,
+        "safety_score": 60.05,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 48.08,
+        "state_flux": 87.79,
+        "tech_debt": 6.48,
+        "verification": 17.17
+      },
+      "file_count": 26,
+      "total_mass": 4440.42
+    },
+    "powershell/runtime": {
+      "avg_exposures": {
+        "api_exposure": 0.55,
+        "churn": 0.0,
+        "cognitive_load": 27.67,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 32.14,
+        "safety_score": 53.46,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 48.08,
+        "state_flux": 70.41,
+        "tech_debt": 1.08,
+        "verification": 8.2
+      },
+      "file_count": 26,
+      "total_mass": 1177.0
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "powershell"
+}

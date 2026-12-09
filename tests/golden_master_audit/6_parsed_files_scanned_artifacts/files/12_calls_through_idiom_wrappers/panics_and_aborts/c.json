@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "c/sqlite": {
+      "c/sqlite/lemon.c": {
+        "Literal Sites": 27,
+        "Wrapped Sites": 2
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "panics_and_aborts"
+  ],
+  "shard": "c"
+}

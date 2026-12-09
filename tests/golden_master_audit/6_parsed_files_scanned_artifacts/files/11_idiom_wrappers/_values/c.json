@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "c/doom": {
+      "c/doom/i_system.c": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "I_ZoneBase",
+          "Rule": "memory_alloc",
+          "Via": "primitive"
+        }
+      ]
+    },
+    "c/sqlite": {
+      "c/sqlite/lemon.c": [
+        {
+          "Call Sites": 49,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "ErrorMsg",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 2,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "memory_error",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 9,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "stats_line",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "lemon_free_all",
+          "Rule": "memory_alloc",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 2,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "memory_error",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "c"
+}

@@ -1,0 +1,14 @@
+{
+  "items": {
+    "hlasm/che4z_hlasm/A.hlasm": "c96f8e001680",
+    "hlasm/che4z_hlasm/B.hlasm": "7493330d0902",
+    "hlasm/che4z_hlasm/output.hlasm": "353f02e43545",
+    "hlasm/zopeneditor_sample/REGISTRS.asm": "8ba0ca01cc3d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "hlasm"
+}

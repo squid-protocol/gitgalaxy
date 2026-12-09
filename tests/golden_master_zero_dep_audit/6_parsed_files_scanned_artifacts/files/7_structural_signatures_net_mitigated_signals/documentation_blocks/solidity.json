@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": 0
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": 13,
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 11,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 16,
+      "solidity/openzeppelin/Governor.sol": 57,
+      "solidity/openzeppelin/Proxy.sol": 5,
+      "solidity/openzeppelin/ReentrancyGuard.sol": 5,
+      "solidity/openzeppelin/StorageSlot.sol": 10
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 5,
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": 2,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": 11,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": 2,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": 4,
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": 16,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": 2,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": 2,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": 4,
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 12
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": 0,
+      "solidity/solady_utils/src_Milady.sol": 0,
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 55,
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": 67,
+      "solidity/solady_utils/src_utils_Base58.sol": 12,
+      "solidity/solady_utils/src_utils_ECDSA.sol": 66,
+      "solidity/solady_utils/src_utils_Initializable.sol": 50,
+      "solidity/solady_utils/src_utils_LibRLP.sol": 57,
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 29,
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": 101,
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 57,
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": 10
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Documentation Blocks"
+  ],
+  "shard": "solidity"
+}

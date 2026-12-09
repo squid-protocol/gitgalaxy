@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": "Unknown Architect"
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": "Unknown Architect",
+      "tcl/macports_port_api/library.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portactivate.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portbuild.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portbump.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portchecksum.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portclean.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portdeactivate.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portdepends.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portdestroot.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portdistcheck.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portdistfiles.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portextract.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portfetch.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portinstall.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portlint.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portlivecheck.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portload.tcl": "Unknown Architect",
+      "tcl/macports_port_api/portmain.tcl": "Unknown Architect"
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": "Unknown Architect",
+      "tcl/macports_registry/depends.tcl": "Unknown Architect",
+      "tcl/macports_registry/entry.tcl": "Unknown Architect",
+      "tcl/macports_registry/portimage.tcl": "Unknown Architect",
+      "tcl/macports_registry/portuninstall.tcl": "Unknown Architect",
+      "tcl/macports_registry/receipt_flat.tcl": "Unknown Architect",
+      "tcl/macports_registry/receipt_sqlite.tcl": "Unknown Architect",
+      "tcl/macports_registry/registry.tcl": "Unknown Architect",
+      "tcl/macports_registry/registry_util.tcl": "Unknown Architect"
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": "Unknown Architect",
+      "tcl/sqlite/README.md": "Unknown Architect",
+      "tcl/sqlite/malloc_common.tcl": "Unknown Architect",
+      "tcl/sqlite/speedtest.tcl": "Unknown Architect",
+      "tcl/sqlite/tester.tcl": "Unknown Architect",
+      "tcl/sqlite/testrunner.tcl": "Unknown Architect"
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": "Unknown Architect"
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": "Unknown Architect"
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": "Unknown Architect"
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": "Unknown Architect"
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": "Unknown Architect"
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "tcl"
+}

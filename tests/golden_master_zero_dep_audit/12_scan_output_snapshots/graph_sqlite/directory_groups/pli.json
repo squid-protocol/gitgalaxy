@@ -1,0 +1,14 @@
+{
+  "items": {
+    "pli": "182543cd4b60",
+    "pli/dsf_cics_admin": "211b7e73bf5b",
+    "pli/dsf_pli_more": "94cd035ba83e",
+    "pli/zopeneditor_sample": "9c6466a859e5"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "pli"
+}

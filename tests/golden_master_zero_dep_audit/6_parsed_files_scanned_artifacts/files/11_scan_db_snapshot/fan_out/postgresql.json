@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "postgresql/pgvector_extension": {
+      "postgresql/pgvector_extension/vector--0.1.0--0.1.1.sql": {
+        "vector_send@7": 0
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Fan Out"
+  ],
+  "shard": "postgresql"
+}

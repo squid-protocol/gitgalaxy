@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "text": {
+      "text/SOURCES.md": []
+    },
+    "text/baseline": {
+      "text/baseline/control-readme.md": [
+        "CONTRIBUTING.md",
+        "HACKING.md"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "text"
+}

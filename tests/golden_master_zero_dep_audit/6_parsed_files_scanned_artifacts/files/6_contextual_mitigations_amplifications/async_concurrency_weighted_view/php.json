@@ -1,0 +1,19 @@
+{
+  "groups": {
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": 13
+    },
+    "php/symfony": {
+      "php/symfony/ContainerBuilder.php": 6
+    },
+    "php/wordpress": {
+      "php/wordpress/functions.php": 30
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "php"
+}

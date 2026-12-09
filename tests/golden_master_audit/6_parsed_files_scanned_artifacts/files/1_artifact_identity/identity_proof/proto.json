@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "proto": {
+      "proto/SOURCES.md": "Prose Extension (.md)"
+    },
+    "proto/tensorflow/framework": {
+      "proto/tensorflow/framework/dataset.proto": "Single Indicator (Ext: .proto)",
+      "proto/tensorflow/framework/graph.proto": "Single Indicator (Ext: .proto)",
+      "proto/tensorflow/framework/tensor.proto": "Single Indicator (Ext: .proto)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "proto"
+}

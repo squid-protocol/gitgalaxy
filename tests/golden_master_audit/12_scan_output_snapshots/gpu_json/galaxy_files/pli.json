@@ -1,0 +1,40 @@
+{
+  "items": {
+    "pli/SOURCES.md": "47fe37758694",
+    "pli/dsf_cics_admin/LICENSE.md": "ab33d0dcf3b7",
+    "pli/dsf_cics_admin/PROVENANCE.md": "454e08e3bbec",
+    "pli/dsf_cics_admin/R0010301.pli": "34c08786925b",
+    "pli/dsf_cics_admin/R0010420.pli": "275ee69d98aa",
+    "pli/dsf_cics_admin/R0010421.pli": "abdf85bb0a08",
+    "pli/dsf_cics_admin/R0010422.pli": "b699ae60b43d",
+    "pli/dsf_cics_admin/R0010423.pli": "aa7511dc7498",
+    "pli/dsf_cics_admin/R0010424.pli": "7fdbc00e872c",
+    "pli/dsf_cics_admin/R0010425.pli": "a405e63659cc",
+    "pli/dsf_cics_admin/R0010426.pli": "03898dd724cc",
+    "pli/dsf_cics_admin/R0010427.pli": "29b72a456a69",
+    "pli/dsf_cics_admin/R001TK62.pli": "cedef8260d14",
+    "pli/dsf_pli_more/LICENSE.md": "9c278dd92471",
+    "pli/dsf_pli_more/src_A0010301.pli": "f27937cfca8c",
+    "pli/dsf_pli_more/src_GML_R0011121.pli": "e1876ca1a69f",
+    "pli/dsf_pli_more/src_GML_R0014155.pli": "f8c0e6d157ac",
+    "pli/dsf_pli_more/src_GML_R0015314.pli": "99c979e8ff52",
+    "pli/dsf_pli_more/src_GML_R0019056.pli": "e0b90b668bf6",
+    "pli/dsf_pli_more/src_GML_R001N522.pli": "e6712adbbc0d",
+    "pli/dsf_pli_more/src_GML_R001U821.pli": "ba691b4b5725",
+    "pli/dsf_pli_more/src_R0011203.pli": "32ce26d8d447",
+    "pli/dsf_pli_more/src_R0014153.pli": "8dc01b130d93",
+    "pli/dsf_pli_more/src_R0015308.pli": "46a86d44a911",
+    "pli/dsf_pli_more/src_R0019934.pli": "5bdb8c1be328",
+    "pli/dsf_pli_more/src_R001N802.pli": "a79cf1be16cb",
+    "pli/zopeneditor_sample/PROVENANCE.md": "0afcd99efad5",
+    "pli/zopeneditor_sample/PSAM1.pli": "6ffeb4e08a4d",
+    "pli/zopeneditor_sample/PSAM1LIB.pli": "740ffe07643e",
+    "pli/zopeneditor_sample/PSAM2.pli": "a9d5c8db9722"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "pli"
+}

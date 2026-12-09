@@ -1,0 +1,17 @@
+{
+  "items": {
+    "dockerfile": "0f9f38014923",
+    "dockerfile/moby/builder/dockerfile": "cb774ea49c04",
+    "dockerfile/moby/builder/remotecontext": "31d23b7bfbe0",
+    "dockerfile/moby/builder/remotecontext/git": "1fd73521dbef",
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": "8d075367ad3b",
+    "dockerfile/moby/builder/remotecontext/urlutil": "63a7680bb796",
+    "dockerfile/moby/test_targets": "3375cfd301a9"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "dockerfile"
+}

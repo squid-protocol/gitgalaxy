@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "perl/exiftool": {
+      "perl/exiftool/exiftool": {
+        "Literal Sites": 165,
+        "Wrapped Sites": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "debug_prints"
+  ],
+  "shard": "perl"
+}

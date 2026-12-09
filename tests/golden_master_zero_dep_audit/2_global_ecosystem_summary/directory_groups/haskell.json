@@ -1,0 +1,104 @@
+{
+  "items": {
+    "haskell": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "haskell/aeson_core": {
+      "avg_exposures": {
+        "api_exposure": 1.8,
+        "churn": 0.0,
+        "cognitive_load": 3.73,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 56.8,
+        "safety_score": 4.15,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 27.87,
+        "verification": 15.29
+      },
+      "file_count": 12,
+      "total_mass": 259.86
+    },
+    "haskell/pandoc": {
+      "avg_exposures": {
+        "api_exposure": 1.57,
+        "churn": 0.0,
+        "cognitive_load": 3.27,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 11.96,
+        "safety_score": 8.91,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 31.82,
+        "state_flux": 0.8,
+        "tech_debt": 16.45,
+        "verification": 15.61
+      },
+      "file_count": 11,
+      "total_mass": 777.06
+    },
+    "haskell/pandoc_writers": {
+      "avg_exposures": {
+        "api_exposure": 0.97,
+        "churn": 0.0,
+        "cognitive_load": 7.66,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 29.77,
+        "safety_score": 37.28,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 45.45,
+        "state_flux": 13.88,
+        "tech_debt": 19.32,
+        "verification": 65.67
+      },
+      "file_count": 11,
+      "total_mass": 1884.18
+    },
+    "haskell/xmonad_core": {
+      "avg_exposures": {
+        "api_exposure": 2.16,
+        "churn": 0.0,
+        "cognitive_load": 3.86,
+        "concurrency": 0.0,
+        "dead_code": 0.72,
+        "documentation": 43.33,
+        "safety_score": 29.81,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 5.74,
+        "tech_debt": 25.54,
+        "verification": 21.73
+      },
+      "file_count": 12,
+      "total_mass": 644.52
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "haskell"
+}

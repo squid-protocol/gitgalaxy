@@ -1,0 +1,107 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": "Neutral / No Indentation"
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": "Spaces",
+      "html/angular_adev_templates/app.component.html": "Spaces",
+      "html/angular_adev_templates/navigation.component.html": "Spaces",
+      "html/angular_adev_templates/playground.component.html": "Spaces",
+      "html/angular_adev_templates/update.component.html": "Spaces"
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": "Spaces",
+      "html/baseline/control_standard.html": "Spaces"
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": "Spaces",
+      "html/cesium_sandcastle/HelloWorld.html": "Spaces",
+      "html/cesium_sandcastle/LICENSE.md": "Neutral / No Indentation",
+      "html/cesium_sandcastle/bucket.html": "Spaces",
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "Spaces"
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": "Neutral / No Indentation",
+      "html/cpython_jinja/download.html": "Spaces",
+      "html/cpython_jinja/layout.html": "Spaces",
+      "html/cpython_jinja/search.html": "Spaces"
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": "Neutral / No Indentation",
+      "html/html5_boilerplate/dist_404.html": "Spaces",
+      "html/html5_boilerplate/dist_index.html": "Spaces",
+      "html/html5_boilerplate/src_404.html": "Spaces",
+      "html/html5_boilerplate/src_index.html": "Spaces"
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": "Neutral / No Indentation",
+      "html/jquery_test_fixtures/csp-nonce.html": "Tabs",
+      "html/jquery_test_fixtures/iframe.html": "Tabs",
+      "html/jquery_test_fixtures/name.html": "Neutral / No Indentation",
+      "html/jquery_test_fixtures/qunit-fixture.html": "Tabs",
+      "html/jquery_test_fixtures/table.html": "Tabs",
+      "html/jquery_test_fixtures/trusted-html.html": "Tabs"
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": "Neutral / No Indentation",
+      "html/odoo_mako/mako_footer.html": "Tabs",
+      "html/odoo_mako/mako_header.html": "Tabs",
+      "html/odoo_mako/status_display.html": "Spaces"
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": "Neutral / No Indentation",
+      "html/playwright_dom_fixtures/dynamic-oopif.html": "Spaces",
+      "html/playwright_dom_fixtures/headings.html": "Spaces",
+      "html/playwright_dom_fixtures/historyapi.html": "Spaces",
+      "html/playwright_dom_fixtures/overflow-large.html": "Spaces",
+      "html/playwright_dom_fixtures/window-stop.html": "Spaces"
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": "Neutral / No Indentation",
+      "html/polyglot_emscripten/pyrepl_index.html": "Spaces"
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": "Neutral / No Indentation",
+      "html/polyglot_odoo/database_manager.qweb.html": "Spaces"
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": "Neutral / No Indentation",
+      "html/polyglot_vscode/vscode_builtin.html": "Tabs"
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": "Tabs",
+      "html/revealjs_decks/auto-animate.html": "Tabs",
+      "html/revealjs_decks/barebones.html": "Tabs",
+      "html/revealjs_decks/demo.html": "Tabs",
+      "html/revealjs_decks/math.html": "Tabs"
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": "Tabs",
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": "Tabs",
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": "Tabs",
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": "Tabs",
+      "html/threejs_shader_examples/webgl_custom_attributes.html": "Tabs"
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": "Neutral / No Indentation",
+      "html/vscode_webviews/build_builtin_index.html": "Tabs",
+      "html/vscode_webviews/github_auth_media_index.html": "Tabs",
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "Tabs",
+      "html/vscode_webviews/webview_pre_index.html": "Tabs",
+      "html/vscode_webviews/workbench.html": "Tabs"
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": "Neutral / No Indentation",
+      "html/wordpress_blocks/index.html": "Tabs",
+      "html/wordpress_blocks/page.html": "Tabs",
+      "html/wordpress_blocks/search.html": "Tabs"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "html"
+}

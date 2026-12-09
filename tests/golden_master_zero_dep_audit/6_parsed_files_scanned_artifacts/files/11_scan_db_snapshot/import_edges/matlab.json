@@ -1,0 +1,27 @@
+{
+  "groups": {
+    "matlab/eeglab": {
+      "matlab/eeglab/eeglab.m": [
+        "fcall:matlab/eeglab/pop_loadset.m",
+        "fcall:matlab/eeglab/supergui.m"
+      ],
+      "matlab/eeglab/runica.m": [
+        "fcall:matlab/eeglab/supergui.m"
+      ]
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": [
+        "fcall:matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m"
+      ],
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": [
+        "fcall:matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "matlab"
+}

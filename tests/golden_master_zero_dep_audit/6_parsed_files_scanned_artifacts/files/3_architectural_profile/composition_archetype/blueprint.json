@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "blueprint": {
+      "blueprint/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "blueprint/ghostty": {
+      "blueprint/ghostty/command-palette.blp": "Declarative / Non-Code",
+      "blueprint/ghostty/imgui-widget.blp": "Declarative / Non-Code",
+      "blueprint/ghostty/split-tree-split.blp": "Declarative / Non-Code",
+      "blueprint/ghostty/split-tree.blp": "Declarative / Non-Code",
+      "blueprint/ghostty/window.blp": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "blueprint"
+}

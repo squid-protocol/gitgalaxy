@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": "None Detected"
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": "None Detected"
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": "None Detected",
+      "c/doom/README.TXT": "None Detected",
+      "c/doom/doomdef.h": "None Detected",
+      "c/doom/m_fixed.h": "None Detected",
+      "c/doom/p_mobj.h": "None Detected",
+      "c/doom/r_defs.h": "None Detected"
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": "None Detected"
+    },
+    "c/micropython": {
+      "c/micropython/compile.h": "None Detected",
+      "c/micropython/gc.h": "None Detected",
+      "c/micropython/modmachine.c": "None Detected",
+      "c/micropython/modmachine.h": "None Detected",
+      "c/micropython/objtype.h": "None Detected",
+      "c/micropython/vfs.h": "None Detected"
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": "None Detected",
+      "c/sqlite/README.md": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "c"
+}

@@ -1,0 +1,39 @@
+{
+  "groups": {
+    "yacc/freebsd": {
+      "yacc/freebsd/config.y": [
+        "fcall:cobol/gnucobol_internals/parser.y"
+      ]
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": [
+        "fcall:assembly/xv6_x86_kernel/initcode.S",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m"
+      ],
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": [
+        "fcall:assembly/xv6_x86_kernel/initcode.S",
+        "fcall:objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
+        "fcall:objective-c/worldwideweb/Anchor.m"
+      ],
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": [
+        "fcall:assembly/xv6_x86_kernel/initcode.S"
+      ]
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/cobc_scanner.l": [
+        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y"
+      ]
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/test_lemon-test01.y": [
+        "fcall:c/sqlite/lemon.c"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "yacc"
+}

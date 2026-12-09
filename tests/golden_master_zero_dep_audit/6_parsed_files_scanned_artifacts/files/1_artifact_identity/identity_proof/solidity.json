@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": "Prose Extension (.md)"
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin/ERC2771Forwarder.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin/Governor.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin/Proxy.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin/ReentrancyGuard.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin/StorageSlot.sol": "Single Indicator (Ext: .sol)"
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "Single Indicator (Ext: .sol)",
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "Single Indicator (Ext: .sol)"
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": "Prose Extension (.txt)",
+      "solidity/solady_utils/src_Milady.sol": "Single Indicator (Ext: .sol)",
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": "Single Indicator (Ext: .sol)",
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": "Single Indicator (Ext: .sol)",
+      "solidity/solady_utils/src_utils_Base58.sol": "Single Indicator (Ext: .sol)",
+      "solidity/solady_utils/src_utils_ECDSA.sol": "Single Indicator (Ext: .sol)",
+      "solidity/solady_utils/src_utils_Initializable.sol": "Single Indicator (Ext: .sol)",
+      "solidity/solady_utils/src_utils_LibRLP.sol": "Single Indicator (Ext: .sol)",
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "Single Indicator (Ext: .sol)",
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": "Single Indicator (Ext: .sol)",
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": "Single Indicator (Ext: .sol)",
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "Single Indicator (Ext: .sol)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "solidity"
+}

@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "fortran/fpm_fortran": {
+      "fortran/fpm_fortran/src_fpm_environment.f90": "4 instances"
+    },
+    "fortran/stdlib_fortran": {
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": "1 instances"
+    },
+    "fortran/wrf": {
+      "fortran/wrf/module_configure.F": "3 instances",
+      "fortran/wrf/module_domain.F": "46 instances",
+      "fortran/wrf/module_initialize_real.F": "13 instances",
+      "fortran/wrf/module_physics_init.F": "4 instances",
+      "fortran/wrf/wrf_timeseries.F": "2 instances"
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": "2 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "fortran"
+}

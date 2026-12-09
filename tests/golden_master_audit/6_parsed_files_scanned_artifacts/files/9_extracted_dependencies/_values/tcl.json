@@ -1,0 +1,172 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": []
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": [
+        "$mirrorfile",
+        "Pextlib",
+        "portutil"
+      ],
+      "tcl/macports_port_api/library.tcl": [
+        "port"
+      ],
+      "tcl/macports_port_api/portactivate.tcl": [
+        "portutil"
+      ],
+      "tcl/macports_port_api/portbuild.tcl": [
+        "portprogress",
+        "portutil"
+      ],
+      "tcl/macports_port_api/portbump.tcl": [
+        "portchecksum",
+        "portutil"
+      ],
+      "tcl/macports_port_api/portchecksum.tcl": [
+        "portutil"
+      ],
+      "tcl/macports_port_api/portclean.tcl": [
+        "Pextlib",
+        "portutil"
+      ],
+      "tcl/macports_port_api/portdeactivate.tcl": [
+        "portutil"
+      ],
+      "tcl/macports_port_api/portdepends.tcl": [
+        "portutil"
+      ],
+      "tcl/macports_port_api/portdestroot.tcl": [
+        "fileutil",
+        "portutil"
+      ],
+      "tcl/macports_port_api/portdistcheck.tcl": [
+        "portfetch",
+        "portutil"
+      ],
+      "tcl/macports_port_api/portdistfiles.tcl": [
+        "portchecksum",
+        "portfetch",
+        "portutil"
+      ],
+      "tcl/macports_port_api/portextract.tcl": [
+        "port",
+        "portutil"
+      ],
+      "tcl/macports_port_api/portfetch.tcl": [
+        "Pextlib",
+        "fetch_common",
+        "portextract",
+        "portutil"
+      ],
+      "tcl/macports_port_api/portinstall.tcl": [
+        "machista",
+        "portutil"
+      ],
+      "tcl/macports_port_api/portlint.tcl": [
+        "portchecksum",
+        "portutil"
+      ],
+      "tcl/macports_port_api/portlivecheck.tcl": [
+        "$defaults_file",
+        "portfetch",
+        "portutil"
+      ],
+      "tcl/macports_port_api/portload.tcl": [
+        "portutil"
+      ],
+      "tcl/macports_port_api/portmain.tcl": [
+        "portutil"
+      ]
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": [],
+      "tcl/macports_registry/depends.tcl": [
+        "$pextlibname",
+        "tests/common.tcl"
+      ],
+      "tcl/macports_registry/entry.tcl": [
+        "$pextlibname",
+        "tests/common.tcl"
+      ],
+      "tcl/macports_registry/portimage.tcl": [
+        "Pextlib",
+        "Tclx",
+        "macports",
+        "registry",
+        "registry2",
+        "registry_util"
+      ],
+      "tcl/macports_registry/portuninstall.tcl": [
+        "registry",
+        "registry2",
+        "registry_util"
+      ],
+      "tcl/macports_registry/receipt_flat.tcl": [
+        "Pextlib",
+        "macports"
+      ],
+      "tcl/macports_registry/receipt_sqlite.tcl": [
+        "macports",
+        "registry2",
+        "registry_util"
+      ],
+      "tcl/macports_registry/registry.tcl": [
+        "Pextlib",
+        "macports",
+        "msgcat",
+        "portimage",
+        "receipt_flat",
+        "receipt_sqlite",
+        "registry_uninstall"
+      ],
+      "tcl/macports_registry/registry_util.tcl": [
+        "registry2",
+        "tdbc::sqlite3"
+      ]
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": [],
+      "tcl/sqlite/README.md": [
+        "./doc/lemon.html",
+        "doc/compile-for-windows.md"
+      ],
+      "tcl/sqlite/malloc_common.tcl": [],
+      "tcl/sqlite/speedtest.tcl": [],
+      "tcl/sqlite/tester.tcl": [
+        "$testdir/malloc_common.tcl",
+        "$testdir/thread_common.tcl"
+      ],
+      "tcl/sqlite/testrunner.tcl": [
+        "$::testdir/tester.tcl",
+        "$estworkfile",
+        "$script",
+        "pkgIndex.tcl",
+        "sqlite3"
+      ]
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": []
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": []
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": []
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": []
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": []
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "tcl"
+}

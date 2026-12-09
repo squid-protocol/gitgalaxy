@@ -1,0 +1,122 @@
+{
+  "groups": {
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": {
+        "COPAU0A@26": 0
+      },
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": {
+        "COPAU1A@26": 0
+      },
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": {
+        "CTRTLIA@25": 0
+      },
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": {
+        "CTRTUPA@25": 0
+      },
+      "bms/carddemo_bms/app_bms_COACTUP.bms": {
+        "CACTUPA@25": 0
+      },
+      "bms/carddemo_bms/app_bms_COACTVW.bms": {
+        "CACTVWA@25": 0
+      },
+      "bms/carddemo_bms/app_bms_COADM01.bms": {
+        "COADM1A@26": 0
+      },
+      "bms/carddemo_bms/app_bms_COBIL00.bms": {
+        "COBIL0A@26": 0
+      },
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": {
+        "CCRDLIA@25": 0
+      },
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": {
+        "CCRDSLA@25": 0
+      },
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": {
+        "CCRDUPA@25": 0
+      },
+      "bms/carddemo_bms/app_bms_COMEN01.bms": {
+        "COMEN1A@26": 0
+      },
+      "bms/carddemo_bms/app_bms_CORPT00.bms": {
+        "CORPT0A@26": 0
+      },
+      "bms/carddemo_bms/app_bms_COSGN00.bms": {
+        "COSGN0A@26": 0
+      },
+      "bms/carddemo_bms/app_bms_COTRN00.bms": {
+        "COTRN0A@26": 0
+      },
+      "bms/carddemo_bms/app_bms_COTRN01.bms": {
+        "COTRN1A@26": 0
+      },
+      "bms/carddemo_bms/app_bms_COTRN02.bms": {
+        "COTRN2A@26": 0
+      },
+      "bms/carddemo_bms/app_bms_COUSR00.bms": {
+        "COUSR0A@26": 0
+      },
+      "bms/carddemo_bms/app_bms_COUSR01.bms": {
+        "COUSR1A@26": 0
+      },
+      "bms/carddemo_bms/app_bms_COUSR02.bms": {
+        "COUSR2A@26": 0
+      },
+      "bms/carddemo_bms/app_bms_COUSR03.bms": {
+        "COUSR3A@26": 0
+      }
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": {
+        "BNK1ACC@26": 0
+      },
+      "bms/cbsa/BNK1CAM.bms": {
+        "BNK1CA@24": 0
+      },
+      "bms/cbsa/BNK1CCM.bms": {
+        "BNK1CC@26": 0
+      },
+      "bms/cbsa/BNK1CDM.bms": {
+        "BNK1CD@25": 0
+      },
+      "bms/cbsa/BNK1DAM.bms": {
+        "BNK1DA@25": 0
+      },
+      "bms/cbsa/BNK1DCM.bms": {
+        "BNK1DC@25": 0
+      },
+      "bms/cbsa/BNK1MAI.bms": {
+        "BNK1ME@24": 0
+      },
+      "bms/cbsa/BNK1TFM.bms": {
+        "BNK1TF@26": 0
+      },
+      "bms/cbsa/BNK1UAM.bms": {
+        "BNK1UA@24": 0
+      }
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": {
+        "EPSMLIS@5": 0
+      },
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": {
+        "EPMENU@6": 0
+      }
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": {
+        "SSMAPC1@13": 0,
+        "SSMAPP1@112": 0,
+        "SSMAPP2@237": 0,
+        "SSMAPP3@346": 0,
+        "SSMAPP4@449": 0,
+        "SSMAPP5@606": 0
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Fan In"
+  ],
+  "shard": "bms"
+}

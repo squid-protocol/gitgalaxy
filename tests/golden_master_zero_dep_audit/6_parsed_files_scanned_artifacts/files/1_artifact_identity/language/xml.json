@@ -1,0 +1,52 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": "Markdown"
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": "Apex",
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": "Xml",
+      "xml/apex/IterationRecipes_Tests.cls": "Apex",
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": "Xml",
+      "xml/apex/LICENSE.md": "Markdown",
+      "xml/apex/ListSortingRecipes_Tests.cls": "Apex",
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": "Xml"
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": "Plaintext",
+      "xml/jenkins/XStreamDOMTest.data1.xml": "Xml",
+      "xml/jenkins/XStreamDOMTest.data2.xml": "Xml",
+      "xml/jenkins/excludesFilter.xml": "Xml"
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": "Python"
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": "Xml",
+      "xml/odoo/views/test_orm_views.xml": "Xml",
+      "xml/odoo/views/views.xml": "Xml"
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": "Csharp",
+      "xml/powertoys/MainWindow.xaml.cs": "Csharp"
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": "Plaintext"
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": "Xml"
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": "Xml"
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": "Xml"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "xml"
+}

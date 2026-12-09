@@ -1,0 +1,30 @@
+{
+  "groups": {
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECSNC.asm": [
+        {
+          "Attributes": "LENGTH(4)",
+          "Candidates": null,
+          "Channel": null,
+          "Channel Operand": null,
+          "Line": 162,
+          "Name": null,
+          "Operand": "Z_EXP",
+          "Record": "Z_TRAN",
+          "Record Clause": "FROM",
+          "Resolution": "unresolved",
+          "Target Kind": "TRANSID",
+          "Timing": null,
+          "Token": null,
+          "Verb": "START"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "10. Mainframe System Facts",
+    "CICS Tasks"
+  ],
+  "shard": "hlasm"
+}

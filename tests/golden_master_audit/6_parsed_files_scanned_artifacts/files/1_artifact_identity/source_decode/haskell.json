@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "haskell": {
+      "haskell/SOURCES.md": "utf-8"
+    },
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": "utf-8",
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": "utf-8",
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": "utf-8",
+      "haskell/aeson_core/examples_src_Generic.hs": "utf-8",
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": "utf-8",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": "utf-8",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": "utf-8",
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": "utf-8",
+      "haskell/aeson_core/tests_DataFamilies_Instances.hs": "utf-8",
+      "haskell/aeson_core/tests_PropUtils.hs": "utf-8",
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": "utf-8",
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": "utf-8"
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/AUTHORS.md": "utf-8",
+      "haskell/pandoc/App.hs": "utf-8",
+      "haskell/pandoc/CONTRIBUTING.md": "utf-8",
+      "haskell/pandoc/COPYING.md": "utf-8",
+      "haskell/pandoc/COPYRIGHT": "utf-8",
+      "haskell/pandoc/Class.hs": "utf-8",
+      "haskell/pandoc/Filter.hs": "utf-8",
+      "haskell/pandoc/Options.hs": "utf-8",
+      "haskell/pandoc/Pandoc.hs": "utf-8",
+      "haskell/pandoc/Parsing.hs": "utf-8",
+      "haskell/pandoc/Shared.hs": "utf-8"
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/COPYING.md": "utf-8",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": "utf-8",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": "utf-8",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": "utf-8",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": "utf-8",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": "utf-8",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": "utf-8",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": "utf-8",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": "utf-8",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": "utf-8",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": "utf-8"
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": "utf-8",
+      "haskell/xmonad_core/src_XMonad.hs": "utf-8",
+      "haskell/xmonad_core/src_XMonad_Core.hs": "utf-8",
+      "haskell/xmonad_core/src_XMonad_Main.hs": "utf-8",
+      "haskell/xmonad_core/src_XMonad_Operations.hs": "utf-8",
+      "haskell/xmonad_core/tests_Instances.hs": "utf-8",
+      "haskell/xmonad_core/tests_Properties_Delete.hs": "utf-8",
+      "haskell/xmonad_core/tests_Properties_Floating.hs": "utf-8",
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": "utf-8",
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": "utf-8",
+      "haskell/xmonad_core/tests_Properties_Screen.hs": "utf-8",
+      "haskell/xmonad_core/tests_Properties_Stack.hs": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "haskell"
+}

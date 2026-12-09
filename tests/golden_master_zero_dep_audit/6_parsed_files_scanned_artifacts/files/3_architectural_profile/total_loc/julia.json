@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "julia": {
+      "julia/SOURCES.md": 10
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": 188,
+      "julia/dataframes_jl/LICENSE.md": 25,
+      "julia/dataframes_jl/abstractdataframe_io.jl": 609,
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": 893,
+      "julia/dataframes_jl/abstractdataframe_prettytables.jl": 78,
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": 60,
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": 917,
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": 454,
+      "julia/dataframes_jl/abstractdataframe_show.jl": 503,
+      "julia/dataframes_jl/abstractdataframe_sort.jl": 824,
+      "julia/dataframes_jl/abstractdataframe_subset.jl": 528,
+      "julia/dataframes_jl/abstractdataframe_unique.jl": 382,
+      "julia/dataframes_jl/dataframe_dataframe.jl": 1560,
+      "julia/dataframes_jl/dataframe_insertion.jl": 1136,
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": 499,
+      "julia/dataframes_jl/dataframerow_show.jl": 55,
+      "julia/dataframes_jl/deprecated.jl": 3,
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": 149,
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": 423,
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": 293,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 1257,
+      "julia/dataframes_jl/groupeddataframe_show.jl": 204,
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 983,
+      "julia/dataframes_jl/groupeddataframe_utils.jl": 508,
+      "julia/dataframes_jl/join_core.jl": 853,
+      "julia/dataframes_jl/join_inplace.jl": 195,
+      "julia/dataframes_jl/other_broadcasting.jl": 389,
+      "julia/dataframes_jl/other_index.jl": 610,
+      "julia/dataframes_jl/other_metadata.jl": 827,
+      "julia/dataframes_jl/other_names.jl": 19,
+      "julia/dataframes_jl/other_precompile.jl": 74
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "julia"
+}

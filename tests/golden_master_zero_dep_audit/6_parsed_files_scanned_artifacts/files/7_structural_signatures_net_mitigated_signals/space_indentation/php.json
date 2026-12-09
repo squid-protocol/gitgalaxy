@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": 0
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": 261,
+      "php/guzzle/CurlFactory.php": 542,
+      "php/guzzle/CurlMultiHandler.php": 154,
+      "php/guzzle/Middleware.php": 142,
+      "php/guzzle/Pool.php": 54,
+      "php/guzzle/RequestException.php": 78,
+      "php/guzzle/StreamHandler.php": 437
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": 726,
+      "php/laravel_core/BladeCompiler.php": 514,
+      "php/laravel_core/Collection.php": 884,
+      "php/laravel_core/Container.php": 811,
+      "php/laravel_core/Facade.php": 178,
+      "php/laravel_core/LICENSE.md": 0,
+      "php/laravel_core/Model.php": 1222,
+      "php/laravel_core/Router.php": 635
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": 26,
+      "php/laravel_validation_rules/LICENSE.md": 0
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": 555,
+      "php/magento2/AbstractModel.php": 461,
+      "php/magento2/Application.php": 23,
+      "php/magento2/Http.php": 62,
+      "php/magento2/Interceptor.php": 79,
+      "php/magento2/LICENSE.txt": 0,
+      "php/magento2/Mysql.php": 2493,
+      "php/magento2/ObjectManager.php": 31
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": 924,
+      "php/symfony/ContainerBuilder.php": 1082,
+      "php/symfony/EventDispatcher.php": 175,
+      "php/symfony/HttpKernel.php": 181,
+      "php/symfony/Parser.php": 296,
+      "php/symfony/Request.php": 1226,
+      "php/symfony/Router.php": 182
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": 493
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": 0,
+      "php/wordpress/class-wp-query.php": 0,
+      "php/wordpress/formatting.php": 0,
+      "php/wordpress/functions.php": 14,
+      "php/wordpress/license.txt": 0,
+      "php/wordpress/plugin.php": 0,
+      "php/wordpress/wp-login.php": 101,
+      "php/wordpress/wp-settings.php": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Space Indentation"
+  ],
+  "shard": "php"
+}

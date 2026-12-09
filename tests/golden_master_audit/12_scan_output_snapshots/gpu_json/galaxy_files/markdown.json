@@ -1,0 +1,14 @@
+{
+  "items": {
+    "markdown/SOURCES.md": "27cef258375f",
+    "markdown/airflow_job_lifecycle/JOB_LIFECYCLE.md": "2817fe7e738e",
+    "markdown/airflow_job_lifecycle/NOTICE": "3290b2063ce0",
+    "markdown/kubernetes_client_go/ARCHITECTURE.md": "2b3d1e8f53b4"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "markdown"
+}

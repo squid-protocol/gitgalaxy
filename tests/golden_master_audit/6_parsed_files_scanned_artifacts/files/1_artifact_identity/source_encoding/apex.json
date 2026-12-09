@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "apex": {
+      "apex/SOURCES.md": "utf-8"
+    },
+    "apex/apex-recipes": {
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": "utf-8",
+      "apex/apex-recipes/LICENSE.md": "utf-8",
+      "apex/apex-recipes/QueueableRecipes.cls": "utf-8",
+      "apex/apex-recipes/SOQLRecipes.cls": "utf-8",
+      "apex/apex-recipes/SOQLRecipes.cls-meta.xml": "utf-8",
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": "utf-8",
+      "apex/apex-recipes/project-scratch-def.json": "utf-8",
+      "apex/apex-recipes/sfdx-project.json": "utf-8"
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": "utf-8",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": "utf-8",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": "utf-8",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": "utf-8",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": "utf-8",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": "utf-8",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": "utf-8",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "utf-8",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "utf-8",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "utf-8",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "utf-8",
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "apex"
+}

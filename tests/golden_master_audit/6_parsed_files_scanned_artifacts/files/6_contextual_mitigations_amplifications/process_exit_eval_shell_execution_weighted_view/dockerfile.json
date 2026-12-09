@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/detect_test.go": 0
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 1
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Process Exit, Eval & Shell Execution (Weighted View)"
+  ],
+  "shard": "dockerfile"
+}

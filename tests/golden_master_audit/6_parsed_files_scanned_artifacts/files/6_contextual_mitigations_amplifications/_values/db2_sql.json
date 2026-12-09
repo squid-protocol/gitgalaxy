@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "db2_sql": {
+      "db2_sql/SOURCES.md": "None Detected"
+    },
+    "db2_sql/carddemo_ddl": {
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_AUTHFRDS.ddl": "None Detected",
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_XAUTHFRD.ddl": "None Detected",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYCAT.ddl": "None Detected",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYPE.ddl": "None Detected",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYCAT.ddl": "None Detected",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYPE.ddl": "None Detected"
+    },
+    "db2_sql/db2unit": {
+      "db2_sql/db2unit/01-ObjectsAdmin.sql": "None Detected",
+      "db2_sql/db2unit/02-Objects.sql": "None Detected",
+      "db2_sql/db2unit/03-Headers.sql": "None Detected",
+      "db2_sql/db2unit/06-AssertsNoMessage.sql": "None Detected",
+      "db2_sql/db2unit/07-Version.sql": "None Detected",
+      "db2_sql/db2unit/98-Clean.sql": "None Detected",
+      "db2_sql/db2unit/99-CleanAdmin.sql": "None Detected",
+      "db2_sql/db2unit/LICENSE.txt": "None Detected",
+      "db2_sql/db2unit/PROVENANCE.md": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "db2_sql"
+}

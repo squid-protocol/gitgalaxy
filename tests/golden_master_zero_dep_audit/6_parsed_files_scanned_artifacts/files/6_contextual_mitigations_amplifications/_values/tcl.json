@@ -1,0 +1,42 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": "None Detected"
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/portdepends.tcl": "None Detected"
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": "None Detected",
+      "tcl/macports_registry/depends.tcl": "None Detected",
+      "tcl/macports_registry/entry.tcl": "None Detected"
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": "None Detected",
+      "tcl/sqlite/README.md": "None Detected"
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": "None Detected"
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": "None Detected"
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": "None Detected"
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": "None Detected"
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": "None Detected"
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "tcl"
+}

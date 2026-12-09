@@ -1,0 +1,294 @@
+{
+  "groups": {
+    "ruby/homebrew_ruby": {
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": {
+        "cmd_args@59": 0,
+        "command@42": 0,
+        "command_name@32": 1,
+        "dev_cmd?@45": 0,
+        "initialize@69": 0,
+        "parser@51": 1,
+        "ruby_cmd?@48": 0,
+        "run@77": 0,
+        "run@84": 0
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": {
+        "duplicable?@34": 0,
+        "duplicable?@45": 0,
+        "duplicable?@56": 0,
+        "duplicable?@68": 0
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": {
+        "find_openjdk_formula@10": 1,
+        "java_home@39": 1,
+        "java_home_env@63": 0,
+        "java_home_shell@44": 2,
+        "overridable_java_home_env@80": 0
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
+        "audit_formula@14": 0,
+        "path_starts_with?@172": 1,
+        "path_starts_with_bin?@178": 0
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": {
+        "caveats@294": 0
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": {
+        "decode64@247": 1,
+        "encode64@222": 0,
+        "strict_decode64@309": 1,
+        "strict_encode64@282": 2,
+        "urlsafe_decode64@369": 0,
+        "urlsafe_encode64@343": 0
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": {
+        "allow_c_extensions?@11": 0,
+        "c_extensions_loaded?@15": 1,
+        "java_extensions_loaded?@50": 1,
+        "load_error_path@38": 1,
+        "load_native_extensions@19": 1,
+        "set_c_extensions_loaded@46": 0,
+        "set_java_extensions_loaded@54": 0,
+        "try_load_c_extension@58": 0
+      }
+    },
+    "ruby/rails": {
+      "ruby/rails/base.rb": {
+        "_find_action_name@256": 2,
+        "_handle_action_missing@236": 0,
+        "_valid_action_name?@293": 1,
+        "abstract!@58": 0,
+        "action_method?@213": 1,
+        "action_methods@164": 0,
+        "action_methods@94": 0,
+        "available_action?@179": 0,
+        "clear_action_methods!@107": 1,
+        "config@196": 0,
+        "configure@123": 0,
+        "controller_path@119": 0,
+        "controller_path@159": 0,
+        "corrections@25": 0,
+        "eager_load!@133": 0,
+        "inherited@62": 0,
+        "initialize@16": 1,
+        "instance_variables_to_inspect@203": 0,
+        "internal_methods@78": 0,
+        "method_added@128": 0,
+        "method_for_action@284": 1,
+        "performed?@185": 0,
+        "process@146": 1,
+        "process_action@223": 1,
+        "supports_path?@192": 0
+      },
+      "ruby/rails/blob.rb": {
+        "audio?@202": 0,
+        "build_after_unfurling@86": 1,
+        "combine_signed_id_purposes@126": 0,
+        "compose@150": 0,
+        "compose@265": 0,
+        "create_after_unfurling!@92": 1,
+        "create_and_upload!@101": 0,
+        "create_before_direct_upload!@112": 0,
+        "custom_metadata=@192": 0,
+        "custom_metadata@188": 0,
+        "delete@315": 0,
+        "download@272": 0,
+        "download_chunk@277": 0,
+        "extract_content_type@360": 1,
+        "filename@184": 1,
+        "find_signed!@82": 0,
+        "find_signed@75": 0,
+        "generate_unique_secure_token@121": 1,
+        "image?@197": 1,
+        "key@176": 0,
+        "mirror_later@308": 0,
+        "open@293": 1,
+        "open_local_io@344": 1,
+        "purge@323": 0,
+        "purge_later@331": 0,
+        "scope_for_strict_loading@138": 0,
+        "service@336": 0,
+        "service_headers_for_direct_upload@232": 0,
+        "service_metadata@368": 0,
+        "service_url_for_direct_upload@227": 0,
+        "signed_id@168": 0,
+        "signed_id_verifier@134": 0,
+        "text?@212": 0,
+        "touch_attachments@378": 0,
+        "unfurl@254": 2,
+        "update_service_metadata@390": 0,
+        "upload@249": 1,
+        "upload_without_unfurling@261": 2,
+        "url@220": 0,
+        "video?@207": 0,
+        "web_image?@364": 0
+      },
+      "ruby/rails/generator.rb": {
+        "add_digests@148": 0,
+        "check_fragment_identifiers@250": 1,
+        "cleanup_assets@131": 0,
+        "copy_assets@143": 0,
+        "create_output_dir_if_needed@96": 0,
+        "dry_run?@65": 3,
+        "epub_filename@79": 0,
+        "extract_anchors@233": 1,
+        "generate?@177": 1,
+        "generate@42": 1,
+        "generate_epub@74": 0,
+        "generate_guide@183": 1,
+        "generate_guides@105": 0,
+        "guides_to_generate@112": 0,
+        "initialize@21": 0,
+        "initialize_dirs@85": 1,
+        "initialize_markdown_renderer@100": 0,
+        "output_file_for@165": 1,
+        "output_path_for@173": 2,
+        "process_scss@136": 0,
+        "register_special_mime_types@69": 0,
+        "select_only@124": 1,
+        "warn_about_broken_links@228": 1
+      },
+      "ruby/rails/inbound_emails_controller.rb": {
+        "authenticate@60": 0,
+        "authenticated?@64": 1,
+        "authenticated?@91": 0,
+        "create@49": 0,
+        "expected_signature@105": 0,
+        "initialize@87": 1,
+        "key@80": 0,
+        "mail@54": 0,
+        "recent?@101": 1,
+        "signed?@96": 1
+      },
+      "ruby/rails/metal.rb": {
+        "action@315": 0,
+        "action_encoding_template@140": 0,
+        "build@31": 2,
+        "build_middleware@44": 0,
+        "controller_name@130": 1,
+        "controller_name@156": 0,
+        "dispatch@249": 0,
+        "dispatch@331": 1,
+        "inherited@146": 0,
+        "initialize@20": 1,
+        "initialize@210": 2,
+        "make_response!@134": 1,
+        "middleware@310": 0,
+        "params=@223": 0,
+        "params@219": 0,
+        "performed?@245": 0,
+        "reset_session@284": 0,
+        "response=@268": 0,
+        "response_body=@234": 0,
+        "set_request!@275": 1,
+        "set_response!@257": 2,
+        "to_a@280": 0,
+        "url_for@230": 0,
+        "use@293": 0,
+        "valid?@26": 1
+      }
+    },
+    "ruby/rails_http_token_auth": {
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": {
+        "authenticate@24": 0,
+        "authenticate_long_credentials@38": 0,
+        "authenticate_with_request@30": 0,
+        "display@15": 0,
+        "encode_credentials@247": 0,
+        "index@11": 0,
+        "malformed_request@235": 0,
+        "mock_authorization_request@243": 3,
+        "sample_request@228": 0,
+        "sample_request_without_token_key@239": 0,
+        "show@19": 0
+      }
+    },
+    "ruby/selenium_ruby": {
+      "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": {
+        "load_old_version@47": 1,
+        "load_older_version@36": 0,
+        "load_version@25": 0
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": {
+        "body=@90": 0,
+        "continue@44": 0,
+        "cookies=@86": 0,
+        "cookies@82": 0,
+        "credentials@70": 0,
+        "headers=@78": 0,
+        "headers@74": 0,
+        "initialize@35": 0,
+        "provide_response@57": 0
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": {
+        "add_argument@143": 0,
+        "add_emulation@181": 0,
+        "add_encoded_extension@129": 0,
+        "add_extension@100": 0,
+        "add_preference@158": 0,
+        "binary_path@222": 0,
+        "camelize?@237": 0,
+        "enable_android@197": 0,
+        "encode_extension@226": 1,
+        "extensions=@115": 0,
+        "initialize@70": 0,
+        "process_browser_options@206": 0,
+        "validate_extension@230": 3
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": {
+        "context=@32": 0,
+        "context@36": 0
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": {
+        "print_page@50": 1,
+        "save_print_page@35": 0
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": {
+        "create_key_down@37": 0,
+        "create_key_up@41": 0,
+        "initialize@32": 0
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": {
+        "encode@133": 0,
+        "encode_key@141": 1,
+        "self@123": 0
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": {
+        "add_credential@37": 0,
+        "credentials@42": 0,
+        "initialize@30": 0,
+        "remove!@62": 0,
+        "remove_all_credentials@54": 0,
+        "remove_credential@49": 0,
+        "user_verified=@58": 0,
+        "valid?@67": 0
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": {
+        "command_list@38": 0,
+        "commands@42": 0
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": {
+        "browser@40": 0,
+        "initialize@34": 0
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": {
+        "call@53": 0,
+        "close@48": 0,
+        "common_headers@76": 0,
+        "create_response@126": 0,
+        "encode_string_to_utf8@111": 1,
+        "ensure_utf8_encoding@96": 1,
+        "quit_errors@44": 0,
+        "request@92": 1,
+        "server_url@86": 0,
+        "user_agent@37": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Fan In"
+  ],
+  "shard": "ruby"
+}

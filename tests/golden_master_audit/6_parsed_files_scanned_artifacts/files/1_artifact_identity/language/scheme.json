@@ -1,0 +1,35 @@
+{
+  "groups": {
+    "scheme": {
+      "scheme/SOURCES.md": "Markdown"
+    },
+    "scheme/racket": {
+      "scheme/racket/LICENSE.txt": "Plaintext",
+      "scheme/racket/cpnanopass.ss": "Scheme",
+      "scheme/racket/eval.c": "C",
+      "scheme/racket/fun.c": "C",
+      "scheme/racket/io.ss": "Scheme",
+      "scheme/racket/schemify.rkt": "Scheme",
+      "scheme/racket/thread.rkt": "Scheme"
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/LICENSE.txt": "Plaintext",
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": "Scheme",
+      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": "Scheme",
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": "Scheme",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": "Scheme",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": "Scheme",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": "Scheme",
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": "Scheme",
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": "Scheme",
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": "Scheme",
+      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": "Scheme"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "scheme"
+}

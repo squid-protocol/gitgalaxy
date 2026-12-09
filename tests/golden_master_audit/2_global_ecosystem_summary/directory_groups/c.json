@@ -1,0 +1,142 @@
+{
+  "items": {
+    "c": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "c/cosmopolitan_intrin": {
+      "avg_exposures": {
+        "api_exposure": 3.1,
+        "churn": 0.0,
+        "cognitive_load": 51.22,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 81.31,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 100.0,
+        "tech_debt": 30.29,
+        "verification": 2.44
+      },
+      "file_count": 1,
+      "total_mass": 77.9
+    },
+    "c/cpython": {
+      "avg_exposures": {
+        "api_exposure": 15.51,
+        "churn": 0.0,
+        "cognitive_load": 50.49,
+        "concurrency": 0.0,
+        "dead_code": 2.48,
+        "documentation": 100.0,
+        "safety_score": 60.84,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 87.23,
+        "tech_debt": 37.02,
+        "verification": 80.0
+      },
+      "file_count": 8,
+      "total_mass": 22536.14
+    },
+    "c/doom": {
+      "avg_exposures": {
+        "api_exposure": 28.65,
+        "churn": 0.0,
+        "cognitive_load": 30.33,
+        "concurrency": 0.0,
+        "dead_code": 1.44,
+        "documentation": 53.85,
+        "safety_score": 48.02,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 42.31,
+        "state_flux": 52.12,
+        "tech_debt": 14.56,
+        "verification": 31.86
+      },
+      "file_count": 13,
+      "total_mass": 2813.3
+    },
+    "c/freebsd_openpam": {
+      "avg_exposures": {
+        "api_exposure": 3.1,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 50.57,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 16.8,
+        "tech_debt": 37.75,
+        "verification": 2.32
+      },
+      "file_count": 1,
+      "total_mass": 4.5
+    },
+    "c/micropython": {
+      "avg_exposures": {
+        "api_exposure": 6.31,
+        "churn": 0.0,
+        "cognitive_load": 29.8,
+        "concurrency": 0.0,
+        "dead_code": 0.41,
+        "documentation": 58.33,
+        "safety_score": 35.86,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 49.62,
+        "tech_debt": 18.56,
+        "verification": 34.68
+      },
+      "file_count": 12,
+      "total_mass": 6539.54
+    },
+    "c/sqlite": {
+      "avg_exposures": {
+        "api_exposure": 2.11,
+        "churn": 0.0,
+        "cognitive_load": 45.82,
+        "concurrency": 0.0,
+        "dead_code": 1.33,
+        "documentation": 25.0,
+        "safety_score": 40.74,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 50.0,
+        "tech_debt": 1.98,
+        "verification": 40.0
+      },
+      "file_count": 4,
+      "total_mass": 9261.08
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "c"
+}

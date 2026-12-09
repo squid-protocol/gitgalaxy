@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": "SOURCES.md"
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": "CARDDEMO.CSD",
+      "csd/carddemo/CRDDEMO2.csd": "CRDDEMO2.csd",
+      "csd/carddemo/CRDDEMOD.csd": "CRDDEMOD.csd",
+      "csd/carddemo/CRDDEMOM.csd": "CRDDEMOM.csd",
+      "csd/carddemo/NOTICE": "NOTICE",
+      "csd/carddemo/PROVENANCE.md": "PROVENANCE.md"
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": "BANK.csd",
+      "csd/cbsa/PROVENANCE.md": "PROVENANCE.md"
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": "PROVENANCE.md",
+      "csd/z_sms_gateway/ZSMSCSD.csd": "ZSMSCSD.csd"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "csd"
+}

@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": "Neutral / No Indentation"
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": "Spaces",
+      "elixir/elixir_stdlib/agent.ex": "Spaces",
+      "elixir/elixir_stdlib/agent_server.ex": "Spaces",
+      "elixir/elixir_stdlib/application.ex": "Spaces",
+      "elixir/elixir_stdlib/atom.ex": "Spaces",
+      "elixir/elixir_stdlib/base.ex": "Spaces",
+      "elixir/elixir_stdlib/behaviour.ex": "Spaces",
+      "elixir/elixir_stdlib/bitwise.ex": "Spaces",
+      "elixir/elixir_stdlib/calendar.ex": "Spaces",
+      "elixir/elixir_stdlib/calendar_date.ex": "Spaces",
+      "elixir/elixir_stdlib/calendar_date_range.ex": "Spaces",
+      "elixir/elixir_stdlib/calendar_duration.ex": "Spaces",
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": "Spaces",
+      "elixir/elixir_stdlib/calendar_time.ex": "Spaces",
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": "Spaces",
+      "elixir/elixir_stdlib/code_fragment.ex": "Spaces"
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": "Spaces",
+      "elixir/elixir_tests/agent_test.exs": "Spaces",
+      "elixir/elixir_tests/application_test.exs": "Spaces",
+      "elixir/elixir_tests/atom_test.exs": "Spaces"
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": "Neutral / No Indentation",
+      "elixir/phoenix_framework/channel.ex": "Spaces",
+      "elixir/phoenix_framework/channel_server.ex": "Spaces",
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": "Spaces",
+      "elixir/phoenix_framework/code_reloader_proxy.ex": "Spaces",
+      "elixir/phoenix_framework/code_reloader_server.ex": "Spaces",
+      "elixir/phoenix_framework/config.ex": "Spaces",
+      "elixir/phoenix_framework/controller_pipeline.ex": "Spaces",
+      "elixir/phoenix_framework/debug.ex": "Spaces",
+      "elixir/phoenix_framework/digester.ex": "Spaces",
+      "elixir/phoenix_framework/digester_compressor.ex": "Spaces",
+      "elixir/phoenix_framework/digester_gzip.ex": "Spaces",
+      "elixir/phoenix_framework/endpoint.ex": "Spaces",
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "elixir"
+}

@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": 0.0
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": 7.221,
+      "javascript/cesium_particle_emitters/LICENSE.md": 0.0
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": 5.398
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": 0.0,
+      "javascript/jquery/ajax.js": 6.91,
+      "javascript/jquery/buildFragment.js": 4.438,
+      "javascript/jquery/core.js": 8.389,
+      "javascript/jquery/css.js": 7.793,
+      "javascript/jquery/deferred.js": 8.409,
+      "javascript/jquery/event.js": 7.639,
+      "javascript/jquery/tokenize.js": 5.308
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 7.417,
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 3.295,
+      "javascript/node_tls_security_tests/test-fs-lchown.js": 5.536,
+      "javascript/node_tls_security_tests/test-https-host-headers.js": 4.472,
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 3.549,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 4.328,
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 4.258
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": 7.2,
+      "javascript/react/ReactFiberBeginWork.js": 4.937,
+      "javascript/react/ReactFiberWorkLoop.js": 6.667,
+      "javascript/react/ReactFlightServer.js": 8.181,
+      "javascript/react/ReactSymbols.js": 6.442,
+      "javascript/react/build.js": 5.881
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": 7.105
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": 5.319,
+      "javascript/threejs/Editor.js": 7.718,
+      "javascript/threejs/GLTFLoader.js": 6.234,
+      "javascript/threejs/Matrix4.js": 5.247,
+      "javascript/threejs/Nodes.js": 6.469,
+      "javascript/threejs/WebGLProgram.js": 7.203,
+      "javascript/threejs/WebGLRenderer.js": 8.334
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "javascript"
+}

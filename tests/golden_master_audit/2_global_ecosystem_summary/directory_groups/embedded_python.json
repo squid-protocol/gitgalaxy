@@ -1,0 +1,47 @@
+{
+  "items": {
+    "embedded_python": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "embedded_python/meow_turtle": {
+      "avg_exposures": {
+        "api_exposure": 29.68,
+        "churn": 0.0,
+        "cognitive_load": 39.2,
+        "concurrency": 21.99,
+        "dead_code": 0.0,
+        "documentation": 3.58,
+        "safety_score": 70.88,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 92.86,
+        "tech_debt": 23.46,
+        "verification": 30.23
+      },
+      "file_count": 14,
+      "total_mass": 3669.22
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "embedded_python"
+}

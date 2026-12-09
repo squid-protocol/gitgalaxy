@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/agent_test.exs": 74
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "elixir"
+}

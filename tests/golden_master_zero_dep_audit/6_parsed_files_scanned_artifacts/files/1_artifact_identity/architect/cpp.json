@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": "Unknown Architect"
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": "Unknown Architect",
+      "cpp/NVDA/__init__.py": "Unknown Architect",
+      "cpp/NVDA/braille.py": "Unknown Architect",
+      "cpp/NVDA/contributors.txt": "Unknown Architect",
+      "cpp/NVDA/copying.txt": "Unknown Architect",
+      "cpp/NVDA/core.py": "Unknown Architect",
+      "cpp/NVDA/ensureuv.ps1": "Unknown Architect",
+      "cpp/NVDA/espeak.py": "Unknown Architect",
+      "cpp/NVDA/inProcess.cpp": "Unknown Architect",
+      "cpp/NVDA/nvdaControllerInternal.cpp": "Unknown Architect",
+      "cpp/NVDA/readme.md": "Unknown Architect",
+      "cpp/NVDA/storage.cpp": "Unknown Architect"
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": "Unknown Architect",
+      "cpp/godot/DONORS.md": "Unknown Architect",
+      "cpp/godot/LICENSE.txt": "Unknown Architect",
+      "cpp/godot/editor_node.cpp": "Unknown Architect",
+      "cpp/godot/editor_node.h": "Unknown Architect",
+      "cpp/godot/gdscript_vm.cpp": "Unknown Architect",
+      "cpp/godot/main.cpp": "Unknown Architect",
+      "cpp/godot/main.h": "Unknown Architect",
+      "cpp/godot/node.cpp": "Unknown Architect",
+      "cpp/godot/node.h": "Unknown Architect",
+      "cpp/godot/object.cpp": "Unknown Architect",
+      "cpp/godot/object.h": "Unknown Architect",
+      "cpp/godot/rendering_server_default.cpp": "Unknown Architect",
+      "cpp/godot/rendering_server_default.h": "Unknown Architect",
+      "cpp/godot/variant.cpp": "Unknown Architect",
+      "cpp/godot/variant.h": "Unknown Architect"
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": "Unknown Architect",
+      "cpp/mlir/glob_lit_test.bzl": "Unknown Architect",
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": "Unknown Architect",
+      "cpp/mlir/mlir_graph_optimization_pass.cc": "Unknown Architect",
+      "cpp/mlir/stablehlo.cc": "Unknown Architect",
+      "cpp/mlir/tf_mlir_opt_main.cc": "Unknown Architect",
+      "cpp/mlir/tf_tfl_translate.cc": "Unknown Architect"
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": "Unknown Architect",
+      "cpp/powertoys/FancyZones.h": "Unknown Architect",
+      "cpp/powertoys/ImageResizerExt.cpp": "Unknown Architect",
+      "cpp/powertoys/centralized_kb_hook.cpp": "Unknown Architect",
+      "cpp/powertoys/logger.cpp": "Unknown Architect",
+      "cpp/powertoys/main.cpp": "Builtin (local) administrator",
+      "cpp/powertoys/powertoy_module.h": "Unknown Architect"
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "Unknown Architect",
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "cpp"
+}

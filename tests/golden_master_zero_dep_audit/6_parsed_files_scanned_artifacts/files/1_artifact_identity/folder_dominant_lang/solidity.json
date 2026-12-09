@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": "markdown"
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": "solidity",
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "solidity",
+      "solidity/openzeppelin/ERC2771Forwarder.sol": "solidity",
+      "solidity/openzeppelin/Governor.sol": "solidity",
+      "solidity/openzeppelin/Proxy.sol": "solidity",
+      "solidity/openzeppelin/ReentrancyGuard.sol": "solidity",
+      "solidity/openzeppelin/StorageSlot.sol": "solidity"
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "solidity",
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "solidity",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "solidity",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "solidity",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "solidity",
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "solidity",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "solidity",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "solidity",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "solidity",
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "solidity"
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": "solidity",
+      "solidity/solady_utils/src_Milady.sol": "solidity",
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": "solidity",
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": "solidity",
+      "solidity/solady_utils/src_utils_Base58.sol": "solidity",
+      "solidity/solady_utils/src_utils_ECDSA.sol": "solidity",
+      "solidity/solady_utils/src_utils_Initializable.sol": "solidity",
+      "solidity/solady_utils/src_utils_LibRLP.sol": "solidity",
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "solidity",
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": "solidity",
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": "solidity",
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "solidity"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Folder Dominant Lang"
+  ],
+  "shard": "solidity"
+}

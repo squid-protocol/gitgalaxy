@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": 1.0
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": 1.66,
+      "cpp/NVDA/__init__.py": 2796.62,
+      "cpp/NVDA/braille.py": 3652.74,
+      "cpp/NVDA/contributors.txt": 4.86,
+      "cpp/NVDA/copying.txt": 20.68,
+      "cpp/NVDA/core.py": 504.02,
+      "cpp/NVDA/ensureuv.ps1": 54.6,
+      "cpp/NVDA/espeak.py": 335.48,
+      "cpp/NVDA/inProcess.cpp": 124.76,
+      "cpp/NVDA/nvdaControllerInternal.cpp": 30.12,
+      "cpp/NVDA/readme.md": 1.0,
+      "cpp/NVDA/storage.cpp": 1493.3
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": 7.8,
+      "cpp/godot/DONORS.md": 7.1,
+      "cpp/godot/LICENSE.txt": 1.0,
+      "cpp/godot/editor_node.cpp": 5967.8,
+      "cpp/godot/editor_node.h": 105.02,
+      "cpp/godot/gdscript_vm.cpp": 2150.86,
+      "cpp/godot/main.cpp": 4242.04,
+      "cpp/godot/main.h": 17.22,
+      "cpp/godot/node.cpp": 2969.78,
+      "cpp/godot/node.h": 198.9,
+      "cpp/godot/object.cpp": 1930.78,
+      "cpp/godot/object.h": 165.84,
+      "cpp/godot/rendering_server_default.cpp": 227.02,
+      "cpp/godot/rendering_server_default.h": 89.86,
+      "cpp/godot/variant.cpp": 2754.52,
+      "cpp/godot/variant.h": 224.18
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": 2300.2,
+      "cpp/mlir/glob_lit_test.bzl": 70.28,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 17.04,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 230.14,
+      "cpp/mlir/stablehlo.cc": 1.94,
+      "cpp/mlir/tf_mlir_opt_main.cc": 4.38,
+      "cpp/mlir/tf_tfl_translate.cc": 132.64
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": 615.98,
+      "cpp/powertoys/FancyZones.h": 15.42,
+      "cpp/powertoys/ImageResizerExt.cpp": 24.9,
+      "cpp/powertoys/centralized_kb_hook.cpp": 158.3,
+      "cpp/powertoys/logger.cpp": 42.14,
+      "cpp/powertoys/main.cpp": 267.08,
+      "cpp/powertoys/powertoy_module.h": 11.18
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 19.16,
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 162.78
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Structural Magnitude"
+  ],
+  "shard": "cpp"
+}

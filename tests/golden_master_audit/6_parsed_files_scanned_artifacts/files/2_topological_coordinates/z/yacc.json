@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": -11582.57
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": -10316.51,
+      "yacc/freebsd/config.y": -9941.21,
+      "yacc/freebsd/jailparse.y": -9608.91
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": 10231.68,
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": 11025.43,
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": 11099.47,
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": 11416.28,
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": 10843.93,
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": 10838.87,
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": 11320.49,
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": 10641.92,
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": 10586.23,
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": 9972.49,
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": 10396.8,
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": 10294.23,
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": 10058.93
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": 2801.93,
+      "yacc/gnucobol_cobc/cobc_pplex.l": 2251.49,
+      "yacc/gnucobol_cobc/cobc_ppparse.y": 1846.35,
+      "yacc/gnucobol_cobc/cobc_scanner.l": 2625.2
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": -7425.89,
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": -8155.17,
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": -7610.42
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": -11196.63,
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": -10647.15,
+      "yacc/sqlite_lemon/test_lemon-test01.y": -10599.73
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "yacc"
+}

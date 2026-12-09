@@ -1,0 +1,51 @@
+{
+  "groups": {
+    "livecode/livecode": {
+      "livecode/livecode/accountsignupcardbehavior.livecodescript": 13,
+      "livecode/livecode/accountsignuppasswordfieldbehaviorbuttonbehavior.livecodescript": 58,
+      "livecode/livecode/array.livecodescript": 118,
+      "livecode/livecode/automaticactivationactivationgroupbehavior.livecodescript": 22,
+      "livecode/livecode/automaticactivationcardbehavior.livecodescript": 6,
+      "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": 9,
+      "livecode/livecode/background-pattern-scroll.livecodescript": 18,
+      "livecode/livecode/builder_tool.livecodescript": 128,
+      "livecode/livecode/builder_utilities.livecodescript": 149,
+      "livecode/livecode/char.livecodescript": 50,
+      "livecode/livecode/combine.livecodescript": 54,
+      "livecode/livecode/datetime.livecodescript": 5,
+      "livecode/livecode/db_getters.livecodescript": 24,
+      "livecode/livecode/docs_builder.livecodescript": 143,
+      "livecode/livecode/encrypt.livecodescript": 15,
+      "livecode/livecode/engine_builder.livecodescript": 36,
+      "livecode/livecode/ext-urls.livecodescript": 13,
+      "livecode/livecode/filters.livecodescript": 9,
+      "livecode/livecode/foreign-aggregate.lcb": 8,
+      "livecode/livecode/installer_utilities.livecodescript": 456,
+      "livecode/livecode/installeruiconfirmcardbehavior.livecodescript": 33,
+      "livecode/livecode/installeruicustomizecardbehavior.livecodescript": 5,
+      "livecode/livecode/installeruicustomizechangelocationbuttonbehavior.livecodescript": 3,
+      "livecode/livecode/installeruifinishcardbehavior.livecodescript": 28,
+      "livecode/livecode/installeruiinstallcardbehavior.livecodescript": 47,
+      "livecode/livecode/iterator.lcb": 3,
+      "livecode/livecode/lexical-scoping.lcb": 87,
+      "livecode/livecode/log.livecodescript": 27,
+      "livecode/livecode/network.livecodescript": 69,
+      "livecode/livecode/recursion.livecodescript": 52,
+      "livecode/livecode/repeat.livecodescript": 188,
+      "livecode/livecode/revdeploylibraryandroid.livecodescript": 258,
+      "livecode/livecode/revdeploylibraryemscripten.livecodescript": 144,
+      "livecode/livecode/revdeploylibraryios.livecodescript": 327,
+      "livecode/livecode/revdocsparser.livecodescript": 1777,
+      "livecode/livecode/revhtml5urllibrary.livecodescript": 71,
+      "livecode/livecode/revliburl.livecodescript": 3202,
+      "livecode/livecode/revsaveasandroidstandalone.livecodescript": 935,
+      "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": 156
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "livecode"
+}

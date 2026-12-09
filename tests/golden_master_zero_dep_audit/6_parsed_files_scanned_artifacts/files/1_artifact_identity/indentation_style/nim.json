@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": "Neutral / No Indentation"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": "Spaces",
+      "nim/nim_stdlib/async.nim": "Spaces",
+      "nim/nim_stdlib/asyncfile.nim": "Spaces",
+      "nim/nim_stdlib/asyncfutures.nim": "Spaces",
+      "nim/nim_stdlib/asynchttpserver.nim": "Spaces",
+      "nim/nim_stdlib/asyncmacro.nim": "Spaces",
+      "nim/nim_stdlib/asyncnet.nim": "Spaces",
+      "nim/nim_stdlib/asyncstreams.nim": "Spaces",
+      "nim/nim_stdlib/base64.nim": "Spaces",
+      "nim/nim_stdlib/bitops.nim": "Spaces",
+      "nim/nim_stdlib/browsers.nim": "Spaces",
+      "nim/nim_stdlib/cgi.nim": "Spaces",
+      "nim/nim_stdlib/collections_chains.nim": "Spaces",
+      "nim/nim_stdlib/collections_critbits.nim": "Spaces",
+      "nim/nim_stdlib/collections_deques.nim": "Spaces",
+      "nim/nim_stdlib/collections_hashcommon.nim": "Spaces",
+      "nim/nim_stdlib/collections_heapqueue.nim": "Spaces",
+      "nim/nim_stdlib/collections_intsets.nim": "Spaces",
+      "nim/nim_stdlib/collections_lists.nim": "Spaces",
+      "nim/nim_stdlib/collections_rtarrays.nim": "Spaces",
+      "nim/nim_stdlib/collections_sequtils.nim": "Spaces",
+      "nim/nim_stdlib/collections_setimpl.nim": "Spaces",
+      "nim/nim_stdlib/collections_sets.nim": "Spaces",
+      "nim/nim_stdlib/collections_sharedlist.nim": "Spaces",
+      "nim/nim_stdlib/collections_sharedtables.nim": "Spaces",
+      "nim/nim_stdlib/collections_tableimpl.nim": "Spaces",
+      "nim/nim_stdlib/colors.nim": "Spaces",
+      "nim/nim_stdlib/complex.nim": "Spaces",
+      "nim/nim_stdlib/concurrency_atomics.nim": "Spaces",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "Spaces",
+      "nim/nim_stdlib/copying.txt": "Neutral / No Indentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "nim"
+}

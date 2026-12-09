@@ -1,0 +1,104 @@
+{
+  "items": {
+    "objective-c": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "objective-c/afnetworking": {
+      "avg_exposures": {
+        "api_exposure": 10.06,
+        "churn": 0.0,
+        "cognitive_load": 72.78,
+        "concurrency": 61.87,
+        "dead_code": 0.0,
+        "documentation": 99.67,
+        "safety_score": 61.45,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 96.23,
+        "tech_debt": 55.33,
+        "verification": 59.33
+      },
+      "file_count": 15,
+      "total_mass": 3826.8
+    },
+    "objective-c/godot_ios": {
+      "avg_exposures": {
+        "api_exposure": 30.47,
+        "churn": 0.0,
+        "cognitive_load": 18.13,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 85.71,
+        "safety_score": 33.14,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 42.86,
+        "state_flux": 39.84,
+        "tech_debt": 11.68,
+        "verification": 2.09
+      },
+      "file_count": 7,
+      "total_mass": 191.28
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "avg_exposures": {
+        "api_exposure": 3.66,
+        "churn": 0.0,
+        "cognitive_load": 20.51,
+        "concurrency": 9.85,
+        "dead_code": 0.0,
+        "documentation": 78.7,
+        "safety_score": 40.95,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 47.39,
+        "tech_debt": 35.63,
+        "verification": 17.91
+      },
+      "file_count": 10,
+      "total_mass": 582.0
+    },
+    "objective-c/worldwideweb": {
+      "avg_exposures": {
+        "api_exposure": 54.78,
+        "churn": 0.0,
+        "cognitive_load": 59.09,
+        "concurrency": 0.0,
+        "dead_code": 1.99,
+        "documentation": 100.0,
+        "safety_score": 58.77,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 83.3,
+        "tech_debt": 18.28,
+        "verification": 67.09
+      },
+      "file_count": 6,
+      "total_mass": 2561.4
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "objective-c"
+}

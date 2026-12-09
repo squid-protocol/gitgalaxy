@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": 4642.47
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": -7874.68,
+      "zig/bun/MimallocArena.zig": -7044.65,
+      "zig/bun/Parser.zig": -7668.35,
+      "zig/bun/comptime_string_map.zig": -7368.28,
+      "zig/bun/napi.zig": -7351.33
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": 11122.39,
+      "zig/mach/StringTable.zig": 11437.54,
+      "zig/mach/collision.zig": 11654.41,
+      "zig/mach/graph.zig": 11909.66,
+      "zig/mach/main.zig": 11310.61,
+      "zig/mach/module.zig": 11306.16,
+      "zig/mach/testing.zig": 12092.36,
+      "zig/mach/win32.zig": 11591.64
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": -5665.93,
+      "zig/tigerbeetle/build.zig": -6206.5,
+      "zig/tigerbeetle/build_multiversion.zig": -6416.18,
+      "zig/tigerbeetle/cluster.zig": -5899.28,
+      "zig/tigerbeetle/config.zig": -5668.15,
+      "zig/tigerbeetle/constants.zig": -5469.41,
+      "zig/tigerbeetle/copyhound.zig": -6133.81,
+      "zig/tigerbeetle/counting_allocator.zig": -6518.31,
+      "zig/tigerbeetle/direction.zig": -5320.57,
+      "zig/tigerbeetle/download.sh": -6189.36,
+      "zig/tigerbeetle/download.win.ps1": -5700.01,
+      "zig/tigerbeetle/state_machine.zig": -5954.43
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": -9191.8,
+      "zig/zig/InternPool.zig": -9517.33,
+      "zig/zig/Sema.zig": -9480.8,
+      "zig/zig/Type.zig": -10051.85,
+      "zig/zig/Zcu.zig": -8971.49,
+      "zig/zig/main.zig": -9880.16
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": -11838.88
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": 11054.93,
+      "zig/zls/DocumentStore.zig": 10852.88,
+      "zig/zls/Server.zig": 10287.7,
+      "zig/zls/analysis.zig": 10579.24,
+      "zig/zls/ast.zig": 10602.73,
+      "zig/zls/config_gen.zig": 10006.64,
+      "zig/zls/langref.html.in": 10256.21,
+      "zig/zls/print_ast.zig": 10366.03
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "zig"
+}

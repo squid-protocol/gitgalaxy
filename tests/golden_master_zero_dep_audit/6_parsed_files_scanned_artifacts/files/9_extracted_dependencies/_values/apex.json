@@ -1,0 +1,36 @@
+{
+  "groups": {
+    "apex": {
+      "apex/SOURCES.md": []
+    },
+    "apex/apex-recipes": {
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": [],
+      "apex/apex-recipes/LICENSE.md": [],
+      "apex/apex-recipes/QueueableRecipes.cls": [],
+      "apex/apex-recipes/SOQLRecipes.cls": [],
+      "apex/apex-recipes/SOQLRecipes.cls-meta.xml": [],
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": [],
+      "apex/apex-recipes/project-scratch-def.json": [],
+      "apex/apex-recipes/sfdx-project.json": []
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": [],
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": [],
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": [],
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": [],
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": [],
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": [],
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": [],
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": [],
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": [],
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": [],
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": [],
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "apex"
+}

@@ -1,0 +1,6584 @@
+{
+  "groups": {
+    "go/core": {
+      "go/core/main.go": {
+        "Main@64": [
+          "Start",
+          "Open",
+          "Inc",
+          "handlePanic",
+          "archInit",
+          "Linknew",
+          "NewWriter",
+          "ParseFlags",
+          "Getenv",
+          "int64",
+          "AdjustStartingHeap",
+          "uint64",
+          "NewPkg",
+          "RecordFlags",
+          "Fatalf",
+          "NewDwarfFixupTable",
+          "len",
+          "ParseLangFlag",
+          "NewSymABIs",
+          "ReadSymABIs",
+          "LookupPkgSpecial",
+          "Init",
+          "startProfile",
+          "EnableLogging",
+          "LogJsonOption",
+          "InitEnv",
+          "new",
+          "makePos",
+          "NewFileBase",
+          "InitUniverse",
+          "InitRuntime",
+          "InitTables",
+          "LoadPackage",
+          "Args",
+          "RecordPackageName",
+          "InitConfig",
+          "Fixup",
+          "New",
+          "MatchAstDump",
+          "AstDump",
+          "FuncName",
+          "Walk",
+          "DevirtualizeAndInlinePackage",
+          "MakeWrappers",
+          "append",
+          "ForCapture",
+          "MakeTask",
+          "GenABIWrappers",
+          "Funcs",
+          "LogTransformations",
+          "EnableNoWriteBarrierRecCheck",
+          "WriteBasicTypes",
+          "WriteRuntimeTypes",
+          "Op",
+          "dumpGlobal",
+          "dumpGlobalConst",
+          "NeedRuntimeType",
+          "Type",
+          "enqueueFunc",
+          "compileFunctions",
+          "Finalize",
+          "AddEvent",
+          "NoWriteBarrierRecCheck",
+          "AddKeepRelocations",
+          "dumpdata",
+          "NumberSyms",
+          "dumpobj",
+          "dumpasmhdr",
+          "CheckLargeStacks",
+          "CheckFuncStack",
+          "FlushLoggedOpts",
+          "ExitIfErrors",
+          "FlushErrors",
+          "Stop",
+          "writebench"
+        ],
+        "handlePanic@49": [
+          "CloseHTMLWriters",
+          "recover",
+          "panic",
+          "Fatalf"
+        ],
+        "makePos@428": [
+          "XPos",
+          "MakePos"
+        ],
+        "writebench@405": [
+          "OpenFile",
+          "Fprintln",
+          "Write",
+          "Bytes",
+          "Len",
+          "panic",
+          "Close"
+        ]
+      },
+      "go/core/mgc.go": {
+        "GC@522": [
+          "Load",
+          "gcWaitOnMark",
+          "gcStart",
+          "sweepone",
+          "uintptr",
+          "Gosched",
+          "isSweepDone",
+          "acquirem",
+          "mProf_PostSweep",
+          "releasem"
+        ],
+        "boring_registerCache@2137": [
+          "append"
+        ],
+        "clearpools@2141": [
+          "poolcleanup",
+          "atomicstorep",
+          "lock",
+          "unlock"
+        ],
+        "findGoroutineLeaks@1278": [
+          "assertWorldStopped",
+          "findMaybeRunnableGoroutines",
+          "casgstatus",
+          "isChanWait",
+          "shade",
+          "uintptr",
+          "isSyncWait",
+          "Add",
+          "int32"
+        ],
+        "findMaybeRunnableGoroutines@1204": [
+          "Load",
+          "isMaybeRunnable",
+          "uint32",
+          "Store"
+        ],
+        "fmtNSAsMS@2199": [
+          "itoaDiv"
+        ],
+        "gcBeginWork@1915": [
+          "Xadd",
+          "println",
+          "throw"
+        ],
+        "gcBgMarkPrepare@1697": [
+          "uint32"
+        ],
+        "gcBgMarkStartWorkers@1654": [
+          "acquirem",
+          "make",
+          "releasem",
+          "gcBgMarkWorker"
+        ],
+        "gcBgMarkWorker@1732": [
+          "getg",
+          "new",
+          "set",
+          "acquirem",
+          "gopark",
+          "gcBgMarkWorkerNode",
+          "ptr",
+          "releasem",
+          "push",
+          "Pointer",
+          "println",
+          "throw",
+          "nanotime",
+          "start",
+          "gcBeginWork",
+          "systemstack",
+          "casGToWaitingForSuspendG",
+          "gcDrainMarkWorkerDedicated",
+          "runqdrain",
+          "empty",
+          "lock",
+          "globrunqputbatch",
+          "unlock",
+          "gcDrainMarkWorkerFractional",
+          "gcDrainMarkWorkerIdle",
+          "casgstatus",
+          "markWorkerStop",
+          "stop",
+          "Add",
+          "gcEndWork",
+          "gcMarkDone"
+        ],
+        "gcEndWork@1926": [
+          "Xadd",
+          "println",
+          "throw",
+          "gcMarkWorkAvailable"
+        ],
+        "gcIsMarkDone@1909": [
+          "gcMarkWorkAvailable"
+        ],
+        "gcMark@1938": [
+          "throw",
+          "Load",
+          "print",
+          "hex",
+          "panic",
+          "gcMarkRootCheck",
+          "wbBufFlush1",
+          "reset",
+          "empty",
+          "printlock",
+          "dispose",
+          "resetLive"
+        ],
+        "gcMarkDone@997": [
+          "semacquire",
+          "gcIsMarkDone",
+          "semrelease",
+          "forEachP",
+          "wbBufFlush1",
+          "dispose",
+          "Xadd",
+          "Load",
+          "nanotime",
+          "getg",
+          "systemstack",
+          "stopTheWorldWithSema",
+          "accumulateGCPauseTime",
+          "empty",
+          "findGoroutineLeaks",
+          "startTheWorldWithSema",
+          "gcComputeStartingStackSize",
+          "Store",
+          "startGCTransition",
+          "gcWakeAllAssists",
+          "gcWakeAllStrongFromWeak",
+          "schedEnableUser",
+          "endCycle",
+          "int",
+          "gcMarkTermination"
+        ],
+        "gcMarkTermination@1326": [
+          "setGCPhase",
+          "Load",
+          "nanotime",
+          "acquirem",
+          "casGToWaitingForSuspendG",
+          "systemstack",
+          "gcMark",
+          "runCheckmark",
+          "gcPrepareMarkRoots",
+          "checkFinalizersAndCleanups",
+          "gcSweep",
+          "casgstatus",
+          "traceAcquire",
+          "ok",
+          "GCDone",
+          "traceRelease",
+          "throw",
+          "load",
+          "time_now",
+          "int64",
+          "Store64",
+          "uint64",
+          "uint32",
+          "len",
+          "accumulateGCPauseTime",
+          "accumulate",
+          "float64",
+          "Store",
+          "lock",
+          "injectglist",
+          "unlock",
+          "nextGen",
+          "finishGCTransition",
+          "mProf_NextCycle",
+          "begin",
+          "gcRestoreSyncObjects",
+          "startTheWorldWithSema",
+          "mProf_Flush",
+          "prepareFreeWorkbufs",
+          "clear",
+          "forEachP",
+          "prepareForSweep",
+          "flush",
+          "flushScanStats",
+          "end",
+          "int",
+          "printlock",
+          "print",
+          "string",
+          "itoaDiv",
+          "fmtNSAsMS",
+          "dumpScanStats",
+          "printunlock",
+          "finReadQueueStats",
+          "max",
+          "readQueueStats",
+          "println",
+          "setUserArenaChunkToFault",
+          "heapGoal",
+          "enableMetadataHugePages",
+          "semrelease",
+          "releasem",
+          "Gosched"
+        ],
+        "gcResetMarkState@2095": [
+          "forEachG",
+          "lock",
+          "unlock",
+          "l1",
+          "l2",
+          "clear",
+          "Load"
+        ],
+        "gcRestoreSyncObjects@1263": [
+          "assertWorldStopped",
+          "forEachGRace",
+          "setTraceable"
+        ],
+        "gcShouldScheduleWorker@1901": [
+          "empty",
+          "gcMarkWorkAvailable"
+        ],
+        "gcStart@733": [
+          "acquirem",
+          "getg",
+          "releasem",
+          "test",
+          "sweepone",
+          "uintptr",
+          "semacquire",
+          "semrelease",
+          "traceAcquire",
+          "ok",
+          "GCStart",
+          "traceRelease",
+          "Load",
+          "println",
+          "throw",
+          "persistentalloc",
+          "gcBgMarkStartWorkers",
+          "systemstack",
+          "nanotime",
+          "stopTheWorldWithSema",
+          "accumulateGCPauseTime",
+          "eraseSecretsSignalStk",
+          "finishsweep_m",
+          "clearpools",
+          "Add",
+          "startCycle",
+          "int",
+          "startGCTransition",
+          "schedEnableUser",
+          "Store",
+          "setSyncObjectsUntraceable",
+          "setGCPhase",
+          "gcBgMarkPrepare",
+          "gcPrepareMarkRoots",
+          "gcMarkTinyAllocs",
+          "startTheWorldWithSema",
+          "finishGCTransition",
+          "Gosched"
+        ],
+        "gcSweep@2031": [
+          "assertWorldStopped",
+          "throw",
+          "lock",
+          "reset",
+          "Store",
+          "unlock",
+          "clear",
+          "prepareForSweep",
+          "sweepone",
+          "uintptr",
+          "prepareFreeWorkbufs",
+          "freeSomeWbufs",
+          "freeDeadSpanSPMCs",
+          "mProf_NextCycle",
+          "mProf_Flush",
+          "ready"
+        ],
+        "gcTestIsReachable@2235": [
+          "len",
+          "panic",
+          "semacquire",
+          "make",
+          "lock",
+          "specialReachable",
+          "alloc",
+          "unlock",
+          "addspecial",
+          "throw",
+          "semrelease",
+          "GC",
+          "printlock",
+          "println",
+          "free",
+          "Pointer"
+        ],
+        "gcTestMoveStackOnNextCall@2228": [
+          "getg"
+        ],
+        "gcTestPointerClass@2296": [
+          "uintptr",
+          "noescape",
+          "getg",
+          "findObject",
+          "activeModules",
+          "KeepAlive"
+        ],
+        "gcWaitOnMark@645": [
+          "lock",
+          "Load",
+          "unlock",
+          "push",
+          "getg",
+          "goparkunlock"
+        ],
+        "gcenable@211": [
+          "make",
+          "bgsweep",
+          "bgscavenge"
+        ],
+        "gcinit@179": [
+          "Sizeof",
+          "throw",
+          "Store",
+          "init",
+          "readGOGC",
+          "readGOMEMLIMIT",
+          "Offsetof",
+          "lockInit"
+        ],
+        "goroutineLeakGC@597": [
+          "Store",
+          "Load",
+          "GC"
+        ],
+        "heapObjectsCanMove@175": [],
+        "isMaybeRunnable@1162": [
+          "readgstatus",
+          "isMarkedOrNotInHeap",
+          "Pointer",
+          "get"
+        ],
+        "itoaDiv@2182": [
+          "len",
+          "byte"
+        ],
+        "pollFractionalWorkerExit@310": [
+          "nanotime",
+          "getg",
+          "ptr",
+          "Load",
+          "float64"
+        ],
+        "setGCPhase@257": [
+          "Store"
+        ],
+        "setSyncObjectsUntraceable@1239": [
+          "assertWorldStopped",
+          "forEachGRace",
+          "isSyncWait",
+          "setUntraceable",
+          "isChanWait"
+        ],
+        "sync_runtime_registerPoolCleanup@2132": [],
+        "test@706": [
+          "Load",
+          "trigger",
+          "int64",
+          "Load64",
+          "int32"
+        ]
+      },
+      "go/core/mutex.go": {
+        "Lock@45": [
+          "Lock"
+        ],
+        "TryLock@54": [
+          "TryLock"
+        ],
+        "Unlock@64": [
+          "Unlock"
+        ]
+      },
+      "go/core/proc.go": {
+        "Breakpoint@5619": [
+          "breakpoint"
+        ],
+        "Gosched@393": [
+          "checkTimeouts",
+          "mcall"
+        ],
+        "LockOSThread@5653": [
+          "Load",
+          "startTemplateThread",
+          "getg",
+          "panic",
+          "dolockOSThread"
+        ],
+        "String@1474": [],
+        "UnlockOSThread@5706": [
+          "getg",
+          "dounlockOSThread"
+        ],
+        "_ExternalCode@5767": [],
+        "_GC@5769": [],
+        "_LostContendedRuntimeLock@5771": [],
+        "_LostExternalCode@5768": [],
+        "_LostSIGPROFDuringAtomic64@5770": [],
+        "_System@5766": [],
+        "_VDSO@5772": [],
+        "acquireSudog@492": [
+          "acquirem",
+          "ptr",
+          "len",
+          "lock",
+          "cap",
+          "append",
+          "unlock",
+          "new",
+          "get",
+          "throw",
+          "releasem"
+        ],
+        "acquirep@6289": [
+          "acquirepNoTrace",
+          "traceAcquire",
+          "ok",
+          "ProcStart",
+          "traceRelease"
+        ],
+        "acquirepNoTrace@6304": [
+          "wirep",
+          "ptr",
+          "prepareForSweep"
+        ],
+        "addExtraM@2813": [
+          "lockextra",
+          "set",
+          "unlockextra"
+        ],
+        "addGSyscallNoP@5154": [
+          "Add"
+        ],
+        "allGsSnapshot@709": [
+          "assertWorldStoppedOrLockHeld",
+          "len"
+        ],
+        "allgadd@692": [
+          "readgstatus",
+          "throw",
+          "lock",
+          "append",
+          "atomicstorep",
+          "Pointer",
+          "Storeuintptr",
+          "uintptr",
+          "len",
+          "unlock"
+        ],
+        "allocm@2278": [
+          "rlock",
+          "acquirem",
+          "getg",
+          "acquirep",
+          "lock",
+          "Load",
+          "traceEnabled",
+          "traceShuttingDown",
+          "traceThreadDestroy",
+          "systemstack",
+          "stackfree",
+          "valgrindDeregisterStack",
+          "unlock",
+          "new",
+          "mcommoninit",
+          "mStackIsSystemAllocated",
+          "malg",
+          "ptr",
+          "releasep",
+          "releasem",
+          "runlock"
+        ],
+        "any@7367": [
+          "Load"
+        ],
+        "atomicAllG@721": [
+          "Loaduintptr",
+          "g",
+          "Loadp",
+          "Pointer"
+        ],
+        "atomicAllGIndex@728": [
+          "g",
+          "add",
+          "Pointer"
+        ],
+        "badctxt@618": [
+          "throw"
+        ],
+        "badmcall2@584": [
+          "throw"
+        ],
+        "badmcall@580": [
+          "throw"
+        ],
+        "badmorestackg0@594": [
+          "writeErrStr",
+          "getg",
+          "switchToCrashStack",
+          "print",
+          "hex",
+          "traceback1",
+          "throw"
+        ],
+        "badmorestackgsignal@613": [
+          "writeErrStr"
+        ],
+        "badreflectcall@588": [
+          "panic",
+          "plainError"
+        ],
+        "badunlockosthread@5725": [
+          "throw"
+        ],
+        "becomeSpinning@1077": [
+          "Add",
+          "Store"
+        ],
+        "casGFromPreempted@1434": [
+          "throw",
+          "CompareAndSwap",
+          "changegstatus"
+        ],
+        "casGToPreemptScan@1416": [
+          "throw",
+          "acquireLockRankAndM",
+          "CompareAndSwap"
+        ],
+        "casGToWaiting@1392": [
+          "casgstatus"
+        ],
+        "casGToWaitingForSuspendG@1405": [
+          "isWaitingForSuspendG",
+          "throw",
+          "casGToWaiting"
+        ],
+        "casfrom_Gscanstatus@1219": [
+          "print",
+          "hex",
+          "dumpgstatus",
+          "throw",
+          "CompareAndSwap",
+          "releaseLockRankAndM"
+        ],
+        "casgstatus@1281": [
+          "systemstack",
+          "print",
+          "hex",
+          "throw",
+          "lockWithRankMayAcquire",
+          "CompareAndSwap",
+          "Load",
+          "nanotime",
+          "procyield",
+          "osyield",
+          "changegstatus",
+          "isMutexWait",
+          "Add",
+          "record"
+        ],
+        "castogscanstatus@1249": [
+          "CompareAndSwap",
+          "acquireLockRankAndM",
+          "print",
+          "hex",
+          "throw"
+        ],
+        "cgoBindM@2700": [
+          "fatal",
+          "getg",
+          "asmcgocall",
+          "Pointer"
+        ],
+        "checkIdleGCNoP@3947": [
+          "Load",
+          "needIdleMarkWorker",
+          "gcShouldScheduleWorker",
+          "lock",
+          "pidlegetSpinning",
+          "unlock",
+          "addIdleMarkWorker",
+          "pidleput",
+          "gcBgMarkWorkerNode",
+          "pop",
+          "removeIdleMarkWorker",
+          "ptr"
+        ],
+        "checkRunqsNoP@3908": [
+          "read",
+          "uint32",
+          "runqempty",
+          "lock",
+          "pidlegetSpinning",
+          "unlock"
+        ],
+        "checkTimersNoP@3930": [
+          "read",
+          "uint32",
+          "wakeTime"
+        ],
+        "checkdead@6397": [
+          "assertLockHeld",
+          "Load",
+          "mcount",
+          "print",
+          "unlock",
+          "throw",
+          "forEachG",
+          "isSystemGoroutine",
+          "readgstatus",
+          "fatal",
+          "timeSleepUntil",
+          "pidleget",
+          "mget",
+          "Add",
+          "set",
+          "notewakeup",
+          "len"
+        ],
+        "checkmcount@967": [
+          "assertLockHeld",
+          "mcount",
+          "int32",
+          "Load",
+          "print",
+          "throw"
+        ],
+        "clear@7360": [
+          "uint32",
+          "And"
+        ],
+        "clearAllpSnapshot@1101": [],
+        "cpuinit@764": [
+          "Initialize"
+        ],
+        "decGSyscallNoP@5174": [
+          "Add"
+        ],
+        "defaultGOMAXPROCSUpdateEnable@7096": [
+          "IncNonDefault",
+          "updateMaxProcsGoroutine"
+        ],
+        "destroy@5977": [
+          "destroy",
+          "assertLockHeld",
+          "assertWorldStopped",
+          "uint32",
+          "len",
+          "ptr",
+          "globrunqputhead",
+          "getg",
+          "take",
+          "println",
+          "throw",
+          "clear",
+          "systemstack",
+          "free",
+          "Pointer",
+          "lock",
+          "flush",
+          "unlock",
+          "freemcache",
+          "gfpurge",
+          "set",
+          "racectxend",
+          "raceprocdestroy",
+          "Add",
+          "int64"
+        ],
+        "doInit1@8104": [
+          "throw",
+          "nanotime",
+          "add",
+          "Pointer",
+          "uint32",
+          "uintptr",
+          "f",
+          "funcpkgpath",
+          "findfunc",
+          "FuncPCABIInternal",
+          "print",
+          "string",
+          "fmtNSAsMS",
+          "uint64",
+          "itoa"
+        ],
+        "doInit@8098": [
+          "doInit1"
+        ],
+        "dolockOSThread@5628": [
+          "getg",
+          "set"
+        ],
+        "done@8059": [],
+        "dounlockOSThread@5680": [
+          "getg"
+        ],
+        "dropg@4246": [
+          "getg",
+          "setMNoWB",
+          "setGNoWB"
+        ],
+        "dropm@2592": [
+          "getg",
+          "traceAcquire",
+          "casgstatus",
+          "Add",
+          "decGSyscallNoP",
+          "ok",
+          "GoDestroySyscall",
+          "traceRelease",
+          "reset",
+          "traceEnabled",
+          "traceShuttingDown",
+          "lock",
+          "traceThreadDestroy",
+          "unlock",
+          "sigblock",
+          "unminit",
+          "setg",
+          "putExtraM",
+          "msigrestore"
+        ],
+        "dumpgstatus@960": [
+          "getg",
+          "print",
+          "readgstatus"
+        ],
+        "empty@7788": [],
+        "empty@7859": [],
+        "entersyscall@4767": [
+          "getcallerfp",
+          "reentersyscall",
+          "GetCallerPC",
+          "GetCallerSP"
+        ],
+        "entersyscallHandleGCWait@4785": [
+          "getg",
+          "lock",
+          "ptr",
+          "Store",
+          "ok",
+          "ProcStop",
+          "addGSyscallNoP",
+          "nanotime",
+          "notewakeup",
+          "unlock"
+        ],
+        "entersyscallWakeSysmon@4776": [
+          "lock",
+          "Load",
+          "Store",
+          "notewakeup",
+          "unlock"
+        ],
+        "entersyscallblock@4821": [
+          "getg",
+          "ptr",
+          "addGSyscallNoP",
+          "GetCallerPC",
+          "GetCallerSP",
+          "getcallerfp",
+          "save",
+          "systemstack",
+          "print",
+          "hex",
+          "throw",
+          "traceAcquire",
+          "ok",
+          "GoSysCall",
+          "handoffp",
+          "releasep",
+          "usleep",
+          "casgstatus",
+          "traceRelease"
+        ],
+        "execute@3337": [
+          "getg",
+          "tryRecordGoroutineProfile",
+          "casgstatus",
+          "ptr",
+          "EnableDIT",
+          "DisableDIT",
+          "setThreadCPUProfiler",
+          "traceAcquire",
+          "ok",
+          "GoStart",
+          "traceRelease",
+          "gogo"
+        ],
+        "exitsyscall@4913": [
+          "getg",
+          "GetCallerSP",
+          "throw",
+          "systemstack",
+          "lock",
+          "CompareAndSwap",
+          "casgstatus",
+          "usleep",
+          "ptr",
+          "set",
+          "traceAcquire",
+          "ok",
+          "GoSysExit",
+          "ProcSteal",
+          "ProcStart",
+          "GoStart",
+          "traceRelease",
+          "exitsyscallTryGetP",
+          "acquirepNoTrace",
+          "tryRecordGoroutineProfileWB",
+          "schedEnabled",
+          "Gosched",
+          "mcall"
+        ],
+        "exitsyscallNoP@5097": [
+          "traceExitingSyscall",
+          "traceAcquire",
+          "casgstatus",
+          "traceExitedSyscall",
+          "ok",
+          "GoSysExit",
+          "traceRelease",
+          "decGSyscallNoP",
+          "getg",
+          "dropg",
+          "lock",
+          "schedEnabled",
+          "pidleget",
+          "globrunqput",
+          "Load",
+          "Store",
+          "notewakeup",
+          "unlock",
+          "acquirep",
+          "execute",
+          "stoplockedm",
+          "stopm",
+          "schedule"
+        ],
+        "exitsyscallTryGetP@5063": [
+          "setBlockOnExitSyscall",
+          "takeP",
+          "decGSyscallNoP",
+          "getg",
+          "resume",
+          "lock",
+          "pidleget",
+          "Load",
+          "Store",
+          "notewakeup",
+          "unlock"
+        ],
+        "findRunnable@3395": [
+          "getg",
+          "clearAllpSnapshot",
+          "ptr",
+          "Load",
+          "gcstopm",
+          "runSafePointFn",
+          "check",
+          "traceEnabled",
+          "traceShuttingDown",
+          "traceReader",
+          "traceAcquire",
+          "casgstatus",
+          "ok",
+          "GoUnpark",
+          "traceRelease",
+          "findRunnableGCWorker",
+          "empty",
+          "lock",
+          "globrunqget",
+          "unlock",
+          "wakefing",
+          "ready",
+          "needsWake",
+          "wake",
+          "asmcgocall",
+          "runqget",
+          "globrunqgetbatch",
+          "int32",
+          "len",
+          "runqputbatch",
+          "throw",
+          "netpollinited",
+          "netpollAnyWaiters",
+          "Swap",
+          "netpoll",
+          "Store",
+          "pop",
+          "injectglist",
+          "netpollAdjustWaiters",
+          "becomeSpinning",
+          "stealWork",
+          "gcShouldScheduleWorker",
+          "addIdleMarkWorker",
+          "gcBgMarkWorkerNode",
+          "removeIdleMarkWorker",
+          "beforeIdle",
+          "snapshotAllp",
+          "releasep",
+          "pidleput",
+          "Add",
+          "pidlegetSpinning",
+          "acquirep",
+          "checkRunqsNoP",
+          "checkIdleGCNoP",
+          "checkTimersNoP",
+          "int64",
+          "nanotime",
+          "stopm",
+          "pidleget",
+          "netpollBreak"
+        ],
+        "forEachG@735": [
+          "lock",
+          "fn",
+          "unlock"
+        ],
+        "forEachGRace@747": [
+          "atomicAllG",
+          "uintptr",
+          "atomicAllGIndex",
+          "fn"
+        ],
+        "forEachP@2120": [
+          "systemstack",
+          "getg",
+          "casGToWaitingForSuspendG",
+          "forEachPInternal",
+          "casgstatus"
+        ],
+        "forEachPInternal@2149": [
+          "acquirem",
+          "getg",
+          "ptr",
+          "lock",
+          "throw",
+          "Store",
+          "preemptall",
+          "Cas",
+          "fn",
+          "unlock",
+          "Load",
+          "setBlockOnExitSyscall",
+          "takeP",
+          "resume",
+          "handoffp",
+          "notetsleep",
+          "noteclear",
+          "releasem"
+        ],
+        "forcegchelper@370": [
+          "getg",
+          "lockInit",
+          "lock",
+          "Load",
+          "throw",
+          "Store",
+          "goparkunlock",
+          "println",
+          "gcStart",
+          "nanotime"
+        ],
+        "freezetheworld@1157": [
+          "Store",
+          "usleep",
+          "preemptall"
+        ],
+        "gcd@8072": [],
+        "gcount@5729": [
+          "int32",
+          "Loaduintptr",
+          "Load"
+        ],
+        "gcstopP@6830": [
+          "assertLockHeld",
+          "releaseP",
+          "nanotime"
+        ],
+        "gcstopm@3302": [
+          "getg",
+          "Load",
+          "throw",
+          "Add",
+          "releasep",
+          "lock",
+          "nanotime",
+          "notewakeup",
+          "unlock",
+          "stopm"
+        ],
+        "gdestroy@4509": [
+          "getg",
+          "ptr",
+          "casgstatus",
+          "addScannableStack",
+          "int64",
+          "isSystemGoroutine",
+          "Add",
+          "Load",
+          "float64",
+          "dropg",
+          "gfput",
+          "print",
+          "throw",
+          "gogo"
+        ],
+        "getExtraM@2794": [
+          "lockextra",
+          "Add",
+          "unlockextra",
+          "ptr"
+        ],
+        "getGodebugEarly@797": [
+          "int32",
+          "argv_index",
+          "String",
+          "findnull",
+          "HasPrefix",
+          "gostringnocopy",
+          "len"
+        ],
+        "getm@2724": [
+          "uintptr",
+          "Pointer",
+          "getg"
+        ],
+        "gfget@5537": [
+          "empty",
+          "lock",
+          "pop",
+          "push",
+          "unlock",
+          "uintptr",
+          "systemstack",
+          "stackfree",
+          "valgrindDeregisterStack",
+          "stackalloc",
+          "valgrindRegisterStack",
+          "Pointer",
+          "racemalloc",
+          "msanmalloc",
+          "asanunpoison"
+        ],
+        "gfpurge@5599": [
+          "empty",
+          "pop",
+          "push",
+          "lock",
+          "pushAll",
+          "unlock"
+        ],
+        "gfput@5495": [
+          "readgstatus",
+          "throw",
+          "uintptr",
+          "stackfree",
+          "valgrindDeregisterStack",
+          "push",
+          "pop",
+          "lock",
+          "pushAll",
+          "unlock"
+        ],
+        "globrunqget@7311": [
+          "assertLockHeld",
+          "pop"
+        ],
+        "globrunqgetbatch@7323": [
+          "assertLockHeld",
+          "min",
+          "pop",
+          "pushBack"
+        ],
+        "globrunqput@7279": [
+          "assertLockHeld",
+          "pushBack"
+        ],
+        "globrunqputbatch@7302": [
+          "assertLockHeld",
+          "pushBackAll"
+        ],
+        "globrunqputhead@7290": [
+          "assertLockHeld",
+          "push"
+        ],
+        "goexit0@4497": [
+          "memclrNoHeapPointers",
+          "Pointer",
+          "gdestroy",
+          "schedule"
+        ],
+        "goexit1@4481": [
+          "getg",
+          "racereleasemergeg",
+          "raceaddr",
+          "racegoend",
+          "traceAcquire",
+          "ok",
+          "GoEnd",
+          "traceRelease",
+          "mcall"
+        ],
+        "gopark@449": [
+          "checkTimeouts",
+          "acquirem",
+          "readgstatus",
+          "throw",
+          "releasem",
+          "mcall"
+        ],
+        "goparkunlock@471": [
+          "gopark",
+          "Pointer"
+        ],
+        "gopreempt_m@4367": [
+          "goschedImpl"
+        ],
+        "goready@485": [
+          "systemstack",
+          "ready"
+        ],
+        "goroutineleakcount@5750": [],
+        "goschedIfBusy@411": [
+          "getg",
+          "Load",
+          "mcall"
+        ],
+        "goschedImpl@4313": [
+          "ptr",
+          "traceAcquire",
+          "readgstatus",
+          "dumpgstatus",
+          "throw",
+          "ok",
+          "GoPreempt",
+          "GoSched",
+          "casgstatus",
+          "traceRelease",
+          "dropg",
+          "Load",
+          "runqput",
+          "lock",
+          "globrunqput",
+          "unlock",
+          "wakep",
+          "schedule"
+        ],
+        "gosched_m@4355": [
+          "goschedImpl"
+        ],
+        "goschedguarded@402": [
+          "mcall"
+        ],
+        "goschedguarded_m@4360": [
+          "canPreemptM",
+          "gogo",
+          "goschedImpl"
+        ],
+        "goyield@4457": [
+          "checkTimeouts",
+          "mcall"
+        ],
+        "goyield_m@4462": [
+          "traceAcquire",
+          "ptr",
+          "ok",
+          "GoPreempt",
+          "casgstatus",
+          "traceRelease",
+          "dropg",
+          "runqput",
+          "schedule"
+        ],
+        "handoffp@3137": [
+          "runqempty",
+          "empty",
+          "startm",
+          "traceEnabled",
+          "traceShuttingDown",
+          "traceReaderAvailable",
+          "gcShouldScheduleWorker",
+          "Load",
+          "CompareAndSwap",
+          "Store",
+          "lock",
+          "nanotime",
+          "notewakeup",
+          "unlock",
+          "Cas",
+          "safePointFn",
+          "wakeTime",
+          "pidleput",
+          "wakeNetPoller"
+        ],
+        "hasCgoOnStack@1105": [],
+        "incidlelocked@6385": [
+          "lock",
+          "checkdead",
+          "unlock"
+        ],
+        "init@355": [
+          "getg"
+        ],
+        "init@366": [
+          "forcegchelper"
+        ],
+        "init@5936": [
+          "reset",
+          "throw",
+          "allocmcache",
+          "raceproccreate",
+          "lockInit",
+          "set",
+          "clear"
+        ],
+        "injectglist@4051": [
+          "empty",
+          "traceAcquire",
+          "ptr",
+          "casgstatus",
+          "ok",
+          "GoUnpark",
+          "traceRelease",
+          "guintptr",
+          "acquirem",
+          "lock",
+          "pidlegetSpinning",
+          "unlock",
+          "releasem",
+          "startm",
+          "getg",
+          "globrunqputbatch",
+          "startIdle",
+          "Load",
+          "pop",
+          "pushBack",
+          "runqputbatch",
+          "wakep"
+        ],
+        "internal_sync_runtime_canSpin@7968": [
+          "Load",
+          "getg",
+          "ptr",
+          "runqempty"
+        ],
+        "internal_sync_runtime_doSpin@7985": [
+          "procyield"
+        ],
+        "isGC@1478": [],
+        "libInit@8164": [
+          "libpreinit",
+          "asmcgocall",
+          "Pointer",
+          "FuncPCABIInternal",
+          "newosproc0"
+        ],
+        "lockOSThread@5670": [
+          "getg",
+          "dolockOSThread"
+        ],
+        "lockedOSThread@661": [
+          "getg"
+        ],
+        "lockextra@2752": [
+          "Load",
+          "osyield_no_g",
+          "Add",
+          "usleep_no_g",
+          "CompareAndSwap",
+          "m",
+          "Pointer"
+        ],
+        "mPark@1969": [
+          "getg",
+          "eraseSecretsSignalStk",
+          "notesleep",
+          "noteclear"
+        ],
+        "mProfStackInit@1047": [
+          "makeProfStackFP"
+        ],
+        "mReserveID@989": [
+          "assertLockHeld",
+          "throw",
+          "checkmcount"
+        ],
+        "mStackIsSystemAllocated@1845": [],
+        "main@152": [
+          "getg",
+          "systemstack",
+          "newm",
+          "lockOSThread",
+          "throw",
+          "nanotime",
+          "doInit",
+          "unlockOSThread",
+          "gcenable",
+          "defaultGOMAXPROCSUpdateEnable",
+          "make",
+          "set_crosscall2",
+          "startTemplateThread",
+          "cgocall",
+          "Store",
+          "close",
+          "pause",
+          "GetCallerSP",
+          "panic",
+          "fn",
+          "NumCgoCall",
+          "runExitHooks",
+          "lsandoleakcheck",
+          "Load",
+          "Gosched",
+          "gopark",
+          "racefini",
+          "exit"
+        ],
+        "main_main@140": [],
+        "makeProfStack@1072": [
+          "make"
+        ],
+        "makeProfStackFP@1060": [
+          "make"
+        ],
+        "malg@5303": [
+          "new",
+          "round2",
+          "systemstack",
+          "stackalloc",
+          "uint32",
+          "valgrindRegisterStack",
+          "Pointer",
+          "uintptr"
+        ],
+        "mcommoninit@1002": [
+          "getg",
+          "callers",
+          "lock",
+          "mReserveID",
+          "newMWeakPointer",
+          "mrandinit",
+          "mpreinit",
+          "atomicstorep",
+          "Pointer",
+          "unlock",
+          "new",
+          "mProfStackInit"
+        ],
+        "mcount@5754": [
+          "int32"
+        ],
+        "mexit@1990": [
+          "getg",
+          "handoffp",
+          "releasep",
+          "lock",
+          "checkdead",
+          "unlock",
+          "mPark",
+          "throw",
+          "sigblock",
+          "unminit",
+          "stackfree",
+          "valgrindDeregisterStack",
+          "vgetrandomDestroy",
+          "clear",
+          "Store",
+          "Xadd64",
+          "int64",
+          "Add",
+          "Load",
+          "mdestroy",
+          "exitThread"
+        ],
+        "mget@7243": [
+          "assertLockHeld",
+          "m",
+          "pop"
+        ],
+        "mgetSpecific@7260": [
+          "assertLockHeld",
+          "remove",
+          "Pointer"
+        ],
+        "mput@7230": [
+          "assertLockHeld",
+          "push",
+          "Pointer",
+          "checkdead"
+        ],
+        "mspinning@3019": [
+          "getg"
+        ],
+        "mstart0@1866": [
+          "getg",
+          "uintptr",
+          "noescape",
+          "Pointer",
+          "mstart1",
+          "mStackIsSystemAllocated",
+          "mexit"
+        ],
+        "mstart1@1908": [
+          "getg",
+          "throw",
+          "guintptr",
+          "Pointer",
+          "GetCallerPC",
+          "GetCallerSP",
+          "asminit",
+          "minit",
+          "mstartm0",
+          "EnableDIT",
+          "fn",
+          "acquirep",
+          "ptr",
+          "schedule"
+        ],
+        "mstart@1855": [],
+        "mstartm0@1955": [
+          "newextram",
+          "initsig"
+        ],
+        "needAndBindM@2490": [
+          "needm",
+          "uintptr",
+          "cgoBindM"
+        ],
+        "needm@2394": [
+          "writeErrStr",
+          "exit",
+          "sigsave",
+          "sigblock",
+          "getExtraM",
+          "osSetupTLS",
+          "setg",
+          "GetCallerSP",
+          "callbackUpdateSystemStack",
+          "asminit",
+          "minit",
+          "traceAcquire",
+          "casgstatus",
+          "Add",
+          "addGSyscallNoP",
+          "ok",
+          "GoCreateSyscall",
+          "traceRelease"
+        ],
+        "newextram@2501": [
+          "Swap",
+          "uint32",
+          "oneNewExtraM",
+          "Load"
+        ],
+        "newm1@2915": [
+          "set",
+          "uint64",
+          "Pointer",
+          "FuncPCABI0",
+          "msanwrite",
+          "Sizeof",
+          "asanwrite",
+          "rlock",
+          "asmcgocall",
+          "runlock",
+          "newosproc"
+        ],
+        "newm@2866": [
+          "acquirem",
+          "allocm",
+          "set",
+          "getg",
+          "lock",
+          "throw",
+          "notewakeup",
+          "unlock",
+          "releasem",
+          "newm1"
+        ],
+        "newproc1@5343": [
+          "fatal",
+          "acquirem",
+          "ptr",
+          "gfget",
+          "malg",
+          "casgstatus",
+          "allgadd",
+          "throw",
+          "readgstatus",
+          "uintptr",
+          "alignUp",
+          "Pointer",
+          "prepGoExitFrame",
+          "memclrNoHeapPointers",
+          "Sizeof",
+          "FuncPCABI0",
+          "guintptr",
+          "gostartcallfn",
+          "saveAncestors",
+          "Store",
+          "isSystemGoroutine",
+          "Add",
+          "uint8",
+          "cheaprand",
+          "addScannableStack",
+          "int64",
+          "traceAcquire",
+          "reset",
+          "ok",
+          "GoCreate",
+          "traceRelease",
+          "racegostart",
+          "racereleasemergeg",
+          "releasem"
+        ],
+        "newproc@5325": [
+          "getg",
+          "GetCallerPC",
+          "systemstack",
+          "newproc1",
+          "ptr",
+          "runqput",
+          "wakep"
+        ],
+        "next@8063": [],
+        "oneNewExtraM@2514": [
+          "allocm",
+          "malg",
+          "FuncPCABI0",
+          "guintptr",
+          "Pointer",
+          "casgstatus",
+          "set",
+          "Add",
+          "racegostart",
+          "FuncPCABIInternal",
+          "allgadd",
+          "addExtraM"
+        ],
+        "os_beforeExit@343": [
+          "runExitHooks",
+          "racefini",
+          "NumCgoCall",
+          "lsandoleakcheck"
+        ],
+        "park_m@4259": [
+          "getg",
+          "traceAcquire",
+          "incActive",
+          "ok",
+          "GoPark",
+          "casgstatus",
+          "traceRelease",
+          "dropg",
+          "fn",
+          "decActive",
+          "GoUnpark",
+          "execute",
+          "schedule"
+        ],
+        "parkunlock_c@4253": [
+          "unlock",
+          "mutex"
+        ],
+        "pidleget@7432": [
+          "assertLockHeld",
+          "ptr",
+          "nanotime",
+          "set",
+          "clear",
+          "Add",
+          "stop"
+        ],
+        "pidlegetSpinning@7460": [
+          "assertLockHeld",
+          "pidleget",
+          "Store"
+        ],
+        "pidleput@7403": [
+          "assertLockHeld",
+          "runqempty",
+          "throw",
+          "nanotime",
+          "Load",
+          "clear",
+          "set",
+          "Add",
+          "start"
+        ],
+        "pollWork@3810": [
+          "empty",
+          "getg",
+          "ptr",
+          "runqempty",
+          "netpollinited",
+          "netpollAnyWaiters",
+          "Load",
+          "netpoll",
+          "injectglist",
+          "netpollAdjustWaiters"
+        ],
+        "pop@7832": [
+          "ptr"
+        ],
+        "pop@7880": [
+          "ptr"
+        ],
+        "popList@7845": [],
+        "position@8068": [],
+        "pprof_makeProfStack@1075": [
+          "makeProfStack"
+        ],
+        "preemptPark@4374": [
+          "readgstatus",
+          "dumpgstatus",
+          "throw",
+          "findfunc",
+          "valid",
+          "println",
+          "funcname",
+          "casGToPreemptScan",
+          "traceAcquire",
+          "ok",
+          "GoPark",
+          "dropg",
+          "casfrom_Gscanstatus",
+          "traceRelease",
+          "schedule"
+        ],
+        "preemptall@6873": [
+          "preemptone"
+        ],
+        "preemptone@6896": [
+          "ptr",
+          "getg",
+          "readgstatus",
+          "preemptM"
+        ],
+        "procPin@7915": [
+          "getg",
+          "int",
+          "ptr"
+        ],
+        "procUnpin@7935": [
+          "getg"
+        ],
+        "procresize@6060": [
+          "assertLockHeld",
+          "assertWorldStopped",
+          "throw",
+          "traceAcquire",
+          "ok",
+          "Gomaxprocs",
+          "traceRelease",
+          "nanotime",
+          "int64",
+          "int32",
+          "len",
+          "lock",
+          "cap",
+          "make",
+          "copy",
+          "resize",
+          "unlock",
+          "new",
+          "init",
+          "atomicstorep",
+          "Pointer",
+          "getg",
+          "ptr",
+          "prepareForSweep",
+          "GoSched",
+          "ProcStop",
+          "acquirep",
+          "GoStart",
+          "destroy",
+          "runqempty",
+          "set",
+          "get",
+          "mgetSpecific",
+          "mget",
+          "assignWaitingGCWorker",
+          "pidleput",
+          "reset",
+          "uint32",
+          "Store",
+          "resetCapacity"
+        ],
+        "push@7793": [
+          "set"
+        ],
+        "push@7864": [
+          "set"
+        ],
+        "pushAll@7871": [
+          "empty",
+          "ptr"
+        ],
+        "pushBack@7803": [
+          "ptr",
+          "set"
+        ],
+        "pushBackAll@7816": [
+          "ptr"
+        ],
+        "putExtraM@2805": [
+          "Add",
+          "addExtraM"
+        ],
+        "read@7346": [
+          "uint32",
+          "Load"
+        ],
+        "readgstatus@1211": [
+          "Load"
+        ],
+        "ready@1124": [
+          "readgstatus",
+          "acquirem",
+          "dumpgstatus",
+          "throw",
+          "traceAcquire",
+          "casgstatus",
+          "ok",
+          "GoUnpark",
+          "traceRelease",
+          "runqput",
+          "ptr",
+          "wakep",
+          "releasem"
+        ],
+        "reentersyscall@4633": [
+          "getg",
+          "eraseSecretsSignalStk",
+          "ptr",
+          "systemstack",
+          "set",
+          "save",
+          "print",
+          "hex",
+          "throw",
+          "traceAcquire",
+          "ok",
+          "GoSysCall",
+          "Load",
+          "entersyscallHandleGCWait",
+          "CompareAndSwap",
+          "casgstatus",
+          "traceRelease"
+        ],
+        "releaseP@6847": [
+          "throw",
+          "traceAcquire",
+          "Store",
+          "ok",
+          "ProcSteal",
+          "traceRelease",
+          "addGSyscallNoP"
+        ],
+        "releaseSudog@530": [
+          "get",
+          "throw",
+          "getg",
+          "acquirem",
+          "ptr",
+          "len",
+          "cap",
+          "lock",
+          "unlock",
+          "append",
+          "releasem"
+        ],
+        "releasep@6354": [
+          "traceAcquire",
+          "ok",
+          "ProcStop",
+          "getg",
+          "ptr",
+          "traceRelease",
+          "releasepNoTrace"
+        ],
+        "releasepNoTrace@6364": [
+          "getg",
+          "throw",
+          "ptr",
+          "print",
+          "hex",
+          "releaseNextGCMarkWorker"
+        ],
+        "reset@8041": [
+          "uint32",
+          "gcd",
+          "append"
+        ],
+        "resetspinning@4027": [
+          "getg",
+          "throw",
+          "Add",
+          "wakep"
+        ],
+        "resize@7380": [
+          "int32",
+          "cap",
+          "make",
+          "copy"
+        ],
+        "resume@6864": [
+          "casfrom_Gscanstatus"
+        ],
+        "retake@6660": [
+          "lock",
+          "len",
+          "Load",
+          "int64",
+          "uint32",
+          "preemptone",
+          "unlock",
+          "incidlelocked",
+          "setBlockOnExitSyscall",
+          "resume",
+          "runqempty",
+          "takeP",
+          "handoffp"
+        ],
+        "runExitHooks@361": [
+          "Run"
+        ],
+        "runSafePointFn@2241": [
+          "getg",
+          "ptr",
+          "Cas",
+          "safePointFn",
+          "lock",
+          "notewakeup",
+          "unlock"
+        ],
+        "runqdrain@7653": [
+          "cas",
+          "pushBack",
+          "ptr",
+          "LoadAcq",
+          "uint32",
+          "len",
+          "CasRel"
+        ],
+        "runqempty@7477": [
+          "Load",
+          "Loaduintptr",
+          "uintptr",
+          "Pointer"
+        ],
+        "runqget@7628": [
+          "cas",
+          "ptr",
+          "LoadAcq",
+          "uint32",
+          "len",
+          "CasRel"
+        ],
+        "runqgrab@7692": [
+          "LoadAcq",
+          "ptr",
+          "readgstatus",
+          "usleep",
+          "osyield",
+          "cas",
+          "uint32",
+          "len",
+          "CasRel"
+        ],
+        "runqput@7508": [
+          "randn",
+          "cas",
+          "guintptr",
+          "Pointer",
+          "ptr",
+          "LoadAcq",
+          "uint32",
+          "len",
+          "set",
+          "StoreRel",
+          "runqputslow"
+        ],
+        "runqputbatch@7595": [
+          "empty",
+          "LoadAcq",
+          "uint32",
+          "len",
+          "pop",
+          "set",
+          "cheaprandn",
+          "off",
+          "StoreRel"
+        ],
+        "runqputslow@7554": [
+          "len",
+          "uint32",
+          "throw",
+          "ptr",
+          "CasRel",
+          "cheaprandn",
+          "set",
+          "guintptr",
+          "int32",
+          "lock",
+          "globrunqputbatch",
+          "unlock"
+        ],
+        "runqsteal@7760": [
+          "runqgrab",
+          "uint32",
+          "len",
+          "ptr",
+          "LoadAcq",
+          "throw",
+          "StoreRel"
+        ],
+        "save@4585": [
+          "getg",
+          "throw",
+          "badctxt"
+        ],
+        "saveAncestors@5462": [
+          "int32",
+          "len",
+          "make",
+          "copy",
+          "gcallers",
+          "new"
+        ],
+        "schedEnableUser@7193": [
+          "lock",
+          "unlock",
+          "globrunqputbatch",
+          "Load",
+          "startm"
+        ],
+        "schedEnabled@7216": [
+          "assertLockHeld",
+          "isSystemGoroutine"
+        ],
+        "schedinit@835": [
+          "lockInit",
+          "init",
+          "traceLockInit",
+          "lockVerifyMSize",
+          "Offsetof",
+          "getg",
+          "raceinit",
+          "Store",
+          "uintptr",
+          "worldStopped",
+          "getGodebugEarly",
+          "parseRuntimeDebugVars",
+          "moduledataverify",
+          "stackinit",
+          "randinit",
+          "mallocinit",
+          "cpuinit",
+          "alginit",
+          "mcommoninit",
+          "modulesinit",
+          "typelinksinit",
+          "itabsinit",
+          "stkobjinit",
+          "sigsave",
+          "goargs",
+          "goenvs",
+          "secure",
+          "checkfds",
+          "gogetenv",
+          "finishDebugVarsSetup",
+          "gcinit",
+          "stackalloc",
+          "mProfStackInit",
+          "defaultGOMAXPROCSInit",
+          "lock",
+          "nanotime",
+          "ParseInt",
+          "int32",
+          "defaultGOMAXPROCS",
+          "procresize",
+          "throw",
+          "unlock",
+          "worldStarted",
+          "len"
+        ],
+        "schedtrace@6929": [
+          "nanotime",
+          "lock",
+          "print",
+          "Load",
+          "mcount",
+          "ptr",
+          "len",
+          "unlock",
+          "forEachG",
+          "readgstatus",
+          "String"
+        ],
+        "schedule@4141": [
+          "getg",
+          "throw",
+          "stoplockedm",
+          "execute",
+          "ptr",
+          "findRunnable",
+          "clearAllpSnapshot",
+          "releaseNextGCMarkWorker",
+          "Load",
+          "lock",
+          "resetspinning",
+          "schedEnabled",
+          "unlock",
+          "pushBack",
+          "wakep",
+          "startlockedm"
+        ],
+        "set@7353": [
+          "uint32",
+          "Or"
+        ],
+        "setBlockOnExitSyscall@6780": [
+          "ptr",
+          "readgstatus",
+          "castogscanstatus",
+          "casfrom_Gscanstatus"
+        ],
+        "setMaxThreads@7890": [
+          "lock",
+          "int",
+          "int32",
+          "checkmcount",
+          "unlock"
+        ],
+        "setcpuprofilerate@5898": [
+          "getg",
+          "setThreadCPUProfiler",
+          "CompareAndSwap",
+          "osyield",
+          "Load",
+          "setProcessCPUProfiler",
+          "Store",
+          "lock",
+          "unlock"
+        ],
+        "sigprof@5778": [
+          "Load",
+          "findfunc",
+          "valid",
+          "HasPrefix",
+          "funcname",
+          "getg",
+          "len",
+          "copy",
+          "initAt",
+          "usesLibcall",
+          "ptr",
+          "tracebackPCs",
+          "inVDSOPage",
+          "FuncPCABIInternal",
+          "add",
+          "traceCPUSample"
+        ],
+        "snapshotAllp@1090": [],
+        "start@8051": [
+          "uint32",
+          "len"
+        ],
+        "startTemplateThread@2941": [
+          "acquirem",
+          "Cas",
+          "releasem",
+          "newm"
+        ],
+        "startTheWorld@1549": [
+          "systemstack",
+          "startTheWorldWithSema",
+          "acquirem",
+          "semrelease1",
+          "releasem"
+        ],
+        "startTheWorldGC@1584": [
+          "startTheWorld",
+          "semrelease"
+        ],
+        "startTheWorldWithSema@1764": [
+          "assertWorldStopped",
+          "acquirem",
+          "netpollinited",
+          "netpoll",
+          "injectglist",
+          "netpollAdjustWaiters",
+          "lock",
+          "procresize",
+          "Store",
+          "Load",
+          "notewakeup",
+          "unlock",
+          "worldStarted",
+          "ptr",
+          "throw",
+          "set",
+          "newm",
+          "nanotime",
+          "isGC",
+          "record",
+          "traceAcquire",
+          "ok",
+          "STWDone",
+          "traceRelease",
+          "wakep",
+          "releasem"
+        ],
+        "startlockedm@3284": [
+          "ptr",
+          "getg",
+          "throw",
+          "incidlelocked",
+          "releasep",
+          "set",
+          "notewakeup",
+          "stopm"
+        ],
+        "startm@3041": [
+          "acquirem",
+          "lock",
+          "throw",
+          "pidleget",
+          "unlock",
+          "releasem",
+          "mget",
+          "mReserveID",
+          "newm",
+          "runqempty",
+          "set",
+          "notewakeup"
+        ],
+        "stealWork@3834": [
+          "getg",
+          "ptr",
+          "start",
+          "cheaprand",
+          "done",
+          "next",
+          "Load",
+          "position",
+          "read",
+          "check",
+          "runqget",
+          "runqsteal"
+        ],
+        "stopTheWorld@1536": [
+          "semacquire",
+          "getg",
+          "String",
+          "systemstack",
+          "stopTheWorldWithSema"
+        ],
+        "stopTheWorldGC@1576": [
+          "semacquire",
+          "stopTheWorld"
+        ],
+        "stopTheWorldWithSema@1632": [
+          "casGToWaitingForSuspendG",
+          "getg",
+          "traceAcquire",
+          "ok",
+          "STWStart",
+          "traceRelease",
+          "throw",
+          "lock",
+          "nanotime",
+          "Store",
+          "preemptall",
+          "ptr",
+          "setBlockOnExitSyscall",
+          "gcstopP",
+          "resume",
+          "pidleget",
+          "unlock",
+          "notetsleep",
+          "noteclear",
+          "isGC",
+          "record",
+          "int64",
+          "Load",
+          "worldStopped",
+          "casgstatus"
+        ],
+        "stoplockedm@3256": [
+          "getg",
+          "ptr",
+          "throw",
+          "releasep",
+          "handoffp",
+          "incidlelocked",
+          "mPark",
+          "readgstatus",
+          "print",
+          "dumpgstatus",
+          "acquirep"
+        ],
+        "stopm@2998": [
+          "getg",
+          "throw",
+          "lock",
+          "mput",
+          "unlock",
+          "mPark",
+          "acquirep",
+          "ptr"
+        ],
+        "switchToCrashStack0@659": [],
+        "switchToCrashStack@636": [
+          "getg",
+          "CompareAndSwapNoWB",
+          "switchToCrashStack0",
+          "abort",
+          "Load",
+          "writeErrStr",
+          "usleep_no_g"
+        ],
+        "sync_atomic_runtime_procPin@7954": [
+          "procPin"
+        ],
+        "sync_atomic_runtime_procUnpin@7960": [
+          "procUnpin"
+        ],
+        "sync_runtime_canSpin@8003": [
+          "internal_sync_runtime_canSpin"
+        ],
+        "sync_runtime_doSpin@8019": [
+          "internal_sync_runtime_doSpin"
+        ],
+        "sync_runtime_procPin@7942": [
+          "procPin"
+        ],
+        "sync_runtime_procUnpin@7948": [
+          "procUnpin"
+        ],
+        "syscall_runtime_AfterExec@5298": [
+          "unlock"
+        ],
+        "syscall_runtime_AfterFork@5224": [
+          "getg",
+          "msigrestore"
+        ],
+        "syscall_runtime_AfterForkInChild@5258": [
+          "clearSignalHandlers",
+          "msigrestore",
+          "getg"
+        ],
+        "syscall_runtime_BeforeExec@5282": [
+          "lock",
+          "Load",
+          "osyield"
+        ],
+        "syscall_runtime_BeforeFork@5195": [
+          "getg",
+          "sigsave",
+          "sigblock"
+        ],
+        "sysmon@6516": [
+          "lock",
+          "checkdead",
+          "unlock",
+          "int64",
+          "uint32",
+          "usleep",
+          "nanotime",
+          "Load",
+          "timeSleepUntil",
+          "Store",
+          "osRelax",
+          "notetsleep",
+          "noteclear",
+          "asmcgocall",
+          "netpollinited",
+          "CompareAndSwap",
+          "netpoll",
+          "empty",
+          "incidlelocked",
+          "injectglist",
+          "netpollAdjustWaiters",
+          "sysmonUpdateGOMAXPROCS",
+          "wake",
+          "retake",
+          "test",
+          "push",
+          "schedtrace"
+        ],
+        "sysmonUpdateGOMAXPROCS@7152": [
+          "lock",
+          "unlock",
+          "defaultGOMAXPROCS",
+          "Load",
+          "Store",
+          "push",
+          "injectglist"
+        ],
+        "takeP@6840": [
+          "releaseP"
+        ],
+        "templateThread@2969": [
+          "lock",
+          "checkdead",
+          "unlock",
+          "ptr",
+          "newm1",
+          "noteclear",
+          "notesleep"
+        ],
+        "unlockOSThread@5716": [
+          "getg",
+          "systemstack",
+          "dounlockOSThread"
+        ],
+        "unlockextra@2782": [
+          "Add",
+          "Store",
+          "uintptr",
+          "Pointer"
+        ],
+        "updateMaxProcsGoroutine@7116": [
+          "getg",
+          "lockInit",
+          "lock",
+          "Load",
+          "throw",
+          "Store",
+          "goparkunlock",
+          "stopTheWorldGC",
+          "unlock",
+          "startTheWorldGC"
+        ],
+        "usesLibcall@1835": [],
+        "wakeNetPoller@4008": [
+          "Load",
+          "netpollBreak",
+          "wakep"
+        ],
+        "wakep@3218": [
+          "Load",
+          "CompareAndSwap",
+          "acquirem",
+          "lock",
+          "pidlegetSpinning",
+          "Add",
+          "throw",
+          "unlock",
+          "releasem",
+          "startm"
+        ],
+        "wirep@6326": [
+          "getg",
+          "systemstack",
+          "throw",
+          "int64",
+          "ptr",
+          "print",
+          "set"
+        ]
+      },
+      "go/core/server.go": {
+        "Addr@3768": [],
+        "AllowQuerySemicolons@3362": [
+          "HandlerFunc",
+          "Contains",
+          "new",
+          "ReplaceAll",
+          "ServeHTTP"
+        ],
+        "BaseContext@2152": [],
+        "BaseContext@3780": [],
+        "BaseContext@4097": [],
+        "Close@3137": [
+          "Close",
+          "Store",
+          "Lock",
+          "Unlock",
+          "closeListenersLocked",
+          "Wait",
+          "delete"
+        ],
+        "Close@4061": [
+          "Do"
+        ],
+        "Close@4148": [
+          "Close",
+          "Printf"
+        ],
+        "Close@985": [
+          "Close",
+          "Store"
+        ],
+        "CloseNotify@2249": [
+          "Lock",
+          "Unlock",
+          "Load",
+          "panic",
+          "make"
+        ],
+        "EnableFullDuplex@508": [],
+        "Error@1892": [
+          "StatusText"
+        ],
+        "Error@2326": [
+          "Header",
+          "Del",
+          "Set",
+          "WriteHeader",
+          "Fprintln"
+        ],
+        "Flush@1745": [
+          "FlushError"
+        ],
+        "FlushError@1749": [
+          "WriteHeader",
+          "Flush",
+          "flush"
+        ],
+        "Handle@2864": [
+          "handle",
+          "register"
+        ],
+        "Handle@2887": [
+          "handle",
+          "register"
+        ],
+        "HandleFunc@2877": [
+          "handleFunc",
+          "register",
+          "HandlerFunc"
+        ],
+        "HandleFunc@2897": [
+          "handleFunc",
+          "register",
+          "HandlerFunc"
+        ],
+        "Handler@2672": [
+          "findHandler"
+        ],
+        "Header@1117": [
+          "Clone"
+        ],
+        "Header@4016": [],
+        "Hijack@2226": [
+          "Load",
+          "panic",
+          "disableWriteContinue",
+          "flush",
+          "Lock",
+          "Unlock",
+          "hijackLocked",
+          "putBufioWriter"
+        ],
+        "ListenAndServe@3385": [
+          "shuttingDown",
+          "Listen",
+          "Serve"
+        ],
+        "ListenAndServe@3731": [
+          "ListenAndServe"
+        ],
+        "ListenAndServeTLS@3741": [
+          "ListenAndServeTLS"
+        ],
+        "ListenAndServeTLS@3806": [
+          "shuttingDown",
+          "protocols",
+          "http3",
+          "New",
+          "setupTLSConfig",
+          "make",
+          "fn",
+          "WithValue",
+          "Background",
+          "HTTP1",
+          "HTTP2",
+          "UnencryptedHTTP2",
+          "Listen",
+          "Close",
+          "ServeTLS"
+        ],
+        "ListenErrHook@3787": [],
+        "MaxBytesHandler@4193": [
+          "HandlerFunc",
+          "MaxBytesReader",
+          "ServeHTTP"
+        ],
+        "NewServeMux@2608": [],
+        "NotFound@2347": [
+          "Error"
+        ],
+        "NotFoundHandler@2351": [
+          "HandlerFunc"
+        ],
+        "Push@4009": [
+          "Push"
+        ],
+        "Read@4141": [
+          "Read",
+          "Printf",
+          "len"
+        ],
+        "Read@804": [
+          "Read",
+          "lock",
+          "unlock",
+          "hijacked",
+          "panic",
+          "hitReadLimit",
+          "len",
+          "int64",
+          "handleReadErrorLocked",
+          "Broadcast"
+        ],
+        "Read@964": [
+          "Read",
+          "Load",
+          "Lock",
+          "WriteString",
+          "Flush",
+          "Store",
+          "Unlock"
+        ],
+        "ReadFrom@590": [
+          "ReadFrom",
+          "getCopyBuf",
+          "putCopyBuf",
+          "CopyBuffer",
+          "LimitReader",
+          "Flush",
+          "flush",
+          "bodyAllowed",
+          "Read"
+        ],
+        "Redirect@2392": [
+          "Parse",
+          "EscapedPath",
+          "Split",
+          "Index",
+          "HasSuffix",
+          "Clean",
+          "Header",
+          "Set",
+          "hexEscapeNonASCII",
+          "WriteHeader",
+          "htmlEscape",
+          "StatusText",
+          "Fprintln"
+        ],
+        "RedirectHandler@2477": [],
+        "RegisterOnShutdown@3230": [
+          "Lock",
+          "append",
+          "Unlock"
+        ],
+        "Serve@2965": [
+          "Serve"
+        ],
+        "Serve@3441": [
+          "fn",
+          "Close",
+          "setupHTTP2_Serve",
+          "trackListener",
+          "Background",
+          "BaseContext",
+          "panic",
+          "WithValue",
+          "Accept",
+          "shuttingDown",
+          "Temporary",
+          "logf",
+          "Sleep",
+          "cc",
+          "newConn",
+          "setState",
+          "serve"
+        ],
+        "ServeHTTP@2154": [
+          "ServeHTTP",
+          "RemoteAddr",
+          "String"
+        ],
+        "ServeHTTP@2310": [
+          "f"
+        ],
+        "ServeHTTP@2467": [
+          "Redirect"
+        ],
+        "ServeHTTP@2839": [
+          "ServeHTTP",
+          "ProtoAtLeast",
+          "Header",
+          "Set",
+          "WriteHeader",
+          "findHandler"
+        ],
+        "ServeHTTP@3339": [
+          "ServeHTTP"
+        ],
+        "ServeHTTP@3762": [
+          "ServeHTTP"
+        ],
+        "ServeHTTP@3942": [
+          "ServeHTTP",
+          "WithTimeout",
+          "Context",
+          "cancelCtx",
+          "WithContext",
+          "make",
+          "recover",
+          "close",
+          "panic",
+          "Lock",
+          "Unlock",
+          "Header",
+          "Copy",
+          "WriteHeader",
+          "Write",
+          "Bytes",
+          "Done",
+          "Err",
+          "WriteString",
+          "errorBody"
+        ],
+        "ServeHTTP@4071": [
+          "Header",
+          "Set",
+          "MaxBytesReader",
+          "Copy"
+        ],
+        "ServeHTTP@4099": [
+          "ServeHTTP",
+          "ConnectionState",
+          "RemoteAddr",
+          "String"
+        ],
+        "ServeTLS@2982": [
+          "ServeTLS"
+        ],
+        "ServeTLS@3535": [
+          "setupHTTP2_ServeTLS",
+          "setupTLSConfig",
+          "adjustNextProtos",
+          "protocols",
+          "NewListener",
+          "Serve"
+        ],
+        "SetKeepAlivesEnabled@3691": [
+          "Store",
+          "closeIdleConns"
+        ],
+        "SetReadDeadline@500": [
+          "SetReadDeadline"
+        ],
+        "SetWriteDeadline@504": [
+          "SetWriteDeadline"
+        ],
+        "Shutdown@3187": [
+          "Store",
+          "Lock",
+          "closeListenersLocked",
+          "f",
+          "Unlock",
+          "Wait",
+          "Duration",
+          "IntN",
+          "int",
+          "NewTimer",
+          "nextPollInterval",
+          "Stop",
+          "closeIdleConns",
+          "Done",
+          "Err",
+          "Reset"
+        ],
+        "String@3320": [],
+        "StripPrefix@2359": [
+          "HandlerFunc",
+          "TrimPrefix",
+          "len",
+          "new",
+          "ServeHTTP",
+          "NotFound"
+        ],
+        "TLSConfig@3774": [],
+        "TimeoutHandler@3913": [],
+        "UnencryptedNetConn@2171": [],
+        "Write@1254": [
+          "Write",
+          "WriteString"
+        ],
+        "Write@1645": [
+          "write",
+          "len"
+        ],
+        "Write@377": [
+          "Write",
+          "writeHeader",
+          "len",
+          "Fprintf",
+          "Close"
+        ],
+        "Write@4018": [
+          "Write",
+          "Lock",
+          "Unlock",
+          "writeHeaderLocked"
+        ],
+        "Write@4134": [
+          "Write",
+          "Printf",
+          "len"
+        ],
+        "Write@4162": [
+          "Write",
+          "cancelCtx"
+        ],
+        "WriteHeader@1174": [
+          "hijacked",
+          "relevantCaller",
+          "logf",
+          "Base",
+          "checkWriteHeaderCode",
+          "disableWriteContinue",
+          "writeStatusLine",
+          "ProtoAtLeast",
+          "WriteSubset",
+          "Write",
+          "Flush",
+          "Clone",
+          "get",
+          "ParseInt",
+          "Del"
+        ],
+        "WriteHeader@4047": [
+          "Lock",
+          "Unlock",
+          "writeHeaderLocked"
+        ],
+        "WriteString@1649": [
+          "write",
+          "len"
+        ],
+        "abortPendingRead@766": [
+          "lock",
+          "unlock",
+          "SetReadDeadline",
+          "Wait"
+        ],
+        "adjustNextProtos@3591": [
+          "Clone",
+          "DeleteFunc",
+          "HTTP1",
+          "SetHTTP1",
+          "HTTP2",
+          "SetHTTP2",
+          "append"
+        ],
+        "backgroundRead@726": [
+          "Read",
+          "lock",
+          "Timeout",
+          "handleReadErrorLocked",
+          "unlock",
+          "Broadcast"
+        ],
+        "badRequestError@1883": [],
+        "badServeHTTP@3351": [],
+        "bodyAllowed@1604": [
+          "panic",
+          "bodyAllowedForStatus"
+        ],
+        "bufioWriterPool@872": [],
+        "checkWriteHeaderCode@1139": [
+          "panic",
+          "Sprintf"
+        ],
+        "cleanPath@2618": [
+          "Clean",
+          "len",
+          "HasPrefix"
+        ],
+        "close@1779": [
+          "finalFlush",
+          "Close"
+        ],
+        "close@4066": [
+          "Close"
+        ],
+        "close@409": [
+          "writeHeader",
+          "WriteString",
+          "finalTrailers",
+          "Write"
+        ],
+        "closeIdleConns@3238": [
+          "Lock",
+          "Unlock",
+          "getState",
+          "Now",
+          "Unix",
+          "Close",
+          "delete"
+        ],
+        "closeListenersLocked@3262": [
+          "Close"
+        ],
+        "closeNotify@2264": [
+          "Lock",
+          "Unlock"
+        ],
+        "closeWriteAndWait@1809": [
+          "finalFlush",
+          "CloseWrite",
+          "Sleep"
+        ],
+        "closedRequestBodyEarly@1740": [
+          "didEarlyClose"
+        ],
+        "declareTrailer@554": [
+          "CanonicalHeaderKey",
+          "ValidTrailerHeader",
+          "append"
+        ],
+        "disableWriteContinue@575": [
+          "Lock",
+          "Store",
+          "Unlock"
+        ],
+        "doKeepAlives@3679": [
+          "Load",
+          "shuttingDown"
+        ],
+        "errorBody@3935": [],
+        "exactMatch@2797": [
+          "lastSegment",
+          "len",
+          "Count"
+        ],
+        "finalFlush@1761": [
+          "putBufioReader",
+          "Flush",
+          "putBufioWriter"
+        ],
+        "finalTrailers@530": [
+          "CutPrefix",
+          "make",
+          "Add"
+        ],
+        "findHandler@2684": [
+          "EscapedPath",
+          "matchOrRedirect",
+          "RedirectHandler",
+          "String",
+          "stripHostPort",
+          "cleanPath",
+          "matchingMethods",
+          "len",
+          "HandlerFunc",
+          "Header",
+          "Set",
+          "Join",
+          "Error",
+          "StatusText",
+          "NotFoundHandler"
+        ],
+        "finishRequest@1689": [
+          "Store",
+          "WriteHeader",
+          "Flush",
+          "putBufioWriter",
+          "close",
+          "abortPendingRead",
+          "Close",
+          "RemoveAll"
+        ],
+        "flush@402": [
+          "writeHeader",
+          "Flush"
+        ],
+        "foreachHeaderElement@1565": [
+          "TrimString",
+          "Contains",
+          "fn",
+          "SplitSeq"
+        ],
+        "getCopyBuf@861": [
+          "Get"
+        ],
+        "getState@1875": [
+          "Load",
+          "ConnState",
+          "int64"
+        ],
+        "handleReadErrorLocked@794": [
+          "cancelCtx",
+          "Load",
+          "closeNotify"
+        ],
+        "hijackLocked@318": [
+          "abortPendingRead",
+          "SetDeadline",
+          "Peek",
+          "Buffered",
+          "Errorf",
+          "Reset",
+          "NewReadWriter",
+          "setState"
+        ],
+        "hijacked@311": [
+          "Lock",
+          "Unlock"
+        ],
+        "hitReadLimit@782": [],
+        "htmlEscape@2457": [
+          "Replace"
+        ],
+        "http1ServerSupportsRequest@1102": [],
+        "idleTimeout@3665": [],
+        "initialReadLimitSize@929": [
+          "int64",
+          "maxHeaderBytes"
+        ],
+        "isCommonNetReadError@1904": [
+          "Timeout"
+        ],
+        "lock@697": [
+          "Lock",
+          "NewCond"
+        ],
+        "logf@3704": [
+          "Printf"
+        ],
+        "logf@3715": [
+          "Context",
+          "Value",
+          "Printf"
+        ],
+        "matchOrRedirect@2746": [
+          "RLock",
+          "RUnlock",
+          "match",
+          "exactMatch",
+          "HasSuffix",
+          "cleanPath"
+        ],
+        "matchingMethods@2823": [
+          "matchingMethods",
+          "RLock",
+          "RUnlock",
+          "HasSuffix",
+          "Sorted",
+          "Keys"
+        ],
+        "maxHeaderBytes@922": [],
+        "maybeServeUnencryptedHTTP2@2183": [
+          "setReadLimit",
+          "int64",
+          "len",
+          "Buffered",
+          "Peek",
+          "setInfiniteReadLimit",
+          "Equal",
+          "hasPreface",
+          "byte",
+          "setState",
+          "fn",
+          "unencryptedTLSConn"
+        ],
+        "newBufioReader@882": [
+          "Get",
+          "Reset",
+          "NewReader"
+        ],
+        "newBufioWriterSize@898": [
+          "bufioWriterPool",
+          "Get",
+          "Reset",
+          "NewWriterSize"
+        ],
+        "newConn@659": [
+          "newLoggingConn"
+        ],
+        "newLoggingConn@4124": [
+          "Lock",
+          "Unlock",
+          "Sprintf"
+        ],
+        "numLeadingCRorLF@4171": [],
+        "onceSetNextProtoDefaults@3881": [
+          "protocols",
+          "HTTP2",
+          "UnencryptedHTTP2",
+          "Value",
+          "IncNonDefault",
+          "configureHTTP2"
+        ],
+        "onceSetNextProtoDefaults_Serve@3870": [
+          "shouldConfigureHTTP2ForServe",
+          "onceSetNextProtoDefaults"
+        ],
+        "protocols@3555": [
+          "empty",
+          "SetHTTP1",
+          "Value",
+          "SetHTTP2"
+        ],
+        "putBufioReader@893": [
+          "Reset",
+          "Put"
+        ],
+        "putBufioWriter@910": [
+          "Reset",
+          "bufioWriterPool",
+          "Available",
+          "Put"
+        ],
+        "putCopyBuf@865": [
+          "len",
+          "panic",
+          "Put",
+          "byte"
+        ],
+        "readHeaderTimeout@3672": [],
+        "readRequest@1001": [
+          "hijacked",
+          "Now",
+          "readHeaderTimeout",
+          "Add",
+          "SetReadDeadline",
+          "SetWriteDeadline",
+          "setReadLimit",
+          "initialReadLimitSize",
+          "Peek",
+          "Discard",
+          "numLeadingCRorLF",
+          "hitReadLimit",
+          "http1ServerSupportsRequest",
+          "setInfiniteReadLimit",
+          "isH2Upgrade",
+          "ProtoAtLeast",
+          "len",
+          "badRequestError",
+          "ValidHostHeader",
+          "ValidHeaderFieldName",
+          "ValidHeaderFieldValue",
+          "delete",
+          "WithCancel",
+          "Equal",
+          "make",
+          "wantsHttp10KeepAlive",
+          "wantsClose",
+          "newBufioWriterSize"
+        ],
+        "register@2905": [
+          "registerErr",
+          "panic"
+        ],
+        "registerErr@2911": [
+          "New",
+          "parsePattern",
+          "Errorf",
+          "Caller",
+          "Sprintf",
+          "Lock",
+          "Unlock",
+          "possiblyConflictingPatterns",
+          "conflictsWith",
+          "describeConflict",
+          "addPattern"
+        ],
+        "registerOnHitEOF@2276": [
+          "registerOnHitEOF",
+          "panic",
+          "Sprintf"
+        ],
+        "releaseConn@706": [
+          "lock",
+          "unlock"
+        ],
+        "relevantCaller@1157": [
+          "make",
+          "Callers",
+          "CallersFrames",
+          "Next",
+          "HasPrefix"
+        ],
+        "requestBodyRemains@2289": [
+          "bodyRemains",
+          "panic",
+          "Sprintf"
+        ],
+        "requestTooLarge@565": [
+          "Header",
+          "Set"
+        ],
+        "sendExpectationFailed@2206": [
+          "Header",
+          "Set",
+          "WriteHeader",
+          "finishRequest"
+        ],
+        "serve@1922": [
+          "RemoteAddr",
+          "String",
+          "WithValue",
+          "LocalAddr",
+          "recover",
+          "make",
+          "Stack",
+          "logf",
+          "cancelCtx",
+          "disableWriteContinue",
+          "hijacked",
+          "abortPendingRead",
+          "Close",
+          "close",
+          "setState",
+          "tlsHandshakeTimeout",
+          "Now",
+          "Add",
+          "SetReadDeadline",
+          "SetWriteDeadline",
+          "HandshakeContext",
+          "tlsRecordHeaderLooksLikeHTTP",
+          "WriteString",
+          "Error",
+          "new",
+          "ConnectionState",
+          "validNextProto",
+          "fn",
+          "WithCancel",
+          "newBufioReader",
+          "newBufioWriterSize",
+          "protocols",
+          "UnencryptedHTTP2",
+          "maybeServeUnencryptedHTTP2",
+          "HTTP1",
+          "readRequest",
+          "initialReadLimitSize",
+          "shuttingDown",
+          "Fprintf",
+          "closeWriteAndWait",
+          "isUnsupportedTEError",
+          "StatusText",
+          "isCommonNetReadError",
+          "expectsContinue",
+          "ProtoAtLeast",
+          "Store",
+          "get",
+          "sendExpectationFailed",
+          "requestBodyRemains",
+          "registerOnHitEOF",
+          "startBackgroundRead",
+          "ServeHTTP",
+          "releaseConn",
+          "finishRequest",
+          "shouldReuseConnection",
+          "closedRequestBodyEarly",
+          "doKeepAlives",
+          "idleTimeout",
+          "Peek"
+        ],
+        "setInfiniteReadLimit@781": [],
+        "setReadLimit@780": [],
+        "setState@1854": [
+          "trackConn",
+          "panic",
+          "uint64",
+          "Now",
+          "Unix",
+          "Store",
+          "hook"
+        ],
+        "setupHTTP2_Serve@3865": [
+          "Do"
+        ],
+        "setupHTTP2_ServeTLS@3852": [
+          "Do"
+        ],
+        "setupTLSConfig@3505": [
+          "cloneTLSConfig",
+          "len",
+          "make",
+          "LoadX509KeyPair"
+        ],
+        "shouldConfigureHTTP2ForServe@3404": [
+          "protocols",
+          "UnencryptedHTTP2",
+          "Contains"
+        ],
+        "shouldReuseConnection@1714": [
+          "bodyAllowed",
+          "closedRequestBodyEarly"
+        ],
+        "shuttingDown@3683": [
+          "Load"
+        ],
+        "startBackgroundRead@712": [
+          "lock",
+          "unlock",
+          "panic",
+          "SetReadDeadline",
+          "backgroundRead"
+        ],
+        "stripHostPort@2640": [
+          "Contains",
+          "SplitHostPort"
+        ],
+        "tlsHandshakeTimeout@938": [],
+        "tlsRecordHeaderLooksLikeHTTP@4184": [
+          "string"
+        ],
+        "trackConn@3652": [
+          "Lock",
+          "Unlock",
+          "make",
+          "delete"
+        ],
+        "trackListener@3633": [
+          "Lock",
+          "Unlock",
+          "make",
+          "shuttingDown",
+          "Add",
+          "delete",
+          "Done"
+        ],
+        "unencryptedTLSConn@2175": [
+          "Client"
+        ],
+        "unlock@704": [
+          "Unlock"
+        ],
+        "validNextProto@1841": [],
+        "write@1654": [
+          "hijacked",
+          "relevantCaller",
+          "logf",
+          "Base",
+          "Load",
+          "disableWriteContinue",
+          "WriteHeader",
+          "bodyAllowed",
+          "int64",
+          "Write",
+          "WriteString"
+        ],
+        "writeHeader@1283": [
+          "doKeepAlives",
+          "Del",
+          "make",
+          "HasPrefix",
+          "foreachHeaderElement",
+          "get",
+          "Load",
+          "bodyAllowedForStatus",
+          "has",
+          "len",
+          "int64",
+          "AppendInt",
+          "ProtoAtLeast",
+          "Lock",
+          "unreadDataSizeLocked",
+          "Unlock",
+          "CopyN",
+          "Close",
+          "requestTooLarge",
+          "delHeader",
+          "Get",
+          "DetectContentType",
+          "suppressedHeaders",
+          "Now",
+          "UTC",
+          "AppendFormat",
+          "logf",
+          "hasToken",
+          "isProtocolSwitchResponse",
+          "writeStatusLine",
+          "WriteSubset",
+          "Write"
+        ],
+        "writeHeaderLocked@4030": [
+          "checkWriteHeaderCode",
+          "relevantCaller",
+          "logf",
+          "Base"
+        ],
+        "writeStatusLine@1585": [
+          "WriteString",
+          "StatusText",
+          "Write",
+          "AppendInt",
+          "int64",
+          "WriteByte",
+          "Fprintf"
+        ]
+      },
+      "go/core/syscall_linux.go": {
+        "Accept4@691": [
+          "accept4",
+          "panic",
+          "anyToSockaddr",
+          "Close"
+        ],
+        "Accept@687": [
+          "Accept4"
+        ],
+        "Access@109": [
+          "Faccessat"
+        ],
+        "AllThreadsSyscall6@1135": [
+          "runtime_doAllThreadsSyscall",
+          "Errno"
+        ],
+        "AllThreadsSyscall@1123": [
+          "runtime_doAllThreadsSyscall",
+          "Errno"
+        ],
+        "BindToDevice@844": [
+          "SetsockoptString"
+        ],
+        "Chmod@113": [
+          "Fchmodat"
+        ],
+        "Chown@117": [
+          "Fchownat"
+        ],
+        "Continued@475": [],
+        "CoreDump@477": [
+          "Signaled"
+        ],
+        "Creat@121": [
+          "Open"
+        ],
+        "EpollCreate@125": [
+          "EpollCreate1"
+        ],
+        "ExitStatus@479": [
+          "Exited",
+          "int"
+        ],
+        "Exited@469": [],
+        "Faccessat@154": [
+          "faccessat",
+          "faccessat2",
+          "fstatat",
+          "Geteuid",
+          "isCapDacOverrideSet",
+          "Getuid",
+          "uint32",
+          "Getegid",
+          "Getgid",
+          "isGroupMember",
+          "int"
+        ],
+        "Fchmodat@246": [
+          "fchmodat2",
+          "fchmodat"
+        ],
+        "Futimes@361": [
+          "Utimes",
+          "Itoa"
+        ],
+        "Futimesat@354": [
+          "len",
+          "futimesat",
+          "Timeval",
+          "Pointer"
+        ],
+        "Getgroups@391": [
+          "getgroups",
+          "make",
+          "int"
+        ],
+        "Getpgrp@1069": [
+          "Getpgid"
+        ],
+        "Getrlimit@1293": [
+          "prlimit1"
+        ],
+        "Getsockname@709": [
+          "getsockname",
+          "anyToSockaddr"
+        ],
+        "GetsockoptICMPv6Filter@752": [
+          "_Socklen",
+          "getsockopt",
+          "Pointer"
+        ],
+        "GetsockoptIPMreq@724": [
+          "_Socklen",
+          "getsockopt",
+          "Pointer"
+        ],
+        "GetsockoptIPMreqn@731": [
+          "_Socklen",
+          "getsockopt",
+          "Pointer"
+        ],
+        "GetsockoptIPv6MTUInfo@745": [
+          "_Socklen",
+          "getsockopt",
+          "Pointer"
+        ],
+        "GetsockoptIPv6Mreq@738": [
+          "_Socklen",
+          "getsockopt",
+          "Pointer"
+        ],
+        "GetsockoptInet4Addr@718": [
+          "_Socklen",
+          "getsockopt",
+          "Pointer"
+        ],
+        "GetsockoptUcred@759": [
+          "_Socklen",
+          "getsockopt",
+          "Pointer"
+        ],
+        "Getwd@371": [
+          "Getcwd",
+          "len",
+          "string"
+        ],
+        "Link@267": [
+          "linkat"
+        ],
+        "Mkdir@271": [
+          "Mkdirat"
+        ],
+        "Mkfifo@518": [
+          "Mknod"
+        ],
+        "Mknod@275": [
+          "Mknodat"
+        ],
+        "Mmap@1278": [
+          "Mmap"
+        ],
+        "Mount@1029": [
+          "mount",
+          "BytePtrFromString"
+        ],
+        "Munmap@1282": [
+          "Munmap"
+        ],
+        "Open@279": [
+          "openat"
+        ],
+        "Openat@285": [
+          "openat"
+        ],
+        "Pipe2@295": [
+          "len",
+          "pipe2",
+          "int"
+        ],
+        "Pipe@289": [
+          "Pipe2"
+        ],
+        "PtraceAttach@997": [
+          "ptrace"
+        ],
+        "PtraceCont@987": [
+          "ptrace",
+          "uintptr"
+        ],
+        "PtraceDetach@999": [
+          "ptrace"
+        ],
+        "PtraceGetEventMsg@980": [
+          "ptracePtr",
+          "Pointer",
+          "uint"
+        ],
+        "PtraceGetRegs@962": [
+          "byte",
+          "Pointer",
+          "SetLen",
+          "int",
+          "Sizeof",
+          "ptracePtr",
+          "uintptr"
+        ],
+        "PtracePeekData@895": [
+          "ptracePeek"
+        ],
+        "PtracePeekText@891": [
+          "ptracePeek"
+        ],
+        "PtracePokeData@954": [
+          "ptracePoke"
+        ],
+        "PtracePokeText@950": [
+          "ptracePoke"
+        ],
+        "PtraceSetOptions@976": [
+          "ptrace",
+          "uintptr"
+        ],
+        "PtraceSetRegs@969": [
+          "byte",
+          "Pointer",
+          "SetLen",
+          "int",
+          "Sizeof",
+          "ptracePtr",
+          "uintptr"
+        ],
+        "PtraceSingleStep@995": [
+          "ptrace"
+        ],
+        "PtraceSyscall@991": [
+          "ptrace",
+          "uintptr"
+        ],
+        "RawSyscall6@63": [
+          "Syscall6",
+          "Errno"
+        ],
+        "RawSyscall@55": [
+          "RawSyscall6"
+        ],
+        "ReadDirent@1007": [
+          "Getdents"
+        ],
+        "Readlink@310": [
+          "readlinkat"
+        ],
+        "Reboot@1003": [
+          "reboot"
+        ],
+        "Rename@314": [
+          "Renameat"
+        ],
+        "Rmdir@318": [
+          "unlinkat"
+        ],
+        "Setegid@1152": [
+          "AllThreadsSyscall",
+          "uintptr",
+          "errnoErr",
+          "cgocaller",
+          "Errno"
+        ],
+        "Seteuid@1165": [
+          "AllThreadsSyscall",
+          "uintptr",
+          "errnoErr",
+          "cgocaller",
+          "Errno"
+        ],
+        "Setgid@1178": [
+          "AllThreadsSyscall",
+          "uintptr",
+          "errnoErr",
+          "cgocaller",
+          "Errno"
+        ],
+        "Setgroups@419": [
+          "uintptr",
+          "len",
+          "AllThreadsSyscall",
+          "errnoErr",
+          "cgocaller",
+          "Errno",
+          "make",
+          "_Gid_t",
+          "Pointer"
+        ],
+        "Setregid@1191": [
+          "AllThreadsSyscall",
+          "uintptr",
+          "errnoErr",
+          "cgocaller",
+          "Errno"
+        ],
+        "Setresgid@1204": [
+          "AllThreadsSyscall",
+          "uintptr",
+          "errnoErr",
+          "cgocaller",
+          "Errno"
+        ],
+        "Setresuid@1217": [
+          "AllThreadsSyscall",
+          "uintptr",
+          "errnoErr",
+          "cgocaller",
+          "Errno"
+        ],
+        "Setreuid@1230": [
+          "AllThreadsSyscall",
+          "uintptr",
+          "errnoErr",
+          "cgocaller",
+          "Errno"
+        ],
+        "SetsockoptIPMreqn@766": [
+          "setsockopt",
+          "Pointer",
+          "Sizeof"
+        ],
+        "Setuid@1243": [
+          "AllThreadsSyscall",
+          "uintptr",
+          "errnoErr",
+          "cgocaller",
+          "Errno"
+        ],
+        "Signal@486": [
+          "Signaled"
+        ],
+        "Signaled@471": [],
+        "StopSignal@493": [
+          "Stopped",
+          "Signal"
+        ],
+        "Stopped@473": [],
+        "Symlink@324": [
+          "symlinkat"
+        ],
+        "Syscall6@95": [
+          "runtime_entersyscall",
+          "RawSyscall6",
+          "runtime_exitsyscall"
+        ],
+        "Syscall@73": [
+          "runtime_entersyscall",
+          "RawSyscall6",
+          "runtime_exitsyscall"
+        ],
+        "TrapCause@500": [
+          "StopSignal",
+          "int"
+        ],
+        "Unlink@328": [
+          "unlinkat"
+        ],
+        "Unlinkat@334": [
+          "unlinkat"
+        ],
+        "Utimes@338": [
+          "len",
+          "utimes",
+          "Timeval",
+          "Pointer"
+        ],
+        "UtimesNano@347": [
+          "len",
+          "utimensat",
+          "Timespec",
+          "Pointer"
+        ],
+        "Wait4@509": [
+          "wait4",
+          "WaitStatus"
+        ],
+        "anyToSockaddr@621": [
+          "RawSockaddrNetlink",
+          "Pointer",
+          "new",
+          "RawSockaddrLinklayer",
+          "int",
+          "RawSockaddrUnix",
+          "len",
+          "string",
+          "Slice",
+          "byte",
+          "RawSockaddrInet4",
+          "RawSockaddrInet6"
+        ],
+        "cgocaller@1146": [],
+        "direntIno@1011": [
+          "readInt",
+          "Offsetof",
+          "Sizeof"
+        ],
+        "direntNamlen@1019": [
+          "direntReclen",
+          "uint64",
+          "Offsetof"
+        ],
+        "direntReclen@1015": [
+          "readInt",
+          "Offsetof",
+          "Sizeof"
+        ],
+        "isCapDacOverrideSet@141": [
+          "RawSyscall",
+          "uintptr",
+          "Pointer",
+          "capToMask"
+        ],
+        "isGroupMember@132": [
+          "Getgroups",
+          "Contains"
+        ],
+        "prlimit@1311": [
+          "prlimit1",
+          "Getpid",
+          "Store"
+        ],
+        "ptracePeek@851": [
+          "ptracePtr",
+          "Pointer",
+          "copy",
+          "len",
+          "uintptr"
+        ],
+        "ptracePoke@899": [
+          "ptracePtr",
+          "Pointer",
+          "copy",
+          "uintptr",
+          "ptrace",
+          "len"
+        ],
+        "rawSyscallNoError@102": [],
+        "rawVforkSyscall@103": [],
+        "recvmsgRaw@770": [
+          "byte",
+          "Pointer",
+          "uint32",
+          "len",
+          "SetLen",
+          "GetsockoptInt",
+          "SetControllen",
+          "recvmsg",
+          "int"
+        ],
+        "runtime_doAllThreadsSyscall@1104": [],
+        "runtime_entersyscall@30": [],
+        "runtime_exitsyscall@33": [],
+        "sendmsgN@806": [
+          "byte",
+          "uint32",
+          "len",
+          "SetLen",
+          "GetsockoptInt",
+          "SetControllen",
+          "sendmsg"
+        ],
+        "setrlimit@1300": [
+          "prlimit1"
+        ],
+        "sockaddr@522": [
+          "byte",
+          "Pointer"
+        ],
+        "sockaddr@534": [
+          "byte",
+          "Pointer"
+        ],
+        "sockaddr@547": [
+          "len",
+          "int8",
+          "_Socklen",
+          "Pointer"
+        ],
+        "sockaddr@591": [
+          "int32",
+          "Pointer"
+        ],
+        "sockaddr@613": [
+          "Pointer"
+        ]
+      },
+      "go/core/value.go": {
+        "Addr@269": [
+          "panic",
+          "ptrTo",
+          "typ",
+          "flag"
+        ],
+        "Append@2800": [
+          "mustBe",
+          "Len",
+          "extendSlice",
+          "len",
+          "Index",
+          "Set"
+        ],
+        "AppendSlice@2812": [
+          "mustBe",
+          "typesMustMatch",
+          "Type",
+          "Elem",
+          "Len",
+          "extendSlice",
+          "Copy",
+          "Slice"
+        ],
+        "Bool@281": [
+          "kind",
+          "panicNotBool",
+          "bool"
+        ],
+        "Bytes@298": [
+          "byte",
+          "bytesSlow"
+        ],
+        "Call@366": [
+          "mustBe",
+          "mustBeExported",
+          "call"
+        ],
+        "CallSlice@380": [
+          "mustBe",
+          "mustBeExported",
+          "call"
+        ],
+        "CanAddr@344": [],
+        "CanComplex@1194": [
+          "kind"
+        ],
+        "CanConvert@3269": [
+          "Type",
+          "ConvertibleTo",
+          "Kind",
+          "Len",
+          "Elem"
+        ],
+        "CanFloat@1374": [
+          "kind"
+        ],
+        "CanInt@1445": [
+          "kind"
+        ],
+        "CanInterface@1475": [
+          "panic"
+        ],
+        "CanSet@353": [],
+        "CanUint@2542": [
+          "kind"
+        ],
+        "Cap@1155": [
+          "kind",
+          "Slice",
+          "capNonSlice"
+        ],
+        "Clear@2785": [
+          "Kind",
+          "Slice",
+          "sliceType",
+          "Pointer",
+          "typ",
+          "typedarrayclear",
+          "mapclear",
+          "pointer",
+          "panic"
+        ],
+        "Close@1182": [
+          "mustBe",
+          "mustBeExported",
+          "chanType",
+          "Pointer",
+          "typ",
+          "ChanDir",
+          "panic",
+          "chanclose",
+          "pointer"
+        ],
+        "Comparable@3294": [
+          "Comparable",
+          "Kind",
+          "Type",
+          "Elem",
+          "Len",
+          "Index",
+          "IsNil",
+          "Fields"
+        ],
+        "Complex@1205": [
+          "kind",
+          "complex128",
+          "complex64",
+          "panic"
+        ],
+        "Convert@3256": [
+          "makeMethodValue",
+          "convertOp",
+          "common",
+          "typ",
+          "panic",
+          "stringFor",
+          "String",
+          "op"
+        ],
+        "Copy@2831": [
+          "kind",
+          "panic",
+          "mustBeAssignable",
+          "mustBeExported",
+          "typ",
+          "Elem",
+          "Kind",
+          "typesMustMatch",
+          "toType",
+          "Len",
+          "Slice",
+          "String",
+          "typedslicecopy",
+          "Common"
+        ],
+        "Elem@1220": [
+          "kind",
+          "unpackEface",
+          "packIfaceValueIntoEmptyIface",
+          "ro",
+          "typ",
+          "IsDirectIface",
+          "verifyNotInHeapPtr",
+          "uintptr",
+          "panic",
+          "Pointer",
+          "ptrType",
+          "flag",
+          "Kind"
+        ],
+        "Equal@3336": [
+          "Equal",
+          "Kind",
+          "Elem",
+          "IsValid",
+          "Type",
+          "panic",
+          "Bool",
+          "Int",
+          "Uint",
+          "Float",
+          "Complex",
+          "String",
+          "Pointer",
+          "Len",
+          "Comparable",
+          "Index",
+          "NumField",
+          "Field"
+        ],
+        "Error@179": [
+          "String"
+        ],
+        "Field@1264": [
+          "kind",
+          "panic",
+          "structType",
+          "Pointer",
+          "typ",
+          "uint",
+          "len",
+          "flag",
+          "Kind",
+          "IsExported",
+          "Embedded",
+          "Size",
+          "add"
+        ],
+        "FieldByIndex@1309": [
+          "len",
+          "Field",
+          "mustBe",
+          "Kind",
+          "typ",
+          "Elem",
+          "IsNil",
+          "panic"
+        ],
+        "FieldByIndexErr@1332": [
+          "len",
+          "Field",
+          "mustBe",
+          "Kind",
+          "typ",
+          "Elem",
+          "IsNil",
+          "New",
+          "nameFor"
+        ],
+        "FieldByName@1354": [
+          "FieldByName",
+          "mustBe",
+          "toRType",
+          "typ",
+          "FieldByIndex"
+        ],
+        "FieldByNameFunc@1366": [
+          "FieldByNameFunc",
+          "toRType",
+          "typ",
+          "FieldByIndex"
+        ],
+        "Fields@2655": [
+          "Type",
+          "Kind",
+          "panic",
+          "String",
+          "NumField",
+          "yield",
+          "Field"
+        ],
+        "Float@1385": [
+          "kind",
+          "float64",
+          "float32",
+          "panic"
+        ],
+        "Grow@2741": [
+          "mustBeAssignable",
+          "mustBe",
+          "grow"
+        ],
+        "Index@1400": [
+          "kind",
+          "arrayType",
+          "Pointer",
+          "typ",
+          "uint",
+          "panic",
+          "uintptr",
+          "Size",
+          "add",
+          "ro",
+          "flag",
+          "Kind",
+          "Slice",
+          "sliceType",
+          "arrayAt",
+          "String"
+        ],
+        "Indirect@3145": [
+          "Kind",
+          "Elem"
+        ],
+        "Int@1456": [
+          "kind",
+          "int64",
+          "int",
+          "int8",
+          "int16",
+          "int32",
+          "panic"
+        ],
+        "Interface@1489": [
+          "valueInterface"
+        ],
+        "InterfaceData@1624": [
+          "mustBe",
+          "escapes",
+          "uintptr"
+        ],
+        "IsNil@1643": [
+          "kind",
+          "Pointer",
+          "panic"
+        ],
+        "IsValid@1668": [],
+        "IsZero@1674": [
+          "IsZero",
+          "kind",
+          "Bool",
+          "Int",
+          "Uint",
+          "Float",
+          "Complex",
+          "Pointer",
+          "ArrayType",
+          "typ",
+          "Size",
+          "Equal",
+          "NoEscape",
+          "isZero",
+          "Slice",
+          "byte",
+          "int",
+          "Index",
+          "IsNil",
+          "Len",
+          "StructType",
+          "NumField",
+          "Field",
+          "Type",
+          "panic",
+          "Kind"
+        ],
+        "Kind@1855": [
+          "kind"
+        ],
+        "Len@1861": [
+          "kind",
+          "Slice",
+          "lenNonSlice"
+        ],
+        "MakeChan@3111": [
+          "Kind",
+          "panic",
+          "ChanDir",
+          "common",
+          "makechan",
+          "flag"
+        ],
+        "MakeMap@3127": [
+          "MakeMapWithSize"
+        ],
+        "MakeMapWithSize@3133": [
+          "Kind",
+          "panic",
+          "common",
+          "makemap",
+          "flag"
+        ],
+        "MakeSlice@3082": [
+          "Kind",
+          "panic",
+          "unsafe_NewArray",
+          "Elem",
+          "Pointer",
+          "flag"
+        ],
+        "Method@1910": [
+          "typ",
+          "panic",
+          "uint",
+          "toRType",
+          "NumMethod",
+          "Kind",
+          "IsNil",
+          "ro",
+          "flag"
+        ],
+        "MethodByName@1950": [
+          "MethodByName",
+          "typ",
+          "panic",
+          "toRType",
+          "Method"
+        ],
+        "Methods@2680": [
+          "Type",
+          "NumMethod",
+          "yield",
+          "Method"
+        ],
+        "New@3189": [
+          "panic",
+          "ptrTo",
+          "IsDirectIface",
+          "unsafe_New",
+          "flag"
+        ],
+        "NewAt@3206": [
+          "flag",
+          "ptrTo"
+        ],
+        "NumField@1966": [
+          "mustBe",
+          "structType",
+          "Pointer",
+          "typ",
+          "len"
+        ],
+        "NumMethod@1931": [
+          "NumMethod",
+          "typ",
+          "panic",
+          "toRType"
+        ],
+        "OverflowComplex@1974": [
+          "kind",
+          "overflowFloat32",
+          "real",
+          "imag",
+          "panic"
+        ],
+        "OverflowFloat@1987": [
+          "kind",
+          "overflowFloat32",
+          "panic"
+        ],
+        "OverflowInt@2007": [
+          "kind",
+          "typ",
+          "Size",
+          "panic"
+        ],
+        "OverflowUint@2020": [
+          "kind",
+          "Size",
+          "panic"
+        ],
+        "Pointer@2052": [
+          "Pointer",
+          "escapes",
+          "kind",
+          "typ",
+          "Pointers",
+          "uintptr",
+          "verifyNotInHeapPtr",
+          "panic",
+          "pointer",
+          "methodValueCallCodePtr",
+          "Slice",
+          "String"
+        ],
+        "Recv@2101": [
+          "mustBe",
+          "mustBeExported",
+          "recv"
+        ],
+        "Select@2949": [
+          "len",
+          "make",
+          "select0"
+        ],
+        "Send@2134": [
+          "mustBe",
+          "mustBeExported",
+          "send"
+        ],
+        "Set@2162": [
+          "mustBeAssignable",
+          "mustBeExported",
+          "kind",
+          "assignTo",
+          "typ",
+          "Pointer",
+          "typedmemclr",
+          "typedmemmove"
+        ],
+        "SetBool@2183": [
+          "mustBeAssignable",
+          "mustBe",
+          "bool"
+        ],
+        "SetBytes@2192": [
+          "mustBeAssignable",
+          "mustBe",
+          "toRType",
+          "typ",
+          "Elem",
+          "Kind",
+          "panic",
+          "byte"
+        ],
+        "SetCap@2282": [
+          "mustBeAssignable",
+          "mustBe",
+          "Slice",
+          "panic"
+        ],
+        "SetComplex@2216": [
+          "mustBeAssignable",
+          "kind",
+          "panic",
+          "complex64",
+          "complex128"
+        ],
+        "SetFloat@2231": [
+          "mustBeAssignable",
+          "kind",
+          "panic",
+          "float32",
+          "float64"
+        ],
+        "SetInt@2246": [
+          "mustBeAssignable",
+          "kind",
+          "panic",
+          "int",
+          "int8",
+          "int16",
+          "int32",
+          "int64"
+        ],
+        "SetLen@2268": [
+          "mustBeAssignable",
+          "mustBe",
+          "Slice",
+          "uint",
+          "panic"
+        ],
+        "SetPointer@2318": [
+          "mustBeAssignable",
+          "mustBe",
+          "Pointer"
+        ],
+        "SetString@2326": [
+          "mustBeAssignable",
+          "mustBe",
+          "string"
+        ],
+        "SetUint@2295": [
+          "mustBeAssignable",
+          "kind",
+          "panic",
+          "uint",
+          "uint8",
+          "uint16",
+          "uint32",
+          "uint64",
+          "uintptr"
+        ],
+        "SetZero@1801": [
+          "mustBeAssignable",
+          "kind",
+          "bool",
+          "int",
+          "int8",
+          "int16",
+          "int32",
+          "int64",
+          "uint",
+          "uint8",
+          "uint16",
+          "uint32",
+          "uint64",
+          "uintptr",
+          "float32",
+          "float64",
+          "complex64",
+          "complex128",
+          "string",
+          "Slice",
+          "EmptyInterface",
+          "Pointer",
+          "typedmemclr",
+          "typ",
+          "panic",
+          "Kind"
+        ],
+        "Slice3@2397": [
+          "kind",
+          "panic",
+          "arrayType",
+          "Pointer",
+          "typ",
+          "int",
+          "sliceType",
+          "Slice",
+          "arrayAt",
+          "Size",
+          "ro",
+          "flag",
+          "Common"
+        ],
+        "Slice@2335": [
+          "Slice",
+          "kind",
+          "panic",
+          "arrayType",
+          "Pointer",
+          "typ",
+          "int",
+          "sliceType",
+          "String",
+          "arrayAt",
+          "Size",
+          "ro",
+          "flag",
+          "Common"
+        ],
+        "SliceAt@3104": [
+          "unsafeslice",
+          "common",
+          "SliceOf",
+          "Pointer",
+          "flag"
+        ],
+        "String@2452": [
+          "kind",
+          "string",
+          "stringNonString"
+        ],
+        "TryRecv@2474": [
+          "mustBe",
+          "mustBeExported",
+          "recv"
+        ],
+        "TrySend@2484": [
+          "mustBe",
+          "mustBeExported",
+          "send"
+        ],
+        "Type@2491": [
+          "rtype",
+          "NoEscape",
+          "Pointer",
+          "typeSlow"
+        ],
+        "TypeAssert@1529": [
+          "panic",
+          "makeMethodValue",
+          "kind",
+          "packIfaceValueIntoEmptyIface",
+          "Kind",
+          "any",
+          "Pointer",
+          "typ",
+          "CommonInterface",
+          "packEfaceData",
+          "T"
+        ],
+        "Uint@2553": [
+          "kind",
+          "uint64",
+          "uint",
+          "uint8",
+          "uint16",
+          "uint32",
+          "uintptr",
+          "panic"
+        ],
+        "UnsafeAddr@2582": [
+          "typ",
+          "panic",
+          "escapes",
+          "uintptr"
+        ],
+        "UnsafePointer@2608": [
+          "kind",
+          "typ",
+          "Pointers",
+          "verifyNotInHeapPtr",
+          "uintptr",
+          "panic",
+          "Pointer",
+          "pointer",
+          "methodValueCallCodePtr",
+          "Slice",
+          "String"
+        ],
+        "ValueOf@3154": [
+          "unpackEface"
+        ],
+        "Zero@3166": [
+          "panic",
+          "flag",
+          "Kind",
+          "IsDirectIface",
+          "Size",
+          "Pointer",
+          "unsafe_New"
+        ],
+        "abiType@2503": [
+          "typ",
+          "abiTypeSlow"
+        ],
+        "abiTypeSlow@2510": [
+          "panic",
+          "typ",
+          "int",
+          "Kind",
+          "interfaceType",
+          "Pointer",
+          "uint",
+          "len",
+          "typeOffFor",
+          "ExportedMethods"
+        ],
+        "align@931": [],
+        "arrayAt@2731": [
+          "add",
+          "uintptr"
+        ],
+        "assignTo@3217": [
+          "makeMethodValue",
+          "directlyAssignable",
+          "typ",
+          "ro",
+          "flag",
+          "Kind",
+          "implements",
+          "IsNil",
+          "valueInterface",
+          "unsafe_New",
+          "NumMethod",
+          "any",
+          "ifaceE2I",
+          "panic",
+          "stringFor"
+        ],
+        "bytesSlow@306": [
+          "kind",
+          "typ",
+          "Elem",
+          "Kind",
+          "panic",
+          "byte",
+          "CanAddr",
+          "int",
+          "arrayType",
+          "Pointer",
+          "Slice"
+        ],
+        "call@3830": [],
+        "call@390": [
+          "funcType",
+          "Pointer",
+          "typ",
+          "methodReceiver",
+          "int",
+          "panic",
+          "NumIn",
+          "IsVariadic",
+          "len",
+          "Kind",
+          "Type",
+          "In",
+          "AssignableTo",
+          "toRType",
+          "String",
+          "stringFor",
+          "MakeSlice",
+          "Elem",
+          "Index",
+          "Set",
+          "make",
+          "copy",
+          "NumOut",
+          "funcLayout",
+          "Size",
+          "Get",
+          "unsafe_New",
+          "println",
+          "dump",
+          "storeRcvr",
+          "mustBeExported",
+          "assignTo",
+          "stepsForValue",
+          "add",
+          "typedmemmove",
+          "intToReg",
+          "uintptr",
+          "floatToReg",
+          "align",
+          "Dump",
+          "GC",
+          "uint32",
+          "typedmemclr",
+          "Put",
+          "typedmemclrpartial",
+          "Out",
+          "Zero",
+          "flag",
+          "IsDirectIface",
+          "print",
+          "intFromReg",
+          "floatFromReg",
+          "call"
+        ],
+        "callMethod@954": [
+          "methodReceiver",
+          "funcLayout",
+          "Get",
+          "storeRcvr",
+          "Pointer",
+          "panic",
+          "InSlice",
+          "stepsForValue",
+          "len",
+          "typedmemmove",
+          "add",
+          "intToReg",
+          "floatToReg",
+          "intFromReg",
+          "floatFromReg",
+          "Size",
+          "align",
+          "call",
+          "uint32",
+          "memmove",
+          "typedmemclr",
+          "Put",
+          "KeepAlive"
+        ],
+        "callReflect@697": [
+          "GC",
+          "funcLayout",
+          "make",
+          "int",
+          "InSlice",
+          "Size",
+          "append",
+          "Zero",
+          "toRType",
+          "flag",
+          "Kind",
+          "stepsForValue",
+          "IsDirectIface",
+          "unsafe_New",
+          "typedmemmove",
+          "add",
+          "Pointer",
+          "intFromReg",
+          "floatFromReg",
+          "panic",
+          "print",
+          "stringFor",
+          "f",
+          "NumOut",
+          "len",
+          "OutSlice",
+          "typ",
+          "funcName",
+          "assignTo",
+          "memmove",
+          "uintptr",
+          "intToReg",
+          "floatToReg",
+          "KeepAlive"
+        ],
+        "capNonSlice@1163": [
+          "kind",
+          "typ",
+          "Len",
+          "chancap",
+          "pointer",
+          "Elem",
+          "Kind",
+          "panic"
+        ],
+        "chancap@3730": [],
+        "chanclose@3733": [],
+        "chanlen@3736": [],
+        "chanrecv@3746": [],
+        "chansend0@3749": [],
+        "chansend@3751": [
+          "contentEscapes",
+          "chansend0"
+        ],
+        "contentEscapes@3896": [
+          "escapes",
+          "any"
+        ],
+        "convertOp@3404": [
+          "Kind",
+          "Elem",
+          "specialChannelAssignability",
+          "haveIdenticalUnderlyingType",
+          "nameFor",
+          "elem",
+          "implements"
+        ],
+        "copyVal@1892": [
+          "IsDirectIface",
+          "unsafe_New",
+          "typedmemmove",
+          "Pointer"
+        ],
+        "cvtBytesString@3645": [
+          "makeString",
+          "ro",
+          "string",
+          "Bytes"
+        ],
+        "cvtComplex@3622": [
+          "makeComplex",
+          "ro",
+          "Complex"
+        ],
+        "cvtDirect@3691": [
+          "common",
+          "unsafe_New",
+          "typedmemmove",
+          "ro"
+        ],
+        "cvtFloat@3611": [
+          "Type",
+          "Kind",
+          "makeFloat32",
+          "ro",
+          "float32",
+          "makeFloat",
+          "Float"
+        ],
+        "cvtFloatInt@3591": [
+          "makeInt",
+          "ro",
+          "uint64",
+          "int64",
+          "Float"
+        ],
+        "cvtFloatUint@3596": [
+          "makeInt",
+          "ro",
+          "uint64",
+          "Float"
+        ],
+        "cvtI2I@3718": [
+          "IsNil",
+          "Zero",
+          "ro",
+          "cvtT2I",
+          "Elem"
+        ],
+        "cvtInt@3581": [
+          "makeInt",
+          "ro",
+          "uint64",
+          "Int"
+        ],
+        "cvtIntFloat@3601": [
+          "makeFloat",
+          "ro",
+          "float64",
+          "Int"
+        ],
+        "cvtIntString@3627": [
+          "Int",
+          "int64",
+          "rune",
+          "string",
+          "makeString",
+          "ro"
+        ],
+        "cvtRunesString@3655": [
+          "makeString",
+          "ro",
+          "string",
+          "runes"
+        ],
+        "cvtSliceArray@3675": [
+          "Len",
+          "panic",
+          "Itoa",
+          "Slice",
+          "common",
+          "unsafe_New",
+          "typedmemmove",
+          "flag"
+        ],
+        "cvtSliceArrayPtr@3665": [
+          "Elem",
+          "Len",
+          "panic",
+          "Itoa",
+          "Slice",
+          "common",
+          "flag"
+        ],
+        "cvtStringBytes@3650": [
+          "makeBytes",
+          "ro",
+          "byte",
+          "String"
+        ],
+        "cvtStringRunes@3660": [
+          "makeRunes",
+          "ro",
+          "rune",
+          "String"
+        ],
+        "cvtT2I@3706": [
+          "unsafe_New",
+          "common",
+          "valueInterface",
+          "NumMethod",
+          "any",
+          "ifaceE2I",
+          "ro",
+          "flag"
+        ],
+        "cvtUint@3586": [
+          "makeInt",
+          "ro",
+          "Uint"
+        ],
+        "cvtUintFloat@3606": [
+          "makeFloat",
+          "ro",
+          "float64",
+          "Uint"
+        ],
+        "cvtUintString@3636": [
+          "Uint",
+          "uint64",
+          "rune",
+          "string",
+          "makeString",
+          "ro"
+        ],
+        "escapes@3881": [],
+        "extendSlice@2767": [
+          "mustBeExported",
+          "mustBe",
+          "Slice",
+          "Pointer",
+          "flag",
+          "grow"
+        ],
+        "funcName@1144": [
+          "uintptr",
+          "Pointer",
+          "FuncForPC",
+          "Name"
+        ],
+        "grow@2748": [
+          "Slice",
+          "panic",
+          "typ",
+          "Elem",
+          "growslice"
+        ],
+        "growslice@3873": [],
+        "ifaceE2I@3832": [],
+        "isZero@1752": [
+          "len",
+          "uintptr",
+          "Pointer",
+          "Slice",
+          "uint64"
+        ],
+        "kind@86": [
+          "Kind"
+        ],
+        "lenNonSlice@1869": [
+          "kind",
+          "arrayType",
+          "Pointer",
+          "typ",
+          "int",
+          "chanlen",
+          "pointer",
+          "maplen",
+          "String",
+          "Elem",
+          "Kind",
+          "Len",
+          "panic"
+        ],
+        "makeBytes@3561": [
+          "New",
+          "Elem",
+          "SetBytes"
+        ],
+        "makeComplex@3542": [
+          "common",
+          "unsafe_New",
+          "Size",
+          "complex64",
+          "complex128",
+          "flag",
+          "Kind"
+        ],
+        "makeFloat32@3533": [
+          "common",
+          "unsafe_New",
+          "float32",
+          "flag",
+          "Kind"
+        ],
+        "makeFloat@3520": [
+          "common",
+          "unsafe_New",
+          "Size",
+          "float32",
+          "float64",
+          "flag",
+          "Kind"
+        ],
+        "makeInt@3502": [
+          "common",
+          "unsafe_New",
+          "Size",
+          "uint8",
+          "uint16",
+          "uint32",
+          "uint64",
+          "flag",
+          "Kind"
+        ],
+        "makeRunes@3568": [
+          "New",
+          "Elem",
+          "setRunes"
+        ],
+        "makeString@3554": [
+          "New",
+          "Elem",
+          "SetString"
+        ],
+        "makechan@3756": [],
+        "makemap@3757": [],
+        "mapaccess@3760": [],
+        "mapaccess_faststr@3763": [],
+        "mapassign0@3766": [],
+        "mapassign@3778": [
+          "contentEscapes",
+          "mapassign0"
+        ],
+        "mapassign_faststr0@3785": [],
+        "mapassign_faststr@3787": [
+          "contentEscapes",
+          "String",
+          "Pointer",
+          "mapassign_faststr0"
+        ],
+        "mapclear@3802": [],
+        "mapdelete@3794": [],
+        "mapdelete_faststr@3797": [],
+        "maplen@3800": [],
+        "memmove@3837": [],
+        "methodReceiver@877": [
+          "typ",
+          "Kind",
+          "interfaceType",
+          "Pointer",
+          "uint",
+          "len",
+          "panic",
+          "nameOff",
+          "IsExported",
+          "nonEmptyInterface",
+          "Slice",
+          "funcType",
+          "typeOff",
+          "ExportedMethods",
+          "nameOffFor",
+          "textOffFor",
+          "typeOffFor"
+        ],
+        "mustBe@218": [
+          "Kind",
+          "panic",
+          "valueMethodName",
+          "kind"
+        ],
+        "mustBeAssignable@245": [
+          "mustBeAssignableSlow"
+        ],
+        "mustBeAssignableSlow@251": [
+          "panic",
+          "valueMethodName"
+        ],
+        "mustBeExported@227": [
+          "mustBeExportedSlow"
+        ],
+        "mustBeExportedSlow@233": [
+          "panic",
+          "valueMethodName"
+        ],
+        "overflowFloat32@1998": [],
+        "packEface@123": [
+          "any",
+          "Pointer",
+          "typ",
+          "packEfaceData"
+        ],
+        "packEfaceData@132": [
+          "typ",
+          "IsDirectIface",
+          "panic",
+          "unsafe_New",
+          "typedmemmove",
+          "Pointer"
+        ],
+        "packIfaceValueIntoEmptyIface@1604": [
+          "NumMethod",
+          "any",
+          "M"
+        ],
+        "panicNotBool@289": [
+          "mustBe"
+        ],
+        "pointer@112": [
+          "typ",
+          "Size",
+          "Pointers",
+          "panic",
+          "Pointer"
+        ],
+        "recv@2109": [
+          "chanType",
+          "Pointer",
+          "typ",
+          "ChanDir",
+          "panic",
+          "flag",
+          "Kind",
+          "IsDirectIface",
+          "unsafe_New",
+          "chanrecv",
+          "pointer"
+        ],
+        "ro@90": [],
+        "rselect@2901": [],
+        "runes@330": [
+          "mustBe",
+          "typ",
+          "Elem",
+          "Kind",
+          "panic",
+          "rune"
+        ],
+        "select0@2971": [
+          "len",
+          "panic",
+          "make",
+          "IsValid",
+          "mustBe",
+          "mustBeExported",
+          "chanType",
+          "Pointer",
+          "typ",
+          "ChanDir",
+          "pointer",
+          "toRType",
+          "assignTo",
+          "escapes",
+          "unsafe_New",
+          "rselect",
+          "flag",
+          "Kind",
+          "IsDirectIface"
+        ],
+        "send@2142": [
+          "chanType",
+          "Pointer",
+          "typ",
+          "ChanDir",
+          "panic",
+          "mustBeExported",
+          "assignTo",
+          "chansend",
+          "pointer"
+        ],
+        "setRunes@2204": [
+          "mustBeAssignable",
+          "mustBe",
+          "typ",
+          "Elem",
+          "Kind",
+          "panic",
+          "rune"
+        ],
+        "storeRcvr@916": [
+          "typ",
+          "Kind",
+          "nonEmptyInterface",
+          "Pointer",
+          "IsDirectIface"
+        ],
+        "stringNonString@2460": [
+          "kind",
+          "Type",
+          "String"
+        ],
+        "typ@100": [
+          "Type",
+          "NoEscape",
+          "Pointer"
+        ],
+        "typeSlow@2499": [
+          "toRType",
+          "abiTypeSlow"
+        ],
+        "typedarrayclear@3865": [],
+        "typedmemclr@3847": [],
+        "typedmemclrpartial@3853": [],
+        "typedmemmove@3842": [],
+        "typedslicecopy@3859": [],
+        "typehash@3868": [],
+        "typesMustMatch@2718": [
+          "panic",
+          "String"
+        ],
+        "unpackEface@158": [
+          "EmptyInterface",
+          "Pointer",
+          "flag",
+          "Kind",
+          "IsDirectIface"
+        ],
+        "unsafe_New@3075": [],
+        "unsafe_NewArray@3078": [],
+        "unsafeslice@3876": [],
+        "valueInterface@1493": [
+          "panic",
+          "makeMethodValue",
+          "kind",
+          "packIfaceValueIntoEmptyIface",
+          "packEface"
+        ],
+        "valueMethodName@187": [
+          "Callers",
+          "CallersFrames",
+          "Next",
+          "len"
+        ],
+        "verifyNotInHeapPtr@3870": []
+      }
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": {
+        "allZero@112": [],
+        "bootstrapRand@121": [
+          "lock",
+          "fatal",
+          "Next",
+          "unlock",
+          "Refill"
+        ],
+        "bootstrapRandReseed@137": [
+          "lock",
+          "fatal",
+          "Reseed",
+          "unlock"
+        ],
+        "cheaprand64@270": [
+          "int64",
+          "cheaprandu64",
+          "uint64"
+        ],
+        "cheaprand@228": [
+          "getg",
+          "Mul32",
+          "uint32",
+          "Pointer"
+        ],
+        "cheaprandn@316": [
+          "uint32",
+          "uint64",
+          "cheaprand"
+        ],
+        "cheaprandu64@283": [
+          "getg",
+          "Mul64",
+          "uint64",
+          "cheaprand"
+        ],
+        "legacy_fastrand64@339": [
+          "rand"
+        ],
+        "legacy_fastrand@329": [
+          "uint32",
+          "rand"
+        ],
+        "legacy_fastrandn@334": [
+          "randn"
+        ],
+        "maps_rand@183": [
+          "rand"
+        ],
+        "mrandinit@188": [
+          "bootstrapRand",
+          "bootstrapRandReseed",
+          "Init64",
+          "uint32",
+          "rand"
+        ],
+        "rand32@149": [
+          "uint32",
+          "rand"
+        ],
+        "rand@160": [
+          "getg",
+          "Next",
+          "Refill"
+        ],
+        "randinit@38": [
+          "lock",
+          "fatal",
+          "len",
+          "allZero",
+          "readRandom",
+          "readTimeRandom",
+          "Init",
+          "clear",
+          "make",
+          "Next",
+          "BEPutUint64",
+          "Refill",
+          "copy",
+          "unlock"
+        ],
+        "randn@204": [
+          "uint32",
+          "uint64",
+          "rand"
+        ],
+        "readTimeRandom@91": [
+          "uint64",
+          "nanotime",
+          "len",
+          "byte"
+        ]
+      }
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": {
+        "CanAttach@675": [
+          "getVolumeLifecycleMode",
+          "V",
+          "Info",
+          "log",
+          "Name",
+          "getCSISourceFromSpec",
+          "skipAttach"
+        ],
+        "CanDeviceMount@702": [
+          "getVolumeLifecycleMode",
+          "V",
+          "Info",
+          "log",
+          "Name"
+        ],
+        "CanSupport@447": [],
+        "ConstructBlockVolumeSpec@826": [
+          "V",
+          "Infof",
+          "string",
+          "getVolumeDeviceDataDir",
+          "loadVolumeData",
+          "New",
+          "log",
+          "Info",
+          "NewSpecFromPersistentVolume"
+        ],
+        "ConstructVolumeSpec@569": [
+          "V",
+          "Info",
+          "log",
+          "loadVolumeData",
+          "New",
+          "Enabled",
+          "VolumeLifecycleMode",
+          "constructVolSourceSpec",
+          "constructPVSourceSpec"
+        ],
+        "DeRegisterPlugin@270": [
+          "Info",
+          "log",
+          "unregisterDriver",
+          "Error",
+          "syncDriverUpdater"
+        ],
+        "GetDeviceMountRefs@721": [
+          "GetMounter",
+          "GetMountRefs"
+        ],
+        "GetPluginName@431": [],
+        "GetVolumeName@437": [
+          "getPVSourceFromSpec",
+          "New",
+          "log",
+          "Sprintf"
+        ],
+        "Init@281": [
+          "GetKubeClient",
+          "Warning",
+          "log",
+          "CSIDriverLister",
+          "Error",
+          "VolumeAttachmentLister",
+          "GetServiceAccountTokenFunc",
+          "GetInformerFactory",
+          "Storage",
+          "V1",
+          "CSIDrivers",
+          "Informer",
+          "map",
+          "NewNodeInfoManager",
+          "GetNodeName",
+          "initializeCSINode",
+          "New"
+        ],
+        "NewAttacher@663": [
+          "newAttacherDetacher"
+        ],
+        "NewBlockVolumeMapper@729": [
+          "getCSISourceFromSpec",
+          "getReadOnlyFromSpec",
+          "V",
+          "Info",
+          "log",
+          "GetKubeClient",
+          "New",
+          "csiDriverName",
+          "Name",
+          "getVolumeDeviceDataDir",
+          "MkdirAll",
+          "GetGlobalMapPath",
+          "NewMetricsCsi",
+          "string",
+          "GetNodeName",
+          "getAttachmentName",
+          "saveVolumeData",
+          "IsOperationFinishedError",
+          "removeMountDir",
+          "Error"
+        ],
+        "NewBlockVolumeUnmapper@805": [
+          "V",
+          "Info",
+          "log",
+          "getVolumeDeviceDataDir",
+          "loadVolumeData",
+          "New",
+          "csiDriverName"
+        ],
+        "NewDetacher@671": [
+          "newAttacherDetacher"
+        ],
+        "NewDeviceMounter@667": [
+          "NewAttacher"
+        ],
+        "NewDeviceUnmounter@717": [
+          "NewDetacher"
+        ],
+        "NewMounter@474": [
+          "getSourceFromSpec",
+          "makeVolumeHandle",
+          "string",
+          "Name",
+          "New",
+          "log",
+          "getVolumeLifecycleMode",
+          "GetKubeClient",
+          "csiDriverName",
+          "GetPath",
+          "NewMetricsCsi",
+          "V",
+          "Info"
+        ],
+        "NewUnmounter@540": [
+          "V",
+          "Info",
+          "log",
+          "New",
+          "GetPath",
+          "Dir",
+          "loadVolumeData",
+          "csiDriverName"
+        ],
+        "ProbeVolumePlugins@75": [],
+        "RegisterPlugin@118": [
+          "Info",
+          "log",
+          "validateVersions",
+          "Set",
+          "newCsiDriverClient",
+          "csiDriverName",
+          "WithTimeout",
+          "Background",
+          "cancel",
+          "NodeGetInfo",
+          "unregisterDriver",
+          "Error",
+          "InstallCSIDriver",
+          "syncDriverUpdater"
+        ],
+        "RequiresRemount@457": [
+          "GetCSIDriverName",
+          "V",
+          "Info",
+          "log",
+          "Name",
+          "getCSIDriver"
+        ],
+        "SupportsMountOption@628": [],
+        "SupportsSELinuxContextMount@637": [
+          "Enabled",
+          "GetCSIDriverName",
+          "getCSIDriver",
+          "IsNotFound"
+        ],
+        "ValidatePlugin@105": [
+          "Info",
+          "log",
+          "Join",
+          "validateVersions",
+          "Errorf"
+        ],
+        "VerifyExhaustedResource@192": [
+          "ErrorS",
+          "getCSIDriver",
+          "getNodeAllocatableUpdatePeriod",
+          "getAttachmentName",
+          "string",
+          "GetNodeName",
+          "GetKubeClient",
+          "WithTimeout",
+          "Background",
+          "cancel",
+          "StorageV1",
+          "VolumeAttachments",
+          "Get",
+          "isResourceExhaustError",
+          "V",
+          "InfoS",
+          "updateCSIDriver"
+        ],
+        "constructPVSourceSpec@609": [
+          "NewSpecFromPersistentVolume"
+        ],
+        "constructVolSourceSpec@596": [
+          "NewSpecFromVolume"
+        ],
+        "getCSIDriver@873": [
+          "WaitForCacheSync",
+          "New",
+          "Get"
+        ],
+        "getPublishContext@906": [
+          "skipAttach",
+          "getAttachmentName",
+          "StorageV1",
+          "VolumeAttachments",
+          "Get",
+          "TODO",
+          "New"
+        ],
+        "getVolumeLifecycleMode@892": [
+          "getSourceFromSpec"
+        ],
+        "initializeCSINode@361": [
+          "V",
+          "Info",
+          "GetKubeClient",
+          "Warning",
+          "SetKubeletError",
+          "New",
+          "HandleCrash",
+          "GetNodeName",
+          "waitForAPIServerForever",
+          "Fatalf",
+          "ExponentialBackoff",
+          "Infof",
+          "InitializeCSINodeWithAnnotation",
+          "Errorf",
+          "Enabled",
+          "NewCSINodeUpdater",
+          "ErrorS",
+          "Run"
+        ],
+        "isResourceExhaustError@234": [
+          "int32"
+        ],
+        "newAttacherDetacher@930": [
+          "GetKubeClient",
+          "New",
+          "log"
+        ],
+        "podInfoEnabled@944": [
+          "getCSIDriver",
+          "IsNotFound",
+          "V",
+          "Info",
+          "log"
+        ],
+        "skipAttach@858": [
+          "getCSIDriver",
+          "IsNotFound"
+        ],
+        "unregisterDriver@962": [
+          "Delete",
+          "UninstallCSIDriver",
+          "New",
+          "log"
+        ],
+        "updateCSIDriver@172": [
+          "newCsiDriverClient",
+          "csiDriverName",
+          "Errorf",
+          "WithTimeout",
+          "Background",
+          "cancel",
+          "NodeGetInfo",
+          "UpdateCSIDriver"
+        ],
+        "validateVersions@242": [
+          "len",
+          "New",
+          "log",
+          "HighestSupportedVersion",
+          "Get",
+          "LessThan"
+        ],
+        "waitForAPIServerForever@974": [
+          "FromApiserverCache",
+          "PollImmediateInfinite",
+          "StorageV1",
+          "CSINodes",
+          "Get",
+          "TODO",
+          "string",
+          "IsNotFound",
+          "V",
+          "Infof",
+          "Errorf"
+        ]
+      },
+      "go/kubernetes/generic.go": {
+        "Healthy@180": [
+          "getRelistTime",
+          "IsZero",
+          "Errorf",
+          "Set",
+          "float64",
+          "Unix",
+          "Since"
+        ],
+        "NewGenericPLEG@129": [
+          "panic",
+          "make"
+        ],
+        "Relist@234": [
+          "Lock",
+          "Unlock",
+          "Background",
+          "V",
+          "Info",
+          "getRelistTime",
+          "IsZero",
+          "Observe",
+          "SinceInSeconds",
+          "Now",
+          "GetPods",
+          "Error",
+          "updateRelistTime",
+          "Pods",
+          "updateRunningPodAndContainerMetrics",
+          "setCurrent",
+          "cleanupOrphanedWatchConditions",
+          "make",
+          "getOld",
+          "getCurrent",
+          "getContainersFromPods",
+          "computeEvents",
+          "append",
+          "getPodWatchConditions",
+          "len",
+          "updateCache",
+          "KRef",
+          "Enabled",
+          "condition",
+          "completeWatchConditions",
+          "update",
+          "Inc",
+          "UpdateTime"
+        ],
+        "SetPodWatchCondition@490": [
+          "Lock",
+          "Unlock",
+          "make"
+        ],
+        "Start@155": [
+          "Lock",
+          "Unlock",
+          "make",
+          "Until"
+        ],
+        "Stop@165": [
+          "Lock",
+          "Unlock",
+          "close"
+        ],
+        "Update@174": [],
+        "Watch@150": [],
+        "cleanupOrphanedWatchConditions@558": [
+          "Lock",
+          "Unlock",
+          "getCurrent",
+          "delete"
+        ],
+        "completeWatchConditions@536": [
+          "Lock",
+          "Unlock",
+          "delete"
+        ],
+        "computeEvents@397": [
+          "getContainerState",
+          "generateEvents"
+        ],
+        "convertState@105": [
+          "panic",
+          "Sprintf"
+        ],
+        "generateEvents@194": [
+          "V",
+          "Info",
+          "panic",
+          "Sprintf"
+        ],
+        "getContainerState@570": [
+          "FindContainerByID",
+          "convertState",
+          "FindSandboxByID"
+        ],
+        "getContainersFromPods@371": [
+          "New",
+          "Has",
+          "Insert",
+          "append",
+          "fillCidSet"
+        ],
+        "getCurrent@627": [],
+        "getOld@619": [],
+        "getPodIPs@411": [
+          "len",
+          "Get"
+        ],
+        "getPodWatchConditions@516": [
+          "Lock",
+          "Unlock",
+          "make",
+          "len",
+          "append"
+        ],
+        "getRelistTime@220": [
+          "Load"
+        ],
+        "setCurrent@635": [],
+        "update@648": [
+          "updateInternal"
+        ],
+        "updateCache@436": [
+          "V",
+          "Info",
+          "string",
+          "Delete",
+          "Now",
+          "GetPodStatus",
+          "Enabled",
+          "Error",
+          "KRef",
+          "getPodIPs",
+          "isEventedPLEGInUse",
+          "Set"
+        ],
+        "updateInternal@656": [
+          "delete"
+        ],
+        "updateRelistTime@228": [
+          "Store"
+        ],
+        "updateRunningPodAndContainerMetrics@589": [
+          "make",
+          "string",
+          "WithLabelValues",
+          "Set",
+          "float64"
+        ]
+      },
+      "go/kubernetes/kubelet.go": {
+        "Current@299": [
+          "Load"
+        ],
+        "Enqueue@284": [
+          "TODO",
+          "CurrentCertKeyContent",
+          "X509KeyPair",
+          "Error",
+          "Store",
+          "V",
+          "Info"
+        ],
+        "NewKubeletClientCertificateManager@199": [
+          "NewFileStore",
+          "Errorf",
+          "NewCounter",
+          "Register",
+          "NewManager",
+          "Sprintf"
+        ],
+        "NewKubeletServerCertificateDynamicFileManager@259": [
+          "NewDynamicServingContentFromFiles",
+          "Errorf",
+          "Enqueue",
+          "AddListener"
+        ],
+        "NewKubeletServerCertificateManager@75": [
+          "NewFileStore",
+          "Errorf",
+          "NewCounter",
+          "MustRegister",
+          "NewHistogram",
+          "newGetTemplateFn",
+          "NewManager",
+          "RawMustRegister",
+          "NewGaugeFunc",
+          "Current",
+          "Trunc",
+          "Until",
+          "Seconds",
+          "Inf"
+        ],
+        "ServerHealthy@320": [],
+        "Start@304": [
+          "WithCancel",
+          "TODO",
+          "Run"
+        ],
+        "Stop@313": [
+          "cancelFn"
+        ],
+        "addressesToHostnamesAndIPs@158": [
+          "len",
+          "ParseIPSloppy",
+          "append",
+          "Strings",
+          "Slice",
+          "String"
+        ],
+        "newGetTemplateFn@47": [
+          "addressesToHostnamesAndIPs",
+          "getAddresses",
+          "len",
+          "Enabled",
+          "Sprintf"
+        ]
+      },
+      "go/kubernetes/proxier.go": {
+        "NewDualStackProxier@109": [
+          "NewProxier",
+          "filterCIDRs",
+          "Errorf",
+          "NewMetaProxier"
+        ],
+        "NewProxier@255": [
+          "LoggerWithValues",
+          "FromContext",
+          "EnsureSysctl",
+          "GetVersion",
+          "Errorf",
+          "LessThan",
+          "MustParseGeneric",
+          "Error",
+          "AtLeast",
+          "V",
+          "Info",
+          "ConfigureTimeouts",
+          "uint",
+          "Sprintf",
+          "len",
+          "NewNodePortAddresses",
+          "NewServiceHealthServer",
+          "ParseCIDRs",
+          "make",
+          "NewServiceChangeTracker",
+          "NewEndpointsChangeTracker",
+          "New",
+          "NewBuffer",
+          "NewLineBuffer",
+          "NewNetLinkHandle",
+          "NewGracefulTerminationManager",
+          "NewIPSet",
+          "NewBoundedFrequencyRunner",
+          "Run"
+        ],
+        "OnEndpointSliceAdd@626": [
+          "EndpointSliceUpdate",
+          "isInitialized",
+          "Sync"
+        ],
+        "OnEndpointSliceDelete@642": [
+          "EndpointSliceUpdate",
+          "isInitialized",
+          "Sync"
+        ],
+        "OnEndpointSliceUpdate@634": [
+          "EndpointSliceUpdate",
+          "isInitialized",
+          "Sync"
+        ],
+        "OnEndpointSlicesSynced@650": [
+          "Lock",
+          "setInitialized",
+          "Unlock",
+          "syncProxyRules"
+        ],
+        "OnServiceAdd@597": [
+          "OnServiceUpdate"
+        ],
+        "OnServiceCIDRsChanged@671": [],
+        "OnServiceDelete@609": [
+          "OnServiceUpdate"
+        ],
+        "OnServiceSynced@614": [
+          "Lock",
+          "setInitialized",
+          "Unlock",
+          "syncProxyRules"
+        ],
+        "OnServiceUpdate@602": [
+          "Update",
+          "isInitialized",
+          "Sync"
+        ],
+        "OnTopologyChange@661": [
+          "Lock",
+          "Unlock",
+          "V",
+          "Info",
+          "Sync"
+        ],
+        "Sync@565": [
+          "QueuedUpdate",
+          "WithLabelValues",
+          "string",
+          "SetToCurrentTime",
+          "Run"
+        ],
+        "SyncLoop@574": [
+          "Updated",
+          "WithLabelValues",
+          "string",
+          "SetToCurrentTime",
+          "Loop"
+        ],
+        "acceptIPVSTraffic@1510": [
+          "isEmpty",
+          "Write",
+          "string"
+        ],
+        "cleanLegacyService@1738": [
+          "isIPInExcludeCIDRs",
+          "getIPFamily",
+          "Has",
+          "V",
+          "Info",
+          "DeleteVirtualServer",
+          "Error"
+        ],
+        "createAndLinkKubeChain@1531": [
+          "EnsureChain",
+          "Error",
+          "Write",
+          "MakeChainLine",
+          "string",
+          "EnsureRule"
+        ],
+        "filterCIDRs@409": [
+          "IsIPv6CIDRString",
+          "append"
+        ],
+        "getFirstColumn@547": [
+          "ReadAll",
+          "Split",
+          "string",
+          "make",
+          "len",
+          "Fields",
+          "append"
+        ],
+        "getIPFamily@1766": [
+          "IsIPv4"
+        ],
+        "isIPInExcludeCIDRs@1756": [
+          "Contains"
+        ],
+        "isInitialized@592": [
+          "LoadInt32"
+        ],
+        "newServiceInfo@534": [
+          "String"
+        ],
+        "setInitialized@584": [
+          "StoreInt32"
+        ],
+        "syncEndpoint@1593": [
+          "GetVirtualServer",
+          "Error",
+          "New",
+          "GetRealServers",
+          "Insert",
+          "String",
+          "Info",
+          "CategorizeEndpoints",
+          "len",
+          "InternalPolicyLocal",
+          "ExternalPolicyLocal",
+          "UnsortedList",
+          "SplitHostPort",
+          "Atoi",
+          "ParseIPSloppy",
+          "uint16",
+          "Has",
+          "UpdateRealServer",
+          "GetUniqueRSName",
+          "InTerminationList",
+          "V",
+          "MoveRSOutofGracefulDeleteList",
+          "AddRealServer",
+          "Difference",
+          "GracefulDeleteRS"
+        ],
+        "syncProxyRules@674": [
+          "Lock",
+          "Unlock",
+          "isInitialized",
+          "V",
+          "Info",
+          "Now",
+          "WithLabelValues",
+          "string",
+          "Observe",
+          "SinceInSeconds",
+          "Since",
+          "Update",
+          "New",
+          "make",
+          "Reset",
+          "Write",
+          "createAndLinkKubeChain",
+          "EnsureDummyDevice",
+          "Error",
+          "ensureIPSet",
+          "resetEntries",
+          "GetLocalAddresses",
+          "GetAllLocalAddressesExcept",
+          "NodePort",
+          "MatchAll",
+          "UnsortedList",
+          "append",
+          "ParseIPSloppy",
+          "GetNodeIPs",
+          "IsLoopback",
+          "ToLower",
+          "Protocol",
+          "String",
+          "IsLocal",
+          "IP",
+          "Port",
+          "validateEntry",
+          "Insert",
+          "ClusterIP",
+          "uint16",
+          "SessionAffinityType",
+          "uint32",
+          "StickyMaxAgeSeconds",
+          "syncService",
+          "InternalPolicyLocal",
+          "syncEndpoint",
+          "ExternalIPs",
+          "ExternalPolicyLocal",
+          "Has",
+          "LoadBalancerVIPs",
+          "len",
+          "LoadBalancerSourceRanges",
+          "Contains",
+          "HealthCheckNodePort",
+          "syncIPSetEntries",
+          "writeIptablesRules",
+          "Bytes",
+          "RestoreAll",
+          "ExtractLines",
+          "Line",
+          "Inc",
+          "KRef",
+          "Difference",
+          "Len",
+          "UnbindAddress",
+          "GetVirtualServers",
+          "cleanLegacyService",
+          "Updated",
+          "SetToCurrentTime",
+          "SyncServices",
+          "HealthCheckNodePorts",
+          "SyncEndpoints",
+          "LocalReadyEndpoints",
+          "Set",
+          "float64",
+          "CleanStaleEntries"
+        ],
+        "syncService@1553": [
+          "GetVirtualServer",
+          "Equal",
+          "V",
+          "Info",
+          "AddVirtualServer",
+          "Error",
+          "UpdateVirtualServer",
+          "Has",
+          "String",
+          "EnsureAddressBind"
+        ],
+        "writeIptablesRules@1275": [
+          "Write",
+          "string",
+          "make",
+          "isEmpty",
+          "append",
+          "getComment",
+          "IsImplemented",
+          "IfNotLocal",
+          "externalIPRules",
+          "Itoa",
+          "acceptIPVSTraffic",
+          "Sprintf",
+          "HasRandomFully"
+        ]
+      },
+      "go/kubernetes/replica_set.go": {
+        "DefaultReplicaSetControllerFeatures@148": [],
+        "NewBaseController@204": [
+          "NewUIDTrackingControllerExpectations",
+          "NewControllerExpectations",
+          "NewTypedRateLimitingQueueWithConfig",
+          "DefaultTypedControllerRateLimiter",
+          "Informer",
+          "AddEventHandler",
+          "addRS",
+          "updateRS",
+          "deleteRS",
+          "AddIndexers",
+          "GetControllerOf",
+          "string",
+          "GetIndexer",
+          "Lister",
+          "addPod",
+          "updatePod",
+          "deletePod",
+          "AddPodControllerIndexer"
+        ],
+        "NewReplicaSetController@155": [
+          "FromContext",
+          "NewBroadcaster",
+          "WithContext",
+          "Register",
+          "Error",
+          "Enabled",
+          "NewConsistencyStore",
+          "Informer",
+          "GetStore",
+          "WroteAt",
+          "NewNoopConsistencyStore",
+          "NewBaseController",
+          "WithKind",
+          "NewRecorder",
+          "DefaultReplicaSetControllerFeatures"
+        ],
+        "Run@275": [
+          "HandleCrash",
+          "StartStructuredLogging",
+          "StartRecordingToSink",
+          "CoreV1",
+          "Events",
+          "Shutdown",
+          "ToLower",
+          "FromContext",
+          "Info",
+          "ShutDown",
+          "Wait",
+          "WaitForNamedCacheSyncWithContext",
+          "Go",
+          "UntilWithContext",
+          "Done"
+        ],
+        "addPod@463": [
+          "deletePod",
+          "GetControllerOf",
+          "resolveControllerRef",
+          "KeyFunc",
+          "V",
+          "Info",
+          "KObj",
+          "CreationObserved",
+          "Add",
+          "getPodReplicaSets",
+          "len",
+          "enqueueRS"
+        ],
+        "addRS@387": [
+          "V",
+          "Info",
+          "KObj",
+          "enqueueRS"
+        ],
+        "claimPods@859": [
+          "RecheckDeletionTimestamp",
+          "AppsV1",
+          "ReplicaSets",
+          "Get",
+          "Errorf",
+          "NewPodControllerRefManager",
+          "ClaimPods"
+        ],
+        "deletePod@581": [
+          "HandleError",
+          "Errorf",
+          "GetControllerOf",
+          "resolveControllerRef",
+          "KeyFunc",
+          "V",
+          "Info",
+          "GetCaller",
+          "KObj",
+          "DeletionObserved",
+          "PodKey",
+          "Add"
+        ],
+        "deleteRS@429": [
+          "HandleError",
+          "Errorf",
+          "KeyFunc",
+          "V",
+          "Info",
+          "KObj",
+          "Clear",
+          "DeleteExpectations",
+          "Add"
+        ],
+        "enqueueRS@367": [
+          "KeyFunc",
+          "HandleError",
+          "Errorf",
+          "Add"
+        ],
+        "enqueueRSAfter@377": [
+          "KeyFunc",
+          "HandleError",
+          "Errorf",
+          "AddAfter"
+        ],
+        "getIndirectlyRelatedPods@915": [
+          "make",
+          "getReplicaSetsWithSameController",
+          "LabelSelectorAsSelector",
+          "Pods",
+          "List",
+          "V",
+          "Info",
+          "KObj",
+          "KObjSlice",
+          "append"
+        ],
+        "getPodKeys@990": [
+          "make",
+          "len",
+          "append",
+          "PodKey"
+        ],
+        "getPodReplicaSets@333": [
+          "GetPodReplicaSets",
+          "len",
+          "HandleError",
+          "Errorf"
+        ],
+        "getPodsRankedByRelatedPodsOnSameNode@976": [
+          "make",
+          "IsPodActive",
+          "len",
+          "Now"
+        ],
+        "getPodsToDelete@941": [
+          "len",
+          "getPodsRankedByRelatedPodsOnSameNode",
+          "Sort",
+          "reportSortingDeletionAgeRatioMetric"
+        ],
+        "getReplicaSetsWithSameController@308": [
+          "GetControllerOf",
+          "HandleError",
+          "Errorf",
+          "ByIndex",
+          "string",
+          "make",
+          "len",
+          "append",
+          "V",
+          "Enabled",
+          "Info",
+          "KObj",
+          "KObjSlice"
+        ],
+        "manageReplicas@649": [
+          "len",
+          "int",
+          "KeyFunc",
+          "HandleError",
+          "Errorf",
+          "FromContext",
+          "ExpectCreations",
+          "V",
+          "Info",
+          "KObj",
+          "slowStartBatch",
+          "CreatePods",
+          "NewControllerRef",
+          "HasStatusCause",
+          "CreationObserved",
+          "getIndirectlyRelatedPods",
+          "getPodsToDelete",
+          "ExpectDeletions",
+          "getPodKeys",
+          "make",
+          "Add",
+          "Done",
+          "DeletePod",
+          "PodKey",
+          "DeletionObserved",
+          "IsNotFound",
+          "Wait"
+        ],
+        "processNextWorkItem@627": [
+          "Get",
+          "Done",
+          "syncHandler",
+          "Forget",
+          "HandleError",
+          "Errorf",
+          "AddRateLimited"
+        ],
+        "reportSortingDeletionAgeRatioMetric@952": [
+          "Now",
+          "After",
+          "IsPodReady",
+          "float64",
+          "Sub",
+          "Milliseconds",
+          "Observe"
+        ],
+        "resolveControllerRef@349": [
+          "ReplicaSets",
+          "Get"
+        ],
+        "slowStartBatch@887": [
+          "min",
+          "make",
+          "Add",
+          "Done",
+          "fn",
+          "Wait",
+          "len"
+        ],
+        "syncReplicaSet@755": [
+          "FromContext",
+          "Now",
+          "V",
+          "Info",
+          "Since",
+          "SplitMetaNamespaceKey",
+          "EnsureReady",
+          "As",
+          "WithLabelValues",
+          "Inc",
+          "ReplicaSets",
+          "Get",
+          "IsNotFound",
+          "Clear",
+          "DeleteExpectations",
+          "SatisfiedExpectations",
+          "LabelSelectorAsSelector",
+          "HandleError",
+          "Errorf",
+          "FilterPodsByOwner",
+          "FilterActivePods",
+          "claimPods",
+          "Enabled",
+          "FilterTerminatingPods",
+          "FilterClaimedPods",
+          "manageReplicas",
+          "DeepCopy",
+          "calculateStatus",
+          "updateReplicaSetStatus",
+          "AppsV1",
+          "WroteAt",
+          "To",
+          "Duration",
+          "FindMinNextPodAvailabilityCheck",
+          "AddAfter"
+        ],
+        "updatePod@506": [
+          "DeepEqual",
+          "deletePod",
+          "GetControllerOf",
+          "resolveControllerRef",
+          "enqueueRS",
+          "V",
+          "Info",
+          "KObj",
+          "IsPodReady",
+          "enqueueRSAfter",
+          "Duration",
+          "getPodReplicaSets",
+          "len"
+        ],
+        "updateRS@394": [
+          "KeyFunc",
+          "HandleError",
+          "Errorf",
+          "deleteRS",
+          "V",
+          "Info",
+          "KObj",
+          "enqueueRS"
+        ],
+        "worker@622": [
+          "processNextWorkItem"
+        ]
+      },
+      "go/kubernetes/scheduler.go": {
+        "CurrentCycle@670": [
+          "SchedulingCycle"
+        ],
+        "New@276": [
+          "New",
+          "FromContext",
+          "Done",
+          "opt",
+          "Default",
+          "Convert",
+          "NewInTreeRegistry",
+          "Merge",
+          "Register",
+          "buildExtenders",
+          "Errorf",
+          "Core",
+          "V1",
+          "Pods",
+          "Lister",
+          "Nodes",
+          "NewEmptySnapshot",
+          "NewMetricsAsyncRecorder",
+          "NewWaitingPodsMap",
+          "NewPodsInPreBindMap",
+          "Enabled",
+          "Resource",
+          "ResourceClaims",
+          "Informer",
+          "NewAssumeCache",
+          "ResourceSlices",
+          "V1alpha3",
+          "DeviceTaintRules",
+          "DeviceClasses",
+          "StartTracker",
+          "NewDRAManager",
+          "NewCSIManager",
+          "Storage",
+          "CSINodes",
+          "int",
+          "NewMap",
+          "WithComponentConfigVersion",
+          "WithClientSet",
+          "WithKubeConfig",
+          "WithInformerFactory",
+          "WithSharedDRAManager",
+          "WithSnapshotSharedLister",
+          "WithCaptureProfile",
+          "CaptureProfile",
+          "WithParallelism",
+          "WithExtenders",
+          "WithMetricsRecorder",
+          "WithWaitingPods",
+          "WithPodsInPreBind",
+          "WithAPIDispatcher",
+          "WithSharedCSIManager",
+          "WithWorkloadManager",
+          "len",
+          "make",
+          "PreEnqueuePlugins",
+          "Name",
+          "buildQueueingHintMap",
+          "EnqueueExtensions",
+          "Join",
+          "NewSchedulingQueue",
+          "QueueSortFunc",
+          "WithClock",
+          "WithPodInitialBackoffDuration",
+          "Duration",
+          "WithPodMaxBackoffDuration",
+          "WithPodLister",
+          "WithPodMaxInUnschedulablePodsDuration",
+          "WithPreEnqueuePluginMap",
+          "WithQueueingHintMapPerProfile",
+          "WithPluginMetricsSamplePercent",
+          "SetPodNominator",
+          "SetPodActivator",
+          "SetAPICacher",
+          "ListenForSignal",
+          "applyDefaultHandlers",
+          "addAllEventHandlers",
+          "unionedGVKs"
+        ],
+        "NewInformerFactory@567": [
+          "NewSharedInformerFactory",
+          "InformerFor"
+        ],
+        "Run@536": [
+          "Run",
+          "FromContext",
+          "UntilWithContext",
+          "Done",
+          "Close",
+          "Error"
+        ],
+        "WithBuildFrameworkCapturer@255": [],
+        "WithClock@245": [],
+        "WithComponentConfigVersion@169": [],
+        "WithExtenders@238": [],
+        "WithFrameworkOutOfTreeRegistry@210": [],
+        "WithKubeConfig@176": [],
+        "WithParallelism@192": [],
+        "WithPercentageOfNodesToScore@200": [],
+        "WithPodInitialBackoffSeconds@217": [],
+        "WithPodMaxBackoffSeconds@224": [],
+        "WithPodMaxInUnschedulablePodsDuration@231": [],
+        "WithProfiles@184": [],
+        "applyDefaultHandlers@126": [],
+        "buildExtenders@573": [
+          "len",
+          "V",
+          "Info",
+          "NewHTTPExtender",
+          "IsIgnorable",
+          "append",
+          "Errorf"
+        ],
+        "buildQueueingHintMap@466": [
+          "make",
+          "EventsToRegister",
+          "Join",
+          "len",
+          "Enabled",
+          "append",
+          "Name"
+        ],
+        "newPodInformer@649": [
+          "Sprintf",
+          "NewFilteredPodInformer",
+          "Accessor",
+          "GetManagedFields",
+          "SetManagedFields",
+          "SetTransform"
+        ],
+        "unionedGVKs@633": [
+          "make"
+        ]
+      }
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": {
+        "TestCreateSecretTLS@83": [
+          "TempDir",
+          "writeKeyPair",
+          "String",
+          "byte",
+          "Run",
+          "createSecretTLS",
+          "Errorf",
+          "DeepEqual"
+        ],
+        "write@187": [
+          "Create",
+          "Fatalf",
+          "Close",
+          "WriteString"
+        ],
+        "writeKeyPair@199": [
+          "Join",
+          "write"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "go"
+}

@@ -1,0 +1,42 @@
+{
+  "items": {
+    "agc_assembly/apollo-11/AGC_BLOCK_TWO_SELF-CHECK.agc": "3f353725bb26",
+    "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": "eb779bf5d380",
+    "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": "f72306f0b3b0",
+    "agc_assembly/apollo-11/EXECUTIVE.agc": "c7d448e74e0f",
+    "agc_assembly/apollo-11/INTERPRETER.agc": "a105c2a4e666",
+    "agc_assembly/apollo-11/LUNAR_LANDING_GUIDANCE_EQUATIONS.agc": "5405fb24617e",
+    "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": "420b8dc21660",
+    "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": "204e7b3ce121",
+    "agc_assembly/apollo-11/THE_LUNAR_LANDING.agc": "2d1336e728e3",
+    "agc_assembly/apollo-11/WAITLIST.agc": "4db0d3fe76bd",
+    "agc_assembly/apollo-11_comanche055_cm/CONIC_SUBROUTINES.agc": "cf0045e03db9",
+    "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": "b4167b6a3080",
+    "agc_assembly/apollo-11_comanche055_cm/IMU_MODE_SWITCHING_ROUTINES.agc": "7ff322160abe",
+    "agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc": "22c304e28abd",
+    "agc_assembly/apollo-11_comanche055_cm/KALCMANU_STEERING.agc": "90b8d360a6fc",
+    "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": "be6df003cfe4",
+    "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": "d0aa4aadc44d",
+    "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": "7a39a9807c57",
+    "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": "748e35fd55d2",
+    "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": "4abb69326eff",
+    "agc_assembly/apollo-11_luminary099_lm/AOSTASK_AND_AOSJOB.agc": "1ef7cbacde65",
+    "agc_assembly/apollo-11_luminary099_lm/ASCENT_GUIDANCE.agc": "4567f893356c",
+    "agc_assembly/apollo-11_luminary099_lm/ATTITUDE_MANEUVER_ROUTINE.agc": "452412cf6ab0",
+    "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": "b023f055e016",
+    "agc_assembly/apollo-11_luminary099_lm/GENERAL_LAMBERT_AIMPOINT_GUIDANCE.agc": "209cadbf959d",
+    "agc_assembly/apollo-11_luminary099_lm/KALMAN_FILTER.agc": "66ef7559ccd6",
+    "agc_assembly/apollo-11_luminary099_lm/LANDING_ANALOG_DISPLAYS.agc": "1e7ca77048a7",
+    "agc_assembly/apollo-11_luminary099_lm/P-AXIS_RCS_AUTOPILOT.agc": "bb5af5819c4d",
+    "agc_assembly/apollo-11_luminary099_lm/P12.agc": "694766549dc0",
+    "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": "5af4c4d4f709",
+    "agc_assembly/apollo-11_luminary099_lm/THROTTLE_CONTROL_ROUTINES.agc": "0f3437bcd938",
+    "agc_assembly/apollo-11_luminary099_lm/TJET_LAW.agc": "058de13dbd1f"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "agc_assembly"
+}

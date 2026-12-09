@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "batch": {
+      "batch/SOURCES.md": "utf-8"
+    },
+    "batch/cpython/Tools/buildbot": {
+      "batch/cpython/Tools/buildbot/clean.bat": "utf-8"
+    },
+    "batch/cpython/Tools/msi": {
+      "batch/cpython/Tools/msi/build.bat": "utf-8",
+      "batch/cpython/Tools/msi/buildrelease.bat": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "batch"
+}

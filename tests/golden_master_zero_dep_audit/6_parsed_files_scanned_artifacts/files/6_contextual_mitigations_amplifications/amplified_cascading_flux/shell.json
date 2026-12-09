@@ -1,0 +1,181 @@
+{
+  "groups": {
+    "shell/ansible": {
+      "shell/ansible/aggregate-coverage.sh": "1 instances",
+      "shell/ansible/ansible-doc__runme.sh": "11 instances",
+      "shell/ansible/ansible-galaxy__runme.sh": "3 instances",
+      "shell/ansible/ansible-playbook-callbacks__runme.sh": "1 instances",
+      "shell/ansible/ansible-pull__runme.sh": "3 instances"
+    },
+    "shell/brew": {
+      "shell/brew/brew": "27 instances",
+      "shell/brew/brew.rb": "65 instances",
+      "shell/brew/cask.rb": "11 instances",
+      "shell/brew/download_strategy.rb": "104 instances",
+      "shell/brew/formula.rb": "6 instances"
+    },
+    "shell/curl": {
+      "shell/curl/appveyor.sh": "11 instances",
+      "shell/curl/cmp-pkg-config.sh": "11 instances",
+      "shell/curl/contributors.sh": "3 instances",
+      "shell/curl/contrithanks.sh": "8 instances",
+      "shell/curl/ech_tests.sh": "74 instances",
+      "shell/curl/firefox-db2pem.sh": "5 instances",
+      "shell/curl/initscript.sh": "13 instances",
+      "shell/curl/make-include.sh": "8 instances",
+      "shell/curl/make-lib.sh": "12 instances",
+      "shell/curl/make-src.sh": "14 instances",
+      "shell/curl/make-tests.sh": "11 instances",
+      "shell/curl/test.sh": "9 instances"
+    },
+    "shell/darwin-xnu": {
+      "shell/darwin-xnu/MPMMtest_run.sh": "4 instances",
+      "shell/darwin-xnu/generate_combined_symbolsets_plist.sh": "1 instances",
+      "shell/darwin-xnu/generate_linker_aliases.sh": "1 instances",
+      "shell/darwin-xnu/generate_linker_exports.sh": "1 instances",
+      "shell/darwin-xnu/generate_symbolset_plist.sh": "2 instances",
+      "shell/darwin-xnu/ios_trace_ipc.sh": "4 instances",
+      "shell/darwin-xnu/iosspeedtracer.sh": "3 instances",
+      "shell/darwin-xnu/list_supported.sh": "2 instances",
+      "shell/darwin-xnu/mach_install_mig.sh": "19 instances",
+      "shell/darwin-xnu/make_posix_availability.sh": "2 instances",
+      "shell/darwin-xnu/make_symbol_aliasing.sh": "17 instances",
+      "shell/darwin-xnu/makesyscalls.sh": "13 instances",
+      "shell/darwin-xnu/persona_test_run_src.sh": "64 instances",
+      "shell/darwin-xnu/remote_build.sh": "38 instances",
+      "shell/darwin-xnu/test.sh": "8 instances",
+      "shell/darwin-xnu/validate_blacklist.sh": "4 instances",
+      "shell/darwin-xnu/vnode_if.sh": "8 instances",
+      "shell/darwin-xnu/xcrun_cache.sh": "38 instances"
+    },
+    "shell/freebsd-src": {
+      "shell/freebsd-src/ckscripts.sh": "3 instances",
+      "shell/freebsd-src/dd2_test.sh": "6 instances",
+      "shell/freebsd-src/dtest.sh": "24 instances",
+      "shell/freebsd-src/functional_test.sh": "2 instances",
+      "shell/freebsd-src/legacy_test.sh": "4 instances",
+      "shell/freebsd-src/ls_tests.sh": "50 instances",
+      "shell/freebsd-src/pgrep-_f_test.sh": "3 instances",
+      "shell/freebsd-src/pkg_config_test.sh": "4 instances",
+      "shell/freebsd-src/runulp.sh": "11 instances",
+      "shell/freebsd-src/ztest.sh": "5 instances"
+    },
+    "shell/freebsd_sysbuild": {
+      "shell/freebsd_sysbuild/sysbuild.sh": "46 instances"
+    },
+    "shell/haiku": {
+      "shell/haiku/HardwareChecker.sh": "13 instances",
+      "shell/haiku/ValidatePeopleEmails.sh": "5 instances",
+      "shell/haiku/bootstrap.sh": "2 instances",
+      "shell/haiku/build-toolchain.sh": "5 instances",
+      "shell/haiku/catmerge.sh": "4 instances",
+      "shell/haiku/generate_CountryFlags.sh": "4 instances",
+      "shell/haiku/install-wifi-firmwares.sh": "5 instances",
+      "shell/haiku/install.sh": "3 instances",
+      "shell/haiku/leak_analyser.sh": "13 instances",
+      "shell/haiku/mk_floppy_prg_atari.sh": "2 instances",
+      "shell/haiku/mksysroot.sh": "2 instances",
+      "shell/haiku/mktable.sh": "2 instances",
+      "shell/haiku/sysprep-gce.sh": "2 instances",
+      "shell/haiku/usb__install.sh": "4 instances",
+      "shell/haiku/usb_vision__install.sh": "3 instances"
+    },
+    "shell/illumos-gate": {
+      "shell/illumos-gate/acct.sh": "1 instances",
+      "shell/illumos-gate/adbgen.sh": "13 instances",
+      "shell/illumos-gate/amt.sh": "3 instances",
+      "shell/illumos-gate/arch.sh": "4 instances",
+      "shell/illumos-gate/audio_clean.sh": "25 instances",
+      "shell/illumos-gate/audit_warn.sh": "26 instances",
+      "shell/illumos-gate/batch.sh": "1 instances",
+      "shell/illumos-gate/diff3.sh": "10 instances",
+      "shell/illumos-gate/diffmk.sh": "1 instances",
+      "shell/illumos-gate/dircmp.sh": "13 instances",
+      "shell/illumos-gate/exportfs.sh": "11 instances",
+      "shell/illumos-gate/illumos_13434_chunked_heredoc.sh": "2 instances",
+      "shell/illumos-gate/inetd-upgrade.sh": "18 instances",
+      "shell/illumos-gate/nfsfind.sh": "1 instances",
+      "shell/illumos-gate/process_msg_template.sh": "2 instances",
+      "shell/illumos-gate/shareall.sh": "5 instances",
+      "shell/illumos-gate/unshareall.sh": "3 instances"
+    },
+    "shell/kubernetes": {
+      "shell/kubernetes/_update-generated-proto-bindings-dockerized.sh": "2 instances",
+      "shell/kubernetes/benchmark-dockerized.sh": "4 instances",
+      "shell/kubernetes/cluster__common.sh": "37 instances",
+      "shell/kubernetes/common.sh": "20 instances",
+      "shell/kubernetes/config-common.sh": "15 instances",
+      "shell/kubernetes/config-default.sh": "2 instances",
+      "shell/kubernetes/configure-helper.sh": "224 instances",
+      "shell/kubernetes/etcd.sh": "18 instances",
+      "shell/kubernetes/gen-swagger-docs.sh": "4 instances",
+      "shell/kubernetes/gencerts.sh": "1 instances",
+      "shell/kubernetes/iks__config-default.sh": "2 instances",
+      "shell/kubernetes/kube-addons-main.sh": "4 instances",
+      "shell/kubernetes/log-dump.sh": "57 instances",
+      "shell/kubernetes/pre-existing__util.sh": "2 instances",
+      "shell/kubernetes/release.sh": "18 instances",
+      "shell/kubernetes/testcerts__gencerts.sh": "1 instances"
+    },
+    "shell/linux": {
+      "shell/linux/autoload.sh": "1 instances",
+      "shell/linux/boot__install.sh": "1 instances",
+      "shell/linux/config3270.sh": "4 instances",
+      "shell/linux/deflate_xip_data.sh": "5 instances",
+      "shell/linux/generic-board-config.sh": "9 instances",
+      "shell/linux/install.sh": "2 instances",
+      "shell/linux/multisound.sh": "19 instances",
+      "shell/linux/parisc__install.sh": "2 instances",
+      "shell/linux/prom_init_check.sh": "14 instances",
+      "shell/linux/relocs_check.sh": "2 instances",
+      "shell/linux/syscallnr.sh": "3 instances",
+      "shell/linux/syscalls__syscallnr.sh": "2 instances"
+    },
+    "shell/moby": {
+      "shell/moby/check-config.sh": "30 instances",
+      "shell/moby/cli.sh": "4 instances",
+      "shell/moby/dev.sh": "1 instances",
+      "shell/moby/dockerd-rootless-setuptool.sh": "42 instances",
+      "shell/moby/dockerd-rootless.sh": "20 instances",
+      "shell/moby/dockerize-disk.sh": "12 instances",
+      "shell/moby/download-frozen-image-v2.sh": "45 instances",
+      "shell/moby/install.sh": "5 instances",
+      "shell/moby/support.sh": "16 instances",
+      "shell/moby/validate-swagger-gen.sh": "4 instances"
+    },
+    "shell/reactos": {
+      "shell/reactos/CreateCabFile.sh": "4 instances",
+      "shell/reactos/check_code_format.sh": "3 instances",
+      "shell/reactos/codespell_changed_files.sh": "3 instances",
+      "shell/reactos/codespell_check.sh": "9 instances",
+      "shell/reactos/configure.sh": "8 instances",
+      "shell/reactos/dos2unix.sh": "2 instances",
+      "shell/reactos/mksrctar.sh": "14 instances",
+      "shell/reactos/output_to_pcap.sh": "2 instances",
+      "shell/reactos/remaster.sh": "15 instances"
+    },
+    "shell/serenity": {
+      "shell/serenity/BuildFuzzers.sh": "7 instances",
+      "shell/serenity/OpenJDK__package.sh": "4 instances",
+      "shell/serenity/analyze-qemu-coverage.sh": "11 instances",
+      "shell/serenity/builtin.sh": "22 instances",
+      "shell/serenity/generate_manpages.sh": "1 instances",
+      "shell/serenity/install.sh": "7 instances",
+      "shell/serenity/run-tests-and-shutdown.sh": "1 instances"
+    },
+    "shell/sqlite": {
+      "shell/sqlite/fts3cov.sh": "2 instances",
+      "shell/sqlite/json-speed-check.sh": "16 instances",
+      "shell/sqlite/mkautoconfamal.sh": "7 instances",
+      "shell/sqlite/mkdist.sh": "16 instances",
+      "shell/sqlite/split-speedtest1-script.sh": "4 instances",
+      "shell/sqlite/tclConfigShToMake.sh": "5 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "shell"
+}

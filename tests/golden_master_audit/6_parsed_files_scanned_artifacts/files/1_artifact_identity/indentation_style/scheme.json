@@ -1,0 +1,35 @@
+{
+  "groups": {
+    "scheme": {
+      "scheme/SOURCES.md": "Neutral / No Indentation"
+    },
+    "scheme/racket": {
+      "scheme/racket/LICENSE.txt": "Neutral / No Indentation",
+      "scheme/racket/cpnanopass.ss": "Spaces",
+      "scheme/racket/eval.c": "Mixed (92.9% Spaces / 7.1% Tabs)",
+      "scheme/racket/fun.c": "Mixed (98.0% Spaces / 2.0% Tabs)",
+      "scheme/racket/io.ss": "Spaces",
+      "scheme/racket/schemify.rkt": "Spaces",
+      "scheme/racket/thread.rkt": "Spaces"
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/LICENSE.txt": "Neutral / No Indentation",
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": "Spaces",
+      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": "Spaces",
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": "Spaces",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": "Spaces",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": "Spaces",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": "Spaces",
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": "Spaces",
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": "Spaces",
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": "Spaces",
+      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "scheme"
+}

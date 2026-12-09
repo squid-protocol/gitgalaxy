@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": "Unknown Architect"
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": "Unknown Architect",
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "Unknown Architect",
+      "solidity/openzeppelin/ERC2771Forwarder.sol": "Unknown Architect",
+      "solidity/openzeppelin/Governor.sol": "Unknown Architect",
+      "solidity/openzeppelin/Proxy.sol": "Unknown Architect",
+      "solidity/openzeppelin/ReentrancyGuard.sol": "Unknown Architect",
+      "solidity/openzeppelin/StorageSlot.sol": "Unknown Architect"
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "Unknown Architect",
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "Unknown Architect",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "Unknown Architect",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "Unknown Architect",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "Unknown Architect",
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "Unknown Architect",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "Unknown Architect",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "Unknown Architect",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "Unknown Architect",
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "Unknown Architect"
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": "Unknown Architect",
+      "solidity/solady_utils/src_Milady.sol": "Unknown Architect",
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": "Solady (https://github.com/vectorized/solady/blob/main/src/accounts/LibEIP7702.sol)",
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": "Solady (https://github.com/vectorized/solady/blob/main/src/auth/OwnableRoles.sol)",
+      "solidity/solady_utils/src_utils_Base58.sol": "Solady (https://github.com/vectorized/solady/blob/main/src/utils/Base58.sol)",
+      "solidity/solady_utils/src_utils_ECDSA.sol": "Solady (https://github.com/vectorized/solady/blob/main/src/utils/ECDSA.sol)",
+      "solidity/solady_utils/src_utils_Initializable.sol": "Solady (https://github.com/vectorized/solady/blob/main/src/utils/Initializable.sol)",
+      "solidity/solady_utils/src_utils_LibRLP.sol": "Solady (https://github.com/vectorized/solady/blob/main/src/utils/LibRLP.sol)",
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "Solady (https://github.com/vectorized/solady/blob/main/src/utils/MetadataReaderLib.sol)",
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": "Solady (https://github.com/vectorized/solady/blob/main/src/utils/SafeCastLib.sol)",
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": "Solady (https://github.com/vectorized/solady/blob/main/src/utils/LibRLP.sol)",
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "Solady (https://github.com/vectorized/solady/blob/main/src/utils/ext/zksync/ERC1967Proxy.sol)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "solidity"
+}

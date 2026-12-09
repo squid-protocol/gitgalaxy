@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": 0.0
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": 6.38,
+      "php/guzzle/CurlFactory.php": 5.881,
+      "php/guzzle/CurlMultiHandler.php": 6.739,
+      "php/guzzle/Middleware.php": 6.394,
+      "php/guzzle/Pool.php": 7.1,
+      "php/guzzle/RequestException.php": 5.979,
+      "php/guzzle/StreamHandler.php": 6.797
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": 6.546,
+      "php/laravel_core/BladeCompiler.php": 6.887,
+      "php/laravel_core/Collection.php": 5.894,
+      "php/laravel_core/Container.php": 6.339,
+      "php/laravel_core/Facade.php": 6.259,
+      "php/laravel_core/LICENSE.md": 0.0,
+      "php/laravel_core/Model.php": 6.833,
+      "php/laravel_core/Router.php": 6.579
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": 5.126,
+      "php/laravel_validation_rules/LICENSE.md": 0.0
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": 5.505,
+      "php/magento2/AbstractModel.php": 6.443,
+      "php/magento2/Application.php": 5.393,
+      "php/magento2/Http.php": 7.091,
+      "php/magento2/Interceptor.php": 5.479,
+      "php/magento2/LICENSE.txt": 0.0,
+      "php/magento2/Mysql.php": 6.523,
+      "php/magento2/ObjectManager.php": 5.391
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": 6.758,
+      "php/symfony/ContainerBuilder.php": 6.297,
+      "php/symfony/EventDispatcher.php": 7.346,
+      "php/symfony/HttpKernel.php": 7.704,
+      "php/symfony/Parser.php": 6.037,
+      "php/symfony/Request.php": 5.928,
+      "php/symfony/Router.php": 6.11
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": 2.274
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": 1.724,
+      "php/wordpress/class-wp-query.php": 6.718,
+      "php/wordpress/formatting.php": 6.585,
+      "php/wordpress/functions.php": 5.344,
+      "php/wordpress/license.txt": 0.0,
+      "php/wordpress/plugin.php": 5.625,
+      "php/wordpress/wp-login.php": 8.731,
+      "php/wordpress/wp-settings.php": 4.255
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "php"
+}

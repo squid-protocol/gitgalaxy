@@ -1,0 +1,14 @@
+{
+  "items": {
+    "batch/SOURCES.md": "ff111c6ac112",
+    "batch/cpython/Tools/buildbot/clean.bat": "39aa12882d61",
+    "batch/cpython/Tools/msi/build.bat": "10d67488243e",
+    "batch/cpython/Tools/msi/buildrelease.bat": "196dc3410f2f"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "batch"
+}

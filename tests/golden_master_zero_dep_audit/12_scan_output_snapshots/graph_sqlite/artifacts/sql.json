@@ -1,0 +1,23 @@
+{
+  "items": {
+    "sql/SOURCES.md": "31f85c43fd41",
+    "sql/baseline/schema.php": "e76729632422",
+    "sql/mediawiki_mysql/COPYING": "25300c1fc77a",
+    "sql/mediawiki_mysql/blobs.sql": "f056986fe033",
+    "sql/mediawiki_postgresql/COPYING": "ec03ce203a4b",
+    "sql/mediawiki_postgresql/tables.sql": "7e31adaf6100",
+    "sql/spamassassin_mysql/NOTICE": "e197b73af8f2",
+    "sql/spamassassin_mysql/neural_mysql.sql": "276c94b58035",
+    "sql/sqlite/000-mandelbrot.sql": "542b2c3d7750",
+    "sql/sqlite/001-sudoku.sql": "520f5855ee1d",
+    "sql/sqlite/LICENSE.md": "9be7235877d2",
+    "sql/sqlite/dotcmd01.sql": "ff2ece786840",
+    "sql/sqlmap_postgresql/dns_request.sql": "d44174fbcd1d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "sql"
+}

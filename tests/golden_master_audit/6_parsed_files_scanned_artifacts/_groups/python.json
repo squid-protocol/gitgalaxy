@@ -1,0 +1,890 @@
+{
+  "groups": {
+    "python": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "python/SOURCES.md"
+      ]
+    },
+    "python/airflow": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.3%",
+        "Cognitive Load Exposure": "38.04%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "29.38%",
+        "Documentation Exposure": "48.43%",
+        "Error & Exception Exposure": "51.85%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "37.5%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "75.0%",
+        "Tech Debt Exposure": "36.05%",
+        "Testing Exposure": "60.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 3656.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "25.0%",
+        "file_cluster_12": "50.0%",
+        "file_cluster_4": "25.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "python/airflow/NOTICE",
+        "python/airflow/dag.py",
+        "python/airflow/s3.py",
+        "python/airflow/scheduler_job_runner.py"
+      ]
+    },
+    "python/airflow_ai_providers": {
+      "Average Risk Exposures": {
+        "API Exposure": "6.98%",
+        "Cognitive Load Exposure": "23.35%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "3.14%",
+        "Documentation Exposure": "48.58%",
+        "Error & Exception Exposure": "53.81%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "40.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "79.91%",
+        "Tech Debt Exposure": "39.86%",
+        "Testing Exposure": "32.95%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 497.6,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "20.0%",
+        "file_cluster_12": "40.0%",
+        "file_cluster_5": "40.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "python/airflow_ai_providers/NOTICE",
+        "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py",
+        "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py",
+        "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py",
+        "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py"
+      ]
+    },
+    "python/airflow_opsgenie_tests": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.7%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "50.0%",
+        "Error & Exception Exposure": "24.82%",
+        "Hardcoded Payload Artifacts": "49.99%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "49.71%",
+        "Tech Debt Exposure": "49.62%",
+        "Testing Exposure": "1.16%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 55.44,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_13": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "python/airflow_opsgenie_tests/NOTICE",
+        "python/airflow_opsgenie_tests/test_opsgenie.py"
+      ]
+    },
+    "python/cython": {
+      "Average Risk Exposures": {
+        "API Exposure": "31.41%",
+        "Cognitive Load Exposure": "25.65%",
+        "Commented Logic Exposure": "0.88%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "64.94%",
+        "Error & Exception Exposure": "42.57%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "33.33%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "38.5%",
+        "Tech Debt Exposure": "38.89%",
+        "Testing Exposure": "27.48%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 13003.42,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "33.3%",
+        "file_cluster_13": "16.7%",
+        "file_cluster_15": "16.7%",
+        "file_cluster_4": "16.7%",
+        "file_cluster_7": "16.7%"
+      },
+      "File Count": 6,
+      "Files": [
+        "python/cython/COPYING.txt",
+        "python/cython/CodeGeneration.py",
+        "python/cython/LICENSE.txt",
+        "python/cython/MemoryView.pxd",
+        "python/cython/MemoryView.pyx",
+        "python/cython/Nodes.py"
+      ]
+    },
+    "python/django_db_tests": {
+      "Average Risk Exposures": {
+        "API Exposure": "9.35%",
+        "Cognitive Load Exposure": "16.73%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "90.0%",
+        "Error & Exception Exposure": "44.56%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "59.71%",
+        "Tech Debt Exposure": "99.21%",
+        "Testing Exposure": "2.33%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 66.5,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_13": "100.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "python/django_db_tests/test_iterator.py",
+        "python/django_db_tests/test_utils.py"
+      ]
+    },
+    "python/fastapi": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 12.98,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 3,
+      "Files": [
+        "python/fastapi/CONTRIBUTING.md",
+        "python/fastapi/README.md",
+        "python/fastapi/SECURITY.md"
+      ]
+    },
+    "python/fastapi/fastapi": {
+      "Average Risk Exposures": {
+        "API Exposure": "24.64%",
+        "Cognitive Load Exposure": "13.51%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "18.7%",
+        "Documentation Exposure": "58.68%",
+        "Error & Exception Exposure": "58.85%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "42.75%",
+        "Tech Debt Exposure": "6.42%",
+        "Testing Exposure": "15.79%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 3599.3,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_14": "34.8%",
+        "file_cluster_15": "4.3%",
+        "file_cluster_17": "4.3%",
+        "file_cluster_2": "8.7%",
+        "file_cluster_5": "34.8%",
+        "file_cluster_7": "8.7%",
+        "file_cluster_8": "4.3%"
+      },
+      "File Count": 23,
+      "Files": [
+        "python/fastapi/fastapi/__init__.py",
+        "python/fastapi/fastapi/__main__.py",
+        "python/fastapi/fastapi/applications.py",
+        "python/fastapi/fastapi/background.py",
+        "python/fastapi/fastapi/cli.py",
+        "python/fastapi/fastapi/concurrency.py",
+        "python/fastapi/fastapi/datastructures.py",
+        "python/fastapi/fastapi/encoders.py",
+        "python/fastapi/fastapi/exception_handlers.py",
+        "python/fastapi/fastapi/exceptions.py",
+        "python/fastapi/fastapi/logger.py",
+        "python/fastapi/fastapi/param_functions.py",
+        "python/fastapi/fastapi/params.py",
+        "python/fastapi/fastapi/requests.py",
+        "python/fastapi/fastapi/responses.py",
+        "python/fastapi/fastapi/routing.py",
+        "python/fastapi/fastapi/sse.py",
+        "python/fastapi/fastapi/staticfiles.py",
+        "python/fastapi/fastapi/templating.py",
+        "python/fastapi/fastapi/testclient.py",
+        "python/fastapi/fastapi/types.py",
+        "python/fastapi/fastapi/utils.py",
+        "python/fastapi/fastapi/websockets.py"
+      ]
+    },
+    "python/fastapi/tests": {
+      "Average Risk Exposures": {
+        "API Exposure": "10.22%",
+        "Cognitive Load Exposure": "3.29%",
+        "Commented Logic Exposure": "0.03%",
+        "Concurrency Exposure": "22.07%",
+        "Documentation Exposure": "96.78%",
+        "Error & Exception Exposure": "45.42%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 9372.56,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Unclassified": "0.5%",
+        "file_cluster_0": "10.7%",
+        "file_cluster_11": "2.0%",
+        "file_cluster_12": "6.3%",
+        "file_cluster_13": "60.0%",
+        "file_cluster_15": "6.8%",
+        "file_cluster_2": "4.9%",
+        "file_cluster_5": "5.9%",
+        "file_cluster_7": "2.9%"
+      },
+      "File Count": 205,
+      "Files": [
+        "python/fastapi/tests/__init__.py",
+        "python/fastapi/tests/main.py",
+        "python/fastapi/tests/test_additional_properties.py",
+        "python/fastapi/tests/test_additional_properties_bool.py",
+        "python/fastapi/tests/test_additional_response_extra.py",
+        "python/fastapi/tests/test_additional_responses_bad.py",
+        "python/fastapi/tests/test_additional_responses_custom_model_in_callback.py",
+        "python/fastapi/tests/test_additional_responses_custom_validationerror.py",
+        "python/fastapi/tests/test_additional_responses_default_validationerror.py",
+        "python/fastapi/tests/test_additional_responses_response_class.py",
+        "python/fastapi/tests/test_additional_responses_router.py",
+        "python/fastapi/tests/test_additional_responses_union_duplicate_anyof.py",
+        "python/fastapi/tests/test_allow_inf_nan_in_enforcing.py",
+        "python/fastapi/tests/test_ambiguous_params.py",
+        "python/fastapi/tests/test_annotated.py",
+        "python/fastapi/tests/test_application.py",
+        "python/fastapi/tests/test_arbitrary_types.py",
+        "python/fastapi/tests/test_callable_endpoint.py",
+        "python/fastapi/tests/test_compat.py",
+        "python/fastapi/tests/test_computed_fields.py",
+        "python/fastapi/tests/test_custom_middleware_exception.py",
+        "python/fastapi/tests/test_custom_route_class.py",
+        "python/fastapi/tests/test_custom_schema_fields.py",
+        "python/fastapi/tests/test_custom_swagger_ui_redirect.py",
+        "python/fastapi/tests/test_datastructures.py",
+        "python/fastapi/tests/test_datetime_custom_encoder.py",
+        "python/fastapi/tests/test_default_response_class.py",
+        "python/fastapi/tests/test_default_response_class_router.py",
+        "python/fastapi/tests/test_dependencies_utils.py",
+        "python/fastapi/tests/test_dependency_after_yield_raise.py",
+        "python/fastapi/tests/test_dependency_after_yield_streaming.py",
+        "python/fastapi/tests/test_dependency_after_yield_websockets.py",
+        "python/fastapi/tests/test_dependency_cache.py",
+        "python/fastapi/tests/test_dependency_class.py",
+        "python/fastapi/tests/test_dependency_contextmanager.py",
+        "python/fastapi/tests/test_dependency_contextvars.py",
+        "python/fastapi/tests/test_dependency_duplicates.py",
+        "python/fastapi/tests/test_dependency_overrides.py",
+        "python/fastapi/tests/test_dependency_paramless.py",
+        "python/fastapi/tests/test_dependency_partial.py",
+        "python/fastapi/tests/test_dependency_pep695.py",
+        "python/fastapi/tests/test_dependency_security_overrides.py",
+        "python/fastapi/tests/test_dependency_wrapped.py",
+        "python/fastapi/tests/test_dependency_yield_except_httpexception.py",
+        "python/fastapi/tests/test_dependency_yield_scope.py",
+        "python/fastapi/tests/test_dependency_yield_scope_websockets.py",
+        "python/fastapi/tests/test_depends_hashable.py",
+        "python/fastapi/tests/test_deprecated_openapi_prefix.py",
+        "python/fastapi/tests/test_deprecated_responses.py",
+        "python/fastapi/tests/test_dump_json_fast_path.py",
+        "python/fastapi/tests/test_duplicate_models_openapi.py",
+        "python/fastapi/tests/test_empty_router.py",
+        "python/fastapi/tests/test_enforce_once_required_parameter.py",
+        "python/fastapi/tests/test_exception_handlers.py",
+        "python/fastapi/tests/test_extra_routes.py",
+        "python/fastapi/tests/test_fastapi_cli.py",
+        "python/fastapi/tests/test_file_and_form_order_issue_9116.py",
+        "python/fastapi/tests/test_filter_pydantic_sub_model_pv2.py",
+        "python/fastapi/tests/test_form_default.py",
+        "python/fastapi/tests/test_forms_from_non_typing_sequences.py",
+        "python/fastapi/tests/test_forms_single_model.py",
+        "python/fastapi/tests/test_forms_single_param.py",
+        "python/fastapi/tests/test_generate_unique_id_function.py",
+        "python/fastapi/tests/test_generic_parameterless_depends.py",
+        "python/fastapi/tests/test_get_model_definitions_formfeed_escape.py",
+        "python/fastapi/tests/test_get_request_body.py",
+        "python/fastapi/tests/test_http_connection_injection.py",
+        "python/fastapi/tests/test_include_route.py",
+        "python/fastapi/tests/test_include_router_defaults_overrides.py",
+        "python/fastapi/tests/test_infer_param_optionality.py",
+        "python/fastapi/tests/test_inherited_custom_class.py",
+        "python/fastapi/tests/test_invalid_path_param.py",
+        "python/fastapi/tests/test_invalid_sequence_param.py",
+        "python/fastapi/tests/test_json_type.py",
+        "python/fastapi/tests/test_jsonable_encoder.py",
+        "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py",
+        "python/fastapi/tests/test_local_docs.py",
+        "python/fastapi/tests/test_multi_body_errors.py",
+        "python/fastapi/tests/test_multi_query_errors.py",
+        "python/fastapi/tests/test_multipart_installation.py",
+        "python/fastapi/tests/test_no_schema_split.py",
+        "python/fastapi/tests/test_no_swagger_ui_redirect.py",
+        "python/fastapi/tests/test_openapi_cache_root_path.py",
+        "python/fastapi/tests/test_openapi_examples.py",
+        "python/fastapi/tests/test_openapi_model_description_trim_on_formfeed.py",
+        "python/fastapi/tests/test_openapi_query_parameter_extension.py",
+        "python/fastapi/tests/test_openapi_route_extensions.py",
+        "python/fastapi/tests/test_openapi_schema_type.py",
+        "python/fastapi/tests/test_openapi_separate_input_output_schemas.py",
+        "python/fastapi/tests/test_openapi_servers.py",
+        "python/fastapi/tests/test_operations_signatures.py",
+        "python/fastapi/tests/test_optional_file_list.py",
+        "python/fastapi/tests/test_orjson_response_class.py",
+        "python/fastapi/tests/test_param_class.py",
+        "python/fastapi/tests/test_param_in_path_and_dependency.py",
+        "python/fastapi/tests/test_param_include_in_schema.py",
+        "python/fastapi/tests/test_params_repr.py",
+        "python/fastapi/tests/test_path.py",
+        "python/fastapi/tests/test_put_no_body.py",
+        "python/fastapi/tests/test_pydantic_v1_error.py",
+        "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py",
+        "python/fastapi/tests/test_query.py",
+        "python/fastapi/tests/test_query_cookie_header_model_extra_params.py",
+        "python/fastapi/tests/test_read_with_orm_mode.py",
+        "python/fastapi/tests/test_regex_deprecated_body.py",
+        "python/fastapi/tests/test_regex_deprecated_params.py",
+        "python/fastapi/tests/test_repeated_cookie_headers.py",
+        "python/fastapi/tests/test_repeated_dependency_schema.py",
+        "python/fastapi/tests/test_repeated_parameter_alias.py",
+        "python/fastapi/tests/test_reponse_set_reponse_code_empty.py",
+        "python/fastapi/tests/test_request_body_parameters_media_type.py",
+        "python/fastapi/tests/test_request_param_model_by_alias.py",
+        "python/fastapi/tests/test_required_noneable.py",
+        "python/fastapi/tests/test_response_by_alias.py",
+        "python/fastapi/tests/test_response_change_status_code.py",
+        "python/fastapi/tests/test_response_class_no_mediatype.py",
+        "python/fastapi/tests/test_response_code_no_body.py",
+        "python/fastapi/tests/test_response_dependency.py",
+        "python/fastapi/tests/test_response_model_as_return_annotation.py",
+        "python/fastapi/tests/test_response_model_data_filter.py",
+        "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py",
+        "python/fastapi/tests/test_response_model_default_factory.py",
+        "python/fastapi/tests/test_response_model_include_exclude.py",
+        "python/fastapi/tests/test_response_model_invalid.py",
+        "python/fastapi/tests/test_response_model_sub_types.py",
+        "python/fastapi/tests/test_return_none_stringified_annotations.py",
+        "python/fastapi/tests/test_route_scope.py",
+        "python/fastapi/tests/test_router_circular_import.py",
+        "python/fastapi/tests/test_router_events.py",
+        "python/fastapi/tests/test_router_prefix_with_template.py",
+        "python/fastapi/tests/test_router_redirect_slashes.py",
+        "python/fastapi/tests/test_schema_compat_pydantic_v2.py",
+        "python/fastapi/tests/test_schema_extra_examples.py",
+        "python/fastapi/tests/test_schema_ref_pydantic_v2.py",
+        "python/fastapi/tests/test_security_api_key_cookie.py",
+        "python/fastapi/tests/test_security_api_key_cookie_description.py",
+        "python/fastapi/tests/test_security_api_key_cookie_optional.py",
+        "python/fastapi/tests/test_security_api_key_header.py",
+        "python/fastapi/tests/test_security_api_key_header_description.py",
+        "python/fastapi/tests/test_security_api_key_header_optional.py",
+        "python/fastapi/tests/test_security_api_key_query.py",
+        "python/fastapi/tests/test_security_api_key_query_description.py",
+        "python/fastapi/tests/test_security_api_key_query_optional.py",
+        "python/fastapi/tests/test_security_http_base.py",
+        "python/fastapi/tests/test_security_http_base_description.py",
+        "python/fastapi/tests/test_security_http_base_optional.py",
+        "python/fastapi/tests/test_security_http_basic_optional.py",
+        "python/fastapi/tests/test_security_http_basic_realm.py",
+        "python/fastapi/tests/test_security_http_basic_realm_description.py",
+        "python/fastapi/tests/test_security_http_bearer.py",
+        "python/fastapi/tests/test_security_http_bearer_description.py",
+        "python/fastapi/tests/test_security_http_bearer_optional.py",
+        "python/fastapi/tests/test_security_http_digest.py",
+        "python/fastapi/tests/test_security_http_digest_description.py",
+        "python/fastapi/tests/test_security_http_digest_optional.py",
+        "python/fastapi/tests/test_security_oauth2.py",
+        "python/fastapi/tests/test_security_oauth2_authorization_code_bearer.py",
+        "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_description.py",
+        "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_scopes_openapi.py",
+        "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_scopes_openapi_simple.py",
+        "python/fastapi/tests/test_security_oauth2_optional.py",
+        "python/fastapi/tests/test_security_oauth2_optional_description.py",
+        "python/fastapi/tests/test_security_oauth2_password_bearer_optional.py",
+        "python/fastapi/tests/test_security_oauth2_password_bearer_optional_description.py",
+        "python/fastapi/tests/test_security_openid_connect.py",
+        "python/fastapi/tests/test_security_openid_connect_description.py",
+        "python/fastapi/tests/test_security_openid_connect_optional.py",
+        "python/fastapi/tests/test_security_scopes.py",
+        "python/fastapi/tests/test_security_scopes_dont_propagate.py",
+        "python/fastapi/tests/test_security_scopes_sub_dependency.py",
+        "python/fastapi/tests/test_serialize_response.py",
+        "python/fastapi/tests/test_serialize_response_dataclass.py",
+        "python/fastapi/tests/test_serialize_response_model.py",
+        "python/fastapi/tests/test_skip_defaults.py",
+        "python/fastapi/tests/test_sse.py",
+        "python/fastapi/tests/test_starlette_exception.py",
+        "python/fastapi/tests/test_starlette_urlconvertors.py",
+        "python/fastapi/tests/test_stream_bare_type.py",
+        "python/fastapi/tests/test_stream_cancellation.py",
+        "python/fastapi/tests/test_stream_json_validation_error.py",
+        "python/fastapi/tests/test_strict_content_type_app_level.py",
+        "python/fastapi/tests/test_strict_content_type_nested.py",
+        "python/fastapi/tests/test_strict_content_type_router_level.py",
+        "python/fastapi/tests/test_stringified_annotation_dependency.py",
+        "python/fastapi/tests/test_stringified_annotation_dependency_py314.py",
+        "python/fastapi/tests/test_stringified_annotations_simple.py",
+        "python/fastapi/tests/test_swagger_ui_escape.py",
+        "python/fastapi/tests/test_swagger_ui_init_oauth.py",
+        "python/fastapi/tests/test_top_level_security_scheme_in_openapi.py",
+        "python/fastapi/tests/test_tuples.py",
+        "python/fastapi/tests/test_typing_python39.py",
+        "python/fastapi/tests/test_union_body.py",
+        "python/fastapi/tests/test_union_body_discriminator.py",
+        "python/fastapi/tests/test_union_body_discriminator_annotated.py",
+        "python/fastapi/tests/test_union_forms.py",
+        "python/fastapi/tests/test_union_inherited_body.py",
+        "python/fastapi/tests/test_validate_response.py",
+        "python/fastapi/tests/test_validate_response_dataclass.py",
+        "python/fastapi/tests/test_validation_error_context.py",
+        "python/fastapi/tests/test_vibe.py",
+        "python/fastapi/tests/test_webhooks_security.py",
+        "python/fastapi/tests/test_wrapped_method_forward_reference.py",
+        "python/fastapi/tests/test_ws_dependencies.py",
+        "python/fastapi/tests/test_ws_router.py",
+        "python/fastapi/tests/utils.py"
+      ]
+    },
+    "python/homeassistant_anthropic": {
+      "Average Risk Exposures": {
+        "API Exposure": "23.28%",
+        "Cognitive Load Exposure": "20.11%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "50.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "25.9%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "49.86%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.2%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 48.7,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_15": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "python/homeassistant_anthropic/LICENSE.md",
+        "python/homeassistant_anthropic/coordinator.py"
+      ]
+    },
+    "python/homeassistant_ble_integrations": {
+      "Average Risk Exposures": {
+        "API Exposure": "11.42%",
+        "Cognitive Load Exposure": "17.81%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "50.0%",
+        "Documentation Exposure": "18.12%",
+        "Error & Exception Exposure": "40.26%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "37.5%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "67.0%",
+        "Tech Debt Exposure": "29.88%",
+        "Testing Exposure": "1.17%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 198.88,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "25.0%",
+        "file_cluster_12": "25.0%",
+        "file_cluster_15": "50.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "python/homeassistant_ble_integrations/LICENSE.md",
+        "python/homeassistant_ble_integrations/aranet___init__.py",
+        "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py",
+        "python/homeassistant_ble_integrations/utils.py"
+      ]
+    },
+    "python/langchain_agents": {
+      "Average Risk Exposures": {
+        "API Exposure": "7.19%",
+        "Cognitive Load Exposure": "56.34%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "99.97%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "68.02%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "99.98%",
+        "Tech Debt Exposure": "87.55%",
+        "Testing Exposure": "2.44%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 201.64,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_5": "100.0%"
+      },
+      "File Count": 3,
+      "Files": [
+        "python/langchain_agents/langchain_agents_middleware_model_fallback.py",
+        "python/langchain_agents/langchain_agents_middleware_tool_emulator.py",
+        "python/langchain_agents/tests_integration_tests_chat_models_test_base.py"
+      ]
+    },
+    "python/micropython_usb_tls": {
+      "Average Risk Exposures": {
+        "API Exposure": "6.12%",
+        "Cognitive Load Exposure": "51.59%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "60.16%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "99.88%",
+        "Tech Debt Exposure": "32.36%",
+        "Testing Exposure": "2.36%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 79.54,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "66.7%",
+        "file_cluster_2": "33.3%"
+      },
+      "File Count": 3,
+      "Files": [
+        "python/micropython_usb_tls/ssl_verify_callback.py",
+        "python/micropython_usb_tls/tls_dtls.py",
+        "python/micropython_usb_tls/usb_simple_host_pyusb.py"
+      ]
+    },
+    "python/numpy": {
+      "Average Risk Exposures": {
+        "API Exposure": "14.04%",
+        "Cognitive Load Exposure": "38.97%",
+        "Commented Logic Exposure": "0.81%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "31.55%",
+        "Error & Exception Exposure": "61.98%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "44.74%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "73.64%",
+        "Tech Debt Exposure": "13.06%",
+        "Testing Exposure": "42.97%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 17241.98,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "10.5%",
+        "Unclassified": "5.3%",
+        "file_cluster_11": "5.3%",
+        "file_cluster_12": "21.1%",
+        "file_cluster_15": "5.3%",
+        "file_cluster_2": "5.3%",
+        "file_cluster_3": "5.3%",
+        "file_cluster_4": "10.5%",
+        "file_cluster_6": "10.5%",
+        "file_cluster_7": "10.5%",
+        "file_cluster_8": "5.3%",
+        "file_cluster_9": "5.3%"
+      },
+      "File Count": 19,
+      "Files": [
+        "python/numpy/LICENSE.txt",
+        "python/numpy/__init__.py",
+        "python/numpy/_linalg.py",
+        "python/numpy/cfuncs.py",
+        "python/numpy/core.py",
+        "python/numpy/crackfortran.py",
+        "python/numpy/cversions.txt",
+        "python/numpy/func2subr.py",
+        "python/numpy/genapi.py",
+        "python/numpy/generate_numpy_api.py",
+        "python/numpy/generate_ufunc_api.py",
+        "python/numpy/generate_umath.py",
+        "python/numpy/generate_umath_doc.py",
+        "python/numpy/lapack_litemodule.c",
+        "python/numpy/numpy_api.py",
+        "python/numpy/symbolic.py",
+        "python/numpy/testutils.py",
+        "python/numpy/ufunc_docstrings.py",
+        "python/numpy/verify_c_api_version.py"
+      ]
+    },
+    "python/opencv_dnn_conversion": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.56%",
+        "Cognitive Load Exposure": "12.35%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "54.28%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "91.68%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.34%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 12.88,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py"
+      ]
+    },
+    "python/pip_vendored_requests": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "36.94%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "31.95%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "50.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.15%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 36.34,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "python/pip_vendored_requests/LICENSE.txt",
+        "python/pip_vendored_requests/packages.py"
+      ]
+    },
+    "python/scikit-learn_examples": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.12%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "39.05%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "33.33%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "65.36%",
+        "Tech Debt Exposure": "20.75%",
+        "Testing Exposure": "1.54%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 45.34,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "33.3%",
+        "file_cluster_15": "33.3%",
+        "file_cluster_2": "33.3%"
+      },
+      "File Count": 3,
+      "Files": [
+        "python/scikit-learn_examples/COPYING",
+        "python/scikit-learn_examples/linear_model_plot_nnls.py",
+        "python/scikit-learn_examples/svm_plot_custom_kernel.py"
+      ]
+    },
+    "python/tensorflow_ml_ops": {
+      "Average Risk Exposures": {
+        "API Exposure": "6.83%",
+        "Cognitive Load Exposure": "7.85%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "50.0%",
+        "Error & Exception Exposure": "54.26%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "74.76%",
+        "Tech Debt Exposure": "40.88%",
+        "Testing Exposure": "2.4%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 47.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "100.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py",
+        "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py"
+      ]
+    },
+    "python/tensorflow_model_fixtures": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1000.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb",
+        "python/tensorflow_model_fixtures/python_compiler_mlir_multi_add.tflite"
+      ]
+    },
+    "python/thealgorithms_machine_learning": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.35%",
+        "Cognitive Load Exposure": "25.69%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "16.28%",
+        "Error & Exception Exposure": "53.54%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "33.33%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "66.67%",
+        "Tech Debt Exposure": "12.58%",
+        "Testing Exposure": "1.59%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 135.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "33.3%",
+        "file_cluster_15": "33.3%",
+        "file_cluster_7": "33.3%"
+      },
+      "File Count": 3,
+      "Files": [
+        "python/thealgorithms_machine_learning/LICENSE.md",
+        "python/thealgorithms_machine_learning/logistic_regression.py",
+        "python/thealgorithms_machine_learning/lstm_lstm_prediction.py"
+      ]
+    },
+    "python/twisted": {
+      "Average Risk Exposures": {
+        "API Exposure": "15.62%",
+        "Cognitive Load Exposure": "42.21%",
+        "Commented Logic Exposure": "1.23%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "29.63%",
+        "Error & Exception Exposure": "73.69%",
+        "Hardcoded Payload Artifacts": "6.14%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "100.0%",
+        "Tech Debt Exposure": "43.57%",
+        "Testing Exposure": "80.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 4602.28,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_12": "75.0%",
+        "file_cluster_5": "25.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "python/twisted/defer.py",
+        "python/twisted/http.py",
+        "python/twisted/reflect.py",
+        "python/twisted/transport.py"
+      ]
+    },
+    "python/wtfpython": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.74%",
+        "Cognitive Load Exposure": "17.29%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "27.08%",
+        "Error & Exception Exposure": "51.8%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "41.67%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "76.12%",
+        "Tech Debt Exposure": "8.48%",
+        "Testing Exposure": "14.88%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 530.92,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "16.7%",
+        "file_cluster_13": "16.7%",
+        "file_cluster_14": "16.7%",
+        "file_cluster_2": "16.7%",
+        "file_cluster_4": "16.7%",
+        "file_cluster_7": "16.7%"
+      },
+      "File Count": 6,
+      "Files": [
+        "python/wtfpython/2_tricky_strings.py",
+        "python/wtfpython/README.md",
+        "python/wtfpython/insert_ids.py",
+        "python/wtfpython/mixed_tabs_and_spaces.py",
+        "python/wtfpython/notebook_generator.py",
+        "python/wtfpython/noxfile.py"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "python"
+}

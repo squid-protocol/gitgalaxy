@@ -1,0 +1,20 @@
+{
+  "items": {
+    "xml": "50fa28ca62b6",
+    "xml/apex": "b795558ecc7d",
+    "xml/jenkins": "cc4cf2f75a00",
+    "xml/odoo": "1dde9907df38",
+    "xml/odoo/views": "0d989653ef42",
+    "xml/powertoys": "660008f07437",
+    "xml/springboot": "5dbbd4ec85d2",
+    "xml/springboot/build-info": "ca8439d4cd99",
+    "xml/springboot/getting-started": "04acf8cba7e7",
+    "xml/springboot/resources": "ae0544d12c83"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "xml"
+}

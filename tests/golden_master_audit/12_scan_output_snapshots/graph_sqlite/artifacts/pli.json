@@ -1,0 +1,40 @@
+{
+  "items": {
+    "pli/SOURCES.md": "723f798f5f22",
+    "pli/dsf_cics_admin/LICENSE.md": "9cb10d646764",
+    "pli/dsf_cics_admin/PROVENANCE.md": "49ca6bcaab3c",
+    "pli/dsf_cics_admin/R0010301.pli": "abe2ff10f4a8",
+    "pli/dsf_cics_admin/R0010420.pli": "4effff4868fa",
+    "pli/dsf_cics_admin/R0010421.pli": "51f0b7283929",
+    "pli/dsf_cics_admin/R0010422.pli": "613cc4fcacd3",
+    "pli/dsf_cics_admin/R0010423.pli": "07e8112fe2bb",
+    "pli/dsf_cics_admin/R0010424.pli": "7eab64bf1ba2",
+    "pli/dsf_cics_admin/R0010425.pli": "5ac9bb8992a3",
+    "pli/dsf_cics_admin/R0010426.pli": "b83330d91f0d",
+    "pli/dsf_cics_admin/R0010427.pli": "d074846bddec",
+    "pli/dsf_cics_admin/R001TK62.pli": "912127c564d9",
+    "pli/dsf_pli_more/LICENSE.md": "14e16e23b314",
+    "pli/dsf_pli_more/src_A0010301.pli": "f2fda3205a96",
+    "pli/dsf_pli_more/src_GML_R0011121.pli": "5d00d8c5ec95",
+    "pli/dsf_pli_more/src_GML_R0014155.pli": "768dced5ef79",
+    "pli/dsf_pli_more/src_GML_R0015314.pli": "fab45c96922a",
+    "pli/dsf_pli_more/src_GML_R0019056.pli": "bf8dc22722b7",
+    "pli/dsf_pli_more/src_GML_R001N522.pli": "3583b89a7db2",
+    "pli/dsf_pli_more/src_GML_R001U821.pli": "ce5c81571748",
+    "pli/dsf_pli_more/src_R0011203.pli": "560bd8702220",
+    "pli/dsf_pli_more/src_R0014153.pli": "9fe07b1e2c39",
+    "pli/dsf_pli_more/src_R0015308.pli": "a6eac965b1b9",
+    "pli/dsf_pli_more/src_R0019934.pli": "9f4c472a3aa4",
+    "pli/dsf_pli_more/src_R001N802.pli": "c1b868d358c6",
+    "pli/zopeneditor_sample/PROVENANCE.md": "de0e6657ce68",
+    "pli/zopeneditor_sample/PSAM1.pli": "610ec7cf3fe2",
+    "pli/zopeneditor_sample/PSAM1LIB.pli": "31142276a17e",
+    "pli/zopeneditor_sample/PSAM2.pli": "9a6a5b68ae07"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "pli"
+}

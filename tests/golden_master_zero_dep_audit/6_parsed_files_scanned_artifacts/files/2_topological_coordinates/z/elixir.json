@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": 12305.27
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": 1880.1,
+      "elixir/elixir_stdlib/agent.ex": 1778.5,
+      "elixir/elixir_stdlib/agent_server.ex": 2355.54,
+      "elixir/elixir_stdlib/application.ex": 2797.65,
+      "elixir/elixir_stdlib/atom.ex": 1491.19,
+      "elixir/elixir_stdlib/base.ex": 2493.85,
+      "elixir/elixir_stdlib/behaviour.ex": 2910.93,
+      "elixir/elixir_stdlib/bitwise.ex": 2052.37,
+      "elixir/elixir_stdlib/calendar.ex": 1936.02,
+      "elixir/elixir_stdlib/calendar_date.ex": 2777.07,
+      "elixir/elixir_stdlib/calendar_date_range.ex": 2836.5,
+      "elixir/elixir_stdlib/calendar_duration.ex": 2630.43,
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 2481.82,
+      "elixir/elixir_stdlib/calendar_time.ex": 2020.7,
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": 2923.41,
+      "elixir/elixir_stdlib/code_fragment.ex": 2741.99
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": 5771.74,
+      "elixir/elixir_tests/agent_test.exs": 6207.1,
+      "elixir/elixir_tests/application_test.exs": 6572.57,
+      "elixir/elixir_tests/atom_test.exs": 6653.48
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": 3156.53,
+      "elixir/phoenix_framework/channel.ex": 2972.42,
+      "elixir/phoenix_framework/channel_server.ex": 3593.11,
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": 2834.39,
+      "elixir/phoenix_framework/code_reloader_proxy.ex": 3757.45,
+      "elixir/phoenix_framework/code_reloader_server.ex": 3577.81,
+      "elixir/phoenix_framework/config.ex": 3243.89,
+      "elixir/phoenix_framework/controller_pipeline.ex": 3407.49,
+      "elixir/phoenix_framework/debug.ex": 3817.83,
+      "elixir/phoenix_framework/digester.ex": 3970.01,
+      "elixir/phoenix_framework/digester_compressor.ex": 3990.93,
+      "elixir/phoenix_framework/digester_gzip.ex": 2946.85,
+      "elixir/phoenix_framework/endpoint.ex": 3082.76,
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 3908.31
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "elixir"
+}

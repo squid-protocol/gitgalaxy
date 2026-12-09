@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "pli": {
+      "pli/SOURCES.md": "Neutral / No Indentation"
+    },
+    "pli/dsf_cics_admin": {
+      "pli/dsf_cics_admin/LICENSE.md": "Neutral / No Indentation",
+      "pli/dsf_cics_admin/PROVENANCE.md": "Neutral / No Indentation",
+      "pli/dsf_cics_admin/R0010301.pli": "Spaces",
+      "pli/dsf_cics_admin/R0010420.pli": "Spaces",
+      "pli/dsf_cics_admin/R0010421.pli": "Spaces",
+      "pli/dsf_cics_admin/R0010422.pli": "Spaces",
+      "pli/dsf_cics_admin/R0010423.pli": "Spaces",
+      "pli/dsf_cics_admin/R0010424.pli": "Spaces",
+      "pli/dsf_cics_admin/R0010425.pli": "Spaces",
+      "pli/dsf_cics_admin/R0010426.pli": "Spaces",
+      "pli/dsf_cics_admin/R0010427.pli": "Spaces",
+      "pli/dsf_cics_admin/R001TK62.pli": "Spaces"
+    },
+    "pli/dsf_pli_more": {
+      "pli/dsf_pli_more/LICENSE.md": "Neutral / No Indentation",
+      "pli/dsf_pli_more/src_A0010301.pli": "Spaces",
+      "pli/dsf_pli_more/src_GML_R0011121.pli": "Spaces",
+      "pli/dsf_pli_more/src_GML_R0014155.pli": "Spaces",
+      "pli/dsf_pli_more/src_GML_R0015314.pli": "Spaces",
+      "pli/dsf_pli_more/src_GML_R0019056.pli": "Spaces",
+      "pli/dsf_pli_more/src_GML_R001N522.pli": "Spaces",
+      "pli/dsf_pli_more/src_GML_R001U821.pli": "Spaces",
+      "pli/dsf_pli_more/src_R0011203.pli": "Spaces",
+      "pli/dsf_pli_more/src_R0014153.pli": "Spaces",
+      "pli/dsf_pli_more/src_R0015308.pli": "Spaces",
+      "pli/dsf_pli_more/src_R0019934.pli": "Spaces",
+      "pli/dsf_pli_more/src_R001N802.pli": "Spaces"
+    },
+    "pli/zopeneditor_sample": {
+      "pli/zopeneditor_sample/PROVENANCE.md": "Neutral / No Indentation",
+      "pli/zopeneditor_sample/PSAM1.pli": "Spaces",
+      "pli/zopeneditor_sample/PSAM1LIB.pli": "Spaces",
+      "pli/zopeneditor_sample/PSAM2.pli": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "pli"
+}

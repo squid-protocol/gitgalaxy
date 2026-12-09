@@ -1,0 +1,17 @@
+{
+  "items": {
+    "xml/SOURCES.md": "ff111c6ac112",
+    "xml/apex/CanTheUser_Tests.cls": "0005b20c1f33",
+    "xml/apex/IterationRecipes_Tests.cls": "de1b394a4ac1",
+    "xml/apex/ListSortingRecipes_Tests.cls": "6bcde0b77953",
+    "xml/odoo/__manifest__.py": "e3a3531b0175",
+    "xml/powertoys/App.xaml.cs": "0db6636ab8bd",
+    "xml/powertoys/MainWindow.xaml.cs": "27ea738a3a81"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "xml"
+}

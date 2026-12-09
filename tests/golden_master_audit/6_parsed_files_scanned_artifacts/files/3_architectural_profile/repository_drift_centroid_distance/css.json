@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": 0.0
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": 7.549,
+      "css/bootstrap_dist/bootstrap-reboot.css": 5.418,
+      "css/bootstrap_dist/bootstrap.rtl.css": 9.178
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": 2.638,
+      "css/cytoscape_docs/solarized_dark.css": 3.54,
+      "css/cytoscape_docs/style.css": 6.774
+    },
+    "css/element": {
+      "css/element/common.css": 6.943,
+      "css/element/fonts-baseline.css": 3.292
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": 0.0,
+      "css/gutenberg_css_modules/block-theme-style.css": 0.0,
+      "css/gutenberg_css_modules/button.module.css": 7.364,
+      "css/gutenberg_css_modules/card.module.css": 5.931,
+      "css/gutenberg_css_modules/tabs.module.css": 7.188
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": 0.0,
+      "css/mediawiki_resources/apihelp.css": 4.958,
+      "css/mediawiki_resources/apisandbox.css": 3.432,
+      "css/mediawiki_resources/diff.styles.print.css": 3.359,
+      "css/mediawiki_resources/mediawiki.action.history.css": 3.652,
+      "css/mediawiki_resources/toc.css": 2.733
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": 6.988,
+      "css/odoo/icons-baseline.css": 3.299
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": 3.859,
+      "css/tailwindcss_atrules/playground_vite_index.css": 3.15,
+      "css/tailwindcss_atrules/preflight.css": 5.063,
+      "css/tailwindcss_atrules/theme.css": 5.51,
+      "css/tailwindcss_atrules/utilities.css": 2.597
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": 7.146,
+      "css/threejs_app_ui/examples_main.css": 7.358,
+      "css/threejs_app_ui/threejs-lessons.css": 6.155
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": 0.0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "css"
+}

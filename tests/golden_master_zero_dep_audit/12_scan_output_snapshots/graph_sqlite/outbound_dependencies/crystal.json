@@ -1,0 +1,31 @@
+{
+  "items": {
+    "crystal/crystal_stdlib_http/client.cr": "c2afd9e8a7f1",
+    "crystal/crystal_stdlib_http/client_response.cr": "e562411a02a5",
+    "crystal/crystal_stdlib_http/common.cr": "7ae104f1000d",
+    "crystal/crystal_stdlib_http/content.cr": "1356581d8244",
+    "crystal/crystal_stdlib_http/cookie.cr": "29b7a161166d",
+    "crystal/crystal_stdlib_http/cookies.cr": "4639d64746af",
+    "crystal/crystal_stdlib_http/formdata.cr": "65f8a379e857",
+    "crystal/crystal_stdlib_http/headers.cr": "7da370add747",
+    "crystal/crystal_stdlib_http/log.cr": "7f5ce09d6416",
+    "crystal/crystal_stdlib_http/params.cr": "20717730af42",
+    "crystal/crystal_stdlib_http/request.cr": "2f8cdbc17056",
+    "crystal/crystal_stdlib_http/server.cr": "1611392062a3",
+    "crystal/crystal_stdlib_http/server_context.cr": "4744dcee1248",
+    "crystal/crystal_stdlib_http/server_handler.cr": "fac8ba51f1d9",
+    "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": "2afb5fccfcc7",
+    "crystal/kemal_framework/kemal.cr": "d753f9c0b45b",
+    "crystal/kemal_framework/kemal_base_log_handler.cr": "cd00dd1d4eed",
+    "crystal/kemal_framework/kemal_cli.cr": "03dfe0b5e468",
+    "crystal/kemal_framework/kemal_exception_handler.cr": "cd00dd1d4eed",
+    "crystal/kemal_framework/kemal_filter_handler.cr": "cd00dd1d4eed",
+    "crystal/kemal_framework/kemal_handler.cr": "4b3ed5d05faa"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "crystal"
+}

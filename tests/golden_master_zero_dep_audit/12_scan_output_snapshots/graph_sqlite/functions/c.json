@@ -1,0 +1,36 @@
+{
+  "items": {
+    "c/cosmopolitan_intrin/countbits.c": "6abc5b2e266f",
+    "c/cpython/Makefile.pre.in": "2897f738f69c",
+    "c/cpython/ceval.c": "f9e65b1c663b",
+    "c/cpython/compile.c": "cc0f16c7c25d",
+    "c/cpython/dictobject.c": "57d41b160f9d",
+    "c/cpython/frameobject.c": "4d12a075253a",
+    "c/cpython/gc.c": "3aa01c58fbf5",
+    "c/cpython/object.c": "bcee32d85455",
+    "c/cpython/typeobject.c": "fe1b5ba26563",
+    "c/doom/d_main.c": "2b33dc85ef10",
+    "c/doom/i_system.c": "dd6684c6b022",
+    "c/doom/m_fixed.c": "bff492b6d121",
+    "c/doom/p_mobj.c": "5644e88f408d",
+    "c/doom/r_bsp.c": "a434f80ca0f9",
+    "c/doom/w_wad.c": "93462d80baf8",
+    "c/doom/z_zone.c": "75cedb479b2c",
+    "c/freebsd_openpam/pam_acct_mgmt.c": "da60d61002df",
+    "c/micropython/compile.c": "7e22c527acc6",
+    "c/micropython/emitnative.c": "62a37ed2600a",
+    "c/micropython/gc.c": "4d4f1e668203",
+    "c/micropython/modmachine.c": "0e244dd0585b",
+    "c/micropython/objtype.c": "d91afaefbc3e",
+    "c/micropython/vfs.c": "9c16fcd3d38d",
+    "c/micropython/vm.c": "0b9cb98e93d4",
+    "c/sqlite/lemon.c": "0f4b464aae71",
+    "c/sqlite/parse.y": "79baa5c77ae5"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "c"
+}

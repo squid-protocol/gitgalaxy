@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "haskell/pandoc": {
+      "haskell/pandoc/App.hs": "1 instances"
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/src_XMonad_Main.hs": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Danger"
+  ],
+  "shard": "haskell"
+}

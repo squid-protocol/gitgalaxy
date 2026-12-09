@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "typescript": {
+      "typescript/SOURCES.md": "utf-8"
+    },
+    "typescript/angular_zonejs_mocha": {
+      "typescript/angular_zonejs_mocha/mocha.ts": "utf-8"
+    },
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/asconfig.json": "utf-8",
+      "typescript/assemblyscript/ast.ts": "utf-8",
+      "typescript/assemblyscript/builtins.ts": "utf-8",
+      "typescript/assemblyscript/compiler.ts": "utf-8",
+      "typescript/assemblyscript/package.json": "utf-8",
+      "typescript/assemblyscript/parser.ts": "utf-8"
+    },
+    "typescript/effect_ai_anthropic": {
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "utf-8"
+    },
+    "typescript/excalibur_math": {
+      "typescript/excalibur_math/LICENSE.md": "utf-8",
+      "typescript/excalibur_math/collision_colliders_separating-axis.ts": "utf-8",
+      "typescript/excalibur_math/math_ray.ts": "utf-8"
+    },
+    "typescript/excalidraw_text_wrapping": {
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": "utf-8"
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": "utf-8",
+      "typescript/fp-ts/HKT.ts": "utf-8",
+      "typescript/fp-ts/TaskEither.ts": "utf-8",
+      "typescript/fp-ts/package.json": "utf-8",
+      "typescript/fp-ts/pipeable.ts": "utf-8"
+    },
+    "typescript/nx_util_ai": {
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": "utf-8",
+      "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": "utf-8"
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": "utf-8"
+    },
+    "typescript/playwright": {
+      "typescript/playwright/NOTICE": "utf-8",
+      "typescript/playwright/README.md": "utf-8",
+      "typescript/playwright/SECURITY.md": "utf-8",
+      "typescript/playwright/SUPPORT.md": "utf-8",
+      "typescript/playwright/api.ts": "utf-8",
+      "typescript/playwright/bidiConnection.ts": "utf-8",
+      "typescript/playwright/connection.ts": "utf-8",
+      "typescript/playwright/crConnection.ts": "utf-8",
+      "typescript/playwright/dispatcher.ts": "utf-8",
+      "typescript/playwright/frames.ts": "utf-8",
+      "typescript/playwright/protocol.ts": "utf-8"
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/LICENSE.txt": "utf-8",
+      "typescript/typescript_compiler/binder.ts": "utf-8",
+      "typescript/typescript_compiler/checker.ts": "utf-8",
+      "typescript/typescript_compiler/emitter.ts": "utf-8",
+      "typescript/typescript_compiler/package.json": "utf-8",
+      "typescript/typescript_compiler/parser.ts": "utf-8",
+      "typescript/typescript_compiler/types.ts": "utf-8"
+    },
+    "typescript/vscode": {
+      "typescript/vscode/LICENSE.txt": "utf-8",
+      "typescript/vscode/async.ts": "utf-8",
+      "typescript/vscode/codeEditorWidget.ts": "utf-8",
+      "typescript/vscode/eslint.config.js": "utf-8",
+      "typescript/vscode/extHost.api.impl.ts": "utf-8",
+      "typescript/vscode/gulpfile.vscode.ts": "utf-8",
+      "typescript/vscode/instantiationService.ts": "utf-8",
+      "typescript/vscode/ipc.ts": "utf-8",
+      "typescript/vscode/lifecycle.ts": "utf-8",
+      "typescript/vscode/package.json": "utf-8",
+      "typescript/vscode/vscode.d.ts": "utf-8"
+    },
+    "typescript/zod": {
+      "typescript/zod/package.json": "utf-8",
+      "typescript/zod/tsconfig.json": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "typescript"
+}

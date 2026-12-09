@@ -1,0 +1,11 @@
+{
+  "items": {
+    "batch/cpython/Tools/msi/buildrelease.bat": "04075aafd164"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "batch"
+}

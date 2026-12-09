@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": 1.0
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": 263.2,
+      "tcl/macports_port_api/library.tcl": 18.72,
+      "tcl/macports_port_api/portactivate.tcl": 39.42,
+      "tcl/macports_port_api/portbuild.tcl": 92.42,
+      "tcl/macports_port_api/portbump.tcl": 278.98,
+      "tcl/macports_port_api/portchecksum.tcl": 218.28,
+      "tcl/macports_port_api/portclean.tcl": 177.48,
+      "tcl/macports_port_api/portdeactivate.tcl": 16.76,
+      "tcl/macports_port_api/portdepends.tcl": 12.42,
+      "tcl/macports_port_api/portdestroot.tcl": 306.06,
+      "tcl/macports_port_api/portdistcheck.tcl": 100.26,
+      "tcl/macports_port_api/portdistfiles.tcl": 30.26,
+      "tcl/macports_port_api/portextract.tcl": 124.54,
+      "tcl/macports_port_api/portfetch.tcl": 493.12,
+      "tcl/macports_port_api/portinstall.tcl": 307.44,
+      "tcl/macports_port_api/portlint.tcl": 857.32,
+      "tcl/macports_port_api/portlivecheck.tcl": 287.52,
+      "tcl/macports_port_api/portload.tcl": 50.48,
+      "tcl/macports_port_api/portmain.tcl": 106.32
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": 10.94,
+      "tcl/macports_registry/depends.tcl": 14.12,
+      "tcl/macports_registry/entry.tcl": 12.78,
+      "tcl/macports_registry/portimage.tcl": 994.4,
+      "tcl/macports_registry/portuninstall.tcl": 477.96,
+      "tcl/macports_registry/receipt_flat.tcl": 620.92,
+      "tcl/macports_registry/receipt_sqlite.tcl": 259.58,
+      "tcl/macports_registry/registry.tcl": 367.1,
+      "tcl/macports_registry/registry_util.tcl": 126.98
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": 1.72,
+      "tcl/sqlite/README.md": 8.52,
+      "tcl/sqlite/malloc_common.tcl": 490.54,
+      "tcl/sqlite/speedtest.tcl": 278.88,
+      "tcl/sqlite/tester.tcl": 2991.32,
+      "tcl/sqlite/testrunner.tcl": 1561.48
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": 1.72
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": 1.72
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": 1.72
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": 1.72
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": 1.72
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": 1.72
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Structural Magnitude"
+  ],
+  "shard": "tcl"
+}

@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "dockerfile": {
+      "dockerfile/SOURCES.md": "None Detected"
+    },
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/builder_windows.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/copy_test.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": "None Detected",
+      "dockerfile/moby/builder/dockerfile/utils_test.go": "None Detected"
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/git.go": "None Detected",
+      "dockerfile/moby/builder/remotecontext/mimetype.go": "None Detected",
+      "dockerfile/moby/builder/remotecontext/mimetype_test.go": "None Detected",
+      "dockerfile/moby/builder/remotecontext/remote_test.go": "None Detected",
+      "dockerfile/moby/builder/remotecontext/utils_test.go": "None Detected"
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "None Detected",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": "None Detected"
+    },
+    "dockerfile/moby/builder/remotecontext/urlutil": {
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": "None Detected",
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": "None Detected"
+    },
+    "dockerfile/moby/test_targets": {
+      "dockerfile/moby/test_targets/daemon.Dockerfile": "None Detected",
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": "None Detected",
+      "dockerfile/moby/test_targets/syscall.Dockerfile": "None Detected",
+      "dockerfile/moby/test_targets/windows.Dockerfile": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "dockerfile"
+}

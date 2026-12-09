@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "assembly/cosmopolitan": {
+      "assembly/cosmopolitan/start.S": [
+        "fcall:assembly/cosmopolitan/loader.c"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "assembly"
+}

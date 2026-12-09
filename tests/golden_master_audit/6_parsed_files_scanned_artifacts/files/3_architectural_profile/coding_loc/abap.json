@@ -1,0 +1,66 @@
+{
+  "groups": {
+    "abap": {
+      "abap/SOURCES.md": 0
+    },
+    "abap/abap2xlsx": {
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_alv.clas.locals_def.abap": 8,
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": 180,
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": 77,
+      "abap/abap2xlsx/src_zcl_excel.clas.abap": 499,
+      "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": 63,
+      "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": 74,
+      "abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap": 18,
+      "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": 252,
+      "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": 124,
+      "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": 18,
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": 269,
+      "abap/abap2xlsx/src_zcl_excel_style.clas.abap": 73,
+      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": 324,
+      "abap/abap2xlsx/src_zif_excel_book_protection.intf.abap": 15,
+      "abap/abap2xlsx/src_zif_excel_sheet_printsettings.intf.abap": 26,
+      "abap/abap2xlsx/test_cl_excel_test.clas.abap": 34,
+      "abap/abap2xlsx/test_cl_excel_test.clas.testclasses.abap": 9
+    },
+    "abap/abapGit": {
+      "abap/abapGit/package.devc.xml": 0,
+      "abap/abapGit/zabapgit.prog.abap": 27,
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": 741,
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": 642,
+      "abap/abapGit/zcl_abapgit_http_client.clas.abap": 168,
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": 1039,
+      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": 215,
+      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": 89
+    },
+    "abap/abapgit_objects_core": {
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap": 1,
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap": 2,
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": 24,
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": 32,
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": 310,
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": 204,
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": 228,
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": 337,
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": 300,
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": 440
+    },
+    "abap/abapgit_ui_pages": {
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": 235,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": 470,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": 292,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": 94,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": 252,
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": 524,
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": 52,
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": 233,
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": 34,
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": 1114
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Coding LOC"
+  ],
+  "shard": "abap"
+}

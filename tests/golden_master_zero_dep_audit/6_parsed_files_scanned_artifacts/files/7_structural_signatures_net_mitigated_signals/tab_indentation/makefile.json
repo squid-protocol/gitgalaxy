@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "makefile": {
+      "makefile/SOURCES.md": 0
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 21,
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": 125,
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 3,
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": 7,
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": 49,
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 9
+    },
+    "makefile/freebsd": {
+      "makefile/freebsd/COPYRIGHT": 0,
+      "makefile/freebsd/Makefile": 1
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/docs_Makefile": 0,
+      "makefile/micropython_make/extmod_extmod.mk": 350,
+      "makefile/micropython_make/py_dynruntime.mk": 14,
+      "makefile/micropython_make/py_mkenv.mk": 0,
+      "makefile/micropython_make/py_mkrules.mk": 56,
+      "makefile/micropython_make/py_py.mk": 143
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Tab Indentation"
+  ],
+  "shard": "makefile"
+}

@@ -1,0 +1,37 @@
+{
+  "items": {
+    "yacc/SOURCES.md": "ce05c5cc83cf",
+    "yacc/freebsd/COPYRIGHT": "cf3b55cf7f85",
+    "yacc/freebsd/config.y": "b9fe0c8cb725",
+    "yacc/freebsd/jailparse.y": "3df3af3b07c7",
+    "yacc/freebsd_yacc_lex/COPYRIGHT": "5368b51eac13",
+    "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "814c0cf454f1",
+    "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "fc2e8cb4423e",
+    "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "2686653b567f",
+    "yacc/freebsd_yacc_lex/sbin_devd_token.l": "c49790d24ec4",
+    "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "54c8583518a7",
+    "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "a7b31186f2a5",
+    "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "5367426b5b2f",
+    "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "459ba1d33ebb",
+    "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "02bbff3307ea",
+    "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "52cbc3ec09c4",
+    "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "d7908e92c4fd",
+    "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "1494cebb063e",
+    "yacc/gnucobol_cobc/COPYING": "322fb3d32e19",
+    "yacc/gnucobol_cobc/cobc_pplex.l": "163cd927be6e",
+    "yacc/gnucobol_cobc/cobc_ppparse.y": "ed07a91b9f4a",
+    "yacc/gnucobol_cobc/cobc_scanner.l": "dfcfe995a26e",
+    "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "ee863dc4a7fd",
+    "yacc/prometheus_goyacc/model_textparse_promlex.l": "31f9e2ba3a7c",
+    "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "75bda44ca2a5",
+    "yacc/sqlite_lemon/LICENSE.md": "ca6e3e658e97",
+    "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "d064cadff4f7",
+    "yacc/sqlite_lemon/test_lemon-test01.y": "0a8a1ea4c30f"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "yacc"
+}

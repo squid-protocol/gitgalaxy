@@ -1,0 +1,104 @@
+{
+  "groups": {
+    "apex": {
+      "apex/SOURCES.md": {}
+    },
+    "apex/apex-recipes": {
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": {
+        "Annotated & Test Methods": 4
+      },
+      "apex/apex-recipes/LICENSE.md": {},
+      "apex/apex-recipes/QueueableRecipes.cls": {
+        "Defensive Guards": 1
+      },
+      "apex/apex-recipes/SOQLRecipes.cls": {
+        "Defensive Guards": 2,
+        "Generic / Templated Code": 8,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Type Conversions": 1
+      },
+      "apex/apex-recipes/SOQLRecipes.cls-meta.xml": {},
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": {
+        "Annotated & Test Methods": 13,
+        "I/O & Config Routines": 7
+      },
+      "apex/apex-recipes/project-scratch-def.json": {},
+      "apex/apex-recipes/sfdx-project.json": {}
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": {
+        "Compute Cores": 2,
+        "Encapsulated Accessors": 7,
+        "Generic / Templated Code": 13,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 4,
+        "Stateful Encapsulated Methods": 1,
+        "Type Conversions": 1
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": {},
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": {},
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": {},
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": {},
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": {},
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": {
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 4,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 1
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": {
+        "Compute Cores": 5,
+        "Encapsulated Accessors": 6,
+        "Generic / Templated Code": 9,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 5,
+        "Parameter Forwarders": 7,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 4,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 13,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 7,
+        "State Mutators": 7,
+        "Stateful Encapsulated Methods": 2
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": {
+        "Encapsulated Accessors": 11,
+        "Generic / Templated Code": 8,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 4,
+        "State Mutators": 3,
+        "Stateful Encapsulated Methods": 9
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": {
+        "Generic / Templated Code": 7,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 2,
+        "State Mutators": 4
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": {
+        "Annotated & Test Methods": 7,
+        "Encapsulated Accessors": 2,
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "State Mutators": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "apex"
+}

@@ -1,0 +1,116 @@
+{
+  "groups": {
+    "python/airflow": {
+      "python/airflow/dag.py": 187,
+      "python/airflow/s3.py": 551,
+      "python/airflow/scheduler_job_runner.py": 779
+    },
+    "python/airflow_ai_providers": {
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": 64,
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": 54,
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": 17
+    },
+    "python/cython": {
+      "python/cython/MemoryView.pyx": 613,
+      "python/cython/Nodes.py": 4984
+    },
+    "python/fastapi/fastapi": {
+      "python/fastapi/fastapi/applications.py": 76,
+      "python/fastapi/fastapi/cli.py": 6,
+      "python/fastapi/fastapi/encoders.py": 51,
+      "python/fastapi/fastapi/exception_handlers.py": 3,
+      "python/fastapi/fastapi/exceptions.py": 24,
+      "python/fastapi/fastapi/params.py": 72,
+      "python/fastapi/fastapi/routing.py": 509,
+      "python/fastapi/fastapi/sse.py": 25,
+      "python/fastapi/fastapi/utils.py": 20
+    },
+    "python/fastapi/tests": {
+      "python/fastapi/tests/test_custom_middleware_exception.py": 28,
+      "python/fastapi/tests/test_custom_route_class.py": 16,
+      "python/fastapi/tests/test_dependency_after_yield_websockets.py": 16,
+      "python/fastapi/tests/test_dependency_wrapped.py": 27,
+      "python/fastapi/tests/test_generate_unique_id_function.py": 34,
+      "python/fastapi/tests/test_include_router_defaults_overrides.py": 106,
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": 9,
+      "python/fastapi/tests/test_openapi_cache_root_path.py": 54,
+      "python/fastapi/tests/test_operations_signatures.py": 16,
+      "python/fastapi/tests/test_optional_file_list.py": 7,
+      "python/fastapi/tests/test_regex_deprecated_body.py": 12,
+      "python/fastapi/tests/test_regex_deprecated_params.py": 12,
+      "python/fastapi/tests/test_security_api_key_cookie_optional.py": 11,
+      "python/fastapi/tests/test_security_api_key_header_optional.py": 11,
+      "python/fastapi/tests/test_security_api_key_query_optional.py": 11,
+      "python/fastapi/tests/test_security_oauth2_optional.py": 16,
+      "python/fastapi/tests/test_security_oauth2_optional_description.py": 16,
+      "python/fastapi/tests/test_security_oauth2_password_bearer_optional.py": 9,
+      "python/fastapi/tests/test_security_oauth2_password_bearer_optional_description.py": 9,
+      "python/fastapi/tests/test_security_openid_connect_optional.py": 12,
+      "python/fastapi/tests/test_sse.py": 63,
+      "python/fastapi/tests/test_starlette_exception.py": 16,
+      "python/fastapi/tests/test_stream_bare_type.py": 10,
+      "python/fastapi/tests/test_stream_cancellation.py": 24,
+      "python/fastapi/tests/test_typing_python39.py": 5,
+      "python/fastapi/tests/utils.py": 5
+    },
+    "python/homeassistant_anthropic": {
+      "python/homeassistant_anthropic/coordinator.py": 12
+    },
+    "python/homeassistant_ble_integrations": {
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 22,
+      "python/homeassistant_ble_integrations/utils.py": 9
+    },
+    "python/langchain_agents": {
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 17,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 44,
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 13
+    },
+    "python/micropython_usb_tls": {
+      "python/micropython_usb_tls/ssl_verify_callback.py": 10,
+      "python/micropython_usb_tls/tls_dtls.py": 22,
+      "python/micropython_usb_tls/usb_simple_host_pyusb.py": 18
+    },
+    "python/numpy": {
+      "python/numpy/_linalg.py": 784,
+      "python/numpy/cfuncs.py": 231,
+      "python/numpy/core.py": 2738,
+      "python/numpy/crackfortran.py": 3310,
+      "python/numpy/func2subr.py": 266,
+      "python/numpy/genapi.py": 371,
+      "python/numpy/generate_numpy_api.py": 95,
+      "python/numpy/generate_ufunc_api.py": 62,
+      "python/numpy/generate_umath.py": 386,
+      "python/numpy/generate_umath_doc.py": 16,
+      "python/numpy/lapack_litemodule.c": 15,
+      "python/numpy/symbolic.py": 938,
+      "python/numpy/testutils.py": 69,
+      "python/numpy/ufunc_docstrings.py": 14,
+      "python/numpy/verify_c_api_version.py": 13
+    },
+    "python/pip_vendored_requests": {
+      "python/pip_vendored_requests/packages.py": 20
+    },
+    "python/thealgorithms_machine_learning": {
+      "python/thealgorithms_machine_learning/logistic_regression.py": 41,
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": 54
+    },
+    "python/twisted": {
+      "python/twisted/defer.py": 463,
+      "python/twisted/http.py": 932,
+      "python/twisted/reflect.py": 126,
+      "python/twisted/transport.py": 632
+    },
+    "python/wtfpython": {
+      "python/wtfpython/insert_ids.py": 13,
+      "python/wtfpython/mixed_tabs_and_spaces.py": 6,
+      "python/wtfpython/notebook_generator.py": 276,
+      "python/wtfpython/noxfile.py": 4
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "python"
+}

@@ -1,0 +1,93 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": []
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": [
+        "COACTUPC",
+        "COACTVWC",
+        "COADM01C",
+        "COBIL00C",
+        "COCRDLIC",
+        "COCRDSEC",
+        "COCRDSLC",
+        "COCRDUPC",
+        "COMEN01C",
+        "CORPT00C",
+        "COSGN00C",
+        "COTRN00C",
+        "COTRN01C",
+        "COTRN02C",
+        "COUSR00C",
+        "COUSR01C",
+        "COUSR02C",
+        "COUSR03C"
+      ],
+      "csd/carddemo/CRDDEMO2.csd": [
+        "COPAUA0C",
+        "COPAUS0C",
+        "COPAUS1C",
+        "COPAUS2C"
+      ],
+      "csd/carddemo/CRDDEMOD.csd": [
+        "COTRTLIC",
+        "COTRTUPC"
+      ],
+      "csd/carddemo/CRDDEMOM.csd": [
+        "COACCT01",
+        "CODATE01"
+      ],
+      "csd/carddemo/NOTICE": [],
+      "csd/carddemo/PROVENANCE.md": []
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": [
+        "ABNDPROC",
+        "BNK1B2B",
+        "BNK1CAC",
+        "BNK1CCA",
+        "BNK1CCS",
+        "BNK1CRA",
+        "BNK1DAC",
+        "BNK1DCS",
+        "BNK1TFN",
+        "BNK1UAC",
+        "BNKMENU",
+        "CRDTAGY1",
+        "CRDTAGY2",
+        "CRDTAGY3",
+        "CRDTAGY4",
+        "CRDTAGY5",
+        "CREACC",
+        "CRECUST",
+        "DBCRFUN",
+        "DELACC",
+        "DELCUS",
+        "GETCOMPY",
+        "GETSCODE",
+        "INQACC",
+        "INQACCCU",
+        "INQACCTY",
+        "INQCUST",
+        "UPDACC",
+        "UPDCUST",
+        "XFRFUN"
+      ],
+      "csd/cbsa/PROVENANCE.md": []
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": [],
+      "csd/z_sms_gateway/ZSMSCSD.csd": [
+        "BALANCE",
+        "HISTORY",
+        "MESSAGES"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "csd"
+}

@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": 8
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": 32,
+      "matlab/eeglab/eeg_eval.m": 61,
+      "matlab/eeglab/eeglab.m": 356,
+      "matlab/eeglab/eegobj.m": 0,
+      "matlab/eeglab/pop_loadset.m": 102,
+      "matlab/eeglab/runica.m": 354,
+      "matlab/eeglab/supergui.m": 175
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": 553,
+      "matlab/fieldtrip_core/ft_analysispipeline.m": 172,
+      "matlab/fieldtrip_core/ft_annotate.m": 47,
+      "matlab/fieldtrip_core/ft_anonymizedata.m": 80,
+      "matlab/fieldtrip_core/ft_appenddata.m": 86,
+      "matlab/fieldtrip_core/ft_appendfreq.m": 57,
+      "matlab/fieldtrip_core/ft_appendlayout.m": 65,
+      "matlab/fieldtrip_core/ft_appendsens.m": 57,
+      "matlab/fieldtrip_core/ft_appendsource.m": 75,
+      "matlab/fieldtrip_core/ft_appendspike.m": 50,
+      "matlab/fieldtrip_core/ft_appendtimelock.m": 58
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": 553,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": 95,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 125,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 72,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 102,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 93,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": 55,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": 121,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 58,
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": 81,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": 26,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 70,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 80
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Documentation LOC"
+  ],
+  "shard": "matlab"
+}

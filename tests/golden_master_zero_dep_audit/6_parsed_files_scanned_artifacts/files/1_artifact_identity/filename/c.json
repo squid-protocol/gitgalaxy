@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": "SOURCES.md"
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": "countbits.c"
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": "Makefile.pre.in",
+      "c/cpython/ceval.c": "ceval.c",
+      "c/cpython/compile.c": "compile.c",
+      "c/cpython/dictobject.c": "dictobject.c",
+      "c/cpython/frameobject.c": "frameobject.c",
+      "c/cpython/gc.c": "gc.c",
+      "c/cpython/object.c": "object.c",
+      "c/cpython/typeobject.c": "typeobject.c"
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": "LICENSE.TXT",
+      "c/doom/README.TXT": "README.TXT",
+      "c/doom/d_main.c": "d_main.c",
+      "c/doom/doomdef.h": "doomdef.h",
+      "c/doom/i_system.c": "i_system.c",
+      "c/doom/m_fixed.c": "m_fixed.c",
+      "c/doom/m_fixed.h": "m_fixed.h",
+      "c/doom/p_mobj.c": "p_mobj.c",
+      "c/doom/p_mobj.h": "p_mobj.h",
+      "c/doom/r_bsp.c": "r_bsp.c",
+      "c/doom/r_defs.h": "r_defs.h",
+      "c/doom/w_wad.c": "w_wad.c",
+      "c/doom/z_zone.c": "z_zone.c"
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": "pam_acct_mgmt.c"
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": "compile.c",
+      "c/micropython/compile.h": "compile.h",
+      "c/micropython/emitnative.c": "emitnative.c",
+      "c/micropython/gc.c": "gc.c",
+      "c/micropython/gc.h": "gc.h",
+      "c/micropython/modmachine.c": "modmachine.c",
+      "c/micropython/modmachine.h": "modmachine.h",
+      "c/micropython/objtype.c": "objtype.c",
+      "c/micropython/objtype.h": "objtype.h",
+      "c/micropython/vfs.c": "vfs.c",
+      "c/micropython/vfs.h": "vfs.h",
+      "c/micropython/vm.c": "vm.c"
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": "LICENSE.md",
+      "c/sqlite/README.md": "README.md",
+      "c/sqlite/lemon.c": "lemon.c",
+      "c/sqlite/parse.y": "parse.y"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "c"
+}

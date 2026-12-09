@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "protobuf": {
+      "protobuf/SOURCES.md": 6
+    },
+    "protobuf/baseline": {
+      "protobuf/baseline/control.proto": 145
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Documentation LOC"
+  ],
+  "shard": "protobuf"
+}

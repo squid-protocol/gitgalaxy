@@ -1,0 +1,14 @@
+{
+  "items": {
+    "matlab": "c2719119995b",
+    "matlab/eeglab": "361b9dfc5268",
+    "matlab/fieldtrip_core": "4fad1b65985f",
+    "matlab/fieldtrip_plotting_utils": "29c1607aa1c1"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "matlab"
+}

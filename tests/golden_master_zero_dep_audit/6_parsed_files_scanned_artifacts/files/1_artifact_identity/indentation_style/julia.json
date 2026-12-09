@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "julia": {
+      "julia/SOURCES.md": "Neutral / No Indentation"
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": "Spaces",
+      "julia/dataframes_jl/LICENSE.md": "Neutral / No Indentation",
+      "julia/dataframes_jl/abstractdataframe_io.jl": "Mixed (99.5% Spaces / 0.5% Tabs)",
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": "Spaces",
+      "julia/dataframes_jl/abstractdataframe_prettytables.jl": "Spaces",
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": "Spaces",
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": "Spaces",
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": "Spaces",
+      "julia/dataframes_jl/abstractdataframe_show.jl": "Spaces",
+      "julia/dataframes_jl/abstractdataframe_sort.jl": "Spaces",
+      "julia/dataframes_jl/abstractdataframe_subset.jl": "Spaces",
+      "julia/dataframes_jl/abstractdataframe_unique.jl": "Spaces",
+      "julia/dataframes_jl/dataframe_dataframe.jl": "Spaces",
+      "julia/dataframes_jl/dataframe_insertion.jl": "Spaces",
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": "Spaces",
+      "julia/dataframes_jl/dataframerow_show.jl": "Spaces",
+      "julia/dataframes_jl/deprecated.jl": "Neutral / No Indentation",
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "Spaces",
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": "Spaces",
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "Spaces",
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "Spaces",
+      "julia/dataframes_jl/groupeddataframe_show.jl": "Spaces",
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "Spaces",
+      "julia/dataframes_jl/groupeddataframe_utils.jl": "Spaces",
+      "julia/dataframes_jl/join_core.jl": "Spaces",
+      "julia/dataframes_jl/join_inplace.jl": "Spaces",
+      "julia/dataframes_jl/other_broadcasting.jl": "Spaces",
+      "julia/dataframes_jl/other_index.jl": "Spaces",
+      "julia/dataframes_jl/other_metadata.jl": "Spaces",
+      "julia/dataframes_jl/other_names.jl": "Spaces",
+      "julia/dataframes_jl/other_precompile.jl": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "julia"
+}

@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "sql": {
+      "sql/SOURCES.md": "sql/SOURCES.md"
+    },
+    "sql/baseline": {
+      "sql/baseline/schema.php": "sql/baseline/schema.php"
+    },
+    "sql/mediawiki_mysql": {
+      "sql/mediawiki_mysql/COPYING": "sql/mediawiki_mysql/COPYING",
+      "sql/mediawiki_mysql/blobs.sql": "sql/mediawiki_mysql/blobs.sql"
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/COPYING": "sql/mediawiki_postgresql/COPYING",
+      "sql/mediawiki_postgresql/tables.sql": "sql/mediawiki_postgresql/tables.sql"
+    },
+    "sql/spamassassin_mysql": {
+      "sql/spamassassin_mysql/NOTICE": "sql/spamassassin_mysql/NOTICE",
+      "sql/spamassassin_mysql/neural_mysql.sql": "sql/spamassassin_mysql/neural_mysql.sql"
+    },
+    "sql/sqlite": {
+      "sql/sqlite/000-mandelbrot.sql": "sql/sqlite/000-mandelbrot.sql",
+      "sql/sqlite/001-sudoku.sql": "sql/sqlite/001-sudoku.sql",
+      "sql/sqlite/LICENSE.md": "sql/sqlite/LICENSE.md",
+      "sql/sqlite/dotcmd01.sql": "sql/sqlite/dotcmd01.sql"
+    },
+    "sql/sqlmap_postgresql": {
+      "sql/sqlmap_postgresql/dns_request.sql": "sql/sqlmap_postgresql/dns_request.sql"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "sql"
+}

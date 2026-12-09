@@ -1,0 +1,606 @@
+{
+  "groups": {
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/buildargs.go": {
+        "AddArg@96": "Parameter Forwarders",
+        "AddMetaArg@91": "State Mutators",
+        "Clone@49": "Interface Declarations",
+        "FilterAllowed@134": "Compute Cores",
+        "GetAllAllowed@111": "Interface Declarations",
+        "GetAllMeta@116": "Interface Declarations",
+        "IsReferencedOrNotBuiltin@104": "Parameter Forwarders",
+        "MergeReferencedArgs@61": "Parameter Forwarders",
+        "NewBuildArgs@39": "Parameter Forwarders",
+        "ResetAllowed@86": "Interface Declarations",
+        "WarnOnUnusedBuildArgs@69": "Compute Cores",
+        "getAllFromMapping@120": "Compute Cores",
+        "getBuildArg@146": "Compute Cores",
+        "keysFromMaps@162": "Compute Cores"
+      },
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": {
+        "TestGetAllAllowed@16": "I/O & Config Routines",
+        "TestGetAllMeta@49": "I/O & Config Routines",
+        "TestIsUnreferencedBuiltin@90": "Annotated & Test Methods",
+        "TestWarnOnUnusedBuildArgs@71": "I/O & Config Routines",
+        "strPtr@12": "Parameter Forwarders"
+      },
+      "dockerfile/moby/builder/dockerfile/builder.go": {
+        "Build@65": "Defensive Guards",
+        "BuildFromConfig@322": "Many-Argument Workhorses",
+        "NewBuildManager@55": "Parameter Forwarders",
+        "build@185": "Many-Argument Workhorses",
+        "buildLabelOptions@169": "Compute Cores",
+        "convertKVStringsToMap@381": "Parameter Forwarders",
+        "convertMapToEnvList@372": "Parameter Forwarders",
+        "dispatchDockerfileWithCancellation@249": "Many-Argument Workhorses",
+        "emitImageID@220": "Compute Cores",
+        "newBuilder@130": "Many-Argument Workhorses",
+        "printCommand@243": "Parameter Forwarders",
+        "processMetaArg@227": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": {
+        "defaultShellForOS@5": "Parameter Forwarders"
+      },
+      "dockerfile/moby/builder/dockerfile/builder_windows.go": {
+        "defaultShellForOS@9": "Parameter Forwarders",
+        "isAbs@24": "Type Conversions"
+      },
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": {
+        "Create@31": "Defensive Guards",
+        "Error@115": "Interface Declarations",
+        "RemoveAll@127": "Defensive Guards",
+        "Run@46": "Many-Argument Workhorses",
+        "StatusCode@122": "Interface Declarations",
+        "logCancellationError@104": "Parameter Forwarders",
+        "newContainerManager@23": "Parameter Forwarders"
+      },
+      "dockerfile/moby/builder/dockerfile/copy.go": {
+        "Cleanup@160": "I/O & Config Routines",
+        "calcCopyInfo@172": "Many-Argument Workhorses",
+        "copierFromDispatchRequest@86": "Parameter Forwarders",
+        "copyDirectory@507": "Defensive Guards",
+        "copyFile@522": "Defensive Guards",
+        "copyInfoForFile@280": "Defensive Guards",
+        "copyWithWildcards@247": "Defensive Guards",
+        "createCopyInstruction@98": "Defensive Guards",
+        "downloadSource@368": "Many-Argument Workhorses",
+        "errOnSourceDownload@343": "Parameter Forwarders",
+        "fullPath@48": "Interface Declarations",
+        "getCopyInfoForSourcePath@133": "Compute Cores",
+        "getCopyInfosForSourcePaths@117": "Defensive Guards",
+        "getFilenameForDownload@347": "Compute Cores",
+        "isExistingDirectory@543": "Defensive Guards",
+        "newCopyInfoFromSource@52": "Parameter Forwarders",
+        "newCopyInfos@56": "Parameter Forwarders",
+        "newRemoteSourceDownloader@337": "Callbacks & Closures",
+        "performCopyForInfo@461": "Many-Argument Workhorses",
+        "storeInPathCache@241": "State Mutators",
+        "walkSource@301": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/dockerfile/copy_test.go": {
+        "TestGetFilenameForDownload@50": "I/O & Config Routines",
+        "TestIsExistingDirectory@13": "I/O & Config Routines"
+      },
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": {
+        "containsWildcards@60": "Compute Cores",
+        "fixPermissions@12": "Many-Argument Workhorses",
+        "normalizeDest@46": "Type Conversions",
+        "validateCopySourcePath@73": "Parameter Forwarders"
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": {
+        "dispatchAdd@95": "Defensive Guards",
+        "dispatchArg@737": "Compute Cores",
+        "dispatchCmd@439": "Many-Argument Workhorses",
+        "dispatchCopy@116": "Defensive Guards",
+        "dispatchEntrypoint@488": "Many-Argument Workhorses",
+        "dispatchEnv@43": "Many-Argument Workhorses",
+        "dispatchExpose@517": "Many-Argument Workhorses",
+        "dispatchHealthcheck@469": "Compute Cores",
+        "dispatchLabel@78": "Compute Cores",
+        "dispatchMaintainer@70": "Parameter Forwarders",
+        "dispatchOnbuild@288": "Parameter Forwarders",
+        "dispatchRun@338": "Many-Argument Workhorses",
+        "dispatchShell@758": "Parameter Forwarders",
+        "dispatchStopSignal@723": "Defensive Guards",
+        "dispatchTriggeredOnBuild@196": "Defensive Guards",
+        "dispatchUser@699": "Parameter Forwarders",
+        "dispatchVolume@707": "Compute Cores",
+        "dispatchWorkdir@296": "Defensive Guards",
+        "getExpandedString@227": "Defensive Guards",
+        "getFromImage@274": "Defensive Guards",
+        "getImageMount@141": "Defensive Guards",
+        "getImageOrStage@240": "Many-Argument Workhorses",
+        "initializeStage@160": "Defensive Guards",
+        "parsePortSpec@576": "Defensive Guards",
+        "parsePortSpecs@550": "Defensive Guards",
+        "prependEnvOnCmd@421": "Compute Cores",
+        "splitParts@650": "Compute Cores",
+        "splitProtoPort@673": "Compute Cores",
+        "validateProto@685": "Compute Cores"
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": {
+        "TestArg@390": "Parameter Forwarders",
+        "TestCmd@250": "I/O & Config Routines",
+        "TestDispatchUnsupportedOptions@587": "I/O & Config Routines",
+        "TestEntrypoint@305": "Compute Cores",
+        "TestEnv2Variables@50": "I/O & Config Routines",
+        "TestEnvValueWithExistingRunConfigEnv@69": "I/O & Config Routines",
+        "TestExpose@327": "I/O & Config Routines",
+        "TestFromMultiStageWithNamedStage@205": "Parameter Forwarders",
+        "TestFromScratch@115": "I/O & Config Routines",
+        "TestFromWithArg@136": "I/O & Config Routines",
+        "TestFromWithArgButBuildArgsNotGiven@168": "I/O & Config Routines",
+        "TestFromWithUndefinedArg@184": "Callbacks & Closures",
+        "TestHealthcheckCmd@289": "Parameter Forwarders",
+        "TestHealthcheckNone@274": "Parameter Forwarders",
+        "TestLabel@97": "I/O & Config Routines",
+        "TestMaintainer@87": "Parameter Forwarders",
+        "TestOnbuild@222": "Parameter Forwarders",
+        "TestParseNetworkOptsNegativePorts@1094": "State Mutators",
+        "TestParseNetworkOptsPrivateOnly@1007": "Compute Cores",
+        "TestParseNetworkOptsPublic@1043": "Compute Cores",
+        "TestParseNetworkOptsPublicNoPort@1079": "State Mutators",
+        "TestParseNetworkOptsSctp@1145": "Compute Cores",
+        "TestParseNetworkOptsUdp@1109": "Compute Cores",
+        "TestParsePortSpecEmptyContainerPort@749": "I/O & Config Routines",
+        "TestParsePortSpecFull@782": "I/O & Config Routines",
+        "TestParsePortSpecs@634": "I/O & Config Routines",
+        "TestParsePortSpecsWithRange@905": "I/O & Config Routines",
+        "TestPartPortSpecIPV6@813": "I/O & Config Routines",
+        "TestPrependEnvOnCmd@418": "State Mutators",
+        "TestRunIgnoresHealthcheck@516": "Callbacks & Closures",
+        "TestRunWithBuildArgs@431": "I/O & Config Routines",
+        "TestShell@404": "Parameter Forwarders",
+        "TestSplitProtoPort@1181": "I/O & Config Routines",
+        "TestStopSignal@372": "Compute Cores",
+        "TestUser@344": "Parameter Forwarders",
+        "TestVolume@356": "Annotated & Test Methods",
+        "TestWorkdir@233": "Compute Cores",
+        "newBuilderWithMockBackend@27": "I/O & Config Routines"
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": {
+        "normalizeWorkdir@16": "Type Conversions",
+        "resolveCmdLine@30": "Many-Argument Workhorses"
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": {
+        "TestNormalizeWorkdir@10": "Compute Cores"
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": {
+        "normalizeWorkdir@20": "Compute Cores",
+        "normalizeWorkdirUnix@32": "Type Conversions",
+        "normalizeWorkdirWindows@46": "Many-Argument Workhorses"
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": {
+        "TestNormalizeWorkdir@7": "I/O & Config Routines"
+      },
+      "dockerfile/moby/builder/dockerfile/evaluator.go": {
+        "beginStage@216": "Defensive Guards",
+        "checkStageNameAvailable@165": "Compute Cores",
+        "commitStage@174": "Compute Cores",
+        "commitStage@185": "Parameter Forwarders",
+        "dispatch@38": "Many-Argument Workhorses",
+        "get@151": "Defensive Guards",
+        "getByName@136": "Parameter Forwarders",
+        "hasFromImage@212": "Interface Declarations",
+        "newDispatchRequest@197": "Parameter Forwarders",
+        "newDispatchState@119": "Parameter Forwarders",
+        "newStagesBuildResults@130": "Interface Declarations",
+        "setDefaultPath@239": "I/O & Config Routines",
+        "updateRunConfig@207": "State Mutators",
+        "validateIndex@141": "Compute Cores"
+      },
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": {
+        "TestDispatch@31": "I/O & Config Routines",
+        "TestMain@24": "Parameter Forwarders"
+      },
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": {
+        "Add@74": "Compute Cores",
+        "Get@50": "Defensive Guards",
+        "Image@122": "Interface Declarations",
+        "ImageID@130": "Interface Declarations",
+        "NewRWLayer@126": "Interface Declarations",
+        "Unmount@64": "Defensive Guards",
+        "newImageMount@106": "Parameter Forwarders",
+        "newImageSources@26": "Compute Cores",
+        "unmount@111": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": {
+        "TestAddFromScratchDoesNotModifyArgPlatform@70": "State Mutators",
+        "TestAddFromScratchPopulatesPlatform@43": "I/O & Config Routines",
+        "TestAddFromScratchPopulatesPlatformIfNil@86": "State Mutators",
+        "TestAddScratchImageAddsToMounts@33": "State Mutators",
+        "TestImageSourceGetAddsToMounts@102": "State Mutators",
+        "getMockImageMount@26": "Interface Declarations",
+        "getMockImageSource@16": "Callbacks & Closures"
+      },
+      "dockerfile/moby/builder/dockerfile/imageprobe.go": {
+        "Probe@55": "Defensive Guards",
+        "Probe@78": "Parameter Forwarders",
+        "Reset@43": "Defensive Guards",
+        "Reset@74": "Parameter Forwarders",
+        "newImageProber@27": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/dockerfile/internals.go": {
+        "commit@35": "Defensive Guards",
+        "commitContainer@52": "Many-Argument Workhorses",
+        "copyRunConfig@282": "Compute Cores",
+        "create@328": "Defensive Guards",
+        "createDestInfo@187": "Defensive Guards",
+        "exportImage@70": "Many-Argument Workhorses",
+        "getArchiver@31": "Interface Declarations",
+        "getPlatform@378": "Compute Cores",
+        "getShell@301": "Parameter Forwarders",
+        "getSourceHashFromInfos@200": "Compute Cores",
+        "hashStringSlice@211": "Type Conversions",
+        "hostConfigFromOptions@343": "I/O & Config Routines",
+        "performCopy@123": "Many-Argument Workhorses",
+        "probeAndCreate@321": "Defensive Guards",
+        "probeCache@308": "Defensive Guards",
+        "withArgsEscaped@225": "Callbacks & Closures",
+        "withCmd@219": "Callbacks & Closures",
+        "withCmdComment@233": "Callbacks & Closures",
+        "withCmdCommentString@243": "Callbacks & Closures",
+        "withEntrypointOverride@262": "Callbacks & Closures",
+        "withEnv@249": "Callbacks & Closures",
+        "withoutHealthcheck@274": "Callbacks & Closures"
+      },
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": {
+        "lookupGroup@71": "Defensive Guards",
+        "lookupUser@52": "Defensive Guards",
+        "parseChownFlag@14": "Many-Argument Workhorses"
+      },
+      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": {
+        "TestChownFlagParsing@14": "I/O & Config Routines"
+      },
+      "dockerfile/moby/builder/dockerfile/internals_test.go": {
+        "Commit@178": "Interface Declarations",
+        "ContentStoreDigest@188": "Interface Declarations",
+        "DiffID@191": "Interface Declarations",
+        "NewRWLayer@190": "Interface Declarations",
+        "Release@176": "Interface Declarations",
+        "Release@189": "Interface Declarations",
+        "Root@177": "Interface Declarations",
+        "TestCopyRunConfig@86": "I/O & Config Routines",
+        "TestDeepCopyRunConfig@158": "Annotated & Test Methods",
+        "TestDockerfileOutsideTheBuildContext@44": "State Mutators",
+        "TestEmptyDockerfile@24": "State Mutators",
+        "TestExportImage@197": "Parameter Forwarders",
+        "TestNonExistingDockerfile@55": "State Mutators",
+        "TestSymlinkDockerfile@30": "State Mutators",
+        "fullMutableRunConfig@136": "Interface Declarations",
+        "getMockBuildBackend@193": "Interface Declarations",
+        "readAndCheckDockerfile@61": "Many-Argument Workhorses"
+      },
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": {
+        "getAccountIdentity@41": "Many-Argument Workhorses",
+        "lookupNTAccount@72": "Many-Argument Workhorses",
+        "parseChownFlag@32": "Many-Argument Workhorses"
+      },
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": {
+        "TestNormalizeDest@13": "I/O & Config Routines"
+      },
+      "dockerfile/moby/builder/dockerfile/metrics.go": {
+        "init@25": "I/O & Config Routines"
+      },
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": {
+        "Commit@142": "Interface Declarations",
+        "CommitBuildStep@43": "Parameter Forwarders",
+        "ContainerAttachRaw@28": "Parameter Forwarders",
+        "ContainerCreateIgnoreImagesArgsEscaped@32": "Parameter Forwarders",
+        "ContainerCreateWorkdir@58": "Parameter Forwarders",
+        "ContainerRm@39": "Parameter Forwarders",
+        "ContainerStart@50": "Parameter Forwarders",
+        "ContainerWait@54": "Parameter Forwarders",
+        "ContentStoreDigest@120": "Interface Declarations",
+        "CopyOnBuild@62": "Parameter Forwarders",
+        "CreateImage@81": "Parameter Forwarders",
+        "DiffID@132": "Interface Declarations",
+        "GetCache@111": "Parameter Forwarders",
+        "GetImageAndReleasableLayer@66": "Parameter Forwarders",
+        "ImageID@90": "Interface Declarations",
+        "MakeImageCache@74": "Parameter Forwarders",
+        "MarshalJSON@102": "Type Conversions",
+        "NewRWLayer@128": "Interface Declarations",
+        "OperatingSystem@98": "Interface Declarations",
+        "Release@124": "Interface Declarations",
+        "Release@138": "Interface Declarations",
+        "Root@146": "Interface Declarations",
+        "RunConfig@94": "Interface Declarations"
+      },
+      "dockerfile/moby/builder/dockerfile/utils_test.go": {
+        "createTestSymlink@22": "Defensive Guards",
+        "createTestTempFile@11": "Type Conversions"
+      }
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/archive.go": {
+        "Close@22": "Interface Declarations",
+        "FromArchive@50": "Defensive Guards",
+        "Hash@98": "Defensive Guards",
+        "Remove@90": "Defensive Guards",
+        "Root@86": "Interface Declarations",
+        "convertPathError@26": "Defensive Guards",
+        "normalize@119": "Type Conversions"
+      },
+      "dockerfile/moby/builder/remotecontext/detect.go": {
+        "Detect@31": "Compute Cores",
+        "FullPath@177": "Defensive Guards",
+        "StatAt@168": "Defensive Guards",
+        "newArchiveRemote@47": "Type Conversions",
+        "newGitRemote@88": "Type Conversions",
+        "newURLRemote@96": "Defensive Guards",
+        "openAt@159": "Defensive Guards",
+        "readAndParseDockerfile@142": "Defensive Guards",
+        "removeDockerfile@116": "Defensive Guards",
+        "withDockerfileFromContext@57": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/remotecontext/detect_test.go": {
+        "Close@110": "Interface Declarations",
+        "Hash@102": "Parameter Forwarders",
+        "Remove@114": "Parameter Forwarders",
+        "Root@106": "Interface Declarations",
+        "TestProcessNoDockerignore@74": "State Mutators",
+        "TestProcessShouldLeaveAllFiles@85": "State Mutators",
+        "TestProcessShouldRemoveDockerfileDockerignore@62": "State Mutators",
+        "checkDirectory@32": "Defensive Guards",
+        "executeProcess@53": "Defensive Guards",
+        "extractFilenames@22": "Parameter Forwarders"
+      },
+      "dockerfile/moby/builder/remotecontext/filehash.go": {
+        "NewFileHash@14": "Defensive Guards",
+        "Reset@41": "State Mutators"
+      },
+      "dockerfile/moby/builder/remotecontext/git.go": {
+        "MakeGitContext@15": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": {
+        "Close@32": "Interface Declarations",
+        "Hash@36": "Defensive Guards",
+        "NewLazySource@16": "Parameter Forwarders",
+        "Root@28": "Interface Declarations",
+        "prepareHash@65": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/remotecontext/mimetype.go": {
+        "detectContentType@20": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/remotecontext/mimetype_test.go": {
+        "TestDetectContentType@10": "State Mutators"
+      },
+      "dockerfile/moby/builder/remotecontext/remote.go": {
+        "GetWithStatusError@46": "Defensive Guards",
+        "downloadRemote@26": "Defensive Guards",
+        "inspectResponse@88": "Many-Argument Workhorses",
+        "selectAcceptableMIME@126": "Parameter Forwarders"
+      },
+      "dockerfile/moby/builder/remotecontext/remote_test.go": {
+        "TestDownloadRemote@174": "State Mutators",
+        "TestGetWithStatusError@196": "Compute Cores",
+        "TestInspectEmptyResponse@51": "I/O & Config Routines",
+        "TestInspectResponseBinary@70": "Defensive Guards",
+        "TestInspectResponseEmptyContentType@135": "Defensive Guards",
+        "TestInspectResponseTextSimple@115": "Defensive Guards",
+        "TestResponseUnsupportedContentType@94": "Type Conversions",
+        "TestSelectAcceptableMIME@18": "Compute Cores",
+        "TestUnknownContentLength@154": "Defensive Guards",
+        "readBody@236": "Parameter Forwarders"
+      },
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": {
+        "TestCloseRootDirectory@28": "Defensive Guards",
+        "TestHashFile@41": "I/O & Config Routines",
+        "TestHashSubdir@64": "I/O & Config Routines",
+        "TestMain@21": "Parameter Forwarders",
+        "TestRemoveDirectory@98": "Defensive Guards",
+        "makeTestArchiveContext@130": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/remotecontext/utils_test.go": {
+        "createTestTempFile@11": "Type Conversions"
+      }
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": {
+        "Clone@36": "Defensive Guards",
+        "WithIsolatedConfig@28": "Callbacks & Closures",
+        "checkout@175": "Defensive Guards",
+        "clone@49": "Defensive Guards",
+        "fetchArgs@130": "Parameter Forwarders",
+        "getRefAndSubdir@122": "Compute Cores",
+        "getScheme@238": "Defensive Guards",
+        "gitWithinDir@204": "Compute Cores",
+        "isGitTransport@223": "Compute Cores",
+        "parseRemoteURL@92": "Compute Cores",
+        "supportsShallowClone@142": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": {
+        "TestCheckoutGit@173": "I/O & Config Routines",
+        "TestCloneArgsDumbHttp@141": "State Mutators",
+        "TestCloneArgsGit@157": "State Mutators",
+        "TestCloneArgsSmartHttp@124": "State Mutators",
+        "TestGitInvalidRef@366": "Defensive Guards",
+        "TestParseRemoteURL@22": "I/O & Config Routines",
+        "TestValidGitTransport@339": "Compute Cores",
+        "gitGetConfig@163": "Type Conversions"
+      }
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": {
+        "Remove@13": "Compute Cores"
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": {
+        "TestTarSumRemove@40": "Defensive Guards",
+        "TestTarSumRemoveNonExistent@10": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": {
+        "GetAllFile@56": "Compute Cores",
+        "GetDuplicatePaths@67": "Interface Declarations",
+        "GetFile@43": "Compute Cores",
+        "Len@81": "Interface Declarations",
+        "Less@110": "Parameter Forwarders",
+        "Less@123": "Compute Cores",
+        "Less@133": "Parameter Forwarders",
+        "Name@27": "Interface Declarations",
+        "Pos@35": "Interface Declarations",
+        "SortByNames@92": "State Mutators",
+        "SortByPos@87": "State Mutators",
+        "SortBySums@97": "I/O & Config Routines",
+        "Sum@31": "Interface Declarations",
+        "Swap@84": "State Mutators"
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": {
+        "TestSortFileInfoSums@16": "I/O & Config Routines",
+        "newFileInfoSums@5": "Interface Declarations"
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": {
+        "GetSums@296": "Interface Declarations",
+        "Hash@116": "Interface Declarations",
+        "Hash@155": "Interface Declarations",
+        "Name@154": "Interface Declarations",
+        "NewTHash@131": "Parameter Forwarders",
+        "NewTarSum@47": "Parameter Forwarders",
+        "NewTarSumForLabel@64": "Compute Cores",
+        "NewTarSumHash@53": "Defensive Guards",
+        "Read@191": "Defensive Guards",
+        "Sum@283": "Type Conversions",
+        "Version@120": "Interface Declarations",
+        "encodeHeader@157": "Defensive Guards",
+        "initTarSum@171": "I/O & Config Routines"
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": {
+        "Benchmark1kFilesTar@638": "State Mutators",
+        "Benchmark1kFilesTarGzip@643": "State Mutators",
+        "Benchmark1mbSingleFileTar@628": "State Mutators",
+        "Benchmark1mbSingleFileTarGzip@633": "State Mutators",
+        "Benchmark9kTar@565": "Defensive Guards",
+        "Benchmark9kTarGzip@596": "Defensive Guards",
+        "TestEmptyTar@236": "I/O & Config Routines",
+        "TestIteration@417": "I/O & Config Routines",
+        "TestNewTarSumForLabel@210": "Defensive Guards",
+        "TestNewTarSumForLabelInvalid@195": "State Mutators",
+        "TestTarSums@328": "Defensive Guards",
+        "TestTarSumsReadSize@301": "Defensive Guards",
+        "benchmarkTar@647": "Many-Argument Workhorses",
+        "emptyTarSum@180": "Callbacks & Closures",
+        "renderSumForHeader@530": "Defensive Guards",
+        "sizedTar@135": "Defensive Guards"
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": {
+        "GetVersionFromTarsum@71": "Parameter Forwarders",
+        "GetVersions@45": "Interface Declarations",
+        "String@66": "Interface Declarations",
+        "VersionLabelForChecksum@35": "Parameter Forwarders",
+        "WriteV1Header@26": "Type Conversions",
+        "getTarHeaderSelector@159": "Parameter Forwarders",
+        "selectHeaders@95": "Parameter Forwarders",
+        "v0TarHeaderSelect@99": "Type Conversions",
+        "v1TarHeaderSelect@116": "Compute Cores"
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": {
+        "TestGetVersion@54": "Defensive Guards",
+        "TestGetVersions@84": "State Mutators",
+        "TestSelectXattrsV1@103": "Compute Cores",
+        "TestVersion@34": "State Mutators",
+        "TestVersionLabelForChecksum@15": "I/O & Config Routines",
+        "containsVersion@99": "Parameter Forwarders"
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": {
+        "Close@16": "Interface Declarations",
+        "Flush@20": "Interface Declarations"
+      }
+    },
+    "dockerfile/moby/builder/remotecontext/urlutil": {
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": {
+        "IsGitURL@77": "Compute Cores",
+        "IsURL@21": "Parameter Forwarders"
+      },
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": {
+        "TestIsGIT@24": "Compute Cores"
+      }
+    },
+    "dockerfile/moby/test_targets": {
+      "dockerfile/moby/test_targets/daemon.Dockerfile": {
+        "ENTRYPOINT@439": "I/O & Config Routines",
+        "ENTRYPOINT@449": "I/O & Config Routines",
+        "RUN@101": "I/O & Config Routines",
+        "RUN@113": "State Mutators",
+        "RUN@119": "Interface Declarations",
+        "RUN@124": "I/O & Config Routines",
+        "RUN@138": "I/O & Config Routines",
+        "RUN@146": "State Mutators",
+        "RUN@152": "Interface Declarations",
+        "RUN@157": "I/O & Config Routines",
+        "RUN@163": "I/O & Config Routines",
+        "RUN@183": "I/O & Config Routines",
+        "RUN@191": "I/O & Config Routines",
+        "RUN@198": "I/O & Config Routines",
+        "RUN@204": "Interface Declarations",
+        "RUN@214": "I/O & Config Routines",
+        "RUN@227": "I/O & Config Routines",
+        "RUN@237": "State Mutators",
+        "RUN@243": "Interface Declarations",
+        "RUN@248": "I/O & Config Routines",
+        "RUN@256": "I/O & Config Routines",
+        "RUN@273": "State Mutators",
+        "RUN@277": "Interface Declarations",
+        "RUN@281": "State Mutators",
+        "RUN@285": "I/O & Config Routines",
+        "RUN@291": "I/O & Config Routines",
+        "RUN@308": "State Mutators",
+        "RUN@310": "Interface Declarations",
+        "RUN@315": "I/O & Config Routines",
+        "RUN@322": "I/O & Config Routines",
+        "RUN@340": "I/O & Config Routines",
+        "RUN@354": "I/O & Config Routines",
+        "RUN@378": "State Mutators",
+        "RUN@380": "Interface Declarations",
+        "RUN@385": "I/O & Config Routines",
+        "RUN@390": "I/O & Config Routines",
+        "RUN@442": "I/O & Config Routines",
+        "RUN@454": "I/O & Config Routines",
+        "RUN@460": "State Mutators",
+        "RUN@461": "I/O & Config Routines",
+        "RUN@465": "State Mutators",
+        "RUN@467": "State Mutators",
+        "RUN@468": "State Mutators",
+        "RUN@471": "State Mutators",
+        "RUN@474": "I/O & Config Routines",
+        "RUN@507": "I/O & Config Routines",
+        "RUN@523": "I/O & Config Routines",
+        "RUN@531": "I/O & Config Routines",
+        "RUN@553": "Interface Declarations",
+        "RUN@559": "I/O & Config Routines",
+        "RUN@57": "I/O & Config Routines",
+        "RUN@597": "I/O & Config Routines",
+        "RUN@68": "Compute Cores",
+        "RUN@69": "State Mutators",
+        "RUN@70": "I/O & Config Routines",
+        "RUN@75": "I/O & Config Routines",
+        "RUN@85": "I/O & Config Routines",
+        "RUN@91": "I/O & Config Routines"
+      },
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": {
+        "RUN@14": "I/O & Config Routines",
+        "RUN@25": "I/O & Config Routines",
+        "RUN@35": "I/O & Config Routines",
+        "RUN@50": "I/O & Config Routines",
+        "RUN@61": "I/O & Config Routines",
+        "RUN@9": "State Mutators"
+      },
+      "dockerfile/moby/test_targets/syscall.Dockerfile": {
+        "RUN@12": "I/O & Config Routines",
+        "RUN@20": "Compute Cores",
+        "RUN@6": "Interface Declarations"
+      },
+      "dockerfile/moby/test_targets/windows.Dockerfile": {
+        "ENTRYPOINT@307": "Interface Declarations",
+        "RUN@189": "I/O & Config Routines",
+        "RUN@278": "I/O & Config Routines",
+        "RUN@292": "I/O & Config Routines"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "dockerfile"
+}

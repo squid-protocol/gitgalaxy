@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": 0
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": 149
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": 35,
+      "json/kafka/message/SaslAuthenticateRequest.json": 10,
+      "json/kafka/message/VoteRequest.json": 39
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Space Indentation"
+  ],
+  "shard": "json"
+}

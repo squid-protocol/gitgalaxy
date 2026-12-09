@@ -1,0 +1,1475 @@
+{
+  "groups": {
+    "groovy": {
+      "groovy/SOURCES.md": []
+    },
+    "groovy/fineract_gradle_plugin": {
+      "groovy/fineract_gradle_plugin/LICENSE_RELEASE": [],
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": [
+        "org.apache.fineract.gradle.service.JiraService",
+        "org.gradle.api.Project"
+      ],
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": [
+        "com.fasterxml.jackson.databind.DeserializationFeature",
+        "com.fasterxml.jackson.databind.ObjectMapper",
+        "java.util.concurrent.TimeUnit",
+        "okhttp3.ConnectionPool",
+        "okhttp3.Credentials",
+        "okhttp3.Interceptor",
+        "okhttp3.OkHttpClient",
+        "okhttp3.Response",
+        "okhttp3.logging.HttpLoggingInterceptor",
+        "org.apache.fineract.gradle.FineractPluginExtension.FineractPluginConfigConfluence",
+        "org.jetbrains.annotations.NotNull",
+        "org.slf4j.Logger",
+        "org.slf4j.LoggerFactory",
+        "retrofit2.Call",
+        "retrofit2.Callback",
+        "retrofit2.Retrofit",
+        "retrofit2.converter.jackson.JacksonConverterFactory",
+        "retrofit2.http.*"
+      ],
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": [
+        "jakarta.mail.*",
+        "jakarta.mail.internet.InternetAddress",
+        "jakarta.mail.internet.MimeMessage",
+        "org.apache.fineract.gradle.FineractPluginExtension",
+        "org.apache.fineract.gradle.FineractPluginExtension.FineractPluginEmailParams",
+        "org.slf4j.Logger",
+        "org.slf4j.LoggerFactory"
+      ],
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": [
+        "org.apache.fineract.gradle.FineractPluginExtension",
+        "org.eclipse.jgit.api.Git",
+        "org.eclipse.jgit.api.errors.CanceledException",
+        "org.eclipse.jgit.api.errors.UnsupportedSigningFormatException",
+        "org.eclipse.jgit.gpg.bc.internal.BouncyCastleGpgSigner",
+        "org.eclipse.jgit.lib.GpgConfig",
+        "org.eclipse.jgit.lib.GpgSignature",
+        "org.eclipse.jgit.lib.PersonIdent",
+        "org.eclipse.jgit.lib.Repository",
+        "org.eclipse.jgit.lib.Signers",
+        "org.eclipse.jgit.lib.StoredConfig",
+        "org.eclipse.jgit.storage.file.FileRepositoryBuilder",
+        "org.eclipse.jgit.transport.CredentialsProvider",
+        "org.eclipse.jgit.transport.RefSpec",
+        "org.slf4j.Logger",
+        "org.slf4j.LoggerFactory"
+      ],
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": [
+        "java.security.GeneralSecurityException",
+        "java.security.MessageDigest",
+        "java.security.Security",
+        "org.apache.fineract.gradle.FineractPluginExtension",
+        "org.apache.fineract.gradle.FineractPluginExtension.FineractPluginConfigGpg",
+        "org.bouncycastle.bcpg.ArmoredOutputStream",
+        "org.bouncycastle.bcpg.BCPGOutputStream",
+        "org.bouncycastle.gpg.keybox.BlobType",
+        "org.bouncycastle.gpg.keybox.PublicKeyRingBlob",
+        "org.bouncycastle.gpg.keybox.bc.BcKeyBox",
+        "org.bouncycastle.jce.provider.BouncyCastleProvider",
+        "org.bouncycastle.openpgp.*",
+        "org.bouncycastle.openpgp.operator.bc.BcKeyFingerprintCalculator",
+        "org.bouncycastle.openpgp.operator.bc.BcPGPContentSignerBuilder",
+        "org.bouncycastle.openpgp.operator.jcajce.JcePBESecretKeyDecryptorBuilder",
+        "org.slf4j.Logger",
+        "org.slf4j.LoggerFactory"
+      ],
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": [
+        "com.fasterxml.jackson.databind.DeserializationFeature",
+        "com.fasterxml.jackson.databind.ObjectMapper",
+        "java.util.concurrent.TimeUnit",
+        "okhttp3.*",
+        "okhttp3.logging.HttpLoggingInterceptor",
+        "org.apache.fineract.gradle.FineractPluginExtension",
+        "org.jetbrains.annotations.NotNull",
+        "org.slf4j.Logger",
+        "org.slf4j.LoggerFactory",
+        "retrofit2.Call",
+        "retrofit2.Retrofit",
+        "retrofit2.converter.jackson.JacksonConverterFactory",
+        "retrofit2.http.*"
+      ],
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": [
+        "org.apache.fineract.gradle.FineractPluginExtension",
+        "org.gradle.api.GradleException",
+        "org.slf4j.Logger",
+        "org.slf4j.LoggerFactory",
+        "org.tmatesoft.svn.core.SVNCancelException",
+        "org.tmatesoft.svn.core.SVNDepth",
+        "org.tmatesoft.svn.core.SVNException",
+        "org.tmatesoft.svn.core.SVNURL",
+        "org.tmatesoft.svn.core.wc.*"
+      ],
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": [
+        "freemarker.core.Environment",
+        "freemarker.template.Configuration",
+        "freemarker.template.Template",
+        "freemarker.template.TemplateException",
+        "freemarker.template.TemplateExceptionHandler",
+        "java.nio.charset.Charset",
+        "org.apache.fineract.gradle.FineractPluginExtension",
+        "org.slf4j.Logger",
+        "org.slf4j.LoggerFactory"
+      ]
+    },
+    "groovy/flutter_android_gradle": {
+      "groovy/flutter_android_gradle/dev_a11y_assessments_android_app_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_a11y_assessments_android_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_a11y_assessments_android_settings.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_complex_layout_android_app_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_complex_layout_android_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_complex_layout_android_settings.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_macrobenchmarks_android_app_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_macrobenchmarks_android_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_macrobenchmarks_android_settings.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_microbenchmarks_android_app_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_microbenchmarks_android_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_microbenchmarks_android_settings.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_multiple_flutters_android_app_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_multiple_flutters_android_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_multiple_flutters_android_settings.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_android_app_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_android_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_android_settings.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_hybrid_composition_android_app_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_hybrid_composition_android_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_hybrid_composition_android_settings.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_test_apps_stocks_android_app_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_test_apps_stocks_android_build.gradle": [],
+      "groovy/flutter_android_gradle/dev_benchmarks_test_apps_stocks_android_settings.gradle": []
+    },
+    "groovy/godot_android_gradle": {
+      "groovy/godot_android_gradle/LICENSE.txt": [],
+      "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": [],
+      "groovy/godot_android_gradle/java_app_build.gradle": [
+        "./config.gradle"
+      ],
+      "groovy/godot_android_gradle/java_app_settings.gradle": [
+        "./config.gradle"
+      ],
+      "groovy/godot_android_gradle/java_editor_build.gradle": [],
+      "groovy/godot_android_gradle/java_lib_build.gradle": [
+        "../scripts/publish-module.gradle"
+      ],
+      "groovy/godot_android_gradle/java_nativeSrcsConfigs_build.gradle": [],
+      "groovy/godot_android_gradle/java_scripts_publish-module.gradle": [],
+      "groovy/godot_android_gradle/java_scripts_publish-root.gradle": [],
+      "groovy/godot_android_gradle/java_settings.gradle": [
+        "./app/config.gradle"
+      ]
+    },
+    "groovy/gradle": {
+      "groovy/gradle/DefaultPluginManager.java": [
+        "com.google.common.collect.Lists",
+        "java.util.HashMap",
+        "java.util.LinkedHashMap",
+        "java.util.Map",
+        "java.util.Optional",
+        "javax.annotation.concurrent.NotThreadSafe",
+        "org.gradle.api.Action",
+        "org.gradle.api.DomainObjectSet",
+        "org.gradle.api.Plugin",
+        "org.gradle.api.internal.CollectionCallbackActionDecorator",
+        "org.gradle.api.internal.collections.DomainObjectCollectionFactory",
+        "org.gradle.api.plugins.AppliedPlugin",
+        "org.gradle.api.plugins.InvalidPluginException",
+        "org.gradle.api.plugins.PluginContainer",
+        "org.gradle.api.plugins.PluginInstantiationException",
+        "org.gradle.api.plugins.UnknownPluginException",
+        "org.gradle.api.reflect.ObjectInstantiationException",
+        "org.gradle.configuration.ConfigurationTargetIdentifier",
+        "org.gradle.internal.Cast",
+        "org.gradle.internal.code.DefaultUserCodeSource",
+        "org.gradle.internal.code.UserCodeApplicationContext",
+        "org.gradle.internal.code.UserCodeApplicationId",
+        "org.gradle.internal.code.UserCodeSource",
+        "org.gradle.internal.operations.BuildOperationContext",
+        "org.gradle.internal.operations.BuildOperationDescriptor",
+        "org.gradle.internal.operations.BuildOperationRunner",
+        "org.gradle.internal.operations.RunnableBuildOperation",
+        "org.gradle.internal.operations.trace.CustomOperationTraceSerialization",
+        "org.gradle.internal.reflect.Instantiator",
+        "org.gradle.plugin.use.PluginId",
+        "org.gradle.plugin.use.internal.DefaultPluginId",
+        "org.jspecify.annotations.Nullable"
+      ],
+      "groovy/gradle/DefaultProject.java": [
+        "com.google.common.base.Strings.isNullOrEmpty",
+        "groovy.lang.Closure",
+        "groovy.lang.MissingPropertyException",
+        "java.io.File",
+        "java.net.URI",
+        "java.util.ArrayList",
+        "java.util.Collections.singletonMap",
+        "java.util.HashSet",
+        "java.util.List",
+        "java.util.Map",
+        "java.util.Set",
+        "java.util.TreeMap",
+        "java.util.TreeSet",
+        "java.util.concurrent.Callable",
+        "java.util.stream.Collectors",
+        "java.util.stream.Stream",
+        "javax.inject.Inject",
+        "org.gradle.api.Action",
+        "org.gradle.api.AntBuilder",
+        "org.gradle.api.CircularReferenceException",
+        "org.gradle.api.InvalidUserCodeException",
+        "org.gradle.api.InvalidUserDataException",
+        "org.gradle.api.NamedDomainObjectContainer",
+        "org.gradle.api.NamedDomainObjectFactory",
+        "org.gradle.api.PathValidation",
+        "org.gradle.api.Project",
+        "org.gradle.api.ProjectConfigurationException",
+        "org.gradle.api.ProjectEvaluationListener",
+        "org.gradle.api.Task",
+        "org.gradle.api.UnknownProjectException",
+        "org.gradle.api.artifacts.ConfigurationContainer",
+        "org.gradle.api.artifacts.dsl.ArtifactHandler",
+        "org.gradle.api.artifacts.dsl.DependencyFactory",
+        "org.gradle.api.artifacts.dsl.DependencyHandler",
+        "org.gradle.api.artifacts.dsl.DependencyLockingHandler",
+        "org.gradle.api.artifacts.dsl.RepositoryHandler",
+        "org.gradle.api.component.SoftwareComponentContainer",
+        "org.gradle.api.file.ConfigurableFileCollection",
+        "org.gradle.api.file.ConfigurableFileTree",
+        "org.gradle.api.file.CopySpec",
+        "org.gradle.api.file.DeleteSpec",
+        "org.gradle.api.file.FileTree",
+        "org.gradle.api.file.ProjectLayout",
+        "org.gradle.api.file.SyncSpec",
+        "org.gradle.api.internal.CollectionCallbackActionDecorator",
+        "org.gradle.api.internal.DynamicObjectAware",
+        "org.gradle.api.internal.GradleInternal",
+        "org.gradle.api.internal.ProcessOperations",
+        "org.gradle.api.internal.artifacts.DependencyManagementServices",
+        "org.gradle.api.internal.artifacts.DependencyResolutionServices",
+        "org.gradle.api.internal.artifacts.configurations.RoleBasedConfigurationContainerInternal",
+        "org.gradle.api.internal.collections.DomainObjectCollectionFactory",
+        "org.gradle.api.internal.file.FileCollectionFactory",
+        "org.gradle.api.internal.file.FileOperations",
+        "org.gradle.api.internal.file.FileResolver",
+        "org.gradle.api.internal.initialization.ClassLoaderScope",
+        "org.gradle.api.internal.initialization.ScriptHandlerFactory",
+        "org.gradle.api.internal.initialization.ScriptHandlerInternal",
+        "org.gradle.api.internal.initialization.StandaloneDomainObjectContext",
+        "org.gradle.api.internal.plugins.DefaultObjectConfigurationAction",
+        "org.gradle.api.internal.plugins.ExtensionContainerInternal",
+        "org.gradle.api.internal.plugins.PluginManagerInternal",
+        "org.gradle.api.internal.project.taskfactory.TaskInstantiator",
+        "org.gradle.api.internal.tasks.TaskContainerInternal",
+        "org.gradle.api.internal.tasks.TaskDependencyFactory",
+        "org.gradle.api.logging.Logger",
+        "org.gradle.api.logging.Logging",
+        "org.gradle.api.model.ObjectFactory",
+        "org.gradle.api.plugins.ExtensionContainer",
+        "org.gradle.api.plugins.ObjectConfigurationAction",
+        "org.gradle.api.plugins.PluginContainer",
+        "org.gradle.api.project.IsolatedProject",
+        "org.gradle.api.provider.Property",
+        "org.gradle.api.provider.Provider",
+        "org.gradle.api.provider.ProviderFactory",
+        "org.gradle.api.resources.ResourceHandler",
+        "org.gradle.api.tasks.WorkResult",
+        "org.gradle.configuration.ScriptPluginFactory",
+        "org.gradle.configuration.internal.ListenerBuildOperationDecorator",
+        "org.gradle.configuration.project.ProjectConfigurationActionContainer",
+        "org.gradle.configuration.project.ProjectEvaluator",
+        "org.gradle.features.internal.binding.ProjectFeatureApplicator",
+        "org.gradle.features.internal.binding.ProjectFeatureDeclarations",
+        "org.gradle.features.internal.binding.ProjectFeatureSupportInternal",
+        "org.gradle.groovy.scripts.ScriptSource",
+        "org.gradle.internal.Actions",
+        "org.gradle.internal.Cast",
+        "org.gradle.internal.Factories",
+        "org.gradle.internal.Factory",
+        "org.gradle.internal.deprecation.DeprecationLogger",
+        "org.gradle.internal.event.ListenerBroadcast",
+        "org.gradle.internal.extensibility.ExtensibleDynamicObject",
+        "org.gradle.internal.extensibility.NoConventionMapping",
+        "org.gradle.internal.instantiation.InstantiatorFactory",
+        "org.gradle.internal.instantiation.generator.AsmBackedClassGenerator",
+        "org.gradle.internal.logging.LoggingManagerInternal",
+        "org.gradle.internal.logging.StandardOutputCapture",
+        "org.gradle.internal.metaobject.BeanDynamicObject",
+        "org.gradle.internal.metaobject.DynamicObject",
+        "org.gradle.internal.model.ModelContainer",
+        "org.gradle.internal.model.RuleBasedPluginListener",
+        "org.gradle.internal.reflect.Instantiator",
+        "org.gradle.internal.resource.TextUriResourceLoader",
+        "org.gradle.internal.service.ServiceRegistry",
+        "org.gradle.internal.service.scopes.ServiceRegistryFactory",
+        "org.gradle.internal.typeconversion.TypeConverter",
+        "org.gradle.listener.ClosureBackedMethodInvocationDispatch",
+        "org.gradle.model.Model",
+        "org.gradle.model.RuleSource",
+        "org.gradle.model.dsl.internal.NonTransformedModelDslBacking",
+        "org.gradle.model.dsl.internal.TransformedModelDslBacking",
+        "org.gradle.model.internal.core.DefaultNodeInitializerRegistry",
+        "org.gradle.model.internal.core.Hidden",
+        "org.gradle.model.internal.core.ModelReference",
+        "org.gradle.model.internal.core.ModelRegistrations",
+        "org.gradle.model.internal.core.NamedEntityInstantiator",
+        "org.gradle.model.internal.core.NodeInitializerRegistry",
+        "org.gradle.model.internal.manage.binding.StructBindingsStore",
+        "org.gradle.model.internal.manage.instance.ManagedProxyFactory",
+        "org.gradle.model.internal.manage.schema.ModelSchemaStore",
+        "org.gradle.model.internal.registry.ModelRegistry",
+        "org.gradle.model.internal.type.ModelType",
+        "org.gradle.normalization.InputNormalizationHandler",
+        "org.gradle.normalization.internal.InputNormalizationHandlerInternal",
+        "org.gradle.util.Configurable",
+        "org.gradle.util.Path",
+        "org.gradle.util.internal.ClosureBackedAction",
+        "org.gradle.util.internal.ConfigureUtil",
+        "org.gradle.util.internal.ConfigureUtil.configureUsing",
+        "org.gradle.util.internal.GUtil.addMaps",
+        "org.jspecify.annotations.NonNull",
+        "org.jspecify.annotations.Nullable"
+      ],
+      "groovy/gradle/DefaultTask.java": [
+        "groovy.lang.Closure",
+        "groovy.lang.MissingPropertyException",
+        "java.io.File",
+        "java.time.Duration",
+        "java.util.List",
+        "java.util.Set",
+        "org.gradle.api.internal.TaskInputsInternal",
+        "org.gradle.api.internal.TaskOutputsInternal",
+        "org.gradle.api.internal.tasks.TaskDependencyInternal",
+        "org.gradle.api.internal.tasks.TaskStateInternal",
+        "org.gradle.api.logging.Logger",
+        "org.gradle.api.plugins.ExtensionContainer",
+        "org.gradle.api.provider.Property",
+        "org.gradle.api.provider.Provider",
+        "org.gradle.api.services.BuildService",
+        "org.gradle.api.specs.Spec",
+        "org.gradle.api.tasks.TaskDependency",
+        "org.gradle.api.tasks.TaskDestroyables",
+        "org.gradle.api.tasks.TaskLocalState",
+        "org.gradle.internal.extensibility.NoConventionMapping",
+        "org.gradle.work.DisableCachingByDefault",
+        "org.jspecify.annotations.Nullable"
+      ]
+    },
+    "groovy/gradle_buildlogic_groovy": {
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": [
+        "me.champeau.gradle.japicmp.JApiCmpWorkerAction",
+        "me.champeau.gradle.japicmp.report.GroovyReportRenderer",
+        "me.champeau.gradle.japicmp.report.RichReportData"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": [
+        "groovy.transform.Immutable",
+        "groovy.transform.ToString"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": [
+        "com.google.gson.Gson",
+        "com.google.gson.reflect.TypeToken",
+        "org.gradle.util.GradleVersion"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": [
+        "com.google.gson.Gson",
+        "com.google.gson.stream.JsonWriter"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": [
+        "org.gradle.api.file.Directory"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": [
+        "groovy.transform.Immutable"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": [
+        "gradlebuild.binarycompatibility.filters.AnonymousClassesFilter",
+        "gradlebuild.binarycompatibility.filters.BridgeForBytecodeUpgradeAdapterClassFilter",
+        "gradlebuild.binarycompatibility.filters.KotlinInternalFilter",
+        "gradlebuild.binarycompatibility.filters.KotlinInvokeDefaultBridgeFilter",
+        "gradlebuild.binarycompatibility.rules.AcceptedRegressionsRulePostProcess",
+        "gradlebuild.binarycompatibility.rules.AcceptedRegressionsRuleSetup",
+        "gradlebuild.binarycompatibility.rules.BinaryBreakingChangesRule",
+        "gradlebuild.binarycompatibility.rules.BinaryBreakingSuperclassChangeRule",
+        "gradlebuild.binarycompatibility.rules.IncubatingInternalInterfaceAddedRule",
+        "gradlebuild.binarycompatibility.rules.IncubatingMissingRule",
+        "gradlebuild.binarycompatibility.rules.KotlinModifiersBreakingChangeRule",
+        "gradlebuild.binarycompatibility.rules.MethodsRemovedInInternalSuperClassRule",
+        "gradlebuild.binarycompatibility.rules.NewIncubatingAPIRule",
+        "gradlebuild.binarycompatibility.rules.NullabilityBreakingChangesRule",
+        "gradlebuild.binarycompatibility.rules.SinceAnnotationRule",
+        "gradlebuild.binarycompatibility.rules.SinceAnnotationRuleCurrentGradleVersionSetup",
+        "gradlebuild.binarycompatibility.rules.UpgradePropertiesRulePostProcess",
+        "gradlebuild.binarycompatibility.rules.UpgradePropertiesRuleSetup",
+        "japicmp.model.JApiChangeStatus",
+        "me.champeau.gradle.japicmp.JapicmpTask",
+        "me.champeau.gradle.japicmp.report.RichReport",
+        "org.gradle.api.Action",
+        "org.gradle.api.Project",
+        "org.gradle.api.file.Directory",
+        "org.gradle.api.file.FileCollection"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_CleanAcceptedApiChanges.groovy": [
+        "org.gradle.api.DefaultTask",
+        "org.gradle.api.file.DirectoryProperty",
+        "org.gradle.api.tasks.InputDirectory",
+        "org.gradle.api.tasks.PathSensitive",
+        "org.gradle.api.tasks.PathSensitivity",
+        "org.gradle.api.tasks.TaskAction",
+        "org.gradle.work.DisableCachingByDefault"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_AnonymousClassesFilter.groovy": [
+        "japicmp.filter.ClassFilter",
+        "java.util.regex.Pattern",
+        "javassist.CtClass"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_BridgeForBytecodeUpgradeAdapterClassFilter.groovy": [
+        "japicmp.filter.ClassFilter",
+        "javassist.CtClass",
+        "org.gradle.api.Generated"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInternalFilter.groovy": [
+        "gradlebuild.binarycompatibility.metadata.KotlinMetadataQueries",
+        "japicmp.filter.BehaviorFilter",
+        "japicmp.filter.ClassFilter",
+        "japicmp.filter.FieldFilter",
+        "javassist.CtBehavior",
+        "javassist.CtClass",
+        "javassist.CtField"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInvokeDefaultBridgeFilter.groovy": [
+        "japicmp.filter.BehaviorFilter",
+        "javassist.CtBehavior"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": [
+        "com.google.gson.Gson",
+        "com.google.gson.stream.JsonWriter",
+        "gradlebuild.binarycompatibility.AcceptedApiChange",
+        "gradlebuild.binarycompatibility.AcceptedApiChanges",
+        "gradlebuild.binarycompatibility.AcceptedViolationsProvider",
+        "gradlebuild.binarycompatibility.ApiChange",
+        "gradlebuild.binarycompatibility.BinaryCompatibilityRepository",
+        "gradlebuild.binarycompatibility.BinaryCompatibilityRepositorySetupRule",
+        "gradlebuild.binarycompatibility.upgrades.UpgradedProperties",
+        "gradlebuild.binarycompatibility.upgrades.UpgradedProperties.SEEN_OLD_REMOVED_ACCESSORS_OF_UPGRADED_PROPERTIES",
+        "gradlebuild.binarycompatibility.upgrades.UpgradedProperty.AccessorKey",
+        "groovy.transform.CompileStatic",
+        "japicmp.model.JApiChangeStatus",
+        "japicmp.model.JApiClass",
+        "japicmp.model.JApiCompatibility",
+        "japicmp.model.JApiConstructor",
+        "japicmp.model.JApiField",
+        "japicmp.model.JApiHasAnnotations",
+        "japicmp.model.JApiHasChangeStatus",
+        "japicmp.model.JApiMethod",
+        "javax.inject.Inject",
+        "me.champeau.gradle.japicmp.report.AbstractContextAwareViolationRule",
+        "me.champeau.gradle.japicmp.report.Violation",
+        "org.gradle.api.Incubating"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": [
+        "japicmp.model.JApiClass",
+        "japicmp.model.JApiCompatibility",
+        "java.util.regex.Pattern",
+        "javassist.CtClass",
+        "me.champeau.gradle.japicmp.report.Violation"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_BinaryBreakingSuperclassChangeRule.groovy": [
+        "japicmp.model.JApiClass",
+        "japicmp.model.JApiCompatibility",
+        "javassist.CtClass",
+        "me.champeau.gradle.japicmp.report.Violation"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": [
+        "japicmp.model.JApiChangeStatus",
+        "japicmp.model.JApiClass",
+        "japicmp.model.JApiCompatibility",
+        "javassist.CtClass",
+        "me.champeau.gradle.japicmp.report.Violation"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": [
+        "gradlebuild.binarycompatibility.metadata.KotlinMetadataQueries",
+        "groovy.transform.CompileStatic",
+        "japicmp.model.JApiCompatibility",
+        "japicmp.model.JApiMethod",
+        "me.champeau.gradle.japicmp.report.Violation"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": [
+        "japicmp.model.JApiClass",
+        "japicmp.model.JApiCompatibility",
+        "japicmp.model.JApiCompatibilityChangeType.METHOD_REMOVED_IN_SUPERCLASS",
+        "javassist.CtClass",
+        "javassist.CtMethod",
+        "javassist.Modifier",
+        "me.champeau.gradle.japicmp.report.Violation"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": [
+        "groovy.transform.CompileStatic",
+        "java.nio.file.Files",
+        "java.util.zip.ZipEntry",
+        "java.util.zip.ZipInputStream",
+        "org.gradle.api.artifacts.transform.InputArtifact",
+        "org.gradle.api.artifacts.transform.TransformAction",
+        "org.gradle.api.artifacts.transform.TransformOutputs",
+        "org.gradle.api.artifacts.transform.TransformParameters",
+        "org.gradle.api.file.FileSystemLocation",
+        "org.gradle.api.provider.Provider",
+        "org.gradle.api.tasks.PathSensitive",
+        "org.gradle.api.tasks.PathSensitivity",
+        "org.gradle.work.DisableCachingByDefault"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": [
+        "groovy.transform.CompileStatic",
+        "org.gradle.api.artifacts.transform.InputArtifact",
+        "org.gradle.api.artifacts.transform.TransformAction",
+        "org.gradle.api.artifacts.transform.TransformOutputs",
+        "org.gradle.api.artifacts.transform.TransformParameters",
+        "org.gradle.api.file.FileSystemLocation",
+        "org.gradle.api.provider.Provider",
+        "org.gradle.api.tasks.PathSensitive",
+        "org.gradle.api.tasks.PathSensitivity",
+        "org.gradle.work.DisableCachingByDefault"
+      ],
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": [
+        "groovy.transform.CompileStatic",
+        "org.gradle.api.artifacts.transform.InputArtifact",
+        "org.gradle.api.artifacts.transform.TransformAction",
+        "org.gradle.api.artifacts.transform.TransformOutputs",
+        "org.gradle.api.artifacts.transform.TransformParameters",
+        "org.gradle.api.file.FileSystemLocation",
+        "org.gradle.api.provider.Provider",
+        "org.gradle.api.tasks.PathSensitive",
+        "org.gradle.api.tasks.PathSensitivity",
+        "org.gradle.work.DisableCachingByDefault"
+      ],
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": [
+        "groovy.xml.dom.DOMCategory",
+        "org.w3c.dom.Element",
+        "org.w3c.dom.Node"
+      ],
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": [
+        "javax.inject.Inject",
+        "org.gradle.api.file.ArchiveOperations",
+        "org.gradle.api.file.ConfigurableFileCollection",
+        "org.gradle.api.file.DirectoryProperty",
+        "org.gradle.api.file.FileSystemOperations",
+        "org.gradle.api.file.FileTree",
+        "org.gradle.api.file.FileVisitDetails",
+        "org.gradle.api.file.RegularFileProperty",
+        "org.gradle.api.logging.LogLevel",
+        "org.gradle.api.model.ObjectFactory",
+        "org.gradle.api.tasks.CacheableTask",
+        "org.gradle.api.tasks.Classpath",
+        "org.gradle.api.tasks.InputDirectory",
+        "org.gradle.api.tasks.InputFile",
+        "org.gradle.api.tasks.InputFiles",
+        "org.gradle.api.tasks.OutputDirectory",
+        "org.gradle.api.tasks.PathSensitive",
+        "org.gradle.api.tasks.PathSensitivity",
+        "org.gradle.api.tasks.SourceTask",
+        "org.gradle.api.tasks.TaskAction",
+        "org.gradle.internal.classloader.ClasspathUtil",
+        "org.gradle.internal.work.WorkerLeaseService",
+        "org.gradle.process.ExecOperations"
+      ],
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": [
+        "org.w3c.dom.Document",
+        "org.w3c.dom.Element",
+        "org.w3c.dom.Node",
+        "org.w3c.dom.NodeList"
+      ]
+    },
+    "groovy/gradle_dsl_snippets": {
+      "groovy/gradle_dsl_snippets/antlr_useAntlrPlugin_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/artifacts_defineRepository_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/base_basePlugin_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/buildCache_cacheable-bundle_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/codeQuality_codeQuality_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": [
+        "org.gradle.internal.os.OperatingSystem"
+      ],
+      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": [
+        "./other.gradle"
+      ],
+      "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": [
+        "org.gradle.api.artifacts.transform.TransformParameters"
+      ],
+      "groovy/gradle_dsl_snippets/developingPlugins_capabilitiesVsConventions_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/ear_earWithWar_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/files_archiveNaming_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/groovy_crossCompilation_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/initScripts_cacheMarking_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/ivy-publish_conditional-publishing_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/java-feature-variant_producer-separate-sourceset_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/java-library_module-disabled_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/maven-publish_conditional-publishing_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/modelRules_basicRuleSourcePlugin_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/native-binaries_assembler_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": [
+        "./other.gradle"
+      ],
+      "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": [
+        "org.yaml.snakeyaml.Yaml"
+      ],
+      "groovy/gradle_dsl_snippets/scala_compilerPlugin_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/tasks_accessFromTaskContainer_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/testing_filtering_groovy_build.gradle": []
+    },
+    "groovy/gradle_integtest_specs": {
+      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_plugins_HelpTasksPluginIntegrationTest.groovy": [
+        "org.gradle.integtests.fixtures.WellBehavedPluginTest"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_tasks_diagnostics_PropertyReportTaskIntegrationTest.groovy": [
+        "org.gradle.integtests.fixtures.AbstractIntegrationSpec"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_AbstractConfigurationCacheIntegrationTest.groovy": [
+        "org.gradle.initialization.StartParameterBuildOptions.ConfigurationCacheMaxProblemsOption",
+        "org.gradle.initialization.StartParameterBuildOptions.ConfigurationCacheOption",
+        "org.gradle.initialization.StartParameterBuildOptions.ConfigurationCacheParallelOption",
+        "org.gradle.initialization.StartParameterBuildOptions.ConfigurationCacheReadOnlyOption",
+        "org.gradle.internal.cc.impl.fixtures.AbstractConfigurationCacheOptInFeatureIntegrationTest"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_CacheableComputationIntegrationTest.groovy": [
+        "org.gradle.internal.serialization.Cached"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheAllowedStartParametersIntegrationTest.groovy": [
+        "org.gradle.tooling.model.kotlin.dsl.KotlinDslModelsParameters"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": [
+        "org.gradle.api.services.BuildServiceParameters",
+        "org.gradle.initialization.StartParameterBuildOptions",
+        "org.gradle.integtests.fixtures.GroovyBuildScriptLanguage",
+        "org.gradle.integtests.fixtures.configurationcache.ConfigurationCacheFixture",
+        "org.gradle.tooling.events.FinishEvent",
+        "org.gradle.tooling.events.OperationCompletionListener",
+        "org.gradle.tooling.events.task.TaskFinishEvent"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": [],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": [
+        "org.gradle.api.provider.ValueSource",
+        "org.gradle.api.provider.ValueSourceParameters",
+        "org.gradle.internal.cc.impl.fixtures.BuildLogicChangeFixture",
+        "org.junit.Assume.assumeFalse"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcIntegrationTest.groovy": [
+        "org.gradle.api.DefaultTask",
+        "org.gradle.api.provider.Property",
+        "org.gradle.api.tasks.Internal",
+        "org.gradle.api.tasks.TaskAction"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": [],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCircularReferenceIntegrationTest.groovy": [],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": [
+        "org.gradle.integtests.fixtures.longlived.PersistentBuildProcessIntegrationTest"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderValidationIntegrationTest.groovy": [
+        "org.gradle.test.fixtures.file.TestFile",
+        "spock.lang.Ignore",
+        "spock.lang.Issue"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": [
+        "org.gradle.integtests.fixtures.cache.FileAccessTimeJournalFixture",
+        "org.gradle.test.fixtures.file.TestFile",
+        "org.gradle.test.precondition.Requires",
+        "org.gradle.test.preconditions.IntegTestPreconditions",
+        "spock.lang.Issue"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCompositeBuildProblemReportingIntegrationTest.groovy": [
+        "org.gradle.api.Plugin",
+        "org.gradle.api.Project"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": [
+        "org.gradle.api.Plugin",
+        "org.gradle.api.Project",
+        "org.gradle.api.internal.ConventionTask",
+        "org.gradle.api.tasks.Input",
+        "org.gradle.api.tasks.Optional",
+        "org.gradle.api.tasks.TaskAction"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCustomClassLoaderErrorIntegrationTest.groovy": [],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": [
+        "org.gradle.api.DefaultTask",
+        "org.gradle.execution.plan.LocalTaskNode",
+        "org.gradle.initialization.StartParameterBuildOptions.ConfigurationCacheDebugOption",
+        "org.gradle.internal.cc.impl.fingerprint.ConfigurationCacheFingerprint.GradleEnvironment",
+        "org.gradle.internal.cc.impl.fingerprint.ProjectSpecificFingerprint.ProjectFingerprint"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirIntegrationTest.groovy": [],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirectoryPluginIntegrationTest.groovy": [],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheEnablementIntegrationTest.groovy": [
+        "org.gradle.initialization.StartParameterBuildOptions.ConfigurationCacheOption",
+        "org.gradle.initialization.StartParameterBuildOptions.ConfigurationCacheProblemsOption.Value.WARN",
+        "org.gradle.integtests.fixtures.configurationcache.ConfigurationCacheFixture"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFeatureFlagsIntegrationTest.groovy": [
+        "org.gradle.api.internal.FeaturePreviews",
+        "org.gradle.internal.buildoption.FeatureFlags"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileCollectionIntegrationTest.groovy": [
+        "spock.lang.Issue"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileTreeIntegrationTest.groovy": [
+        "spock.lang.Issue"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFlowScopeIntegrationTest.groovy": [
+        "org.gradle.test.fixtures.file.TestFile"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheGradlePropertiesFileIntegrationTest.groovy": [],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildInputsChangesIntegrationTest.groovy": [
+        "org.gradle.api.provider.ValueSource",
+        "org.gradle.api.provider.ValueSourceParameters",
+        "org.gradle.internal.cc.impl.fixtures.BuildLogicChangeFixture",
+        "org.junit.Assume.assumeFalse"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildLogicChangesIntegrationTest.groovy": [
+        "org.gradle.internal.cc.impl.fixtures.BuildLogicChangeFixture"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildLogicIntegrationTest.groovy": [
+        "org.gradle.api.Plugin",
+        "org.gradle.api.Project",
+        "org.gradle.test.fixtures.file.TestFile"
+      ],
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildScriptChangesIntegrationTest.groovy": [
+        "org.gradle.internal.cc.impl.fixtures.ScriptChangeFixture"
+      ]
+    },
+    "groovy/gradle_sample_task_classes": {
+      "groovy/gradle_sample_task_classes/base_buildDashboard_common_src_main_groovy_org_gradle_sample_GroovyPerson.groovy": [],
+      "groovy/gradle_sample_task_classes/base_customExternalTask_groovy_task_src_main_groovy_org_gradle_GreetingTask.groovy": [
+        "org.gradle.api.DefaultTask",
+        "org.gradle.api.tasks.Input",
+        "org.gradle.api.tasks.TaskAction"
+      ],
+      "groovy/gradle_sample_task_classes/base_customExternalTask_kotlin_task_src_main_groovy_org_gradle_GreetingTask.groovy": [
+        "org.gradle.api.DefaultTask",
+        "org.gradle.api.tasks.Input",
+        "org.gradle.api.tasks.TaskAction"
+      ],
+      "groovy/gradle_sample_task_classes/codeQuality_codeQuality_groovy_src_main_groovy_org_gradle_sample_GroovyPerson.groovy": [],
+      "groovy/gradle_sample_task_classes/codeQuality_codeQuality_kotlin_src_main_groovy_org_gradle_sample_GroovyPerson.groovy": [],
+      "groovy/gradle_sample_task_classes/groovy_crossCompilation_common_src_main_groovy_org_gradle_GroovyPerson.groovy": [],
+      "groovy/gradle_sample_task_classes/groovy_crossCompilation_common_src_main_groovy_org_gradle_PersonList.groovy": [],
+      "groovy/gradle_sample_task_classes/groovy_groovyDependency_common_src_main_groovy_org_gradle_GroovyPerson.groovy": [],
+      "groovy/gradle_sample_task_classes/groovy_groovyDependency_common_src_main_groovy_org_gradle_PersonList.groovy": [],
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy": [],
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_JoinUtils.groovy": [
+        "groovy.transform.PackageScope",
+        "org.gradle.sample.list.LinkedList"
+      ],
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy": [
+        "groovy.transform.PackageScope",
+        "org.gradle.sample.list.LinkedList"
+      ],
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_StringUtils.groovy": [
+        "org.gradle.sample.list.LinkedList"
+      ],
+      "groovy/gradle_sample_task_classes/groovy_quickstart_groovy_src_main_groovy_org_gradle_Person.groovy": [],
+      "groovy/gradle_sample_task_classes/groovy_quickstart_kotlin_src_main_groovy_org_gradle_Person.groovy": [],
+      "groovy/gradle_sample_task_classes/organizingGradleProjects_customGradleDistribution_groovy_buildSrc_src_main_groovy_org_gradle_distribution_DownloadGradle.groovy": [
+        "groovy.transform.CompileStatic",
+        "org.gradle.api.DefaultTask",
+        "org.gradle.api.file.*",
+        "org.gradle.api.provider.*",
+        "org.gradle.api.tasks.*"
+      ],
+      "groovy/gradle_sample_task_classes/testKit_automaticClasspathInjectionCustomTestSourceSet_common_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": [
+        "org.gradle.api.Plugin",
+        "org.gradle.api.Project"
+      ],
+      "groovy/gradle_sample_task_classes/testKit_automaticClasspathInjectionQuickstart_common_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": [
+        "org.gradle.api.Plugin",
+        "org.gradle.api.Project"
+      ],
+      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": [
+        "org.gradle.api.Plugin",
+        "org.gradle.api.Project"
+      ],
+      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_MyCacheableTask.groovy": [
+        "org.gradle.api.DefaultTask",
+        "org.gradle.api.tasks.CacheableTask",
+        "org.gradle.api.tasks.InputFile",
+        "org.gradle.api.tasks.OutputFile",
+        "org.gradle.api.tasks.PathSensitive",
+        "org.gradle.api.tasks.PathSensitivity",
+        "org.gradle.api.tasks.TaskAction"
+      ]
+    },
+    "groovy/jenkins_view_groovy": {
+      "groovy/jenkins_view_groovy/Jenkinsfile": [],
+      "groovy/jenkins_view_groovy/LICENSE.txt": [],
+      "groovy/jenkins_view_groovy/hudson_PluginWrapper_uninstall.groovy": [
+        "jenkins.model.Jenkins"
+      ],
+      "groovy/jenkins_view_groovy/hudson_model_AllView_noJob.groovy": [
+        "hudson.model.Computer",
+        "hudson.model.Item",
+        "hudson.model.Job",
+        "jenkins.model.Jenkins"
+      ],
+      "groovy/jenkins_view_groovy/hudson_model_EnvironmentContributor_EnvVarsHtml_index.groovy": [
+        "hudson.model.EnvironmentContributor",
+        "hudson.scm.SCM"
+      ],
+      "groovy/jenkins_view_groovy/hudson_model_UpdateCenter_DownloadJob_SuccessButRequiresRestart_status.groovy": [],
+      "groovy/jenkins_view_groovy/hudson_model_UsageStatistics_global.groovy": [
+        "hudson.Functions",
+        "hudson.model.UsageStatistics",
+        "jenkins.security.FIPS140"
+      ],
+      "groovy/jenkins_view_groovy/hudson_security_GlobalSecurityConfiguration_index.groovy": [
+        "hudson.Functions",
+        "hudson.markup.MarkupFormatterDescriptor",
+        "hudson.model.Descriptor",
+        "hudson.security.AuthorizationStrategy",
+        "hudson.security.SecurityRealm"
+      ],
+      "groovy/jenkins_view_groovy/hudson_security_LegacySecurityRealm_config.groovy": [
+        "hudson.PluginWrapper",
+        "hudson.model.UnprotectedRootAction",
+        "jenkins.model.Jenkins"
+      ],
+      "groovy/jenkins_view_groovy/hudson_security_csrf_GlobalCrumbIssuerConfiguration_config.groovy": [
+        "hudson.security.csrf.CrumbIssuer"
+      ],
+      "groovy/jenkins_view_groovy/hudson_tasks_ArtifactArchiver_help-defaultExcludes.groovy": [],
+      "groovy/jenkins_view_groovy/hudson_tasks_Fingerprinter_help-defaultExcludes.groovy": [],
+      "groovy/jenkins_view_groovy/hudson_tasks_Shell_config.groovy": [],
+      "groovy/jenkins_view_groovy/hudson_triggers_SlowTriggerAdminMonitor_message.groovy": [
+        "hudson.Util",
+        "hudson.triggers.SlowTriggerAdminMonitor",
+        "jenkins.model.Jenkins",
+        "org.apache.commons.jelly.tags.fmt.FmtTagLibrary"
+      ],
+      "groovy/jenkins_view_groovy/hudson_util_JenkinsReloadFailed_index.groovy": [
+        "hudson.Functions"
+      ],
+      "groovy/jenkins_view_groovy/hudson_views_ViewsTabBar_GlobalConfigurationImpl_config.groovy": [
+        "hudson.views.ViewsTabBar"
+      ],
+      "groovy/jenkins_view_groovy/jenkins_management_AdministrativeMonitorsConfiguration_config.groovy": [
+        "hudson.model.AdministrativeMonitor"
+      ],
+      "groovy/jenkins_view_groovy/jenkins_management_AsynchronousAdministrativeMonitor_log.groovy": [],
+      "groovy/jenkins_view_groovy/jenkins_management_ShutdownLink_index.groovy": [
+        "jenkins.management.Messages"
+      ],
+      "groovy/jenkins_view_groovy/jenkins_model_ArtifactManagerConfiguration_config.groovy": [],
+      "groovy/jenkins_view_groovy/jenkins_model_CauseOfInterruption_UserInterruption_summary.groovy": [],
+      "groovy/jenkins_view_groovy/jenkins_model_CauseOfInterruption_summary.groovy": [],
+      "groovy/jenkins_view_groovy/jenkins_model_CoreEnvironmentContributor_buildEnv.groovy": [],
+      "groovy/jenkins_view_groovy/jenkins_model_GlobalNodePropertiesConfiguration_config.groovy": [
+        "hudson.Functions"
+      ],
+      "groovy/jenkins_view_groovy/jenkins_model_GlobalPluginConfiguration_config.groovy": [
+        "hudson.Functions"
+      ],
+      "groovy/jenkins_view_groovy/jenkins_model_GlobalProjectNamingStrategyConfiguration_config.groovy": [
+        "jenkins.model.ProjectNamingStrategy"
+      ],
+      "groovy/jenkins_view_groovy/jenkins_model_InterruptedBuildAction_summary.groovy": [],
+      "groovy/jenkins_view_groovy/jenkins_model_JenkinsLocationConfiguration_config.groovy": [
+        "hudson.Functions"
+      ],
+      "groovy/jenkins_view_groovy/jenkins_model_ProjectNamingStrategy_PatternProjectNamingStrategy_config.groovy": [],
+      "groovy/jenkins_view_groovy/jenkins_mvn_GlobalMavenConfig_config.groovy": []
+    },
+    "groovy/kotlin_build_gradle": {
+      "groovy/kotlin_build_gradle/LICENSE.txt": [],
+      "groovy/kotlin_build_gradle/compiler_android-tests_android-module_build.gradle": [],
+      "groovy/kotlin_build_gradle/dependencies_protobuf_settings.gradle": [],
+      "groovy/kotlin_build_gradle/js_npm_settings.gradle": [],
+      "groovy/kotlin_build_gradle/kotlin-native_backend.native_tests_build.gradle": [],
+      "groovy/kotlin_build_gradle/kotlin-native_gradle_kotlinGradlePlugin.gradle": [],
+      "groovy/kotlin_build_gradle/kotlin-native_gradle_loadRootProperties.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_examples_kotlin-gradle-subplugin-example_build.gradle": [
+        "com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar",
+        "plugins.KotlinBuildPublishingPlugin"
+      ],
+      "groovy/kotlin_build_gradle/libraries_stdlib_common_build.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_stdlib_jdk7_build.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_stdlib_jdk8_build.gradle": [
+        "org.jetbrains.kotlin.gradle.dsl.JvmTarget"
+      ],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-annotations-jvm_build.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidDaggerProject_app_build.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidDaggerProject_build.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidDaggerProject_settings.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidExtraSourceDirsApp_build.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIcepickProject_app_build.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIcepickProject_build.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIcepickProject_settings.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_app_build.gradle": [
+        "org.jetbrains.kotlin.gradle.dsl.JvmTarget"
+      ],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_build.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_libAndroidClassesOnly_build.gradle": [
+        "org.jetbrains.kotlin.gradle.dsl.JvmTarget"
+      ],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_libAndroid_build.gradle": [
+        "org.jetbrains.kotlin.gradle.dsl.JvmTarget"
+      ],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_libJvmClassesOnly_build.gradle": [],
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_settings.gradle": []
+    },
+    "groovy/retrofit_gradle": {
+      "groovy/retrofit_gradle/LICENSE.txt": [],
+      "groovy/retrofit_gradle/build.gradle": [
+        "net.ltgt.gradle.errorprone.CheckSeverity"
+      ],
+      "groovy/retrofit_gradle/retrofit-adapters_guava_build.gradle": [],
+      "groovy/retrofit_gradle/retrofit-adapters_java8_build.gradle": [],
+      "groovy/retrofit_gradle/retrofit-adapters_rxjava2_build.gradle": [],
+      "groovy/retrofit_gradle/retrofit-adapters_rxjava3_build.gradle": [],
+      "groovy/retrofit_gradle/retrofit-adapters_rxjava_build.gradle": [],
+      "groovy/retrofit_gradle/retrofit-adapters_scala_build.gradle": [],
+      "groovy/retrofit_gradle/retrofit-bom_build.gradle": [
+        "com.vanniktech.maven.publish.JavaPlatform"
+      ],
+      "groovy/retrofit_gradle/retrofit-converters_gson_build.gradle": [],
+      "groovy/retrofit_gradle/retrofit-converters_guava_build.gradle": [],
+      "groovy/retrofit_gradle/retrofit-converters_jackson_build.gradle": [],
+      "groovy/retrofit_gradle/retrofit-converters_java8_build.gradle": [],
+      "groovy/retrofit_gradle/retrofit-converters_jaxb3_build.gradle": [],
+      "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": []
+    },
+    "groovy/spock": {
+      "groovy/spock/DeepBlockRewriter.java": [
+        "java.util.List",
+        "org.codehaus.groovy.ast.Parameter",
+        "org.codehaus.groovy.ast.expr.*",
+        "org.codehaus.groovy.ast.expr.MethodCallExpression.NO_ARGUMENTS",
+        "org.codehaus.groovy.ast.stmt.AssertStatement",
+        "org.codehaus.groovy.ast.stmt.ExpressionStatement",
+        "org.codehaus.groovy.ast.stmt.Statement",
+        "org.codehaus.groovy.syntax.Types",
+        "org.spockframework.compiler.condition.ImplicitConditionsUtils.checkIsValidImplicitCondition",
+        "org.spockframework.compiler.condition.ImplicitConditionsUtils.isImplicitCondition",
+        "org.spockframework.compiler.model.*",
+        "org.spockframework.util.Nullable"
+      ],
+      "groovy/spock/SpecParser.java": [
+        "java.util.List",
+        "org.codehaus.groovy.ast.*",
+        "org.codehaus.groovy.ast.expr.ConstantExpression",
+        "org.codehaus.groovy.ast.stmt.Statement",
+        "org.spockframework.compiler.AstUtil.hasAnnotation",
+        "org.spockframework.compiler.model.*",
+        "org.spockframework.util.Identifiers.*",
+        "spock.lang.Shared",
+        "spock.lang.Verify",
+        "spock.lang.VerifyAll"
+      ],
+      "groovy/spock/SpecRewriter.java": [
+        "java.lang.reflect.InvocationTargetException",
+        "java.util.*",
+        "java.util.Arrays.asList",
+        "java.util.Collections.singletonList",
+        "org.codehaus.groovy.ast.*",
+        "org.codehaus.groovy.ast.expr.*",
+        "org.codehaus.groovy.ast.stmt.*",
+        "org.codehaus.groovy.syntax.Token",
+        "org.codehaus.groovy.syntax.Types",
+        "org.jetbrains.annotations.NotNull",
+        "org.objectweb.asm.Opcodes",
+        "org.spockframework.compiler.AstUtil.createDirectMethodCall",
+        "org.spockframework.compiler.condition.DefaultConditionErrorRecorders",
+        "org.spockframework.compiler.condition.IConditionErrorRecorders",
+        "org.spockframework.compiler.model.*",
+        "org.spockframework.runtime.GroovyRuntimeUtil",
+        "org.spockframework.runtime.SpockException",
+        "org.spockframework.util.Identifiers",
+        "org.spockframework.util.InternalIdentifiers",
+        "org.spockframework.util.ObjectUtil",
+        "org.spockframework.util.ReflectionUtil"
+      ],
+      "groovy/spock/SpockTransform.java": [
+        "java.util.List",
+        "org.codehaus.groovy.ast.*",
+        "org.codehaus.groovy.classgen.VariableScopeVisitor",
+        "org.codehaus.groovy.control.*",
+        "org.codehaus.groovy.transform.*",
+        "org.spockframework.compiler.model.Spec",
+        "org.spockframework.util.VersionChecker"
+      ]
+    },
+    "groovy/spock_core_groovy": {
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": [
+        "groovy.transform.CompileDynamic",
+        "groovy.transform.CompileStatic",
+        "groovy.xml.XmlSlurper",
+        "org.ccil.cowan.tagsoup.Parser"
+      ],
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": [
+        "groovy.transform.CompileStatic",
+        "org.gradle.api.Named",
+        "org.gradle.api.file.RegularFileProperty",
+        "org.gradle.api.tasks.Classpath",
+        "org.gradle.api.tasks.Internal",
+        "org.gradle.api.tasks.OutputFile",
+        "org.gradle.process.CommandLineArgumentProvider"
+      ],
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": [
+        "groovy.transform.CompileStatic",
+        "java.time.Duration",
+        "org.gradle.api.Plugin",
+        "org.gradle.api.Project",
+        "org.gradle.api.artifacts.VersionCatalogsExtension",
+        "org.gradle.api.plugins.ExtraPropertiesExtension",
+        "org.gradle.api.plugins.JavaPlugin",
+        "org.gradle.api.tasks.SourceSetContainer",
+        "org.gradle.api.tasks.bundling.Jar",
+        "org.gradle.api.tasks.compile.GroovyCompile",
+        "org.gradle.api.tasks.compile.JavaCompile",
+        "org.gradle.api.tasks.diagnostics.DependencyInsightReportTask",
+        "org.gradle.api.tasks.testing.Test",
+        "org.gradle.jvm.toolchain.JavaLanguageVersion",
+        "org.gradle.jvm.toolchain.JavaToolchainService",
+        "org.gradle.testing.jacoco.plugins.JacocoPluginExtension",
+        "org.jetbrains.annotations.VisibleForTesting"
+      ],
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": [
+        "groovy.transform.CompileStatic",
+        "groovy.transform.TupleConstructor",
+        "org.gradle.api.Named",
+        "org.gradle.api.tasks.InputFile",
+        "org.gradle.api.tasks.Internal",
+        "org.gradle.api.tasks.PathSensitive",
+        "org.gradle.api.tasks.PathSensitivity",
+        "org.gradle.process.CommandLineArgumentProvider"
+      ],
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": [
+        "groovy.transform.CompileStatic",
+        "javax.inject.Inject",
+        "org.gradle.api.DefaultTask",
+        "org.gradle.api.file.ConfigurableFileCollection",
+        "org.gradle.api.file.ProjectLayout",
+        "org.gradle.api.file.RegularFileProperty",
+        "org.gradle.api.tasks.*",
+        "org.gradle.workers.WorkerExecutor"
+      ],
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": [
+        "groovy.transform.CompileStatic",
+        "org.gradle.api.file.DirectoryProperty",
+        "org.gradle.api.file.RegularFileProperty",
+        "org.gradle.workers.WorkAction",
+        "org.gradle.workers.WorkParameters",
+        "org.jetbrains.kotlin.cli.common.messages.MessageCollector",
+        "org.jetbrains.kotlin.cli.jvm.compiler.EnvironmentConfigFiles.JVM_CONFIG_FILES",
+        "org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment",
+        "org.jetbrains.kotlin.com.intellij.openapi.util.Disposer",
+        "org.jetbrains.kotlin.com.intellij.openapi.vfs.local.CoreLocalFileSystem",
+        "org.jetbrains.kotlin.com.intellij.openapi.vfs.local.CoreLocalVirtualFile",
+        "org.jetbrains.kotlin.com.intellij.psi.PsiManager",
+        "org.jetbrains.kotlin.config.CommonConfigurationKeys.MESSAGE_COLLECTOR_KEY",
+        "org.jetbrains.kotlin.config.CompilerConfiguration",
+        "org.jetbrains.kotlin.psi.KtFile",
+        "org.jetbrains.kotlin.psi.KtLiteralStringTemplateEntry",
+        "org.jetbrains.kotlin.psi.KtStringTemplateExpression"
+      ],
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": [
+        "groovy.transform.CompileStatic",
+        "javax.inject.Inject",
+        "org.gradle.api.DefaultTask",
+        "org.gradle.api.file.ConfigurableFileCollection",
+        "org.gradle.api.file.RegularFileProperty",
+        "org.gradle.api.provider.Property",
+        "org.gradle.api.provider.Provider",
+        "org.gradle.api.tasks.*",
+        "org.gradle.jvm.toolchain.JavaLauncher",
+        "org.gradle.work.NormalizeLineEndings",
+        "org.gradle.workers.WorkerExecutor"
+      ],
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": [
+        "groovy.transform.CompileStatic",
+        "javax.inject.Inject",
+        "org.gradle.api.file.ConfigurableFileCollection",
+        "org.gradle.api.file.RegularFileProperty",
+        "org.gradle.process.ExecOperations",
+        "org.gradle.workers.WorkAction",
+        "org.gradle.workers.WorkParameters"
+      ],
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": [
+        "groovy.transform.CompileStatic",
+        "org.gradle.api.Plugin",
+        "org.gradle.api.Project",
+        "org.gradle.api.artifacts.VersionCatalogsExtension",
+        "org.gradle.api.tasks.Delete",
+        "org.gradle.jvm.toolchain.JavaLanguageVersion",
+        "org.gradle.jvm.toolchain.JavaToolchainService"
+      ],
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": [
+        "org.spockframework.runtime.GroovyRuntimeUtil"
+      ],
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": [
+        "org.codehaus.groovy.control.*",
+        "org.codehaus.groovy.control.customizers.ImportCustomizer",
+        "org.codehaus.groovy.runtime.StringGroovyMethods",
+        "org.intellij.lang.annotations.Language",
+        "org.opentest4j.MultipleFailuresError",
+        "org.spockframework.runtime.SpecUtil",
+        "org.spockframework.util.*",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": [
+        "groovy.transform.TupleConstructor",
+        "java.lang.reflect.Modifier",
+        "java.util.Arrays.asList",
+        "java.util.stream.Collectors",
+        "org.intellij.lang.annotations.Language",
+        "org.junit.platform.engine.DiscoverySelector",
+        "org.junit.platform.engine.Filter",
+        "org.junit.platform.engine.discovery.DiscoverySelectors.selectClass",
+        "org.junit.platform.launcher.TestIdentifier",
+        "org.junit.platform.launcher.listeners.TestExecutionSummary",
+        "org.junit.platform.testkit.engine.*",
+        "org.spockframework.runtime.*",
+        "org.spockframework.util.*"
+      ],
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_concurrent_BlockingVariables.groovy": [
+        "java.util.concurrent.TimeUnit",
+        "org.spockframework.util.ThreadSafe",
+        "org.spockframework.util.TimeUtil"
+      ],
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_HamcrestMatchers.groovy": [
+        "org.hamcrest.Matcher"
+      ],
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_IsCloseTo.groovy": [
+        "org.hamcrest.Description",
+        "org.hamcrest.TypeSafeMatcher"
+      ],
+      "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_extension_SpockSnapshotter.groovy": [
+        "spock.lang.Snapshotter"
+      ],
+      "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_jacoco_JacocoAstDumpTrigger.groovy": [
+        "groovy.transform.CompileStatic",
+        "java.lang.management.ManagementFactory",
+        "javax.management.MBeanServerConnection",
+        "org.codehaus.groovy.ast.ASTNode",
+        "org.codehaus.groovy.control.CompilePhase",
+        "org.codehaus.groovy.control.SourceUnit",
+        "org.codehaus.groovy.transform.ASTTransformation",
+        "org.codehaus.groovy.transform.GroovyASTTransformation",
+        "org.codehaus.groovy.util.ReleaseInfo"
+      ]
+    },
+    "groovy/spock_smoke_specs": {
+      "groovy/spock_smoke_specs/AccessingOldValues.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.compiler.InvalidSpecCompileException",
+        "org.spockframework.runtime.ConditionNotSatisfiedError",
+        "spock.lang.FailsWith"
+      ],
+      "groovy/spock_smoke_specs/AnonymousInnerClasses.groovy": [
+        "org.spockframework.EmbeddedSpecification"
+      ],
+      "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": [
+        "org.spockframework.runtime.SpockAssertionError",
+        "spock.lang.*"
+      ],
+      "groovy/spock_smoke_specs/Blocks.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.compiler.InvalidSpecCompileException",
+        "org.spockframework.runtime.RunContext",
+        "org.spockframework.runtime.SpecInfoBuilder",
+        "org.spockframework.runtime.model.BlockKind.*"
+      ],
+      "groovy/spock_smoke_specs/BuiltInMembersOfClassSpecification.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.runtime.InvalidSpecException",
+        "org.spockframework.util.GroovyReleaseInfo",
+        "org.spockframework.util.VersionNumber",
+        "spock.lang.*"
+      ],
+      "groovy/spock_smoke_specs/CleanupBlocks.groovy": [
+        "org.codehaus.groovy.runtime.typehandling.GroovyCastException",
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.runtime.model.parallel.ExecutionMode.SAME_THREAD",
+        "spock.lang.*"
+      ],
+      "groovy/spock_smoke_specs/CompileTimeErrorReporting.groovy": [
+        "org.codehaus.groovy.ast.ClassNode",
+        "org.jetbrains.annotations.Debug",
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.compiler.InvalidSpecCompileException"
+      ],
+      "groovy/spock_smoke_specs/DisambiguationInConditions.groovy": [
+        "DisambiguationInConditionsTestee.Java1",
+        "DisambiguationInConditionsTestee.Java2",
+        "DisambiguationInConditionsTestee.Java3",
+        "DisambiguationInConditionsTestee.Java4",
+        "DisambiguationInConditionsTestee.Verifier",
+        "java.util.regex.Pattern",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_smoke_specs/ExpectBlocks.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.compiler.InvalidSpecCompileException"
+      ],
+      "groovy/spock_smoke_specs/FeatureFiltering.groovy": [
+        "org.junit.platform.engine.discovery.DiscoverySelectors",
+        "org.spockframework.EmbeddedSpecification",
+        "spock.lang.Issue"
+      ],
+      "groovy/spock_smoke_specs/FeatureMethods.groovy": [
+        "spock.lang.*",
+        "spock.util.EmbeddedSpecRunner"
+      ],
+      "groovy/spock_smoke_specs/FinalFields.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.compiler.InvalidSpecCompileException",
+        "spock.lang.Shared",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_smoke_specs/FixtureMethods.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.compiler.InvalidSpecCompileException",
+        "org.spockframework.runtime.model.parallel.ExecutionMode.SAME_THREAD",
+        "spock.lang.*"
+      ],
+      "groovy/spock_smoke_specs/GroovyCallChain.groovy": [],
+      "groovy/spock_smoke_specs/InteractionsAndExceptionConditions.groovy": [
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_smoke_specs/MethodAccessibility.groovy": [
+        "spock.lang.Shared",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_smoke_specs/MethodExecutionOrder.groovy": [
+        "spock.lang.*"
+      ],
+      "groovy/spock_smoke_specs/MisspelledFixtureMethods.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.compiler.InvalidSpecCompileException"
+      ],
+      "groovy/spock_smoke_specs/MixingExpectAndWhenThenBlocks.groovy": [
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_smoke_specs/NameClashes.groovy": [
+        "spock.lang.FailsWith",
+        "spock.lang.Issue",
+        "spock.lang.Rollup",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_smoke_specs/RecorderScope.groovy": [
+        "groovy.util.logging.Log",
+        "org.spockframework.EmbeddedSpecification",
+        "spock.lang.*"
+      ],
+      "groovy/spock_smoke_specs/SetupBlocks.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.compiler.InvalidSpecCompileException"
+      ],
+      "groovy/spock_smoke_specs/SharedFields.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "spock.lang.Issue"
+      ],
+      "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": [
+        "spock.lang.*"
+      ]
+    },
+    "groovy/spock_specs": {
+      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": [
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_buildsupport_SpecClassFileFinderSpec.groovy": [
+        "org.spockframework.util.ReflectionUtil",
+        "spock.lang.*"
+      ],
+      "groovy/spock_specs/org_spockframework_datapipes_DataPipesIteratorSpec.groovy": [
+        "java.util.Objects.requireNonNull",
+        "org.spockframework.EmbeddedSpecification",
+        "spock.lang.Issue",
+        "spock.util.EmbeddedSpecRunner"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": [
+        "groovy.sql.Sql",
+        "groovy.transform.ToString",
+        "org.junit.platform.engine.TestDescriptor.Type.TEST",
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.runtime.GroovyRuntimeUtil",
+        "spock.lang.Shared"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v1_MathSpec.groovy": [
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v2_MathSpec.groovy": [
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v3_MathSpec.groovy": [
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v4_MathSpec.groovy": [
+        "spock.lang.Rollup",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v5_MathSpec.groovy": [
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v6_MathSpec.groovy": [
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v7_MathSpec.groovy": [
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_ConfineMetaClassChangesDocSpec.groovy": [
+        "spock.lang.Specification",
+        "spock.lang.Stepwise",
+        "spock.util.mop.ConfineMetaClassChanges"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": [
+        "java.util.concurrent.ConcurrentHashMap",
+        "java.util.concurrent.atomic.AtomicInteger",
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.runtime.IStandardStreamsListener",
+        "org.spockframework.runtime.StandardStreamsCapturer",
+        "org.spockframework.runtime.extension.IGlobalExtension",
+        "org.spockframework.runtime.extension.IMethodInterceptor",
+        "org.spockframework.runtime.extension.ISpockExecution",
+        "org.spockframework.runtime.extension.IStore.Namespace",
+        "org.spockframework.runtime.model.SpecInfo",
+        "org.spockframework.runtime.model.parallel.Resources",
+        "spock.lang.AutoCleanup",
+        "spock.lang.ResourceLock"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_FancyMockMakerDocSpec.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.mock.CannotCreateMockException"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_IgnoreIfDocSpec.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.runtime.extension.builtin.PreconditionContext",
+        "spock.lang.IgnoreIf"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_InterceptorSpec.groovy": [
+        "java.lang.annotation.ElementType",
+        "java.lang.annotation.Retention",
+        "java.lang.annotation.RetentionPolicy",
+        "java.lang.annotation.Target",
+        "org.spockframework.runtime.extension.AbstractMethodInterceptor",
+        "org.spockframework.runtime.extension.ExtensionAnnotation",
+        "org.spockframework.runtime.extension.IAnnotationDrivenExtension",
+        "org.spockframework.runtime.model.FeatureInfo",
+        "org.spockframework.runtime.model.SpecInfo",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_IssueDocSpec.groovy": [
+        "spock.lang.Issue",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_MockMakerConfigurationDocSpec.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.runtime.RunContext",
+        "spock.mock.MockMakers"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_ParameterInjectionSpec.groovy": [
+        "java.lang.annotation.ElementType",
+        "java.lang.annotation.Retention",
+        "java.lang.annotation.RetentionPolicy",
+        "java.lang.annotation.Target",
+        "org.spockframework.runtime.SpockExecutionException",
+        "org.spockframework.runtime.extension.ExtensionAnnotation",
+        "org.spockframework.runtime.extension.IAnnotationDrivenExtension",
+        "org.spockframework.runtime.extension.ParameterResolver",
+        "org.spockframework.runtime.model.ParameterInfo",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": [
+        "org.opentest4j.TestAbortedException",
+        "spock.lang.PendingFeature",
+        "spock.lang.PendingFeatureIf",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_RequiresDocSpec.groovy": [
+        "spock.lang.Requires",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_RetryDocSpec.groovy": [
+        "groovy.sql.Sql",
+        "spock.lang.Retry",
+        "spock.lang.Shared",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_SeeDocSpec.groovy": [
+        "spock.lang.See",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_SnapshotDocSpec.groovy": [
+        "org.hamcrest.MatcherAssert",
+        "org.hamcrest.MatcherAssert.assertThat",
+        "org.hamcrest.Matchers",
+        "org.hamcrest.Matchers.equalTo",
+        "spock.lang.Snapshot",
+        "spock.lang.Snapshotter",
+        "spock.lang.Specification"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_StepwiseDocSpec.groovy": [
+        "org.spockframework.EmbeddedSpecification",
+        "org.spockframework.runtime.extension.builtin.PreconditionContext",
+        "spock.lang.IgnoreIf"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_SubjectDocSpec.groovy": [
+        "spock.lang.Specification",
+        "spock.lang.Subject"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_TagDocSpec.groovy": [
+        "spock.lang.Specification",
+        "spock.lang.Tag"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_TempDirDocSpec.groovy": [
+        "java.nio.file.Path",
+        "spock.lang.*",
+        "spock.util.io.FileSystemFixture"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_extension_UseDocSpec.groovy": [
+        "spock.lang.Specification",
+        "spock.util.mop.Use"
+      ],
+      "groovy/spock_specs/org_spockframework_docs_interaction_BuilderExampleSpec.groovy": [
+        "groovy.transform.builder.*",
+        "spock.lang.Specification"
+      ]
+    },
+    "groovy/spring_boot_gradle": {
+      "groovy/spring_boot_gradle/LICENSE.txt": [],
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-antlib_build.gradle": [],
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": [
+        "org.gradle.plugins.ide.eclipse.model.Classpath",
+        "org.gradle.plugins.ide.eclipse.model.Library"
+      ],
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": [],
+      "groovy/spring_boot_gradle/build.gradle": [],
+      "groovy/spring_boot_gradle/buildSrc_build.gradle": [],
+      "groovy/spring_boot_gradle/buildpack_spring-boot-buildpack-platform_build.gradle": [],
+      "groovy/spring_boot_gradle/cli_spring-boot-cli_build.gradle": [
+        "org.springframework.boot.build.properties.BuildProperties",
+        "org.springframework.boot.build.properties.BuildType"
+      ],
+      "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-metadata-changelog-generator_build.gradle": [
+        "groovy.xml.XmlSlurper"
+      ],
+      "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-metadata_build.gradle": [],
+      "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-processor_build.gradle": [],
+      "groovy/spring_boot_gradle/core_spring-boot-autoconfigure-processor_build.gradle": [],
+      "groovy/spring_boot_gradle/core_spring-boot-autoconfigure_build.gradle": [],
+      "groovy/spring_boot_gradle/core_spring-boot-docker-compose_build.gradle": [],
+      "groovy/spring_boot_gradle/core_spring-boot-properties-migrator_build.gradle": [],
+      "groovy/spring_boot_gradle/core_spring-boot-test-autoconfigure_build.gradle": [],
+      "groovy/spring_boot_gradle/core_spring-boot-test_build.gradle": [],
+      "groovy/spring_boot_gradle/core_spring-boot-testcontainers_build.gradle": [],
+      "groovy/spring_boot_gradle/core_spring-boot_build.gradle": [],
+      "groovy/spring_boot_gradle/documentation_spring-boot-actuator-docs_build.gradle": [],
+      "groovy/spring_boot_gradle/gradle_plugins_cycle-detection-plugin_build.gradle": [],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-actuator-integration-tests_build.gradle": [],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-configuration-processor-integration-tests_build.gradle": [],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-integration-tests_build.gradle": [],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-loader-integration-tests_build.gradle": [],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-loader-integration-tests_spring-boot-loader-tests-app_build.gradle": [],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-loader-integration-tests_spring-boot-loader-tests-signed-jar_build.gradle": [
+        "org.springframework.boot.gradle.tasks.bundling.BootJar"
+      ],
+      "groovy/spring_boot_gradle/integration-test_spring-boot-server-integration-tests_build.gradle": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "groovy"
+}

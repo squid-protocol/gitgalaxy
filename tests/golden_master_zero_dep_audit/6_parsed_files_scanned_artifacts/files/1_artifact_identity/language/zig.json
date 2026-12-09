@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": "Markdown"
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": "Markdown",
+      "zig/bun/MimallocArena.zig": "Zig",
+      "zig/bun/Parser.zig": "Zig",
+      "zig/bun/comptime_string_map.zig": "Zig",
+      "zig/bun/napi.zig": "Zig"
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": "Zig",
+      "zig/mach/StringTable.zig": "Zig",
+      "zig/mach/collision.zig": "Zig",
+      "zig/mach/graph.zig": "Zig",
+      "zig/mach/main.zig": "Zig",
+      "zig/mach/module.zig": "Zig",
+      "zig/mach/testing.zig": "Zig",
+      "zig/mach/win32.zig": "Zig"
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": "Zig",
+      "zig/tigerbeetle/build.zig": "Zig",
+      "zig/tigerbeetle/build_multiversion.zig": "Zig",
+      "zig/tigerbeetle/cluster.zig": "Zig",
+      "zig/tigerbeetle/config.zig": "Zig",
+      "zig/tigerbeetle/constants.zig": "Zig",
+      "zig/tigerbeetle/copyhound.zig": "Zig",
+      "zig/tigerbeetle/counting_allocator.zig": "Zig",
+      "zig/tigerbeetle/direction.zig": "Zig",
+      "zig/tigerbeetle/download.sh": "Shell",
+      "zig/tigerbeetle/download.win.ps1": "Powershell",
+      "zig/tigerbeetle/state_machine.zig": "Zig"
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": "Zig",
+      "zig/zig/InternPool.zig": "Zig",
+      "zig/zig/Sema.zig": "Zig",
+      "zig/zig/Type.zig": "Zig",
+      "zig/zig/Zcu.zig": "Zig",
+      "zig/zig/main.zig": "Zig"
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": "Zig"
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": "Zig",
+      "zig/zls/DocumentStore.zig": "Zig",
+      "zig/zls/Server.zig": "Zig",
+      "zig/zls/analysis.zig": "Zig",
+      "zig/zls/ast.zig": "Zig",
+      "zig/zls/config_gen.zig": "Zig",
+      "zig/zls/langref.html.in": "Html",
+      "zig/zls/print_ast.zig": "Zig"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "zig"
+}

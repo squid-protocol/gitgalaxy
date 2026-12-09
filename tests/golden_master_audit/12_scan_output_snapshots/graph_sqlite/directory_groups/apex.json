@@ -1,0 +1,13 @@
+{
+  "items": {
+    "apex": "a4d52a2ac27b",
+    "apex/apex-recipes": "67ce429b9e8a",
+    "apex/fflib_apex_common": "79eebff485d5"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "apex"
+}

@@ -1,0 +1,1425 @@
+{
+  "groups": {
+    "yacc/freebsd": {
+      "yacc/freebsd/config.y": {
+        "Config_spec@152": [
+          "eq",
+          "errx",
+          "calloc",
+          "err",
+          "SLIST_INSERT_HEAD",
+          "SLIST_FOREACH_SAFE",
+          "SLIST_REMOVE",
+          "free",
+          "rmopt_schedule",
+          "newenvvar",
+          "STAILQ_INSERT_HEAD"
+        ],
+        "Configuration@116": [],
+        "Dev@268": [],
+        "Dev_list@278": [],
+        "Device@290": [
+          "newopt",
+          "devopt",
+          "ns",
+          "newdev"
+        ],
+        "Device_spec@272": [],
+        "Many_specs@120": [],
+        "Mkopt_list@256": [],
+        "Mkoption@262": [
+          "newopt",
+          "ns"
+        ],
+        "NoDev_list@284": [],
+        "NoDevice@297": [
+          "devopt",
+          "rmopt_schedule",
+          "free",
+          "rmdev_schedule",
+          "yyerror",
+          "errx",
+          "yywrap",
+          "freopen",
+          "err",
+          "newfile",
+          "calloc",
+          "STAILQ_INSERT_TAIL",
+          "newoptionsfile",
+          "newenvvar",
+          "STAILQ_INSERT_HEAD",
+          "finddev",
+          "STAILQ_FOREACH",
+          "eq",
+          "newdev",
+          "strcmp",
+          "fprintf",
+          "strdup",
+          "STAILQ_REMOVE",
+          "findopt",
+          "SLIST_FOREACH",
+          "newopt"
+        ],
+        "NoOpt_list@222": [],
+        "NoOption@238": [
+          "rmopt_schedule"
+        ],
+        "Opt_list@216": [],
+        "Opt_value@243": [
+          "snprintf",
+          "ns"
+        ],
+        "Option@227": [
+          "newopt",
+          "strchr",
+          "errx"
+        ],
+        "Save_id@252": [],
+        "Spec@126": [
+          "newoptionsfile",
+          "newfile"
+        ],
+        "System_id@208": [
+          "newopt",
+          "ns"
+        ],
+        "System_parameter_list@211": []
+      },
+      "yacc/freebsd/jailparse.y": {
+        "conf@70": [
+          "special_param",
+          "add_jail",
+          "estrdup",
+          "TAILQ_INSERT_TAIL"
+        ],
+        "jail@90": [],
+        "jail_name@96": [
+          "add_jail",
+          "strlen",
+          "emalloc",
+          "strcpy",
+          "free"
+        ],
+        "name@154": [
+          "emalloc",
+          "TAILQ_INIT"
+        ],
+        "param@123": [
+          "TAILQ_CONCAT",
+          "free"
+        ],
+        "string@187": [
+          "emalloc",
+          "strlen",
+          "STAILQ_INIT",
+          "estrdup",
+          "STAILQ_INSERT_TAIL",
+          "erealloc",
+          "strcpy",
+          "free",
+          "YYLEX_DECL",
+          "YYERROR_DECL",
+          "yyget_extra",
+          "yyget_text",
+          "warnx",
+          "yyget_lineno",
+          "special_param",
+          "strcmp",
+          "TAILQ_FOREACH",
+          "STAILQ_EMPTY",
+          "include_config",
+          "free_param_strings"
+        ],
+        "value@170": [
+          "emalloc",
+          "TAILQ_INIT",
+          "TAILQ_INSERT_TAIL"
+        ]
+      }
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": {
+        "addresses@182": [
+          "parse_sockaddr",
+          "yyerror",
+          "fprintf",
+          "memset",
+          "getaddrinfo",
+          "__ipsec_set_strerror",
+          "gai_strerror",
+          "malloc",
+          "freeaddrinfo",
+          "memcpy",
+          "rule_check",
+          "init_x_policy",
+          "set_x_request",
+          "realloc",
+          "set_sockaddr",
+          "policy_parse_request_init",
+          "free",
+          "policy_parse",
+          "__policy__strbuffer__init__",
+          "yyparse",
+          "__policy__strbuffer__free__",
+          "PFKEY_UNIT64",
+          "ipsec_set_policy"
+        ],
+        "level@171": [
+          "atol"
+        ],
+        "mode@167": [],
+        "policy_spec@113": [
+          "init_x_policy"
+        ],
+        "protocol@163": [],
+        "rule@146": [],
+        "rules@133": [
+          "rule_check",
+          "set_x_request"
+        ]
+      },
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": {
+        "action@148": [
+          "new_action"
+        ],
+        "attach_block@101": [
+          "add_attach"
+        ],
+        "config@67": [],
+        "config_file@57": [],
+        "config_list@62": [],
+        "detach_block@107": [
+          "add_detach"
+        ],
+        "directory_option@89": [
+          "add_directory"
+        ],
+        "match@136": [
+          "new_match",
+          "strdup",
+          "new_media"
+        ],
+        "match_or_action@131": [],
+        "match_or_action_list@125": [
+          "add_to_event_proc"
+        ],
+        "nomatch_block@113": [
+          "add_nomatch"
+        ],
+        "notify_block@119": [
+          "add_notify"
+        ],
+        "option@83": [],
+        "option_block@75": [],
+        "options@79": [],
+        "pid_file_option@93": [
+          "set_pidfile"
+        ],
+        "set_option@97": [
+          "set_variable"
+        ]
+      },
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": {
+        "out@83": [
+          "strdup"
+        ]
+      },
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": {
+        "boolean@375": [],
+        "checksum_statement@257": [
+          "PJDLOG_ASSERT",
+          "PJDLOG_ABORT"
+        ],
+        "checksum_type@273": [],
+        "compression_statement@281": [
+          "PJDLOG_ASSERT",
+          "PJDLOG_ABORT"
+        ],
+        "compression_type@297": [],
+        "control_statement@138": [
+          "strlcpy",
+          "pjdlog_error",
+          "free"
+        ],
+        "exec_statement@325": [
+          "strlcpy",
+          "pjdlog_error",
+          "free",
+          "PJDLOG_ASSERT"
+        ],
+        "listen_statement@198": [
+          "calloc",
+          "pjdlog_error",
+          "free",
+          "strlcpy"
+        ],
+        "local_statement@612": [
+          "strlcpy",
+          "pjdlog_error",
+          "free",
+          "PJDLOG_ASSERT"
+        ],
+        "metaflush_statement@353": [
+          "PJDLOG_ASSERT",
+          "PJDLOG_ABORT"
+        ],
+        "name_statement@581": [
+          "strlcpy",
+          "pjdlog_error",
+          "free",
+          "PJDLOG_ASSERT"
+        ],
+        "node_entries@405": [],
+        "node_entry@410": [],
+        "node_start@387": [
+          "isitme",
+          "free"
+        ],
+        "node_statement@381": [],
+        "pidfile_statement@168": [
+          "strlcpy",
+          "pjdlog_error",
+          "free"
+        ],
+        "remote_statement@686": [
+          "PJDLOG_ASSERT",
+          "strlcpy",
+          "pjdlog_error",
+          "free"
+        ],
+        "remote_str@703": [
+          "strdup"
+        ],
+        "replication_statement@232": [
+          "PJDLOG_ASSERT",
+          "PJDLOG_ABORT"
+        ],
+        "replication_type@249": [],
+        "resource_entries@556": [],
+        "resource_entry@561": [],
+        "resource_node_entries@669": [],
+        "resource_node_entry@674": [],
+        "resource_node_start@649": [
+          "isitme",
+          "free"
+        ],
+        "resource_node_statement@643": [],
+        "resource_start@500": [
+          "TAILQ_FOREACH",
+          "strcmp",
+          "pjdlog_error",
+          "free",
+          "calloc",
+          "strlcpy"
+        ],
+        "resource_statement@418": [
+          "node_names",
+          "pjdlog_error",
+          "strlcpy"
+        ],
+        "source_statement@709": [
+          "PJDLOG_ASSERT",
+          "strlcpy",
+          "pjdlog_error",
+          "free",
+          "isitme",
+          "gethostname",
+          "pjdlog_errno",
+          "strcmp",
+          "strchr",
+          "strlen",
+          "strncmp",
+          "sysctlbyname",
+          "strcasecmp",
+          "snprintf",
+          "family_supported",
+          "socket",
+          "close",
+          "node_names",
+          "MIN",
+          "strlcat",
+          "yyerror",
+          "yy_config_parse",
+          "TAILQ_INIT",
+          "calloc",
+          "exit",
+          "fopen",
+          "yy_config_free",
+          "yyrestart",
+          "yyparse",
+          "fclose",
+          "TAILQ_EMPTY",
+          "TAILQ_CONCAT",
+          "TAILQ_INSERT_TAIL",
+          "pjdlog_debug",
+          "TAILQ_FOREACH"
+        ],
+        "statement@114": [],
+        "statements@109": [],
+        "timeout_statement@305": [
+          "pjdlog_error"
+        ]
+      },
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": {
+        "add_command@164": [
+          "setkeymsg_add"
+        ],
+        "ah_spec@305": [],
+        "algorithm_spec@294": [],
+        "auth_alg@441": [
+          "yyerror",
+          "ipsec_check_keylen",
+          "PFKEY_UNUNIT64",
+          "ipsec_strerror"
+        ],
+        "command@149": [],
+        "commands@140": [
+          "free_buffer",
+          "parse_init"
+        ],
+        "delete_command@176": [
+          "yyerror",
+          "setkeymsg_addr"
+        ],
+        "deleteall_command@195": [
+          "setkeymsg_addr"
+        ],
+        "dump_command@232": [
+          "setkeymsg0",
+          "sendkeymsg"
+        ],
+        "enc_alg@329": [
+          "yyerror",
+          "ipsec_check_keylen",
+          "PFKEY_UNUNIT64",
+          "ipsec_strerror"
+        ],
+        "esp_spec@300": [],
+        "extension@513": [
+          "yyerror"
+        ],
+        "extension_spec@508": [],
+        "flush_command@222": [
+          "setkeymsg0",
+          "sendkeymsg"
+        ],
+        "get_command@207": [
+          "yyerror",
+          "setkeymsg_addr"
+        ],
+        "ipaddr@697": [
+          "parse_addr"
+        ],
+        "ipaddropt@672": [
+          "yyerror"
+        ],
+        "ipaddropts@659": [],
+        "ipcomp_spec@309": [
+          "yyerror"
+        ],
+        "key_string@474": [
+          "strlen",
+          "malloc",
+          "yyerror"
+        ],
+        "policy_requests@808": [
+          "setkeymsg0",
+          "getpid",
+          "PFKEY_UNIT64",
+          "setkeymsg_plen",
+          "setkeymsg_spdaddr",
+          "memcpy",
+          "memset",
+          "strlcpy",
+          "PFKEY_ALIGN8",
+          "setvarbuf",
+          "sendkeymsg",
+          "setkeymsg_addr",
+          "htonl",
+          "setkeymsg_add",
+          "htons",
+          "parse_addr",
+          "getaddrinfo",
+          "yyerror",
+          "gai_strerror",
+          "fix_portstr",
+          "strdup",
+          "strlen",
+          "PFKEY_UNUNIT64"
+        ],
+        "policy_spec@792": [
+          "ipsec_set_policy",
+          "yyerror",
+          "ipsec_strerror"
+        ],
+        "portstr@713": [
+          "strdup",
+          "yyerror",
+          "strlen",
+          "snprintf"
+        ],
+        "prefix@708": [],
+        "protocol_spec@241": [],
+        "spd_hwif@664": [],
+        "spdadd_command@559": [
+          "free",
+          "fix_portstr",
+          "parse_addr",
+          "yyerror",
+          "freeaddrinfo",
+          "setkeymsg_spdaddr"
+        ],
+        "spddelete_command@601": [
+          "free",
+          "fix_portstr",
+          "parse_addr",
+          "yyerror",
+          "freeaddrinfo",
+          "setkeymsg_spdaddr"
+        ],
+        "spddump_command@639": [
+          "setkeymsg0",
+          "sendkeymsg"
+        ],
+        "spdflush_command@649": [
+          "setkeymsg0",
+          "sendkeymsg"
+        ],
+        "spi@272": [
+          "strtoul",
+          "yyerror"
+        ],
+        "upper_misc_spec@775": [
+          "strdup",
+          "yyerror"
+        ],
+        "upper_spec@749": [
+          "getprotobyname",
+          "strcmp",
+          "yyerror"
+        ]
+      },
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": {
+        "addlib_cmd@163": [
+          "arscp_addlib"
+        ],
+        "addmod_cmd@168": [
+          "arscp_addmod"
+        ],
+        "ar_script@120": [],
+        "begin@116": [
+          "arscp_prompt"
+        ],
+        "clear_cmd@172": [
+          "arscp_clear"
+        ],
+        "cmd@144": [],
+        "cmd_list@135": [],
+        "create_cmd@176": [
+          "arscp_create"
+        ],
+        "delete_cmd@180": [
+          "arscp_delete"
+        ],
+        "directory_cmd@184": [
+          "arscp_dir"
+        ],
+        "empty_cmd@218": [],
+        "end_cmd@190": [
+          "arscp_end"
+        ],
+        "extract_cmd@194": [
+          "arscp_extract"
+        ],
+        "invalid_cmd@222": [
+          "yyerror",
+          "printf",
+          "arscp_open",
+          "archive_read_new",
+          "bsdar_errc",
+          "archive_read_support_format_ar",
+          "AC",
+          "archive_read_open_filename",
+          "archive_read_next_header",
+          "bsdar_warnc",
+          "archive_errno",
+          "archive_error_string",
+          "archive_read_close",
+          "archive_read_free",
+          "arscp_create",
+          "unlink",
+          "free",
+          "strdup",
+          "mkstemp",
+          "open",
+          "arscp_copy",
+          "close",
+          "archive_write_new",
+          "archive_write_set_format_ar_svr4",
+          "archive_write_open_fd",
+          "archive_write_close",
+          "archive_write_free",
+          "fstat",
+          "mmap",
+          "write",
+          "munmap",
+          "arscp_addlib",
+          "arscp_target_exist",
+          "arscp_mlist2argv",
+          "ar_write_archive",
+          "arscp_free_argv",
+          "arscp_free_mlist",
+          "arscp_addmod",
+          "arscp_delete",
+          "arscp_extract",
+          "ar_read_archive",
+          "arscp_list",
+          "arscp_dir",
+          "fopen",
+          "fclose",
+          "arscp_replace",
+          "arscp_save",
+          "rename",
+          "umask",
+          "chmod",
+          "arscp_clear",
+          "arscp_end",
+          "exit",
+          "arscp_mlist",
+          "malloc",
+          "arscp_mlist_len"
+        ],
+        "list_cmd@198": [
+          "arscp_list"
+        ],
+        "mod_list@125": [
+          "arscp_mlist"
+        ],
+        "open_cmd@202": [
+          "arscp_open"
+        ],
+        "rawcmd@140": [
+          "arscp_prompt"
+        ],
+        "replace_cmd@206": [
+          "arscp_replace"
+        ],
+        "save_cmd@210": [
+          "arscp_save"
+        ],
+        "separator@130": [],
+        "verbose_cmd@214": []
+      },
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": {
+        "expr@45": [
+          "pow",
+          "yyerror",
+          "exit"
+        ],
+        "top@43": []
+      }
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/cobc_pplex.l": {
+        "err_handling@1131": [
+          "fprintf",
+          "ppparse_error",
+          "cb_plex_error",
+          "plex_clear_vars",
+          "memset",
+          "plex_clear_all",
+          "cobc_free",
+          "plex_call_destroy",
+          "pplex_destroy",
+          "plex_action_directive",
+          "cobc_err_msg",
+          "_",
+          "COBC_ABORT",
+          "get_new_listing_file",
+          "cobc_malloc",
+          "set_print_replace_list",
+          "strlen",
+          "strcat",
+          "switch_to_buffer",
+          "cobc_plex_strdup",
+          "yy_switch_to_buffer",
+          "is_condition_directive_clause",
+          "isalpha",
+          "strncasecmp",
+          "is_cobol_word_char",
+          "isalnum",
+          "ppinput",
+          "unlikely"
+        ],
+        "start@1389": [
+          "unlikely",
+          "cb_plex_error",
+          "_",
+          "memset",
+          "getc",
+          "likely",
+          "cb_plex_warning",
+          "isspace",
+          "memcmp",
+          "strncasecmp",
+          "sprintf",
+          "strchr",
+          "is_condition_directive_clause",
+          "memmove",
+          "cobc_malloc",
+          "is_cobol_word_char",
+          "strlen",
+          "cb_plex_verify",
+          "cb_verify",
+          "pp_text_list_add",
+          "cobc_plex_malloc",
+          "memcpy",
+          "ppecho",
+          "fflush",
+          "fwrite",
+          "check_listing",
+          "fputs",
+          "strcasecmp",
+          "fprintf",
+          "cobc_strdup",
+          "cobc_free",
+          "ppecho_direct",
+          "skip_to_eol",
+          "input",
+          "unput",
+          "display_finish",
+          "puts"
+        ]
+      },
+      "yacc/gnucobol_cobc/cobc_ppparse.y": {
+        "_also@1449": [],
+        "_as@1471": [],
+        "_dot@1035": [],
+        "_format@1472": [],
+        "_is@1473": [],
+        "_last@1460": [],
+        "_not@1438": [],
+        "_override@1427": [],
+        "_printing@1474": [],
+        "_than@1475": [],
+        "_to@1476": [],
+        "alnum_equality@888": [
+          "ppp_list_add"
+        ],
+        "alnum_equality_list@880": [
+          "ppp_list_append"
+        ],
+        "alnum_list@869": [
+          "ppp_list_add"
+        ],
+        "call_choice@1077": [],
+        "call_directive@1072": [],
+        "condition_clause@1177": [],
+        "control_option@1026": [],
+        "control_options@1021": [],
+        "copy_in@1253": [],
+        "copy_replacing@1273": [],
+        "copy_source@1232": [
+          "fix_filename",
+          "fold_lower",
+          "fold_upper"
+        ],
+        "copy_statement@1224": [
+          "fputc",
+          "ppcopy"
+        ],
+        "copy_suppress@1269": [],
+        "define_directive@938": [
+          "ppp_define_add",
+          "getenv",
+          "strlen",
+          "ppp_check_needs_quote",
+          "cobc_plex_malloc",
+          "sprintf",
+          "ppp_define_del",
+          "cb_verify",
+          "fprintf",
+          "cb_error",
+          "_"
+        ],
+        "directive@671": [
+          "plex_action_directive"
+        ],
+        "ec_list@1055": [],
+        "format_type@916": [
+          "cb_error",
+          "_"
+        ],
+        "identifier@1369": [
+          "ppp_list_add"
+        ],
+        "if_directive@1099": [
+          "ppp_search_lists",
+          "plex_action_directive",
+          "ppp_search_comp_vars",
+          "ppp_compare_vals",
+          "cobc_plex_malloc",
+          "ppp_set_value",
+          "cb_error",
+          "_"
+        ],
+        "in_or_of@1264": [],
+        "lead_trail@1414": [],
+        "leap_second_directive@1039": [
+          "CB_PENDING",
+          "_"
+        ],
+        "listing_directive@1009": [],
+        "listing_statement@1016": [],
+        "object_id@1150": [
+          "cobc_plex_malloc",
+          "ppp_set_value",
+          "cb_error",
+          "_",
+          "ppp_search_lists"
+        ],
+        "on_or_off@1060": [],
+        "replace_statement@1284": [
+          "pp_set_replace_list"
+        ],
+        "replacing_list@1295": [
+          "ppp_replace_list_add"
+        ],
+        "set_choice@713": [
+          "ppp_define_add",
+          "fprintf",
+          "strlen",
+          "strcasecmp",
+          "ppp_error_invalid_option"
+        ],
+        "set_directive@708": [],
+        "set_options@896": [
+          "fprintf"
+        ],
+        "source_directive@907": [],
+        "statement@660": [
+          "CB_PENDING",
+          "_"
+        ],
+        "statement_list@656": [],
+        "subscripts@1402": [
+          "ppp_list_add"
+        ],
+        "text_dst@1325": [],
+        "text_partial_dst@1347": [
+          "ppp_list_add"
+        ],
+        "text_partial_src@1340": [
+          "ppp_list_add"
+        ],
+        "text_src@1314": [],
+        "token_list@1358": [
+          "ppp_list_add"
+        ],
+        "turn_directive@1048": [
+          "CB_PENDING",
+          "_"
+        ],
+        "variable_or_literal@1145": [],
+        "with_loc@1067": []
+      },
+      "yacc/gnucobol_cobc/cobc_scanner.l": {
+        "error@1468": [
+          "RETURN_TOK",
+          "scan_z",
+          "strlen",
+          "unlikely",
+          "snprintf",
+          "_",
+          "error_literal",
+          "cobc_realloc",
+          "memcpy",
+          "cb_build_alphanumeric_literal",
+          "CB_LITERAL"
+        ],
+        "error@1511": [
+          "RETURN_TOK",
+          "scan_h",
+          "cb_verify",
+          "_",
+          "strlen",
+          "memcpy",
+          "cb_error",
+          "unlikely",
+          "snprintf",
+          "error_literal",
+          "sprintf",
+          "cb_build_numeric_literal"
+        ],
+        "error@1590": [
+          "RETURN_TOK",
+          "scan_b",
+          "strlen",
+          "cb_verify",
+          "_",
+          "cb_warning",
+          "cb_build_numeric_literal",
+          "unlikely",
+          "memcpy",
+          "snprintf",
+          "error_literal",
+          "sprintf"
+        ],
+        "error@1682": [
+          "RETURN_TOK",
+          "scan_o",
+          "cb_verify",
+          "_",
+          "strlen",
+          "memcpy",
+          "unlikely",
+          "snprintf",
+          "error_literal",
+          "CB_UNFINISHED",
+          "sprintf",
+          "scan_x",
+          "cb_build_numeric_literal"
+        ],
+        "error@1758": [
+          "RETURN_TOK",
+          "get_sign",
+          "scan_numeric",
+          "INCREMENT_IF_SIGNED",
+          "strchr",
+          "strlen",
+          "memmove",
+          "unlikely",
+          "snprintf",
+          "_",
+          "error_literal",
+          "cb_build_numeric_literal",
+          "all_zeroes",
+          "significand_is_zero",
+          "scan_floating_numeric",
+          "sscanf",
+          "cb_error",
+          "COBC_ABORT",
+          "strncpy",
+          "strcpy",
+          "strcat",
+          "scan_picture",
+          "unput",
+          "toupper",
+          "cb_build_picture",
+          "count_lines",
+          "cb_add_const_var",
+          "cb_build_constant",
+          "cb_build_reference",
+          "CB_FIELD",
+          "cb_validate_78_item",
+          "cobc_malloc",
+          "copy_literal",
+          "CB_LITERAL_P",
+          "cobc_err_msg",
+          "CB_TREE_TAG",
+          "cobc_parse_malloc",
+          "memcpy",
+          "scan_define_options",
+          "cobc_strdup",
+          "isspace",
+          "memcmp",
+          "strtok",
+          "cobc_free",
+          "strcasecmp"
+        ],
+        "freevar@2223": [
+          "cobc_free",
+          "copy_word_in_quotes",
+          "cobc_strdup",
+          "strtok",
+          "cobc_malloc",
+          "strlen",
+          "strncpy",
+          "copy_two_words_in_quotes",
+          "add_synonym",
+          "is_default_reserved_word",
+          "cb_error",
+          "_",
+          "is_reserved_word",
+          "remove_reserved_word_now",
+          "add_reserved_word_now",
+          "ylex_clear_all",
+          "cb_reset_78",
+          "cb_reset_global_78",
+          "ylex_call_destroy",
+          "yylex_destroy",
+          "cb_unput_dot",
+          "unput",
+          "cb_add_78",
+          "check_level_78",
+          "strcasecmp",
+          "cb_find_defined_program_by_name",
+          "int",
+          "CB_CHAIN",
+          "CB_VALUE",
+          "CB_PROGRAM",
+          "cb_find_defined_program_by_id",
+          "strcmp"
+        ]
+      }
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": {
+        "c@28": [
+          "next"
+        ]
+      },
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": {
+        "c@42": [
+          "next",
+          "consumeComment",
+          "func",
+          "cur"
+        ]
+      },
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": {
+        "Args@468": [],
+        "Duration@1049": [],
+        "End@471": [],
+        "EndPos@1153": [
+          "PositionRange"
+        ],
+        "EndPos@1161": [
+          "PositionRange"
+        ],
+        "EndPos@1171": [
+          "PositionRange"
+        ],
+        "EndPos@1183": [
+          "PositionRange"
+        ],
+        "EndPos@1193": [
+          "PositionRange"
+        ],
+        "EndPos@1203": [
+          "PositionRange"
+        ],
+        "EndPos@1207": [
+          "PositionRange"
+        ],
+        "EndPos@1319": [
+          "PositionRange"
+        ],
+        "EndPos@1327": [
+          "PositionRange"
+        ],
+        "EndPos@1335": [
+          "PositionRange"
+        ],
+        "EndPos@599": [],
+        "EndPos@622": [
+          "Duration",
+          "Round",
+          "float64"
+        ],
+        "EndPos@636": [
+          "unexpected"
+        ],
+        "Expr@617": [],
+        "Expr@633": [],
+        "Func@467": [],
+        "Grouping@273": [],
+        "Grouping@279": [],
+        "LHS@1194": [],
+        "LHS@1208": [],
+        "LHS@1336": [],
+        "LabelMatchers@685": [],
+        "LabelMatchers@702": [],
+        "LabelMatchers@709": [],
+        "LabelMatchers@716": [],
+        "Name@684": [],
+        "Op@1151": [],
+        "Op@1159": [],
+        "Op@1167": [],
+        "Op@1169": [],
+        "Op@1179": [],
+        "Op@1181": [],
+        "Op@1191": [],
+        "Op@1201": [],
+        "Op@1205": [],
+        "Op@1219": [],
+        "Op@1260": [],
+        "Op@1317": [],
+        "Op@1325": [],
+        "Op@1333": [],
+        "Pos@1103": [
+          "PositionRange"
+        ],
+        "PosRange@1035": [
+          "PositionRange",
+          "parseDuration",
+          "addParseErr"
+        ],
+        "PosRange@1048": [
+          "PositionRange"
+        ],
+        "PosRange@1094": [
+          "PositionRange"
+        ],
+        "PosRange@469": [],
+        "PosRange@686": [
+          "PositionRange",
+          "assembleVectorSelector"
+        ],
+        "PosRange@703": [
+          "mergeRanges"
+        ],
+        "PosRange@710": [
+          "mergeRanges"
+        ],
+        "PosRange@717": [
+          "mergeRanges"
+        ],
+        "RHS@1168": [],
+        "RHS@1180": [],
+        "RHS@1195": [],
+        "RHS@1204": [],
+        "RHS@1209": [],
+        "RHS@1220": [],
+        "RHS@1261": [],
+        "RHS@1337": [],
+        "Range@597": [],
+        "Range@618": [],
+        "Range@634": [],
+        "RangeExpr@598": [],
+        "RangeExpr@619": [],
+        "RangeExpr@635": [],
+        "ReturnBool@322": [],
+        "Start@470": [],
+        "StartPos@1152": [
+          "PositionRange"
+        ],
+        "StartPos@1160": [
+          "PositionRange"
+        ],
+        "StartPos@1170": [
+          "PositionRange"
+        ],
+        "StartPos@1173": [],
+        "StartPos@1182": [
+          "PositionRange"
+        ],
+        "StartPos@1185": [],
+        "StartPos@1192": [
+          "PositionRange"
+        ],
+        "StartPos@1202": [],
+        "StartPos@1206": [
+          "PositionRange"
+        ],
+        "StartPos@1221": [],
+        "StartPos@1262": [
+          "addParseErrf",
+          "PositionRange",
+          "experimentalDurationExpr"
+        ],
+        "StartPos@1318": [
+          "PositionRange"
+        ],
+        "StartPos@1326": [
+          "PositionRange"
+        ],
+        "StartPos@1334": [
+          "PositionRange"
+        ],
+        "Step@620": [],
+        "StepExpr@621": [],
+        "Typ@1102": [],
+        "Val@1034": [
+          "number"
+        ],
+        "Val@1047": [
+          "Seconds"
+        ],
+        "Val@1093": [
+          "unquoteString"
+        ],
+        "Val@1104": [
+          "unquoteString"
+        ],
+        "VectorMatching@316": [],
+        "VectorMatching@321": [],
+        "VectorSelector@596": [],
+        "Without@280": [],
+        "aggregate_expr@256": [
+          "newAggregateExpr",
+          "unexpected"
+        ],
+        "aggregate_modifier@269": [],
+        "aggregate_op@1018": [],
+        "anchored_expr@539": [
+          "setAnchored"
+        ],
+        "at_modifier_preprocessors@567": [],
+        "bin_modifier@312": [],
+        "binary_expr@290": [
+          "newBinaryExpression"
+        ],
+        "bool_modifier@314": [],
+        "bucket_set@991": [],
+        "bucket_set_list@1001": [
+          "append"
+        ],
+        "counter_reset_hint@1012": [],
+        "de@1215": [],
+        "duration_expr@1232": [],
+        "errRange@586": [
+          "mergeRanges",
+          "addParseErrf",
+          "Duration",
+          "Round",
+          "float64"
+        ],
+        "expr@234": [],
+        "fill@361": [],
+        "fill@369": [],
+        "fill@376": [],
+        "fill_left@383": [],
+        "fill_left@392": [],
+        "fill_modifiers@356": [],
+        "fill_right@384": [],
+        "fill_right@391": [],
+        "fill_value@438": [],
+        "function_call@457": [
+          "getFunction",
+          "addParseErrf",
+          "PositionRange"
+        ],
+        "function_call_args@483": [
+          "append",
+          "addParseErrf",
+          "PositionRange"
+        ],
+        "function_call_body@477": [],
+        "group_modifiers@340": [],
+        "grouping_label@418": [
+          "IsValidLabelName",
+          "addParseErrf",
+          "PositionRange"
+        ],
+        "grouping_label_list@409": [
+          "append",
+          "unexpected"
+        ],
+        "grouping_labels@398": [
+          "unexpected"
+        ],
+        "histogram_desc_item@933": [
+          "newMap"
+        ],
+        "histogram_desc_map@919": [
+          "mergeMaps",
+          "unexpected"
+        ],
+        "histogram_series_value@898": [
+          "buildHistogramFromMap"
+        ],
+        "int@1086": [
+          "int64"
+        ],
+        "label_match_list@722": [
+          "append",
+          "unexpected"
+        ],
+        "label_matcher@736": [
+          "newLabelMatcher",
+          "newMetricNameMatcher",
+          "unexpected"
+        ],
+        "label_matchers@699": [],
+        "label_set@765": [
+          "New"
+        ],
+        "label_set_item@784": [
+          "unquoteString",
+          "unexpected"
+        ],
+        "label_set_list@775": [
+          "append",
+          "unexpected"
+        ],
+        "labels@810": [],
+        "m@909": [
+          "newMap",
+          "buildHistogramFromMap"
+        ],
+        "m@914": [
+          "newMap",
+          "buildHistogramFromMap"
+        ],
+        "match_op@1025": [],
+        "matrix_selector@573": [],
+        "maybe_grouping_labels@1113": [],
+        "maybe_label@1021": [],
+        "metric@756": [
+          "NewBuilder",
+          "Set",
+          "Labels"
+        ],
+        "metric_identifier@763": [],
+        "min_max@1230": [],
+        "nl@1126": [
+          "addParseErrf"
+        ],
+        "nl@1136": [
+          "addParseErrf",
+          "PositionRange"
+        ],
+        "nl@1234": [
+          "addParseErrf",
+          "PositionRange"
+        ],
+        "nl@444": [],
+        "number@1054": [
+          "number",
+          "parseDuration",
+          "addParseErr",
+          "PositionRange",
+          "Seconds"
+        ],
+        "number_duration_literal@1031": [],
+        "offset_duration_expr@1124": [],
+        "offset_expr@521": [
+          "addOffset",
+          "Duration",
+          "Round",
+          "float64",
+          "addOffsetExpr",
+          "unexpected"
+        ],
+        "on_or_ignoring@327": [],
+        "paren_duration_expr@1343": [
+          "experimentalDurationExpr"
+        ],
+        "paren_expr@498": [
+          "mergeRanges"
+        ],
+        "positive_duration_expr@506": [
+          "addParseErrf",
+          "PositionRange"
+        ],
+        "series_description@807": [],
+        "series_item@826": [
+          "uint64",
+          "append",
+          "newHistogramSequenceValue"
+        ],
+        "series_value@887": [
+          "unexpected",
+          "Float64frombits"
+        ],
+        "series_values@816": [
+          "append",
+          "unexpected"
+        ],
+        "signed_number@1070": [],
+        "signed_or_unsigned_number@1074": [],
+        "smoothed_expr@544": [
+          "setSmoothed"
+        ],
+        "start@219": [
+          "addParseErrf",
+          "unexpected"
+        ],
+        "step_invariant_expr@553": [
+          "setTimestamp",
+          "setAtModifierPreprocessor",
+          "unexpected"
+        ],
+        "string_identifier@1099": [],
+        "string_literal@1090": [],
+        "subquery_expr@604": [
+          "Duration",
+          "Round",
+          "float64"
+        ],
+        "sv@863": [
+          "newHistogramSequenceValue",
+          "uint64",
+          "append",
+          "histogramsIncreaseSeries",
+          "addSemanticError",
+          "histogramsDecreaseSeries"
+        ],
+        "uint@1076": [
+          "ParseUint",
+          "addParseErrf",
+          "PositionRange"
+        ],
+        "unary_expr@653": [],
+        "unary_op@1023": [],
+        "unquoted@426": [
+          "unquoteString",
+          "IsValidLabelName",
+          "addParseErrf",
+          "PositionRange",
+          "unexpected"
+        ],
+        "values@811": [],
+        "vector_selector@673": [],
+        "vs@675": [
+          "mergeRanges",
+          "assembleVectorSelector"
+        ],
+        "vs@683": [],
+        "vs@693": [
+          "assembleVectorSelector"
+        ]
+      }
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": {
+        "input@82": [
+          "expr",
+          "sqlite3Fts5ParseFinished",
+          "sqlite3Fts5ParseNodeFree",
+          "sqlite3_free",
+          "colset",
+          "colsetlist",
+          "sqlite3Fts5ParseColsetInvert",
+          "STRING",
+          "sqlite3Fts5ParseColset",
+          "sqlite3Fts5ParseNode",
+          "sqlite3Fts5ParseSetColset",
+          "exprlist",
+          "cnearset",
+          "sqlite3Fts5ParseImplicitAnd",
+          "nearset",
+          "sqlite3Fts5ParseNearsetFree",
+          "phrase",
+          "sqlite3Fts5ParseNearset",
+          "sqlite3Fts5ParseSetCaret",
+          "nearphrases",
+          "neardist_opt",
+          "sqlite3Fts5ParseNear",
+          "sqlite3Fts5ParseSetDistance",
+          "sqlite3Fts5ParsePhraseFree",
+          "star_opt",
+          "sqlite3Fts5ParseTerm"
+        ]
+      },
+      "yacc/sqlite_lemon/test_lemon-test01.y": {
+        "all@19": [],
+        "all@20": [
+          "testCase",
+          "printf",
+          "main",
+          "ParseInit",
+          "Parse",
+          "ParseFinalize"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "yacc"
+}

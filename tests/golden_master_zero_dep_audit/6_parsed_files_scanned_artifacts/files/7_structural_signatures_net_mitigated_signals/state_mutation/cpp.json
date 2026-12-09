@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": 0
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
+      "cpp/NVDA/__init__.py": 504,
+      "cpp/NVDA/braille.py": 710,
+      "cpp/NVDA/contributors.txt": 0,
+      "cpp/NVDA/copying.txt": 0,
+      "cpp/NVDA/core.py": 73,
+      "cpp/NVDA/ensureuv.ps1": 11,
+      "cpp/NVDA/espeak.py": 80,
+      "cpp/NVDA/inProcess.cpp": 14,
+      "cpp/NVDA/nvdaControllerInternal.cpp": 0,
+      "cpp/NVDA/readme.md": 0,
+      "cpp/NVDA/storage.cpp": 231
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": 0,
+      "cpp/godot/DONORS.md": 0,
+      "cpp/godot/LICENSE.txt": 0,
+      "cpp/godot/editor_node.cpp": 757,
+      "cpp/godot/editor_node.h": 5,
+      "cpp/godot/gdscript_vm.cpp": 504,
+      "cpp/godot/main.cpp": 608,
+      "cpp/godot/main.h": 0,
+      "cpp/godot/node.cpp": 445,
+      "cpp/godot/node.h": 21,
+      "cpp/godot/object.cpp": 304,
+      "cpp/godot/object.h": 27,
+      "cpp/godot/rendering_server_default.cpp": 29,
+      "cpp/godot/rendering_server_default.h": 5,
+      "cpp/godot/variant.cpp": 328,
+      "cpp/godot/variant.h": 25
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": 256,
+      "cpp/mlir/glob_lit_test.bzl": 21,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 0,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 25,
+      "cpp/mlir/stablehlo.cc": 0,
+      "cpp/mlir/tf_mlir_opt_main.cc": 0,
+      "cpp/mlir/tf_tfl_translate.cc": 32
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": 42,
+      "cpp/powertoys/FancyZones.h": 0,
+      "cpp/powertoys/ImageResizerExt.cpp": 2,
+      "cpp/powertoys/centralized_kb_hook.cpp": 21,
+      "cpp/powertoys/logger.cpp": 5,
+      "cpp/powertoys/main.cpp": 22,
+      "cpp/powertoys/powertoy_module.h": 0
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 3,
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 43
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "State Mutation"
+  ],
+  "shard": "cpp"
+}

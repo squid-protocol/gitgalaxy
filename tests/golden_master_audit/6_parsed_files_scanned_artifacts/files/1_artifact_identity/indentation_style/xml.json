@@ -1,0 +1,52 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": "Neutral / No Indentation"
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": "Spaces",
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": "Neutral / No Indentation",
+      "xml/apex/IterationRecipes_Tests.cls": "Spaces",
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": "Neutral / No Indentation",
+      "xml/apex/LICENSE.md": "Neutral / No Indentation",
+      "xml/apex/ListSortingRecipes_Tests.cls": "Spaces",
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": "Neutral / No Indentation"
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": "Neutral / No Indentation",
+      "xml/jenkins/XStreamDOMTest.data1.xml": "Neutral / No Indentation",
+      "xml/jenkins/XStreamDOMTest.data2.xml": "Neutral / No Indentation",
+      "xml/jenkins/excludesFilter.xml": "Neutral / No Indentation"
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": "Spaces"
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": "Neutral / No Indentation",
+      "xml/odoo/views/test_orm_views.xml": "Neutral / No Indentation",
+      "xml/odoo/views/views.xml": "Neutral / No Indentation"
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": "Spaces",
+      "xml/powertoys/MainWindow.xaml.cs": "Spaces"
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": "Neutral / No Indentation"
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": "Neutral / No Indentation"
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": "Neutral / No Indentation"
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": "Neutral / No Indentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "xml"
+}

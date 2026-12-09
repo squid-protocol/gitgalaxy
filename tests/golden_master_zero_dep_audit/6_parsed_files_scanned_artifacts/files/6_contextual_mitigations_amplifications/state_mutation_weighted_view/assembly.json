@@ -1,0 +1,58 @@
+{
+  "groups": {
+    "assembly/bootos": {
+      "assembly/bootos/counter.asm": 6,
+      "assembly/bootos/os.asm": 16
+    },
+    "assembly/cosmopolitan": {
+      "assembly/cosmopolitan/BUILD.mk": 3,
+      "assembly/cosmopolitan/ape.S": 43,
+      "assembly/cosmopolitan/loader.c": 682
+    },
+    "assembly/cosmopolitan_runtime": {
+      "assembly/cosmopolitan_runtime/kcpuids.S": 9,
+      "assembly/cosmopolitan_runtime/khalfcache3.S": 9,
+      "assembly/cosmopolitan_runtime/longjmp.S": 3
+    },
+    "assembly/cpm65_6502": {
+      "assembly/cpm65_6502/apps_bedit.asm": 23,
+      "assembly/cpm65_6502/apps_dinfo.asm": 13,
+      "assembly/cpm65_6502/apps_ls.asm": 21,
+      "assembly/cpm65_6502/apps_more.asm": 7,
+      "assembly/cpm65_6502/apps_scrntest.asm": 13,
+      "assembly/cpm65_6502/apps_xrecv.asm": 9
+    },
+    "assembly/freebsd_kernel_arch": {
+      "assembly/freebsd_kernel_arch/amd64_amd64_support.S": 4
+    },
+    "assembly/freebsd_libc_string": {
+      "assembly/freebsd_libc_string/string_memchr.S": 15,
+      "assembly/freebsd_libc_string/string_memmove.S": 3,
+      "assembly/freebsd_libc_string/string_stpcpy.S": 3,
+      "assembly/freebsd_libc_string/string_stpncpy.S": 3,
+      "assembly/freebsd_libc_string/string_strchrnul.S": 19,
+      "assembly/freebsd_libc_string/string_strcmp.S": 15,
+      "assembly/freebsd_libc_string/string_strncmp.S": 27
+    },
+    "assembly/linux_1_0_kernel": {
+      "assembly/linux_1_0_kernel/boot_bootsect.S": 4,
+      "assembly/linux_1_0_kernel/boot_head.S": 3,
+      "assembly/linux_1_0_kernel/boot_setup.S": 48,
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_sub.S": 3
+    },
+    "assembly/nasm_testsuite": {
+      "assembly/nasm_testsuite/aouttest.asm": 3
+    },
+    "assembly/x86_bare_metal": {
+      "assembly/x86_bare_metal/bios_pixel.S": 6,
+      "assembly/x86_bare_metal/bios_pixel_line.S": 6,
+      "assembly/x86_bare_metal/bios_sleep.S": 3
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "assembly"
+}

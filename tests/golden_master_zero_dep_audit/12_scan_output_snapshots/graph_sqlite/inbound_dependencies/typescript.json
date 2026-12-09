@@ -1,0 +1,12 @@
+{
+  "items": {
+    "typescript/assemblyscript/builtins.ts": "b41549cd4651",
+    "typescript/typescript_compiler/types.ts": "0b8e654a8e40"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "typescript"
+}

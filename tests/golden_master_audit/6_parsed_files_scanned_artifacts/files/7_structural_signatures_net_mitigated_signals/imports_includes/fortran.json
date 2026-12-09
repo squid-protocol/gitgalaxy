@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "fortran": {
+      "fortran/SOURCES.md": 0
+    },
+    "fortran/fpm_fortran": {
+      "fortran/fpm_fortran/app_main.f90": 11,
+      "fortran/fpm_fortran/example_packages_auto_with_nondefault_main_app_non_default_name.f90": 0,
+      "fortran/fpm_fortran/example_packages_features_with_dependency_app_main.f90": 1,
+      "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": 2,
+      "fortran/fpm_fortran/example_packages_hello_world_app_main.f90": 0,
+      "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": 1,
+      "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": 1,
+      "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": 1,
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": 0,
+      "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": 0,
+      "fortran/fpm_fortran/src_fpm_environment.f90": 5,
+      "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": 3
+    },
+    "fortran/stdlib_fortran": {
+      "fortran/stdlib_fortran/example_ansi_example_ansi_color.f90": 1,
+      "fortran/stdlib_fortran/example_bitsets_example_bitsets_read_bitset.f90": 1,
+      "fortran/stdlib_fortran/example_hashmaps_example_hashmaps_fnv_1_hasher.f90": 2,
+      "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90": 2,
+      "fortran/stdlib_fortran/example_linalg_example_is_symmetric.f90": 1,
+      "fortran/stdlib_fortran/example_linalg_example_state1.f90": 1,
+      "fortran/stdlib_fortran/example_quadrature_example_simps_weights.f90": 1,
+      "fortran/stdlib_fortran/example_specialmatrices_example_specialmatrices_dp_spmv.f90": 2,
+      "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90": 1,
+      "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90": 2,
+      "fortran/stdlib_fortran/example_system_example_make_directory.f90": 2,
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": 6
+    },
+    "fortran/wrf": {
+      "fortran/wrf/LICENSE.txt": 0,
+      "fortran/wrf/cleanCMake.sh": 0,
+      "fortran/wrf/configure_reader.py": 7,
+      "fortran/wrf/gen_be_wrapper.ksh": 0,
+      "fortran/wrf/module_configure.F": 56,
+      "fortran/wrf/module_domain.F": 19,
+      "fortran/wrf/module_initialize_real.F": 42,
+      "fortran/wrf/module_physics_init.F": 126,
+      "fortran/wrf/module_sf_noahdrv.F": 11,
+      "fortran/wrf/regtest.csh": 2,
+      "fortran/wrf/regtest_hwrf.csh": 0,
+      "fortran/wrf/regtest_nmmnest.csh": 0,
+      "fortran/wrf/run_convert_e2c.ksh": 0,
+      "fortran/wrf/sourcetree.py": 12,
+      "fortran/wrf/wrf_timeseries.F": 15
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/LICENSE.txt": 0,
+      "fortran/wrf_physics/phys_ccpp_kind_types.F": 0,
+      "fortran/wrf_physics/phys_module_bl_qnsepbl.F": 1,
+      "fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F": 1,
+      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": 15,
+      "fortran/wrf_physics/phys_module_diag_pld.F": 1,
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": 6,
+      "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F": 3,
+      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": 1,
+      "fortran/wrf_physics/phys_module_sf_myjsfc.F": 2,
+      "fortran/wrf_physics/phys_module_sf_sfcdiags.F": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Imports & Includes"
+  ],
+  "shard": "fortran"
+}

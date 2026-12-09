@@ -1,0 +1,112 @@
+{
+  "groups": {
+    "livecode/livecode": {
+      "livecode/livecode/accountsignupcardbehavior.livecodescript": [
+        "fcall:livecode/livecode/getstartedgetstartedstatusgroupbehavior.livecodescript"
+      ],
+      "livecode/livecode/arithmetic.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/array.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/assign-ops.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/automaticactivationcardbehavior.livecodescript": [
+        "fcall:livecode/livecode/automaticactivationactivationgroupbehavior.livecodescript"
+      ],
+      "livecode/livecode/binary.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/bitwise.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/builder_tool.livecodescript": [
+        "fcall:livecode/livecode/builder_utilities.livecodescript"
+      ],
+      "livecode/livecode/byte.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/char.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/codeunit.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/date.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/docs_builder.livecodescript": [
+        "fcall:livecode/livecode/builder_utilities.livecodescript",
+        "fcall:livecode/livecode/revdocsparser.livecodescript"
+      ],
+      "livecode/livecode/dynamic-call.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/engine_builder.livecodescript": [
+        "fcall:livecode/livecode/builder_utilities.livecodescript"
+      ],
+      "livecode/livecode/foreign-aggregate.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/foreign-binding.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/installeruiconfirmcardbehavior.livecodescript": [
+        "fcall:livecode/livecode/installer_utilities.livecodescript"
+      ],
+      "livecode/livecode/installeruicustomizecardbehavior.livecodescript": [
+        "fcall:livecode/livecode/installer_utilities.livecodescript"
+      ],
+      "livecode/livecode/installeruicustomizechangelocationbuttonbehavior.livecodescript": [
+        "fcall:livecode/livecode/installeruicustomizecardbehavior.livecodescript"
+      ],
+      "livecode/livecode/installeruifinishcardbehavior.livecodescript": [
+        "fcall:livecode/livecode/installer_utilities.livecodescript"
+      ],
+      "livecode/livecode/installeruiinstallcardbehavior.livecodescript": [
+        "fcall:livecode/livecode/installer_utilities.livecodescript"
+      ],
+      "livecode/livecode/installeruilicensecardbehavior.livecodescript": [
+        "fcall:livecode/livecode/installer_utilities.livecodescript"
+      ],
+      "livecode/livecode/item.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/java.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/line.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/list.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/logic.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/math-foundation.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/math.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ],
+      "livecode/livecode/revhtml5urllibrary.livecodescript": [
+        "fcall:livecode/livecode/revliburl.livecodescript"
+      ],
+      "livecode/livecode/revliburl.livecodescript": [
+        "fcall:livecode/livecode/revhtml5urllibrary.livecodescript"
+      ],
+      "livecode/livecode/stdlib__byte.lcb": [
+        "import:livecode/livecode/foreign.lcb"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "livecode"
+}

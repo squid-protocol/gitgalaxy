@@ -1,0 +1,32 @@
+{
+  "items": {
+    "xml/SOURCES.md": "045437c3a4c5",
+    "xml/apex/CanTheUser_Tests.cls": "48f90227e1f8",
+    "xml/apex/CanTheUser_Tests.cls-meta.xml": "b4a4b365c711",
+    "xml/apex/IterationRecipes_Tests.cls": "7c53f3c9eb2e",
+    "xml/apex/IterationRecipes_Tests.cls-meta.xml": "0e8410f58d79",
+    "xml/apex/LICENSE.md": "657da8053898",
+    "xml/apex/ListSortingRecipes_Tests.cls": "3d64b29c2797",
+    "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": "a48a588b2d9d",
+    "xml/jenkins/LICENSE.txt": "61f501eacf74",
+    "xml/jenkins/XStreamDOMTest.data1.xml": "37ddbdb6e1fb",
+    "xml/jenkins/XStreamDOMTest.data2.xml": "5f38996a7edb",
+    "xml/jenkins/excludesFilter.xml": "a0fa1c62bb7b",
+    "xml/odoo/__manifest__.py": "1503180b90fa",
+    "xml/odoo/views/menu.xml": "be11268af87f",
+    "xml/odoo/views/test_orm_views.xml": "4f2b5021f95b",
+    "xml/odoo/views/views.xml": "90580b8c965a",
+    "xml/powertoys/App.xaml.cs": "9d8fcc267f1f",
+    "xml/powertoys/MainWindow.xaml.cs": "ce64df0e459c",
+    "xml/springboot/LICENSE.txt": "12660a8086d1",
+    "xml/springboot/build-info/pom.xml": "53b72816d861",
+    "xml/springboot/getting-started/pom.xml": "f05a552ea3db",
+    "xml/springboot/resources/pom.xml": "1373d7dd5e74"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "xml"
+}

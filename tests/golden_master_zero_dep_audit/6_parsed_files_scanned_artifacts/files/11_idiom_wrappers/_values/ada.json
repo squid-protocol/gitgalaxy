@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "ada/alire": {
+      "ada/alire/alr-commands.adb": [
+        {
+          "Call Sites": 9,
+          "Calling Files": 2,
+          "Kind": "function",
+          "Name": "Reportaise_Command_Failed",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 13,
+          "Calling Files": 3,
+          "Kind": "function",
+          "Name": "Reportaise_Wrong_Arguments",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "ada"
+}

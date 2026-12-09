@@ -1,0 +1,14 @@
+{
+  "items": {
+    "julia/dataframes_jl/DataFrames.jl": "a8b644e69777",
+    "julia/dataframes_jl/abstractdataframe_sort.jl": "b147aea261cd",
+    "julia/dataframes_jl/deprecated.jl": "a29a024eb95a",
+    "julia/dataframes_jl/other_precompile.jl": "04769c8de282"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "julia"
+}

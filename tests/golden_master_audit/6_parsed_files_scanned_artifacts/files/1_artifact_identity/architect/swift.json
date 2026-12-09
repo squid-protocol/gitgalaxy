@@ -1,0 +1,80 @@
+{
+  "groups": {
+    "swift": {
+      "swift/SOURCES.md": "Unknown Architect"
+    },
+    "swift/alamofire": {
+      "swift/alamofire/AFError.swift": "Unknown Architect",
+      "swift/alamofire/Alamofire.podspec": "Unknown Architect",
+      "swift/alamofire/Package.swift": "Unknown Architect",
+      "swift/alamofire/ParameterEncoder.swift": "Unknown Architect",
+      "swift/alamofire/Request.swift": "Unknown Architect",
+      "swift/alamofire/Response.swift": "Unknown Architect",
+      "swift/alamofire/Session.swift": "Unknown Architect"
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": "Unknown Architect",
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": "Unknown Architect",
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": "Unknown Architect",
+      "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": "Unknown Architect",
+      "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": "Unknown Architect",
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": "Unknown Architect",
+      "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": "Unknown Architect",
+      "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": "Unknown Architect",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": "Unknown Architect",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": "Unknown Architect",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": "Unknown Architect",
+      "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": "Unknown Architect"
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/LICENSE.txt": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": "Unknown Architect",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": "Unknown Architect"
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/LICENSE.txt": "Unknown Architect",
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": "Unknown Architect",
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": "Unknown Architect",
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": "Unknown Architect",
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": "Unknown Architect",
+      "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": "Unknown Architect",
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": "Unknown Architect",
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": "Unknown Architect",
+      "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": "Unknown Architect",
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": "Unknown Architect",
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": "Unknown Architect",
+      "swift/swift_nio_core/Sources_NIO_Exports.swift": "Unknown Architect",
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": "Unknown Architect"
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": "Unknown Architect",
+      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": "Unknown Architect",
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": "Unknown Architect",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": "Unknown Architect",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "Unknown Architect",
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "Unknown Architect",
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": "Unknown Architect",
+      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": "Unknown Architect",
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": "Unknown Architect",
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": "Unknown Architect",
+      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": "Unknown Architect",
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "swift"
+}

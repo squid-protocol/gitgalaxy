@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": "Unknown Architect"
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": "Unknown Architect",
+      "css/bootstrap_dist/bootstrap-reboot.css": "Unknown Architect",
+      "css/bootstrap_dist/bootstrap.rtl.css": "Unknown Architect"
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": "Unknown Architect",
+      "css/cytoscape_docs/solarized_dark.css": "Unknown Architect",
+      "css/cytoscape_docs/style.css": "Unknown Architect"
+    },
+    "css/element": {
+      "css/element/common.css": "Unknown Architect",
+      "css/element/fonts-baseline.css": "Unknown Architect"
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": "Unknown Architect",
+      "css/gutenberg_css_modules/block-theme-style.css": "Unknown Architect",
+      "css/gutenberg_css_modules/button.module.css": "Unknown Architect",
+      "css/gutenberg_css_modules/card.module.css": "Unknown Architect",
+      "css/gutenberg_css_modules/tabs.module.css": "Unknown Architect"
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": "Unknown Architect",
+      "css/mediawiki_resources/apihelp.css": "Unknown Architect",
+      "css/mediawiki_resources/apisandbox.css": "Unknown Architect",
+      "css/mediawiki_resources/diff.styles.print.css": "Unknown Architect",
+      "css/mediawiki_resources/mediawiki.action.history.css": "Unknown Architect",
+      "css/mediawiki_resources/toc.css": "Unknown Architect"
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": "Unknown Architect",
+      "css/odoo/icons-baseline.css": "Unknown Architect"
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": "Unknown Architect",
+      "css/tailwindcss_atrules/playground_vite_index.css": "Unknown Architect",
+      "css/tailwindcss_atrules/preflight.css": "Unknown Architect",
+      "css/tailwindcss_atrules/theme.css": "Unknown Architect",
+      "css/tailwindcss_atrules/utilities.css": "Unknown Architect"
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": "Unknown Architect",
+      "css/threejs_app_ui/examples_main.css": "Unknown Architect",
+      "css/threejs_app_ui/threejs-lessons.css": "Unknown Architect"
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "css"
+}

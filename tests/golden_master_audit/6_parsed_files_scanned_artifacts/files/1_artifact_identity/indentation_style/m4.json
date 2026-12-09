@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "m4": {
+      "m4/SOURCES.md": "Neutral / No Indentation"
+    },
+    "m4/curl": {
+      "m4/curl/COPYING": "Neutral / No Indentation",
+      "m4/curl/configure.ac": "Spaces"
+    },
+    "m4/curl/m4": {
+      "m4/curl/m4/curl-confopts.m4": "Spaces",
+      "m4/curl/m4/curl-mbedtls.m4": "Spaces",
+      "m4/curl/m4/curl-sysconfig.m4": "Spaces",
+      "m4/curl/m4/xc-am-iface.m4": "Spaces",
+      "m4/curl/m4/zz40-xc-ovr.m4": "Spaces"
+    },
+    "m4/gnucobol": {
+      "m4/gnucobol/COPYING": "Neutral / No Indentation",
+      "m4/gnucobol/configure.ac": "Mixed (37.6% Spaces / 62.4% Tabs)"
+    },
+    "m4/gnupg_m4": {
+      "m4/gnupg_m4/COPYING": "Neutral / No Indentation",
+      "m4/gnupg_m4/gpg-error.m4": "Spaces",
+      "m4/gnupg_m4/ksba.m4": "Mixed (98.7% Spaces / 1.3% Tabs)",
+      "m4/gnupg_m4/ldap.m4": "Spaces",
+      "m4/gnupg_m4/libassuan.m4": "Spaces",
+      "m4/gnupg_m4/libgcrypt.m4": "Mixed (98.8% Spaces / 1.2% Tabs)",
+      "m4/gnupg_m4/npth.m4": "Spaces",
+      "m4/gnupg_m4/ntbtls.m4": "Mixed (99.2% Spaces / 0.8% Tabs)",
+      "m4/gnupg_m4/readline.m4": "Mixed (96.7% Spaces / 3.3% Tabs)",
+      "m4/gnupg_m4/socklen.m4": "Spaces"
+    },
+    "m4/libffi_racket": {
+      "m4/libffi_racket/acinclude.m4": "Mixed (96.2% Spaces / 3.8% Tabs)",
+      "m4/libffi_racket/configure.ac": "Mixed (82.3% Spaces / 17.7% Tabs)"
+    },
+    "m4/nasm_autoconf_macros": {
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4": "Spaces",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_arg_bool.m4": "Spaces",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_attribute_syntax.m4": "Neutral / No Indentation",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_c_typeof.m4": "Mixed (85.7% Spaces / 14.3% Tabs)",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_cross_compile.m4": "Neutral / No Indentation",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_csym.m4": "Neutral / No Indentation",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_endian.m4": "Neutral / No Indentation",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_flags.m4": "Neutral / No Indentation",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4": "Neutral / No Indentation",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_func_attribute.m4": "Mixed (53.8% Spaces / 46.2% Tabs)",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4": "Spaces",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_flagvar.m4": "Tabs",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_foreach.m4": "Neutral / No Indentation",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_libext.m4": "Spaces",
+      "m4/nasm_autoconf_macros/configure.ac": "Mixed (88.9% Spaces / 11.1% Tabs)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "m4"
+}

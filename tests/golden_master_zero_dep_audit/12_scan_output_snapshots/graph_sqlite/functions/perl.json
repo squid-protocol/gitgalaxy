@@ -1,0 +1,31 @@
+{
+  "items": {
+    "perl/ack3_tests/file-permission.t": "449d08147043",
+    "perl/bugzilla/Auth.pm": "2b9a50162970",
+    "perl/bugzilla/Bug.pm": "c3ac53475bd1",
+    "perl/bugzilla/CGI.pm": "0d7ab7cedba1",
+    "perl/bugzilla/DB.pm": "f5587ed6412c",
+    "perl/bugzilla/Requirements.pm": "356aed9bb26b",
+    "perl/exiftool/ExifTool.pm": "9113be4e92ac",
+    "perl/exiftool/RandomAccess.pm": "8b4a562e5fac",
+    "perl/exiftool/exiftool": "1a7e93f5fa72",
+    "perl/mojo/IOLoop.pm": "46553680a7f1",
+    "perl/mojo/Promise.pm": "5a75b6c0c5a3",
+    "perl/mojo/Template.pm": "6ec880226dbe",
+    "perl/mojo/WebSocket.pm": "bab9a1e23585",
+    "perl/spamassassin/AsyncLoop.pm": "9287bb8772c5",
+    "perl/spamassassin/Bayes.pm": "9cab8afb0289",
+    "perl/spamassassin/HTML.pm": "7780120fdb64",
+    "perl/spamassassin/Makefile.PL": "7a693bac3cae",
+    "perl/spamassassin/Message.pm": "31d2cbae153d",
+    "perl/spamassassin/Parser.pm": "6f573a98b968",
+    "perl/spamassassin/PerMsgStatus.pm": "d260207eddf4",
+    "perl/spamassassin/SpamAssassin.pm": "16b136ce628d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "perl"
+}

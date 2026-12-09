@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "jcl/cash-account-cobol": {
+      "jcl/cash-account-cobol/DB2DDL.jcl": "3 instances"
+    },
+    "jcl/cics-genapp": {
+      "jcl/cics-genapp/db2cre.jcl": "8 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Danger"
+  ],
+  "shard": "jcl"
+}

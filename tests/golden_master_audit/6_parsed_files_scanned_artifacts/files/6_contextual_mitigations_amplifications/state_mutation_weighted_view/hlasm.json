@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": 6,
+      "hlasm/zecs/ZECSNC.asm": 3
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "hlasm"
+}

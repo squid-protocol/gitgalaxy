@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hcl": {
+      "hcl/SOURCES.md": "Unknown Architect"
+    },
+    "hcl/terraform_aws_vpc": {
+      "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_complete_main.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_complete_outputs.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_complete_variables.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_complete_versions.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipam_main.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipam_variables.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipam_versions.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_issues_main.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_issues_outputs.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_issues_variables.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_issues_versions.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": "Unknown Architect",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "hcl"
+}

@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "makefile": {
+      "makefile/SOURCES.md": 0.0
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": -0.462,
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": -0.043,
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 0.0,
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": -0.333,
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": -0.409,
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": -0.427
+    },
+    "makefile/freebsd": {
+      "makefile/freebsd/COPYRIGHT": 0.0,
+      "makefile/freebsd/Makefile": 3.603
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/docs_Makefile": 0.0,
+      "makefile/micropython_make/extmod_extmod.mk": 0.105,
+      "makefile/micropython_make/py_dynruntime.mk": 2.174,
+      "makefile/micropython_make/py_mkenv.mk": 1.791,
+      "makefile/micropython_make/py_mkrules.mk": 1.6,
+      "makefile/micropython_make/py_py.mk": 3.18
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Fit (Z-Score)"
+  ],
+  "shard": "makefile"
+}

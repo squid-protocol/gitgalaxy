@@ -1,0 +1,150 @@
+{
+  "groups": {
+    "matlab": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "matlab/SOURCES.md"
+      ]
+    },
+    "matlab/eeglab": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.64%",
+        "Cognitive Load Exposure": "59.98%",
+        "Commented Logic Exposure": "3.53%",
+        "Concurrency Exposure": "11.52%",
+        "Documentation Exposure": "42.86%",
+        "Error & Exception Exposure": "64.57%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "42.86%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "84.53%",
+        "Tech Debt Exposure": "12.14%",
+        "Testing Exposure": "24.26%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 4736.94,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "14.3%",
+        "file_cluster_15": "14.3%",
+        "file_cluster_3": "42.9%",
+        "file_cluster_8": "28.6%"
+      },
+      "File Count": 7,
+      "Files": [
+        "matlab/eeglab/README.md",
+        "matlab/eeglab/eeg_eval.m",
+        "matlab/eeglab/eeglab.m",
+        "matlab/eeglab/eegobj.m",
+        "matlab/eeglab/pop_loadset.m",
+        "matlab/eeglab/runica.m",
+        "matlab/eeglab/supergui.m"
+      ]
+    },
+    "matlab/fieldtrip_core": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.46%",
+        "Cognitive Load Exposure": "65.15%",
+        "Commented Logic Exposure": "1.08%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "90.91%",
+        "Error & Exception Exposure": "71.52%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "45.45%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "90.89%",
+        "Tech Debt Exposure": "23.68%",
+        "Testing Exposure": "44.54%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 3102.34,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "9.1%",
+        "file_cluster_1": "54.5%",
+        "file_cluster_2": "9.1%",
+        "file_cluster_6": "9.1%",
+        "file_cluster_8": "9.1%",
+        "file_cluster_9": "9.1%"
+      },
+      "File Count": 11,
+      "Files": [
+        "matlab/fieldtrip_core/COPYING",
+        "matlab/fieldtrip_core/ft_analysispipeline.m",
+        "matlab/fieldtrip_core/ft_annotate.m",
+        "matlab/fieldtrip_core/ft_anonymizedata.m",
+        "matlab/fieldtrip_core/ft_appenddata.m",
+        "matlab/fieldtrip_core/ft_appendfreq.m",
+        "matlab/fieldtrip_core/ft_appendlayout.m",
+        "matlab/fieldtrip_core/ft_appendsens.m",
+        "matlab/fieldtrip_core/ft_appendsource.m",
+        "matlab/fieldtrip_core/ft_appendspike.m",
+        "matlab/fieldtrip_core/ft_appendtimelock.m"
+      ]
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.86%",
+        "Cognitive Load Exposure": "68.63%",
+        "Commented Logic Exposure": "1.43%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "92.31%",
+        "Error & Exception Exposure": "71.24%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.15%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "92.24%",
+        "Tech Debt Exposure": "34.09%",
+        "Testing Exposure": "50.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 3282.08,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "7.7%",
+        "file_cluster_1": "46.2%",
+        "file_cluster_15": "7.7%",
+        "file_cluster_2": "7.7%",
+        "file_cluster_3": "15.4%",
+        "file_cluster_6": "7.7%",
+        "file_cluster_9": "7.7%"
+      },
+      "File Count": 13,
+      "Files": [
+        "matlab/fieldtrip_plotting_utils/COPYING",
+        "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m",
+        "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m",
+        "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m",
+        "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m",
+        "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m",
+        "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m",
+        "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m",
+        "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m",
+        "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m",
+        "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m",
+        "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m",
+        "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "matlab"
+}

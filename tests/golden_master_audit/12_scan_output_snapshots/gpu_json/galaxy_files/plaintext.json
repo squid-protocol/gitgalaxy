@@ -1,0 +1,17 @@
+{
+  "items": {
+    "plaintext/SOURCES.md": "fc74a409a2ea",
+    "plaintext/ansible/COPYING": "ce6259bcdaf9",
+    "plaintext/ansible/requirements.txt": "b7937e767098",
+    "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": "264f45d62f67",
+    "plaintext/cpython/Tools/unittestgui/README.txt": "8fae110edead",
+    "plaintext/opencv/data/CMakeLists.txt": "5f1c5ef8bfb2",
+    "plaintext/opencv/include/CMakeLists.txt": "18978f006d57"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "plaintext"
+}

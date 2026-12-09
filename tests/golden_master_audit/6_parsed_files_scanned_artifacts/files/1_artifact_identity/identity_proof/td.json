@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "td": {
+      "td/SOURCES.md": "Prose Extension (.md)"
+    },
+    "td/tensorflow/compiler/mlir/tfrt": {
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": "Single Indicator (Ext: .td)",
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": "Single Indicator (Ext: .td)"
+    },
+    "td/tensorflow/core/ir": {
+      "td/tensorflow/core/ir/dialect.td": "Single Indicator (Ext: .td)",
+      "td/tensorflow/core/ir/ops.td": "Single Indicator (Ext: .td)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "td"
+}

@@ -1,0 +1,180 @@
+{
+  "groups": {
+    "erlang": {
+      "erlang/SOURCES.md": {}
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": {
+        "Compute Cores": 2,
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 9
+      },
+      "erlang/cowboy_http_server/cowboy_app.erl": {
+        "Annotated & Test Methods": 2
+      },
+      "erlang/cowboy_http_server/cowboy_children.erl": {
+        "Annotated & Test Methods": 3,
+        "Compute Cores": 5,
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 2
+      },
+      "erlang/cowboy_http_server/cowboy_clear.erl": {
+        "Annotated & Test Methods": 1,
+        "Defensive Guards": 3,
+        "Many-Argument Workhorses": 1
+      },
+      "erlang/cowboy_http_server/cowboy_clock.erl": {
+        "Annotated & Test Methods": 5,
+        "Compute Cores": 3,
+        "Defensive Guards": 3,
+        "I/O & Config Routines": 2,
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
+      },
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": {
+        "Annotated & Test Methods": 1,
+        "Compute Cores": 2,
+        "Defensive Guards": 5,
+        "Parameter Forwarders": 10
+      },
+      "erlang/cowboy_http_server/cowboy_constraints.erl": {
+        "Annotated & Test Methods": 1,
+        "Callbacks & Closures": 3,
+        "Defensive Guards": 10,
+        "Parameter Forwarders": 1,
+        "Type Conversions": 2
+      },
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": {
+        "Compute Cores": 3,
+        "Defensive Guards": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 4,
+        "Type Conversions": 4
+      },
+      "erlang/cowboy_http_server/cowboy_handler.erl": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1
+      },
+      "erlang/cowboy_http_server/cowboy_http3.erl": {
+        "Annotated & Test Methods": 1,
+        "Compute Cores": 12,
+        "Defensive Guards": 12,
+        "I/O & Config Routines": 10,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 13,
+        "Type Conversions": 1
+      },
+      "erlang/cowboy_http_server/cowboy_loop.erl": {
+        "Annotated & Test Methods": 3,
+        "Defensive Guards": 3,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2
+      },
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 4
+      },
+      "erlang/cowboy_http_server/cowboy_middleware.erl": {},
+      "erlang/cowboy_http_server/cowboy_quicer.erl": {
+        "Defensive Guards": 4,
+        "Parameter Forwarders": 12
+      },
+      "erlang/cowboy_http_server/cowboy_req.erl": {
+        "Annotated & Test Methods": 40,
+        "Callbacks & Closures": 1,
+        "Compute Cores": 12,
+        "Defensive Guards": 22,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 16,
+        "Type Conversions": 4
+      },
+      "erlang/cowboy_http_server/cowboy_router.erl": {
+        "Annotated & Test Methods": 3,
+        "Callbacks & Closures": 3,
+        "Compute Cores": 4,
+        "Defensive Guards": 10,
+        "I/O & Config Routines": 2,
+        "Parameter Forwarders": 2,
+        "Type Conversions": 2
+      }
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": {
+        "Annotated & Test Methods": 16,
+        "Callbacks & Closures": 6,
+        "Compute Cores": 13,
+        "Defensive Guards": 31,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 16
+      },
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": {
+        "Defensive Guards": 3,
+        "Parameter Forwarders": 1
+      },
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": {
+        "Annotated & Test Methods": 2,
+        "Compute Cores": 1,
+        "Defensive Guards": 4,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "erlang/ranch_socket_pool/ranch_app.erl": {
+        "Annotated & Test Methods": 3,
+        "Defensive Guards": 1
+      },
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": {
+        "Annotated & Test Methods": 2,
+        "Compute Cores": 4,
+        "Defensive Guards": 5,
+        "I/O & Config Routines": 3,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 10
+      },
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": {
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 1
+      },
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": {
+        "Parameter Forwarders": 1,
+        "Type Conversions": 3
+      },
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": {
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 1
+      },
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": {
+        "Annotated & Test Methods": 1,
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 1
+      },
+      "erlang/ranch_socket_pool/ranch_protocol.erl": {},
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": {
+        "Annotated & Test Methods": 1,
+        "Compute Cores": 17,
+        "Defensive Guards": 14,
+        "I/O & Config Routines": 18,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 12,
+        "Type Conversions": 1
+      },
+      "erlang/ranch_socket_pool/ranch_server.erl": {
+        "Annotated & Test Methods": 24,
+        "Callbacks & Closures": 1,
+        "Compute Cores": 4,
+        "Defensive Guards": 2,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 4
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "erlang"
+}

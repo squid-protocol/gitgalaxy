@@ -1,0 +1,15 @@
+{
+  "items": {
+    "tabular": "3567497822e4",
+    "tabular/baseline": "065324140f91",
+    "tabular/csv_erp": "8156b8f541da",
+    "tabular/devsecops_payloads": "d8a29f3255aa",
+    "tabular/tsv_genomics": "ba4159b70202"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "tabular"
+}

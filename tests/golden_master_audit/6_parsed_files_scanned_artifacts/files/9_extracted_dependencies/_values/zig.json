@@ -1,0 +1,372 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": []
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": [],
+      "zig/bun/MimallocArena.zig": [
+        "bun",
+        "std"
+      ],
+      "zig/bun/Parser.zig": [
+        "../defines.zig",
+        "../import_record.zig",
+        "../runtime.zig",
+        "bun",
+        "std"
+      ],
+      "zig/bun/comptime_string_map.zig": [
+        "bun",
+        "std"
+      ],
+      "zig/bun/napi.zig": [
+        "../bun.js/node/buffer.zig",
+        "../work_pool.zig",
+        "bun",
+        "std"
+      ]
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": [
+        "build-options",
+        "builtin",
+        "core/Darwin.zig",
+        "core/Linux.zig",
+        "core/Windows.zig",
+        "main.zig",
+        "std"
+      ],
+      "zig/mach/StringTable.zig": [
+        "std"
+      ],
+      "zig/mach/collision.zig": [
+        "../testing.zig",
+        "main.zig",
+        "std"
+      ],
+      "zig/mach/graph.zig": [
+        "mpsc.zig",
+        "std"
+      ],
+      "zig/mach/main.zig": [
+        "Frequency.zig",
+        "Timer.zig",
+        "std"
+      ],
+      "zig/mach/module.zig": [
+        "StringTable.zig",
+        "graph.zig",
+        "main.zig",
+        "std"
+      ],
+      "zig/mach/testing.zig": [
+        "main.zig",
+        "std"
+      ],
+      "zig/mach/win32.zig": [
+        "builtin",
+        "std"
+      ]
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": [
+        "constants.zig",
+        "io.zig",
+        "std",
+        "stdx",
+        "vsr.zig"
+      ],
+      "zig/tigerbeetle/build.zig": [
+        "builtin",
+        "std"
+      ],
+      "zig/tigerbeetle/build_multiversion.zig": [
+        "./multiversion.zig",
+        "builtin",
+        "shell.zig",
+        "std",
+        "stdx",
+        "vsr_options"
+      ],
+      "zig/tigerbeetle/cluster.zig": [
+        "../aof.zig",
+        "../constants.zig",
+        "../message_pool.zig",
+        "../vsr.zig",
+        "../vsr/replica_format.zig",
+        "cluster/grid_checker.zig",
+        "cluster/journal_checker.zig",
+        "cluster/manifest_checker.zig",
+        "cluster/message_bus.zig",
+        "cluster/network.zig",
+        "cluster/state_checker.zig",
+        "cluster/storage_checker.zig",
+        "id.zig",
+        "io.zig",
+        "std",
+        "stdx",
+        "storage.zig",
+        "time.zig"
+      ],
+      "zig/tigerbeetle/config.zig": [
+        "builtin",
+        "constants.zig",
+        "root",
+        "std",
+        "stdx",
+        "vsr.zig",
+        "vsr_options"
+      ],
+      "zig/tigerbeetle/constants.zig": [
+        "config.zig",
+        "std",
+        "stdx",
+        "vsr.zig"
+      ],
+      "zig/tigerbeetle/copyhound.zig": [
+        "std",
+        "stdx"
+      ],
+      "zig/tigerbeetle/counting_allocator.zig": [
+        "std"
+      ],
+      "zig/tigerbeetle/direction.zig": [
+        "lsm/binary_search.zig",
+        "std",
+        "stdx"
+      ],
+      "zig/tigerbeetle/download.sh": [],
+      "zig/tigerbeetle/download.win.ps1": [],
+      "zig/tigerbeetle/state_machine.zig": [
+        "constants.zig",
+        "direction.zig",
+        "lsm/forest.zig",
+        "lsm/groove.zig",
+        "lsm/scan_buffer.zig",
+        "lsm/scan_lookup.zig",
+        "lsm/scan_range.zig",
+        "lsm/scan_tree.zig",
+        "lsm/timestamp_range.zig",
+        "lsm/tree.zig",
+        "state_machine/workload.zig",
+        "std",
+        "stdx",
+        "tigerbeetle.zig",
+        "vsr.zig",
+        "vsr/grid.zig"
+      ]
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": [
+        "Air.zig",
+        "Builtin.zig",
+        "Compilation/Config.zig",
+        "InternPool.zig",
+        "Package.zig",
+        "Sema.zig",
+        "Type.zig",
+        "Value.zig",
+        "Zcu.zig",
+        "build_options",
+        "builtin",
+        "codegen/c.zig",
+        "codegen/llvm.zig",
+        "dev.zig",
+        "introspect.zig",
+        "libs/freebsd.zig",
+        "libs/glibc.zig",
+        "libs/libcxx.zig",
+        "libs/libtsan.zig",
+        "libs/libunwind.zig",
+        "libs/mingw.zig",
+        "libs/musl.zig",
+        "libs/netbsd.zig",
+        "libs/wasi_libc.zig",
+        "link.zig",
+        "main.zig",
+        "std",
+        "target.zig",
+        "tracy.zig"
+      ],
+      "zig/zig/InternPool.zig": [
+        "Zcu.zig",
+        "builtin",
+        "std"
+      ],
+      "zig/zig/Sema.zig": [
+        "Air.zig",
+        "Compilation.zig",
+        "InternPool.zig",
+        "Package.zig",
+        "RangeSet.zig",
+        "Sema/LowerZon.zig",
+        "Sema/arith.zig",
+        "Sema/bitcast.zig",
+        "Sema/comptime_ptr_access.zig",
+        "Type.zig",
+        "Value.zig",
+        "Zcu.zig",
+        "build_options",
+        "crash_report.zig",
+        "mutable_value.zig",
+        "print_value.zig",
+        "std",
+        "target.zig",
+        "tracy.zig"
+      ],
+      "zig/zig/Type.zig": [
+        "InternPool.zig",
+        "Sema.zig",
+        "Value.zig",
+        "Zcu.zig",
+        "builtin",
+        "std",
+        "target.zig"
+      ],
+      "zig/zig/Zcu.zig": [
+        "Air.zig",
+        "Compilation.zig",
+        "InternPool.zig",
+        "Package.zig",
+        "Sema.zig",
+        "Type.zig",
+        "Value.zig",
+        "Zcu/PerThread.zig",
+        "build_options",
+        "builtin",
+        "codegen/llvm.zig",
+        "dev.zig",
+        "introspect.zig",
+        "link.zig",
+        "std",
+        "target.zig",
+        "tracy.zig"
+      ],
+      "zig/zig/main.zig": [
+        "Compilation.zig",
+        "DarwinPosixSpawn.zig",
+        "IncrementalDebugServer.zig",
+        "Package.zig",
+        "Zcu.zig",
+        "build_options",
+        "builtin",
+        "clang_options.zig",
+        "codegen.zig",
+        "codegen/llvm.zig",
+        "codegen/llvm/bindings.zig",
+        "crash_report.zig",
+        "dev.zig",
+        "fmt.zig",
+        "introspect.zig",
+        "libs/mingw.zig",
+        "libs/wasi_libc.zig",
+        "link.zig",
+        "print_env.zig",
+        "print_targets.zig",
+        "print_zir.zig",
+        "print_zoir.zig",
+        "std",
+        "target.zig",
+        "tracy.zig"
+      ]
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": [
+        "../../std.zig",
+        "builtin"
+      ]
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": [
+        "ast.zig",
+        "builtin",
+        "offsets.zig",
+        "std",
+        "tracy"
+      ],
+      "zig/zls/DocumentStore.zig": [
+        "BuildAssociatedConfig.zig",
+        "DiagnosticsCollection.zig",
+        "DocumentScope.zig",
+        "TrigramStore.zig",
+        "Uri.zig",
+        "analysis.zig",
+        "build_runner/shared.zig",
+        "builtin",
+        "features/diagnostics.zig",
+        "lsp",
+        "offsets.zig",
+        "std",
+        "tracy",
+        "translate_c.zig"
+      ],
+      "zig/zls/Server.zig": [
+        "Config.zig",
+        "DiagnosticsCollection.zig",
+        "DocumentStore.zig",
+        "Uri.zig",
+        "analyser/analyser.zig",
+        "analysis.zig",
+        "build_options",
+        "build_runner/shared.zig",
+        "builtin",
+        "configuration.zig",
+        "diff.zig",
+        "features/code_actions.zig",
+        "features/completions.zig",
+        "features/diagnostics.zig",
+        "features/document_symbol.zig",
+        "features/folding_range.zig",
+        "features/goto.zig",
+        "features/hover.zig",
+        "features/inlay_hints.zig",
+        "features/references.zig",
+        "features/selection_range.zig",
+        "features/semantic_tokens.zig",
+        "features/signature_help.zig",
+        "features/workspace_symbols.zig",
+        "lsp",
+        "offsets.zig",
+        "std",
+        "tracy"
+      ],
+      "zig/zls/analysis.zig": [
+        "DocumentScope.zig",
+        "DocumentStore.zig",
+        "Uri.zig",
+        "analyser/InternPool.zig",
+        "analyser/error_msg.zig",
+        "ast.zig",
+        "builtin",
+        "features/references.zig",
+        "offsets.zig",
+        "std",
+        "tracy",
+        "version_data"
+      ],
+      "zig/zls/ast.zig": [
+        "offsets.zig",
+        "std"
+      ],
+      "zig/zls/config_gen.zig": [
+        "std"
+      ],
+      "zig/zls/langref.html.in": [
+        "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNTMgMTQwIj48ZyBmaWxsPSIjRjdBNDFEIj48Zz48cG9seWdvbiBwb2ludHM9IjQ2LDIyIDI4LDQ0IDE5LDMwIi8+PHBvbHlnb24gcG9pbnRzPSI0NiwyMiAzMywzMyAyOCw0NCAyMiw0NCAyMiw5NSAzMSw5NSAyMCwxMDAgMTIsMTE3IDAsMTE3IDAsMjIiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyIvPjxwb2x5Z29uIHBvaW50cz0iMzEsOTUgMTIsMTE3IDQsMTA2Ii8+PC9nPjxnPjxwb2x5Z29uIHBvaW50cz0iNTYsMjIgNjIsMzYgMzcsNDQiLz48cG9seWdvbiBwb2ludHM9IjU2LDIyIDExMSwyMiAxMTEsNDQgMzcsNDQgNTYsMzIiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyIvPjxwb2x5Z29uIHBvaW50cz0iMTE2LDk1IDk3LDExNyA5MCwxMDQiLz48cG9seWdvbiBwb2ludHM9IjExNiw5NSAxMDAsMTA0IDk3LDExNyA0MiwxMTcgNDIsOTUiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyIvPjxwb2x5Z29uIHBvaW50cz0iMTUwLDAgNTIsMTE3IDMsMTQwIDEwMSwyMiIvPjwvZz48Zz48cG9seWdvbiBwb2ludHM9IjE0MSwyMiAxNDAsNDAgMTIyLDQ1Ii8+PHBvbHlnb24gcG9pbnRzPSIxNTMsMjIgMTUzLDExNyAxMDYsMTE3IDEyMCwxMDUgMTI1LDk1IDEzMSw5NSAxMzEsNDUgMTIyLDQ1IDEzMiwzNiAxNDEsMjIiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyIvPjxwb2x5Z29uIHBvaW50cz0iMTI1LDk1IDEzMCwxMTAgMTA2LDExNyIvPjwvZz48L2c+PC9zdmc+",
+        "data:image/png;base64",
+        "data:image/svg+xml;base64",
+        "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAgklEQVR4AWMYWuD7EllJIM4G4g4g5oIJ/odhOJ8wToOxSTXgNxDHoeiBMfA4+wGShjyYOCkG/IGqWQziEzYAoUAeiF9D5U+DxEg14DRU7jWIT5IBIOdCxf+A+CQZAAoopEB7QJwBCBwHiip8UYmRdrAlDpIMgApwQZNnNii5Dq0MBgCxxycBnwEd+wAAAABJRU5ErkJggg=="
+      ],
+      "zig/zls/print_ast.zig": [
+        "std",
+        "testing.zig"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "zig"
+}

@@ -1,0 +1,17 @@
+{
+  "items": {
+    "m4": "9f8abf8c4b99",
+    "m4/curl": "48f2c2df7888",
+    "m4/curl/m4": "5ead60500ce3",
+    "m4/gnucobol": "d6f95a753d45",
+    "m4/gnupg_m4": "43eeb0e980f8",
+    "m4/libffi_racket": "cd2f25b42174",
+    "m4/nasm_autoconf_macros": "b76ce49f1cbe"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "m4"
+}

@@ -1,0 +1,28 @@
+{
+  "items": {
+    "cobol": "da0f65cd8097",
+    "cobol/CICS-Cobol": "d23970875b11",
+    "cobol/Z-SMS-Gateway": "82f5b746f43c",
+    "cobol/aws-mainframe-modernization-carddemo": "ffdf7756562d",
+    "cobol/cash-account-cobol": "984198790cf9",
+    "cobol/che-che4z-lsp-for-cobol": "c57f623c0844",
+    "cobol/che-che4z_lsp_project_fixtures": "ba3b2a917d6b",
+    "cobol/che-che4z_nist_ccvs85": "968c7348f7a5",
+    "cobol/cics-banking-sample-application-cbsa": "2942bf551c91",
+    "cobol/cics-genapp": "55503bacc317",
+    "cobol/cics-java-jcics-samples": "62d23ae1a74b",
+    "cobol/cobol-check": "ae7d9d6f2275",
+    "cobol/cobol-programming-course": "fdd051b04b2c",
+    "cobol/cobrix": "b9ad92c9e27c",
+    "cobol/gnucobol": "541ea252e751",
+    "cobol/gnucobol_internals": "0595a2493296",
+    "cobol/zECS": "94dd680ee62d",
+    "cobol/zopeneditor-sample": "fe03daf5a793"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "cobol"
+}

@@ -1,0 +1,5264 @@
+{
+  "groups": {
+    "shell/ansible": {
+      "shell/ansible/ansible-galaxy__runme.sh": {
+        "f_ansible_galaxy_create_role_repo_post@54": [
+          "git",
+          "touch",
+          "mv"
+        ],
+        "f_ansible_galaxy_create_role_repo_pre@36": [
+          "ansible-galaxy",
+          "git"
+        ],
+        "f_ansible_galaxy_status@30": []
+      },
+      "shell/ansible/ansible-pull__runme.sh": {
+        "change_repo@30": [
+          "date",
+          "git"
+        ],
+        "no_change_tests@38": [
+          "grep",
+          "cat"
+        ],
+        "pass_tests@47": [
+          "grep",
+          "cat"
+        ],
+        "pass_tests_multi@70": [
+          "grep",
+          "cat"
+        ]
+      }
+    },
+    "shell/brew": {
+      "shell/brew/Dockerfile": {
+        "RUN@11": [],
+        "RUN@21": [],
+        "RUN@72": [],
+        "RUN@79": []
+      },
+      "shell/brew/brew": {
+        "export_homebrew_env_file@125": [
+          "no",
+          "ftp"
+        ],
+        "quiet_cd@39": [],
+        "symlink_target_directory@43": [
+          "readlink",
+          "quiet_cd",
+          "pwd"
+        ]
+      },
+      "shell/brew/brew.rb": {
+        "add_formula@217": [],
+        "changed?@431": [
+          "present?"
+        ],
+        "conflicts_with@511": [
+          "new",
+          "class",
+          "formulae_by_full_name",
+          "to_a"
+        ],
+        "dump@140": [
+          "require",
+          "select",
+          "map",
+          "present?",
+          "split",
+          "join",
+          "sort",
+          "empty?",
+          "started?",
+          "nil?"
+        ],
+        "dump_output@162": [
+          "dump"
+        ],
+        "each_key@580": [
+          "each"
+        ],
+        "fetchable_name@166": [
+          "split",
+          "present?",
+          "installed_taps",
+          "exclude?",
+          "formula_installed_and_up_to_date?"
+        ],
+        "formula_aliases@177": [
+          "each",
+          "blank?",
+          "include?",
+          "rpartition",
+          "first"
+        ],
+        "formula_in_array?@65": [
+          "include?",
+          "split",
+          "last"
+        ],
+        "formula_installed?@81": [
+          "formula_in_array?"
+        ],
+        "formula_installed_and_up_to_date?@54": [
+          "formula_installed?",
+          "no_upgrade_with_args?",
+          "formula_upgradable?"
+        ],
+        "formula_oldnames@196": [
+          "each",
+          "blank?",
+          "include?",
+          "rpartition",
+          "first"
+        ],
+        "formula_to_hash@226": [
+          "linked?",
+          "keg_only?",
+          "linked_keg",
+          "any_installed_prefix",
+          "require",
+          "for_keg",
+          "used_options",
+          "map",
+          "realpath",
+          "basename",
+          "to_s",
+          "start_with?",
+          "installed_as_dependency",
+          "installed_on_request",
+          "runtime_dependencies",
+          "filter_map",
+          "poured_from_bottle",
+          "stable",
+          "bottle_defined?",
+          "bottle_hash",
+          "deep_symbolize_keys",
+          "bottled?",
+          "name",
+          "desc",
+          "oldnames",
+          "full_name",
+          "aliases",
+          "any_version_installed?",
+          "Array",
+          "uniq",
+          "deps",
+          "select",
+          "conflicts",
+          "pinned?",
+          "outdated?",
+          "tap",
+          "official?"
+        ],
+        "formula_upgradable?@85": [
+          "formula_in_array?",
+          "outdated?"
+        ],
+        "formulae@106": [],
+        "formulae_by_full_name@113": [
+          "present?",
+          "key?",
+          "require",
+          "enable_factory_cache!",
+          "nil?",
+          "installed",
+          "map",
+          "add_formula",
+          "sort!",
+          "opoo"
+        ],
+        "formulae_by_name@136": [
+          "formulae_by_full_name"
+        ],
+        "inherited@18": [
+          "name"
+        ],
+        "initialize@332": [
+          "split",
+          "last",
+          "fetch",
+          "map"
+        ],
+        "install!@360": [
+          "install_change_state!",
+          "installed?",
+          "service_change_state!",
+          "link_change_state!",
+          "postinstall_change_state!",
+          "present?",
+          "changed?",
+          "formula_versions_from_env",
+          "parse",
+          "version",
+          "to_s",
+          "write",
+          "puts"
+        ],
+        "install!@42": [
+          "install!",
+          "new"
+        ],
+        "install_change_state!@395": [
+          "require",
+          "with_formula_name",
+          "ensure_installed!",
+          "resolve_conflicts!",
+          "installed?",
+          "upgrade_formula!",
+          "install_formula!"
+        ],
+        "install_formula!@547": [
+          "dup",
+          "join",
+          "present?",
+          "puts",
+          "brew",
+          "class",
+          "installed_formulae"
+        ],
+        "install_verb@46": [
+          "formula_upgradable?"
+        ],
+        "installed?@491": [
+          "class",
+          "formula_installed?"
+        ],
+        "installed_and_up_to_date?@346": [
+          "class",
+          "formula_installed_and_up_to_date?"
+        ],
+        "installed_formulae@90": [
+          "map"
+        ],
+        "keg_only?@499": [
+          "keg_only?"
+        ],
+        "link_change_state!@451": [
+          "unlinked_and_keg_only?",
+          "linked?",
+          "keg_only?",
+          "present?",
+          "capitalize",
+          "join",
+          "puts",
+          "brew"
+        ],
+        "linked?@495": [
+          "linked?"
+        ],
+        "no_upgrade_with_args?@61": [
+          "upgrade_formulae",
+          "exclude?"
+        ],
+        "outdated_formulae@98": [
+          "filter_map"
+        ],
+        "pinned_formulae@102": [
+          "filter_map"
+        ],
+        "postinstall_change_state!@481": [
+          "blank?",
+          "changed?",
+          "puts",
+          "system"
+        ],
+        "preinstall!@350": [
+          "installed?",
+          "class",
+          "no_upgrade_with_args?",
+          "upgradable?",
+          "puts"
+        ],
+        "preinstall!@38": [
+          "preinstall!",
+          "new"
+        ],
+        "reset!@24": [
+          "reset!",
+          "require"
+        ],
+        "resolve_conflicts!@525": [
+          "each",
+          "class",
+          "formula_installed?",
+          "puts",
+          "brew",
+          "restart_service?",
+          "require",
+          "stop"
+        ],
+        "restart_service?@420": [
+          "present?"
+        ],
+        "restart_service_needed?@424": [
+          "restart_service?",
+          "to_s",
+          "changed?"
+        ],
+        "service_change_state!@435": [
+          "require",
+          "versioned_service_file",
+          "restart_service_needed?",
+          "puts",
+          "restart",
+          "start_service_needed?",
+          "start"
+        ],
+        "sort!@287": [
+          "sort",
+          "exclude?",
+          "include?",
+          "new",
+          "each",
+          "filter_map",
+          "formulae_by_name",
+          "blank?",
+          "tsort",
+          "map",
+          "uniq",
+          "message",
+          "last_match",
+          "odie"
+        ],
+        "start_service?@411": [
+          "present?"
+        ],
+        "start_service_needed?@415": [
+          "require",
+          "start_service?",
+          "started?"
+        ],
+        "tsort_each_child@585": [
+          "fetch",
+          "downcase",
+          "sort",
+          "each"
+        ],
+        "unlinked_and_keg_only?@503": [
+          "linked?",
+          "keg_only?"
+        ],
+        "upgradable?@507": [
+          "class",
+          "formula_upgradable?"
+        ],
+        "upgradable_formulae@94": [],
+        "upgrade_formula!@563": [
+          "join",
+          "present?",
+          "puts",
+          "brew"
+        ]
+      },
+      "shell/brew/cask.rb": {
+        "all_casks@120": [
+          "key?",
+          "download_and_cache_data!",
+          "write_names",
+          "fetch"
+        ],
+        "all_renames@130": [
+          "key?",
+          "download_and_cache_data!",
+          "write_names",
+          "fetch"
+        ],
+        "cached_json_file_path@79": [],
+        "cask_json@21": [
+          "fetch_cask_json!",
+          "key?",
+          "fetch"
+        ],
+        "download_and_cache_data!@101": [
+          "fetch_api!",
+          "to_h",
+          "fetch",
+          "each"
+        ],
+        "fetch_api!@87": [
+          "default_download_queue",
+          "fetch_json_api_file"
+        ],
+        "fetch_cask_json!@28": [
+          "fetch_json_api_file",
+          "parse",
+          "read"
+        ],
+        "fetch_tap_migrations!@95": [
+          "default_download_queue",
+          "fetch_json_api_file"
+        ],
+        "source_download@45": [
+          "default_download_queue",
+          "ruby_source_path",
+          "to_s",
+          "ruby_source_checksum",
+          "new",
+          "tap_git_head",
+          "tap",
+          "full_name",
+          "basename",
+          "enqueue",
+          "symlink_location",
+          "exist?",
+          "fetch"
+        ],
+        "source_download_cask@71": [
+          "source_download",
+          "new",
+          "symlink_location",
+          "load",
+          "config"
+        ],
+        "tap_migrations@140": [
+          "key?",
+          "fetch_tap_migrations!",
+          "fetch"
+        ],
+        "write_names@150": [
+          "download_and_cache_data!",
+          "key?",
+          "write_names_file!",
+          "keys"
+        ]
+      },
+      "shell/brew/download_strategy.rb": {
+        "_curl_args@668": [
+          "fetch",
+          "map",
+          "join",
+          "key?",
+          "flat_map",
+          "strip"
+        ],
+        "_curl_download@661": [
+          "curl_download"
+        ],
+        "_curl_download@712": [
+          "any_version_installed?",
+          "curl_download"
+        ],
+        "_curl_opts@683": [
+          "slice"
+        ],
+        "_fetch@644": [
+          "ohai",
+          "no_insecure_redirect?",
+          "start_with?",
+          "puts",
+          "quiet?",
+          "new",
+          "_curl_download"
+        ],
+        "_fetch@820": [
+          "key?",
+          "encode_www_form",
+          "flat_map",
+          "split",
+          "nil?",
+          "curl_download"
+        ],
+        "apache_mirrors@799": [
+          "must",
+          "curl_output",
+          "stdout",
+          "let",
+          "parse",
+          "nilable",
+          "untyped",
+          "new"
+        ],
+        "basename@159": [
+          "basename"
+        ],
+        "basename@357": [
+          "basename",
+          "sub"
+        ],
+        "cache_tag@1026": [
+          "partial_clone_sparse_checkout?"
+        ],
+        "cache_tag@1378": [],
+        "cache_tag@1457": [],
+        "cache_tag@1551": [],
+        "cache_tag@1618": [],
+        "cache_tag@284": [],
+        "cache_tag@952": [
+          "head?"
+        ],
+        "cache_version@1035": [],
+        "cached_location@334": [
+          "hexdigest",
+          "glob",
+          "reject",
+          "extname",
+          "end_with?",
+          "let",
+          "one?",
+          "fetch",
+          "safe_filename",
+          "nilable",
+          "must"
+        ],
+        "cached_location@86": [],
+        "chdir@122": [
+          "chdir",
+          "empty?",
+          "length",
+          "directory?",
+          "fetch",
+          "unsafe"
+        ],
+        "checkout@1184": [
+          "ohai",
+          "command!",
+          "remaining"
+        ],
+        "clear_cache@154": [
+          "rm_rf"
+        ],
+        "clear_cache@542": [
+          "rm_rf"
+        ],
+        "clear_cache@858": [],
+        "clone_args@1089": [
+          "partial_clone_sparse_checkout?",
+          "to_s"
+        ],
+        "clone_repo@1166": [
+          "command!",
+          "remaining",
+          "partial_clone_sparse_checkout?",
+          "checkout",
+          "update_submodules",
+          "submodules?"
+        ],
+        "clone_repo@1393": [
+          "include?",
+          "command!",
+          "remaining",
+          "to_s",
+          "dirname"
+        ],
+        "clone_repo@1467": [
+          "to_s",
+          "command!",
+          "remaining"
+        ],
+        "clone_repo@1561": [
+          "command!",
+          "remaining"
+        ],
+        "clone_repo@1623": [
+          "command!",
+          "remaining"
+        ],
+        "clone_repo@290": [],
+        "clone_repo@962": [
+          "fetch_repo",
+          "externals"
+        ],
+        "combined_mirrors@773": [
+          "must",
+          "fetch",
+          "map",
+          "let",
+          "nilable"
+        ],
+        "command!@181": [
+          "system_command!",
+          "merge",
+          "fetch"
+        ],
+        "command_output_options@191": [
+          "quiet?",
+          "verbose?"
+        ],
+        "commit_outdated?@1292": [
+          "blank?",
+          "start_with?",
+          "multiple_short_commits_exist?",
+          "must",
+          "update_commit"
+        ],
+        "commit_outdated?@262": [
+          "let",
+          "nilable"
+        ],
+        "config_repo@1120": [
+          "command!",
+          "partial_clone_sparse_checkout?"
+        ],
+        "configure_sparse_checkout@1256": [
+          "command!",
+          "mkpath",
+          "atomic_write"
+        ],
+        "create_symlink_to_cached_download@362": [
+          "dirname",
+          "mkpath",
+          "ln_s",
+          "relative_path_from"
+        ],
+        "curl@696": [
+          "empty?"
+        ],
+        "curl_output@688": [],
+        "curl_output@719": [
+          "any_version_installed?"
+        ],
+        "current_revision@1066": [
+          "silent_command",
+          "stdout",
+          "strip"
+        ],
+        "current_revision@1506": [
+          "silent_command",
+          "stdout",
+          "strip"
+        ],
+        "current_revision@296": [],
+        "default_branch@1315": [
+          "command!",
+          "let",
+          "stdout",
+          "nilable"
+        ],
+        "default_refspec@1114": [],
+        "default_refspec@1306": [],
+        "detect@1639": [
+          "nil?",
+          "detect_from_url",
+          "is_a?",
+          "detect_from_symbol",
+          "inspect"
+        ],
+        "detect_from_symbol@1691": [],
+        "detect_from_url@1653": [],
+        "env@1373": [
+          "new",
+          "opt_bin",
+          "fetch"
+        ],
+        "env@1452": [
+          "new",
+          "opt_bin",
+          "fetch"
+        ],
+        "env@1543": [
+          "new",
+          "opt_bin",
+          "fetch"
+        ],
+        "env@1613": [
+          "new",
+          "opt_bin",
+          "fetch"
+        ],
+        "env@200": [],
+        "externals@915": [
+          "silent_command",
+          "stdout",
+          "chomp",
+          "split",
+          "each",
+          "must"
+        ],
+        "extract_ref@299": [
+          "find",
+          "key?"
+        ],
+        "fetch@228": [
+          "now",
+          "ohai",
+          "exist?",
+          "repo_valid?",
+          "puts",
+          "update",
+          "clone_repo",
+          "update_commit",
+          "is_a?",
+          "head?",
+          "blank?"
+        ],
+        "fetch@462": [
+          "now",
+          "new",
+          "lock",
+          "must",
+          "shift",
+          "artifact_domain",
+          "sub",
+          "chomp",
+          "artifact_domain_no_fallback?",
+          "ohai",
+          "exist?",
+          "resolve_url_basename_time_file_size",
+          "remaining!",
+          "delete_if",
+          "start_with?",
+          "is_a?",
+          "mtime",
+          "iso8601",
+          "nonzero?",
+          "size",
+          "puts",
+          "_fetch",
+          "stderr",
+          "strip",
+          "dirname",
+          "mkpath",
+          "rename",
+          "to_s",
+          "create_symlink_to_cached_download",
+          "empty?",
+          "url",
+          "unlock"
+        ],
+        "fetch@72": [],
+        "fetch@877": [
+          "chomp",
+          "silent_command",
+          "success?"
+        ],
+        "fetch_last_commit@256": [],
+        "fetch_repo@927": [
+          "verbose?",
+          "ohai",
+          "require",
+          "concat",
+          "invalid_cert_flags",
+          "directory?",
+          "command!",
+          "to_s",
+          "remaining"
+        ],
+        "fetched_size@352": [
+          "size?"
+        ],
+        "fetched_size@76": [],
+        "fix_absolute_submodule_gitdir_references!@1227": [
+          "command!",
+          "stdout",
+          "lines",
+          "map",
+          "each",
+          "new",
+          "file?",
+          "read",
+          "chomp",
+          "nil?",
+          "onoe",
+          "developer?",
+          "start_with?",
+          "relative_path_from",
+          "atomic_write"
+        ],
+        "git_dir@1054": [],
+        "head?@268": [
+          "head?",
+          "is_a?"
+        ],
+        "initialize@1274": [
+          "let",
+          "nilable",
+          "match"
+        ],
+        "initialize@1335": [
+          "let",
+          "sub",
+          "key?",
+          "fetch",
+          "match?",
+          "split_url"
+        ],
+        "initialize@1428": [
+          "let",
+          "sub"
+        ],
+        "initialize@1516": [
+          "let",
+          "sub"
+        ],
+        "initialize@1582": [
+          "let",
+          "sub"
+        ],
+        "initialize@215": [
+          "extract_ref",
+          "let",
+          "fetch",
+          "nilable",
+          "untyped",
+          "safe_filename"
+        ],
+        "initialize@444": [
+          "let",
+          "fetch",
+          "nilable",
+          "delete"
+        ],
+        "initialize@56": [
+          "let",
+          "nilable",
+          "untyped",
+          "fetch"
+        ],
+        "initialize@735": [
+          "presence",
+          "artifact_domain",
+          "docker_registry_basic_auth_token",
+          "docker_registry_token"
+        ],
+        "initialize@852": [
+          "let"
+        ],
+        "initialize@868": [
+          "sub"
+        ],
+        "initialize@989": [
+          "present?",
+          "let",
+          "start_with?",
+          "end_with?",
+          "nilable",
+          "untyped"
+        ],
+        "last_commit@1017": [
+          "silent_command",
+          "stdout",
+          "chomp",
+          "presence"
+        ],
+        "last_commit@1286": [
+          "last_commit"
+        ],
+        "last_commit@1445": [
+          "silent_command",
+          "stdout",
+          "chomp"
+        ],
+        "last_commit@1536": [
+          "silent_command",
+          "stdout",
+          "chomp"
+        ],
+        "last_commit@1600": [
+          "silent_command",
+          "stdout",
+          "must"
+        ],
+        "last_commit@277": [
+          "to_i",
+          "to_s"
+        ],
+        "last_commit@903": [
+          "silent_command",
+          "stdout",
+          "strip"
+        ],
+        "mirrors@766": [],
+        "ohai@164": [
+          "quiet?"
+        ],
+        "parse_basename@389": [
+          "let",
+          "match?",
+          "make_regexp",
+          "URI",
+          "query",
+          "presence",
+          "decode_www_form",
+          "each",
+          "basename",
+          "path",
+          "split",
+          "filter_map",
+          "unescape",
+          "reverse_each",
+          "Pathname",
+          "to_s",
+          "extname",
+          "present?",
+          "last",
+          "blank?"
+        ],
+        "partial_clone_sparse_checkout?@1081": [
+          "blank?",
+          "require",
+          "supports_partial_clone_sparse_checkout?"
+        ],
+        "puts@171": [
+          "quiet?"
+        ],
+        "quiet!@92": [
+          "let",
+          "nilable"
+        ],
+        "quiet?@97": [
+          "quiet?",
+          "current"
+        ],
+        "quiet_flag@1388": [
+          "verbose?"
+        ],
+        "ref?@1059": [
+          "silent_command",
+          "success?"
+        ],
+        "refspec@1105": [],
+        "repo_url@910": [
+          "silent_command",
+          "stdout",
+          "strip"
+        ],
+        "repo_valid?@1071": [
+          "silent_command",
+          "success?"
+        ],
+        "repo_valid?@1383": [
+          "directory?"
+        ],
+        "repo_valid?@1462": [
+          "directory?"
+        ],
+        "repo_valid?@1556": [
+          "directory?"
+        ],
+        "repo_valid?@1606": [
+          "silent_command",
+          "success?"
+        ],
+        "repo_valid?@287": [],
+        "repo_valid?@957": [
+          "directory?"
+        ],
+        "reset@1191": [
+          "command!"
+        ],
+        "resolve_url_basename_time_file_size@562": [
+          "let",
+          "nilable",
+          "fetch",
+          "include?",
+          "curl_headers",
+          "to_s",
+          "parse_basename",
+          "map",
+          "curl_response_follow_redirections",
+          "new",
+          "lambda",
+          "parse",
+          "sub",
+          "parameters",
+          "split",
+          "present?",
+          "decode_www_form_component",
+          "encode",
+          "filename",
+          "blank?",
+          "basename",
+          "flat_map",
+          "call",
+          "filter_map",
+          "match?",
+          "at",
+          "to_i",
+          "last",
+          "nil?",
+          "zero?",
+          "Integer"
+        ],
+        "resolve_url_basename_time_file_size@754": [
+          "blank?"
+        ],
+        "resolve_url_basename_time_file_size@785": [
+          "url"
+        ],
+        "resolved_basename@376": [],
+        "resolved_time_file_size@548": [
+          "resolve_url_basename_time_file_size",
+          "must"
+        ],
+        "resolved_url@370": [],
+        "resolved_url_and_basename@382": [
+          "must",
+          "let",
+          "parse_basename",
+          "nilable"
+        ],
+        "resolved_url_and_basename@556": [
+          "resolve_url_basename_time_file_size"
+        ],
+        "shallow_dir?@1049": [
+          "exist?"
+        ],
+        "silent_command@176": [
+          "system_command"
+        ],
+        "source_modified_time@1009": [
+          "parse",
+          "silent_command",
+          "stdout"
+        ],
+        "source_modified_time@1356": [
+          "at",
+          "find",
+          "prune",
+          "directory?",
+          "basename",
+          "to_s",
+          "file?",
+          "mtime"
+        ],
+        "source_modified_time@1437": [
+          "parse",
+          "silent_command",
+          "stdout"
+        ],
+        "source_modified_time@145": [
+          "pwd",
+          "to_enum",
+          "select",
+          "map",
+          "max"
+        ],
+        "source_modified_time@1525": [
+          "silent_command",
+          "stdout",
+          "chomp",
+          "blank?",
+          "parse"
+        ],
+        "source_modified_time@1591": [
+          "silent_command",
+          "stdout",
+          "parse",
+          "must"
+        ],
+        "source_modified_time@888": [
+          "require",
+          "new",
+          "must",
+          "version",
+          "silent_command",
+          "stdout",
+          "parse"
+        ],
+        "split_url@1415": [
+          "split",
+          "must",
+          "pop",
+          "join"
+        ],
+        "stage@111": [
+          "detect",
+          "extract_nestedly",
+          "verbose?",
+          "quiet?",
+          "chdir"
+        ],
+        "stage@839": [
+          "new",
+          "extract",
+          "verbose?",
+          "quiet?",
+          "block_given?"
+        ],
+        "submodules?@1076": [
+          "exist?"
+        ],
+        "symlink_location@322": [
+          "must",
+          "Pathname",
+          "parse_basename",
+          "extname",
+          "let",
+          "safe_filename",
+          "nilable"
+        ],
+        "temporary_path@313": [
+          "let",
+          "new",
+          "nilable"
+        ],
+        "total_size@537": [],
+        "total_size@80": [],
+        "update@1040": [
+          "update_repo",
+          "checkout",
+          "update_submodules",
+          "submodules?"
+        ],
+        "update@1407": [
+          "command!",
+          "remaining"
+        ],
+        "update@1482": [
+          "command!",
+          "remaining",
+          "ohai"
+        ],
+        "update@1569": [
+          "command!",
+          "remaining"
+        ],
+        "update@1628": [
+          "command!",
+          "remaining"
+        ],
+        "update@293": [],
+        "update_repo@1146": [
+          "ref?",
+          "shallow_dir?",
+          "command!",
+          "remaining"
+        ],
+        "update_submodules@1205": [
+          "command!",
+          "remaining",
+          "fix_absolute_submodule_gitdir_references!"
+        ]
+      },
+      "shell/brew/formula.rb": {
+        "all_aliases@132": [
+          "key?",
+          "download_and_cache_data!",
+          "write_names_and_aliases",
+          "fetch"
+        ],
+        "all_formulae@122": [
+          "key?",
+          "download_and_cache_data!",
+          "write_names_and_aliases",
+          "fetch"
+        ],
+        "all_renames@142": [
+          "key?",
+          "download_and_cache_data!",
+          "write_names_and_aliases",
+          "fetch"
+        ],
+        "cached_json_file_path@79": [],
+        "download_and_cache_data!@101": [
+          "fetch_api!",
+          "to_h",
+          "each",
+          "compact"
+        ],
+        "fetch_api!@87": [
+          "default_download_queue",
+          "fetch_json_api_file"
+        ],
+        "fetch_formula_json!@29": [
+          "fetch_json_api_file",
+          "parse",
+          "read"
+        ],
+        "fetch_tap_migrations!@95": [
+          "default_download_queue",
+          "fetch_json_api_file"
+        ],
+        "formula_json@22": [
+          "fetch_formula_json!",
+          "key?",
+          "fetch"
+        ],
+        "source_download@46": [
+          "default_download_queue",
+          "ruby_source_path",
+          "name",
+          "tap_git_head",
+          "tap",
+          "full_name",
+          "new",
+          "ruby_source_checksum",
+          "enqueue",
+          "symlink_location",
+          "exist?",
+          "fetch"
+        ],
+        "source_download_formula@67": [
+          "source_download",
+          "with_env",
+          "factory",
+          "symlink_location",
+          "active_spec_sym",
+          "alias_path",
+          "class",
+          "build_flags"
+        ],
+        "tap_migrations@152": [
+          "key?",
+          "fetch_tap_migrations!",
+          "fetch"
+        ],
+        "write_names_and_aliases@162": [
+          "download_and_cache_data!",
+          "key?",
+          "write_names_file!",
+          "keys",
+          "write_aliases_file!"
+        ]
+      },
+      "shell/brew/formula_installer.rb": {
+        "fresh_install?@6": [
+          "developer?",
+          "installed_as_dependency?",
+          "any_version_installed?"
+        ]
+      }
+    },
+    "shell/curl": {
+      "shell/curl/cmp-pkg-config.sh": {
+        "sort_lists@9": [
+          "Libs",
+          "tr",
+          "sort"
+        ]
+      },
+      "shell/curl/ech_tests.sh": {
+        "cli_test@147": [
+          "mktemp",
+          "timeout",
+          "cat",
+          "grep",
+          "rm"
+        ],
+        "fileage@127": [
+          "date"
+        ],
+        "get_ech_configlist@189": [
+          "dig",
+          "grep",
+          "sed"
+        ],
+        "hostport2host@131": [],
+        "hostport2port@139": [],
+        "whenisitagain@123": []
+      },
+      "shell/curl/initscript.sh": {
+        "CLcommand@26": [],
+        "action_needed@121": [],
+        "canonicalize_path@138": [
+          "expr",
+          "pwd"
+        ],
+        "db2_name@241": [
+          "basename",
+          "tr",
+          "sed"
+        ],
+        "get_make_vars@281": [
+          "sed"
+        ],
+        "make_module@173": [
+          "action_needed",
+          "dirname",
+          "canonicalize_path",
+          "cat",
+          "CLcommand",
+          "rm"
+        ],
+        "setenv@31": [],
+        "versioned_copy@261": [
+          "sed"
+        ]
+      },
+      "shell/curl/make-include.sh": {
+        "copy_hfile@57": [
+          "sed"
+        ]
+      },
+      "shell/curl/make-tests.sh": {
+        "build_all_programs@37": [
+          "pwd",
+          "db2_name",
+          "sed",
+          "make_module",
+          "action_needed",
+          "CLcommand"
+        ]
+      },
+      "shell/curl/test.sh": {
+        "runresults@23": [
+          "file"
+        ]
+      }
+    },
+    "shell/darwin-xnu": {
+      "shell/darwin-xnu/MPMMtest_run.sh": {
+        "is_64_bit_env@9": []
+      },
+      "shell/darwin-xnu/make_posix_availability.sh": {
+        "usage@25": []
+      },
+      "shell/darwin-xnu/make_symbol_aliasing.sh": {
+        "usage@25": []
+      },
+      "shell/darwin-xnu/persona_test_run_src.sh": {
+        "bail@54": [],
+        "check_for_persona_support@36": [],
+        "check_return@69": [
+          "bail"
+        ],
+        "create_persona@347": [
+          "bail",
+          "check_return",
+          "cat",
+          "test_num",
+          "get_persona_info"
+        ],
+        "destroy_persona@432": [
+          "check_return"
+        ],
+        "expect_failure@90": [
+          "bail"
+        ],
+        "get_created_id@334": [
+          "cat",
+          "grep",
+          "sed"
+        ],
+        "get_persona_info@140": [
+          "check_return",
+          "cat",
+          "grep",
+          "head",
+          "sed",
+          "test_num",
+          "bail"
+        ],
+        "spawn_child@273": [
+          "check_return",
+          "get_persona_info",
+          "validate_child_info",
+          "expect_failure"
+        ],
+        "test_num@109": [
+          "bail"
+        ],
+        "validate_child_info@217": [
+          "cat",
+          "grep",
+          "sed",
+          "test_num",
+          "bail"
+        ]
+      },
+      "shell/darwin-xnu/remote_build.sh": {
+        "die@18": []
+      },
+      "shell/darwin-xnu/test.sh": {
+        "record_perf_data@13": []
+      },
+      "shell/darwin-xnu/xcrun_cache.sh": {
+        "CreateFile@73": [
+          "cmp",
+          "rm",
+          "mv"
+        ]
+      }
+    },
+    "shell/freebsd-src": {
+      "shell/freebsd-src/chflags_test.sh": {
+        "atf_init_test_cases@58": [
+          "atf_add_test_case"
+        ],
+        "invalid_usage_body@36": [
+          "atf_check"
+        ],
+        "invalid_usage_head@31": [
+          "atf_set"
+        ],
+        "no_arguments_body@53": [
+          "atf_check"
+        ],
+        "no_arguments_head@48": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/chmod_test.sh": {
+        "RH_flag_body@41": [
+          "atf_check"
+        ],
+        "RH_flag_head@35": [
+          "atf_set"
+        ],
+        "RL_flag_body@60": [
+          "atf_check"
+        ],
+        "RL_flag_head@54": [
+          "atf_set"
+        ],
+        "RP_flag_body@79": [
+          "atf_check"
+        ],
+        "RP_flag_head@73": [
+          "atf_set"
+        ],
+        "atf_init_test_cases@168": [
+          "atf_add_test_case"
+        ],
+        "f_flag_body@99": [
+          "atf_check",
+          "get_filesystem",
+          "atf_expect_fail"
+        ],
+        "f_flag_cleanup@115": [
+          "chflags"
+        ],
+        "f_flag_head@92": [
+          "atf_set"
+        ],
+        "get_filesystem@27": [
+          "df",
+          "tail",
+          "cut"
+        ],
+        "h_flag_body@128": [
+          "atf_check",
+          "umask"
+        ],
+        "h_flag_head@121": [
+          "atf_set"
+        ],
+        "v_flag_body@149": [
+          "atf_check",
+          "get_filesystem",
+          "atf_expect_fail"
+        ],
+        "v_flag_head@143": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/cp_test.sh": {
+        "atf_init_test_cases@873": [
+          "atf_add_test_case"
+        ],
+        "basic_body@41": [
+          "atf_check",
+          "check_size"
+        ],
+        "basic_head@37": [
+          "atf_set"
+        ],
+        "basic_symlink_body@54": [
+          "ln",
+          "atf_check"
+        ],
+        "basic_symlink_head@50": [
+          "atf_set"
+        ],
+        "check_size@28": [
+          "atf_check"
+        ],
+        "chrdev_body@70": [
+          "check_size",
+          "atf_check"
+        ],
+        "chrdev_head@66": [
+          "atf_set"
+        ],
+        "directory_to_symlink_body@551": [
+          "mkdir",
+          "ln",
+          "touch",
+          "atf_check"
+        ],
+        "directory_to_symlink_head@547": [
+          "atf_set"
+        ],
+        "dirloop_body@791": [
+          "mkdir",
+          "ln",
+          "atf_check"
+        ],
+        "dirloop_head@787": [
+          "atf_set"
+        ],
+        "dstmode_body@738": [
+          "mkdir",
+          "umask",
+          "atf_check"
+        ],
+        "dstmode_head@733": [
+          "atf_set"
+        ],
+        "file_is_sparse@385": [
+          "atf_check"
+        ],
+        "files_are_equal@390": [
+          "atf_check"
+        ],
+        "hardlink_body@88": [
+          "atf_check"
+        ],
+        "hardlink_exists_body@102": [
+          "atf_check",
+          "foo"
+        ],
+        "hardlink_exists_force_body@117": [
+          "atf_check"
+        ],
+        "hardlink_exists_force_head@112": [
+          "atf_set"
+        ],
+        "hardlink_exists_head@97": [
+          "atf_set"
+        ],
+        "hardlink_head@84": [
+          "atf_set"
+        ],
+        "matching_srctgt_body@131": [
+          "mkdir",
+          "cp",
+          "atf_check"
+        ],
+        "matching_srctgt_contained_body@151": [
+          "mkdir",
+          "ln",
+          "touch",
+          "cp",
+          "atf_check"
+        ],
+        "matching_srctgt_contained_head@146": [
+          "atf_set"
+        ],
+        "matching_srctgt_head@127": [
+          "atf_set"
+        ],
+        "matching_srctgt_link_body@183": [
+          "mkdir",
+          "cp",
+          "atf_check"
+        ],
+        "matching_srctgt_link_head@178": [
+          "atf_set"
+        ],
+        "matching_srctgt_nonexistent_body@201": [
+          "mkdir",
+          "cp",
+          "atf_check"
+        ],
+        "matching_srctgt_nonexistent_head@196": [
+          "atf_set"
+        ],
+        "nopermute_body@863": [
+          "mkdir",
+          "atf_check"
+        ],
+        "nopermute_head@859": [
+          "atf_set"
+        ],
+        "overwrite_directory_body@568": [
+          "mkdir",
+          "touch",
+          "atf_check",
+          "rm"
+        ],
+        "overwrite_directory_head@564": [
+          "atf_set"
+        ],
+        "pflag_acls_body@228": [
+          "mkdir",
+          "ln",
+          "setfacl",
+          "atf_skip",
+          "atf_check"
+        ],
+        "pflag_acls_head@224": [
+          "atf_set"
+        ],
+        "pflag_flags_body@268": [
+          "mkdir",
+          "ln",
+          "chflags",
+          "atf_skip",
+          "atf_check"
+        ],
+        "pflag_flags_head@264": [
+          "atf_set"
+        ],
+        "recursive_link_Hflag_body@336": [
+          "recursive_link_setup",
+          "atf_check"
+        ],
+        "recursive_link_Hflag_head@331": [
+          "atf_set"
+        ],
+        "recursive_link_Lflag_body@353": [
+          "recursive_link_setup",
+          "atf_check"
+        ],
+        "recursive_link_Lflag_head@348": [
+          "atf_set"
+        ],
+        "recursive_link_dflt_body@320": [
+          "recursive_link_setup",
+          "atf_check"
+        ],
+        "recursive_link_dflt_head@315": [
+          "atf_set"
+        ],
+        "recursive_link_setup@303": [
+          "mkdir",
+          "ln"
+        ],
+        "root_body@755": [
+          "atf_check"
+        ],
+        "root_head@751": [
+          "atf_set"
+        ],
+        "samefile_body@370": [
+          "ln",
+          "atf_check"
+        ],
+        "samefile_head@366": [
+          "atf_set"
+        ],
+        "sparse_leading_hole_body@401": [
+          "truncate",
+          "seq",
+          "file_is_sparse",
+          "atf_check",
+          "files_are_equal"
+        ],
+        "sparse_leading_hole_head@397": [
+          "atf_set"
+        ],
+        "sparse_multiple_hole_head@414": [
+          "atf_set"
+        ],
+        "sparse_multiple_holes_body@418": [
+          "truncate",
+          "seq",
+          "file_is_sparse",
+          "atf_check",
+          "files_are_equal"
+        ],
+        "sparse_only_hole_body@441": [
+          "truncate",
+          "file_is_sparse",
+          "atf_check",
+          "files_are_equal"
+        ],
+        "sparse_only_hole_head@437": [
+          "atf_set"
+        ],
+        "sparse_to_dev_body@457": [
+          "truncate",
+          "seq",
+          "file_is_sparse",
+          "atf_check"
+        ],
+        "sparse_to_dev_head@453": [
+          "atf_set"
+        ],
+        "sparse_trailing_hole_body@478": [
+          "seq",
+          "truncate",
+          "file_is_sparse",
+          "atf_check",
+          "files_are_equal"
+        ],
+        "sparse_trailing_hole_head@474": [
+          "atf_set"
+        ],
+        "standalone_Pflag_body@495": [
+          "ln",
+          "atf_check"
+        ],
+        "standalone_Pflag_head@491": [
+          "atf_set"
+        ],
+        "symlink_body@509": [
+          "atf_check"
+        ],
+        "symlink_exists_body@523": [
+          "atf_check"
+        ],
+        "symlink_exists_force_body@537": [
+          "atf_check"
+        ],
+        "symlink_exists_force_head@532": [
+          "atf_set"
+        ],
+        "symlink_exists_head@518": [
+          "atf_set"
+        ],
+        "symlink_head@505": [
+          "atf_set"
+        ],
+        "to_deaddirlink_body@686": [
+          "mkdir",
+          "ln",
+          "atf_check"
+        ],
+        "to_deaddirlink_head@681": [
+          "atf_set"
+        ],
+        "to_deadlink_append_body@634": [
+          "mkdir",
+          "ln",
+          "atf_check",
+          "rm"
+        ],
+        "to_deadlink_append_head@630": [
+          "atf_set"
+        ],
+        "to_deadlink_body@621": [
+          "ln",
+          "atf_check"
+        ],
+        "to_deadlink_head@617": [
+          "atf_set"
+        ],
+        "to_dir_dne_body@588": [
+          "mkdir",
+          "atf_check"
+        ],
+        "to_dir_dne_head@584": [
+          "atf_set"
+        ],
+        "to_dir_dne_head@599": [
+          "atf_set"
+        ],
+        "to_dirlink_body@656": [
+          "mkdir",
+          "ln",
+          "atf_check",
+          "rm"
+        ],
+        "to_dirlink_head@652": [
+          "atf_set"
+        ],
+        "to_link_outside_body@721": [
+          "mkdir",
+          "ln",
+          "atf_check"
+        ],
+        "to_link_outside_head@716": [
+          "atf_set"
+        ],
+        "to_nondir_body@603": [
+          "atf_check"
+        ],
+        "to_root_body@769": [
+          "atf_get",
+          "atf_check"
+        ],
+        "to_root_cleanup@781": [
+          "cat",
+          "rm"
+        ],
+        "to_root_head@764": [
+          "atf_set"
+        ],
+        "unrdir_body@816": [
+          "mkdir",
+          "chmod",
+          "atf_check"
+        ],
+        "unrdir_head@811": [
+          "atf_set"
+        ],
+        "unrfile_body@841": [
+          "mkdir",
+          "chmod",
+          "atf_check"
+        ],
+        "unrfile_head@836": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/ctfconvert_test.sh": {
+        "atf_init_test_cases@57": [
+          "atf_add_test_case"
+        ],
+        "invalid_usage_body@36": [
+          "atf_check"
+        ],
+        "invalid_usage_head@31": [
+          "atf_set"
+        ],
+        "no_arguments_body@52": [
+          "atf_check"
+        ],
+        "no_arguments_head@47": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/dd2_test.sh": {
+        "atf_init_test_cases@91": [
+          "atf_add_test_case"
+        ],
+        "max_seek_body@13": [
+          "df",
+          "tail",
+          "cut",
+          "atf_skip",
+          "touch",
+          "bc",
+          "atf_check"
+        ],
+        "max_seek_head@9": [
+          "atf_set"
+        ],
+        "seek_overflow_body@40": [
+          "touch",
+          "bc",
+          "atf_check"
+        ],
+        "seek_overflow_head@36": [
+          "atf_set"
+        ],
+        "sigint_open_body@55": [
+          "atf_check",
+          "dd",
+          "sleep",
+          "kill"
+        ],
+        "sigint_open_head@51": [
+          "atf_set"
+        ],
+        "sigint_read_body@75": [
+          "atf_check",
+          "sleep",
+          "dd",
+          "kill"
+        ],
+        "sigint_read_head@71": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/dtest.sh": {
+        "gettag@13": [
+          "basename"
+        ],
+        "runtest@23": [
+          "gettag",
+          "dtrace",
+          "grep",
+          "kill",
+          "expr",
+          "ksh",
+          "head"
+        ],
+        "usage@3": [
+          "cat"
+        ]
+      },
+      "shell/freebsd-src/echo_test.sh": {
+        "append_c_output_body@48": [
+          "atf_check"
+        ],
+        "append_c_output_head@42": [
+          "atf_set"
+        ],
+        "atf_init_test_cases@54": [
+          "atf_add_test_case"
+        ],
+        "n_output_body@35": [
+          "atf_check"
+        ],
+        "n_output_head@29": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/ed_test.sh": {
+        "address_body@63": [
+          "cat",
+          "ed",
+          "atf_check"
+        ],
+        "address_head@59": [
+          "atf_set"
+        ],
+        "append_body@25": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "append_head@20": [
+          "atf_set"
+        ],
+        "atf_init_test_cases@2009": [
+          "atf_add_test_case"
+        ],
+        "change_body@101": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "change_head@97": [
+          "atf_set"
+        ],
+        "create_std_data@5": [
+          "cat"
+        ],
+        "delete_body@138": [
+          "create_std_data",
+          "ed",
+          "atf_check"
+        ],
+        "delete_head@134": [
+          "atf_set"
+        ],
+        "edit_command_body@732": [
+          "ed",
+          "atf_check"
+        ],
+        "edit_command_head@728": [
+          "atf_set"
+        ],
+        "edit_file_body@712": [
+          "ed",
+          "atf_check"
+        ],
+        "edit_file_head@708": [
+          "atf_set"
+        ],
+        "edit_lowercase_body@770": [
+          "ed",
+          "atf_check"
+        ],
+        "edit_lowercase_head@766": [
+          "atf_set"
+        ],
+        "edit_reread_body@751": [
+          "ed",
+          "atf_check"
+        ],
+        "edit_reread_head@747": [
+          "atf_set"
+        ],
+        "err_addr_negative_body@1053": [
+          "atf_check"
+        ],
+        "err_addr_negative_head@1049": [
+          "atf_set"
+        ],
+        "err_addr_out_of_range_body@1039": [
+          "atf_check"
+        ],
+        "err_addr_out_of_range_head@1035": [
+          "atf_set"
+        ],
+        "err_append_suffix_body@1023": [
+          "atf_check"
+        ],
+        "err_append_suffix_head@1019": [
+          "atf_set"
+        ],
+        "err_bang_addr_body@1067": [
+          "atf_check"
+        ],
+        "err_bang_addr_head@1063": [
+          "atf_set"
+        ],
+        "err_bang_double_body@1083": [
+          "atf_check"
+        ],
+        "err_bang_double_head@1079": [
+          "atf_set"
+        ],
+        "err_change_suffix_body@1097": [
+          "atf_check"
+        ],
+        "err_change_suffix_head@1093": [
+          "atf_set"
+        ],
+        "err_change_zero_body@1113": [
+          "atf_check"
+        ],
+        "err_change_zero_head@1109": [
+          "atf_set"
+        ],
+        "err_crypt_addr_body@1664": [
+          "atf_check"
+        ],
+        "err_crypt_addr_head@1660": [
+          "atf_set"
+        ],
+        "err_delete_suffix_body@1129": [
+          "atf_check"
+        ],
+        "err_delete_suffix_head@1125": [
+          "atf_set"
+        ],
+        "err_edit_addr_body@1158": [
+          "atf_check"
+        ],
+        "err_edit_addr_head@1154": [
+          "atf_set"
+        ],
+        "err_edit_nosuffix_body@1174": [
+          "atf_check"
+        ],
+        "err_edit_nosuffix_head@1170": [
+          "atf_set"
+        ],
+        "err_edit_suffix_body@1143": [
+          "atf_check"
+        ],
+        "err_edit_suffix_head@1139": [
+          "atf_set"
+        ],
+        "err_file_addr_body@1189": [
+          "atf_check"
+        ],
+        "err_file_addr_head@1185": [
+          "atf_set"
+        ],
+        "err_file_suffix_body@1205": [
+          "atf_check"
+        ],
+        "err_file_suffix_head@1201": [
+          "atf_set"
+        ],
+        "err_global_delim_body@1219": [
+          "atf_check"
+        ],
+        "err_global_delim_head@1215": [
+          "atf_set"
+        ],
+        "err_global_empty_body@1235": [
+          "atf_check"
+        ],
+        "err_global_empty_head@1231": [
+          "atf_set"
+        ],
+        "err_global_incomplete_body@1251": [
+          "atf_check"
+        ],
+        "err_global_incomplete_head@1247": [
+          "atf_set"
+        ],
+        "err_help_addr_body@1265": [
+          "atf_check"
+        ],
+        "err_help_addr_head@1261": [
+          "atf_set"
+        ],
+        "err_insert_suffix_body@1281": [
+          "atf_check"
+        ],
+        "err_insert_suffix_head@1277": [
+          "atf_set"
+        ],
+        "err_insert_zero_body@1297": [
+          "atf_check"
+        ],
+        "err_insert_zero_head@1293": [
+          "atf_set"
+        ],
+        "err_mark_ref_body@1343": [
+          "atf_check"
+        ],
+        "err_mark_ref_head@1339": [
+          "atf_set"
+        ],
+        "err_mark_upper_body@1313": [
+          "atf_check"
+        ],
+        "err_mark_upper_head@1309": [
+          "atf_set"
+        ],
+        "err_mark_zero_body@1329": [
+          "atf_check"
+        ],
+        "err_mark_zero_head@1325": [
+          "atf_set"
+        ],
+        "err_move_dest_body@1362": [
+          "atf_check"
+        ],
+        "err_move_dest_head@1358": [
+          "atf_set"
+        ],
+        "err_quit_addr_body@1380": [
+          "atf_check"
+        ],
+        "err_quit_addr_head@1376": [
+          "atf_set"
+        ],
+        "err_read_nofile_body@1396": [
+          "atf_check"
+        ],
+        "err_read_nofile_head@1392": [
+          "atf_set"
+        ],
+        "err_scroll_body@1680": [
+          "atf_check"
+        ],
+        "err_scroll_head@1676": [
+          "atf_set"
+        ],
+        "err_subst_bare_body@1491": [
+          "atf_check"
+        ],
+        "err_subst_bare_head@1487": [
+          "atf_set"
+        ],
+        "err_subst_bracket_body@1443": [
+          "atf_check"
+        ],
+        "err_subst_bracket_head@1439": [
+          "atf_set"
+        ],
+        "err_subst_class_body@1540": [
+          "atf_check"
+        ],
+        "err_subst_class_head@1536": [
+          "atf_set"
+        ],
+        "err_subst_collate_body@1557": [
+          "atf_check"
+        ],
+        "err_subst_collate_head@1553": [
+          "atf_set"
+        ],
+        "err_subst_delim_body@1410": [
+          "atf_check"
+        ],
+        "err_subst_delim_head@1406": [
+          "atf_set"
+        ],
+        "err_subst_empty_body@1475": [
+          "atf_check"
+        ],
+        "err_subst_empty_head@1471": [
+          "atf_set"
+        ],
+        "err_subst_equiv_body@1523": [
+          "atf_check"
+        ],
+        "err_subst_equiv_head@1519": [
+          "atf_set"
+        ],
+        "err_subst_escape_body@1459": [
+          "atf_check"
+        ],
+        "err_subst_escape_head@1455": [
+          "atf_set"
+        ],
+        "err_subst_infinite_body@1426": [
+          "atf_check"
+        ],
+        "err_subst_infinite_head@1422": [
+          "atf_set"
+        ],
+        "err_subst_sr_body@1505": [
+          "atf_check"
+        ],
+        "err_subst_sr_head@1501": [
+          "atf_set"
+        ],
+        "err_transfer_addr_body@1588": [
+          "atf_check"
+        ],
+        "err_transfer_addr_head@1584": [
+          "atf_set"
+        ],
+        "err_transfer_suffix_body@1574": [
+          "atf_check"
+        ],
+        "err_transfer_suffix_head@1570": [
+          "atf_set"
+        ],
+        "err_undo_addr_body@1604": [
+          "atf_check"
+        ],
+        "err_undo_addr_head@1600": [
+          "atf_set"
+        ],
+        "err_write_flags_body@1650": [
+          "atf_check"
+        ],
+        "err_write_flags_head@1646": [
+          "atf_set"
+        ],
+        "err_write_nopath_body@1620": [
+          "atf_check"
+        ],
+        "err_write_nopath_head@1616": [
+          "atf_set"
+        ],
+        "err_write_suffix_body@1636": [
+          "atf_check"
+        ],
+        "err_write_suffix_head@1632": [
+          "atf_set"
+        ],
+        "global_change_body@466": [
+          "create_std_data",
+          "ed",
+          "atf_check"
+        ],
+        "global_change_head@462": [
+          "atf_set"
+        ],
+        "global_copy_body@553": [
+          "cat",
+          "ed",
+          "atf_check"
+        ],
+        "global_copy_head@549": [
+          "atf_set"
+        ],
+        "global_move_body@426": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "global_move_head@422": [
+          "atf_set"
+        ],
+        "global_substitute_body@486": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "global_substitute_head@482": [
+          "atf_set"
+        ],
+        "global_undo_body@514": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "global_undo_head@510": [
+          "atf_set"
+        ],
+        "insert_body@161": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "insert_head@157": [
+          "atf_set"
+        ],
+        "inverse_global_body@590": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "inverse_global_head@586": [
+          "atf_set"
+        ],
+        "join_body@199": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "join_head@195": [
+          "atf_set"
+        ],
+        "mark_body@226": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "mark_head@222": [
+          "atf_set"
+        ],
+        "move_body@262": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "move_head@258": [
+          "atf_set"
+        ],
+        "newline_insert_body@956": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "newline_insert_head@952": [
+          "atf_set"
+        ],
+        "newline_search_body@991": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "newline_search_head@987": [
+          "atf_set"
+        ],
+        "quit_body@910": [
+          "ed",
+          "atf_check"
+        ],
+        "quit_head@906": [
+          "atf_set"
+        ],
+        "read_command_body@792": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "read_command_head@788": [
+          "atf_set"
+        ],
+        "read_default_body@821": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "read_default_head@817": [
+          "atf_set"
+        ],
+        "read_file_body@851": [
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "read_file_head@847": [
+          "atf_set"
+        ],
+        "shell_command_body@932": [
+          "ed",
+          "atf_check"
+        ],
+        "shell_command_head@928": [
+          "atf_set"
+        ],
+        "subst_backreference_body@629": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "subst_backreference_head@625": [
+          "atf_set"
+        ],
+        "subst_charclass_body@687": [
+          "ed",
+          "atf_check"
+        ],
+        "subst_charclass_head@683": [
+          "atf_set"
+        ],
+        "subst_range_body@659": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "subst_range_head@655": [
+          "atf_set"
+        ],
+        "transfer_body@296": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "transfer_head@292": [
+          "atf_set"
+        ],
+        "transfer_search_body@334": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "transfer_search_head@330": [
+          "atf_set"
+        ],
+        "undo_body@363": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "undo_head@359": [
+          "atf_set"
+        ],
+        "unicode_append_body@1952": [
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "unicode_append_head@1948": [
+          "atf_set"
+        ],
+        "unicode_cyrillic_body@1977": [
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "unicode_cyrillic_head@1973": [
+          "atf_set"
+        ],
+        "unicode_global_substitute_body@1906": [
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "unicode_global_substitute_head@1902": [
+          "atf_set"
+        ],
+        "unicode_join_body@1931": [
+          "ed",
+          "atf_check"
+        ],
+        "unicode_join_head@1927": [
+          "atf_set"
+        ],
+        "unicode_list_cjk_body@1716": [
+          "atf_check"
+        ],
+        "unicode_list_cjk_head@1712": [
+          "atf_set"
+        ],
+        "unicode_list_invalid_body@1752": [
+          "atf_check"
+        ],
+        "unicode_list_invalid_head@1748": [
+          "atf_set"
+        ],
+        "unicode_list_mixed_body@1734": [
+          "atf_check"
+        ],
+        "unicode_list_mixed_head@1730": [
+          "atf_set"
+        ],
+        "unicode_list_multibyte_body@1698": [
+          "atf_check"
+        ],
+        "unicode_list_multibyte_head@1694": [
+          "atf_set"
+        ],
+        "unicode_list_wrap_cjk_body@1770": [
+          "ed",
+          "atf_check"
+        ],
+        "unicode_list_wrap_cjk_head@1766": [
+          "atf_set"
+        ],
+        "unicode_number_body@1810": [
+          "atf_check"
+        ],
+        "unicode_number_head@1806": [
+          "atf_set"
+        ],
+        "unicode_print_body@1792": [
+          "atf_check"
+        ],
+        "unicode_print_head@1788": [
+          "atf_set"
+        ],
+        "unicode_regex_body@1828": [
+          "atf_check"
+        ],
+        "unicode_regex_charclass_body@1846": [
+          "atf_check"
+        ],
+        "unicode_regex_charclass_head@1842": [
+          "atf_set"
+        ],
+        "unicode_regex_head@1824": [
+          "atf_set"
+        ],
+        "unicode_substitute_body@1864": [
+          "ed",
+          "atf_check"
+        ],
+        "unicode_substitute_cjk_body@1885": [
+          "ed",
+          "atf_check"
+        ],
+        "unicode_substitute_cjk_head@1881": [
+          "atf_set"
+        ],
+        "unicode_substitute_head@1860": [
+          "atf_set"
+        ],
+        "write_pipe_body@876": [
+          "create_std_data",
+          "ed",
+          "cat",
+          "atf_check"
+        ],
+        "write_pipe_head@872": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/format_string_test.sh": {
+        "atf_init_test_cases@110": [
+          "atf_add_test_case",
+          "format_string_test",
+          "iso8601_string_test"
+        ],
+        "check@19": [
+          "atf_check"
+        ],
+        "flag_r_file_test_body@34": [
+          "touch",
+          "atf_check",
+          "stat"
+        ],
+        "format_string_test@44": [
+          "atf_test_case",
+          "atf_add_test_case"
+        ],
+        "iso8601_check@61": [
+          "atf_check"
+        ],
+        "iso8601_string_test@76": [
+          "atf_test_case",
+          "atf_add_test_case"
+        ]
+      },
+      "shell/freebsd-src/functional_test.sh": {
+        "add_testcase@44": [
+          "atf_test_case",
+          "atf_add_test_case"
+        ],
+        "atf_init_test_cases@66": [
+          "find",
+          "add_testcase"
+        ],
+        "check@30": [
+          "atf_config_get",
+          "atf_check"
+        ]
+      },
+      "shell/freebsd-src/hostname_test.sh": {
+        "atf_init_test_cases@85": [
+          "atf_add_test_case"
+        ],
+        "basic_body@63": [
+          "init",
+          "jexec",
+          "atf_check_equal"
+        ],
+        "basic_cleanup@80": [
+          "recycle"
+        ],
+        "basic_head@57": [
+          "atf_set"
+        ],
+        "init@43": [
+          "sed",
+          "jail"
+        ],
+        "recycle@50": [
+          "jail",
+          "rm"
+        ]
+      },
+      "shell/freebsd-src/legacy_test.sh": {
+        "t@35": []
+      },
+      "shell/freebsd-src/ln_test.sh": {
+        "L_flag_body@46": [
+          "atf_check",
+          "atf_check_same_file",
+          "atf_check_symlink_to"
+        ],
+        "L_flag_head@40": [
+          "atf_set"
+        ],
+        "P_flag_body@62": [
+          "atf_check",
+          "atf_check_same_file"
+        ],
+        "P_flag_head@56": [
+          "atf_set"
+        ],
+        "atf_check_same_file@29": [
+          "atf_check"
+        ],
+        "atf_check_symlink_to@34": [
+          "atf_check"
+        ],
+        "atf_init_test_cases@276": [
+          "atf_add_test_case"
+        ],
+        "f_flag_body@76": [
+          "atf_check",
+          "atf_check_same_file"
+        ],
+        "f_flag_head@71": [
+          "atf_set"
+        ],
+        "link_argc_body@225": [
+          "atf_check"
+        ],
+        "link_argc_head@222": [
+          "atf_set"
+        ],
+        "link_basic_body@240": [
+          "touch",
+          "atf_check",
+          "atf_check_same_file",
+          "rm",
+          "ln"
+        ],
+        "link_basic_head@237": [
+          "atf_set"
+        ],
+        "link_eexist_body@254": [
+          "touch",
+          "atf_check",
+          "ln"
+        ],
+        "link_eexist_head@251": [
+          "atf_set"
+        ],
+        "link_eisdir_body@267": [
+          "mkdir",
+          "atf_check",
+          "ln"
+        ],
+        "link_eisdir_head@264": [
+          "atf_set"
+        ],
+        "sF_flag_body@143": [
+          "atf_check",
+          "atf_check_symlink_to"
+        ],
+        "sF_flag_head@137": [
+          "atf_set"
+        ],
+        "s_flag_body@189": [
+          "atf_check",
+          "atf_check_symlink_to"
+        ],
+        "s_flag_broken_body@202": [
+          "atf_check",
+          "atf_check_symlink_to"
+        ],
+        "s_flag_broken_head@197": [
+          "atf_set"
+        ],
+        "s_flag_head@185": [
+          "atf_set"
+        ],
+        "sfF_flag_body@171": [
+          "atf_check",
+          "atf_check_symlink_to"
+        ],
+        "sfF_flag_head@165": [
+          "atf_set"
+        ],
+        "sf_flag_body@157": [
+          "atf_check",
+          "atf_check_symlink_to"
+        ],
+        "sf_flag_head@151": [
+          "atf_set"
+        ],
+        "shf_flag_dir_body@114": [
+          "atf_check"
+        ],
+        "shf_flag_dir_head@110": [
+          "atf_set"
+        ],
+        "snf_flag_dir_body@128": [
+          "atf_check",
+          "atf_check_symlink_to"
+        ],
+        "snf_flag_dir_head@124": [
+          "atf_set"
+        ],
+        "sw_flag_body@214": [
+          "atf_check",
+          "atf_check_symlink_to"
+        ],
+        "sw_flag_head@209": [
+          "atf_set"
+        ],
+        "target_exists_hard_body@89": [
+          "atf_check"
+        ],
+        "target_exists_hard_head@84": [
+          "atf_set"
+        ],
+        "target_exists_symbolic_body@102": [
+          "atf_check"
+        ],
+        "target_exists_symbolic_head@97": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/ls_tests.sh": {
+        "1_flag_body@960": [
+          "create_test_inputs",
+          "atf_check",
+          "cat",
+          "atf_check_equal"
+        ],
+        "1_flag_head@955": [
+          "atf_set"
+        ],
+        "A_flag_body@116": [
+          "create_test_dir",
+          "atf_check",
+          "create_test_inputs",
+          "cat"
+        ],
+        "A_flag_head@111": [
+          "atf_set"
+        ],
+        "A_flag_implied_when_root_body@150": [
+          "create_test_dir",
+          "atf_check",
+          "create_test_inputs",
+          "cat",
+          "atf_check_equal"
+        ],
+        "A_flag_implied_when_root_head@144": [
+          "atf_set"
+        ],
+        "B_flag_body@178": [
+          "atf_check"
+        ],
+        "B_flag_head@173": [
+          "atf_set"
+        ],
+        "C_flag_body@205": [
+          "create_test_inputs",
+          "atf_check",
+          "cat",
+          "find",
+          "print_index"
+        ],
+        "C_flag_head@185": [
+          "atf_set"
+        ],
+        "D_flag_body@245": [
+          "atf_check",
+          "stat"
+        ],
+        "D_flag_head@240": [
+          "atf_set"
+        ],
+        "F_flag_body@258": [
+          "create_test_inputs",
+          "atf_check"
+        ],
+        "F_flag_head@253": [
+          "atf_set"
+        ],
+        "H_flag_body@280": [
+          "create_test_inputs",
+          "atf_check"
+        ],
+        "H_flag_head@275": [
+          "atf_set"
+        ],
+        "I_flag_body@293": [
+          "create_test_inputs",
+          "atf_check",
+          "cat",
+          "atf_check_equal"
+        ],
+        "I_flag_head@288": [
+          "atf_set"
+        ],
+        "I_flag_voids_implied_A_flag_when_root_body@318": [
+          "create_test_inputs",
+          "atf_check"
+        ],
+        "I_flag_voids_implied_A_flag_when_root_head@312": [
+          "atf_set"
+        ],
+        "L_flag_body@335": [
+          "atf_check"
+        ],
+        "L_flag_head@330": [
+          "atf_set"
+        ],
+        "R_flag_body@348": [
+          "create_test_inputs",
+          "atf_check",
+          "find",
+          "ls",
+          "sed",
+          "cat",
+          "atf_check_equal"
+        ],
+        "R_flag_head@343": [
+          "atf_set"
+        ],
+        "S_flag_body@379": [
+          "create_test_dir",
+          "atf_check",
+          "create_test_inputs",
+          "create_test_inputs2",
+          "awk",
+          "find",
+          "sort",
+          "atf_check_equal"
+        ],
+        "S_flag_head@374": [
+          "atf_set"
+        ],
+        "T_flag_body@420": [
+          "create_test_dir",
+          "atf_check",
+          "stat",
+          "date"
+        ],
+        "T_flag_head@415": [
+          "atf_set"
+        ],
+        "a_flag_body@439": [
+          "create_test_dir",
+          "atf_check",
+          "create_test_inputs",
+          "cat"
+        ],
+        "a_flag_head@434": [
+          "atf_set"
+        ],
+        "atf_init_test_cases@979": [
+          "atf_add_test_case"
+        ],
+        "b_flag_body@473": [
+          "atf_check"
+        ],
+        "b_flag_head@468": [
+          "atf_set"
+        ],
+        "childerr_body@486": [
+          "atf_check"
+        ],
+        "childerr_head@480": [
+          "atf_set"
+        ],
+        "create_test_dir@29": [
+          "pwd",
+          "atf_check"
+        ],
+        "create_test_inputs2@82": [
+          "create_test_dir",
+          "getconf",
+          "pwd",
+          "mount",
+          "atf_skip",
+          "atf_check"
+        ],
+        "create_test_inputs@43": [
+          "create_test_dir",
+          "atf_check"
+        ],
+        "d_flag_body@514": [
+          "create_test_dir",
+          "atf_check",
+          "atf_check_equal",
+          "cat"
+        ],
+        "d_flag_head@509": [
+          "atf_set"
+        ],
+        "f_flag_body@534": [
+          "create_test_inputs",
+          "find",
+          "atf_check"
+        ],
+        "f_flag_head@529": [
+          "atf_set"
+        ],
+        "g_flag_body@559": [
+          "atf_check",
+          "stat",
+          "date"
+        ],
+        "g_flag_head@554": [
+          "atf_set"
+        ],
+        "h_flag_body@578": [
+          "create_test_inputs2",
+          "stat",
+          "atf_fail",
+          "bc",
+          "tr",
+          "sed",
+          "atf_check"
+        ],
+        "h_flag_head@572": [
+          "atf_set"
+        ],
+        "i_flag_body@622": [
+          "create_test_inputs",
+          "find",
+          "atf_skip",
+          "atf_check",
+          "stat"
+        ],
+        "i_flag_head@617": [
+          "atf_set"
+        ],
+        "k_flag_body@642": [
+          "create_test_inputs2",
+          "atf_check",
+          "stat"
+        ],
+        "k_flag_head@637": [
+          "atf_set"
+        ],
+        "l_flag_body@657": [
+          "atf_check",
+          "stat",
+          "date"
+        ],
+        "l_flag_head@652": [
+          "atf_set"
+        ],
+        "lcomma_flag_body@676": [
+          "create_test_inputs",
+          "atf_check"
+        ],
+        "lcomma_flag_head@671": [
+          "atf_set"
+        ],
+        "m_flag_body@691": [
+          "create_test_dir",
+          "atf_check",
+          "atf_check_equal",
+          "cat"
+        ],
+        "m_flag_head@686": [
+          "atf_set"
+        ],
+        "n_flag_body@711": [
+          "id",
+          "atf_skip",
+          "atf_check"
+        ],
+        "n_flag_head@705": [
+          "atf_set"
+        ],
+        "o_flag_body@731": [
+          "create_test_dir",
+          "atf_check"
+        ],
+        "o_flag_head@726": [
+          "atf_set"
+        ],
+        "p_flag_body@756": [
+          "create_test_inputs",
+          "find",
+          "atf_skip",
+          "atf_check"
+        ],
+        "p_flag_head@751": [
+          "atf_set"
+        ],
+        "print_index@190": [],
+        "q_flag_and_w_flag_body@781": [
+          "create_test_dir",
+          "atf_check"
+        ],
+        "q_flag_and_w_flag_head@776": [
+          "atf_set"
+        ],
+        "r_flag_body@799": [
+          "create_test_inputs",
+          "atf_check",
+          "cat",
+          "atf_check_equal"
+        ],
+        "r_flag_head@794": [
+          "atf_set"
+        ],
+        "s_flag_body@823": [
+          "create_test_inputs2",
+          "atf_check",
+          "stat"
+        ],
+        "s_flag_head@818": [
+          "atf_set"
+        ],
+        "scomma_flag_body@838": [
+          "atf_check",
+          "stat"
+        ],
+        "scomma_flag_head@833": [
+          "atf_set"
+        ],
+        "t_flag_body@853": [
+          "create_test_dir",
+          "atf_check"
+        ],
+        "t_flag_head@848": [
+          "atf_set"
+        ],
+        "u_flag_body@876": [
+          "create_test_dir",
+          "atf_check"
+        ],
+        "u_flag_head@871": [
+          "atf_set"
+        ],
+        "v_flag_body@899": [
+          "create_test_dir",
+          "atf_check"
+        ],
+        "v_flag_head@894": [
+          "atf_set"
+        ],
+        "x_flag_body@913": [
+          "create_test_inputs",
+          "atf_check",
+          "cat"
+        ],
+        "x_flag_head@908": [
+          "atf_set"
+        ],
+        "y_flag_body@936": [
+          "create_test_inputs",
+          "atf_check",
+          "cat",
+          "atf_check_equal"
+        ],
+        "y_flag_head@931": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/mkdir_test.sh": {
+        "atf_init_test_cases@56": [
+          "atf_add_test_case"
+        ],
+        "invalid_usage_body@36": [
+          "atf_check",
+          "mkdir"
+        ],
+        "invalid_usage_head@31": [
+          "atf_set"
+        ],
+        "no_arguments_body@51": [
+          "atf_check"
+        ],
+        "no_arguments_head@46": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/mv_test.sh": {
+        "atf_init_test_cases@486": [
+          "atf_add_test_case"
+        ],
+        "dir_into_dir_body@219": [
+          "mv_setup",
+          "mv_makedir",
+          "atf_check",
+          "mv_checkdir",
+          "mv_checkabsent"
+        ],
+        "dir_into_dir_cleanup@229": [
+          "mv_cleanup"
+        ],
+        "dir_into_dir_head@215": [
+          "atf_set"
+        ],
+        "dir_to_dir_body@200": [
+          "mv_setup",
+          "mv_makedir",
+          "atf_check",
+          "mv_checkdir",
+          "mv_checkabsent"
+        ],
+        "dir_to_dir_cleanup@210": [
+          "mv_cleanup"
+        ],
+        "dir_to_dir_head@196": [
+          "atf_set"
+        ],
+        "dir_to_empty_dir_body@238": [
+          "mv_setup",
+          "mv_makedir",
+          "atf_check",
+          "mv_checkdir",
+          "mv_checkabsent"
+        ],
+        "dir_to_empty_dir_cleanup@248": [
+          "mv_cleanup"
+        ],
+        "dir_to_empty_dir_head@234": [
+          "atf_set"
+        ],
+        "dir_to_file_body@277": [
+          "mv_setup",
+          "mv_makedir",
+          "atf_check",
+          "mv_checkdir"
+        ],
+        "dir_to_file_cleanup@291": [
+          "mv_cleanup"
+        ],
+        "dir_to_file_head@273": [
+          "atf_set"
+        ],
+        "dir_to_nonempty_dir_body@257": [
+          "mv_setup",
+          "mv_makedir",
+          "atf_check",
+          "mv_checkdir"
+        ],
+        "dir_to_nonempty_dir_cleanup@268": [
+          "mv_cleanup"
+        ],
+        "dir_to_nonempty_dir_head@253": [
+          "atf_set"
+        ],
+        "fifo_from_dir_body@340": [
+          "mv_setup",
+          "atf_check",
+          "mv_makepipe",
+          "mv_checkpipe",
+          "mv_checkabsent"
+        ],
+        "fifo_from_dir_cleanup@350": [
+          "mv_cleanup"
+        ],
+        "fifo_from_dir_head@336": [
+          "atf_set"
+        ],
+        "fifo_from_dir_into_dir_body@359": [
+          "mv_setup",
+          "atf_check",
+          "mv_makepipe",
+          "mv_checkpipe",
+          "mv_checkabsent"
+        ],
+        "fifo_from_dir_into_dir_cleanup@370": [
+          "mv_cleanup"
+        ],
+        "fifo_from_dir_into_dir_head@355": [
+          "atf_set"
+        ],
+        "fifo_into_dir_body@318": [
+          "mv_setup",
+          "mv_makepipe",
+          "atf_check",
+          "mv_checkpipe",
+          "mv_checkabsent"
+        ],
+        "fifo_into_dir_cleanup@331": [
+          "mv_cleanup"
+        ],
+        "fifo_into_dir_head@314": [
+          "atf_set"
+        ],
+        "file_from_dir_body@100": [
+          "mv_setup",
+          "atf_check",
+          "mv_makefile",
+          "mv_checkfile",
+          "mv_checkabsent"
+        ],
+        "file_from_dir_cleanup@110": [
+          "mv_cleanup"
+        ],
+        "file_from_dir_head@96": [
+          "atf_set"
+        ],
+        "file_from_dir_replace_body@119": [
+          "mv_setup",
+          "atf_check",
+          "mv_makefile",
+          "mv_checkfile",
+          "mv_checkabsent"
+        ],
+        "file_from_dir_replace_cleanup@130": [
+          "mv_cleanup"
+        ],
+        "file_from_dir_replace_head@115": [
+          "atf_set"
+        ],
+        "file_from_rename_dir_body@162": [
+          "mv_setup",
+          "atf_check",
+          "mv_makefile",
+          "mv_checkfile",
+          "mv_checkabsent"
+        ],
+        "file_from_rename_dir_cleanup@173": [
+          "mv_cleanup"
+        ],
+        "file_from_rename_dir_head@158": [
+          "atf_set"
+        ],
+        "file_into_dir_body@78": [
+          "mv_setup",
+          "mv_makefile",
+          "atf_check",
+          "mv_checkfile",
+          "mv_checkabsent"
+        ],
+        "file_into_dir_cleanup@91": [
+          "mv_cleanup"
+        ],
+        "file_into_dir_head@74": [
+          "atf_set"
+        ],
+        "file_to_dir_body@139": [
+          "mv_setup",
+          "atf_check",
+          "mv_makefile",
+          "mv_checkfile"
+        ],
+        "file_to_dir_cleanup@153": [
+          "mv_cleanup"
+        ],
+        "file_to_dir_head@135": [
+          "atf_set"
+        ],
+        "mv_checkabsent@51": [
+          "atf_check"
+        ],
+        "mv_checkdir@45": [
+          "atf_check"
+        ],
+        "mv_checkfile@24": [
+          "atf_check"
+        ],
+        "mv_checkpipe@34": [
+          "atf_check"
+        ],
+        "mv_cleanup@13": [
+          "umount"
+        ],
+        "mv_f_body@379": [
+          "mv_setup",
+          "mv_makefile",
+          "atf_check",
+          "mv_checkfile",
+          "mv_checkabsent"
+        ],
+        "mv_f_cleanup@393": [
+          "mv_cleanup"
+        ],
+        "mv_f_head@375": [
+          "atf_set"
+        ],
+        "mv_h_body@402": [
+          "mv_setup",
+          "atf_check",
+          "mv_makefile",
+          "mv_checkfile"
+        ],
+        "mv_h_cleanup@417": [
+          "mv_cleanup"
+        ],
+        "mv_h_head@398": [
+          "atf_set"
+        ],
+        "mv_i_body@426": [
+          "mv_setup",
+          "mv_makefile",
+          "atf_check",
+          "mv_checkfile",
+          "mv_checkabsent"
+        ],
+        "mv_i_cleanup@445": [
+          "mv_cleanup"
+        ],
+        "mv_i_head@422": [
+          "atf_set"
+        ],
+        "mv_makedir@39": [
+          "atf_check"
+        ],
+        "mv_makefile@18": [],
+        "mv_makepipe@29": [
+          "atf_check"
+        ],
+        "mv_n_body@454": [
+          "mv_setup",
+          "mv_makefile",
+          "atf_check",
+          "mv_checkfile"
+        ],
+        "mv_n_cleanup@464": [
+          "mv_cleanup"
+        ],
+        "mv_n_head@450": [
+          "atf_set"
+        ],
+        "mv_setup@8": [
+          "atf_check"
+        ],
+        "mv_v_body@473": [
+          "mv_setup",
+          "mv_makefile",
+          "atf_check"
+        ],
+        "mv_v_cleanup@482": [
+          "mv_cleanup"
+        ],
+        "mv_v_head@469": [
+          "atf_set"
+        ],
+        "rename_dir_body@182": [
+          "mv_setup",
+          "mv_makedir",
+          "atf_check",
+          "mv_checkdir",
+          "mv_checkabsent"
+        ],
+        "rename_dir_cleanup@191": [
+          "mv_cleanup"
+        ],
+        "rename_dir_head@178": [
+          "atf_set"
+        ],
+        "rename_fifo_body@300": [
+          "mv_setup",
+          "mv_makepipe",
+          "atf_check",
+          "mv_checkpipe",
+          "mv_checkabsent"
+        ],
+        "rename_fifo_cleanup@309": [
+          "mv_cleanup"
+        ],
+        "rename_fifo_head@296": [
+          "atf_set"
+        ],
+        "rename_file_body@60": [
+          "mv_setup",
+          "mv_makefile",
+          "atf_check",
+          "mv_checkfile",
+          "mv_checkabsent"
+        ],
+        "rename_file_cleanup@69": [
+          "mv_cleanup"
+        ],
+        "rename_file_head@56": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/pkg_config_test.sh": {
+        "atf_init_test_cases@137": [
+          "atf_add_test_case"
+        ],
+        "build_body@72": [
+          "require_pc",
+          "atf_check",
+          "cat",
+          "atf_require_prog",
+          "sed"
+        ],
+        "build_head@66": [
+          "atf_set"
+        ],
+        "check_version@40": [
+          "atf_get_srcdir",
+          "atf_check",
+          "cat",
+          "atf_check_equal"
+        ],
+        "require_pc@34": [
+          "pkg-config",
+          "atf_fail"
+        ],
+        "version_body@58": [
+          "require_pc",
+          "check_version"
+        ],
+        "version_head@53": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/pwait_test.sh": {
+        "atf_init_test_cases@350": [
+          "atf_add_test_case"
+        ],
+        "basic_body@8": [
+          "sleep",
+          "atf_check"
+        ],
+        "basic_cleanup@45": [
+          "kill"
+        ],
+        "basic_head@3": [
+          "atf_set"
+        ],
+        "or_flag_body@240": [
+          "sleep",
+          "atf_check"
+        ],
+        "or_flag_cleanup@307": [
+          "kill"
+        ],
+        "or_flag_head@235": [
+          "atf_set"
+        ],
+        "print_body@319": [
+          "sleep",
+          "atf_check"
+        ],
+        "print_cleanup@344": [
+          "kill"
+        ],
+        "print_head@314": [
+          "atf_set"
+        ],
+        "time_unit_body@57": [
+          "atf_check"
+        ],
+        "time_unit_head@52": [
+          "atf_set"
+        ],
+        "timeout_many_body@210": [
+          "sleep",
+          "atf_check"
+        ],
+        "timeout_many_cleanup@228": [
+          "kill"
+        ],
+        "timeout_many_head@205": [
+          "atf_set"
+        ],
+        "timeout_no_timeout_body@186": [
+          "sleep",
+          "atf_check"
+        ],
+        "timeout_no_timeout_cleanup@198": [
+          "kill"
+        ],
+        "timeout_no_timeout_head@181": [
+          "atf_set"
+        ],
+        "timeout_trigger_timeout_body@162": [
+          "sleep",
+          "atf_check"
+        ],
+        "timeout_trigger_timeout_cleanup@174": [
+          "kill"
+        ],
+        "timeout_trigger_timeout_head@157": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/pwd_test.sh": {
+        "atf_init_test_cases@89": [
+          "atf_add_test_case"
+        ],
+        "logical_body@13": [
+          "realpath",
+          "atf_check"
+        ],
+        "logical_head@8": [
+          "atf_set"
+        ],
+        "physical_body@36": [
+          "realpath",
+          "atf_check"
+        ],
+        "physical_head@31": [
+          "atf_set"
+        ],
+        "stdout_body@74": [
+          "which",
+          "atf_skip",
+          "sleep",
+          "atf_check"
+        ],
+        "stdout_head@70": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/rm_test.sh": {
+        "atf_init_test_cases@41": [
+          "atf_add_test_case"
+        ],
+        "unlink_dash_filename_body@32": [
+          "touch",
+          "atf_check"
+        ],
+        "unlink_dash_filename_head@28": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/rmdir_test.sh": {
+        "atf_init_test_cases@53": [
+          "atf_add_test_case"
+        ],
+        "invalid_usage_body@36": [
+          "atf_check"
+        ],
+        "invalid_usage_head@31": [
+          "atf_set"
+        ],
+        "no_arguments_body@48": [
+          "atf_check"
+        ],
+        "no_arguments_head@43": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/runulp.sh": {
+        "check@61": [],
+        "t@22": [
+          "grep",
+          "awk"
+        ]
+      },
+      "shell/freebsd-src/timeout_test.sh": {
+        "atf_init_test_cases@205": [
+          "atf_add_test_case"
+        ],
+        "exit_numbers_body@73": [
+          "atf_check"
+        ],
+        "exit_numbers_head@68": [
+          "atf_set"
+        ],
+        "invalid_command_body@181": [
+          "atf_check"
+        ],
+        "invalid_command_head@176": [
+          "atf_set"
+        ],
+        "invalid_signal_body@166": [
+          "atf_check"
+        ],
+        "invalid_signal_head@161": [
+          "atf_set"
+        ],
+        "invalid_timeout_body@127": [
+          "atf_check"
+        ],
+        "invalid_timeout_head@122": [
+          "atf_set"
+        ],
+        "no_such_command_body@196": [
+          "atf_check"
+        ],
+        "no_such_command_head@191": [
+          "atf_set"
+        ],
+        "no_timeout_body@58": [
+          "atf_check"
+        ],
+        "no_timeout_head@53": [
+          "atf_set"
+        ],
+        "nominal_body@10": [
+          "atf_check"
+        ],
+        "nominal_head@5": [
+          "atf_set"
+        ],
+        "time_unit_body@25": [
+          "atf_check"
+        ],
+        "time_unit_head@20": [
+          "atf_set"
+        ],
+        "with_a_child_body@113": [
+          "sleep",
+          "timeout",
+          "atf_fail"
+        ],
+        "with_a_child_head@108": [
+          "atf_set"
+        ]
+      },
+      "shell/freebsd-src/ztest.sh": {
+        "atf_init_test_cases@32": [
+          "atf_add_test_case"
+        ],
+        "save_ztest_artifacts@37": [
+          "atf_config_has",
+          "atf_get",
+          "mkdir",
+          "mv"
+        ],
+        "ztest_body@12": [
+          "atf_config_has",
+          "atf_config_get",
+          "ztest",
+          "save_ztest_artifacts",
+          "atf_fail",
+          "atf_pass"
+        ],
+        "ztest_head@5": [
+          "atf_set"
+        ]
+      }
+    },
+    "shell/freebsd_sysbuild": {
+      "shell/freebsd_sysbuild/sysbuild.sh": {
+        "ports_make@179": [
+          "make"
+        ],
+        "usage@134": []
+      }
+    },
+    "shell/haiku": {
+      "shell/haiku/HardwareChecker.sh": {
+        "check_all@323": [
+          "do_notify",
+          "check_pci",
+          "check_usb",
+          "check_utils",
+          "check_syslog",
+          "check_dmidecode",
+          "check_machine",
+          "check_haiku",
+          "check_sender"
+        ],
+        "check_dmidecode@212": [
+          "which",
+          "ls",
+          "dmidecode",
+          "grep"
+        ],
+        "check_haiku@249": [
+          "uname"
+        ],
+        "check_machine@235": [],
+        "check_pci@89": [
+          "listdev"
+        ],
+        "check_sender@311": [],
+        "check_syslog@301": [
+          "cat"
+        ],
+        "check_usb@162": [
+          "listusb"
+        ],
+        "check_utils@263": [
+          "sysinfo",
+          "listimage",
+          "ifconfig",
+          "pkgman"
+        ],
+        "detect_network@65": [
+          "ping",
+          "alert",
+          "start_fake_httpd"
+        ],
+        "do_notify@17": [
+          "notify"
+        ],
+        "start_fake_httpd@41": [
+          "finddir",
+          "date",
+          "open",
+          "sleep",
+          "alert",
+          "basename",
+          "rm"
+        ],
+        "try_install_packages@32": [
+          "which",
+          "pkgman",
+          "alert"
+        ]
+      },
+      "shell/haiku/generate_ids_from_drivers.sh": {
+        "pciBsdEtherDriver@19": [
+          "sed",
+          "awk",
+          "gcc",
+          "uniq"
+        ],
+        "pciBsdWlanDriver@29": [
+          "sed",
+          "awk",
+          "gcc",
+          "sort",
+          "uniq"
+        ],
+        "usbRalinkBsdDriver@42": [
+          "sed",
+          "awk",
+          "gcc",
+          "sort",
+          "uniq"
+        ]
+      },
+      "shell/haiku/install-wifi-firmwares.sh": {
+        "CleanTemporaryFiles@124": [
+          "rm",
+          "mkdir"
+        ],
+        "CutAndInstallBroadcomFirmware@245": [
+          "DownloadFileIfNotCached",
+          "cp",
+          "b43-fwcutter",
+          "ls",
+          "sed",
+          "mv",
+          "touch",
+          "rm"
+        ],
+        "DisplayAlert@42": [
+          "ViewLicenses",
+          "InstallAllFirmwares"
+        ],
+        "DownloadFileIfNotCached@92": [
+          "mkdir",
+          "wget",
+          "alert"
+        ],
+        "InstallAllFirmwares@82": [
+          "InstallIpw2100",
+          "InstallIprowifi2200",
+          "InstallBroadcom43xx",
+          "InstallMarvell88w8335",
+          "MakeHPKG"
+        ],
+        "InstallBroadcom43xx@193": [
+          "PreFirmwareInstallation",
+          "pkgman",
+          "CutAndInstallBroadcomFirmware",
+          "PostFirmwareInstallation"
+        ],
+        "InstallIprowifi2200@167": [
+          "PreFirmwareInstallation",
+          "cp",
+          "DownloadFileIfNotCached",
+          "gunzip",
+          "tar",
+          "mv",
+          "rm",
+          "PostFirmwareInstallation"
+        ],
+        "InstallIpw2100@146": [
+          "PreFirmwareInstallation",
+          "cp",
+          "DownloadFileIfNotCached",
+          "gunzip",
+          "tar",
+          "rm",
+          "PostFirmwareInstallation"
+        ],
+        "InstallMarvell88w8335@216": [
+          "PreFirmwareInstallation",
+          "DownloadFileIfNotCached",
+          "tar",
+          "mv",
+          "rm",
+          "PostFirmwareInstallation"
+        ],
+        "MakeHPKG@315": [
+          "makePackageInfo",
+          "package",
+          "mv",
+          "rm"
+        ],
+        "PostFirmwareInstallation@138": [
+          "SetFirmwarePermissions",
+          "CleanTemporaryFiles"
+        ],
+        "PreFirmwareInstallation@131": [
+          "mkdir"
+        ],
+        "SetFirmwarePermissions@113": [
+          "chmod"
+        ],
+        "ViewLicenses@60": [
+          "cat",
+          "open"
+        ],
+        "makePackageInfo@277": [
+          "cat"
+        ]
+      },
+      "shell/haiku/leak_analyser.sh": {
+        "append_pattern@83": []
+      },
+      "shell/haiku/mktable.sh": {
+        "dump_mime@3": []
+      }
+    },
+    "shell/illumos-gate": {
+      "shell/illumos-gate/audio_clean.sh": {
+        "fail_msg@92": [
+          "msg"
+        ],
+        "msg@79": []
+      },
+      "shell/illumos-gate/audit_warn.sh": {
+        "send_msg@39": []
+      },
+      "shell/illumos-gate/diff3.sh": {
+        "mktmpdir@37": []
+      },
+      "shell/illumos-gate/dircmp.sh": {
+        "dodiffs@48": [
+          "pr",
+          "fsize2"
+        ]
+      },
+      "shell/illumos-gate/exportfs.sh": {
+        "bad@61": [],
+        "fixopts@41": [
+          "ro",
+          "rw"
+        ]
+      },
+      "shell/illumos-gate/illumos_13434_chunked_heredoc.sh": {
+        "err_exit@23": [
+          "print"
+        ]
+      }
+    },
+    "shell/kubernetes": {
+      "shell/kubernetes/benchmark-dockerized.sh": {
+        "retry@22": [
+          "sleep"
+        ]
+      },
+      "shell/kubernetes/build-image.sh": {
+        "cleanup@25": [
+          "rm"
+        ]
+      },
+      "shell/kubernetes/cluster__common.sh": {
+        "clear-kubeconfig@146": [],
+        "create-kubeconfig@68": [
+          "mkdir",
+          "dirname",
+          "touch"
+        ],
+        "download-release-binaries@527": [],
+        "find-release-tars@332": [
+          "cut",
+          "find-tar"
+        ],
+        "find-tar@306": [
+          "ls",
+          "head"
+        ],
+        "gen-kube-basicauth@222": [
+          "python3"
+        ],
+        "gen-kube-bearertoken@254": [
+          "dd",
+          "base64",
+          "tr"
+        ],
+        "generate-etcd-cert@389": [
+          "mkdir",
+          "kube::util::ensure-cfssl",
+          "cat",
+          "base64",
+          "gunzip"
+        ],
+        "get-kubeconfig-basicauth@180": [
+          "get-kubeconfig-user-basicauth"
+        ],
+        "get-kubeconfig-bearertoken@237": [],
+        "get-kubeconfig-user-basicauth@212": [],
+        "load-or-gen-kube-basicauth@258": [
+          "get-kubeconfig-basicauth",
+          "gen-kube-basicauth"
+        ],
+        "popd@551": [
+          "command"
+        ],
+        "pushd@544": [
+          "command"
+        ],
+        "set_binary_version@289": [
+          "curl"
+        ],
+        "verify-kube-binaries@509": [
+          "download-release-binaries"
+        ],
+        "verify-release-tars@520": [
+          "find-release-tars",
+          "download-release-binaries"
+        ]
+      },
+      "shell/kubernetes/common.sh": {
+        "__default_base_image@98": [
+          "kube::golang::is_statically_linked"
+        ],
+        "kube::build::clean@330": [
+          "kube::build::has_docker",
+          "kube::build::docker_delete_old_containers",
+          "kube::log::status",
+          "chmod",
+          "rm"
+        ],
+        "kube::build::destroy_container@310": [],
+        "kube::build::docker_available_on_osx@197": [
+          "docker",
+          "awk",
+          "kube::log::status"
+        ],
+        "kube::build::docker_delete_old_containers@273": [
+          "tail",
+          "awk",
+          "kube::log::status",
+          "kube::build::destroy_container"
+        ],
+        "kube::build::docker_image_exists@260": [
+          "kube::log::error"
+        ],
+        "kube::build::ensure_docker_in_path@219": [
+          "which",
+          "kube::log::error"
+        ],
+        "kube::build::ensure_tar@227": [
+          "which",
+          "grep"
+        ],
+        "kube::build::get_docker_wrapped_binaries@124": [],
+        "kube::build::has_docker@248": [
+          "which"
+        ],
+        "kube::build::has_ip@252": [
+          "which",
+          "ip",
+          "grep"
+        ],
+        "kube::build::is_docker_rootless@322": [
+          "grep"
+        ],
+        "kube::build::is_gnu_sed@215": [
+          "sed"
+        ],
+        "kube::build::is_osx@211": [
+          "uname"
+        ],
+        "kube::build::run_build_command@357": [
+          "kube::log::status",
+          "kube::build::run_build_command_ex"
+        ],
+        "kube::build::run_build_command_ex@367": [
+          "kube::build::is_docker_rootless",
+          "id",
+          "kube::log::status",
+          "cp",
+          "kube::build::destroy_container"
+        ],
+        "kube::build::setup_vars@148": [
+          "git",
+          "kube::build::short_hash"
+        ],
+        "kube::build::short_hash@291": [
+          "kube::log::error",
+          "which",
+          "md5",
+          "md5sum"
+        ],
+        "kube::build::verify_prereqs@168": [
+          "kube::log::status",
+          "kube::build::ensure_tar",
+          "kube::build::ensure_docker_in_path",
+          "kube::build::is_osx",
+          "kube::build::docker_available_on_osx",
+          "kube::util::ensure_docker_daemon_connectivity",
+          "kube::log::info_from_stdin",
+          "kube::build::setup_vars",
+          "kube::version::get_version_vars",
+          "kube::version::save_version_vars",
+          "umask"
+        ]
+      },
+      "shell/kubernetes/config-common.sh": {
+        "get-alias-range-size@111": [],
+        "get-cluster-ip-range@92": [
+          "get-num-nodes"
+        ],
+        "get-master-disk-size@63": [
+          "get-num-nodes"
+        ],
+        "get-master-root-disk-size@49": [
+          "get-num-nodes"
+        ],
+        "get-master-size@29": [
+          "get-num-nodes"
+        ],
+        "get-node-ip-range@74": [
+          "get-num-nodes"
+        ],
+        "get-num-nodes@22": []
+      },
+      "shell/kubernetes/configure-helper.sh": {
+        "addockeropt@1522": [
+          "cat"
+        ],
+        "append-param-if-not-present@52": [],
+        "append_or_replace_prefixed_line@645": [
+          "dirname",
+          "mktemp",
+          "touch",
+          "awk",
+          "mv"
+        ],
+        "assemble-docker-flags@1565": [
+          "cat",
+          "addockeropt",
+          "disable_aufs",
+          "set_docker_options_non_ubuntu",
+          "mkdir",
+          "systemctl"
+        ],
+        "compute-master-manifest-variables@2122": [],
+        "config-ip-firewall@150": [
+          "sysctl",
+          "iptables",
+          "grep",
+          "ip",
+          "gce-metadata-fw-helper"
+        ],
+        "convert-manifest-params@34": [],
+        "copy-manifests@2598": [
+          "mkdir",
+          "ls",
+          "cp",
+          "chown",
+          "chmod"
+        ],
+        "create-dirs@216": [
+          "mkdir"
+        ],
+        "create-kube-scheduler-config@1424": [
+          "mkdir",
+          "cat"
+        ],
+        "create-kubeconfig@1319": [
+          "mkdir",
+          "gke-internal-create-kubeconfig",
+          "cat"
+        ],
+        "create-kubelet-kubeconfig@1352": [
+          "cat",
+          "get-metadata-value"
+        ],
+        "create-kubeproxy-user-kubeconfig@1402": [
+          "cat"
+        ],
+        "create-kubescheduler-policy-config@1433": [
+          "mkdir",
+          "cat"
+        ],
+        "create-master-audit-policy@1131": [
+          "cat"
+        ],
+        "create-master-audit-webhook-config@1294": [
+          "cat"
+        ],
+        "create-master-auth@820": [
+          "rm",
+          "append_or_replace_prefixed_line",
+          "create-kubeconfig",
+          "secure_random",
+          "cat"
+        ],
+        "create-master-etcd-apiserver-auth@1485": [
+          "base64",
+          "gunzip"
+        ],
+        "create-master-etcd-auth@1476": [
+          "base64",
+          "gunzip"
+        ],
+        "create-master-kubelet-auth@1393": [
+          "create-kubelet-kubeconfig"
+        ],
+        "create-master-pki@704": [
+          "mkdir",
+          "write-pki-data",
+          "base64"
+        ],
+        "create-node-pki@672": [
+          "mkdir",
+          "write-pki-data"
+        ],
+        "create-node-problem-detector-kubeconfig-from-kubelet@1470": [
+          "mkdir",
+          "cp"
+        ],
+        "create-node-problem-detector-kubeconfig@1441": [
+          "mkdir",
+          "cat"
+        ],
+        "detect-cgroup-config@3169": [
+          "stat"
+        ],
+        "detect_host_info@3353": [
+          "uname",
+          "Linux"
+        ],
+        "disable_aufs@1539": [
+          "lsmod",
+          "grep",
+          "modprobe"
+        ],
+        "docker-installed@1512": [
+          "systemctl"
+        ],
+        "download-extra-addons@2549": [
+          "mkdir"
+        ],
+        "ensure-local-ssds-ephemeral-storage@473": [
+          "lsblk",
+          "mdadm",
+          "safe-format-and-mount",
+          "systemctl",
+          "umount",
+          "mv",
+          "safe-bind-mount",
+          "mkdir"
+        ],
+        "ensure-local-ssds@414": [
+          "ensure-local-ssds-ephemeral-storage",
+          "get-local-disk-num",
+          "sed",
+          "mount-ext",
+          "udevadm",
+          "grep"
+        ],
+        "ensure-master-bootstrap-kubectl-auth@3219": [
+          "create-kubeconfig"
+        ],
+        "find-master-pd@591": [
+          "ls"
+        ],
+        "gce-metadata-fw-helper@129": [
+          "iptables"
+        ],
+        "get-local-disk-num@227": [],
+        "get-metadata-value@2575": [
+          "curl"
+        ],
+        "get-or-generate-uuid@266": [
+          "touch",
+          "chmod",
+          "grep",
+          "cut",
+          "uuidgen"
+        ],
+        "gke-master-start@3099": [
+          "gke-internal-master-start",
+          "create-kubeconfig"
+        ],
+        "log-end@3483": [
+          "log-proto",
+          "log-trap-pop"
+        ],
+        "log-error@3440": [
+          "log-proto"
+        ],
+        "log-init@3389": [
+          "get-metadata-value",
+          "hostname",
+          "journalctl",
+          "grep",
+          "awk"
+        ],
+        "log-proto@3498": [
+          "date",
+          "awk"
+        ],
+        "log-start@3470": [
+          "log-trap-push",
+          "log-proto"
+        ],
+        "log-trap-pop@3419": [],
+        "log-trap-push@3408": [],
+        "log-wrap@3453": [
+          "log-trap-push",
+          "log-proto",
+          "log-trap-pop"
+        ],
+        "main@3531": [
+          "log-wrap",
+          "log-start",
+          "log-end",
+          "secure_random",
+          "docker-installed",
+          "mkdir",
+          "chgrp",
+          "chmod"
+        ],
+        "mount-ext@362": [
+          "readlink",
+          "cut",
+          "safe-format-and-mount",
+          "unique-uuid-bind-mount",
+          "safe-block-symlink"
+        ],
+        "mount-master-pd@605": [
+          "find-master-pd",
+          "mkdir",
+          "safe-format-and-mount",
+          "chmod",
+          "ln",
+          "chown",
+          "chgrp"
+        ],
+        "override-kubectl@3148": [
+          "env",
+          "grep",
+          "umask"
+        ],
+        "override-pv-recycler@3174": [
+          "cat",
+          "EOF",
+          "sed"
+        ],
+        "prepare-etcd-manifest@1865": [
+          "hostname",
+          "python3",
+          "tr",
+          "cp",
+          "sed",
+          "grep",
+          "awk",
+          "mv"
+        ],
+        "prepare-konnectivity-server-manifest@2023": [
+          "cp",
+          "sed",
+          "mkdir",
+          "chown",
+          "chmod",
+          "mv"
+        ],
+        "prepare-kube-proxy-manifest-variables@1761": [
+          "cat",
+          "uname",
+          "cut",
+          "sort",
+          "tail",
+          "modprobe",
+          "sed"
+        ],
+        "prepare-log-file@1747": [
+          "touch",
+          "chmod",
+          "chown"
+        ],
+        "prepare-mounter-rootfs@2154": [
+          "mount",
+          "cp"
+        ],
+        "reset-motd@3111": [
+          "cut",
+          "sed",
+          "cat"
+        ],
+        "safe-bind-mount@348": [
+          "mkdir",
+          "mount",
+          "chmod"
+        ],
+        "safe-block-symlink@248": [
+          "mkdir",
+          "get-or-generate-uuid",
+          "ln",
+          "chmod"
+        ],
+        "safe-format-and-mount@301": [
+          "tune2fs",
+          "mkfs.ext4",
+          "mkdir",
+          "mount",
+          "chmod"
+        ],
+        "secure_random@98": [
+          "i",
+          "uuidgen",
+          "sha256sum",
+          "head",
+          "xxd",
+          "base64"
+        ],
+        "set_docker_options_non_ubuntu@1546": [
+          "command",
+          "lsb_release",
+          "addockeropt"
+        ],
+        "setup-addon-custom-yaml@2861": [
+          "cat"
+        ],
+        "setup-addon-manifests@2540": [
+          "copy-manifests"
+        ],
+        "setup-cloud-pvl-admission-manifest@3048": [
+          "sed"
+        ],
+        "setup-containerd@3228": [
+          "mkdir",
+          "dirname",
+          "cat",
+          "grep",
+          "cut",
+          "chmod",
+          "systemctl"
+        ],
+        "setup-coredns-manifest@2762": [
+          "setup-addon-manifests",
+          "mv",
+          "sed"
+        ],
+        "setup-fluentd@2780": [
+          "sed",
+          "update-daemon-set-prometheus-to-sd-parameters",
+          "start-fluentd-resource-update",
+          "update-container-runtime",
+          "update-node-journal"
+        ],
+        "setup-journald@527": [
+          "cat",
+          "systemctl"
+        ],
+        "setup-konnectivity-agent-manifest@3034": [
+          "sed"
+        ],
+        "setup-kube-dns-manifest@2808": [
+          "setup-addon-manifests",
+          "mv",
+          "cat",
+          "update-prometheus-to-sd-parameters",
+          "sed"
+        ],
+        "setup-kubelet-dir@3082": [
+          "mount",
+          "mkdir"
+        ],
+        "setup-logrotate@541": [
+          "mkdir",
+          "cat"
+        ],
+        "setup-netd-manifest@2843": [
+          "mkdir",
+          "touch",
+          "cat"
+        ],
+        "setup-nodelocaldns-manifest@2832": [
+          "setup-addon-manifests",
+          "setup-addon-custom-yaml",
+          "sed"
+        ],
+        "setup-os-params@64": [
+          "sysctl",
+          "cat"
+        ],
+        "start-cloud-controller-manager@2320": [
+          "setup-addon-manifests",
+          "create-kubeconfig",
+          "prepare-log-file",
+          "sed",
+          "grep",
+          "tr",
+          "convert-manifest-params",
+          "cp",
+          "setup-cloud-pvl-admission-manifest"
+        ],
+        "start-cluster-autoscaler@2495": [
+          "setup-addon-manifests",
+          "create-kubeconfig",
+          "prepare-log-file",
+          "sed",
+          "cp"
+        ],
+        "start-etcd-servers@1994": [
+          "rm",
+          "chown",
+          "prepare-log-file",
+          "prepare-etcd-manifest"
+        ],
+        "start-fluentd-resource-update@2667": [
+          "wait-for-apiserver-and-update-fluentd"
+        ],
+        "start-konnectivity-server@2107": [
+          "prepare-log-file",
+          "prepare-konnectivity-server-manifest"
+        ],
+        "start-kube-addons@2875": [
+          "create-kubeconfig",
+          "prepare-log-file",
+          "setup-addon-manifests",
+          "sed",
+          "setup-konnectivity-agent-manifest",
+          "mkdir",
+          "mv",
+          "rm",
+          "setup-coredns-manifest",
+          "setup-kube-dns-manifest",
+          "setup-nodelocaldns-manifest",
+          "setup-netd-manifest",
+          "setup-fluentd",
+          "update-event-exporter",
+          "update-prometheus-to-sd-parameters",
+          "grep",
+          "setup-addon-custom-yaml",
+          "start-volumesnapshot-crd-and-controller",
+          "update-daemon-set-prometheus-to-sd-parameters",
+          "download-extra-addons",
+          "cp"
+        ],
+        "start-kube-controller-manager@2204": [
+          "deploy-kube-controller-manager-via-kube-up",
+          "create-kubeconfig",
+          "prepare-log-file",
+          "cat",
+          "convert-manifest-params",
+          "sed",
+          "cp"
+        ],
+        "start-kube-proxy@1849": [
+          "prepare-log-file",
+          "prepare-kube-proxy-manifest-variables",
+          "cp"
+        ],
+        "start-kube-scheduler@2435": [
+          "deploy-kube-scheduler-via-kube-up",
+          "create-kubeconfig",
+          "prepare-log-file",
+          "create-kube-scheduler-config",
+          "create-kubescheduler-policy-config",
+          "convert-manifest-params",
+          "cat",
+          "sed",
+          "cp"
+        ],
+        "start-kubelet@1638": [
+          "cut",
+          "cat",
+          "systemctl"
+        ],
+        "start-lb-controller@3054": [
+          "setup-addon-manifests",
+          "prepare-log-file",
+          "create-kubeconfig",
+          "cp",
+          "sed"
+        ],
+        "start-node-problem-detector@1693": [
+          "cat",
+          "systemctl"
+        ],
+        "start-volumesnapshot-crd-and-controller@2706": [
+          "wait-for-volumesnapshot-crd-and-controller"
+        ],
+        "unique-uuid-bind-mount@321": [
+          "udevadm",
+          "find",
+          "safe-bind-mount"
+        ],
+        "update-container-runtime@2713": [
+          "sed"
+        ],
+        "update-daemon-set-prometheus-to-sd-parameters@2745": [
+          "sed",
+          "update-prometheus-to-sd-parameters"
+        ],
+        "update-event-exporter@2755": [
+          "sed"
+        ],
+        "update-legacy-addon-node-labels@2167": [
+          "kubectl",
+          "sleep",
+          "update-node-label"
+        ],
+        "update-node-journal@2723": [
+          "sed"
+        ],
+        "update-node-label@2182": [
+          "kubectl",
+          "sleep"
+        ],
+        "update-prometheus-to-sd-parameters@2733": [
+          "sed"
+        ],
+        "wait-for-apiserver-and-update-fluentd@2620": [
+          "kubectl",
+          "sleep",
+          "cat"
+        ],
+        "wait-for-volumesnapshot-crd-and-controller@2673": [
+          "kubectl",
+          "sleep",
+          "grep"
+        ],
+        "wait-till-apiserver-ready@3213": [
+          "kubectl",
+          "sleep"
+        ],
+        "write-pki-data@658": [
+          "rm",
+          "umask",
+          "base64",
+          "chgrp",
+          "chmod"
+        ]
+      },
+      "shell/kubernetes/etcd.sh": {
+        "kube::etcd::clean_etcd_dir@135": [
+          "rm"
+        ],
+        "kube::etcd::cleanup@141": [
+          "kube::etcd::stop",
+          "kube::etcd::clean_etcd_dir"
+        ],
+        "kube::etcd::install@146": [
+          "kube::util::host_os",
+          "kube::util::host_arch",
+          "readlink",
+          "kube::log::info",
+          "kube::util::download_file",
+          "unzip",
+          "ln",
+          "rm",
+          "tar"
+        ],
+        "kube::etcd::scrape@112": [
+          "curl",
+          "mv",
+          "date"
+        ],
+        "kube::etcd::start@76": [
+          "kube::etcd::validate",
+          "mktemp",
+          "uname",
+          "id",
+          "date",
+          "kube::log::info",
+          "etcd",
+          "kube::util::wait_for_url",
+          "curl"
+        ],
+        "kube::etcd::start_scraping@96": [
+          "mktemp",
+          "kube::log::info",
+          "mkdir",
+          "sleep",
+          "kube::etcd::scrape"
+        ],
+        "kube::etcd::stop@117": [
+          "kill",
+          "kube::etcd::scrape",
+          "tar",
+          "rm"
+        ],
+        "kube::etcd::validate@28": [
+          "command",
+          "kube::log::usage",
+          "kube::log::info",
+          "ss",
+          "grep",
+          "uname",
+          "etcd",
+          "head",
+          "cut",
+          "kube::etcd::version",
+          "hash"
+        ],
+        "kube::etcd::version@72": [
+          "awk"
+        ]
+      },
+      "shell/kubernetes/log-dump.sh": {
+        "copy-logs-from-node@124": [
+          "gcloud",
+          "get_ssh_hostname",
+          "scp"
+        ],
+        "detect_node_failures@655": [
+          "detect-node-names",
+          "gcloud"
+        ],
+        "dump_masters@371": [
+          "log_dump_custom_get_instances",
+          "detect-master",
+          "mkdir",
+          "save-logs",
+          "proc"
+        ],
+        "dump_nodes@418": [
+          "log_dump_custom_get_instances",
+          "detect-node-names",
+          "shuf",
+          "date",
+          "mkdir",
+          "save-logs",
+          "save-logs-windows",
+          "proc"
+        ],
+        "dump_nodes_with_logexporter@528": [
+          "log_dump_custom_get_instances",
+          "detect-node-names",
+          "base64",
+          "tr",
+          "mkdir",
+          "cp",
+          "sed",
+          "dump_nodes",
+          "date",
+          "find_non_logexported_nodes",
+          "sleep"
+        ],
+        "export-windows-docker-event-log@248": [
+          "gcloud",
+          "sleep"
+        ],
+        "export-windows-docker-images-list@267": [
+          "gcloud",
+          "sleep"
+        ],
+        "find_non_logexported_nodes@513": [
+          "gsutil"
+        ],
+        "log-dump-ssh@109": [
+          "ssh-to-node",
+          "ssh"
+        ],
+        "main@689": [
+          "print-deprecation-note",
+          "setup",
+          "kube::util::ensure-temp-dir",
+          "dump_masters",
+          "dump_nodes_with_logexporter",
+          "dump_nodes",
+          "detect_node_failures"
+        ],
+        "print-deprecation-note@74": [],
+        "run-in-docker-container@364": [
+          "log-dump-ssh"
+        ],
+        "save-logs-windows@342": [
+          "save-windows-logs-via-diagnostics-tool",
+          "save-windows-logs-via-ssh",
+          "gcloud"
+        ],
+        "save-logs@163": [
+          "gce",
+          "log-dump-ssh",
+          "run-in-docker-container",
+          "copy-logs-from-node"
+        ],
+        "save-windows-logs-via-diagnostics-tool@285": [
+          "gcloud",
+          "tail",
+          "gsutil",
+          "sleep",
+          "unzip",
+          "rm"
+        ],
+        "save-windows-logs-via-ssh@309": [
+          "export-windows-docker-event-log",
+          "export-windows-docker-images-list",
+          "gcloud",
+          "sleep"
+        ],
+        "setup@84": [
+          "dirname",
+          "detect-project"
+        ]
+      },
+      "shell/kubernetes/node-helper.sh": {
+        "create-windows-node-instance-template@54": [
+          "create-node-template",
+          "get-windows-node-instance-metadata-from-file",
+          "get-windows-node-instance-metadata"
+        ],
+        "get-windows-node-instance-metadata-from-file@19": [],
+        "get-windows-node-instance-metadata@37": []
+      },
+      "shell/kubernetes/pre-existing__util.sh": {
+        "create-certs@43": [
+          "execute-cmd-on-pre-existing-master-with-retries"
+        ],
+        "detect-project@26": [
+          "awk"
+        ]
+      },
+      "shell/kubernetes/release.sh": {
+        "kube::release::build_conformance_image@266": [
+          "kube::log::status",
+          "make"
+        ],
+        "kube::release::build_server_images@175": [
+          "kube::util::ensure-docker-buildx",
+          "rm",
+          "basename",
+          "kube::log::status",
+          "mkdir",
+          "cp",
+          "kube::release::create_docker_images_for_server"
+        ],
+        "kube::release::clean_cruft@36": [
+          "find"
+        ],
+        "kube::release::create_docker_images_for_server@288": [
+          "kube::build::get_docker_wrapped_binaries",
+          "mkdir",
+          "kube::log::error",
+          "kube::log::status",
+          "rm",
+          "ln",
+          "cat",
+          "kube::release::build_conformance_image",
+          "kube::util::wait-for-jobs"
+        ],
+        "kube::release::create_tarball@543": [
+          "kube::build::ensure_tar"
+        ],
+        "kube::release::md5@250": [
+          "which",
+          "md5",
+          "md5sum",
+          "awk"
+        ],
+        "kube::release::package_client_tarballs@83": [
+          "kube::log::status",
+          "rm",
+          "mkdir",
+          "cp",
+          "kube::release::clean_cruft",
+          "kube::release::create_tarball",
+          "kube::util::wait-for-jobs",
+          "kube::log::error"
+        ],
+        "kube::release::package_final_tarball@497": [
+          "kube::log::status",
+          "rm",
+          "mkdir",
+          "cat",
+          "cp",
+          "kube::release::clean_cruft",
+          "kube::release::create_tarball"
+        ],
+        "kube::release::package_kube_manifests_tarball@386": [
+          "kube::log::status",
+          "rm",
+          "mkdir",
+          "cp",
+          "find",
+          "kube::release::clean_cruft",
+          "kube::release::create_tarball"
+        ],
+        "kube::release::package_node_tarballs@125": [
+          "basename",
+          "kube::log::status",
+          "rm",
+          "mkdir",
+          "cp",
+          "kube::release::clean_cruft",
+          "kube::release::create_tarball"
+        ],
+        "kube::release::package_server_tarballs@204": [
+          "kube::release::build_server_images",
+          "basename",
+          "kube::log::status",
+          "mkdir",
+          "cp",
+          "kube::release::clean_cruft",
+          "kube::release::create_tarball"
+        ],
+        "kube::release::package_src_tarball@63": [
+          "kube::log::status",
+          "git",
+          "find"
+        ],
+        "kube::release::package_tarballs@43": [
+          "rm",
+          "mkdir",
+          "kube::release::package_src_tarball",
+          "kube::release::package_client_tarballs",
+          "kube::release::package_kube_manifests_tarball",
+          "kube::util::wait-for-jobs",
+          "kube::log::error",
+          "kube::release::package_node_tarballs",
+          "kube::release::package_server_tarballs",
+          "kube::release::package_final_tarball",
+          "kube::release::package_test_tarballs"
+        ],
+        "kube::release::package_test_platform_tarballs@425": [
+          "rm",
+          "mkdir",
+          "cp",
+          "kube::log::status",
+          "kube::release::create_tarball",
+          "kube::util::wait-for-jobs",
+          "kube::log::error"
+        ],
+        "kube::release::package_test_tarballs@468": [
+          "kube::release::package_test_platform_tarballs",
+          "kube::log::status",
+          "rm",
+          "mkdir",
+          "cp",
+          "kube::release::clean_cruft",
+          "kube::release::create_tarball"
+        ],
+        "kube::release::sha1@258": [
+          "which",
+          "sha1sum",
+          "awk",
+          "shasum"
+        ]
+      },
+      "shell/kubernetes/skeleton__util.sh": {
+        "detect-master@21": [],
+        "detect-node-names@27": [],
+        "detect-nodes@32": [],
+        "detect-project@77": [],
+        "kube-down@54": [],
+        "kube-up@49": [],
+        "prepare-e2e@73": [],
+        "test-build-release@59": [],
+        "test-setup@64": [],
+        "test-teardown@69": [],
+        "validate-cluster@42": [],
+        "verify-prereqs@37": []
+      },
+      "shell/kubernetes/stage-upload.sh": {
+        "cleanup@42": [
+          "rm"
+        ]
+      }
+    },
+    "shell/linux": {
+      "shell/linux/deflate_xip_data.sh": {
+        "sym_val@29": [
+          "sed"
+        ]
+      },
+      "shell/linux/kasan-offsets.sh": {
+        "print_kasan_offset@6": []
+      },
+      "shell/linux/prom_init_check.sh": {
+        "check_section@41": [
+          "objdump",
+          "awk"
+        ],
+        "has_renamed_memintrinsics@16": [
+          "grep"
+        ]
+      }
+    },
+    "shell/moby": {
+      "shell/moby/check-config.sh": {
+        "check_command@113": [
+          "command",
+          "wrap_good",
+          "wrap_bad"
+        ],
+        "check_device@122": [
+          "wrap_good",
+          "wrap_bad"
+        ],
+        "check_flag@95": [
+          "is_set_in_kernel",
+          "wrap_good",
+          "is_set_as_module",
+          "wrap_bad"
+        ],
+        "check_flags@106": [
+          "check_flag"
+        ],
+        "check_limit_over@408": [
+          "cat",
+          "wrap_bad",
+          "wrap_color",
+          "wrap_good"
+        ],
+        "check_sysctl@131": [
+          "sysctl",
+          "wrap_good",
+          "wrap_bad"
+        ],
+        "color@47": [],
+        "is_set@37": [
+          "zgrep"
+        ],
+        "is_set_as_module@43": [
+          "zgrep"
+        ],
+        "is_set_in_kernel@40": [
+          "zgrep"
+        ],
+        "wrap_bad@88": [
+          "wrap_color"
+        ],
+        "wrap_color@76": [
+          "color"
+        ],
+        "wrap_good@85": [
+          "wrap_color"
+        ],
+        "wrap_warning@91": [
+          "wrap_color"
+        ]
+      },
+      "shell/moby/dockerd-rootless-setuptool.sh": {
+        "ERROR@19": [],
+        "INFO@11": [],
+        "WARNING@15": [],
+        "cli_ctx_create@407": [],
+        "cli_ctx_exists@402": [],
+        "cli_ctx_rm@419": [],
+        "cli_ctx_use@414": [],
+        "cmd_entrypoint_check@306": [
+          "init",
+          "INFO"
+        ],
+        "cmd_entrypoint_install@425": [
+          "init",
+          "rootlesskit",
+          "ERROR",
+          "WARNING",
+          "install_nonsystemd",
+          "install_systemd",
+          "cli_ctx_exists",
+          "INFO",
+          "cli_ctx_create",
+          "cli_ctx_use"
+        ],
+        "cmd_entrypoint_nsenter@313": [
+          "cat",
+          "nsenter",
+          "pwd"
+        ],
+        "cmd_entrypoint_uninstall@472": [
+          "init",
+          "INFO",
+          "systemctl",
+          "rm",
+          "cli_ctx_exists",
+          "cli_ctx_rm",
+          "cli_ctx_use"
+        ],
+        "init@44": [
+          "uname",
+          "ERROR",
+          "id",
+          "command",
+          "dirname",
+          "systemctl",
+          "sed",
+          "mkdir",
+          "cat",
+          "grep",
+          "getsubids"
+        ],
+        "install_nonsystemd@395": [
+          "INFO"
+        ],
+        "install_systemd@330": [
+          "mkdir",
+          "WARNING",
+          "INFO",
+          "cat",
+          "systemctl",
+          "show_systemd_error",
+          "sleep"
+        ],
+        "show_systemd_error@319": [
+          "ERROR",
+          "journalctl",
+          "grep"
+        ],
+        "usage@506": []
+      },
+      "shell/moby/dockerd-rootless.sh": {
+        "mount_directory@64": [
+          "realpath",
+          "rm",
+          "mkdir",
+          "mount"
+        ]
+      },
+      "shell/moby/dockerize-disk.sh": {
+        "cleanup@37": [
+          "umount",
+          "qemu-nbd",
+          "rm"
+        ],
+        "usage@9": []
+      },
+      "shell/moby/download-frozen-image-v2.sh": {
+        "fetch_blob@64": [
+          "curl"
+        ],
+        "get_target_arch@196": [
+          "type",
+          "go",
+          "dpkg",
+          "armel",
+          "armhf",
+          "uname",
+          "arm"
+        ],
+        "get_target_variant@258": [],
+        "handle_single_manifest_v2@83": [
+          "jq",
+          "fetch_blob",
+          "mapfile",
+          "sha256sum",
+          "cut",
+          "mkdir",
+          "curl"
+        ],
+        "usage@31": []
+      },
+      "shell/moby/e2e-run.sh": {
+        "run_test_integration@13": [
+          "run_test_integration_suites",
+          "run_test_integration_legacy_suites"
+        ],
+        "run_test_integration_legacy_suites@29": [
+          "test_env"
+        ],
+        "run_test_integration_suites@18": [
+          "test_env"
+        ],
+        "test_env@39": [
+          "go",
+          "env"
+        ]
+      },
+      "shell/moby/generate-swagger-api.sh": {
+        "generate_model@8": [
+          "mapfile",
+          "swagger"
+        ]
+      },
+      "shell/moby/support.sh": {
+        "check_ip_overlap@39": [
+          "grep",
+          "cut",
+          "sort",
+          "uniq"
+        ],
+        "die@29": [],
+        "echo_and_run@34": []
+      }
+    },
+    "shell/reactos": {
+      "shell/reactos/codespell_changed_files.sh": {
+        "changed_files@10": [
+          "git",
+          "grep"
+        ]
+      },
+      "shell/reactos/configure.sh": {
+        "usage@13": []
+      },
+      "shell/reactos/do_code_format.sh": {
+        "usage@9": [
+          "cat"
+        ],
+        "version@4": [
+          "basename"
+        ]
+      },
+      "shell/reactos/remaster.sh": {
+        "choice@59": [
+          "tr",
+          "expr"
+        ],
+        "exit_script@40": []
+      }
+    },
+    "shell/serenity": {
+      "shell/serenity/BuildFuzzers.sh": {
+        "die@10": [],
+        "pick_clang@15": [
+          "command",
+          "grep",
+          "die"
+        ]
+      },
+      "shell/serenity/ClassiCube__package.sh": {
+        "install@24": [
+          "run"
+        ]
+      },
+      "shell/serenity/FAudio__package.sh": {
+        "build@23": [
+          "run"
+        ],
+        "configure@19": [
+          "run"
+        ],
+        "install@27": [
+          "run"
+        ]
+      },
+      "shell/serenity/OpenJDK__package.sh": {
+        "build@51": [
+          "run"
+        ],
+        "configure@16": [
+          "run"
+        ],
+        "install@55": [
+          "run"
+        ]
+      },
+      "shell/serenity/RISCVEmu__package.sh": {
+        "build@8": [
+          "run"
+        ],
+        "install@12": [
+          "run"
+        ]
+      },
+      "shell/serenity/RetroArch__package.sh": {
+        "post_install@30": []
+      },
+      "shell/serenity/SDL2__package.sh": {
+        "build@24": [
+          "make"
+        ],
+        "configure@18": [
+          "mkdir",
+          "cmake"
+        ],
+        "install@29": [
+          "make"
+        ]
+      },
+      "shell/serenity/SDL2_image__package.sh": {
+        "build@25": [
+          "run"
+        ],
+        "configure@14": [
+          "run"
+        ]
+      },
+      "shell/serenity/SDL2_mixer__package.sh": {
+        "build@32": [
+          "run"
+        ],
+        "configure@16": [
+          "run"
+        ],
+        "post_configure@28": []
+      },
+      "shell/serenity/SDL2_sound__package.sh": {
+        "configure@13": [
+          "run"
+        ],
+        "install@17": [
+          "run"
+        ]
+      },
+      "shell/serenity/SDL2_ttf__package.sh": {
+        "configure@13": [
+          "run"
+        ]
+      },
+      "shell/serenity/SDLPoP__package.sh": {
+        "configure@22": [
+          "run"
+        ],
+        "install@26": [
+          "mkdir",
+          "run"
+        ]
+      },
+      "shell/serenity/builtin.sh": {
+        "__complete_job_spec@22": [
+          "match",
+          "name",
+          "jobs",
+          "grep",
+          "i",
+          "id",
+          "ps",
+          "_"
+        ],
+        "_complete_cd@82": [
+          "glob"
+        ],
+        "_complete_kill@74": [
+          "__complete_job_spec"
+        ],
+        "_complete_unalias@3": [
+          "argsparser_parse",
+          "alias",
+          "grep"
+        ]
+      },
+      "shell/serenity/generate_manpages.sh": {
+        "Anonymous_Block_[Truncated]@23": [
+          "config",
+          "fortune",
+          "grep",
+          "nc",
+          "nl",
+          "passwd",
+          "readelf",
+          "shot",
+          "sql",
+          "tr",
+          "traceroute",
+          "truncate",
+          "mkdir",
+          "exit_for_error",
+          "rm",
+          "shutdown"
+        ],
+        "exit_for_error@11": [
+          "touch",
+          "shutdown"
+        ]
+      },
+      "shell/serenity/install.sh": {
+        "install_llvm_key@22": [
+          "wget",
+          "tee",
+          "apt"
+        ]
+      },
+      "shell/serenity/package.sh": {
+        "configure@15": [
+          "run"
+        ],
+        "install@19": [
+          "run"
+        ]
+      }
+    },
+    "shell/sqlite": {
+      "shell/sqlite/mkdist.sh": {
+        "die@25": [],
+        "fcp@162": [
+          "cp",
+          "die",
+          "chmod"
+        ],
+        "scc@167": [
+          "die"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "shell"
+}

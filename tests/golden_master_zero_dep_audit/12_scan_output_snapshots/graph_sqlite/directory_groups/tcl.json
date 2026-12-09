@@ -1,0 +1,20 @@
+{
+  "items": {
+    "tcl": "c0fe5332afff",
+    "tcl/macports_port_api": "f550decdb612",
+    "tcl/macports_registry": "81f8a01ce6e0",
+    "tcl/sqlite": "1b86bbd78e13",
+    "tcl/sqlite_core_dml": "68140b33303f",
+    "tcl/sqlite_cte_window": "48940e692061",
+    "tcl/sqlite_fts5": "ded3fb2a1789",
+    "tcl/sqlite_json_triggers": "83255f5afc83",
+    "tcl/sqlite_query_planner": "fd609c32fdc8",
+    "tcl/sqlite_rtree": "90b239a3a229"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "tcl"
+}

@@ -1,0 +1,21 @@
+{
+  "items": {
+    "csd/SOURCES.md": "5f7beb5ed48f",
+    "csd/carddemo/CARDDEMO.CSD": "14ee3ff4c675",
+    "csd/carddemo/CRDDEMO2.csd": "92858c37f71c",
+    "csd/carddemo/CRDDEMOD.csd": "1751df0cae03",
+    "csd/carddemo/CRDDEMOM.csd": "ece081d18b0e",
+    "csd/carddemo/NOTICE": "d1f39a24476f",
+    "csd/carddemo/PROVENANCE.md": "7c07d1b8fe1c",
+    "csd/cbsa/BANK.csd": "7a4ae149d309",
+    "csd/cbsa/PROVENANCE.md": "9d579106e9fb",
+    "csd/z_sms_gateway/PROVENANCE.md": "a45472d4f170",
+    "csd/z_sms_gateway/ZSMSCSD.csd": "6e7f31eb1f3c"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "csd"
+}

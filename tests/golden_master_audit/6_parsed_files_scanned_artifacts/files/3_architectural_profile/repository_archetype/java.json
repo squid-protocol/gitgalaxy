@@ -1,0 +1,34 @@
+{
+  "groups": {
+    "java": {
+      "java/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "java/flutter_android_editing_tests": {
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": "file_cluster_12"
+    },
+    "java/jenkins_cli": {
+      "java/jenkins_cli/LICENSE.txt": "Static: Literature & Documentation",
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": "file_cluster_5"
+    },
+    "java/selenium_grid_session_queue": {
+      "java/selenium_grid_session_queue/NOTICE": "Static: Literature & Documentation",
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": "file_cluster_0"
+    },
+    "java/springboot": {
+      "java/springboot/AutoConfigurationImportSelector.java": "file_cluster_5",
+      "java/springboot/Binder.java": "file_cluster_5",
+      "java/springboot/JarLauncher.java": "file_cluster_11",
+      "java/springboot/LICENSE.txt": "Static: Literature & Documentation",
+      "java/springboot/OnClassCondition.java": "file_cluster_5",
+      "java/springboot/ServletWebServerApplicationContext.java": "file_cluster_5",
+      "java/springboot/SpringApplication.java": "file_cluster_5",
+      "java/springboot/WebMvcAutoConfiguration.java": "file_cluster_5"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "java"
+}

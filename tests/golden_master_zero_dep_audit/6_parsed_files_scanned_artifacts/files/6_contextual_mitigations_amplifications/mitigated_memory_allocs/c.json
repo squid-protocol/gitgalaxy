@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "c/doom": {
+      "c/doom/d_main.c": "2 instances",
+      "c/doom/w_wad.c": "3 instances"
+    },
+    "c/sqlite": {
+      "c/sqlite/lemon.c": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "c"
+}

@@ -1,0 +1,66 @@
+{
+  "groups": {
+    "abap": {
+      "abap/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "abap/abap2xlsx": {
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_alv.clas.locals_def.abap": "Declarative / Non-Code",
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": "Large Core Modules",
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": "Large Core Modules",
+      "abap/abap2xlsx/src_zcl_excel.clas.abap": "Large Core Modules (3)",
+      "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": "Parameter Forwarders Files",
+      "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": "Parameter Forwarders Files",
+      "abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap": "Large Core Modules",
+      "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": "Parameter Forwarders Files",
+      "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": "Large Core Modules (3)",
+      "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": "Large Core Modules (2)",
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": "Large Core Modules (3)",
+      "abap/abap2xlsx/src_zcl_excel_style.clas.abap": "Parameter Forwarders Files",
+      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": "Large Core Modules",
+      "abap/abap2xlsx/src_zif_excel_book_protection.intf.abap": "Declarative / Non-Code",
+      "abap/abap2xlsx/src_zif_excel_sheet_printsettings.intf.abap": "Declarative / Non-Code",
+      "abap/abap2xlsx/test_cl_excel_test.clas.abap": "Compute Cores Files",
+      "abap/abap2xlsx/test_cl_excel_test.clas.testclasses.abap": "Interface Declarations Files"
+    },
+    "abap/abapGit": {
+      "abap/abapGit/package.devc.xml": "Data / Markup / Trivial",
+      "abap/abapGit/zabapgit.prog.abap": "Declarative / Non-Code",
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": "Large Core Modules",
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": "Many-Argument Workhorses Files",
+      "abap/abapGit/zcl_abapgit_http_client.clas.abap": "Large Core Modules",
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": "Large Core Modules (3)",
+      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": "Large Core Modules (3)",
+      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": "Large Core Modules"
+    },
+    "abap/abapgit_objects_core": {
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap": "Data / Markup / Trivial",
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap": "Data / Markup / Trivial",
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": "Large Core Modules",
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": "Large Core Modules",
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": "Many-Argument Workhorses Files",
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": "Interface Declarations Files",
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": "Many-Argument Workhorses Files",
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": "Large Core Modules",
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": "Many-Argument Workhorses Files",
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": "Large Core Modules"
+    },
+    "abap/abapgit_ui_pages": {
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": "Large Core Modules",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": "Many-Argument Workhorses Files",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": "Large Core Modules (2)",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": "Large Core Modules",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": "Large Core Modules (3)",
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": "Large Core Modules",
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": "Large Core Modules (2)",
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": "Large Core Modules",
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": "Many-Argument Workhorses Files",
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": "Large Core Modules (3)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "abap"
+}

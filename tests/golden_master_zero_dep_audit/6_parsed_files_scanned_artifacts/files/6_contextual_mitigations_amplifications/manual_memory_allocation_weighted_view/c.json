@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "c/doom": {
+      "c/doom/d_main.c": 8,
+      "c/doom/w_wad.c": 2
+    },
+    "c/sqlite": {
+      "c/sqlite/lemon.c": 1
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Manual Memory Allocation (Weighted View)"
+  ],
+  "shard": "c"
+}

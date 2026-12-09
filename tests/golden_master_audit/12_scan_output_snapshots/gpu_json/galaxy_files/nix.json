@@ -1,0 +1,25 @@
+{
+  "items": {
+    "nix/SOURCES.md": "4f9cfb903a24",
+    "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": "f07e2bbbe13a",
+    "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": "fa8ddb8431d0",
+    "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": "c8195bbe124a",
+    "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": "4df21d145f4b",
+    "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": "d02d5b89d0fd",
+    "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": "189bb1b52d1a",
+    "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": "183c3141f676",
+    "nix/bun/LICENSE.md": "896abe8a1ac3",
+    "nix/bun/flake.nix": "4afe1d0a14b7",
+    "nix/bun/shell.nix": "8221bed8abb2",
+    "nix/ghostty/build.zig": "f9993e8274cf",
+    "nix/ghostty/default.nix": "fea1b8bb764f",
+    "nix/ghostty/flake.nix": "ea9e65396aa2",
+    "nix/ghostty/shell.nix": "7c338bb58717"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "nix"
+}

@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hlasm": {
+      "hlasm/PROVENANCE.md": -1.35,
+      "hlasm/SOURCES.md": -14.42
+    },
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": 109.22,
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": 138.1
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/A.hlasm": -169.09,
+      "hlasm/che4z_hlasm/AAAAA.hlasm": 77.93,
+      "hlasm/che4z_hlasm/B.hlasm": -49.27,
+      "hlasm/che4z_hlasm/BBBBB.hlasm": -140.61,
+      "hlasm/che4z_hlasm/CCCCC.hlasm": -65.38,
+      "hlasm/che4z_hlasm/NOTICE.md": -266.18,
+      "hlasm/che4z_hlasm/code_action_1.hlasm": -168.64,
+      "hlasm/che4z_hlasm/code_action_2.hlasm": -45.98,
+      "hlasm/che4z_hlasm/comments.hlasm": -216.57,
+      "hlasm/che4z_hlasm/factorial.hlasm": 90.55,
+      "hlasm/che4z_hlasm/forward_dependency.hlasm": -73.79,
+      "hlasm/che4z_hlasm/infinite.hlasm": -73.24,
+      "hlasm/che4z_hlasm/output.hlasm": 60.48,
+      "hlasm/che4z_hlasm/remote.hlasm": -31.8,
+      "hlasm/che4z_hlasm/remote2.hlasm": -152.48,
+      "hlasm/che4z_hlasm/tutorial.hlasm": -96.87,
+      "hlasm/che4z_hlasm/virtual_file.hlasm": -204.39
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": 97.44,
+      "hlasm/zecs/ZECSNC.asm": 78.57
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": 61.4,
+      "hlasm/zopeneditor_sample/REGISTRS.asm": 64.37
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "hlasm"
+}

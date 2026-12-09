@@ -1,0 +1,21 @@
+{
+  "items": {
+    "csd/SOURCES.md": "68e924615c3c",
+    "csd/carddemo/CARDDEMO.CSD": "d34c8b20fa95",
+    "csd/carddemo/CRDDEMO2.csd": "35f435154bbe",
+    "csd/carddemo/CRDDEMOD.csd": "a9ed46487626",
+    "csd/carddemo/CRDDEMOM.csd": "04d28c46e553",
+    "csd/carddemo/NOTICE": "510938cbba5e",
+    "csd/carddemo/PROVENANCE.md": "6b3609782d6d",
+    "csd/cbsa/BANK.csd": "08c4afe02e65",
+    "csd/cbsa/PROVENANCE.md": "f2f397ba6da5",
+    "csd/z_sms_gateway/PROVENANCE.md": "c6bd2c57e0a5",
+    "csd/z_sms_gateway/ZSMSCSD.csd": "d391571b5701"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "csd"
+}

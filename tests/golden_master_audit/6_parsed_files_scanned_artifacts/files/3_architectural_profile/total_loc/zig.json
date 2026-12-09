@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": 15
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": 74,
+      "zig/bun/MimallocArena.zig": 273,
+      "zig/bun/Parser.zig": 1628,
+      "zig/bun/comptime_string_map.zig": 560,
+      "zig/bun/napi.zig": 2556
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": 798,
+      "zig/mach/StringTable.zig": 109,
+      "zig/mach/collision.zig": 825,
+      "zig/mach/graph.zig": 653,
+      "zig/mach/main.zig": 12,
+      "zig/mach/module.zig": 1021,
+      "zig/mach/testing.zig": 224,
+      "zig/mach/win32.zig": 4254
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": 1007,
+      "zig/tigerbeetle/build.zig": 2294,
+      "zig/tigerbeetle/build_multiversion.zig": 809,
+      "zig/tigerbeetle/cluster.zig": 1199,
+      "zig/tigerbeetle/config.zig": 296,
+      "zig/tigerbeetle/constants.zig": 790,
+      "zig/tigerbeetle/copyhound.zig": 203,
+      "zig/tigerbeetle/counting_allocator.zig": 73,
+      "zig/tigerbeetle/direction.zig": 121,
+      "zig/tigerbeetle/download.sh": 128,
+      "zig/tigerbeetle/download.win.ps1": 69,
+      "zig/tigerbeetle/state_machine.zig": 5049
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": 8171,
+      "zig/zig/InternPool.zig": 13040,
+      "zig/zig/Sema.zig": 37746,
+      "zig/zig/Type.zig": 4357,
+      "zig/zig/Zcu.zig": 4802,
+      "zig/zig/main.zig": 7530
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": 273
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": 1346,
+      "zig/zls/DocumentStore.zig": 2059,
+      "zig/zls/Server.zig": 2030,
+      "zig/zls/analysis.zig": 7016,
+      "zig/zls/ast.zig": 1847,
+      "zig/zls/config_gen.zig": 1092,
+      "zig/zls/langref.html.in": 8436,
+      "zig/zls/print_ast.zig": 950
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "zig"
+}

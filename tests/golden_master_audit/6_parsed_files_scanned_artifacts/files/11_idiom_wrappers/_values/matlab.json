@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "matlab/eeglab": {
+      "matlab/eeglab/eeglab.m": [
+        {
+          "Call Sites": 17,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "mywhich",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 17,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "mywhich",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "matlab"
+}

@@ -1,0 +1,344 @@
+{
+  "groups": {
+    "yaml": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "yaml/SOURCES.md"
+      ]
+    },
+    "yaml/ansible": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 13.5,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "yaml/ansible/COPYING"
+      ]
+    },
+    "yaml/ansible/blocks": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 29.78,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "yaml/ansible/blocks/block_fail_tasks.yml",
+        "yaml/ansible/blocks/block_in_rescue.yml"
+      ]
+    },
+    "yaml/ansible/include_import_tasks/tasks": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 26.76,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "yaml/ansible/include_import_tasks/tasks/test_include_dupe_loop.yml",
+        "yaml/ansible/include_import_tasks/tasks/test_recursion.yml"
+      ]
+    },
+    "yaml/ansible/yaml_parsing": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 12.6,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "yaml/ansible/yaml_parsing/playbook.yml"
+      ]
+    },
+    "yaml/ansible/yaml_parsing/tasks": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 31.28,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "yaml/ansible/yaml_parsing/tasks/main.yml",
+        "yaml/ansible/yaml_parsing/tasks/unsafe.yml"
+      ]
+    },
+    "yaml/black_action": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "3.34%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "49.69%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "13.23%",
+        "Tech Debt Exposure": "13.58%",
+        "Testing Exposure": "2.34%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 8.44,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "yaml/black_action/action.yml"
+      ]
+    },
+    "yaml/grafana_compose": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 50.26,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 3,
+      "Files": [
+        "yaml/grafana_compose/docker_ha-test-unified-alerting_docker-compose.yaml",
+        "yaml/grafana_compose/frontend-service_docker-compose.yaml",
+        "yaml/grafana_compose/local_cdn_docker-compose.yaml"
+      ]
+    },
+    "yaml/moby_workflows": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.4%",
+        "Cognitive Load Exposure": "4.12%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "16.25%",
+        "Documentation Exposure": "35.79%",
+        "Error & Exception Exposure": "27.58%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "1.94%",
+        "Tech Debt Exposure": "25.78%",
+        "Testing Exposure": "2.34%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 222.62,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "18.2%",
+        "file_cluster_17": "9.1%",
+        "file_cluster_2": "72.7%"
+      },
+      "File Count": 11,
+      "Files": [
+        "yaml/moby_workflows/arm64.yml",
+        "yaml/moby_workflows/bin-image.yml",
+        "yaml/moby_workflows/buildkit.yml",
+        "yaml/moby_workflows/ci.yml",
+        "yaml/moby_workflows/codeql.yml",
+        "yaml/moby_workflows/labeler.yml",
+        "yaml/moby_workflows/test.yml",
+        "yaml/moby_workflows/validate-pr.yml",
+        "yaml/moby_workflows/vm.yml",
+        "yaml/moby_workflows/windows-2022.yml",
+        "yaml/moby_workflows/windows-2025.yml"
+      ]
+    },
+    "yaml/serenity_composite_actions": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "3.82%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "33.01%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "7.61%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.36%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 47.84,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 3,
+      "Files": [
+        "yaml/serenity_composite_actions/cache-restore_action.yml",
+        "yaml/serenity_composite_actions/cache-save_action.yml",
+        "yaml/serenity_composite_actions/setup_action.yml"
+      ]
+    },
+    "yaml/sqlmap_openapi": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "2.46%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 20.94,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "yaml/sqlmap_openapi/sqlmapapi.yaml"
+      ]
+    },
+    "yaml/vscode_workflows": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.92%",
+        "Cognitive Load Exposure": "8.17%",
+        "Commented Logic Exposure": "7.01%",
+        "Concurrency Exposure": "9.9%",
+        "Documentation Exposure": "92.06%",
+        "Error & Exception Exposure": "50.53%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.43%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "28.68%",
+        "Tech Debt Exposure": "4.59%",
+        "Testing Exposure": "29.94%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 570.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "7.1%",
+        "file_cluster_11": "21.4%",
+        "file_cluster_12": "35.7%",
+        "file_cluster_2": "28.6%",
+        "file_cluster_9": "7.1%"
+      },
+      "File Count": 14,
+      "Files": [
+        "yaml/vscode_workflows/LICENSE.txt",
+        "yaml/vscode_workflows/api-proposal-version-check.yml",
+        "yaml/vscode_workflows/copilot-setup-steps.yml",
+        "yaml/vscode_workflows/monaco-editor.yml",
+        "yaml/vscode_workflows/no-engineering-system-changes.yml",
+        "yaml/vscode_workflows/pr-darwin-test.yml",
+        "yaml/vscode_workflows/pr-linux-cli-test.yml",
+        "yaml/vscode_workflows/pr-linux-test.yml",
+        "yaml/vscode_workflows/pr-node-modules.yml",
+        "yaml/vscode_workflows/pr-win32-test.yml",
+        "yaml/vscode_workflows/pr.yml",
+        "yaml/vscode_workflows/screenshot-test.yml",
+        "yaml/vscode_workflows/sessions-e2e.yml",
+        "yaml/vscode_workflows/telemetry.yml"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "yaml"
+}

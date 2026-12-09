@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "perl": {
+      "perl/SOURCES.md": "SOURCES.md"
+    },
+    "perl/ack3_tests": {
+      "perl/ack3_tests/LICENSE.md": "LICENSE.md",
+      "perl/ack3_tests/file-permission.t": "file-permission.t"
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": "Auth.pm",
+      "perl/bugzilla/Bug.pm": "Bug.pm",
+      "perl/bugzilla/CGI.pm": "CGI.pm",
+      "perl/bugzilla/DB.pm": "DB.pm",
+      "perl/bugzilla/Requirements.pm": "Requirements.pm"
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": "ExifTool.pm",
+      "perl/exiftool/META.json": "META.json",
+      "perl/exiftool/Makefile.PL": "Makefile.PL",
+      "perl/exiftool/README": "README",
+      "perl/exiftool/RandomAccess.pm": "RandomAccess.pm",
+      "perl/exiftool/exiftool": "exiftool"
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": "IOLoop.pm",
+      "perl/mojo/Makefile.PL": "Makefile.PL",
+      "perl/mojo/Promise.pm": "Promise.pm",
+      "perl/mojo/Template.pm": "Template.pm",
+      "perl/mojo/WebSocket.pm": "WebSocket.pm"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": "AsyncLoop.pm",
+      "perl/spamassassin/Bayes.pm": "Bayes.pm",
+      "perl/spamassassin/HTML.pm": "HTML.pm",
+      "perl/spamassassin/Makefile.PL": "Makefile.PL",
+      "perl/spamassassin/Message.pm": "Message.pm",
+      "perl/spamassassin/Parser.pm": "Parser.pm",
+      "perl/spamassassin/PerMsgStatus.pm": "PerMsgStatus.pm",
+      "perl/spamassassin/SpamAssassin.pm": "SpamAssassin.pm"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "perl"
+}

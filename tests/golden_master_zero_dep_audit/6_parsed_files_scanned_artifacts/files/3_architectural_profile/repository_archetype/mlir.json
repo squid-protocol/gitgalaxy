@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "mlir": {
+      "mlir/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": "file_cluster_2",
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": "file_cluster_2"
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": "file_cluster_2"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "mlir"
+}

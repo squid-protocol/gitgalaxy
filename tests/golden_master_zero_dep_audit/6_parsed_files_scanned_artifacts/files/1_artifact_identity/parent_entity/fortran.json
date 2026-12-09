@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "fortran/wrf": {
+      "fortran/wrf/configure_reader.py": "object",
+      "fortran/wrf/sourcetree.py": "object"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Parent Entity"
+  ],
+  "shard": "fortran"
+}

@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": "Unknown Architect"
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": "Unknown Architect",
+      "matlab/eeglab/eeg_eval.m": "Arnaud Delorme, SCCN, INC, UCSD, 2005",
+      "matlab/eeglab/eeglab.m": "Arnaud Delorme and Scott Makeig, with substantial contributions",
+      "matlab/eeglab/eegobj.m": "Unknown Architect",
+      "matlab/eeglab/pop_loadset.m": "Arnaud Delorme, CNL / Salk Institute, 2001; SCCN/INC/UCSD, 2002",
+      "matlab/eeglab/runica.m": "Scott Makeig with contributions from Tony Bell, Te-Won Lee",
+      "matlab/eeglab/supergui.m": "Arnaud Delorme, CNL / Salk Institute, La Jolla, 2001"
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": "Unknown Architect",
+      "matlab/fieldtrip_core/ft_analysispipeline.m": "Unknown Architect",
+      "matlab/fieldtrip_core/ft_annotate.m": "Unknown Architect",
+      "matlab/fieldtrip_core/ft_anonymizedata.m": "Unknown Architect",
+      "matlab/fieldtrip_core/ft_appenddata.m": "Unknown Architect",
+      "matlab/fieldtrip_core/ft_appendfreq.m": "Unknown Architect",
+      "matlab/fieldtrip_core/ft_appendlayout.m": "Unknown Architect",
+      "matlab/fieldtrip_core/ft_appendsens.m": "Unknown Architect",
+      "matlab/fieldtrip_core/ft_appendsource.m": "Unknown Architect",
+      "matlab/fieldtrip_core/ft_appendspike.m": "Unknown Architect",
+      "matlab/fieldtrip_core/ft_appendtimelock.m": "Unknown Architect"
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": "Unknown Architect",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "matlab"
+}

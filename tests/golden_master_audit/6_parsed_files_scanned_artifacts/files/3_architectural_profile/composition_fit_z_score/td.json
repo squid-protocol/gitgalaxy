@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "td": {
+      "td/SOURCES.md": 0.0
+    },
+    "td/tensorflow/compiler/mlir/tfrt": {
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": 0.209,
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": -0.525
+    },
+    "td/tensorflow/core/ir": {
+      "td/tensorflow/core/ir/dialect.td": -0.358,
+      "td/tensorflow/core/ir/ops.td": 0.418
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Fit (Z-Score)"
+  ],
+  "shard": "td"
+}

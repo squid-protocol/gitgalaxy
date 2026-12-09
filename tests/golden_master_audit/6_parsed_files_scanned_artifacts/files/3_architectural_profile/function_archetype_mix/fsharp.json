@@ -1,0 +1,136 @@
+{
+  "groups": {
+    "fsharp": {
+      "fsharp/SOURCES.md": {}
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Auth.fs": {
+        "Callbacks & Closures": 9
+      },
+      "fsharp/giraffe_web/ComputationExpressions.fs": {
+        "Defensive Guards": 2,
+        "State Mutators": 4
+      },
+      "fsharp/giraffe_web/Core.fs": {
+        "Callbacks & Closures": 16,
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 9,
+        "Parameter Forwarders": 2,
+        "Stateful Encapsulated Methods": 1
+      },
+      "fsharp/giraffe_web/Csrf.fs": {
+        "Defensive Guards": 1
+      },
+      "fsharp/giraffe_web/DateTimeExtensions.fs": {
+        "State Mutators": 5
+      },
+      "fsharp/giraffe_web/EndpointRouting.fs": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 8,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 2,
+        "Generic / Templated Code": 4,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 6,
+        "Stateful Encapsulated Methods": 9,
+        "Type Conversions": 1
+      },
+      "fsharp/giraffe_web/FormatExpressions.fs": {
+        "Compute Cores": 8,
+        "Generic / Templated Code": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "fsharp/giraffe_web/Helpers.fs": {
+        "Parameter Forwarders": 8
+      },
+      "fsharp/giraffe_web/HttpContextExtensions.fs": {
+        "Compute Cores": 2,
+        "Defensive Guards": 6,
+        "Generic / Templated Code": 11,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 3,
+        "State Mutators": 14
+      },
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": {
+        "Parameter Forwarders": 41
+      },
+      "fsharp/giraffe_web/Json.fs": {
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 6
+      },
+      "fsharp/giraffe_web/Middleware.fs": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "State Mutators": 2
+      },
+      "fsharp/giraffe_web/ModelParser.fs": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 2,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2,
+        "State Mutators": 2
+      },
+      "fsharp/giraffe_web/ModelValidation.fs": {
+        "Generic / Templated Code": 1
+      },
+      "fsharp/giraffe_web/Negotiation.fs": {
+        "Callbacks & Closures": 2,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 1
+      },
+      "fsharp/giraffe_web/Preconditional.fs": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 2,
+        "Encapsulated Accessors": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 2,
+        "Stateful Encapsulated Methods": 4
+      },
+      "fsharp/giraffe_web/RequestLimitation.fs": {
+        "Defensive Guards": 3,
+        "Parameter Forwarders": 1
+      },
+      "fsharp/giraffe_web/ResponseCaching.fs": {
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 2
+      },
+      "fsharp/giraffe_web/Routing.fs": {
+        "Callbacks & Closures": 10,
+        "Compute Cores": 1,
+        "Defensive Guards": 3,
+        "Generic / Templated Code": 4,
+        "Parameter Forwarders": 1
+      },
+      "fsharp/giraffe_web/ShortGuid.fs": {
+        "Callbacks & Closures": 4
+      },
+      "fsharp/giraffe_web/Streaming.fs": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 3
+      },
+      "fsharp/giraffe_web/Xml.fs": {
+        "Generic / Templated Code": 1,
+        "Parameter Forwarders": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "fsharp"
+}

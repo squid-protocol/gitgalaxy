@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "makefile": {
+      "makefile/SOURCES.md": {}
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": {},
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": {},
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": {},
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": {},
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": {},
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": {}
+    },
+    "makefile/freebsd": {
+      "makefile/freebsd/COPYRIGHT": {},
+      "makefile/freebsd/Makefile": {
+        "I/O & Config Routines": 1
+      }
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/docs_Makefile": {},
+      "makefile/micropython_make/extmod_extmod.mk": {},
+      "makefile/micropython_make/py_dynruntime.mk": {
+        "I/O & Config Routines": 1,
+        "State Mutators": 1
+      },
+      "makefile/micropython_make/py_mkenv.mk": {
+        "Defensive Guards": 1
+      },
+      "makefile/micropython_make/py_mkrules.mk": {
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 1,
+        "State Mutators": 1
+      },
+      "makefile/micropython_make/py_py.mk": {
+        "I/O & Config Routines": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "makefile"
+}

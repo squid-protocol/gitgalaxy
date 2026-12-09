@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": "Markdown"
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": "Css",
+      "css/bootstrap_dist/bootstrap-reboot.css": "Css",
+      "css/bootstrap_dist/bootstrap.rtl.css": "Css"
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": "Css",
+      "css/cytoscape_docs/solarized_dark.css": "Css",
+      "css/cytoscape_docs/style.css": "Css"
+    },
+    "css/element": {
+      "css/element/common.css": "Css",
+      "css/element/fonts-baseline.css": "Css"
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": "Markdown",
+      "css/gutenberg_css_modules/block-theme-style.css": "Css",
+      "css/gutenberg_css_modules/button.module.css": "Css",
+      "css/gutenberg_css_modules/card.module.css": "Css",
+      "css/gutenberg_css_modules/tabs.module.css": "Css"
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": "Plaintext",
+      "css/mediawiki_resources/apihelp.css": "Css",
+      "css/mediawiki_resources/apisandbox.css": "Css",
+      "css/mediawiki_resources/diff.styles.print.css": "Css",
+      "css/mediawiki_resources/mediawiki.action.history.css": "Css",
+      "css/mediawiki_resources/toc.css": "Css"
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": "Css",
+      "css/odoo/icons-baseline.css": "Css"
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": "Css",
+      "css/tailwindcss_atrules/playground_vite_index.css": "Css",
+      "css/tailwindcss_atrules/preflight.css": "Css",
+      "css/tailwindcss_atrules/theme.css": "Css",
+      "css/tailwindcss_atrules/utilities.css": "Css"
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": "Css",
+      "css/threejs_app_ui/examples_main.css": "Css",
+      "css/threejs_app_ui/threejs-lessons.css": "Css"
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": "Plaintext"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "css"
+}

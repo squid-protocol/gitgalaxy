@@ -1,0 +1,28 @@
+{
+  "groups": {
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/async.nim": [
+        "import:nim/nim_stdlib/asyncfutures.nim",
+        "import:nim/nim_stdlib/asyncmacro.nim"
+      ],
+      "nim/nim_stdlib/asynchttpserver.nim": [
+        "import:nim/nim_stdlib/asyncnet.nim"
+      ],
+      "nim/nim_stdlib/asyncmacro.nim": [
+        "import:nim/nim_stdlib/asyncfutures.nim"
+      ],
+      "nim/nim_stdlib/asyncstreams.nim": [
+        "import:nim/nim_stdlib/asyncfutures.nim"
+      ],
+      "nim/nim_stdlib/colors.nim": [
+        "import:nim/nim_stdlib/algorithm.nim"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "nim"
+}

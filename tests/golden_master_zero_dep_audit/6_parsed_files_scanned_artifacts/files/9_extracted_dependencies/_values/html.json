@@ -1,0 +1,237 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": []
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": [],
+      "html/angular_adev_templates/app.component.html": [],
+      "html/angular_adev_templates/navigation.component.html": [],
+      "html/angular_adev_templates/playground.component.html": [],
+      "html/angular_adev_templates/update.component.html": []
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": [],
+      "html/baseline/control_standard.html": []
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": [
+        "CesiumViewer.css",
+        "CesiumViewer.js",
+        "favicon.ico"
+      ],
+      "html/cesium_sandcastle/HelloWorld.html": [
+        "../Build/CesiumUnminified/Cesium.js"
+      ],
+      "html/cesium_sandcastle/LICENSE.md": [],
+      "html/cesium_sandcastle/bucket.html": [
+        "../Sandcastle-client.js",
+        "../Sandcastle-header.js"
+      ],
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": [
+        "../../../Build/CesiumUnminified/Cesium.js",
+        "../Sandcastle-header.js",
+        "../load-cesium-es6.js"
+      ]
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": [],
+      "html/cpython_jinja/download.html": [],
+      "html/cpython_jinja/layout.html": [
+        "1)",
+        "https://analytics.python.org/js/script.file-downloads.outbound-links.js",
+        "https://docs.python.org/3/pagename.html",
+        "pathto('_static/changelog_search.js'",
+        "pathto('_static/rtd_switcher.js'"
+      ],
+      "html/cpython_jinja/search.html": [
+        "pathto('_static/glossary_search.js'",
+        "resource=True)"
+      ]
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": [],
+      "html/html5_boilerplate/dist_404.html": [],
+      "html/html5_boilerplate/dist_index.html": [
+        "/favicon.ico",
+        "/icon.svg",
+        "css/style.css",
+        "icon.png",
+        "js/app.js",
+        "site.webmanifest"
+      ],
+      "html/html5_boilerplate/src_404.html": [],
+      "html/html5_boilerplate/src_index.html": [
+        "/favicon.ico",
+        "/icon.svg",
+        "css/style.css",
+        "icon.png",
+        "js/app.js",
+        "site.webmanifest"
+      ]
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": [],
+      "html/jquery_test_fixtures/csp-nonce.html": [
+        "../jquery.js",
+        "csp-nonce.js",
+        "iframeTest.js"
+      ],
+      "html/jquery_test_fixtures/iframe.html": [],
+      "html/jquery_test_fixtures/name.html": [],
+      "html/jquery_test_fixtures/qunit-fixture.html": [],
+      "html/jquery_test_fixtures/table.html": [
+        "../../jquery.js",
+        "../iframeTest.js"
+      ],
+      "html/jquery_test_fixtures/trusted-html.html": [
+        "../../dist/jquery.min.js",
+        "iframeTest.js"
+      ]
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": [],
+      "html/odoo_mako/mako_footer.html": [],
+      "html/odoo_mako/mako_header.html": [
+        "$css_path/mako_template.css"
+      ],
+      "html/odoo_mako/status_display.html": [
+        "/iot_drivers/static/src/app/css/status_display.css",
+        "/iot_drivers/static/src/app/status.js",
+        "/web/static/lib/bootstrap/dist/css/bootstrap.css",
+        "/web/static/lib/owl/owl.js",
+        "/web/static/src/libs/fontawesome/css/font-awesome.css"
+      ]
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": [],
+      "html/playwright_dom_fixtures/dynamic-oopif.html": [],
+      "html/playwright_dom_fixtures/headings.html": [],
+      "html/playwright_dom_fixtures/historyapi.html": [],
+      "html/playwright_dom_fixtures/overflow-large.html": [],
+      "html/playwright_dom_fixtures/window-stop.html": [
+        "./module.js"
+      ]
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": [],
+      "html/polyglot_emscripten/pyrepl_index.html": [
+        "https://unpkg.com/xterm@4.18.0/css/xterm.css",
+        "src.mjs"
+      ]
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": [],
+      "html/polyglot_odoo/database_manager.qweb.html": [
+        "/web/static/img/favicon.ico",
+        "/web/static/lib/bootstrap/dist/css/bootstrap.css",
+        "/web/static/lib/bootstrap/js/dist/base-component.js",
+        "/web/static/lib/bootstrap/js/dist/dom/data.js",
+        "/web/static/lib/bootstrap/js/dist/dom/event-handler.js",
+        "/web/static/lib/bootstrap/js/dist/dom/manipulator.js",
+        "/web/static/lib/bootstrap/js/dist/dom/selector-engine.js",
+        "/web/static/lib/bootstrap/js/dist/modal.js",
+        "/web/static/lib/bootstrap/js/dist/util/backdrop.js",
+        "/web/static/lib/bootstrap/js/dist/util/component-functions.js",
+        "/web/static/lib/bootstrap/js/dist/util/config.js",
+        "/web/static/lib/bootstrap/js/dist/util/focustrap.js",
+        "/web/static/lib/bootstrap/js/dist/util/index.js",
+        "/web/static/lib/bootstrap/js/dist/util/scrollbar.js",
+        "/web/static/src/libs/fontawesome/css/font-awesome.css",
+        "/web/static/src/public/database_manager.js"
+      ]
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": [],
+      "html/polyglot_vscode/vscode_builtin.html": [
+        "browser-main.js"
+      ]
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": [
+        "../dist/reveal.css",
+        "../dist/reveal.js",
+        "../dist/theme/black.css"
+      ],
+      "html/revealjs_decks/auto-animate.html": [
+        "../dist/plugin/highlight.js",
+        "../dist/plugin/highlight/monokai.css",
+        "../dist/reveal.css",
+        "../dist/reveal.js",
+        "../dist/theme/black.css"
+      ],
+      "html/revealjs_decks/barebones.html": [
+        "../dist/reveal.css",
+        "../dist/reveal.js"
+      ],
+      "html/revealjs_decks/demo.html": [
+        "dist/plugin/highlight.js",
+        "dist/plugin/highlight/monokai.css",
+        "dist/plugin/markdown.js",
+        "dist/plugin/notes.js",
+        "dist/plugin/search.js",
+        "dist/plugin/zoom.js",
+        "dist/reset.css",
+        "dist/reveal.css",
+        "dist/reveal.js",
+        "dist/theme/black.css"
+      ],
+      "html/revealjs_decks/math.html": [
+        "../dist/plugin/math.js",
+        "../dist/reveal.css",
+        "../dist/reveal.js",
+        "../dist/theme/night.css"
+      ]
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": [
+        "main.css"
+      ],
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": [
+        "main.css"
+      ],
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": [
+        "main.css"
+      ],
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": [
+        "main.css"
+      ],
+      "html/threejs_shader_examples/webgl_custom_attributes.html": [
+        "main.css"
+      ]
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": [],
+      "html/vscode_webviews/build_builtin_index.html": [
+        "browser-main.js"
+      ],
+      "html/vscode_webviews/github_auth_media_index.html": [
+        "auth.css"
+      ],
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": [],
+      "html/vscode_webviews/webview_pre_index.html": [
+        "browser-main.js"
+      ],
+      "html/vscode_webviews/workbench.html": [
+        "WORKBENCH_NLS_FALLBACK_URL",
+        "WORKBENCH_NLS_URL",
+        "WORKBENCH_WEB_BASE_URL/out/vs/code/browser/workbench/workbench.css",
+        "WORKBENCH_WEB_BASE_URL/out/vs/code/browser/workbench/workbench.js",
+        "WORKBENCH_WEB_BASE_URL/resources/server/code-192.png",
+        "WORKBENCH_WEB_BASE_URL/resources/server/favicon.ico",
+        "WORKBENCH_WEB_BASE_URL/resources/server/manifest.json"
+      ]
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": [],
+      "html/wordpress_blocks/index.html": [],
+      "html/wordpress_blocks/page.html": [],
+      "html/wordpress_blocks/search.html": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "html"
+}

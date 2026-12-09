@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": "utf-8"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": "utf-8",
+      "nim/nim_stdlib/async.nim": "utf-8",
+      "nim/nim_stdlib/asyncfile.nim": "utf-8",
+      "nim/nim_stdlib/asyncfutures.nim": "utf-8",
+      "nim/nim_stdlib/asynchttpserver.nim": "utf-8",
+      "nim/nim_stdlib/asyncmacro.nim": "utf-8",
+      "nim/nim_stdlib/asyncnet.nim": "utf-8",
+      "nim/nim_stdlib/asyncstreams.nim": "utf-8",
+      "nim/nim_stdlib/base64.nim": "utf-8",
+      "nim/nim_stdlib/bitops.nim": "utf-8",
+      "nim/nim_stdlib/browsers.nim": "utf-8",
+      "nim/nim_stdlib/cgi.nim": "utf-8",
+      "nim/nim_stdlib/collections_chains.nim": "utf-8",
+      "nim/nim_stdlib/collections_critbits.nim": "utf-8",
+      "nim/nim_stdlib/collections_deques.nim": "utf-8",
+      "nim/nim_stdlib/collections_hashcommon.nim": "utf-8",
+      "nim/nim_stdlib/collections_heapqueue.nim": "utf-8",
+      "nim/nim_stdlib/collections_intsets.nim": "utf-8",
+      "nim/nim_stdlib/collections_lists.nim": "utf-8",
+      "nim/nim_stdlib/collections_rtarrays.nim": "utf-8",
+      "nim/nim_stdlib/collections_sequtils.nim": "utf-8",
+      "nim/nim_stdlib/collections_setimpl.nim": "utf-8",
+      "nim/nim_stdlib/collections_sets.nim": "utf-8",
+      "nim/nim_stdlib/collections_sharedlist.nim": "utf-8",
+      "nim/nim_stdlib/collections_sharedtables.nim": "utf-8",
+      "nim/nim_stdlib/collections_tableimpl.nim": "utf-8",
+      "nim/nim_stdlib/colors.nim": "utf-8",
+      "nim/nim_stdlib/complex.nim": "utf-8",
+      "nim/nim_stdlib/concurrency_atomics.nim": "utf-8",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "utf-8",
+      "nim/nim_stdlib/copying.txt": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "nim"
+}

@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "cobol/gnucobol_internals": {
+      "cobol/gnucobol_internals/numeric.c": [
+        {
+          "Call Sites": 7,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "cob_gmp_free",
+          "Rule": "memory_alloc",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "cobol"
+}

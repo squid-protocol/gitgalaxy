@@ -1,0 +1,147 @@
+{
+  "groups": {
+    "elixir": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "elixir/SOURCES.md"
+      ]
+    },
+    "elixir/elixir_stdlib": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.76%",
+        "Cognitive Load Exposure": "14.76%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "9.24%",
+        "Documentation Exposure": "88.54%",
+        "Error & Exception Exposure": "5.99%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "1.59%",
+        "Tech Debt Exposure": "15.38%",
+        "Testing Exposure": "50.9%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 3455.48,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_13": "6.2%",
+        "file_cluster_15": "43.8%",
+        "file_cluster_16": "50.0%"
+      },
+      "File Count": 16,
+      "Files": [
+        "elixir/elixir_stdlib/access.ex",
+        "elixir/elixir_stdlib/agent.ex",
+        "elixir/elixir_stdlib/agent_server.ex",
+        "elixir/elixir_stdlib/application.ex",
+        "elixir/elixir_stdlib/atom.ex",
+        "elixir/elixir_stdlib/base.ex",
+        "elixir/elixir_stdlib/behaviour.ex",
+        "elixir/elixir_stdlib/bitwise.ex",
+        "elixir/elixir_stdlib/calendar.ex",
+        "elixir/elixir_stdlib/calendar_date.ex",
+        "elixir/elixir_stdlib/calendar_date_range.ex",
+        "elixir/elixir_stdlib/calendar_duration.ex",
+        "elixir/elixir_stdlib/calendar_naive_datetime.ex",
+        "elixir/elixir_stdlib/calendar_time.ex",
+        "elixir/elixir_stdlib/calendar_time_zone_database.ex",
+        "elixir/elixir_stdlib/code_fragment.ex"
+      ]
+    },
+    "elixir/elixir_tests": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "29.8%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "29.36%",
+        "Documentation Exposure": "50.0%",
+        "Error & Exception Exposure": "14.37%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "14.3%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 116.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_10": "50.0%",
+        "file_cluster_12": "25.0%",
+        "file_cluster_2": "25.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "elixir/elixir_tests/access_test.exs",
+        "elixir/elixir_tests/agent_test.exs",
+        "elixir/elixir_tests/application_test.exs",
+        "elixir/elixir_tests/atom_test.exs"
+      ]
+    },
+    "elixir/phoenix_framework": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "14.17%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "27.64%",
+        "Documentation Exposure": "55.01%",
+        "Error & Exception Exposure": "9.79%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.43%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "4.9%",
+        "Tech Debt Exposure": "39.58%",
+        "Testing Exposure": "35.5%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1324.9,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "7.1%",
+        "file_cluster_11": "7.1%",
+        "file_cluster_15": "35.7%",
+        "file_cluster_16": "42.9%",
+        "file_cluster_2": "7.1%"
+      },
+      "File Count": 14,
+      "Files": [
+        "elixir/phoenix_framework/LICENSE.md",
+        "elixir/phoenix_framework/channel.ex",
+        "elixir/phoenix_framework/channel_server.ex",
+        "elixir/phoenix_framework/code_reloader_mix_listener.ex",
+        "elixir/phoenix_framework/code_reloader_proxy.ex",
+        "elixir/phoenix_framework/code_reloader_server.ex",
+        "elixir/phoenix_framework/config.ex",
+        "elixir/phoenix_framework/controller_pipeline.ex",
+        "elixir/phoenix_framework/debug.ex",
+        "elixir/phoenix_framework/digester.ex",
+        "elixir/phoenix_framework/digester_compressor.ex",
+        "elixir/phoenix_framework/digester_gzip.ex",
+        "elixir/phoenix_framework/endpoint.ex",
+        "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "elixir"
+}

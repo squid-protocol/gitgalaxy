@@ -1,0 +1,66 @@
+{
+  "groups": {
+    "csharp": {
+      "csharp/SOURCES.md": "Markdown"
+    },
+    "csharp/powershell_commands_utility": {
+      "csharp/powershell_commands_utility/LICENSE.txt": "Plaintext",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": "Csharp",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": "Csharp",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": "Csharp",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": "Csharp",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": "Csharp",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": "Csharp",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": "Csharp",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": "Csharp",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": "Csharp",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": "Csharp",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": "Csharp",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": "Csharp"
+    },
+    "csharp/powertoys_common": {
+      "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": "Csharp",
+      "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": "Csharp",
+      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": "Csharp",
+      "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": "Csharp",
+      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": "Csharp",
+      "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": "Csharp",
+      "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": "Csharp",
+      "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": "Csharp",
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": "Csharp",
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": "Csharp",
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": "Csharp",
+      "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": "Csharp"
+    },
+    "csharp/roslyn": {
+      "csharp/roslyn/CSharpCompilation.cs": "Csharp",
+      "csharp/roslyn/CSharpSyntaxTree.cs": "Csharp",
+      "csharp/roslyn/DiagnosticAnalyzer.cs": "Csharp",
+      "csharp/roslyn/LanguageParser.cs": "Csharp",
+      "csharp/roslyn/License.txt": "Plaintext",
+      "csharp/roslyn/MethodCompiler.cs": "Csharp",
+      "csharp/roslyn/Workspace.cs": "Csharp"
+    },
+    "csharp/runtime_linq": {
+      "csharp/runtime_linq/LICENSE.TXT": "Plaintext",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": "Csharp",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": "Csharp",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": "Csharp",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": "Csharp",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": "Csharp",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": "Csharp",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": "Csharp",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": "Csharp",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": "Csharp",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": "Csharp",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": "Csharp",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": "Csharp"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "csharp"
+}

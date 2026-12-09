@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": 14
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": 83,
+      "cpp/NVDA/__init__.py": 2794,
+      "cpp/NVDA/braille.py": 4054,
+      "cpp/NVDA/contributors.txt": 243,
+      "cpp/NVDA/copying.txt": 1034,
+      "cpp/NVDA/core.py": 1198,
+      "cpp/NVDA/ensureuv.ps1": 119,
+      "cpp/NVDA/espeak.py": 497,
+      "cpp/NVDA/inProcess.cpp": 196,
+      "cpp/NVDA/nvdaControllerInternal.cpp": 92,
+      "cpp/NVDA/readme.md": 40,
+      "cpp/NVDA/storage.cpp": 1247
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": 390,
+      "cpp/godot/DONORS.md": 355,
+      "cpp/godot/LICENSE.txt": 21,
+      "cpp/godot/editor_node.cpp": 9612,
+      "cpp/godot/editor_node.h": 1062,
+      "cpp/godot/gdscript_vm.cpp": 4040,
+      "cpp/godot/main.cpp": 5377,
+      "cpp/godot/main.h": 104,
+      "cpp/godot/node.cpp": 4263,
+      "cpp/godot/node.h": 945,
+      "cpp/godot/object.cpp": 2567,
+      "cpp/godot/object.h": 1155,
+      "cpp/godot/rendering_server_default.cpp": 476,
+      "cpp/godot/rendering_server_default.h": 1244,
+      "cpp/godot/variant.cpp": 3582,
+      "cpp/godot/variant.h": 985
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": 4731,
+      "cpp/mlir/glob_lit_test.bzl": 164,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 51,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 540,
+      "cpp/mlir/stablehlo.cc": 26,
+      "cpp/mlir/tf_mlir_opt_main.cc": 72,
+      "cpp/mlir/tf_tfl_translate.cc": 293
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": 1194,
+      "cpp/powertoys/FancyZones.h": 52,
+      "cpp/powertoys/ImageResizerExt.cpp": 55,
+      "cpp/powertoys/centralized_kb_hook.cpp": 277,
+      "cpp/powertoys/logger.cpp": 119,
+      "cpp/powertoys/main.cpp": 644,
+      "cpp/powertoys/powertoy_module.h": 63
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 58,
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 186
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "cpp"
+}

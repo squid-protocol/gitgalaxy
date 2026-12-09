@@ -1,0 +1,169 @@
+{
+  "groups": {
+    "fsharp": {
+      "fsharp/SOURCES.md": []
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Auth.fs": [
+        "Microsoft.AspNetCore.Authentication",
+        "Microsoft.AspNetCore.Authorization",
+        "Microsoft.AspNetCore.Http",
+        "System",
+        "System.Security.Claims"
+      ],
+      "fsharp/giraffe_web/ComputationExpressions.fs": [],
+      "fsharp/giraffe_web/Core.fs": [
+        "Giraffe.ViewEngine",
+        "Microsoft.AspNetCore.Http",
+        "Microsoft.Extensions.Logging",
+        "Microsoft.Net.Http.Headers",
+        "System",
+        "System.Globalization",
+        "System.Text",
+        "System.Threading.Tasks"
+      ],
+      "fsharp/giraffe_web/Csrf.fs": [
+        "Microsoft.AspNetCore.Antiforgery",
+        "Microsoft.AspNetCore.Http",
+        "Microsoft.Extensions.Logging",
+        "System",
+        "System.Security.Cryptography",
+        "System.Text",
+        "System.Threading.Tasks"
+      ],
+      "fsharp/giraffe_web/DateTimeExtensions.fs": [
+        "System",
+        "System.Runtime.CompilerServices"
+      ],
+      "fsharp/giraffe_web/EndpointRouting.fs": [
+        "FSharp.Core",
+        "Giraffe",
+        "Microsoft.AspNetCore.Builder",
+        "Microsoft.AspNetCore.Http",
+        "Microsoft.AspNetCore.Routing",
+        "Microsoft.Extensions.Primitives",
+        "Microsoft.FSharp.Reflection",
+        "System",
+        "System.Collections.Generic",
+        "System.Net",
+        "System.Runtime.CompilerServices",
+        "System.Threading.Tasks"
+      ],
+      "fsharp/giraffe_web/FormatExpressions.fs": [
+        "FSharp.Core",
+        "Microsoft.FSharp.Reflection",
+        "System",
+        "System.Text.RegularExpressions"
+      ],
+      "fsharp/giraffe_web/Helpers.fs": [
+        "Microsoft.IO",
+        "System",
+        "System.IO"
+      ],
+      "fsharp/giraffe_web/HttpContextExtensions.fs": [
+        "Giraffe.ViewEngine",
+        "Microsoft.AspNetCore.Hosting",
+        "Microsoft.AspNetCore.Http",
+        "Microsoft.AspNetCore.Http.Extensions",
+        "Microsoft.Extensions.Logging",
+        "Microsoft.Extensions.Primitives",
+        "Microsoft.Net.Http.Headers",
+        "System",
+        "System.Globalization",
+        "System.IO",
+        "System.Runtime.CompilerServices",
+        "System.Text"
+      ],
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": [],
+      "fsharp/giraffe_web/Json.fs": [
+        "System",
+        "System.IO",
+        "System.Text.Json",
+        "System.Text.Json.Serialization",
+        "System.Threading.Tasks"
+      ],
+      "fsharp/giraffe_web/Middleware.fs": [
+        "Microsoft.AspNetCore.Builder",
+        "Microsoft.AspNetCore.Http",
+        "Microsoft.Extensions.DependencyInjection",
+        "Microsoft.Extensions.DependencyInjection.Extensions",
+        "Microsoft.Extensions.Logging",
+        "Microsoft.IO",
+        "System",
+        "System.Runtime.CompilerServices",
+        "System.Threading.Tasks"
+      ],
+      "fsharp/giraffe_web/ModelParser.fs": [
+        "Microsoft.Extensions.Primitives",
+        "Microsoft.FSharp.Reflection",
+        "System",
+        "System.Collections.Generic",
+        "System.ComponentModel",
+        "System.Globalization",
+        "System.Reflection",
+        "System.Text.RegularExpressions"
+      ],
+      "fsharp/giraffe_web/ModelValidation.fs": [],
+      "fsharp/giraffe_web/Negotiation.fs": [
+        "Microsoft.AspNetCore.Http",
+        "System",
+        "System.Collections.Generic",
+        "System.Runtime.CompilerServices"
+      ],
+      "fsharp/giraffe_web/Preconditional.fs": [
+        "Microsoft.AspNetCore.Http",
+        "Microsoft.AspNetCore.Http.Headers",
+        "Microsoft.Extensions.Primitives",
+        "Microsoft.Net.Http.Headers",
+        "System",
+        "System.Linq",
+        "System.Runtime.CompilerServices"
+      ],
+      "fsharp/giraffe_web/RequestLimitation.fs": [
+        "Microsoft.AspNetCore.Http",
+        "System"
+      ],
+      "fsharp/giraffe_web/ResponseCaching.fs": [
+        "Microsoft.AspNetCore.Http",
+        "Microsoft.AspNetCore.ResponseCaching",
+        "Microsoft.Extensions.Primitives",
+        "Microsoft.Net.Http.Headers",
+        "System"
+      ],
+      "fsharp/giraffe_web/Routing.fs": [
+        "Giraffe.FormatExpressions",
+        "Microsoft.AspNetCore.Http",
+        "Microsoft.Extensions.Primitives",
+        "System",
+        "System.Collections.Generic",
+        "System.Text.RegularExpressions"
+      ],
+      "fsharp/giraffe_web/ShortGuid.fs": [
+        "System"
+      ],
+      "fsharp/giraffe_web/Streaming.fs": [
+        "Microsoft.AspNetCore.Http",
+        "Microsoft.AspNetCore.Http.Extensions",
+        "Microsoft.Extensions.Primitives",
+        "Microsoft.Net.Http.Headers",
+        "System",
+        "System.Collections.Generic",
+        "System.IO",
+        "System.Linq",
+        "System.Runtime.CompilerServices"
+      ],
+      "fsharp/giraffe_web/Xml.fs": [
+        "Microsoft.IO",
+        "System.IO",
+        "System.Text",
+        "System.Xml",
+        "System.Xml.Serialization"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "fsharp"
+}

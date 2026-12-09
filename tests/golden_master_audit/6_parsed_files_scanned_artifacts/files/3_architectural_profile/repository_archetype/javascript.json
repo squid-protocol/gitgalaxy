@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": "file_cluster_10",
+      "javascript/cesium_particle_emitters/LICENSE.md": "Static: Literature & Documentation"
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": "file_cluster_15"
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": "Static: Literature & Documentation",
+      "javascript/jquery/ajax.js": "file_cluster_6",
+      "javascript/jquery/buildFragment.js": "file_cluster_1",
+      "javascript/jquery/core.js": "file_cluster_4",
+      "javascript/jquery/css.js": "file_cluster_6",
+      "javascript/jquery/deferred.js": "file_cluster_6",
+      "javascript/jquery/event.js": "file_cluster_4",
+      "javascript/jquery/tokenize.js": "file_cluster_1"
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": "file_cluster_9",
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "file_cluster_2",
+      "javascript/node_tls_security_tests/test-fs-lchown.js": "file_cluster_10",
+      "javascript/node_tls_security_tests/test-https-host-headers.js": "file_cluster_2",
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "file_cluster_2",
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": "file_cluster_10",
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "file_cluster_10"
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": "file_cluster_8",
+      "javascript/react/ReactFiberBeginWork.js": "file_cluster_6",
+      "javascript/react/ReactFiberWorkLoop.js": "file_cluster_4",
+      "javascript/react/ReactFlightServer.js": "file_cluster_4",
+      "javascript/react/ReactSymbols.js": "file_cluster_9",
+      "javascript/react/build.js": "file_cluster_6"
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": "file_cluster_9"
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": "file_cluster_15",
+      "javascript/threejs/Editor.js": "file_cluster_15",
+      "javascript/threejs/GLTFLoader.js": "file_cluster_4",
+      "javascript/threejs/Matrix4.js": "file_cluster_15",
+      "javascript/threejs/Nodes.js": "file_cluster_2",
+      "javascript/threejs/WebGLProgram.js": "file_cluster_15",
+      "javascript/threejs/WebGLRenderer.js": "file_cluster_4"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "javascript"
+}

@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "javascript/react": {
+      "javascript/react/ReactFlightServer.js": [
+        {
+          "Call Sites": 6,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "throwTaintViolation",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ],
+      "javascript/react/build.js": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "runShellCommand",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "javascript"
+}

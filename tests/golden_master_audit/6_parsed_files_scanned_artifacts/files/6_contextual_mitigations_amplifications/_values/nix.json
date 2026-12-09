@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "nix": {
+      "nix/SOURCES.md": "None Detected"
+    },
+    "nix/angular_nix": {
+      "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": "None Detected",
+      "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": "None Detected",
+      "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": "None Detected",
+      "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": "None Detected",
+      "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": "None Detected",
+      "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": "None Detected",
+      "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": "None Detected"
+    },
+    "nix/bun": {
+      "nix/bun/LICENSE.md": "None Detected",
+      "nix/bun/flake.nix": "None Detected",
+      "nix/bun/shell.nix": "None Detected"
+    },
+    "nix/ghostty": {
+      "nix/ghostty/default.nix": "None Detected",
+      "nix/ghostty/flake.nix": "None Detected",
+      "nix/ghostty/shell.nix": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "nix"
+}

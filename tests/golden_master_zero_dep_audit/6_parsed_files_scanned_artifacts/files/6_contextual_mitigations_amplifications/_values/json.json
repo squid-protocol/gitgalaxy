@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": "None Detected"
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": "None Detected"
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": "None Detected",
+      "json/kafka/message/SaslAuthenticateRequest.json": "None Detected",
+      "json/kafka/message/VoteRequest.json": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "json"
+}

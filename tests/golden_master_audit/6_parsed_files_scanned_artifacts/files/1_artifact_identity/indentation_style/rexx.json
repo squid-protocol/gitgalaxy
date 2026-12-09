@@ -1,0 +1,74 @@
+{
+  "groups": {
+    "rexx": {
+      "rexx/PROVENANCE.md": "Neutral / No Indentation",
+      "rexx/SOURCES.md": "Neutral / No Indentation"
+    },
+    "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": "Spaces",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": "Spaces"
+    },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_cust1.rexx": "Spaces",
+      "rexx/genapp_rexx/base_exec_mac1.rexx": "Spaces"
+    },
+    "rexx/hercules_390_hyperion": {
+      "rexx/hercules_390_hyperion/COPYRIGHT": "Neutral / No Indentation",
+      "rexx/hercules_390_hyperion/sample.rexx": "Spaces"
+    },
+    "rexx/hercules_hyperion": {
+      "rexx/hercules_hyperion/COPYRIGHT": "Neutral / No Indentation",
+      "rexx/hercules_hyperion/cmpsc.rexx": "Spaces",
+      "rexx/hercules_hyperion/hbasic1.rexx": "Spaces",
+      "rexx/hercules_hyperion/hcommand.rexx": "Spaces",
+      "rexx/hercules_hyperion/hexecio.rexx": "Spaces",
+      "rexx/hercules_hyperion/hlinein.rexx": "Mixed (75.0% Spaces / 25.0% Tabs)",
+      "rexx/hercules_hyperion/hrecurs.rexx": "Spaces"
+    },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/LICENSE.md": "Neutral / No Indentation",
+      "rexx/ibm_z_zos/bpxget.rexx": "Spaces",
+      "rexx/ibm_z_zos/bpxput.rexx": "Spaces",
+      "rexx/ibm_z_zos/bpxwtabs.rexx": "Spaces",
+      "rexx/ibm_z_zos/colonies.rexx": "Spaces",
+      "rexx/ibm_z_zos/devinfo.rexx": "Spaces",
+      "rexx/ibm_z_zos/domchk.rexx": "Spaces",
+      "rexx/ibm_z_zos/ftpget.rexx": "Spaces",
+      "rexx/ibm_z_zos/i.rexx": "Spaces",
+      "rexx/ibm_z_zos/jobwait.rexx": "Spaces",
+      "rexx/ibm_z_zos/rangelks.rexx": "Spaces",
+      "rexx/ibm_z_zos/rangelks2.rexx": "Spaces",
+      "rexx/ibm_z_zos/which.rexx": "Spaces",
+      "rexx/ibm_z_zos/wjsacl.rexx": "Spaces",
+      "rexx/ibm_z_zos/wjscrck.rexx": "Spaces",
+      "rexx/ibm_z_zos/wjsdvino.rexx": "Spaces",
+      "rexx/ibm_z_zos/wjssh.rexx": "Spaces",
+      "rexx/ibm_z_zos/wjssmfr.rexx": "Spaces",
+      "rexx/ibm_z_zos/wjsst92.rexx": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "rexx"
+}

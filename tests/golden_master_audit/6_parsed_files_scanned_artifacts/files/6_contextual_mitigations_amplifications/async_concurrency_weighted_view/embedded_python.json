@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": 18,
+      "embedded_python/meow_turtle/app.py": 16,
+      "embedded_python/meow_turtle/logging.py": 18,
+      "embedded_python/meow_turtle/sensors.py": 18
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "embedded_python"
+}

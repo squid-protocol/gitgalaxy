@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "go": {
+      "go/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "go/core": {
+      "go/core/PATENTS": "Static: Literature & Documentation",
+      "go/core/main.go": "file_cluster_8",
+      "go/core/mgc.go": "file_cluster_4",
+      "go/core/mutex.go": "file_cluster_11",
+      "go/core/proc.go": "file_cluster_4",
+      "go/core/server.go": "file_cluster_15",
+      "go/core/syscall_linux.go": "file_cluster_15",
+      "go/core/value.go": "file_cluster_4"
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": "file_cluster_13"
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": "file_cluster_15",
+      "go/kubernetes/generic.go": "file_cluster_4",
+      "go/kubernetes/kubelet.go": "file_cluster_15",
+      "go/kubernetes/options.go": "file_cluster_2",
+      "go/kubernetes/proxier.go": "file_cluster_6",
+      "go/kubernetes/replica_set.go": "file_cluster_4",
+      "go/kubernetes/scheduler.go": "file_cluster_4"
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "file_cluster_15"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "go"
+}

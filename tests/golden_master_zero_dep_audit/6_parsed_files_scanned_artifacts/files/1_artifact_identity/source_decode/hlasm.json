@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hlasm": {
+      "hlasm/PROVENANCE.md": "utf-8",
+      "hlasm/SOURCES.md": "utf-8"
+    },
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": "utf-8",
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": "utf-8"
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/A.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/AAAAA.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/B.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/BBBBB.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/CCCCC.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/NOTICE.md": "utf-8",
+      "hlasm/che4z_hlasm/code_action_1.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/code_action_2.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/comments.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/factorial.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/forward_dependency.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/infinite.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/output.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/remote.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/remote2.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/tutorial.hlasm": "utf-8",
+      "hlasm/che4z_hlasm/virtual_file.hlasm": "utf-8"
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": "utf-8",
+      "hlasm/zecs/ZECSNC.asm": "utf-8"
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": "utf-8",
+      "hlasm/zopeneditor_sample/REGISTRS.asm": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "hlasm"
+}

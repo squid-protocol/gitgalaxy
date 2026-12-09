@@ -1,0 +1,69 @@
+{
+  "groups": {
+    "lua": {
+      "lua/SOURCES.md": "None Detected"
+    },
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/call-lua-module.lua": "None Detected",
+      "lua/cosmopolitan/closedsource.lua": "None Detected",
+      "lua/cosmopolitan/crashreport.lua": "None Detected",
+      "lua/cosmopolitan/finger.lua": "None Detected",
+      "lua/cosmopolitan/gensvg.lua": "None Detected",
+      "lua/cosmopolitan/mymodule.lua": "None Detected",
+      "lua/cosmopolitan/opensource.lua": "None Detected",
+      "lua/cosmopolitan/printpayload.lua": "None Detected"
+    },
+    "lua/darwin-xnu": {
+      "lua/darwin-xnu/ktruss.lua": "None Detected"
+    },
+    "lua/freebsd-src": {
+      "lua/freebsd-src/COPYRIGHT": "None Detected",
+      "lua/freebsd-src/gfx-beastie.lua": "None Detected",
+      "lua/freebsd-src/gfx-beastiebw.lua": "None Detected",
+      "lua/freebsd-src/gfx-fbsdbw.lua": "None Detected",
+      "lua/freebsd-src/gfx-install.lua": "None Detected",
+      "lua/freebsd-src/gfx-orb.lua": "None Detected",
+      "lua/freebsd-src/gfx-orbbw.lua": "None Detected",
+      "lua/freebsd-src/loader.lua": "None Detected",
+      "lua/freebsd-src/screen.lua": "None Detected"
+    },
+    "lua/pandoc": {
+      "lua/pandoc/COPYING.md": "None Detected",
+      "lua/pandoc/COPYRIGHT": "None Detected",
+      "lua/pandoc/attr-test.lua": "None Detected",
+      "lua/pandoc/block-count.lua": "None Detected",
+      "lua/pandoc/blocks-filter.lua": "None Detected",
+      "lua/pandoc/bytestring-reader.lua": "None Detected",
+      "lua/pandoc/extensions.lua": "None Detected",
+      "lua/pandoc/globals.lua": "None Detected",
+      "lua/pandoc/hello-world-doc.lua": "None Detected",
+      "lua/pandoc/implicit-doc-filter.lua": "None Detected",
+      "lua/pandoc/init.lua": "None Detected",
+      "lua/pandoc/pandoc-format.lua": "None Detected",
+      "lua/pandoc/pandoc-image.lua": "None Detected",
+      "lua/pandoc/pandoc-json.lua": "None Detected",
+      "lua/pandoc/pandoc-list.lua": "None Detected",
+      "lua/pandoc/pandoc-log.lua": "None Detected",
+      "lua/pandoc/writer-template.lua": "None Detected"
+    },
+    "lua/redis": {
+      "lua/redis/COPYRIGHT": "None Detected",
+      "lua/redis/README": "None Detected",
+      "lua/redis/echo.lua": "None Detected",
+      "lua/redis/env.lua": "None Detected",
+      "lua/redis/fibfor.lua": "None Detected",
+      "lua/redis/globals.lua": "None Detected",
+      "lua/redis/hello.lua": "None Detected",
+      "lua/redis/printf.lua": "None Detected",
+      "lua/redis/readonly.lua": "None Detected",
+      "lua/redis/table.lua": "None Detected",
+      "lua/redis/trace-globals.lua": "None Detected",
+      "lua/redis/xd.lua": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "lua"
+}

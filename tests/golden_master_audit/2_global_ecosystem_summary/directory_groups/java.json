@@ -1,0 +1,104 @@
+{
+  "items": {
+    "java": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "java/flutter_android_editing_tests": {
+      "avg_exposures": {
+        "api_exposure": 9.23,
+        "churn": 0.0,
+        "cognitive_load": 19.59,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 49.2,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 94.37,
+        "tech_debt": 73.72,
+        "verification": 80.0
+      },
+      "file_count": 1,
+      "total_mass": 365.62
+    },
+    "java/jenkins_cli": {
+      "avg_exposures": {
+        "api_exposure": 4.24,
+        "churn": 0.0,
+        "cognitive_load": 6.62,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 50.0,
+        "safety_score": 28.2,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 45.84,
+        "tech_debt": 49.67,
+        "verification": 1.17
+      },
+      "file_count": 2,
+      "total_mass": 18.7
+    },
+    "java/selenium_grid_session_queue": {
+      "avg_exposures": {
+        "api_exposure": 3.38,
+        "churn": 0.0,
+        "cognitive_load": 31.14,
+        "concurrency": 49.83,
+        "dead_code": 0.0,
+        "documentation": 50.0,
+        "safety_score": 26.78,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 40.32,
+        "tech_debt": 49.96,
+        "verification": 1.19
+      },
+      "file_count": 2,
+      "total_mass": 81.14
+    },
+    "java/springboot": {
+      "avg_exposures": {
+        "api_exposure": 4.16,
+        "churn": 0.0,
+        "cognitive_load": 15.08,
+        "concurrency": 13.24,
+        "dead_code": 0.0,
+        "documentation": 59.72,
+        "safety_score": 48.81,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 43.75,
+        "state_flux": 55.97,
+        "tech_debt": 55.1,
+        "verification": 50.59
+      },
+      "file_count": 8,
+      "total_mass": 1633.74
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "java"
+}

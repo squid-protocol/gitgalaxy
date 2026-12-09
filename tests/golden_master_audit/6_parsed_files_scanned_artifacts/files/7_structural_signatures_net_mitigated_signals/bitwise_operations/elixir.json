@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": 0
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": 0,
+      "elixir/elixir_stdlib/agent.ex": 0,
+      "elixir/elixir_stdlib/agent_server.ex": 0,
+      "elixir/elixir_stdlib/application.ex": 0,
+      "elixir/elixir_stdlib/atom.ex": 0,
+      "elixir/elixir_stdlib/base.ex": 51,
+      "elixir/elixir_stdlib/behaviour.ex": 0,
+      "elixir/elixir_stdlib/bitwise.ex": 42,
+      "elixir/elixir_stdlib/calendar.ex": 0,
+      "elixir/elixir_stdlib/calendar_date.ex": 0,
+      "elixir/elixir_stdlib/calendar_date_range.ex": 0,
+      "elixir/elixir_stdlib/calendar_duration.ex": 0,
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": 0,
+      "elixir/elixir_stdlib/calendar_time.ex": 0,
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": 0,
+      "elixir/elixir_stdlib/code_fragment.ex": 0
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": 0,
+      "elixir/elixir_tests/agent_test.exs": 0,
+      "elixir/elixir_tests/application_test.exs": 0,
+      "elixir/elixir_tests/atom_test.exs": 0
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": 0,
+      "elixir/phoenix_framework/channel.ex": 0,
+      "elixir/phoenix_framework/channel_server.ex": 0,
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": 0,
+      "elixir/phoenix_framework/code_reloader_proxy.ex": 0,
+      "elixir/phoenix_framework/code_reloader_server.ex": 0,
+      "elixir/phoenix_framework/config.ex": 0,
+      "elixir/phoenix_framework/controller_pipeline.ex": 0,
+      "elixir/phoenix_framework/debug.ex": 0,
+      "elixir/phoenix_framework/digester.ex": 0,
+      "elixir/phoenix_framework/digester_compressor.ex": 0,
+      "elixir/phoenix_framework/digester_gzip.ex": 0,
+      "elixir/phoenix_framework/endpoint.ex": 0,
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Bitwise Operations"
+  ],
+  "shard": "elixir"
+}

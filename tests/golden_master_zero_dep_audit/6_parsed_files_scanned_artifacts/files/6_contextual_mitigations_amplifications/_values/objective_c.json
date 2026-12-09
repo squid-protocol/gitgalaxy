@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "objective-c": {
+      "objective-c/SOURCES.md": "None Detected"
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/LICENSE.txt": "None Detected",
+      "objective-c/godot_ios/device_metrics.mm": "None Detected",
+      "objective-c/godot_ios/os_ios.mm": "None Detected"
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": "None Detected",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": "None Detected",
+      "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": "None Detected",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": "None Detected"
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/HyperText.h": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "objective-c"
+}

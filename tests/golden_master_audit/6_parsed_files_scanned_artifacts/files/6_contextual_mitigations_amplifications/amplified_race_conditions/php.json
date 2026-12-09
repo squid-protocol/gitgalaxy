@@ -1,0 +1,19 @@
+{
+  "groups": {
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": "2 instances"
+    },
+    "php/symfony": {
+      "php/symfony/ContainerBuilder.php": "1 instances"
+    },
+    "php/wordpress": {
+      "php/wordpress/functions.php": "5 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Race Conditions"
+  ],
+  "shard": "php"
+}

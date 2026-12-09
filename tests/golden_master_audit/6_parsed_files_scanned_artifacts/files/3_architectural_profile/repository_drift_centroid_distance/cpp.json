@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": 0.0
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": 0.0,
+      "cpp/NVDA/__init__.py": 7.67,
+      "cpp/NVDA/braille.py": 7.812,
+      "cpp/NVDA/contributors.txt": 0.0,
+      "cpp/NVDA/copying.txt": 0.0,
+      "cpp/NVDA/core.py": 7.421,
+      "cpp/NVDA/ensureuv.ps1": 8.623,
+      "cpp/NVDA/espeak.py": 7.057,
+      "cpp/NVDA/inProcess.cpp": 4.987,
+      "cpp/NVDA/nvdaControllerInternal.cpp": 7.691,
+      "cpp/NVDA/readme.md": 0.0,
+      "cpp/NVDA/storage.cpp": 5.218
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": 0.0,
+      "cpp/godot/DONORS.md": 0.0,
+      "cpp/godot/LICENSE.txt": 0.0,
+      "cpp/godot/editor_node.cpp": 8.238,
+      "cpp/godot/editor_node.h": 6.066,
+      "cpp/godot/gdscript_vm.cpp": 9.365,
+      "cpp/godot/main.cpp": 6.841,
+      "cpp/godot/main.h": 4.455,
+      "cpp/godot/node.cpp": 8.239,
+      "cpp/godot/node.h": 7.875,
+      "cpp/godot/object.cpp": 6.251,
+      "cpp/godot/object.h": 7.412,
+      "cpp/godot/rendering_server_default.cpp": 6.852,
+      "cpp/godot/rendering_server_default.h": 7.586,
+      "cpp/godot/variant.cpp": 7.304,
+      "cpp/godot/variant.h": 8.504
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": 6.859,
+      "cpp/mlir/glob_lit_test.bzl": 7.26,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 7.1,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 6.052,
+      "cpp/mlir/stablehlo.cc": 5.664,
+      "cpp/mlir/tf_mlir_opt_main.cc": 5.277,
+      "cpp/mlir/tf_tfl_translate.cc": 4.136
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": 6.48,
+      "cpp/powertoys/FancyZones.h": 3.247,
+      "cpp/powertoys/ImageResizerExt.cpp": 4.762,
+      "cpp/powertoys/centralized_kb_hook.cpp": 6.316,
+      "cpp/powertoys/logger.cpp": 6.083,
+      "cpp/powertoys/main.cpp": 6.96,
+      "cpp/powertoys/powertoy_module.h": 5.472
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 7.227,
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 7.833
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "cpp"
+}

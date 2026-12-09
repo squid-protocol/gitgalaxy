@@ -1,0 +1,55 @@
+{
+  "groups": {
+    "bms": {
+      "bms/SOURCES.md": "Markdown"
+    },
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": "Bms",
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": "Bms",
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": "Bms",
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COACTUP.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COACTVW.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COADM01.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COBIL00.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COMEN01.bms": "Bms",
+      "bms/carddemo_bms/app_bms_CORPT00.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COSGN00.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COTRN00.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COTRN01.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COTRN02.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COUSR00.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COUSR01.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COUSR02.bms": "Bms",
+      "bms/carddemo_bms/app_bms_COUSR03.bms": "Bms"
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": "Bms",
+      "bms/cbsa/BNK1CAM.bms": "Bms",
+      "bms/cbsa/BNK1CCM.bms": "Bms",
+      "bms/cbsa/BNK1CDM.bms": "Bms",
+      "bms/cbsa/BNK1DAM.bms": "Bms",
+      "bms/cbsa/BNK1DCM.bms": "Bms",
+      "bms/cbsa/BNK1MAI.bms": "Bms",
+      "bms/cbsa/BNK1TFM.bms": "Bms",
+      "bms/cbsa/BNK1UAM.bms": "Bms",
+      "bms/cbsa/PROVENANCE.md": "Markdown"
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": "Bms",
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": "Bms"
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": "Bms"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "bms"
+}

@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "mlir": {
+      "mlir/SOURCES.md": "Markdown"
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": "Mlir",
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": "Mlir"
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": "Mlir"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "mlir"
+}

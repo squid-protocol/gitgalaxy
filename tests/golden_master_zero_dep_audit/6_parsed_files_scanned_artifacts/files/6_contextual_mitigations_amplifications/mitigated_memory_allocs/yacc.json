@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "yacc/freebsd": {
+      "yacc/freebsd/config.y": "14 instances",
+      "yacc/freebsd/jailparse.y": "6 instances"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "3 instances",
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "41 instances",
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "4 instances",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "13 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "yacc"
+}

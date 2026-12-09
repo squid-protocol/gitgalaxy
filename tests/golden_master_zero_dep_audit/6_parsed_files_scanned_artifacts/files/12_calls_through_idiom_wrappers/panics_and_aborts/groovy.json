@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "groovy/gradle": {
+      "groovy/gradle/DefaultPluginManager.java": {
+        "Literal Sites": 5,
+        "Wrapped Sites": 1
+      }
+    },
+    "groovy/spock_smoke_specs": {
+      "groovy/spock_smoke_specs/GroovyCallChain.groovy": {
+        "Literal Sites": 1,
+        "Wrapped Sites": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "panics_and_aborts"
+  ],
+  "shard": "groovy"
+}

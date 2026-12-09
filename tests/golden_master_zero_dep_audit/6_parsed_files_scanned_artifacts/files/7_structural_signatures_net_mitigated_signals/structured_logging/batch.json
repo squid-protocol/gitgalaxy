@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "batch": {
+      "batch/SOURCES.md": 0
+    },
+    "batch/cpython/Tools/buildbot": {
+      "batch/cpython/Tools/buildbot/clean.bat": 0
+    },
+    "batch/cpython/Tools/msi": {
+      "batch/cpython/Tools/msi/build.bat": 0,
+      "batch/cpython/Tools/msi/buildrelease.bat": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Structured Logging"
+  ],
+  "shard": "batch"
+}

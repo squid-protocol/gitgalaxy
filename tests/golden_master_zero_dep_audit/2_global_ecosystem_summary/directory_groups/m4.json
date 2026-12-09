@@ -1,0 +1,142 @@
+{
+  "items": {
+    "m4": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "m4/curl": {
+      "avg_exposures": {
+        "api_exposure": 5.88,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 2.45,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.15
+      },
+      "file_count": 2,
+      "total_mass": 257.74
+    },
+    "m4/curl/m4": {
+      "avg_exposures": {
+        "api_exposure": 2.03,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 46.83,
+        "verification": 2.32
+      },
+      "file_count": 5,
+      "total_mass": 85.16
+    },
+    "m4/gnucobol": {
+      "avg_exposures": {
+        "api_exposure": 5.51,
+        "churn": 0.0,
+        "cognitive_load": 2.58,
+        "concurrency": 0.0,
+        "dead_code": 2.44,
+        "documentation": 50.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 0.0,
+        "tech_debt": 11.84,
+        "verification": 1.15
+      },
+      "file_count": 2,
+      "total_mass": 138.58
+    },
+    "m4/gnupg_m4": {
+      "avg_exposures": {
+        "api_exposure": 3.94,
+        "churn": 0.0,
+        "cognitive_load": 3.09,
+        "concurrency": 0.0,
+        "dead_code": 2.17,
+        "documentation": 90.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 45.0,
+        "state_flux": 0.0,
+        "tech_debt": 19.45,
+        "verification": 2.1
+      },
+      "file_count": 10,
+      "total_mass": 153.7
+    },
+    "m4/libffi_racket": {
+      "avg_exposures": {
+        "api_exposure": 9.14,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 10.03,
+        "documentation": 100.0,
+        "safety_score": 50.48,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 32.42,
+        "verification": 2.31
+      },
+      "file_count": 2,
+      "total_mass": 67.1
+    },
+    "m4/nasm_autoconf_macros": {
+      "avg_exposures": {
+        "api_exposure": 2.14,
+        "churn": 0.0,
+        "cognitive_load": 5.32,
+        "concurrency": 0.0,
+        "dead_code": 4.64,
+        "documentation": 100.0,
+        "safety_score": 10.43,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 9.3,
+        "tech_debt": 42.32,
+        "verification": 7.51
+      },
+      "file_count": 15,
+      "total_mass": 241.02
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "m4"
+}

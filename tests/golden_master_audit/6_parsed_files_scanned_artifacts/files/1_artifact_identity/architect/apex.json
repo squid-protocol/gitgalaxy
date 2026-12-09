@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "apex": {
+      "apex/SOURCES.md": "Unknown Architect"
+    },
+    "apex/apex-recipes": {
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": "Unknown Architect",
+      "apex/apex-recipes/LICENSE.md": "Unknown Architect",
+      "apex/apex-recipes/QueueableRecipes.cls": "Unknown Architect",
+      "apex/apex-recipes/SOQLRecipes.cls": "Unknown Architect",
+      "apex/apex-recipes/SOQLRecipes.cls-meta.xml": "Unknown Architect",
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": "Unknown Architect",
+      "apex/apex-recipes/project-scratch-def.json": "Unknown Architect",
+      "apex/apex-recipes/sfdx-project.json": "Unknown Architect"
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": "Unknown Architect",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": "Unknown Architect",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": "Unknown Architect",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": "Unknown Architect",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": "Unknown Architect",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": "Unknown Architect",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": "Unknown Architect",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "Unknown Architect",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "Unknown Architect",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "Unknown Architect",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "Unknown Architect",
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "apex"
+}

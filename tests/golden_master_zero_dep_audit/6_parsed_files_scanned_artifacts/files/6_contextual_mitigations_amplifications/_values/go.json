@@ -1,0 +1,19 @@
+{
+  "groups": {
+    "go": {
+      "go/SOURCES.md": "None Detected"
+    },
+    "go/core": {
+      "go/core/PATENTS": "None Detected",
+      "go/core/mutex.go": "None Detected"
+    },
+    "go/kubernetes": {
+      "go/kubernetes/options.go": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "go"
+}

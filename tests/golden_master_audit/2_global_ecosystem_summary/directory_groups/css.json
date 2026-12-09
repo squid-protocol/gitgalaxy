@@ -1,0 +1,199 @@
+{
+  "items": {
+    "css": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "css/bootstrap_dist": {
+      "avg_exposures": {
+        "api_exposure": 13.95,
+        "churn": 0.0,
+        "cognitive_load": 5.2,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 32.91,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 28.2
+      },
+      "file_count": 3,
+      "total_mass": 106.42
+    },
+    "css/cytoscape_docs": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 1.6,
+        "concurrency": 0.0,
+        "dead_code": 1.72,
+        "documentation": 33.33,
+        "safety_score": 21.34,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 3,
+      "total_mass": 2.84
+    },
+    "css/element": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 2.5,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 50.0,
+        "safety_score": 25.91,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.31
+      },
+      "file_count": 2,
+      "total_mass": 1.17
+    },
+    "css/gutenberg_css_modules": {
+      "avg_exposures": {
+        "api_exposure": 5.94,
+        "churn": 0.0,
+        "cognitive_load": 3.37,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 30.0,
+        "safety_score": 10.05,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 40.0,
+        "state_flux": 0.0,
+        "tech_debt": 2.99,
+        "verification": 1.87
+      },
+      "file_count": 5,
+      "total_mass": 22.74
+    },
+    "css/mediawiki_resources": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.82,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 16.67,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 41.67,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.92
+      },
+      "file_count": 6,
+      "total_mass": 10.42
+    },
+    "css/odoo": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 3.21,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 50.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.33
+      },
+      "file_count": 2,
+      "total_mass": 1.18
+    },
+    "css/tailwindcss_atrules": {
+      "avg_exposures": {
+        "api_exposure": 20.0,
+        "churn": 0.0,
+        "cognitive_load": 1.06,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 40.0,
+        "safety_score": 10.04,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 5,
+      "total_mass": 23.66
+    },
+    "css/threejs_app_ui": {
+      "avg_exposures": {
+        "api_exposure": 0.67,
+        "churn": 0.0,
+        "cognitive_load": 3.25,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 66.67,
+        "safety_score": 62.15,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 7.33,
+        "verification": 2.3
+      },
+      "file_count": 3,
+      "total_mass": 2.24
+    },
+    "css/wordpress": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 7.7
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "css"
+}

@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": 11070.53
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": -12167.52
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": -11937.52,
+      "json/kafka/message/SaslAuthenticateRequest.json": -11690.56,
+      "json/kafka/message/VoteRequest.json": -11685.38
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "json"
+}

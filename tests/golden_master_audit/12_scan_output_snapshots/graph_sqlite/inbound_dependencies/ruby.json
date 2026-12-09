@@ -1,0 +1,11 @@
+{
+  "items": {
+    "ruby/rails/base.rb": "e65239210b18"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "ruby"
+}

@@ -1,0 +1,35 @@
+{
+  "groups": {
+    "protobuf": {
+      "protobuf/SOURCES.md": {}
+    },
+    "protobuf/baseline": {
+      "protobuf/baseline/control.proto": {
+        "file_cluster_0": 8.719,
+        "file_cluster_1": 100.558,
+        "file_cluster_10": 6.65,
+        "file_cluster_11": 6.56,
+        "file_cluster_12": 9.018,
+        "file_cluster_13": 6.297,
+        "file_cluster_14": 20.197,
+        "file_cluster_15": 6.447,
+        "file_cluster_16": 7.26,
+        "file_cluster_17": 5.096,
+        "file_cluster_2": 2.267,
+        "file_cluster_3": 53.326,
+        "file_cluster_4": 11.994,
+        "file_cluster_5": 13.067,
+        "file_cluster_6": 19.592,
+        "file_cluster_7": 12.189,
+        "file_cluster_8": 31.912,
+        "file_cluster_9": 10.925
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Fingerprint"
+  ],
+  "shard": "protobuf"
+}

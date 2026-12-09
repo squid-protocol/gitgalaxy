@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": "0.0%"
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": "27.7%",
+      "embedded_python/meow_turtle/app.py": "25.4%",
+      "embedded_python/meow_turtle/bldc_driver.py": "17.5%",
+      "embedded_python/meow_turtle/boot.py": "19.2%",
+      "embedded_python/meow_turtle/diagnostics.py": "13.4%",
+      "embedded_python/meow_turtle/logging.py": "7.8%",
+      "embedded_python/meow_turtle/meowprotocol.py": "20.5%",
+      "embedded_python/meow_turtle/mpu6050.py": "2.9%",
+      "embedded_python/meow_turtle/ota.py": "12.6%",
+      "embedded_python/meow_turtle/pio_programs.py": "0.0%",
+      "embedded_python/meow_turtle/sensors.py": "25.5%",
+      "embedded_python/meow_turtle/tester.py": "22.4%",
+      "embedded_python/meow_turtle/tsl2591.py": "6.8%",
+      "embedded_python/meow_turtle/vibration_driver.py": "20.8%"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Control Flow Ratio"
+  ],
+  "shard": "embedded_python"
+}

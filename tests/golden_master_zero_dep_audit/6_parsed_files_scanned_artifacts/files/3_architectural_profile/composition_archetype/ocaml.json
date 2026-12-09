@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "ocaml": {
+      "ocaml/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "ocaml/janestreet_base": {
+      "ocaml/janestreet_base/LICENSE.md": "Data / Markup / Trivial",
+      "ocaml/janestreet_base/applicative.ml": "Declarative / Non-Code",
+      "ocaml/janestreet_base/applicative.mli": "Data / Markup / Trivial",
+      "ocaml/janestreet_base/applicative_intf.ml": "Declarative / Non-Code",
+      "ocaml/janestreet_base/array.ml": "Large Core Modules (3)",
+      "ocaml/janestreet_base/array.mli": "Data / Markup / Trivial",
+      "ocaml/janestreet_base/array0.ml": "Parameter Forwarders Files",
+      "ocaml/janestreet_base/array0.mli": "Declarative / Non-Code",
+      "ocaml/janestreet_base/array_intf.ml": "Declarative / Non-Code",
+      "ocaml/janestreet_base/array_permute.ml": "Large Core Modules (2)",
+      "ocaml/janestreet_base/array_permute.mli": "Data / Markup / Trivial",
+      "ocaml/janestreet_base/avltree.ml": "Large Core Modules (3)",
+      "ocaml/janestreet_base/avltree.mli": "Declarative / Non-Code",
+      "ocaml/janestreet_base/backtrace.ml": "Large Core Modules (3)",
+      "ocaml/janestreet_base/backtrace.mli": "Declarative / Non-Code",
+      "ocaml/janestreet_base/base.ml": "Declarative / Non-Code",
+      "ocaml/janestreet_base/binary_search.ml": "Many-Argument Workhorses Files",
+      "ocaml/janestreet_base/binary_search.mli": "Declarative / Non-Code",
+      "ocaml/janestreet_base/binary_searchable.ml": "Declarative / Non-Code",
+      "ocaml/janestreet_base/binary_searchable.mli": "Data / Markup / Trivial",
+      "ocaml/janestreet_base/binary_searchable_intf.ml": "Declarative / Non-Code",
+      "ocaml/janestreet_base/blit.ml": "Parameter Forwarders Files",
+      "ocaml/janestreet_base/blit.mli": "Data / Markup / Trivial",
+      "ocaml/janestreet_base/blit_intf.ml": "Declarative / Non-Code",
+      "ocaml/janestreet_base/bool.ml": "Parameter Forwarders Files",
+      "ocaml/janestreet_base/bool.mli": "Declarative / Non-Code",
+      "ocaml/janestreet_base/bool0.ml": "Declarative / Non-Code",
+      "ocaml/janestreet_base/bool0.mli": "Data / Markup / Trivial",
+      "ocaml/janestreet_base/buffer.ml": "Parameter Forwarders Files",
+      "ocaml/janestreet_base/buffer.mli": "Data / Markup / Trivial",
+      "ocaml/janestreet_base/buffer_intf.ml": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "ocaml"
+}

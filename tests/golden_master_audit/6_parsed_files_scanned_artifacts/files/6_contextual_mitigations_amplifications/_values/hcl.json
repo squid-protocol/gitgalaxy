@@ -1,0 +1,44 @@
+{
+  "groups": {
+    "hcl": {
+      "hcl/SOURCES.md": "None Detected"
+    },
+    "hcl/terraform_aws_vpc": {
+      "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_complete_main.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_complete_outputs.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_complete_variables.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_complete_versions.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipam_main.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipam_variables.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipam_versions.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_issues_main.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_issues_outputs.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_issues_variables.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_issues_versions.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": "None Detected",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "hcl"
+}

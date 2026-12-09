@@ -1,0 +1,25 @@
+{
+  "items": {
+    "embedded_python/SOURCES.md": "3cd4e72b1775",
+    "embedded_python/meow_turtle/actuators.py": "58e946e5f1ce",
+    "embedded_python/meow_turtle/app.py": "d8244078c535",
+    "embedded_python/meow_turtle/bldc_driver.py": "21168450866f",
+    "embedded_python/meow_turtle/boot.py": "ddecfd133d27",
+    "embedded_python/meow_turtle/diagnostics.py": "82a44b49fc61",
+    "embedded_python/meow_turtle/logging.py": "90b3e1897797",
+    "embedded_python/meow_turtle/meowprotocol.py": "1879c5a7e81e",
+    "embedded_python/meow_turtle/mpu6050.py": "5a82cd26a75d",
+    "embedded_python/meow_turtle/ota.py": "4eaa937d5c09",
+    "embedded_python/meow_turtle/pio_programs.py": "36f7b434f874",
+    "embedded_python/meow_turtle/sensors.py": "35fb4cd97a23",
+    "embedded_python/meow_turtle/tester.py": "77d3c24a127e",
+    "embedded_python/meow_turtle/tsl2591.py": "f16380bf7d97",
+    "embedded_python/meow_turtle/vibration_driver.py": "ba3941158377"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "embedded_python"
+}

@@ -1,0 +1,43 @@
+{
+  "items": {
+    "javascript/SOURCES.md": "d51cb4a022dd",
+    "javascript/cesium_particle_emitters/CircleEmitter.js": "66106511b421",
+    "javascript/cesium_particle_emitters/LICENSE.md": "a9f4bdfed103",
+    "javascript/javascript_algorithms_bits/fullAdder.js": "aa4fabf4510d",
+    "javascript/jquery/LICENSE.txt": "b9f1a48c3286",
+    "javascript/jquery/ajax.js": "5c24a1320df7",
+    "javascript/jquery/buildFragment.js": "9872f855c8a7",
+    "javascript/jquery/core.js": "0e585d8a103d",
+    "javascript/jquery/css.js": "54d3c70fe57d",
+    "javascript/jquery/deferred.js": "eeb010d3ad10",
+    "javascript/jquery/event.js": "58d073974b99",
+    "javascript/jquery/tokenize.js": "c3ff1e3285d1",
+    "javascript/node_tls_security_tests/regexp-unicode-sets.js": "448974036deb",
+    "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "d01c46d7429c",
+    "javascript/node_tls_security_tests/test-fs-lchown.js": "830a06f28289",
+    "javascript/node_tls_security_tests/test-https-host-headers.js": "137f78aea014",
+    "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "ba0756285918",
+    "javascript/node_tls_security_tests/test-tls-psk-server.js": "d669c75391ab",
+    "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "8384cd3688c9",
+    "javascript/react/BabelPlugin.ts": "be5f00a4778f",
+    "javascript/react/ReactFiberBeginWork.js": "48dbb29239b9",
+    "javascript/react/ReactFiberWorkLoop.js": "816022ae2633",
+    "javascript/react/ReactFlightServer.js": "394677e19173",
+    "javascript/react/ReactSymbols.js": "94172270b5e6",
+    "javascript/react/build.js": "81d34a611f73",
+    "javascript/react_error_codes/extract-errors.js": "8f90ced3e4d4",
+    "javascript/threejs/BufferGeometry.js": "ab0fe4987855",
+    "javascript/threejs/Editor.js": "52865502957c",
+    "javascript/threejs/GLTFLoader.js": "9645ab612294",
+    "javascript/threejs/Matrix4.js": "a0e94ade754f",
+    "javascript/threejs/Nodes.js": "07700ca867e5",
+    "javascript/threejs/WebGLProgram.js": "c149c5a6db43",
+    "javascript/threejs/WebGLRenderer.js": "20bb1d02ee6d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "javascript"
+}

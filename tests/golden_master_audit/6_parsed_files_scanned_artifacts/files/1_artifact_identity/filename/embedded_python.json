@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": "SOURCES.md"
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": "actuators.py",
+      "embedded_python/meow_turtle/app.py": "app.py",
+      "embedded_python/meow_turtle/bldc_driver.py": "bldc_driver.py",
+      "embedded_python/meow_turtle/boot.py": "boot.py",
+      "embedded_python/meow_turtle/diagnostics.py": "diagnostics.py",
+      "embedded_python/meow_turtle/logging.py": "logging.py",
+      "embedded_python/meow_turtle/meowprotocol.py": "meowprotocol.py",
+      "embedded_python/meow_turtle/mpu6050.py": "mpu6050.py",
+      "embedded_python/meow_turtle/ota.py": "ota.py",
+      "embedded_python/meow_turtle/pio_programs.py": "pio_programs.py",
+      "embedded_python/meow_turtle/sensors.py": "sensors.py",
+      "embedded_python/meow_turtle/tester.py": "tester.py",
+      "embedded_python/meow_turtle/tsl2591.py": "tsl2591.py",
+      "embedded_python/meow_turtle/vibration_driver.py": "vibration_driver.py"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "embedded_python"
+}

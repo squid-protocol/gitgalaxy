@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": "Markdown"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": "Nim",
+      "nim/nim_stdlib/async.nim": "Nim",
+      "nim/nim_stdlib/asyncfile.nim": "Nim",
+      "nim/nim_stdlib/asyncfutures.nim": "Nim",
+      "nim/nim_stdlib/asynchttpserver.nim": "Nim",
+      "nim/nim_stdlib/asyncmacro.nim": "Nim",
+      "nim/nim_stdlib/asyncnet.nim": "Nim",
+      "nim/nim_stdlib/asyncstreams.nim": "Nim",
+      "nim/nim_stdlib/base64.nim": "Nim",
+      "nim/nim_stdlib/bitops.nim": "Nim",
+      "nim/nim_stdlib/browsers.nim": "Nim",
+      "nim/nim_stdlib/cgi.nim": "Nim",
+      "nim/nim_stdlib/collections_chains.nim": "Nim",
+      "nim/nim_stdlib/collections_critbits.nim": "Nim",
+      "nim/nim_stdlib/collections_deques.nim": "Nim",
+      "nim/nim_stdlib/collections_hashcommon.nim": "Nim",
+      "nim/nim_stdlib/collections_heapqueue.nim": "Nim",
+      "nim/nim_stdlib/collections_intsets.nim": "Nim",
+      "nim/nim_stdlib/collections_lists.nim": "Nim",
+      "nim/nim_stdlib/collections_rtarrays.nim": "Nim",
+      "nim/nim_stdlib/collections_sequtils.nim": "Nim",
+      "nim/nim_stdlib/collections_setimpl.nim": "Nim",
+      "nim/nim_stdlib/collections_sets.nim": "Nim",
+      "nim/nim_stdlib/collections_sharedlist.nim": "Nim",
+      "nim/nim_stdlib/collections_sharedtables.nim": "Nim",
+      "nim/nim_stdlib/collections_tableimpl.nim": "Nim",
+      "nim/nim_stdlib/colors.nim": "Nim",
+      "nim/nim_stdlib/complex.nim": "Nim",
+      "nim/nim_stdlib/concurrency_atomics.nim": "Nim",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "Nim",
+      "nim/nim_stdlib/copying.txt": "Plaintext"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "nim"
+}

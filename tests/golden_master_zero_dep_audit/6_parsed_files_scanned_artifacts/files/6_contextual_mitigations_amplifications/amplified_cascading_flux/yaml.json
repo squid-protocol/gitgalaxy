@@ -1,0 +1,24 @@
+{
+  "groups": {
+    "yaml/moby_workflows": {
+      "yaml/moby_workflows/arm64.yml": "1 instances",
+      "yaml/moby_workflows/ci.yml": "1 instances"
+    },
+    "yaml/vscode_workflows": {
+      "yaml/vscode_workflows/api-proposal-version-check.yml": "1 instances",
+      "yaml/vscode_workflows/copilot-setup-steps.yml": "1 instances",
+      "yaml/vscode_workflows/monaco-editor.yml": "1 instances",
+      "yaml/vscode_workflows/no-engineering-system-changes.yml": "2 instances",
+      "yaml/vscode_workflows/pr-darwin-test.yml": "1 instances",
+      "yaml/vscode_workflows/pr-linux-test.yml": "6 instances",
+      "yaml/vscode_workflows/pr-node-modules.yml": "1 instances",
+      "yaml/vscode_workflows/pr-win32-test.yml": "2 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "yaml"
+}

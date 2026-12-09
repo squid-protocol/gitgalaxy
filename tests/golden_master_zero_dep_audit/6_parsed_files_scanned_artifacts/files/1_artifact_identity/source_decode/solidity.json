@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": "utf-8"
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": "utf-8",
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "utf-8",
+      "solidity/openzeppelin/ERC2771Forwarder.sol": "utf-8",
+      "solidity/openzeppelin/Governor.sol": "utf-8",
+      "solidity/openzeppelin/Proxy.sol": "utf-8",
+      "solidity/openzeppelin/ReentrancyGuard.sol": "utf-8",
+      "solidity/openzeppelin/StorageSlot.sol": "utf-8"
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "utf-8",
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "utf-8",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "utf-8",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "utf-8",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "utf-8",
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "utf-8",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "utf-8",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "utf-8",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "utf-8",
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "utf-8"
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": "utf-8",
+      "solidity/solady_utils/src_Milady.sol": "utf-8",
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": "utf-8",
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": "utf-8",
+      "solidity/solady_utils/src_utils_Base58.sol": "utf-8",
+      "solidity/solady_utils/src_utils_ECDSA.sol": "utf-8",
+      "solidity/solady_utils/src_utils_Initializable.sol": "utf-8",
+      "solidity/solady_utils/src_utils_LibRLP.sol": "utf-8",
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "utf-8",
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": "utf-8",
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": "utf-8",
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "solidity"
+}

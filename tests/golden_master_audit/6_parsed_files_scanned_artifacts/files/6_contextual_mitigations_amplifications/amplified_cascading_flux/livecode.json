@@ -1,0 +1,51 @@
+{
+  "groups": {
+    "livecode/livecode": {
+      "livecode/livecode/accountsignupcardbehavior.livecodescript": "2 instances",
+      "livecode/livecode/accountsignuppasswordfieldbehaviorbuttonbehavior.livecodescript": "19 instances",
+      "livecode/livecode/array.livecodescript": "28 instances",
+      "livecode/livecode/automaticactivationactivationgroupbehavior.livecodescript": "6 instances",
+      "livecode/livecode/automaticactivationcardbehavior.livecodescript": "1 instances",
+      "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": "2 instances",
+      "livecode/livecode/background-pattern-scroll.livecodescript": "6 instances",
+      "livecode/livecode/builder_tool.livecodescript": "41 instances",
+      "livecode/livecode/builder_utilities.livecodescript": "40 instances",
+      "livecode/livecode/char.livecodescript": "8 instances",
+      "livecode/livecode/combine.livecodescript": "18 instances",
+      "livecode/livecode/datetime.livecodescript": "1 instances",
+      "livecode/livecode/db_getters.livecodescript": "7 instances",
+      "livecode/livecode/docs_builder.livecodescript": "35 instances",
+      "livecode/livecode/encrypt.livecodescript": "3 instances",
+      "livecode/livecode/engine_builder.livecodescript": "7 instances",
+      "livecode/livecode/ext-urls.livecodescript": "3 instances",
+      "livecode/livecode/filters.livecodescript": "3 instances",
+      "livecode/livecode/foreign-aggregate.lcb": "2 instances",
+      "livecode/livecode/installer_utilities.livecodescript": "139 instances",
+      "livecode/livecode/installeruiconfirmcardbehavior.livecodescript": "10 instances",
+      "livecode/livecode/installeruicustomizecardbehavior.livecodescript": "1 instances",
+      "livecode/livecode/installeruicustomizechangelocationbuttonbehavior.livecodescript": "1 instances",
+      "livecode/livecode/installeruifinishcardbehavior.livecodescript": "9 instances",
+      "livecode/livecode/installeruiinstallcardbehavior.livecodescript": "14 instances",
+      "livecode/livecode/iterator.lcb": "1 instances",
+      "livecode/livecode/lexical-scoping.lcb": "29 instances",
+      "livecode/livecode/log.livecodescript": "9 instances",
+      "livecode/livecode/network.livecodescript": "20 instances",
+      "livecode/livecode/recursion.livecodescript": "12 instances",
+      "livecode/livecode/repeat.livecodescript": "61 instances",
+      "livecode/livecode/revdeploylibraryandroid.livecodescript": "81 instances",
+      "livecode/livecode/revdeploylibraryemscripten.livecodescript": "48 instances",
+      "livecode/livecode/revdeploylibraryios.livecodescript": "104 instances",
+      "livecode/livecode/revdocsparser.livecodescript": "540 instances",
+      "livecode/livecode/revhtml5urllibrary.livecodescript": "23 instances",
+      "livecode/livecode/revliburl.livecodescript": "1025 instances",
+      "livecode/livecode/revsaveasandroidstandalone.livecodescript": "285 instances",
+      "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": "44 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "livecode"
+}

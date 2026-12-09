@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": 1.0
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": 347.88,
+      "php/guzzle/CurlFactory.php": 657.04,
+      "php/guzzle/CurlMultiHandler.php": 143.4,
+      "php/guzzle/Middleware.php": 91.68,
+      "php/guzzle/Pool.php": 69.08,
+      "php/guzzle/RequestException.php": 117.76,
+      "php/guzzle/StreamHandler.php": 480.48
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": 551.76,
+      "php/laravel_core/BladeCompiler.php": 502.62,
+      "php/laravel_core/Collection.php": 1128.18,
+      "php/laravel_core/Container.php": 910.2,
+      "php/laravel_core/Facade.php": 118.12,
+      "php/laravel_core/LICENSE.md": 1.0,
+      "php/laravel_core/Model.php": 1109.64,
+      "php/laravel_core/Router.php": 623.48
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": 22.88,
+      "php/laravel_validation_rules/LICENSE.md": 1.0
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": 600.64,
+      "php/magento2/AbstractModel.php": 406.38,
+      "php/magento2/Application.php": 27.5,
+      "php/magento2/Http.php": 59.62,
+      "php/magento2/Interceptor.php": 91.9,
+      "php/magento2/LICENSE.txt": 1.0,
+      "php/magento2/Mysql.php": 3128.94,
+      "php/magento2/ObjectManager.php": 32.12
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": 1261.4,
+      "php/symfony/ContainerBuilder.php": 1540.12,
+      "php/symfony/EventDispatcher.php": 270.14,
+      "php/symfony/HttpKernel.php": 233.68,
+      "php/symfony/Parser.php": 298.72,
+      "php/symfony/Request.php": 1717.38,
+      "php/symfony/Router.php": 193.38
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": 24.92
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": 26.94,
+      "php/wordpress/class-wp-query.php": 3951.36,
+      "php/wordpress/formatting.php": 3731.86,
+      "php/wordpress/functions.php": 5319.52,
+      "php/wordpress/license.txt": 7.7,
+      "php/wordpress/plugin.php": 379.0,
+      "php/wordpress/wp-login.php": 554.66,
+      "php/wordpress/wp-settings.php": 79.28
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Structural Magnitude"
+  ],
+  "shard": "php"
+}

@@ -1,0 +1,4968 @@
+{
+  "groups": {
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": {
+        "CircleEmitter@14": [
+          "greaterThan"
+        ],
+        "emit@50": [
+          "randomBetween",
+          "cos",
+          "sin",
+          "fromElements",
+          "clone"
+        ],
+        "get@32": [],
+        "set@35": [
+          "greaterThan"
+        ]
+      }
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": {
+        "fullAdder@37": [
+          "getBit"
+        ]
+      }
+    },
+    "javascript/jquery": {
+      "javascript/jquery/ajax.js": {
+        "abort@517": [
+          "abort",
+          "done"
+        ],
+        "addToPrefiltersOrTransports@52": [
+          "toLowerCase",
+          "match",
+          "slice",
+          "unshift",
+          "push"
+        ],
+        "ajax@383": [
+          "ajaxSetup",
+          "jQuery",
+          "Deferred",
+          "Callbacks",
+          "toLowerCase",
+          "abort",
+          "done",
+          "promise",
+          "replace",
+          "match",
+          "createElement",
+          "inspectPrefiltersOrTransports",
+          "param",
+          "trigger",
+          "toUpperCase",
+          "test",
+          "slice",
+          "indexOf",
+          "setRequestHeader",
+          "call",
+          "add",
+          "fail",
+          "setTimeout",
+          "send"
+        ],
+        "ajaxConvert@193": [
+          "slice",
+          "toLowerCase",
+          "shift",
+          "dataFilter",
+          "split",
+          "unshift",
+          "conv"
+        ],
+        "ajaxExtend@115": [
+          "extend"
+        ],
+        "ajaxHandleResponses@135": [
+          "shift",
+          "getResponseHeader",
+          "test",
+          "unshift"
+        ],
+        "ajaxSetup@369": [
+          "ajaxExtend"
+        ],
+        "converters[               ]@764": [],
+        "done@715": [
+          "clearTimeout",
+          "ajaxHandleResponses",
+          "inArray",
+          "ajaxConvert",
+          "getResponseHeader",
+          "resolveWith",
+          "rejectWith",
+          "statusCode",
+          "trigger",
+          "fireWith"
+        ],
+        "getAllResponseHeaders@475": [],
+        "getJSON@848": [
+          "get"
+        ],
+        "getResponseHeader@452": [
+          "exec",
+          "toLowerCase",
+          "concat",
+          "join"
+        ],
+        "getScript@852": [
+          "get"
+        ],
+        "inspect@91": [
+          "each",
+          "prefilterOrFactory",
+          "unshift"
+        ],
+        "inspectPrefiltersOrTransports@86": [
+          "inspect"
+        ],
+        "jQuery[ method ]@858": [
+          "ajax",
+          "extend",
+          "isPlainObject"
+        ],
+        "overrideMimeType@490": [],
+        "setRequestHeader@480": [
+          "toLowerCase"
+        ],
+        "statusCode@498": [
+          "always"
+        ]
+      },
+      "javascript/jquery/buildFragment.js": {
+        "buildFragment@14": [
+          "createDocumentFragment",
+          "toType",
+          "isArrayLike",
+          "merge",
+          "test",
+          "push",
+          "createTextNode",
+          "appendChild",
+          "createElement",
+          "exec",
+          "toLowerCase",
+          "htmlPrefilter",
+          "inArray",
+          "isAttached",
+          "getAll",
+          "setGlobalEval"
+        ]
+      },
+      "javascript/jquery/core.js": {
+        "contains@323": [
+          "contains",
+          "compareDocumentPosition"
+        ],
+        "each@237": [
+          "isArrayLike",
+          "call"
+        ],
+        "each@70": [
+          "each"
+        ],
+        "end@110": [
+          "constructor"
+        ],
+        "eq@104": [
+          "pushStack"
+        ],
+        "error@195": [
+          "Error"
+        ],
+        "even@92": [
+          "pushStack",
+          "grep"
+        ],
+        "extend@115": [
+          "isPlainObject",
+          "isArray",
+          "extend"
+        ],
+        "first@84": [
+          "eq"
+        ],
+        "get@44": [
+          "call"
+        ],
+        "globalEval@233": [
+          "DOMEval"
+        ],
+        "grep@350": [
+          "callback",
+          "push"
+        ],
+        "inArray@309": [
+          "call"
+        ],
+        "isEmptyObject@222": [],
+        "isPlainObject@201": [
+          "call",
+          "getProto"
+        ],
+        "isXMLDoc@313": [
+          "test"
+        ],
+        "jQuery@21": [
+          "init"
+        ],
+        "last@88": [
+          "eq"
+        ],
+        "makeArray@292": [
+          "isArrayLike",
+          "Object",
+          "merge",
+          "call"
+        ],
+        "map@370": [
+          "isArrayLike",
+          "callback",
+          "push",
+          "flat"
+        ],
+        "map@74": [
+          "pushStack",
+          "map",
+          "call"
+        ],
+        "merge@336": [],
+        "noop@199": [],
+        "odd@98": [
+          "pushStack",
+          "grep"
+        ],
+        "pushStack@57": [
+          "merge",
+          "constructor"
+        ],
+        "slice@80": [
+          "pushStack",
+          "apply"
+        ],
+        "text@260": [
+          "text"
+        ],
+        "toArray@38": [
+          "call"
+        ]
+      },
+      "javascript/jquery/css.js": {
+        "boxModelAdjustment@39": [
+          "css",
+          "max",
+          "ceil",
+          "toUpperCase",
+          "slice"
+        ],
+        "css@266": [
+          "cssCamelCase",
+          "test",
+          "finalPropName",
+          "get",
+          "curCSS",
+          "parseFloat",
+          "isFinite"
+        ],
+        "css@380": [
+          "access",
+          "isArray",
+          "getStyles",
+          "css",
+          "style"
+        ],
+        "expand@358": [
+          "split"
+        ],
+        "get@308": [
+          "css",
+          "swap",
+          "getWidthOrHeight"
+        ],
+        "getWidthOrHeight@110": [
+          "getStyles",
+          "css",
+          "curCSS",
+          "toUpperCase",
+          "slice",
+          "test",
+          "reliableColDimensions",
+          "nodeName",
+          "reliableTrDimensions",
+          "getClientRects",
+          "parseFloat",
+          "boxModelAdjustment"
+        ],
+        "set@321": [
+          "getStyles",
+          "css",
+          "boxModelAdjustment",
+          "exec",
+          "setPositiveNumber"
+        ],
+        "setPositiveNumber@27": [
+          "exec",
+          "max"
+        ],
+        "style@190": [
+          "cssCamelCase",
+          "test",
+          "finalPropName",
+          "exec",
+          "adjustCSS",
+          "isAutoPx",
+          "indexOf",
+          "set",
+          "setProperty",
+          "get"
+        ]
+      },
+      "javascript/jquery/deferred.js": {
+        "Deferred@45": [
+          "Callbacks",
+          "each",
+          "promise",
+          "call",
+          "add"
+        ],
+        "Identity@6": [],
+        "Thrower@9": [],
+        "adoptValue@13": [
+          "call",
+          "done",
+          "fail",
+          "apply",
+          "slice",
+          "reject"
+        ],
+        "always@62": [
+          "done",
+          "fail"
+        ],
+        "catch@66": [
+          "then"
+        ],
+        "mightThrow@108": [
+          "apply",
+          "promise",
+          "TypeError",
+          "call",
+          "resolve"
+        ],
+        "pipe@71": [
+          "Deferred",
+          "each",
+          "apply",
+          "promise",
+          "progress",
+          "done",
+          "fail"
+        ],
+        "promise@269": [
+          "extend"
+        ],
+        "resolve@104": [
+          "mightThrow",
+          "exceptionHook",
+          "rejectWith",
+          "process",
+          "getErrorHook",
+          "setTimeout"
+        ],
+        "state@59": [],
+        "then@102": [
+          "resolve",
+          "promise",
+          "Deferred",
+          "add"
+        ],
+        "updateFunc@360": [
+          "call",
+          "resolveWith"
+        ],
+        "when@343": [
+          "Array",
+          "call",
+          "Deferred",
+          "adoptValue",
+          "done",
+          "updateFunc",
+          "state",
+          "then",
+          "promise"
+        ]
+      },
+      "javascript/jquery/event.js": {
+        "Event@617": [
+          "Event",
+          "extend",
+          "now"
+        ],
+        "_default@477": [
+          "test",
+          "nodeName",
+          "get"
+        ],
+        "_default@795": [
+          "get"
+        ],
+        "add@91": [
+          "get",
+          "acceptData",
+          "matchesSelector",
+          "create",
+          "match",
+          "exec",
+          "split",
+          "sort",
+          "extend",
+          "test",
+          "join",
+          "call",
+          "addEventListener",
+          "splice",
+          "push"
+        ],
+        "addProp@398": [
+          "defineProperty",
+          "hook"
+        ],
+        "dispatch@276": [
+          "Array",
+          "fix",
+          "get",
+          "create",
+          "call",
+          "isPropagationStopped",
+          "isImmediatePropagationStopped",
+          "test",
+          "apply",
+          "preventDefault",
+          "stopPropagation"
+        ],
+        "fix@426": [
+          "Event"
+        ],
+        "fn@70": [
+          "jQuery",
+          "off",
+          "apply"
+        ],
+        "focusMappedHandler@738": [
+          "fix",
+          "get"
+        ],
+        "handle@126": [
+          "apply"
+        ],
+        "handle@816": [
+          "contains",
+          "apply"
+        ],
+        "handler@523": [
+          "get",
+          "call",
+          "set",
+          "stopImmediatePropagation",
+          "preventDefault",
+          "stopPropagation",
+          "trigger",
+          "slice"
+        ],
+        "handlers@344": [
+          "jQuery",
+          "index",
+          "find",
+          "push",
+          "slice"
+        ],
+        "leverageNative@509": [
+          "get",
+          "add",
+          "set"
+        ],
+        "off@842": [
+          "jQuery",
+          "off",
+          "each",
+          "remove"
+        ],
+        "on@24": [
+          "each",
+          "add"
+        ],
+        "on@836": [],
+        "one@839": [
+          "on"
+        ],
+        "postDispatch@487": [
+          "preventDefault"
+        ],
+        "preventDefault@666": [
+          "preventDefault"
+        ],
+        "remove@203": [
+          "hasData",
+          "get",
+          "match",
+          "exec",
+          "split",
+          "sort",
+          "remove",
+          "RegExp",
+          "join",
+          "test",
+          "splice",
+          "call",
+          "removeEvent",
+          "isEmptyObject"
+        ],
+        "removeEvent@609": [
+          "removeEventListener"
+        ],
+        "returnFalse@20": [],
+        "returnTrue@16": [],
+        "set@415": [
+          "defineProperty"
+        ],
+        "setup@441": [
+          "test",
+          "nodeName",
+          "leverageNative"
+        ],
+        "setup@759": [
+          "leverageNative",
+          "addEventListener"
+        ],
+        "stopImmediatePropagation@684": [
+          "stopImmediatePropagation",
+          "stopPropagation"
+        ],
+        "stopPropagation@675": [
+          "stopPropagation"
+        ],
+        "teardown@783": [
+          "removeEventListener"
+        ],
+        "trigger@458": [
+          "test",
+          "nodeName",
+          "leverageNative"
+        ],
+        "trigger@774": [
+          "leverageNative"
+        ]
+      },
+      "javascript/jquery/tokenize.js": {
+        "tokenize@11": [
+          "slice",
+          "exec",
+          "push",
+          "shift",
+          "replace",
+          "selectorError",
+          "tokenCache"
+        ]
+      }
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": {
+        "check@83": [
+          "Set",
+          "map",
+          "String",
+          "filter",
+          "has",
+          "assertTrue",
+          "test",
+          "assertFalse",
+          "assertThrows",
+          "RegExp"
+        ]
+      }
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": {
+        "BabelPluginReactCompiler@24": [],
+        "enter@36": [
+          "mark",
+          "parsePluginOptions",
+          "pipelineUsesReanimatedPlugin",
+          "injectReanimatedFlag",
+          "compileProgram",
+          "withPrintedMessage"
+        ],
+        "exit@84": [
+          "measure",
+          "logEvent"
+        ]
+      },
+      "javascript/react/ReactFiberBeginWork.js": {
+        "attemptEarlyBailoutIfNoScheduledUpdate@3896": [
+          "pushHostRootContext",
+          "pushRootTransition",
+          "pushRootMarkerInstance",
+          "pushCacheProvider",
+          "resetHydrationState",
+          "pushHostContext",
+          "isLegacyContextProvider",
+          "pushLegacyContextProvider",
+          "pushHostContainer",
+          "pushProvider",
+          "includesSomeLane",
+          "pushDehydratedActivitySuspenseHandler",
+          "pushPrimaryTreeSuspenseHandler",
+          "lazilyPropagateParentContextChanges",
+          "updateSuspenseComponent",
+          "bailoutOnAlreadyFinishedWork",
+          "updateSuspenseListComponent",
+          "pushSuspenseListContext",
+          "updateOffscreenComponent",
+          "pushMarkerInstance",
+          "updateLegacyHiddenComponent"
+        ],
+        "bailoutOffscreenComponent@806": [],
+        "bailoutOnAlreadyFinishedWork@3765": [
+          "stopProfilerTimerIfRunning",
+          "markSkippedUpdateLanes",
+          "includesSomeLane",
+          "lazilyPropagateParentContextChanges",
+          "cloneChildFibers"
+        ],
+        "beginWork@4164": [
+          "createFiberFromTypeAndProps",
+          "remountFiber",
+          "hasLegacyContextChanged",
+          "checkScheduledUpdateOrContext",
+          "attemptEarlyBailoutIfNoScheduledUpdate",
+          "getIsHydrating",
+          "isForkedChild",
+          "getForksAtLevel",
+          "pushTreeId",
+          "mountLazyComponent",
+          "updateFunctionComponent",
+          "resolveClassComponentProps",
+          "updateClassComponent",
+          "updateHostRoot",
+          "updateHostHoistable",
+          "updateHostSingleton",
+          "updateHostComponent",
+          "updateHostText",
+          "updateSuspenseComponent",
+          "updatePortalComponent",
+          "updateForwardRef",
+          "updateFragment",
+          "updateMode",
+          "updateProfiler",
+          "updateContextProvider",
+          "updateContextConsumer",
+          "updateMemoComponent",
+          "updateSimpleMemoComponent",
+          "mountIncompleteClassComponent",
+          "mountIncompleteFunctionComponent",
+          "updateSuspenseListComponent",
+          "updateScopeComponent",
+          "updateActivityComponent",
+          "updateOffscreenComponent",
+          "updateLegacyHiddenComponent",
+          "updateCacheComponent",
+          "updateTracingMarkerComponent",
+          "updateViewTransition",
+          "Error"
+        ],
+        "checkIfWorkInProgressReceivedUpdate@3743": [],
+        "checkScheduledUpdateOrContext@3877": [
+          "includesSomeLane",
+          "checkIfContextChanged"
+        ],
+        "deferHiddenOffscreenComponent@826": [
+          "getOffscreenDeferredCache",
+          "pushTransition",
+          "reuseHiddenContextOnStack",
+          "pushOffscreenSuspenseHandler",
+          "propagateParentContextChangesToDeferredTree"
+        ],
+        "findLastContentRow@3221": [
+          "findFirstSuspended"
+        ],
+        "finishClassComponent@1691": [
+          "markRef",
+          "invalidateContextProvider",
+          "bailoutOnAlreadyFinishedWork",
+          "setCurrentFiber",
+          "stopProfilerTimerIfRunning",
+          "markComponentRenderStarted",
+          "callRenderInDEV",
+          "setIsStrictModeForDevtools",
+          "render",
+          "markComponentRenderStopped",
+          "forceUnmountCurrentAndReconcile",
+          "reconcileChildren"
+        ],
+        "forceUnmountCurrentAndReconcile@373": [
+          "reconcileChildFibers"
+        ],
+        "getRemainingWorkInPrimaryTree@2330": [
+          "removeLanes",
+          "mergeLanes",
+          "peekDeferredLane"
+        ],
+        "initSuspenseListRenderState@3336": [],
+        "markRef@1381": [
+          "Error"
+        ],
+        "markWorkInProgressReceivedUpdate@3739": [],
+        "mountActivityChildren@890": [
+          "error",
+          "mountWorkInProgressOffscreenFiber"
+        ],
+        "mountDehydratedActivityComponent@962": [
+          "laneToLanes"
+        ],
+        "mountDehydratedSuspenseComponent@2914": [
+          "isSuspenseInstanceFallback",
+          "laneToLanes"
+        ],
+        "mountHostRootWithoutHydrating@1918": [
+          "resetHydrationState",
+          "reconcileChildren"
+        ],
+        "mountIncompleteClassComponent@2176": [
+          "resetSuspendedCurrentOnMountInLegacyMode",
+          "isLegacyContextProvider",
+          "pushLegacyContextProvider",
+          "prepareToReadContext",
+          "constructClassInstance",
+          "mountClassInstance",
+          "finishClassComponent"
+        ],
+        "mountIncompleteFunctionComponent@1402": [
+          "resetSuspendedCurrentOnMountInLegacyMode",
+          "updateFunctionComponent"
+        ],
+        "mountLazyComponent@2079": [
+          "resetSuspendedCurrentOnMountInLegacyMode",
+          "resolveLazy",
+          "isFunctionClassComponent",
+          "resolveClassComponentProps",
+          "resolveClassForHotReloading",
+          "updateClassComponent",
+          "validateFunctionComponentInDev",
+          "resolveFunctionForHotReloading",
+          "updateFunctionComponent",
+          "resolveForwardRefForHotReloading",
+          "updateForwardRef",
+          "updateMemoComponent",
+          "updateContextProvider",
+          "getComponentNameFromType",
+          "Error"
+        ],
+        "mountSuspenseFallbackAfterRetryWithoutHydrating@2873": [
+          "mountWorkInProgressOffscreenFiber",
+          "createFiberFromFragment",
+          "reconcileChildFibers"
+        ],
+        "mountSuspenseFallbackChildren@2634": [
+          "createFiberFromFragment",
+          "mountWorkInProgressOffscreenFiber"
+        ],
+        "mountSuspenseOffscreenState@2261": [
+          "getSuspendedCache"
+        ],
+        "mountSuspensePrimaryChildren@2614": [
+          "mountWorkInProgressOffscreenFiber"
+        ],
+        "mountWorkInProgressOffscreenFiber@2699": [
+          "createFiberFromOffscreen"
+        ],
+        "propagateSuspenseContextChange@3177": [
+          "scheduleSuspenseWorkOnFiber"
+        ],
+        "pushHostRootContext@1785": [
+          "pushTopLevelContextObject",
+          "pushHostContainer"
+        ],
+        "reconcileChildren@340": [
+          "mountChildFibers",
+          "reconcileChildFibers"
+        ],
+        "remountFiber@3806": [
+          "Error",
+          "push"
+        ],
+        "replayFunctionComponent@1533": [
+          "prepareToReadContext",
+          "markComponentRenderStarted",
+          "replaySuspendedComponentWithHooks",
+          "checkDidRenderIdHook",
+          "markComponentRenderStopped",
+          "bailoutHooks",
+          "bailoutOnAlreadyFinishedWork",
+          "getIsHydrating",
+          "pushMaterializedTreeId",
+          "reconcileChildren"
+        ],
+        "resetSuspendedCurrentOnMountInLegacyMode@3747": [],
+        "retryActivityComponentWithoutHydrating@929": [
+          "reconcileChildFibers",
+          "mountActivityChildren",
+          "popSuspenseHandler"
+        ],
+        "retrySuspenseComponentWithoutHydrating@2845": [
+          "reconcileChildFibers",
+          "mountSuspensePrimaryChildren"
+        ],
+        "reverseChildren@3368": [],
+        "scheduleSuspenseWorkOnFiber@3164": [
+          "mergeLanes",
+          "scheduleContextWorkOnParentPath"
+        ],
+        "shouldRemainOnFallback@2301": [
+          "hasSuspenseListContext"
+        ],
+        "updateActivityComponent@1120": [
+          "getIsHydrating",
+          "mountActivityChildren",
+          "laneToLanes",
+          "bailoutOffscreenComponent",
+          "pushDehydratedActivitySuspenseHandler",
+          "claimNextHydratableActivityInstance",
+          "mountDehydratedActivityComponent",
+          "updateDehydratedActivityComponent",
+          "includesSomeLane",
+          "markRenderDerivedCause",
+          "updateWorkInProgressOffscreenFiber"
+        ],
+        "updateCacheComponent@1213": [
+          "prepareToReadContext",
+          "readContext",
+          "requestCacheFromPool",
+          "initializeUpdateQueue",
+          "pushCacheProvider",
+          "includesSomeLane",
+          "cloneUpdateQueue",
+          "processUpdateQueue",
+          "suspendIfUpdateReadFromEntangledAsyncAction",
+          "propagateContextChange",
+          "reconcileChildren"
+        ],
+        "updateClassComponent@1576": [
+          "shouldError",
+          "ctor",
+          "enqueueSetState",
+          "Error",
+          "pickArbitraryLane",
+          "mergeLanes",
+          "getWorkInProgressRoot",
+          "createClassErrorUpdate",
+          "initializeClassErrorUpdate",
+          "createCapturedValueAtFiber",
+          "enqueueCapturedUpdate",
+          "isLegacyContextProvider",
+          "pushLegacyContextProvider",
+          "prepareToReadContext",
+          "resetSuspendedCurrentOnMountInLegacyMode",
+          "constructClassInstance",
+          "mountClassInstance",
+          "resumeMountClassInstance",
+          "updateClassInstance",
+          "finishClassComponent",
+          "error",
+          "getComponentNameFromFiber"
+        ],
+        "updateContextConsumer@3685": [
+          "error",
+          "prepareToReadContext",
+          "readContext",
+          "markComponentRenderStarted",
+          "callComponentInDEV",
+          "render",
+          "markComponentRenderStopped",
+          "reconcileChildren"
+        ],
+        "updateContextProvider@3658": [
+          "error",
+          "pushProvider",
+          "reconcileChildren"
+        ],
+        "updateDehydratedActivityComponent@975": [
+          "pushDehydratedActivitySuspenseHandler",
+          "warnIfHydrating",
+          "includesSomeLane",
+          "markRenderDerivedCause",
+          "lazilyPropagateParentContextChanges",
+          "getWorkInProgressRoot",
+          "getBumpedLaneForHydration",
+          "enqueueConcurrentRenderForLane",
+          "scheduleUpdateOnFiber",
+          "renderDidSuspendDelayIfPossible",
+          "retryActivityComponentWithoutHydrating",
+          "reenterHydrationStateFromDehydratedActivityInstance",
+          "mountActivityChildren",
+          "Error"
+        ],
+        "updateDehydratedSuspenseComponent@2937": [
+          "pushPrimaryTreeSuspenseHandler",
+          "warnIfHydrating",
+          "includesSomeLane",
+          "markRenderDerivedCause",
+          "isSuspenseInstanceFallback",
+          "getSuspenseInstanceFallbackErrorDetails",
+          "Error",
+          "createCapturedValueFromError",
+          "queueHydrationError",
+          "retrySuspenseComponentWithoutHydrating",
+          "lazilyPropagateParentContextChanges",
+          "getWorkInProgressRoot",
+          "getBumpedLaneForHydration",
+          "enqueueConcurrentRenderForLane",
+          "scheduleUpdateOnFiber",
+          "isSuspenseInstancePending",
+          "renderDidSuspendDelayIfPossible",
+          "reenterHydrationStateFromDehydratedSuspenseInstance",
+          "mountSuspensePrimaryChildren",
+          "pushFallbackTreeSuspenseHandler",
+          "mountSuspenseFallbackAfterRetryWithoutHydrating",
+          "mountSuspenseOffscreenState",
+          "getRemainingWorkInPrimaryTree",
+          "bailoutOffscreenComponent"
+        ],
+        "updateForwardRef@405": [
+          "prepareToReadContext",
+          "markComponentRenderStarted",
+          "renderWithHooks",
+          "checkDidRenderIdHook",
+          "markComponentRenderStopped",
+          "bailoutHooks",
+          "bailoutOnAlreadyFinishedWork",
+          "getIsHydrating",
+          "pushMaterializedTreeId",
+          "reconcileChildren"
+        ],
+        "updateFragment@1332": [
+          "markRef",
+          "reconcileChildren"
+        ],
+        "updateFunctionComponent@1422": [
+          "getComponentNameFromType",
+          "error",
+          "recordLegacyContextWarning",
+          "validateFunctionComponentInDev",
+          "getUnmaskedContext",
+          "getMaskedContext",
+          "prepareToReadContext",
+          "markComponentRenderStarted",
+          "renderWithHooks",
+          "checkDidRenderIdHook",
+          "markComponentRenderStopped",
+          "bailoutHooks",
+          "bailoutOnAlreadyFinishedWork",
+          "getIsHydrating",
+          "pushMaterializedTreeId",
+          "reconcileChildren"
+        ],
+        "updateHostComponent@1933": [
+          "tryToClaimNextHydratableInstance",
+          "pushHostContext",
+          "shouldSetTextContent",
+          "renderTransitionAwareHostComponentWithHooks",
+          "markRef",
+          "reconcileChildren"
+        ],
+        "updateHostHoistable@2001": [
+          "markRef",
+          "getResource",
+          "getIsHydrating",
+          "createHoistableInstance",
+          "getRootHostContainer"
+        ],
+        "updateHostRoot@1800": [
+          "pushHostRootContext",
+          "Error",
+          "cloneUpdateQueue",
+          "processUpdateQueue",
+          "pushRootTransition",
+          "pushRootMarkerInstance",
+          "pushCacheProvider",
+          "propagateContextChange",
+          "suspendIfUpdateReadFromEntangledAsyncAction",
+          "mountHostRootWithoutHydrating",
+          "queueHydrationError",
+          "enterHydrationState",
+          "mountChildFibers",
+          "resetHydrationState",
+          "bailoutOnAlreadyFinishedWork",
+          "reconcileChildren"
+        ],
+        "updateHostSingleton@2048": [
+          "pushHostContext",
+          "claimHydratableSingleton",
+          "reconcileChildren",
+          "markRef"
+        ],
+        "updateHostText@2070": [
+          "tryToClaimNextHydratableTextInstance"
+        ],
+        "updateLegacyHiddenComponent@872": [
+          "updateOffscreenComponent"
+        ],
+        "updateMemoComponent@471": [
+          "isSimpleFunctionComponent",
+          "resolveFunctionForHotReloading",
+          "validateFunctionComponentInDev",
+          "updateSimpleMemoComponent",
+          "createFiberFromTypeAndProps",
+          "checkScheduledUpdateOrContext",
+          "compare",
+          "bailoutOnAlreadyFinishedWork",
+          "createWorkInProgress"
+        ],
+        "updateMode@1345": [
+          "reconcileChildren"
+        ],
+        "updateOffscreenComponent@612": [
+          "mergeLanes",
+          "removeLanes",
+          "deferHiddenOffscreenComponent",
+          "pushTransition",
+          "reuseHiddenContextOnStack",
+          "pushOffscreenSuspenseHandler",
+          "includesSomeLane",
+          "laneToLanes",
+          "pushHiddenContext",
+          "from",
+          "reuseSuspenseHandlerOnStack",
+          "reconcileChildren"
+        ],
+        "updatePortalComponent@3631": [
+          "pushHostContainer",
+          "reconcileChildFibers",
+          "reconcileChildren"
+        ],
+        "updateProfiler@1355": [
+          "reconcileChildren"
+        ],
+        "updateScopeComponent@3727": [
+          "markRef",
+          "reconcileChildren"
+        ],
+        "updateSimpleMemoComponent@539": [
+          "shallowEqual",
+          "checkScheduledUpdateOrContext",
+          "bailoutOnAlreadyFinishedWork",
+          "updateFunctionComponent"
+        ],
+        "updateSuspenseComponent@2348": [
+          "shouldSuspend",
+          "shouldRemainOnFallback",
+          "getIsHydrating",
+          "pushPrimaryTreeSuspenseHandler",
+          "pushFallbackTreeSuspenseHandler",
+          "claimNextHydratableSuspenseInstance",
+          "mountDehydratedSuspenseComponent",
+          "mountSuspenseFallbackChildren",
+          "mountSuspenseOffscreenState",
+          "getRemainingWorkInPrimaryTree",
+          "getPendingTransitions",
+          "getMarkerInstances",
+          "bailoutOffscreenComponent",
+          "mountSuspensePrimaryChildren",
+          "updateDehydratedSuspenseComponent",
+          "updateSuspenseFallbackChildren",
+          "updateSuspenseOffscreenState",
+          "includesOnlyRetries",
+          "includesSomeLane",
+          "markRenderDerivedCause",
+          "updateSuspensePrimaryChildren"
+        ],
+        "updateSuspenseFallbackChildren@2755": [
+          "updateWorkInProgressOffscreenFiber",
+          "createWorkInProgress",
+          "createFiberFromFragment",
+          "bailoutOffscreenComponent"
+        ],
+        "updateSuspenseListComponent@3386": [
+          "pushSuspenseListContext",
+          "hasSuspenseListContext",
+          "setShallowSuspenseListContext",
+          "setDefaultShallowSuspenseListContext",
+          "validateRevealOrder",
+          "validateTailOptions",
+          "validateSuspenseListChildren",
+          "reverseChildren",
+          "reconcileChildren",
+          "getIsHydrating",
+          "getForksAtLevel",
+          "propagateSuspenseContextChange",
+          "findLastContentRow",
+          "initSuspenseListRenderState",
+          "findFirstSuspended"
+        ],
+        "updateSuspenseOffscreenState@2268": [
+          "getSuspendedCache",
+          "mergeLanes"
+        ],
+        "updateSuspensePrimaryChildren@2718": [
+          "updateWorkInProgressOffscreenFiber",
+          "push"
+        ],
+        "updateTracingMarkerComponent@1280": [
+          "getPendingTransitions",
+          "Set",
+          "error",
+          "pushMarkerInstance",
+          "reconcileChildren"
+        ],
+        "updateViewTransition@3569": [
+          "getIsHydrating",
+          "pushMaterializedTreeId",
+          "stringify",
+          "error",
+          "markRef",
+          "reconcileChildren"
+        ],
+        "updateWorkInProgressOffscreenFiber@2709": [
+          "createWorkInProgress"
+        ],
+        "validateFunctionComponentInDev@2215": [
+          "error",
+          "getComponentNameFromType"
+        ],
+        "validateRevealOrder@3242": [
+          "toLowerCase",
+          "error"
+        ],
+        "validateTailOptions@3298": [
+          "error"
+        ]
+      },
+      "javascript/react/ReactFiberWorkLoop.js": {
+        "addMarkerCompleteCallbackToPendingTransition@625": [
+          "Map",
+          "set"
+        ],
+        "addMarkerIncompleteCallbackToPendingTransition@597": [
+          "Map",
+          "set"
+        ],
+        "addMarkerProgressCallbackToPendingTransition@569": [
+          "Map",
+          "set"
+        ],
+        "addTransitionCompleteCallbackToPendingTransition@679": [
+          "push"
+        ],
+        "addTransitionProgressCallbackToPendingTransition@652": [
+          "Map",
+          "set"
+        ],
+        "addTransitionStartCallbackToPendingTransition@545": [
+          "push"
+        ],
+        "applyGestureOnRoot@4416": [
+          "ensureRootIsScheduled",
+          "startAnimating",
+          "getCurrentUpdatePriority",
+          "setCurrentUpdatePriority",
+          "insertDestinationClones",
+          "startGestureTransition",
+          "bind"
+        ],
+        "attachPingListener@4947": [
+          "PossiblyWeakMap",
+          "set",
+          "get",
+          "Set",
+          "has",
+          "add",
+          "bind",
+          "restorePendingUpdaters",
+          "then"
+        ],
+        "captureCommitPhaseError@4890": [
+          "setIsRunningInsertionEffect",
+          "captureCommitPhaseErrorOnRoot",
+          "isAlreadyFailedLegacyErrorBoundary",
+          "createCapturedValueAtFiber",
+          "recordEffectError",
+          "createClassErrorUpdate",
+          "enqueueUpdate",
+          "initializeClassErrorUpdate",
+          "markRootUpdated",
+          "ensureRootIsScheduled",
+          "error"
+        ],
+        "captureCommitPhaseErrorOnRoot@4869": [
+          "createCapturedValueAtFiber",
+          "recordEffectError",
+          "createRootErrorUpdate",
+          "enqueueUpdate",
+          "markRootUpdated",
+          "ensureRootIsScheduled"
+        ],
+        "commitDoubleInvokeEffectsInDEV@5328": [
+          "recursivelyTraverseAndDoubleInvokeEffectsInDEV",
+          "runWithFiberInDEV"
+        ],
+        "commitRoot@3703": [
+          "mergeLanes",
+          "getConcurrentlyUpdatedLanes",
+          "clearGestureUpdates",
+          "markRootFinished",
+          "includesOnlyViewTransitionEligibleLanes",
+          "claimQueuedTransitionTypes",
+          "scheduleCallback",
+          "trackSchedulerEvent",
+          "flushPassiveEffects",
+          "resetCommitErrors",
+          "recordCommitTime",
+          "logSuspendedCommitPhase",
+          "resetShouldStartViewTransition",
+          "getCurrentUpdatePriority",
+          "setCurrentUpdatePriority",
+          "commitBeforeMutationEffects",
+          "isGestureRender",
+          "stopCommittedGesture",
+          "startAnimating",
+          "startViewTransition",
+          "bind",
+          "flushMutationEffects",
+          "flushLayoutEffects",
+          "flushSpawnedWork"
+        ],
+        "completeRoot@3489": [
+          "flushPendingEffects",
+          "flushRenderPhaseStrictModeWarningsInDEV",
+          "Error",
+          "setCurrentTrackFromLanes",
+          "isGestureRender",
+          "logErroredRenderPhase",
+          "logRecoveredRenderPhase",
+          "logRenderPhase",
+          "markCommitStarted",
+          "markCommitStopped",
+          "stopCommittedGesture",
+          "error",
+          "markRootSuspended",
+          "applyGestureOnRoot",
+          "finalizeRender",
+          "scheduleGestureCommit",
+          "bind",
+          "commitRoot"
+        ],
+        "completeRootWhenReady@1556": [
+          "includesOnlyViewTransitionEligibleLanes",
+          "isGestureRender",
+          "startSuspendingCommit",
+          "accumulateSuspenseyCommit",
+          "suspendOnActiveViewTransition",
+          "includesOnlyRetries",
+          "now",
+          "includesOnlyTransitions",
+          "waitForCommitToBeReady",
+          "schedulePendingCommit",
+          "bind",
+          "getSuspendedCommitReason",
+          "markRootSuspended",
+          "completeRoot"
+        ],
+        "completeUnitOfWork@3346": [
+          "unwindUnitOfWork",
+          "startProfilerTimer",
+          "runWithFiberInDEV",
+          "completeWork",
+          "stopProfilerTimerIfRunningAndRecordIncompleteDuration"
+        ],
+        "doubleInvokeEffectsInDEVIfNecessary@5280": [
+          "runWithFiberInDEV",
+          "recursivelyTraverseAndDoubleInvokeEffectsInDEV"
+        ],
+        "doubleInvokeEffectsOnFiber@5268": [
+          "setIsStrictModeForDevtools",
+          "disappearLayoutEffects",
+          "disconnectPassiveEffect",
+          "reappearLayoutEffects",
+          "reconnectPassiveEffects"
+        ],
+        "finalizeRender@1982": [
+          "isGestureRender",
+          "clampGestureTimers",
+          "includesBlockingLane",
+          "clampBlockingTimers",
+          "includesTransitionLane",
+          "clampTransitionTimers",
+          "includesRetryLane",
+          "clampRetryTimers",
+          "includesIdleGroupLanes",
+          "clampIdleTimers"
+        ],
+        "finishConcurrentRender@1398": [
+          "Error",
+          "includesOnlyTransitions",
+          "includesOnlyRetries",
+          "setCurrentTrackFromLanes",
+          "logSuspendedRenderPhase",
+          "finalizeRender",
+          "trackSuspendedTime",
+          "markRootSuspended",
+          "shouldForceFlushFallbacksInDEV",
+          "completeRoot",
+          "now",
+          "getNextLanes",
+          "scheduleTimeout",
+          "bind",
+          "completeRootWhenReady"
+        ],
+        "finishedViewTransition@3930": [
+          "stopAnimating",
+          "isGestureRender",
+          "setCurrentTrackFromLanes",
+          "logAnimatingPhase",
+          "now",
+          "includesTransitionLane",
+          "includesRetryLane",
+          "includesIdleGroupLanes"
+        ],
+        "flushAfterMutationEffects@3975": [
+          "commitAfterMutationEffects"
+        ],
+        "flushGestureAnimations@4510": [
+          "flushGestureMutations",
+          "recordCommitEndTime",
+          "logStartViewTransitionYieldPhase",
+          "getCurrentUpdatePriority",
+          "setCurrentUpdatePriority",
+          "startGestureAnimations",
+          "viewTransitionEvent",
+          "addViewTransitionFinishedListener",
+          "finalizeRender",
+          "ensureRootIsScheduled"
+        ],
+        "flushGestureMutations@4472": [
+          "getCurrentUpdatePriority",
+          "setCurrentUpdatePriority",
+          "applyDepartureTransitions",
+          "recordCommitEndTime",
+          "logApplyGesturePhase"
+        ],
+        "flushLayoutEffects@4033": [
+          "recordCommitTime",
+          "logSuspendedViewTransitionPhase",
+          "getCurrentUpdatePriority",
+          "setCurrentUpdatePriority",
+          "cleanUpIndicator",
+          "reportGlobalError",
+          "markLayoutEffectsStarted",
+          "commitLayoutEffects",
+          "markLayoutEffectsStopped",
+          "recordCommitEndTime",
+          "logCommitPhase"
+        ],
+        "flushMutationEffects@3987": [
+          "getCurrentUpdatePriority",
+          "setCurrentUpdatePriority",
+          "commitMutationEffects",
+          "afterActiveInstanceBlur",
+          "resetAfterCommit"
+        ],
+        "flushPassiveEffects@4668": [
+          "lanesToEventPriority",
+          "lowerEventPriority",
+          "getCurrentUpdatePriority",
+          "setCurrentUpdatePriority",
+          "flushPassiveEffectsImpl",
+          "releaseRootPooledCache"
+        ],
+        "flushPassiveEffectsImpl@4705": [
+          "Error",
+          "setCurrentTrackFromLanes",
+          "resetCommitErrors",
+          "now",
+          "logAnimatingPhase",
+          "logPaintYieldPhase",
+          "markPassiveEffectsStarted",
+          "commitPassiveUnmountEffects",
+          "commitPassiveMountEffects",
+          "markPassiveEffectsStopped",
+          "commitDoubleInvokeEffectsInDEV",
+          "logPassiveCommitPhase",
+          "finalizeRender",
+          "flushSyncWorkOnAllRoots",
+          "scheduleCallback",
+          "processTransitionCallbacks",
+          "ensureRootIsScheduled",
+          "onPostCommitRootDevTools"
+        ],
+        "flushPendingEffects@4639": [
+          "stopViewTransition",
+          "warn",
+          "flushGestureMutations",
+          "flushGestureAnimations",
+          "flushMutationEffects",
+          "flushLayoutEffects",
+          "flushSpawnedWork",
+          "flushPassiveEffects"
+        ],
+        "flushPendingEffectsDelayed@4632": [
+          "flushPendingEffects"
+        ],
+        "flushRenderPhaseStrictModeWarningsInDEV@5243": [
+          "flushLegacyContextWarning",
+          "flushPendingUnsafeLifecycleWarnings"
+        ],
+        "flushRoot@1801": [
+          "upgradePendingLanesToSync",
+          "ensureRootIsScheduled",
+          "resetRenderTimer",
+          "flushSyncWorkOnAllRoots"
+        ],
+        "flushSpawnedWork@4132": [
+          "recordCommitEndTime",
+          "logStartViewTransitionYieldPhase",
+          "requestPaint",
+          "includesOnlyViewTransitionEligibleLanes",
+          "releaseRootPooledCache",
+          "commitDoubleInvokeEffectsInDEV",
+          "lanesToEventPriority",
+          "onCommitRootDevTools",
+          "clear",
+          "onCommitRootTestSelector",
+          "getCurrentUpdatePriority",
+          "setCurrentUpdatePriority",
+          "makeErrorInfo",
+          "runWithFiberInDEV",
+          "onRecoverableError",
+          "viewTransitionEvent",
+          "addViewTransitionFinishedListener",
+          "includesSyncLane",
+          "flushPendingEffects",
+          "ensureRootIsScheduled",
+          "includesSomeLane",
+          "markNestedUpdateScheduled",
+          "finalizeRender",
+          "flushHydrationEvents",
+          "flushSyncWorkOnAllRoots",
+          "markCommitStopped",
+          "schedulePostPaintCallback",
+          "scheduleCallback",
+          "processTransitionCallbacks"
+        ],
+        "flushSyncFromReconciler@1883": [],
+        "flushSyncWork@1926": [
+          "flushSyncWorkOnAllRoots"
+        ],
+        "get@4605": [
+          "error"
+        ],
+        "getCommittingRoot@769": [],
+        "getCurrentTime@805": [
+          "now"
+        ],
+        "getEntangledRenderLanes@1953": [],
+        "getExecutionContext@1815": [],
+        "getPendingPassiveEffectsLanes@790": [],
+        "getPendingTransitionTypes@794": [],
+        "getRenderTargetTime@707": [],
+        "getRootWithPendingPassiveEffects@784": [],
+        "getWorkInProgressRoot@765": [],
+        "getWorkInProgressRootRenderLanes@773": [],
+        "getWorkInProgressTransitions@535": [],
+        "handleThrow@2280": [
+          "resetHooksAfterThrow",
+          "resetCurrentFiber",
+          "getSuspendedThenable",
+          "logUncaughtError",
+          "createCapturedValueAtFiber",
+          "stopProfilerTimerIfRunningAndRecordDuration",
+          "markComponentRenderStopped",
+          "markComponentErrored",
+          "markComponentSuspended"
+        ],
+        "hasPendingCommitEffects@777": [],
+        "invokeEffectsInDev@5378": [],
+        "isAlreadyFailedLegacyErrorBoundary@4854": [
+          "has"
+        ],
+        "isAlreadyRendering@1934": [],
+        "isInvalidExecutionContextForEventFunction@1940": [],
+        "isRenderConsistentWithExternalStores@1681": [
+          "is",
+          "getSnapshot"
+        ],
+        "isUnsafeClassRenderPhaseUpdate@1116": [],
+        "isWorkLoopSuspendedOnData@798": [],
+        "legacyCommitDoubleInvokeEffectsInDEV@5359": [
+          "invokeEffectsInDev"
+        ],
+        "makeErrorInfo@4599": [
+          "defineProperty"
+        ],
+        "markCommitTimeOfFallback@2513": [
+          "now"
+        ],
+        "markLegacyErrorBoundaryAsFailed@4861": [
+          "Set",
+          "add"
+        ],
+        "markRenderDerivedCause@2494": [],
+        "markRootPinged@1761": [
+          "throwIfInfiniteUpdateLoopDetected"
+        ],
+        "markRootSuspended@1780": [
+          "getEntangledLanes",
+          "removeLanes"
+        ],
+        "markRootUpdated@1746": [
+          "throwIfInfiniteUpdateLoopDetected"
+        ],
+        "markSkippedUpdateLanes@2517": [
+          "mergeLanes"
+        ],
+        "markSpawnedRetryLane@3320": [
+          "mergeLanes"
+        ],
+        "markTransitionStarted@2509": [
+          "now"
+        ],
+        "onResolution@2837": [
+          "ensureRootIsScheduled"
+        ],
+        "panicOnRootError@3330": [
+          "logUncaughtError",
+          "createCapturedValueAtFiber"
+        ],
+        "peekDeferredLane@968": [],
+        "performUnitOfWork@3059": [
+          "startProfilerTimer",
+          "runWithFiberInDEV",
+          "beginWork",
+          "stopProfilerTimerIfRunningAndRecordDuration",
+          "completeUnitOfWork"
+        ],
+        "performWorkOnRoot@1122": [
+          "Error",
+          "now",
+          "logSuspendedYieldTime",
+          "logActionYieldTime",
+          "logYieldTime",
+          "includesBlockingLane",
+          "includesExpiredLane",
+          "checkIfRootIsPrerendering",
+          "renderRootConcurrent",
+          "renderRootSync",
+          "markRootSuspended",
+          "startYieldTimer",
+          "isRenderConsistentWithExternalStores",
+          "setCurrentTrackFromLanes",
+          "logInconsistentRender",
+          "finalizeRender",
+          "getLanesToRetrySynchronouslyOnError",
+          "logErroredRenderPhase",
+          "recoverFromConcurrentError",
+          "prepareFreshStack",
+          "finishConcurrentRender",
+          "ensureRootIsScheduled"
+        ],
+        "pingGestureRoot@5075": [
+          "markRootPinged",
+          "ensureRootIsScheduled"
+        ],
+        "pingSuspendedRoot@4993": [
+          "delete",
+          "markRootPinged",
+          "startPingTimerByLanes",
+          "warnIfSuspenseResolutionNotWrappedWithActDEV",
+          "isSubsetOfLanes",
+          "includesOnlyRetries",
+          "now",
+          "prepareFreshStack",
+          "mergeLanes",
+          "ensureRootIsScheduled"
+        ],
+        "popAsyncDispatcher@2490": [],
+        "popDispatcher@2480": [],
+        "prepareFreshStack@2001": [
+          "markAllLanesInOrder",
+          "recordRenderTime",
+          "setCurrentTrackFromLanes",
+          "logSuspendedRenderPhase",
+          "logInterruptedRenderPhase",
+          "finalizeRender",
+          "isGestureRender",
+          "logSuspendedWithDelayPhase",
+          "logAnimatingPhase",
+          "logGestureStart",
+          "clearGestureTimers",
+          "includesBlockingLane",
+          "logBlockingStart",
+          "clearBlockingTimers",
+          "includesTransitionLane",
+          "logTransitionStart",
+          "clearTransitionTimers",
+          "includesRetryLane",
+          "includesIdleGroupLanes",
+          "cancelTimeout",
+          "cancelPendingCommit",
+          "resetWorkInProgressStack",
+          "createWorkInProgress",
+          "checkIfRootIsPrerendering",
+          "getEntangledLanes",
+          "finishQueueingConcurrentUpdates",
+          "resetOwnerStackLimit",
+          "discardPendingWarnings"
+        ],
+        "pushAsyncDispatcher@2484": [],
+        "pushDispatcher@2467": [],
+        "queueConcurrentError@2582": [
+          "push"
+        ],
+        "queueRecoverableErrors@1386": [
+          "apply"
+        ],
+        "recoverFromConcurrentError@1312": [
+          "isRootDehydrated",
+          "prepareFreshStack",
+          "renderRootSync",
+          "mergeLanes",
+          "queueRecoverableErrors"
+        ],
+        "recursivelyTraverseAndDoubleInvokeEffectsInDEV@5250": [
+          "doubleInvokeEffectsInDEVIfNecessary"
+        ],
+        "releaseRootPooledCache@4617": [
+          "releaseCache"
+        ],
+        "renderDidError@2576": [],
+        "renderDidSuspend@2524": [],
+        "renderDidSuspendDelayIfPossible@2530": [
+          "includesOnlyTransitions",
+          "getSuspenseHandler",
+          "includesNonIdleWork",
+          "markRootSuspended"
+        ],
+        "renderHasNotSuspendedYet@2592": [],
+        "renderRootConcurrent@2757": [
+          "pushDispatcher",
+          "pushAsyncDispatcher",
+          "restorePendingUpdaters",
+          "clear",
+          "movePendingFibersToMemoized",
+          "getTransitionsForLanes",
+          "resetRenderTimer",
+          "prepareFreshStack",
+          "checkIfRootIsPrerendering",
+          "markRenderStarted",
+          "throwAndUnwindWorkLoop",
+          "isThenableResolved",
+          "replaySuspendedUnitOfWork",
+          "then",
+          "preloadResource",
+          "preloadInstance",
+          "completeUnitOfWork",
+          "error",
+          "resetWorkInProgressStack",
+          "Error",
+          "workLoopSync",
+          "workLoopConcurrent",
+          "includesNonIdleWork",
+          "workLoopConcurrentByScheduler",
+          "handleThrow",
+          "resetContextDependencies",
+          "popDispatcher",
+          "popAsyncDispatcher",
+          "markRenderYielded",
+          "markRenderStopped",
+          "finishQueueingConcurrentUpdates"
+        ],
+        "renderRootSync@2601": [
+          "pushDispatcher",
+          "pushAsyncDispatcher",
+          "restorePendingUpdaters",
+          "clear",
+          "movePendingFibersToMemoized",
+          "getTransitionsForLanes",
+          "prepareFreshStack",
+          "markRenderStarted",
+          "resetWorkInProgressStack",
+          "getSuspenseHandler",
+          "throwAndUnwindWorkLoop",
+          "workLoopSync",
+          "handleThrow",
+          "resetContextDependencies",
+          "popDispatcher",
+          "popAsyncDispatcher",
+          "markRenderStopped",
+          "finishQueueingConcurrentUpdates"
+        ],
+        "replayBeginWork@3122": [
+          "startProfilerTimer",
+          "getUnmaskedContext",
+          "getMaskedContext",
+          "replayFunctionComponent",
+          "resetHooksOnUnwind",
+          "popHydrationStateOnInterruptedWork",
+          "unwindInterruptedWork",
+          "resetWorkInProgress",
+          "beginWork",
+          "stopProfilerTimerIfRunningAndRecordDuration"
+        ],
+        "replaySuspendedUnitOfWork@3103": [
+          "runWithFiberInDEV",
+          "replayBeginWork",
+          "completeUnitOfWork"
+        ],
+        "reportViewTransitionError@3902": [
+          "onRecoverableError",
+          "makeErrorInfo"
+        ],
+        "requestDeferredLane@869": [
+          "includesSomeLane",
+          "getIsHydrating",
+          "claimNextTransitionDeferredLane",
+          "getSuspenseHandler"
+        ],
+        "requestRetryLane@855": [
+          "claimNextRetryLane"
+        ],
+        "requestUpdateLane@809": [
+          "pickArbitraryLane",
+          "requestCurrentTransition",
+          "Error",
+          "Set",
+          "add",
+          "requestTransitionLane",
+          "eventPriorityToLane",
+          "resolveUpdatePriority"
+        ],
+        "resetRenderTimer@703": [
+          "now"
+        ],
+        "resetSuspendedWorkLoopOnUnwind@2273": [
+          "resetContextDependencies",
+          "resetHooksOnUnwind",
+          "resetChildReconcilerOnUnwind"
+        ],
+        "resetWorkInProgressStack@1957": [
+          "resetSuspendedWorkLoopOnUnwind",
+          "unwindInterruptedWork"
+        ],
+        "resolveRetryWakeable@5141": [
+          "Error",
+          "delete",
+          "retryTimedOutBoundary"
+        ],
+        "restartGestureRoot@5085": [
+          "isGestureRender",
+          "prepareFreshStack",
+          "cancelPendingCommit",
+          "markRootPinged",
+          "ensureRootIsScheduled"
+        ],
+        "restorePendingUpdaters@5505": [
+          "forEach",
+          "addFiberToLanesMap"
+        ],
+        "retryDehydratedSuspenseBoundary@5132": [
+          "retryTimedOutBoundary"
+        ],
+        "retryTimedOutBoundary@5114": [
+          "requestRetryLane",
+          "enqueueConcurrentRenderForLane",
+          "markRootUpdated",
+          "ensureRootIsScheduled"
+        ],
+        "scheduleCallback@5522": [
+          "push"
+        ],
+        "scheduleGestureTransitionEvent@932": [
+          "createViewTransitionInstance",
+          "getViewTransitionName",
+          "push",
+          "bind"
+        ],
+        "scheduleInitialHydrationOnRoot@1100": [
+          "markRootUpdated",
+          "ensureRootIsScheduled"
+        ],
+        "scheduleUpdateOnFiber@972": [
+          "error",
+          "prepareFreshStack",
+          "markRootSuspended",
+          "markRootUpdated",
+          "warnAboutRenderPhaseUpdatesInDEV",
+          "mergeLanes",
+          "addFiberToLanesMap",
+          "warnIfUpdatesNotWrappedWithActDEV",
+          "now",
+          "addTransitionToLanesMap",
+          "ensureRootIsScheduled",
+          "resetRenderTimer",
+          "flushSyncWorkOnLegacyRootsOnly"
+        ],
+        "scheduleViewTransitionEvent@908": [
+          "createViewTransitionInstance",
+          "getViewTransitionName",
+          "push",
+          "bind"
+        ],
+        "setEntangledRenderLanes@1949": [],
+        "setIsRunningInsertionEffect@5617": [],
+        "shouldForceFlushFallbacksInDEV@5539": [],
+        "shouldRemainOnPreviousScreen@2410": [
+          "getSuspenseHandler",
+          "includesOnlyTransitions",
+          "getShellBoundary",
+          "includesOnlyRetries",
+          "includesSomeLane"
+        ],
+        "suspendedViewTransition@3912": [
+          "recordCommitEndTime",
+          "logCommitPhase"
+        ],
+        "throwAndUnwindWorkLoop@3212": [
+          "resetSuspendedWorkLoopOnUnwind",
+          "throwException",
+          "panicOnRootError",
+          "getIsHydrating",
+          "includesSomeLane",
+          "getSuspenseHandler",
+          "unwindUnitOfWork",
+          "completeUnitOfWork"
+        ],
+        "throwIfInfiniteUpdateLoopDetected@5178": [
+          "error",
+          "Error"
+        ],
+        "unwindUnitOfWork@3411": [
+          "unwindWork",
+          "stopProfilerTimerIfRunningAndRecordIncompleteDuration"
+        ],
+        "warnAboutRenderPhaseUpdatesInDEV@5462": [
+          "getComponentNameFromFiber",
+          "has",
+          "add",
+          "error"
+        ],
+        "warnAboutUpdateOnNotYetMountedFiberInDEV@5408": [
+          "getComponentNameFromFiber",
+          "has",
+          "add",
+          "Set",
+          "runWithFiberInDEV",
+          "error"
+        ],
+        "warnIfSuspenseResolutionNotWrappedWithActDEV@5593": [
+          "isConcurrentActEnvironment",
+          "error"
+        ],
+        "warnIfUpdatesNotWrappedWithActDEV@5544": [
+          "isConcurrentActEnvironment",
+          "isLegacyActEnvironment",
+          "runWithFiberInDEV",
+          "error",
+          "getComponentNameFromFiber"
+        ],
+        "workLoopConcurrent@3034": [
+          "now",
+          "performUnitOfWork"
+        ],
+        "workLoopConcurrentByScheduler@3051": [
+          "shouldYield",
+          "performUnitOfWork"
+        ],
+        "workLoopSync@2750": [
+          "performUnitOfWork"
+        ]
+      },
+      "javascript/react/ReactFlightServer.js": {
+        "RequestInstance@645": [],
+        "[ASYNC_ITERATOR]@1616": [
+          "call",
+          "callWithDebugContextInDEV",
+          "error"
+        ],
+        "[Symbol.iterator]@1576": [
+          "call",
+          "callWithDebugContextInDEV",
+          "error"
+        ],
+        "abort@6287": [
+          "abort",
+          "now",
+          "forEach",
+          "haltTask",
+          "scheduleWork",
+          "finishHalt",
+          "Error",
+          "logRecoverableError",
+          "emitErrorChunk",
+          "abortTask",
+          "finishAbort",
+          "onAllReady",
+          "flushCompletedChunks",
+          "fatalError"
+        ],
+        "abortBlob@3310": [
+          "removeEventListener",
+          "delete",
+          "haltTask",
+          "finishHaltedTask",
+          "erroredTask",
+          "enqueueFlush",
+          "cancel",
+          "then"
+        ],
+        "abortIterable@1367": [
+          "removeEventListener",
+          "delete",
+          "haltTask",
+          "finishHaltedTask",
+          "erroredTask",
+          "enqueueFlush",
+          "throw",
+          "then"
+        ],
+        "abortStream@1233": [
+          "removeEventListener",
+          "delete",
+          "haltTask",
+          "finishHaltedTask",
+          "erroredTask",
+          "enqueueFlush",
+          "cancel",
+          "then"
+        ],
+        "abortTask@5956": [],
+        "advanceTaskTime@5619": [
+          "emitTimingChunk"
+        ],
+        "callOnAllReadyIfReady@6201": [
+          "onAllReady"
+        ],
+        "cleanupTaintQueue@623": [
+          "delete",
+          "get"
+        ],
+        "closeDebugChannel@6423": [
+          "Error",
+          "forEach",
+          "delete",
+          "enqueueFlush"
+        ],
+        "createLazyWrapperAroundWakeable@1424": [
+          "forwardDebugInfoFromThenable",
+          "then",
+          "forwardDebugInfoFromCurrentContext"
+        ],
+        "createPrerenderRequest@814": [],
+        "createRequest@782": [
+          "resetOwnerStackLimit",
+          "RequestInstance"
+        ],
+        "createTask@2704": [
+          "set",
+          "serializeByValueID",
+          "environmentName",
+          "add"
+        ],
+        "defaultErrorHandler@640": [],
+        "defaultFilterStackFrame@170": [
+          "startsWith",
+          "includes"
+        ],
+        "deferTask@2110": [
+          "createTask",
+          "pingTask",
+          "serializeLazyID"
+        ],
+        "devirtualizeURL@181": [
+          "startsWith",
+          "indexOf",
+          "lastIndexOf",
+          "decodeURI",
+          "slice"
+        ],
+        "emitAsyncSequence@2611": [
+          "Map",
+          "set",
+          "visitAsyncNode",
+          "serializeIONode",
+          "filterStackTrace",
+          "parseStackTrace",
+          "advanceTaskTime",
+          "emitDebugChunk",
+          "markOperationEndTime"
+        ],
+        "emitChunk@5663": [
+          "get",
+          "throwTaintViolation",
+          "emitTextChunk",
+          "emitTypedArrayChunk",
+          "Uint8Array",
+          "stringify",
+          "emitModelChunk"
+        ],
+        "emitConsoleChunk@5352": [
+          "Error",
+          "outlineComponentInfo",
+          "apply",
+          "serializeDebugModel",
+          "stringToChunk",
+          "push"
+        ],
+        "emitDebugChunk@4378": [
+          "Error",
+          "serializeDebugModel",
+          "serializeRowHeader",
+          "push",
+          "stringToChunk",
+          "toString"
+        ],
+        "emitDebugHaltChunk@4363": [
+          "Error",
+          "toString",
+          "stringToChunk",
+          "push"
+        ],
+        "emitErrorChunk@4245": [
+          "String",
+          "filterStackTrace",
+          "parseStackTrace",
+          "outlineDebugModel",
+          "outlineModel",
+          "serializeByValueID",
+          "describeObjectForErrorMessage",
+          "outlineComponentInfo",
+          "serializeRowHeader",
+          "stringify",
+          "stringToChunk",
+          "push"
+        ],
+        "emitIOInfoChunk@4487": [
+          "Error",
+          "serializeDebugModel",
+          "toString",
+          "stringToChunk",
+          "push"
+        ],
+        "emitImportChunk@4323": [
+          "stringify",
+          "serializeRowHeader",
+          "stringToChunk",
+          "push"
+        ],
+        "emitModelChunk@4357": [
+          "toString",
+          "stringToChunk",
+          "push"
+        ],
+        "emitOutlinedDebugModelChunk@5265": [
+          "Error",
+          "add",
+          "set",
+          "serializeByValueID",
+          "stringify",
+          "toString",
+          "stringToChunk",
+          "push"
+        ],
+        "emitRequestedDebugThenable@1009": [
+          "then",
+          "emitDebugHaltChunk",
+          "enqueueFlush",
+          "emitOutlinedDebugModelChunk",
+          "emitErrorChunk"
+        ],
+        "emitSymbolChunk@4351": [
+          "serializeSymbolReference",
+          "encodeReferenceChunk",
+          "push"
+        ],
+        "emitTextChunk@4701": [
+          "Error",
+          "stringToChunk",
+          "byteLengthOfChunk",
+          "toString",
+          "push"
+        ],
+        "emitTimeOriginChunk@5397": [
+          "stringToChunk",
+          "push"
+        ],
+        "emitTimingChunk@5593": [
+          "toString",
+          "push",
+          "stringToChunk",
+          "serializeRowHeader"
+        ],
+        "emitTypedArrayChunk@4665": [
+          "has",
+          "get",
+          "binaryToComparableString",
+          "throwTaintViolation",
+          "typedArrayToBinaryChunk",
+          "byteLengthOfBinaryChunk",
+          "toString",
+          "stringToChunk",
+          "push"
+        ],
+        "encodeReferenceChunk@2892": [
+          "stringify",
+          "toString",
+          "stringToChunk"
+        ],
+        "enqueueFlush@6181": [
+          "scheduleWork",
+          "flushCompletedChunks"
+        ],
+        "environmentName@599": [],
+        "error@1222": [
+          "removeEventListener",
+          "erroredTask",
+          "enqueueFlush",
+          "cancel",
+          "then"
+        ],
+        "error@1354": [
+          "removeEventListener",
+          "erroredTask",
+          "enqueueFlush",
+          "throw",
+          "then"
+        ],
+        "error@3252": [
+          "emitErrorChunk",
+          "enqueueFlush",
+          "cancel",
+          "then"
+        ],
+        "error@3300": [
+          "removeEventListener",
+          "erroredTask",
+          "enqueueFlush",
+          "cancel",
+          "then"
+        ],
+        "erroredTask@5751": [
+          "markOperationEndTime",
+          "now",
+          "logRecoverableError",
+          "emitErrorChunk",
+          "delete",
+          "callOnAllReadyIfReady"
+        ],
+        "escapeStringValue@3338": [],
+        "fatalError@4122": [
+          "onFatalError",
+          "cleanupTaintQueue",
+          "closeWithError",
+          "Error",
+          "abort"
+        ],
+        "filterStackFrame@600": [],
+        "filterStackTrace@270": [
+          "devirtualizeURL",
+          "filterStackFrame",
+          "slice",
+          "push"
+        ],
+        "findCalledFunctionNameFromStackTrace@239": [
+          "devirtualizeURL",
+          "filterStackFrame"
+        ],
+        "finishAbort@6271": [
+          "forEach",
+          "finishAbortedTask",
+          "onAllReady",
+          "flushCompletedChunks",
+          "logRecoverableError",
+          "fatalError"
+        ],
+        "finishAbortedTask@5965": [
+          "forwardDebugInfoFromAbortedTask",
+          "markOperationEndTime",
+          "serializeByValueID",
+          "encodeReferenceChunk",
+          "push"
+        ],
+        "finishHalt@6259": [
+          "forEach",
+          "finishHaltedTask",
+          "onAllReady",
+          "flushCompletedChunks",
+          "logRecoverableError",
+          "fatalError"
+        ],
+        "finishHaltedTask@5999": [
+          "forwardDebugInfoFromAbortedTask"
+        ],
+        "flushCompletedChunks@6009": [
+          "beginWriting",
+          "writeChunkAndReturn",
+          "splice",
+          "completeWriting",
+          "flushBuffered",
+          "close",
+          "cleanupTaintQueue",
+          "Error",
+          "abort"
+        ],
+        "forwardDebugInfo@5408": [
+          "markOperationEndTime",
+          "outlineComponentInfo",
+          "emitDebugChunk",
+          "outlineIOInfo",
+          "filterStackTrace",
+          "parseStackTrace"
+        ],
+        "forwardDebugInfoFromAbortedTask@5533": [
+          "forwardDebugInfo",
+          "getAsyncSequenceFromPromise",
+          "serializeIONode",
+          "advanceTaskTime",
+          "emitDebugChunk",
+          "emitAsyncSequence"
+        ],
+        "forwardDebugInfoFromCurrentContext@5512": [
+          "forwardDebugInfo",
+          "getCurrentAsyncSequence",
+          "emitAsyncSequence"
+        ],
+        "forwardDebugInfoFromThenable@5489": [
+          "forwardDebugInfo",
+          "getAsyncSequenceFromPromise",
+          "emitAsyncSequence"
+        ],
+        "fromHex@6342": [
+          "parseInt"
+        ],
+        "getCache@1411": [],
+        "getCurrentStackInDEV@457": [
+          "resolveOwner",
+          "getOwnerStackByComponentInfoInDev"
+        ],
+        "getHints@1407": [],
+        "haltTask@5990": [],
+        "hasUnfilteredFrame@297": [
+          "devirtualizeURL",
+          "filterStackFrame"
+        ],
+        "isAwaitInUserspace@353": [
+          "isPromiseAwaitInternal",
+          "devirtualizeURL",
+          "filterStackFrame"
+        ],
+        "isPromiseAwaitInternal@323": [],
+        "isPromiseCreationInternal@196": [],
+        "isTypedArray@859": [],
+        "logKeyError@1867": [
+          "error"
+        ],
+        "logRecoverableError@4079": [
+          "run",
+          "callWithDebugContextInDEV",
+          "onError",
+          "Error"
+        ],
+        "markOperationEndTime@5642": [
+          "emitTimingChunk"
+        ],
+        "onAllReady@590": [],
+        "onError@589": [],
+        "onFatalError@591": [],
+        "outlineComponentInfo@4414": [
+          "Error",
+          "get",
+          "filterStackTrace",
+          "parseStackTrace",
+          "outlineDebugModel",
+          "serializeByValueID",
+          "set"
+        ],
+        "outlineDebugModel@5333": [
+          "Error",
+          "emitOutlinedDebugModelChunk"
+        ],
+        "outlineHaltedTask@2161": [
+          "serializeLazyID",
+          "serializeByValueID"
+        ],
+        "outlineIOInfo@4540": [
+          "has",
+          "outlineComponentInfo",
+          "filterStackTrace",
+          "parseStackTrace",
+          "emitIOInfoChunk",
+          "set",
+          "serializeByValueID"
+        ],
+        "outlineModel@2999": [
+          "outlineModelWithFormatContext",
+          "createRootFormatContext"
+        ],
+        "outlineModelWithFormatContext@3009": [
+          "createTask",
+          "now",
+          "retryTask"
+        ],
+        "outlineTask@2133": [
+          "createTask",
+          "retryTask",
+          "serializeByValueID",
+          "serializeLazyID"
+        ],
+        "patchConsole@386": [
+          "getOwnPropertyDescriptor",
+          "defineProperty"
+        ],
+        "performWork@5929": [
+          "markAsyncSequenceRootTask",
+          "prepareToUseHooksForRequest",
+          "retryTask",
+          "flushCompletedChunks",
+          "logRecoverableError",
+          "fatalError",
+          "resetHooksForRequest"
+        ],
+        "ping@2735": [
+          "pingTask"
+        ],
+        "ping@529": [],
+        "pingTask@2684": [
+          "push",
+          "scheduleMicrotask",
+          "performWork",
+          "scheduleWork"
+        ],
+        "processServerComponentReturnValue@1519": [
+          "isClientReference",
+          "then",
+          "createLazyWrapperAroundWakeable",
+          "getIteratorFn"
+        ],
+        "progress@1191": [
+          "toString",
+          "push",
+          "stringToChunk",
+          "delete",
+          "removeEventListener",
+          "enqueueFlush",
+          "callOnAllReadyIfReady",
+          "emitTypedArrayChunk",
+          "tryStreamTask",
+          "read",
+          "then",
+          "error"
+        ],
+        "progress@1300": [
+          "toString",
+          "outlineModel",
+          "stringify",
+          "serializeByValueID",
+          "error",
+          "push",
+          "stringToChunk",
+          "delete",
+          "removeEventListener",
+          "enqueueFlush",
+          "callOnAllReadyIfReady",
+          "tryStreamTask",
+          "callIteratorInDEV",
+          "next",
+          "then"
+        ],
+        "progress@3234": [
+          "emitOutlinedDebugModelChunk",
+          "enqueueFlush",
+          "push",
+          "read",
+          "then",
+          "catch"
+        ],
+        "progress@3284": [
+          "removeEventListener",
+          "pingTask",
+          "push",
+          "read",
+          "then",
+          "catch"
+        ],
+        "renderAsyncFragment@1990": [],
+        "renderClientElement@2037": [
+          "outlineComponentInfo",
+          "filterStackTrace",
+          "parseStackTrace",
+          "outlineDebugModel",
+          "set",
+          "serializeByValueID"
+        ],
+        "renderDebugModel@4746": [
+          "isClientReference",
+          "serializeDebugClientReference",
+          "get",
+          "outlineDebugModel",
+          "serializeByValueID",
+          "slice",
+          "resolveTemporaryReference",
+          "serializeTemporaryReference",
+          "indexOf",
+          "has",
+          "serializeDeferredObject",
+          "isArray",
+          "set",
+          "serializeDebugThenable",
+          "delete",
+          "emitOutlinedDebugModelChunk",
+          "outlineComponentInfo",
+          "add",
+          "filterStackTrace",
+          "parseStackTrace",
+          "serializeLazyID",
+          "emitErrorChunk",
+          "emitDebugHaltChunk",
+          "serializeDate",
+          "serializeDebugMap",
+          "serializeDebugSet",
+          "serializeDebugFormData",
+          "serializeDebugErrorValue",
+          "serializeDebugTypedArray",
+          "Uint8Array",
+          "serializeDebugBlob",
+          "getIteratorFn",
+          "from",
+          "getPrototypeOf",
+          "create",
+          "call",
+          "isGetter",
+          "serializeDebugLargeTextString",
+          "escapeStringValue",
+          "serializeNumber",
+          "serializeUndefined",
+          "serializeEval",
+          "stringify",
+          "encodeReferenceChunk",
+          "push",
+          "emitSymbolChunk",
+          "serializeBigInt"
+        ],
+        "renderElement@2179": [
+          "Error",
+          "set",
+          "isClientReference",
+          "isOpaqueTemporaryReference",
+          "renderFunctionComponent",
+          "filterStackTrace",
+          "parseStackTrace",
+          "warnForMissingKey",
+          "renderModelDestructive",
+          "callLazyInitInDEV",
+          "init",
+          "getChildFormatContext",
+          "outlineModelWithFormatContext",
+          "renderClientElement"
+        ],
+        "renderFragment@1911": [
+          "outlineTask",
+          "forwardDebugInfo",
+          "from"
+        ],
+        "renderModel@3350": [
+          "renderModelDestructive",
+          "outlineHaltedTask",
+          "serializeLazyID",
+          "serializeByValueID",
+          "getSuspendedThenable",
+          "createTask",
+          "then",
+          "getThenableStateAfterSuspending",
+          "logRecoverableError",
+          "emitErrorChunk"
+        ],
+        "renderModelDestructive@3463": [
+          "callWithDebugContextInDEV",
+          "error",
+          "describeObjectForErrorMessage",
+          "get",
+          "indexOf",
+          "set",
+          "deferTask",
+          "outlineTask",
+          "forwardDebugInfo",
+          "renderElement",
+          "has",
+          "callLazyInitInDEV",
+          "init",
+          "Error",
+          "isClientReference",
+          "serializeClientReference",
+          "resolveTemporaryReference",
+          "serializeTemporaryReference",
+          "throwTaintViolation",
+          "serializeThenable",
+          "serializePromiseID",
+          "serializeByValueID",
+          "isArray",
+          "renderFragment",
+          "serializeMap",
+          "serializeSet",
+          "serializeFormData",
+          "serializeErrorValue",
+          "serializeTypedArray",
+          "Uint8Array",
+          "serializeBlob",
+          "getIteratorFn",
+          "call",
+          "serializeIterator",
+          "from",
+          "serializeReadableStream",
+          "renderAsyncFragment",
+          "serializeDate",
+          "getPrototypeOf",
+          "objectName",
+          "isSimpleObject",
+          "getOwnPropertySymbols",
+          "serializeDateFromDateJSON",
+          "serializeLargeTextString",
+          "escapeStringValue",
+          "serializeNumber",
+          "serializeUndefined",
+          "isServerReference",
+          "serializeServerReference",
+          "isOpaqueTemporaryReference",
+          "test",
+          "for",
+          "emitSymbolChunk",
+          "serializeBigInt"
+        ],
+        "replacer@5225": [
+          "renderDebugModel"
+        ],
+        "replacer@5284": [
+          "renderDebugModel"
+        ],
+        "resolveDebugMessage@6346": [
+          "Error",
+          "closeDebugChannel",
+          "charCodeAt",
+          "slice",
+          "split",
+          "map",
+          "get",
+          "delete",
+          "enqueueFlush",
+          "emitOutlinedDebugModelChunk",
+          "emitRequestedDebugThenable"
+        ],
+        "resolveRequest@850": [
+          "getStore"
+        ],
+        "retryTask@5776": [
+          "renderModelDestructive",
+          "emitDebugChunk",
+          "markOperationEndTime",
+          "now",
+          "set",
+          "serializeByValueID",
+          "emitChunk",
+          "stringify",
+          "emitModelChunk",
+          "delete",
+          "callOnAllReadyIfReady",
+          "haltTask",
+          "finishHaltedTask",
+          "abortTask",
+          "finishAbortedTask",
+          "getSuspendedThenable",
+          "getThenableStateAfterSuspending",
+          "then",
+          "erroredTask"
+        ],
+        "serializeAsyncIterable@1258": [
+          "createTask",
+          "forwardDebugInfo",
+          "toString",
+          "push",
+          "stringToChunk",
+          "serializeByValueID",
+          "callIteratorInDEV",
+          "next",
+          "then",
+          "addEventListener"
+        ],
+        "serializeBigInt@2884": [
+          "toString"
+        ],
+        "serializeBlob@3264": [
+          "createTask",
+          "createRootFormatContext",
+          "now",
+          "stream",
+          "getReader",
+          "read",
+          "then",
+          "catch",
+          "addEventListener",
+          "toString"
+        ],
+        "serializeByValueID@2812": [
+          "toString"
+        ],
+        "serializeClientReference@2902": [
+          "getClientReferenceKey",
+          "get",
+          "serializeLazyID",
+          "serializeByValueID",
+          "resolveClientReferenceMetadata",
+          "emitImportChunk",
+          "set",
+          "logRecoverableError",
+          "emitErrorChunk"
+        ],
+        "serializeDate@2872": [
+          "toJSON"
+        ],
+        "serializeDateFromDateJSON@2878": [],
+        "serializeDebugBlob@3229": [
+          "stream",
+          "getReader",
+          "read",
+          "then",
+          "catch",
+          "toString"
+        ],
+        "serializeDebugClientReference@2950": [
+          "getClientReferenceKey",
+          "get",
+          "serializeLazyID",
+          "serializeByValueID",
+          "resolveClientReferenceMetadata",
+          "emitImportChunk",
+          "logRecoverableError",
+          "emitErrorChunk"
+        ],
+        "serializeDebugErrorValue@4190": [
+          "String",
+          "filterStackTrace",
+          "parseStackTrace",
+          "outlineDebugModel",
+          "serializeByValueID",
+          "toString"
+        ],
+        "serializeDebugFormData@3131": [
+          "from",
+          "entries",
+          "outlineDebugModel",
+          "toString"
+        ],
+        "serializeDebugLargeTextString@3109": [
+          "emitTextChunk",
+          "serializeByValueID"
+        ],
+        "serializeDebugMap@3147": [
+          "from",
+          "add",
+          "outlineDebugModel",
+          "toString"
+        ],
+        "serializeDebugModel@5218": [
+          "stringify"
+        ],
+        "serializeDebugSet@3174": [
+          "from",
+          "add",
+          "outlineDebugModel",
+          "toString"
+        ],
+        "serializeDebugThenable@902": [
+          "serializePromiseID",
+          "set",
+          "emitOutlinedDebugModelChunk",
+          "emitErrorChunk",
+          "emitDebugHaltChunk",
+          "toString",
+          "then",
+          "enqueueFlush",
+          "isArray",
+          "isTypedArray",
+          "resolve"
+        ],
+        "serializeDebugTypedArray@3214": [
+          "has",
+          "serializeDeferredObject",
+          "emitTypedArrayChunk",
+          "serializeByValueID"
+        ],
+        "serializeDeferredObject@2832": [
+          "set",
+          "toString"
+        ],
+        "serializeErrorValue@4145": [
+          "String",
+          "filterStackTrace",
+          "parseStackTrace",
+          "outlineModel",
+          "serializeByValueID",
+          "toString"
+        ],
+        "serializeEval@4729": [
+          "Error"
+        ],
+        "serializeFormData@3125": [
+          "from",
+          "entries",
+          "outlineModel",
+          "toString"
+        ],
+        "serializeIONode@4583": [
+          "get",
+          "deref",
+          "stripLeadingPromiseCreationFrames",
+          "filterStackTrace",
+          "findCalledFunctionNameFromStackTrace",
+          "startsWith",
+          "slice",
+          "outlineComponentInfo",
+          "emitIOInfoChunk",
+          "serializeByValueID",
+          "set"
+        ],
+        "serializeIterator@3195": [
+          "outlineModel",
+          "from",
+          "toString"
+        ],
+        "serializeLargeTextString@3102": [
+          "emitTextChunk",
+          "serializeByValueID"
+        ],
+        "serializeLazyID@2816": [
+          "toString"
+        ],
+        "serializeMap@3116": [
+          "from",
+          "outlineModel",
+          "toString"
+        ],
+        "serializeNumber@2850": [
+          "isFinite"
+        ],
+        "serializePromiseID@2820": [
+          "toString"
+        ],
+        "serializeReadableStream@1143": [
+          "getReader",
+          "releaseLock",
+          "createTask",
+          "toString",
+          "push",
+          "stringToChunk",
+          "read",
+          "then",
+          "addEventListener",
+          "serializeByValueID"
+        ],
+        "serializeRowHeader@2888": [
+          "toString"
+        ],
+        "serializeServerReference@3033": [
+          "get",
+          "serializeServerReferenceID",
+          "getServerReferenceBoundArguments",
+          "resolve",
+          "getServerReferenceId",
+          "getServerReferenceLocation",
+          "parseStackTrace",
+          "outlineModel",
+          "set"
+        ],
+        "serializeServerReferenceID@2824": [
+          "toString"
+        ],
+        "serializeSet@3141": [
+          "from",
+          "outlineModel",
+          "toString"
+        ],
+        "serializeSymbolReference@2828": [],
+        "serializeTemporaryReference@3095": [],
+        "serializeThenable@1039": [
+          "createTask",
+          "forwardDebugInfoFromThenable",
+          "pingTask",
+          "erroredTask",
+          "delete",
+          "haltTask",
+          "finishHaltedTask",
+          "abortTask",
+          "finishAbortedTask",
+          "then",
+          "forwardDebugInfoFromCurrentContext",
+          "enqueueFlush"
+        ],
+        "serializeTypedArray@3203": [
+          "emitTypedArrayChunk",
+          "serializeByValueID"
+        ],
+        "serializeUndefined@2868": [],
+        "startFlowing@6208": [
+          "closeWithError",
+          "flushCompletedChunks",
+          "logRecoverableError",
+          "fatalError"
+        ],
+        "startFlowingDebug@6230": [
+          "closeWithError",
+          "flushCompletedChunks",
+          "logRecoverableError",
+          "fatalError"
+        ],
+        "startWork@6165": [
+          "scheduleMicrotask",
+          "run",
+          "performWork",
+          "scheduleWork"
+        ],
+        "stopFlowing@6255": [],
+        "stripLeadingPromiseCreationFrames@221": [
+          "isPromiseCreationInternal",
+          "slice"
+        ],
+        "throwTaintViolation@618": [
+          "Error"
+        ],
+        "toJSON@2736": [
+          "callWithDebugContextInDEV",
+          "objectName",
+          "get",
+          "error",
+          "describeObjectForErrorMessage",
+          "renderModel"
+        ],
+        "toJSON@530": [],
+        "tryStreamTask@5909": [
+          "emitChunk"
+        ],
+        "visitAsyncNode@2330": [
+          "has",
+          "push",
+          "get",
+          "set",
+          "visitAsyncNodeImpl"
+        ],
+        "visitAsyncNodeImpl@2389": [
+          "deref",
+          "visitAsyncNode",
+          "hasUnfilteredFrame",
+          "has",
+          "set",
+          "forwardDebugInfo",
+          "isAwaitInUserspace",
+          "serializeIONode",
+          "outlineComponentInfo",
+          "advanceTaskTime",
+          "emitDebugChunk",
+          "filterStackTrace",
+          "markOperationEndTime",
+          "Error"
+        ],
+        "voidHandler@1517": [],
+        "warnForMissingKey@1845": [
+          "WeakSet",
+          "has",
+          "add",
+          "run",
+          "bind",
+          "callComponentInDEV"
+        ],
+        "wrapperMethod@399": [
+          "resolveRequest",
+          "filterStackTrace",
+          "parseStackTracePrivate",
+          "Error",
+          "resolveOwner",
+          "from",
+          "unbadgeConsole",
+          "emitConsoleChunk",
+          "apply"
+        ]
+      },
+      "javascript/react/ReactSymbols.js": {
+        "getIteratorFn@52": []
+      },
+      "javascript/react/build.js": {
+        "buildEverything@830": [
+          "asyncRimRaf",
+          "push",
+          "filter",
+          "shouldSkipBundle",
+          "parseInt",
+          "runShellCommand",
+          "createBundle",
+          "copyAllShims",
+          "prepareNpmPackages",
+          "syncReactNative",
+          "syncReactDom",
+          "log",
+          "printResults",
+          "saveResults"
+        ],
+        "containsThisModule@671": [
+          "startsWith"
+        ],
+        "createBundle@637": [
+          "getFilename",
+          "bold",
+          "dim",
+          "toLowerCase",
+          "getFormat",
+          "getPackageName",
+          "getBundleTypeFlags",
+          "resolveEntryFork",
+          "resolve",
+          "isProductionBundleType",
+          "getPeerGlobals",
+          "keys",
+          "getDependencies",
+          "concat",
+          "getImportSideEffects",
+          "filter",
+          "getPlugins",
+          "getBundleOutputPath",
+          "getRollupOutputOptions",
+          "watch",
+          "on",
+          "log",
+          "black",
+          "handleRollupError",
+          "rollup",
+          "write"
+        ],
+        "external@670": [
+          "some",
+          "indexOf",
+          "Error",
+          "find"
+        ],
+        "forbidFBJSImports@340": [],
+        "getBabelConfig@143": [
+          "push",
+          "updateBabelOptions"
+        ],
+        "getBundleTypeFlags@312": [],
+        "getFormat@225": [],
+        "getPlugins@354": [
+          "dts",
+          "getForks",
+          "isProductionBundleType",
+          "isProfilingBundleType",
+          "dynamicImports",
+          "typescript",
+          "commonjs",
+          "useForks",
+          "forbidFBJSImports",
+          "resolve",
+          "stripBanner",
+          "babel",
+          "getBabelConfig",
+          "replace",
+          "includes",
+          "externalRuntime",
+          "closure",
+          "prettier",
+          "sizes",
+          "filter",
+          "error",
+          "red"
+        ],
+        "getRollupInteropValue@174": [
+          "includes"
+        ],
+        "getRollupOutputOptions@203": [
+          "isProductionBundleType"
+        ],
+        "getSize@525": [
+          "findIndex"
+        ],
+        "handleRollupError@795": [
+          "add",
+          "error",
+          "readFileSync",
+          "codeFrame"
+        ],
+        "handleRollupWarning@755": [
+          "match",
+          "Error",
+          "getImportSideEffects",
+          "error",
+          "exit",
+          "warn"
+        ],
+        "isProductionBundleType@253": [
+          "Error"
+        ],
+        "isProfilingBundleType@283": [
+          "Error"
+        ],
+        "moduleSideEffects@666": [
+          "includes"
+        ],
+        "parseRequestedNames@75": [
+          "split",
+          "trim",
+          "toUpperCase",
+          "toLowerCase",
+          "push"
+        ],
+        "renderChunk@449": [
+          "wrapWithTopLevelDefinitions"
+        ],
+        "renderChunk@513": [
+          "wrapWithLicenseHeader"
+        ],
+        "resolveEntryFork@587": [
+          "replace",
+          "existsSync"
+        ],
+        "resolveId@343": [
+          "test",
+          "Error"
+        ],
+        "runShellCommand@825": [
+          "log",
+          "dim",
+          "cyan",
+          "execSync"
+        ],
+        "shouldSkipBundle@550": [
+          "indexOf",
+          "some",
+          "includes",
+          "toLowerCase",
+          "every"
+        ],
+        "transform@386": [
+          "endsWith",
+          "flowRemoveTypes",
+          "toString"
+        ],
+        "transform@428": [
+          "replace"
+        ]
+      }
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": {
+        "main@7": [
+          "parse",
+          "readFileSync",
+          "resolve",
+          "Set",
+          "keys",
+          "parseInt",
+          "add",
+          "log",
+          "execSync",
+          "toString",
+          "exec",
+          "trim",
+          "has",
+          "assign",
+          "writeFileSync",
+          "stringify"
+        ]
+      }
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": {
+        "addGroup@322": [
+          "push"
+        ],
+        "applyMatrix4@363": [
+          "applyMatrix4",
+          "Matrix3",
+          "getNormalMatrix",
+          "applyNormalMatrix",
+          "transformDirection",
+          "computeBoundingBox",
+          "computeBoundingSphere"
+        ],
+        "applyQuaternion@419": [
+          "makeRotationFromQuaternion",
+          "applyMatrix4"
+        ],
+        "center@558": [
+          "computeBoundingBox",
+          "getCenter",
+          "negate",
+          "translate"
+        ],
+        "clearGroups@337": [],
+        "clone@1327": [
+          "constructor",
+          "copy"
+        ],
+        "computeBoundingBox@628": [
+          "Box3",
+          "error",
+          "set",
+          "Vector3",
+          "setFromBufferAttribute",
+          "addVectors",
+          "expandByPoint",
+          "makeEmpty",
+          "isNaN"
+        ],
+        "computeBoundingSphere@703": [
+          "Sphere",
+          "error",
+          "set",
+          "Vector3",
+          "setFromBufferAttribute",
+          "addVectors",
+          "expandByPoint",
+          "getCenter",
+          "fromBufferAttribute",
+          "max",
+          "distanceToSquared",
+          "add",
+          "sqrt",
+          "isNaN"
+        ],
+        "computeTangents@822": [
+          "error",
+          "hasAttribute",
+          "setAttribute",
+          "BufferAttribute",
+          "Float32Array",
+          "getAttribute",
+          "Vector3",
+          "Vector2",
+          "handleTriangle",
+          "getX",
+          "handleVertex"
+        ],
+        "computeVertexNormals@987": [
+          "getAttribute",
+          "BufferAttribute",
+          "Float32Array",
+          "setAttribute",
+          "setXYZ",
+          "Vector3",
+          "getX",
+          "fromBufferAttribute",
+          "subVectors",
+          "cross",
+          "add",
+          "normalizeNormals"
+        ],
+        "constructor@53": [
+          "defineProperty",
+          "generateUUID"
+        ],
+        "convertBufferAttribute@1107": [
+          "constructor",
+          "BufferAttribute"
+        ],
+        "copy@1339": [
+          "setIndex",
+          "clone",
+          "setAttribute",
+          "push",
+          "addGroup"
+        ],
+        "deleteAttribute@294": [],
+        "dispose@1450": [
+          "dispatchEvent"
+        ],
+        "getAttribute@267": [],
+        "getIndex@205": [],
+        "getIndirect@254": [],
+        "handleTriangle@872": [
+          "fromBufferAttribute",
+          "sub",
+          "isFinite",
+          "copy",
+          "multiplyScalar",
+          "addScaledVector",
+          "add"
+        ],
+        "handleVertex@940": [
+          "fromBufferAttribute",
+          "copy",
+          "sub",
+          "multiplyScalar",
+          "dot",
+          "normalize",
+          "crossVectors",
+          "setXYZW"
+        ],
+        "hasAttribute@308": [],
+        "lookAt@541": [
+          "lookAt",
+          "updateMatrix",
+          "applyMatrix4"
+        ],
+        "normalizeNormals@1083": [
+          "fromBufferAttribute",
+          "normalize",
+          "setXYZ"
+        ],
+        "rotateX@437": [
+          "makeRotationX",
+          "applyMatrix4"
+        ],
+        "rotateY@457": [
+          "makeRotationY",
+          "applyMatrix4"
+        ],
+        "rotateZ@477": [
+          "makeRotationZ",
+          "applyMatrix4"
+        ],
+        "scale@521": [
+          "makeScale",
+          "applyMatrix4"
+        ],
+        "setAttribute@280": [],
+        "setDrawRange@350": [],
+        "setFromPoints@581": [
+          "getAttribute",
+          "push",
+          "setAttribute",
+          "Float32BufferAttribute",
+          "min",
+          "setXYZ",
+          "warn"
+        ],
+        "setIndex@217": [
+          "isArray",
+          "new",
+          "arrayNeedsUint32"
+        ],
+        "setIndirect@240": [],
+        "toJSON@1212": [
+          "toJSON",
+          "keys",
+          "call",
+          "push",
+          "parse",
+          "stringify"
+        ],
+        "toNonIndexed@1105": [
+          "convertBufferAttribute",
+          "warn",
+          "BufferGeometry",
+          "setAttribute",
+          "push",
+          "addGroup"
+        ],
+        "translate@499": [
+          "makeTranslation",
+          "applyMatrix4"
+        ]
+      },
+      "javascript/threejs/Editor.js": {
+        "Editor@15": [
+          "Signal",
+          "Config",
+          "_History",
+          "Selector",
+          "_Storage",
+          "Strings",
+          "Loader",
+          "clone",
+          "Scene",
+          "add",
+          "HemisphereLight",
+          "Map",
+          "AnimationMixer",
+          "Color",
+          "addCamera"
+        ],
+        "addCamera@366": [
+          "dispatch"
+        ],
+        "addGeometry@238": [],
+        "addHelper@392": [
+          "SphereGeometry",
+          "MeshBasicMaterial",
+          "CameraHelper",
+          "PointLightHelper",
+          "Matrix4",
+          "DirectionalLightHelper",
+          "SpotLightHelper",
+          "HemisphereLightHelper",
+          "SkeletonHelper",
+          "Mesh",
+          "add",
+          "dispatch"
+        ],
+        "addMaterial@251": [
+          "isArray",
+          "addMaterialToRefCounter",
+          "dispatch"
+        ],
+        "addMaterialToRefCounter@271": [
+          "get",
+          "set"
+        ],
+        "addObject@179": [
+          "traverse",
+          "addGeometry",
+          "addMaterial",
+          "addCamera",
+          "addHelper",
+          "add",
+          "splice",
+          "dispatch"
+        ],
+        "addScript@496": [
+          "push",
+          "dispatch"
+        ],
+        "addTexture@358": [],
+        "clear@627": [
+          "clear",
+          "copy",
+          "dispatch",
+          "removeObject",
+          "stopAllAction",
+          "deselect"
+        ],
+        "deselect@605": [
+          "deselect"
+        ],
+        "execute@756": [
+          "execute"
+        ],
+        "focus@611": [
+          "dispatch"
+        ],
+        "focusById@621": [
+          "focus",
+          "getObjectById"
+        ],
+        "formatNumber@813": [
+          "NumberFormat",
+          "format"
+        ],
+        "fromJSON@674": [
+          "ObjectLoader",
+          "parseAsync",
+          "copy",
+          "fromJSON",
+          "dispatch",
+          "setScene"
+        ],
+        "getMaterialById@331": [
+          "values"
+        ],
+        "getObjectMaterial@526": [
+          "isArray"
+        ],
+        "nameObject@209": [
+          "dispatch"
+        ],
+        "objectByUuid@750": [
+          "getObjectByProperty"
+        ],
+        "redo@768": [
+          "redo"
+        ],
+        "removeCamera@378": [
+          "dispatch"
+        ],
+        "removeHelper@478": [
+          "remove",
+          "dispose",
+          "dispatch"
+        ],
+        "removeMaterial@291": [
+          "isArray",
+          "removeMaterialFromRefCounter",
+          "dispatch"
+        ],
+        "removeMaterialFromRefCounter@311": [
+          "get",
+          "delete",
+          "set"
+        ],
+        "removeObject@216": [
+          "traverse",
+          "removeCamera",
+          "removeHelper",
+          "removeMaterial",
+          "remove",
+          "dispatch"
+        ],
+        "removeScript@510": [
+          "indexOf",
+          "splice",
+          "dispatch"
+        ],
+        "save@787": [
+          "revokeObjectURL",
+          "createObjectURL",
+          "dispatchEvent",
+          "MouseEvent"
+        ],
+        "saveArrayBuffer@801": [
+          "save",
+          "Blob"
+        ],
+        "saveString@807": [
+          "save",
+          "Blob"
+        ],
+        "select@570": [
+          "select"
+        ],
+        "selectById@576": [
+          "select",
+          "getObjectById"
+        ],
+        "selectByUuid@589": [
+          "traverse",
+          "select"
+        ],
+        "setGeometryName@244": [
+          "dispatch"
+        ],
+        "setMaterialName@351": [
+          "dispatch"
+        ],
+        "setObjectMaterial@540": [
+          "isArray"
+        ],
+        "setScene@147": [
+          "parse",
+          "stringify",
+          "addObject",
+          "dispatch"
+        ],
+        "setViewportCamera@554": [
+          "dispatch"
+        ],
+        "setViewportShading@561": [
+          "dispatch"
+        ],
+        "toJSON@709": [
+          "getObjectByProperty",
+          "getKey",
+          "toJSON"
+        ],
+        "undo@762": [
+          "undo"
+        ],
+        "updateMatrixWorld@415": [
+          "getWorldPosition",
+          "distanceTo",
+          "setScalar",
+          "updateMatrix",
+          "copy",
+          "updateMatrixWorld"
+        ]
+      },
+      "javascript/threejs/GLTFLoader.js": {
+        "GLTFRegistry@576": [],
+        "InterpolantFactoryMethodGLTFCubicSpline@4643": [
+          "interpolantType",
+          "getValueSize"
+        ],
+        "_addNodeRef@2772": [],
+        "_createAnimationTracks@4514": [
+          "collectMorphTargets",
+          "push",
+          "forEach",
+          "_getArrayFromAccessor",
+          "TypedKeyframeTrack",
+          "_createCubicSplineTrackInterpolant"
+        ],
+        "_createCubicSplineTrackInterpolant@4641": [],
+        "_getArrayFromAccessor@4618": [
+          "getNormalizedComponentScale",
+          "Float32Array"
+        ],
+        "_getNodeRef@2795": [
+          "clone",
+          "updateMappings"
+        ],
+        "_invokeAll@2845": [
+          "values",
+          "unshift",
+          "func",
+          "push"
+        ],
+        "_invokeOne@2828": [
+          "values",
+          "push",
+          "func"
+        ],
+        "_loadLight@694": [
+          "get",
+          "Color",
+          "setRGB",
+          "DirectionalLight",
+          "set",
+          "add",
+          "PointLight",
+          "SpotLight",
+          "Error",
+          "assignExtrasToUserData",
+          "createUniqueName",
+          "resolve"
+        ],
+        "_loadNodeShallow@4274": [
+          "createUniqueName",
+          "_invokeOne",
+          "createNodeMesh",
+          "push",
+          "getDependency",
+          "then",
+          "_getNodeRef",
+          "_invokeAll",
+          "createNodeAttachment",
+          "forEach",
+          "all",
+          "Bone",
+          "Group",
+          "Object3D",
+          "add",
+          "assignExtrasToUserData",
+          "addUnknownExtensionsToUserData",
+          "Matrix4",
+          "fromArray",
+          "applyMatrix4",
+          "has",
+          "set",
+          "get"
+        ],
+        "_markDefs@2708": [
+          "_addNodeRef"
+        ],
+        "_markDefs@673": [
+          "_addNodeRef"
+        ],
+        "_onError@295": [
+          "onError",
+          "error",
+          "itemError",
+          "itemEnd"
+        ],
+        "add@588": [],
+        "addMorphTargets@2333": [
+          "resolve",
+          "getDependency",
+          "push",
+          "all",
+          "then"
+        ],
+        "addPrimitiveAttributes@4787": [
+          "assignAttributeAccessor",
+          "getDependency",
+          "then",
+          "toLowerCase",
+          "push",
+          "setIndex",
+          "warn",
+          "assignExtrasToUserData",
+          "computeBounds",
+          "all",
+          "addMorphTargets"
+        ],
+        "addUnknownExtensionsToUserData@2283": [],
+        "assignAttributeAccessor@4793": [
+          "getDependency",
+          "then",
+          "setAttribute"
+        ],
+        "assignExtrasToUserData@2306": [
+          "assign",
+          "warn"
+        ],
+        "assignFinalMaterial@3439": [
+          "get",
+          "PointsMaterial",
+          "call",
+          "copy",
+          "add",
+          "LineBasicMaterial",
+          "clone",
+          "set"
+        ],
+        "assignTexture@3386": [
+          "getDependency",
+          "then",
+          "clone",
+          "get",
+          "extendTexture",
+          "set"
+        ],
+        "collectMorphTargets@4521": [
+          "push"
+        ],
+        "computeBounds@4669": [
+          "Box3",
+          "set",
+          "Vector3",
+          "getNormalizedComponentScale",
+          "multiplyScalar",
+          "warn",
+          "setX",
+          "max",
+          "abs",
+          "setY",
+          "setZ",
+          "expandByVector",
+          "Sphere",
+          "getCenter",
+          "distanceTo"
+        ],
+        "constructor@1004": [],
+        "constructor@1084": [],
+        "constructor@1152": [],
+        "constructor@1202": [],
+        "constructor@1253": [],
+        "constructor@1293": [],
+        "constructor@1349": [],
+        "constructor@135": [
+          "register",
+          "GLTFMaterialsClearcoatExtension",
+          "GLTFMaterialsDispersionExtension",
+          "GLTFTextureBasisUExtension",
+          "GLTFTextureWebPExtension",
+          "GLTFTextureAVIFExtension",
+          "GLTFMaterialsSheenExtension",
+          "GLTFMaterialsTransmissionExtension",
+          "GLTFMaterialsVolumeExtension",
+          "GLTFMaterialsIorExtension",
+          "GLTFMaterialsEmissiveStrengthExtension",
+          "GLTFMaterialsSpecularExtension",
+          "GLTFMaterialsIridescenceExtension",
+          "GLTFMaterialsAnisotropyExtension",
+          "GLTFMaterialsBumpExtension",
+          "GLTFLightsExtension",
+          "GLTFMeshoptCompression",
+          "GLTFMeshGpuInstancing"
+        ],
+        "constructor@1395": [],
+        "constructor@1451": [],
+        "constructor@1504": [],
+        "constructor@1551": [],
+        "constructor@1598": [],
+        "constructor@1684": [],
+        "constructor@1840": [
+          "DataView",
+          "TextDecoder",
+          "decode",
+          "Uint8Array",
+          "slice",
+          "getUint32",
+          "Error"
+        ],
+        "constructor@1914": [
+          "Error",
+          "preload"
+        ],
+        "constructor@1999": [],
+        "constructor@2060": [],
+        "constructor@2076": [],
+        "constructor@2549": [
+          "GLTFRegistry",
+          "Map",
+          "test",
+          "match",
+          "parseInt",
+          "indexOf",
+          "TextureLoader",
+          "ImageBitmapLoader",
+          "setCrossOrigin",
+          "setRequestHeader",
+          "FileLoader",
+          "setResponseType",
+          "setWithCredentials"
+        ],
+        "constructor@663": [],
+        "constructor@801": [],
+        "constructor@856": [],
+        "constructor@890": [],
+        "constructor@966": [],
+        "copySampleValue_@2082": [],
+        "createAttributesKey@2491": [
+          "keys",
+          "sort"
+        ],
+        "createDefaultMaterial@2263": [
+          "MeshStandardMaterial"
+        ],
+        "createDracoPrimitive@3736": [
+          "decodePrimitive",
+          "then",
+          "addPrimitiveAttributes"
+        ],
+        "createNodeAttachment@771": [
+          "_loadLight",
+          "then",
+          "_getNodeRef"
+        ],
+        "createNodeMesh@1691": [
+          "createNodeMesh",
+          "push",
+          "getDependency",
+          "then",
+          "all",
+          "pop",
+          "Matrix4",
+          "Vector3",
+          "Quaternion",
+          "InstancedMesh",
+          "fromBufferAttribute",
+          "setMatrixAt",
+          "compose",
+          "InstancedBufferAttribute",
+          "setAttribute",
+          "call",
+          "assignFinalMaterial",
+          "clear",
+          "add"
+        ],
+        "createNodeMesh@4150": [
+          "getDependency",
+          "then",
+          "_getNodeRef",
+          "traverse"
+        ],
+        "createPrimitiveKey@2459": [
+          "createAttributesKey"
+        ],
+        "createUniqueName@3703": [
+          "sanitizeNodeName"
+        ],
+        "decodePrimitive@1929": [
+          "toLowerCase",
+          "getDependency",
+          "then",
+          "Promise",
+          "decodeDracoFile",
+          "resolve"
+        ],
+        "extendMaterialParams@1019": [
+          "getMaterialExtension",
+          "resolve",
+          "push",
+          "assignTexture",
+          "all"
+        ],
+        "extendMaterialParams@1099": [
+          "getMaterialExtension",
+          "resolve",
+          "Color",
+          "setRGB",
+          "push",
+          "assignTexture",
+          "all"
+        ],
+        "extendMaterialParams@1167": [
+          "getMaterialExtension",
+          "resolve",
+          "push",
+          "assignTexture",
+          "all"
+        ],
+        "extendMaterialParams@1217": [
+          "getMaterialExtension",
+          "resolve",
+          "push",
+          "assignTexture",
+          "Color",
+          "setRGB",
+          "all"
+        ],
+        "extendMaterialParams@1268": [
+          "getMaterialExtension",
+          "resolve"
+        ],
+        "extendMaterialParams@1308": [
+          "getMaterialExtension",
+          "resolve",
+          "push",
+          "assignTexture",
+          "Color",
+          "setRGB",
+          "all"
+        ],
+        "extendMaterialParams@1364": [
+          "getMaterialExtension",
+          "resolve",
+          "push",
+          "assignTexture",
+          "all"
+        ],
+        "extendMaterialParams@1410": [
+          "getMaterialExtension",
+          "resolve",
+          "push",
+          "assignTexture",
+          "all"
+        ],
+        "extendMaterialParams@863": [
+          "getMaterialExtension",
+          "resolve"
+        ],
+        "extendMaterialParams@905": [
+          "getMaterialExtension",
+          "resolve",
+          "push",
+          "assignTexture",
+          "Vector2",
+          "all"
+        ],
+        "extendMaterialParams@981": [
+          "getMaterialExtension",
+          "resolve"
+        ],
+        "extendParams@813": [
+          "Color",
+          "isArray",
+          "setRGB",
+          "push",
+          "assignTexture",
+          "all"
+        ],
+        "extendTexture@2005": [
+          "clone",
+          "fromArray"
+        ],
+        "get@582": [],
+        "getDependencies@2981": [
+          "get",
+          "all",
+          "map",
+          "getDependency",
+          "add"
+        ],
+        "getDependency@2872": [
+          "getDependency",
+          "get",
+          "loadScene",
+          "_invokeOne",
+          "loadNode",
+          "loadMesh",
+          "loadAccessor",
+          "loadBufferView",
+          "loadBuffer",
+          "loadMaterial",
+          "loadTexture",
+          "loadSkin",
+          "loadAnimation",
+          "loadCamera",
+          "Error",
+          "add"
+        ],
+        "getDependency@763": [
+          "_loadLight"
+        ],
+        "getImageURIMimeType@2533": [
+          "search"
+        ],
+        "getMaterialExtension@614": [],
+        "getMaterialType@1011": [
+          "getMaterialExtension"
+        ],
+        "getMaterialType@1091": [
+          "getMaterialExtension"
+        ],
+        "getMaterialType@1159": [
+          "getMaterialExtension"
+        ],
+        "getMaterialType@1209": [
+          "getMaterialExtension"
+        ],
+        "getMaterialType@1260": [
+          "getMaterialExtension"
+        ],
+        "getMaterialType@1300": [
+          "getMaterialExtension"
+        ],
+        "getMaterialType@1356": [
+          "getMaterialExtension"
+        ],
+        "getMaterialType@1402": [
+          "getMaterialExtension"
+        ],
+        "getMaterialType@3529": [],
+        "getMaterialType@807": [],
+        "getMaterialType@897": [
+          "getMaterialExtension"
+        ],
+        "getMaterialType@973": [
+          "getMaterialExtension"
+        ],
+        "getNormalizedComponentScale@2507": [
+          "Error"
+        ],
+        "interpolate_@2102": [],
+        "interpolate_@2148": [
+          "interpolate_",
+          "fromArray",
+          "normalize",
+          "toArray"
+        ],
+        "load@264": [
+          "load",
+          "extractUrlBase",
+          "resolveURL",
+          "itemStart",
+          "itemEnd",
+          "FileLoader",
+          "setPath",
+          "setResponseType",
+          "setRequestHeader",
+          "setWithCredentials",
+          "parse",
+          "onLoad",
+          "_onError"
+        ],
+        "loadAccessor@3071": [
+          "TypedArray",
+          "resolve",
+          "BufferAttribute",
+          "push",
+          "getDependency",
+          "all",
+          "then",
+          "floor",
+          "get",
+          "InterleavedBuffer",
+          "add",
+          "InterleavedBufferAttribute",
+          "TypedArrayIndices",
+          "slice",
+          "setX",
+          "setY",
+          "setZ",
+          "setW",
+          "Error"
+        ],
+        "loadAnimation@4059": [
+          "push",
+          "getDependency",
+          "all",
+          "then",
+          "updateMatrix",
+          "_createAnimationTracks",
+          "AnimationClip",
+          "assignExtrasToUserData"
+        ],
+        "loadBuffer@3011": [
+          "Error",
+          "resolve",
+          "Promise",
+          "load",
+          "resolveURL",
+          "reject"
+        ],
+        "loadBufferView@1605": [
+          "getDependency",
+          "indexOf",
+          "Error",
+          "then",
+          "Uint8Array",
+          "decodeGltfBufferAsync",
+          "ArrayBuffer",
+          "decodeGltfBuffer"
+        ],
+        "loadBufferView@3050": [
+          "getDependency",
+          "then",
+          "slice"
+        ],
+        "loadCamera@3949": [
+          "warn",
+          "PerspectiveCamera",
+          "radToDeg",
+          "OrthographicCamera",
+          "createUniqueName",
+          "assignExtrasToUserData",
+          "resolve"
+        ],
+        "loadGeometries@3730": [
+          "createDracoPrimitive",
+          "addPrimitiveAttributes",
+          "createPrimitiveKey",
+          "push",
+          "BufferGeometry",
+          "all"
+        ],
+        "loadImageSource@3287": [
+          "then",
+          "clone",
+          "getDependency",
+          "Blob",
+          "createObjectURL",
+          "Error",
+          "resolve",
+          "Promise",
+          "load",
+          "resolveURL",
+          "revokeObjectURL",
+          "assignExtrasToUserData",
+          "getImageURIMimeType",
+          "catch",
+          "error"
+        ],
+        "loadMaterial@3542": [
+          "getMaterialType",
+          "push",
+          "extendParams",
+          "Color",
+          "isArray",
+          "setRGB",
+          "assignTexture",
+          "_invokeOne",
+          "all",
+          "_invokeAll",
+          "extendMaterialParams",
+          "Vector2",
+          "set",
+          "then",
+          "materialType",
+          "assignExtrasToUserData",
+          "addUnknownExtensionsToUserData"
+        ],
+        "loadMesh@3799": [
+          "createDefaultMaterial",
+          "getDependency",
+          "push",
+          "loadGeometries",
+          "all",
+          "then",
+          "slice",
+          "SkinnedMesh",
+          "Mesh",
+          "normalizeSkinWeights",
+          "toTrianglesDrawMode",
+          "LineSegments",
+          "Line",
+          "LineLoop",
+          "Points",
+          "Error",
+          "keys",
+          "updateMorphTargets",
+          "createUniqueName",
+          "assignExtrasToUserData",
+          "addUnknownExtensionsToUserData",
+          "assignFinalMaterial",
+          "set",
+          "Group",
+          "add"
+        ],
+        "loadNode@4192": [
+          "_loadNodeShallow",
+          "push",
+          "getDependency",
+          "resolve",
+          "all",
+          "then",
+          "traverse",
+          "bind",
+          "add",
+          "Vector3",
+          "fromArray",
+          "set"
+        ],
+        "loadScene@4428": [
+          "Group",
+          "createUniqueName",
+          "assignExtrasToUserData",
+          "addUnknownExtensionsToUserData",
+          "push",
+          "getDependency",
+          "all",
+          "then",
+          "add",
+          "clone",
+          "reduceAssociations"
+        ],
+        "loadSkin@3987": [
+          "push",
+          "_loadNodeShallow",
+          "getDependency",
+          "all",
+          "then",
+          "pop",
+          "Matrix4",
+          "fromArray",
+          "warn",
+          "Skeleton"
+        ],
+        "loadTexture@1458": [
+          "indexOf",
+          "Error",
+          "loadTextureImage"
+        ],
+        "loadTexture@1511": [
+          "getHandler",
+          "loadTextureImage"
+        ],
+        "loadTexture@1558": [
+          "getHandler",
+          "loadTextureImage"
+        ],
+        "loadTexture@3212": [
+          "getHandler",
+          "loadTextureImage"
+        ],
+        "loadTextureImage@3233": [
+          "loadImageSource",
+          "then",
+          "startsWith",
+          "set",
+          "catch"
+        ],
+        "onLoad@3333": [
+          "Texture",
+          "resolve"
+        ],
+        "parse@2636": [
+          "removeAll",
+          "_invokeAll",
+          "_markDefs",
+          "all",
+          "beforeRoot",
+          "then",
+          "getDependencies",
+          "addUnknownExtensionsToUserData",
+          "assignExtrasToUserData",
+          "afterRoot",
+          "updateMatrixWorld",
+          "onLoad",
+          "catch"
+        ],
+        "parse@429": [
+          "parse",
+          "TextDecoder",
+          "decode",
+          "Uint8Array",
+          "GLTFBinaryExtension",
+          "onError",
+          "Error",
+          "GLTFParser",
+          "setRequestHeader",
+          "error",
+          "GLTFMaterialsUnlitExtension",
+          "GLTFDracoMeshCompressionExtension",
+          "GLTFTextureTransformExtension",
+          "GLTFMeshQuantizationExtension",
+          "indexOf",
+          "warn",
+          "setExtensions",
+          "setPlugins"
+        ],
+        "parseAsync@560": [
+          "Promise",
+          "parse"
+        ],
+        "reduceAssociations@4476": [
+          "Map",
+          "set",
+          "traverse",
+          "get"
+        ],
+        "register@391": [
+          "indexOf",
+          "push"
+        ],
+        "remove@594": [],
+        "removeAll@600": [],
+        "setDRACOLoader@348": [],
+        "setExtensions@2624": [],
+        "setKTX2Loader@362": [],
+        "setMeshoptDecoder@376": [],
+        "setPlugins@2630": [],
+        "unregister@409": [
+          "indexOf",
+          "splice"
+        ],
+        "updateMappings@2803": [
+          "get",
+          "set",
+          "entries"
+        ],
+        "updateMorphTargets@2420": [
+          "updateMorphTargets",
+          "isArray",
+          "warn"
+        ]
+      },
+      "javascript/threejs/Matrix4.js": {
+        "clone@163": [
+          "Matrix4",
+          "fromArray"
+        ],
+        "compose@1004": [],
+        "constructor@79": [
+          "set"
+        ],
+        "copy@175": [],
+        "copyPosition@196": [],
+        "decompose@1053": [
+          "determinant",
+          "set",
+          "identity",
+          "length",
+          "copy",
+          "setFromRotationMatrix"
+        ],
+        "determinant@628": [],
+        "equals@1234": [],
+        "extractBasis@239": [
+          "determinant",
+          "set",
+          "setFromMatrixColumn"
+        ],
+        "extractRotation@289": [
+          "determinant",
+          "identity",
+          "setFromMatrixColumn",
+          "length"
+        ],
+        "fromArray@1256": [],
+        "getMaxScaleOnAxis@790": [
+          "sqrt",
+          "max"
+        ],
+        "identity@143": [
+          "set"
+        ],
+        "invert@712": [
+          "set"
+        ],
+        "lookAt@483": [
+          "subVectors",
+          "lengthSq",
+          "normalize",
+          "crossVectors",
+          "abs"
+        ],
+        "makeBasis@267": [
+          "set"
+        ],
+        "makeOrthographic@1182": [
+          "Error"
+        ],
+        "makePerspective@1122": [
+          "Error"
+        ],
+        "makeRotationAxis@923": [
+          "cos",
+          "sin",
+          "set"
+        ],
+        "makeRotationFromEuler@338": [
+          "cos",
+          "sin"
+        ],
+        "makeRotationFromQuaternion@468": [
+          "compose"
+        ],
+        "makeRotationX@847": [
+          "cos",
+          "sin",
+          "set"
+        ],
+        "makeRotationY@871": [
+          "cos",
+          "sin",
+          "set"
+        ],
+        "makeRotationZ@895": [
+          "cos",
+          "sin",
+          "set"
+        ],
+        "makeScale@954": [
+          "set"
+        ],
+        "makeShear@980": [
+          "set"
+        ],
+        "makeTranslation@810": [
+          "set"
+        ],
+        "multiply@536": [
+          "multiplyMatrices"
+        ],
+        "multiplyMatrices@562": [],
+        "multiplyScalar@608": [],
+        "premultiply@548": [
+          "multiplyMatrices"
+        ],
+        "scale@771": [],
+        "set@125": [],
+        "setFromMatrix3@214": [
+          "set"
+        ],
+        "setPosition@683": [],
+        "toArray@1276": [],
+        "transpose@657": []
+      },
+      "javascript/threejs/WebGLProgram.js": {
+        "WebGLProgram@412": [
+          "getContext",
+          "generateShadowMapTypeDefine",
+          "generateEnvMapTypeDefine",
+          "generateEnvMapModeDefine",
+          "generateEnvMapBlendingDefine",
+          "generateCubeUVSize",
+          "generateVertexExtensions",
+          "generateDefines",
+          "createProgram",
+          "filter",
+          "join",
+          "generatePrecision",
+          "getToneMappingFunction",
+          "getTexelEncodingFunction",
+          "getLuminanceFunction",
+          "resolveIncludes",
+          "replaceLightNums",
+          "replaceClippingPlaneNums",
+          "unrollLoops",
+          "WebGLShader",
+          "attachShader",
+          "bindAttribLocation",
+          "linkProgram"
+        ],
+        "destroy@1004": [
+          "releaseStatesOfProgram",
+          "deleteProgram"
+        ],
+        "fetchAttributeLocations@178": [
+          "getProgramParameter",
+          "getActiveAttrib",
+          "getAttribLocation"
+        ],
+        "filterEmptyLine@208": [],
+        "generateCubeUVSize@396": [
+          "log2",
+          "max",
+          "pow"
+        ],
+        "generateDefines@160": [
+          "push",
+          "join"
+        ],
+        "generateEnvMapBlendingDefine@388": [],
+        "generateEnvMapModeDefine@374": [],
+        "generateEnvMapTypeDefine@362": [],
+        "generatePrecision@306": [],
+        "generateShadowMapTypeDefine@350": [],
+        "generateVertexExtensions@149": [
+          "filter",
+          "join"
+        ],
+        "getAttributes@972": [
+          "onFirstUse"
+        ],
+        "getEncodingComponents@36": [
+          "_getMatrix",
+          "map",
+          "toFixed",
+          "getTransfer",
+          "warn"
+        ],
+        "getLuminanceFunction@127": [
+          "getLuminanceCoefficients",
+          "toFixed",
+          "join"
+        ],
+        "getShaderErrors@58": [
+          "getShaderParameter",
+          "getShaderInfoLog",
+          "trim",
+          "exec",
+          "parseInt",
+          "toUpperCase",
+          "handleSource",
+          "getShaderSource"
+        ],
+        "getTexelEncodingFunction@84": [
+          "getEncodingComponents",
+          "join"
+        ],
+        "getToneMappingFunction@110": [
+          "warn"
+        ],
+        "getUniforms@955": [
+          "onFirstUse"
+        ],
+        "handleSource@15": [
+          "split",
+          "max",
+          "min",
+          "push",
+          "join"
+        ],
+        "includeReplacer@253": [
+          "get",
+          "warn",
+          "Error",
+          "resolveIncludes"
+        ],
+        "isReady@990": [
+          "getProgramParameter"
+        ],
+        "loopReplacer@288": [
+          "parseInt",
+          "replace"
+        ],
+        "onFirstUse@856": [
+          "getProgramInfoLog",
+          "getShaderInfoLog",
+          "trim",
+          "getProgramParameter",
+          "onShaderError",
+          "getShaderErrors",
+          "error",
+          "getError",
+          "warn",
+          "deleteShader",
+          "WebGLUniforms",
+          "fetchAttributeLocations"
+        ],
+        "replaceClippingPlaneNums@233": [
+          "replace"
+        ],
+        "replaceLightNums@214": [
+          "replace"
+        ],
+        "resolveIncludes@245": [
+          "replace"
+        ],
+        "unrollLoops@282": [
+          "replace"
+        ]
+      },
+      "javascript/threejs/WebGLRenderer.js": {
+        "checkMaterialsReady@1487": [
+          "forEach",
+          "get",
+          "isReady",
+          "delete",
+          "resolve",
+          "setTimeout"
+        ],
+        "clear@944": [
+          "has",
+          "getClearColor",
+          "getClearAlpha",
+          "clearBufferuiv",
+          "clearBufferiv",
+          "setMask",
+          "clear"
+        ],
+        "clearColor@1023": [
+          "clear"
+        ],
+        "clearDepth@1032": [
+          "clear"
+        ],
+        "clearStencil@1041": [
+          "clear"
+        ],
+        "compile@1371": [
+          "get",
+          "init",
+          "push",
+          "traverseVisible",
+          "test",
+          "pushLight",
+          "pushShadow",
+          "setupLights",
+          "Set",
+          "traverse",
+          "isArray",
+          "prepareMaterial",
+          "add",
+          "pop"
+        ],
+        "compileAsync@1478": [
+          "compile",
+          "Promise",
+          "checkMaterialsReady",
+          "get",
+          "setTimeout"
+        ],
+        "constructor@70": [
+          "createCanvasElement",
+          "Error",
+          "getContextAttributes",
+          "Set",
+          "Uint32Array",
+          "Int32Array",
+          "Vector4",
+          "Color",
+          "Frustum",
+          "Matrix4",
+          "Vector3",
+          "getContext",
+          "setAttribute",
+          "addEventListener",
+          "error",
+          "initGLContext",
+          "WebGLOutput",
+          "WebXRManager",
+          "WebGLAnimation",
+          "setAnimationLoop",
+          "setContext",
+          "createFramebuffer",
+          "dispatchEvent",
+          "CustomEvent"
+        ],
+        "coordinateSystem@3521": [],
+        "copyFramebufferToTexture@3172": [
+          "pow",
+          "floor",
+          "setTexture2D",
+          "copyTexSubImage2D",
+          "unbindTexture"
+        ],
+        "copyTextureToTexture@3205": [
+          "pow",
+          "floor",
+          "convert",
+          "setTexture3D",
+          "setTexture2DArray",
+          "setTexture2D",
+          "activeTexture",
+          "pixelStorei",
+          "getParameter",
+          "get",
+          "bindFramebuffer",
+          "framebufferTextureLayer",
+          "blitFramebuffer",
+          "has",
+          "framebufferTexture2D",
+          "copyTexSubImage3D",
+          "copyTexSubImage2D",
+          "texSubImage3D",
+          "compressedTexSubImage3D",
+          "texSubImage2D",
+          "compressedTexSubImage2D",
+          "generateMipmap",
+          "unbindTexture"
+        ],
+        "deallocateMaterial@1142": [
+          "releaseMaterialProgramReferences",
+          "remove"
+        ],
+        "dispose@1065": [
+          "removeEventListener",
+          "dispose",
+          "stop"
+        ],
+        "forceContextLoss@586": [
+          "get",
+          "loseContext"
+        ],
+        "forceContextRestore@596": [
+          "get",
+          "restoreContext"
+        ],
+        "getActiveCubeFace@2755": [],
+        "getActiveMipmapLevel@2766": [],
+        "getClearAlpha@919": [
+          "getClearAlpha"
+        ],
+        "getClearColor@896": [
+          "copy",
+          "getClearColor"
+        ],
+        "getContext@359": [
+          "getContext"
+        ],
+        "getContext@566": [],
+        "getContextAttributes@577": [
+          "getContextAttributes"
+        ],
+        "getCurrentViewport@760": [
+          "copy"
+        ],
+        "getDrawingBufferSize@688": [
+          "set",
+          "floor"
+        ],
+        "getPixelRatio@608": [],
+        "getProgram@2142": [
+          "get",
+          "getParameters",
+          "getProgramCacheKey",
+          "addEventListener",
+          "Map",
+          "updateCommonMaterialProperties",
+          "getUniforms",
+          "build",
+          "onBeforeCompile",
+          "acquireProgram",
+          "set",
+          "materialNeedsLights"
+        ],
+        "getRenderTarget@2778": [],
+        "getScissor@809": [
+          "copy"
+        ],
+        "getScissorTest@845": [],
+        "getSize@635": [
+          "set"
+        ],
+        "getTargetPixelRatio@349": [],
+        "getUniformList@2259": [
+          "getUniforms",
+          "seqWithValue"
+        ],
+        "getViewport@772": [
+          "copy"
+        ],
+        "initGLContext@423": [
+          "WebGLExtensions",
+          "init",
+          "WebGLUtils",
+          "WebGLCapabilities",
+          "WebGLState",
+          "setReversed",
+          "WebGLInfo",
+          "WebGLProperties",
+          "WebGLTextures",
+          "WebGLEnvironments",
+          "WebGLAttributes",
+          "WebGLBindingStates",
+          "WebGLGeometries",
+          "WebGLObjects",
+          "WebGLMorphtargets",
+          "WebGLClipping",
+          "WebGLPrograms",
+          "WebGLMaterials",
+          "WebGLRenderLists",
+          "WebGLRenderStates",
+          "WebGLBackground",
+          "WebGLShadowMap",
+          "WebGLUniformsGroups",
+          "WebGLBufferRenderer",
+          "WebGLIndexedBufferRenderer"
+        ],
+        "initRenderTarget@3448": [
+          "get",
+          "setupRenderTarget"
+        ],
+        "initTexture@3464": [
+          "setTextureCube",
+          "setTexture3D",
+          "setTexture2DArray",
+          "setTexture2D",
+          "unbindTexture"
+        ],
+        "markUniformsLightsNeedsUpdate@2726": [],
+        "materialNeedsLights@2742": [],
+        "onAnimationFrame@1542": [
+          "onAnimationFrameCallback"
+        ],
+        "onContextCreationError@1124": [
+          "error"
+        ],
+        "onContextLost@1092": [
+          "preventDefault",
+          "log"
+        ],
+        "onContextRestore@1102": [
+          "log",
+          "initGLContext"
+        ],
+        "onMaterialDispose@1130": [
+          "removeEventListener",
+          "deallocateMaterial"
+        ],
+        "onXRSessionEnd@1554": [
+          "start"
+        ],
+        "onXRSessionStart@1548": [
+          "stop"
+        ],
+        "outputColorSpace@3533": [],
+        "outputColorSpace@3539": [
+          "getContext",
+          "_getDrawingBufferColorSpace",
+          "_getUnpackColorSpace"
+        ],
+        "prepareMaterial@1337": [
+          "getProgram"
+        ],
+        "projectObject@1822": [
+          "test",
+          "update",
+          "pushLight",
+          "pushShadow",
+          "intersectsSprite",
+          "setFromMatrixPosition",
+          "applyMatrix4",
+          "push",
+          "intersectsObject",
+          "computeBoundingSphere",
+          "copy",
+          "isArray"
+        ],
+        "readRenderTargetPixels@3004": [
+          "error",
+          "get",
+          "bindFramebuffer",
+          "readBuffer",
+          "textureFormatReadable",
+          "textureTypeReadable",
+          "readPixels",
+          "convert"
+        ],
+        "readRenderTargetPixelsAsync@3086": [
+          "Error",
+          "get",
+          "bindFramebuffer",
+          "readBuffer",
+          "textureFormatReadable",
+          "textureTypeReadable",
+          "createBuffer",
+          "bindBuffer",
+          "bufferData",
+          "readPixels",
+          "convert",
+          "fenceSync",
+          "flush",
+          "probeAsync",
+          "getBufferSubData",
+          "deleteBuffer",
+          "deleteSync"
+        ],
+        "releaseMaterialProgramReferences@1151": [
+          "get",
+          "forEach",
+          "releaseProgram",
+          "releaseShaderCache"
+        ],
+        "render@1600": [
+          "error",
+          "renderStart",
+          "begin",
+          "updateMatrixWorld",
+          "isCompositing",
+          "updateCamera",
+          "getCamera",
+          "onBeforeRender",
+          "get",
+          "init",
+          "getTextureUnits",
+          "push",
+          "multiplyMatrices",
+          "setFromProjectionMatrix",
+          "getDepthSensingMesh",
+          "projectObject",
+          "finish",
+          "sort",
+          "hasDepthSensing",
+          "addToRenderList",
+          "beginShadows",
+          "render",
+          "endShadows",
+          "reset",
+          "hasRenderPass",
+          "setupLights",
+          "renderTransmissionPass",
+          "renderScene",
+          "updateMultisampleRenderTarget",
+          "updateRenderTargetMipmap",
+          "end",
+          "onAfterRender",
+          "resetDefaultState",
+          "pop",
+          "setTextureUnits",
+          "setGlobalState",
+          "renderEnd"
+        ],
+        "renderBufferDirect@1175": [
+          "determinant",
+          "setProgram",
+          "setMaterial",
+          "getWireframeAttribute",
+          "max",
+          "min",
+          "setup",
+          "get",
+          "setIndex",
+          "setLineWidth",
+          "getTargetPixelRatio",
+          "setMode",
+          "getUniforms",
+          "setValue",
+          "render",
+          "renderMultiDraw",
+          "renderInstances"
+        ],
+        "renderObject@2111": [
+          "onBeforeRender",
+          "multiplyMatrices",
+          "getNormalMatrix",
+          "renderBufferDirect",
+          "onAfterRender"
+        ],
+        "renderObjects@2084": [
+          "test",
+          "renderObject"
+        ],
+        "renderScene@1936": [
+          "setupLightsView",
+          "setGlobalState",
+          "viewport",
+          "copy",
+          "renderObjects",
+          "setTest",
+          "setMask",
+          "setPolygonOffset"
+        ],
+        "renderTransmissionPass@1960": [
+          "has",
+          "WebGLRenderTarget",
+          "max",
+          "setSize",
+          "getRenderTarget",
+          "getActiveCubeFace",
+          "getActiveMipmapLevel",
+          "setRenderTarget",
+          "getClearColor",
+          "getClearAlpha",
+          "setClearColor",
+          "clear",
+          "render",
+          "setupLightsView",
+          "setGlobalState",
+          "renderObjects",
+          "updateMultisampleRenderTarget",
+          "updateRenderTargetMipmap",
+          "test",
+          "renderObject"
+        ],
+        "resetState@3493": [
+          "reset"
+        ],
+        "setAnimationLoop@1572": [
+          "setAnimationLoop",
+          "stop",
+          "start"
+        ],
+        "setClearAlpha@930": [
+          "setClearAlpha"
+        ],
+        "setClearColor@908": [
+          "setClearColor"
+        ],
+        "setDrawingBufferSize@707": [
+          "floor",
+          "setViewport"
+        ],
+        "setEffects@726": [
+          "error",
+          "warn",
+          "setEffects"
+        ],
+        "setNodesHandler@1054": [
+          "setRenderer"
+        ],
+        "setOpaqueSort@870": [],
+        "setPixelRatio@619": [
+          "setSize"
+        ],
+        "setProgram@2295": [
+          "resetTextureUnits",
+          "get",
+          "setState",
+          "getProgram",
+          "onUpdateProgram",
+          "getUniforms",
+          "useProgram",
+          "getReversed",
+          "updateProjectionMatrix",
+          "setValue",
+          "setFromMatrixPosition",
+          "log",
+          "setOptional",
+          "computeBoneTexture",
+          "update",
+          "getDFGLUT",
+          "markUniformsLightsNeedsUpdate",
+          "refreshFogUniforms",
+          "refreshMaterialUniforms",
+          "upload",
+          "getUniformList",
+          "bind"
+        ],
+        "setRenderTarget@2823": [
+          "get",
+          "bindFramebuffer",
+          "copy",
+          "viewport",
+          "scissor",
+          "setScissorTest",
+          "setupRenderTarget",
+          "rebindTextures",
+          "has",
+          "Error",
+          "setupDepthRenderbuffer",
+          "isArray",
+          "useMultisampledRTT",
+          "multiplyScalar",
+          "floor",
+          "drawBuffers",
+          "framebufferTexture2D",
+          "framebufferTextureLayer"
+        ],
+        "setRenderTargetFramebuffer@2804": [
+          "get"
+        ],
+        "setRenderTargetTextures@2784": [
+          "get"
+        ],
+        "setScissor@824": [
+          "set",
+          "scissor",
+          "copy",
+          "multiplyScalar",
+          "round"
+        ],
+        "setScissorTest@858": [
+          "setScissorTest"
+        ],
+        "setSize@650": [
+          "warn",
+          "floor",
+          "setSize",
+          "setViewport"
+        ],
+        "setTransparentSort@882": [],
+        "setViewport@787": [
+          "set",
+          "viewport",
+          "copy",
+          "multiplyScalar",
+          "round"
+        ],
+        "updateCommonMaterialProperties@2272": [
+          "get"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "javascript"
+}

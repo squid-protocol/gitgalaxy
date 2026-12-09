@@ -1,0 +1,16 @@
+{
+  "items": {
+    "plaintext": "610c402fa6dc",
+    "plaintext/ansible": "ef6a73a9a128",
+    "plaintext/cpython/Lib/test/tokenizedata": "3b5afa87002b",
+    "plaintext/cpython/Tools/unittestgui": "8cb79436b27b",
+    "plaintext/opencv/data": "736cc7279801",
+    "plaintext/opencv/include": "ff19e975f44a"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "plaintext"
+}

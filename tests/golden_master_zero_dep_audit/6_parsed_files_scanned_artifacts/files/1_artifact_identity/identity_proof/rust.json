@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "rust": {
+      "rust/SOURCES.md": "Prose Extension (.md)"
+    },
+    "rust/bevy": {
+      "rust/bevy/LICENSE-APACHE": "Prose Anchor (LICENSE-APACHE)",
+      "rust/bevy/LICENSE-MIT": "Prose Anchor (LICENSE-MIT)",
+      "rust/bevy/bevy_ecs_macros.rs": "Single Indicator (Ext: .rs)",
+      "rust/bevy/bevy_ecs_query.rs": "Single Indicator (Ext: .rs)",
+      "rust/bevy/bevy_ecs_table.rs": "Single Indicator (Ext: .rs)",
+      "rust/bevy/bevy_ecs_world.rs": "Single Indicator (Ext: .rs)",
+      "rust/bevy/bevy_reflect_path.rs": "Single Indicator (Ext: .rs)",
+      "rust/bevy/bevy_render_phase.rs": "Single Indicator (Ext: .rs)",
+      "rust/bevy/bevy_schedule_graph.rs": "Single Indicator (Ext: .rs)"
+    },
+    "rust/bevy_asset_examples": {
+      "rust/bevy_asset_examples/LICENSE-APACHE": "Prose Anchor (LICENSE-APACHE)",
+      "rust/bevy_asset_examples/LICENSE-MIT": "Prose Anchor (LICENSE-MIT)",
+      "rust/bevy_asset_examples/image_node.rs": "Single Indicator (Ext: .rs)",
+      "rust/bevy_asset_examples/rotation.rs": "Single Indicator (Ext: .rs)"
+    },
+    "rust/holylang": {
+      "rust/holylang/ast.rs": "Single Indicator (Ext: .rs)",
+      "rust/holylang/compile.rs": "Single Indicator (Ext: .rs)",
+      "rust/holylang/error.rs": "Single Indicator (Ext: .rs)",
+      "rust/holylang/main.rs": "Single Indicator (Ext: .rs)",
+      "rust/holylang/parser.rs": "Single Indicator (Ext: .rs)",
+      "rust/holylang/semantic.rs": "Single Indicator (Ext: .rs)",
+      "rust/holylang/transpiler.rs": "Single Indicator (Ext: .rs)"
+    },
+    "rust/serde": {
+      "rust/serde/LICENSE-APACHE": "Prose Anchor (LICENSE-APACHE)",
+      "rust/serde/LICENSE-MIT": "Prose Anchor (LICENSE-MIT)",
+      "rust/serde/serde_core_de_impls.rs": "Single Indicator (Ext: .rs)",
+      "rust/serde/serde_core_de_mod.rs": "Single Indicator (Ext: .rs)",
+      "rust/serde/serde_core_macros.rs": "Single Indicator (Ext: .rs)",
+      "rust/serde/serde_derive_de.rs": "Single Indicator (Ext: .rs)",
+      "rust/serde/serde_internals_ast.rs": "Single Indicator (Ext: .rs)",
+      "rust/serde/serde_internals_attr.rs": "Single Indicator (Ext: .rs)",
+      "rust/serde/test_annotations.rs": "Single Indicator (Ext: .rs)"
+    },
+    "rust/syn": {
+      "rust/syn/LICENSE-APACHE": "Prose Anchor (LICENSE-APACHE)",
+      "rust/syn/bigint.rs": "Single Indicator (Ext: .rs)",
+      "rust/syn/buffer.rs": "Single Indicator (Ext: .rs)",
+      "rust/syn/classify.rs": "Single Indicator (Ext: .rs)",
+      "rust/syn/custom_keyword.rs": "Single Indicator (Ext: .rs)",
+      "rust/syn/custom_punctuation.rs": "Single Indicator (Ext: .rs)",
+      "rust/syn/data.rs": "Single Indicator (Ext: .rs)",
+      "rust/syn/derive.rs": "Single Indicator (Ext: .rs)"
+    },
+    "rust/tokio": {
+      "rust/tokio/addr_of.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/block_on.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/blocking.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/builder.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/config.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/fuzz.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/interval.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/lib.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/maybe_done.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/tests.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/tokio_mpsc_bounded.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/tokio_named_pipe.rs": "Single Indicator (Ext: .rs)",
+      "rust/tokio/tokio_udp.rs": "Single Indicator (Ext: .rs)"
+    },
+    "rust/tokio_util_rand": {
+      "rust/tokio_util_rand/rand.rs": "Single Indicator (Ext: .rs)"
+    },
+    "rust/wasmtime": {
+      "rust/wasmtime/wasmtime_component_macro.rs": "Single Indicator (Ext: .rs)",
+      "rust/wasmtime/wasmtime_instance.rs": "Single Indicator (Ext: .rs)",
+      "rust/wasmtime/wasmtime_ir_instructions.rs": "Single Indicator (Ext: .rs)",
+      "rust/wasmtime/wasmtime_isle_parser.rs": "Single Indicator (Ext: .rs)",
+      "rust/wasmtime/wasmtime_pulley_interp.rs": "Single Indicator (Ext: .rs)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "rust"
+}

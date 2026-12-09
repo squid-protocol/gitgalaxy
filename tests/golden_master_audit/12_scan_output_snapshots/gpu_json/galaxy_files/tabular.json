@@ -1,0 +1,18 @@
+{
+  "items": {
+    "tabular/SOURCES.md": "8842248d7fd5",
+    "tabular/baseline/control_standard.csv": "f35fc080f420",
+    "tabular/baseline/control_standard.tsv": "c1e94749bc3b",
+    "tabular/csv_erp/LICENSE.txt": "9f7304b4884f",
+    "tabular/csv_erp/ir.model.access.csv": "9db2923997f6",
+    "tabular/csv_erp/test.translation.import.model1-translated.csv": "6bcf2d93b415",
+    "tabular/devsecops_payloads/weaponized_export.csv": "52a1b95505b2",
+    "tabular/tsv_genomics/B.cell_eQTL.tsv": "dd642eec816a"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "tabular"
+}

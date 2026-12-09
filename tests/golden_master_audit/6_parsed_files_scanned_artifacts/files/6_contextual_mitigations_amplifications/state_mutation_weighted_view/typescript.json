@@ -1,0 +1,56 @@
+{
+  "groups": {
+    "typescript/angular_zonejs_mocha": {
+      "typescript/angular_zonejs_mocha/mocha.ts": 34
+    },
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/ast.ts": 91,
+      "typescript/assemblyscript/builtins.ts": 2673,
+      "typescript/assemblyscript/compiler.ts": 3119,
+      "typescript/assemblyscript/parser.ts": 1120
+    },
+    "typescript/excalibur_math": {
+      "typescript/excalibur_math/collision_colliders_separating-axis.ts": 62
+    },
+    "typescript/excalidraw_text_wrapping": {
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 111
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": 6,
+      "typescript/fp-ts/TaskEither.ts": 3,
+      "typescript/fp-ts/pipeable.ts": 108
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": 22
+    },
+    "typescript/playwright": {
+      "typescript/playwright/bidiConnection.ts": 87,
+      "typescript/playwright/connection.ts": 132,
+      "typescript/playwright/crConnection.ts": 55,
+      "typescript/playwright/dispatcher.ts": 126,
+      "typescript/playwright/frames.ts": 303
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/binder.ts": 721,
+      "typescript/typescript_compiler/checker.ts": 7665,
+      "typescript/typescript_compiler/emitter.ts": 520,
+      "typescript/typescript_compiler/parser.ts": 1276
+    },
+    "typescript/vscode": {
+      "typescript/vscode/async.ts": 428,
+      "typescript/vscode/codeEditorWidget.ts": 289,
+      "typescript/vscode/extHost.api.impl.ts": 152,
+      "typescript/vscode/gulpfile.vscode.ts": 106,
+      "typescript/vscode/instantiationService.ts": 115,
+      "typescript/vscode/ipc.ts": 215,
+      "typescript/vscode/lifecycle.ts": 150,
+      "typescript/vscode/vscode.d.ts": 96
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "typescript"
+}

@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "proto": {
+      "proto/SOURCES.md": 0.0
+    },
+    "proto/tensorflow/framework": {
+      "proto/tensorflow/framework/dataset.proto": 0.0,
+      "proto/tensorflow/framework/graph.proto": 0.0,
+      "proto/tensorflow/framework/tensor.proto": 0.0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Ownership Entropy"
+  ],
+  "shard": "proto"
+}

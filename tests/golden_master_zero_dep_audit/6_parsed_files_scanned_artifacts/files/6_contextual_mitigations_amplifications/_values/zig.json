@@ -1,0 +1,30 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": "None Detected"
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": "None Detected"
+    },
+    "zig/mach": {
+      "zig/mach/main.zig": "None Detected",
+      "zig/mach/testing.zig": "None Detected"
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/config.zig": "None Detected",
+      "zig/tigerbeetle/constants.zig": "None Detected",
+      "zig/tigerbeetle/direction.zig": "None Detected"
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": "None Detected"
+    },
+    "zig/zls": {
+      "zig/zls/langref.html.in": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "zig"
+}

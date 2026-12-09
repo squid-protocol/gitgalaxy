@@ -1,0 +1,1566 @@
+{
+  "groups": {
+    "groovy/fineract_gradle_plugin": {
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": {
+        "FineractPluginExtension@28": 0
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": {
+        "ConfluenceService@44": 0,
+        "createContent@83": 0,
+        "deleteContent@91": 0,
+        "getContent@79": 0,
+        "intercept@58": 0,
+        "updateContent@87": 0
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": {
+        "EmailService@33": 0,
+        "getPasswordAuthentication@59": 0,
+        "send@55": 0
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": {
+        "GitService@41": 0,
+        "canLocateSigningKey@52": 0,
+        "clone@69": 0,
+        "commit@86": 0,
+        "config@100": 0,
+        "createTag@112": 0,
+        "pull@80": 0,
+        "removeTag@130": 0,
+        "sign@47": 0
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": {
+        "GpgService@50": 0,
+        "calc@127": 1,
+        "sha512@119": 0,
+        "sign@104": 0,
+        "sign@94": 0
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": {
+        "JiraService@39": 0,
+        "getProjectVersions@116": 0,
+        "getProjects@112": 0,
+        "getVersion@120": 0,
+        "intercept@53": 0,
+        "search@78": 0,
+        "serverInfo@74": 0,
+        "updateVersion@124": 0
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": {
+        "SubversionService@37": 0,
+        "checkCancelled@49": 0,
+        "checkout@58": 0,
+        "commit@70": 0,
+        "handleEvent@44": 0
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": {
+        "TemplateService@35": 0,
+        "handleTemplateException@47": 0,
+        "render@59": 0
+      }
+    },
+    "groovy/flutter_android_gradle": {
+      "groovy/flutter_android_gradle/dev_benchmarks_multiple_flutters_android_app_build.gradle": {
+        "getDefaultProguardFile@42": 0
+      }
+    },
+    "groovy/godot_android_gradle": {
+      "groovy/godot_android_gradle/java_app_build.gradle": {
+        "fileTree@54": 0
+      },
+      "groovy/godot_android_gradle/java_editor_build.gradle": {
+        "fileTree@196": 0,
+        "generateVersionCode@61": 0,
+        "generateVersionName@66": 0,
+        "generateVersionName@83": 0,
+        "getGodotSigningPassword@125": 0
+      },
+      "groovy/godot_android_gradle/java_lib_build.gradle": {
+        "singleVariant@170": 0,
+        "singleVariant@174": 0,
+        "singleVariant@178": 0
+      },
+      "groovy/godot_android_gradle/java_scripts_publish-module.gradle": {
+        "templateDebug@10": 0,
+        "templateRelease@62": 0,
+        "toolsRelease@114": 0
+      }
+    },
+    "groovy/gradle": {
+      "groovy/gradle/DefaultPluginManager.java": {
+        "AddPluginBuildOperation@275": 1,
+        "DefaultPluginManager@71": 0,
+        "OperationDetails@314": 1,
+        "addImperativePlugin@89": 0,
+        "addImperativePlugin@96": 0,
+        "addPlugin@182": 0,
+        "addPluginInternal@101": 1,
+        "apply@137": 0,
+        "apply@142": 0,
+        "apply@151": 0,
+        "computeApplyPluginBuildOperationDetails@294": 1,
+        "description@289": 0,
+        "doApply@156": 4,
+        "execute@259": 0,
+        "findInstance@215": 1,
+        "findPlugin@242": 1,
+        "findPluginIdForClass@128": 0,
+        "getApplicationId@348": 1,
+        "getBuildPath@343": 1,
+        "getCustomOperationTraceSerializableModel@353": 0,
+        "getPluginClass@327": 1,
+        "getPluginContainer@123": 0,
+        "getPluginId@320": 1,
+        "getTargetPath@337": 1,
+        "getTargetType@332": 1,
+        "hasPlugin@251": 0,
+        "instantiatePlugin@81": 1,
+        "pluginsForId@225": 2,
+        "producePluginInstance@204": 1,
+        "run@110": 0,
+        "run@283": 0,
+        "withPlugin@256": 0
+      },
+      "groovy/gradle/DefaultProject.java": {
+        "DefaultProject@213": 0,
+        "LocalDetachedResolver@1547": 1,
+        "absoluteProjectPath@617": 0,
+        "addDeferredConfiguration@1444": 0,
+        "addRuleBasedPluginListener@1469": 0,
+        "afterEvaluate@1079": 0,
+        "afterEvaluate@1092": 0,
+        "allprojects@714": 0,
+        "allprojects@719": 2,
+        "allprojects@724": 2,
+        "ant@1223": 0,
+        "ant@1228": 0,
+        "apply@1454": 0,
+        "apply@1459": 0,
+        "apply@1464": 0,
+        "artifacts@1280": 0,
+        "artifacts@1285": 0,
+        "assertEagerContext@1523": 4,
+        "beforeEvaluate@1073": 0,
+        "beforeEvaluate@1086": 0,
+        "bindAllModelRules@800": 0,
+        "buildscript@1290": 0,
+        "collectionCallbackActionDecorator@276": 0,
+        "compareTo@598": 0,
+        "components@1123": 0,
+        "configurations@1265": 0,
+        "configure@1252": 1,
+        "configure@1257": 0,
+        "configure@754": 0,
+        "container@1383": 0,
+        "container@1395": 0,
+        "container@1408": 0,
+        "copy@1184": 0,
+        "copy@1189": 0,
+        "copySpec@1199": 0,
+        "copySpec@1204": 0,
+        "copySpec@1209": 2,
+        "createAntBuilder@770": 1,
+        "createObjectConfigurationAction@1350": 0,
+        "defaultTasks@815": 0,
+        "delete@1043": 0,
+        "delete@1048": 0,
+        "dependencies@1275": 0,
+        "dependencyLocking@1499": 0,
+        "depthCompare@593": 0,
+        "equals@603": 0,
+        "evaluate@788": 1,
+        "evaluateUnchecked@794": 0,
+        "evaluationDependsOn@860": 0,
+        "evaluationDependsOn@869": 2,
+        "evaluationDependsOnChildren@852": 0,
+        "execute@901": 0,
+        "execute@924": 0,
+        "failAfterProjectIsEvaluated@1099": 2,
+        "file@959": 0,
+        "file@964": 0,
+        "fileOperations@318": 0,
+        "fileTree@1001": 0,
+        "fileTree@1008": 0,
+        "fileTree@991": 2,
+        "fileTree@996": 0,
+        "files@974": 2,
+        "files@979": 0,
+        "files@984": 0,
+        "findProject@692": 0,
+        "findProject@697": 2,
+        "findProperty@1164": 0,
+        "fireDeferredConfiguration@1449": 0,
+        "getAllTasks@897": 0,
+        "getAllprojects@704": 0,
+        "getAllprojects@709": 2,
+        "getAnt@762": 2,
+        "getAntBuilderFactory@1053": 1,
+        "getArtifacts@547": 0,
+        "getAsDynamicObject@425": 0,
+        "getBaseClassLoaderScope@1371": 1,
+        "getBuildDir@834": 0,
+        "getBuildFile@383": 0,
+        "getBuildPath@648": 0,
+        "getBuildScriptSource@394": 0,
+        "getBuildTreePath@575": 0,
+        "getBuildscript@379": 0,
+        "getChildProjects@510": 0,
+        "getChildProjects@515": 1,
+        "getClassLoaderScope@1366": 0,
+        "getComponents@1119": 0,
+        "getConfigurationActions@1342": 0,
+        "getConfigurations@1562": 0,
+        "getConfigurations@555": 0,
+        "getCrossProjectModelAccess@590": 0,
+        "getDefaultGroup@465": 1,
+        "getDefaultTasks@520": 0,
+        "getDeferredProjectConfiguration@1435": 0,
+        "getDependencies@1060": 0,
+        "getDependencies@1557": 0,
+        "getDependencyFactory@1064": 0,
+        "getDependencyLocking@1495": 0,
+        "getDepth@585": 0,
+        "getDescription@440": 0,
+        "getDisplayName@887": 2,
+        "getExtensions@1419": 1,
+        "getFileOperations@943": 0,
+        "getFileResolver@535": 0,
+        "getGradle@371": 1,
+        "getGroup@451": 0,
+        "getIdentityPath@580": 2,
+        "getInheritedScope@430": 0,
+        "getInternalStatus@502": 2,
+        "getIsolated@783": 0,
+        "getLayout@955": 0,
+        "getLifecycleActionsState@564": 0,
+        "getListenerBuildOperationDecorator@1441": 0,
+        "getLogger@1105": 0,
+        "getLogging@1115": 0,
+        "getModel@638": 0,
+        "getModelRegistry@1346": 0,
+        "getName@435": 0,
+        "getNormalization@1486": 0,
+        "getObjects@951": 0,
+        "getOwner@1527": 3,
+        "getParent@404": 1,
+        "getParent@410": 1,
+        "getParentIdentifier@419": 0,
+        "getPath@570": 0,
+        "getPluginManager@1356": 0,
+        "getPlugins@643": 0,
+        "getProcessOperations@1214": 0,
+        "getProject@778": 0,
+        "getProjectConfigurator@1438": 0,
+        "getProjectDir@829": 0,
+        "getProjectEvaluationBroadcaster@1068": 0,
+        "getProjectEvaluator@376": 0,
+        "getProjectIdentity@632": 3,
+        "getProjectPath@627": 5,
+        "getProperty@1135": 0,
+        "getProviders@947": 0,
+        "getRepositories@1552": 0,
+        "getRepositories@551": 0,
+        "getResources@1028": 0,
+        "getRootDir@399": 0,
+        "getRootProject@361": 1,
+        "getRootProject@366": 1,
+        "getScriptHandlerFactory@1363": 0,
+        "getScriptPluginFactory@1360": 0,
+        "getServices@1218": 4,
+        "getStandardOutputCapture@1110": 0,
+        "getState@530": 0,
+        "getStatus@492": 0,
+        "getSubprojects@729": 0,
+        "getSubprojects@734": 2,
+        "getTaskDependencyFactory@539": 0,
+        "getTasks@810": 0,
+        "getTasksByName@917": 0,
+        "getVersion@482": 0,
+        "hasProperty@1174": 0,
+        "hashCode@612": 0,
+        "identityPath@622": 0,
+        "instanceDescriptorFor@357": 2,
+        "instantiator@282": 0,
+        "invokeMethod@1148": 0,
+        "isPluginContext@668": 0,
+        "isRootScript@663": 0,
+        "isScript@658": 0,
+        "mkdir@1038": 0,
+        "model@1425": 0,
+        "newDetachedResolver@1532": 0,
+        "newProjectEvaluationListenerBroadcast@325": 1,
+        "nodeInitializerRegistry@306": 0,
+        "normalization@1490": 0,
+        "objectFactory@264": 0,
+        "passThrough@1379": 0,
+        "populateModelRegistry@329": 1,
+        "prepareForRuleBasedPlugins@1478": 1,
+        "project@1235": 0,
+        "project@1240": 0,
+        "project@1245": 2,
+        "project@678": 1,
+        "project@683": 2,
+        "projectLayoutService@258": 0,
+        "projectPath@653": 0,
+        "property@1159": 1,
+        "provider@1023": 0,
+        "proxyFactory@294": 0,
+        "registerFactoryOn@342": 2,
+        "registerInstanceOn@338": 1,
+        "registerServiceOn@350": 1,
+        "relativePath@1033": 1,
+        "relativeProjectPath@673": 0,
+        "repositories@1270": 0,
+        "schemaStore@288": 0,
+        "setAnt@543": 0,
+        "setBuildDir@840": 0,
+        "setBuildDir@846": 1,
+        "setDefaultTasks@525": 0,
+        "setDescription@446": 0,
+        "setGroup@477": 0,
+        "setLifecycleActionsState@559": 0,
+        "setProperty@1169": 0,
+        "setScript@388": 0,
+        "setStatus@497": 0,
+        "setVersion@487": 0,
+        "stepEvaluationListener@1504": 0,
+        "structBindingsStore@300": 0,
+        "subprojects@739": 0,
+        "subprojects@744": 0,
+        "subprojects@749": 2,
+        "sync@1194": 0,
+        "tarTree@1018": 0,
+        "task@1295": 0,
+        "task@1301": 0,
+        "task@1306": 0,
+        "task@1312": 0,
+        "task@1318": 0,
+        "task@1322": 0,
+        "task@1328": 0,
+        "task@1332": 0,
+        "task@1338": 0,
+        "taskFactory@270": 0,
+        "toString@892": 0,
+        "typeConverter@312": 0,
+        "uri@969": 0,
+        "zipTree@1013": 0
+      },
+      "groovy/gradle/DefaultTask.java": {
+        "compareTo@158": 0,
+        "configure@320": 0,
+        "dependsOn@133": 0,
+        "doFirst@138": 0,
+        "doFirst@143": 0,
+        "doFirst@310": 0,
+        "doLast@148": 0,
+        "doLast@153": 0,
+        "doLast@315": 0,
+        "finalizedBy@240": 0,
+        "getActions@68": 0,
+        "getAnt@53": 0,
+        "getDependsOn@78": 0,
+        "getDescription@183": 0,
+        "getDestroyables@205": 0,
+        "getDidWork@108": 0,
+        "getEnabled@118": 0,
+        "getExtensions@325": 0,
+        "getFinalizedBy@245": 0,
+        "getGroup@194": 0,
+        "getInputs@300": 0,
+        "getLocalState@210": 0,
+        "getLogger@163": 0,
+        "getLogging@295": 0,
+        "getMustRunAfter@230": 0,
+        "getName@63": 0,
+        "getOutputs@305": 0,
+        "getPath@128": 0,
+        "getProject@58": 0,
+        "getShouldRunAfter@260": 0,
+        "getState@275": 0,
+        "getTaskDependencies@280": 0,
+        "getTemporaryDir@215": 0,
+        "getTimeout@265": 0,
+        "hasProperty@173": 0,
+        "mustRunAfter@225": 0,
+        "onlyIf@285": 0,
+        "onlyIf@88": 0,
+        "onlyIf@93": 0,
+        "property@168": 0,
+        "setActions@73": 0,
+        "setDependsOn@83": 0,
+        "setDescription@189": 0,
+        "setDidWork@113": 0,
+        "setEnabled@123": 0,
+        "setFinalizedBy@235": 0,
+        "setGroup@200": 0,
+        "setMustRunAfter@220": 0,
+        "setOnlyIf@103": 0,
+        "setOnlyIf@290": 0,
+        "setOnlyIf@98": 0,
+        "setProperty@178": 0,
+        "setShouldRunAfter@255": 0,
+        "shouldRunAfter@250": 0,
+        "usesService@270": 0
+      }
+    },
+    "groovy/gradle_buildlogic_groovy": {
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": {
+        "acceptAllErrorCorrections@89": 0,
+        "appendErrorCorrections@66": 1,
+        "buildFixAllButton@55": 1,
+        "enrichReport@49": 1,
+        "getAcceptedApiChangesFile@44": 1,
+        "getAllErrorCorrections@59": 1,
+        "render@26": 0
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": {
+        "toApiChange@24": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": {
+        "fromAcceptedChangesMap@47": 1,
+        "parse@25": 1,
+        "toAcceptedChangesMap@41": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": {
+        "emptyAcceptedApiChanges@24": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": {
+        "AcceptedViolationsProvider@25": 0,
+        "get@29": 11
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": {
+        "parse@23": 0,
+        "toString@31": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": {
+        "setupJApiCmpRichReportRules@46": 0
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_CleanAcceptedApiChanges.groovy": {
+        "clean@37": 0
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_AnonymousClassesFilter.groovy": {
+        "matches@31": 0
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_BridgeForBytecodeUpgradeAdapterClassFilter.groovy": {
+        "matches@30": 0
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInternalFilter.groovy": {
+        "matches@32": 0,
+        "matches@37": 0,
+        "matches@42": 0
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInvokeDefaultBridgeFilter.groovy": {
+        "matches@26": 0
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": {
+        "AbstractGradleViolationRule@49": 0,
+        "acceptOrReject@133": 0,
+        "acceptOrReject@138": 0,
+        "getCurrentVersion@212": 0,
+        "getRepository@62": 0,
+        "isAnnotatedWithDeprecated@80": 0,
+        "isAnnotatedWithIncubating@76": 5,
+        "isAnnotatedWithInject@84": 1,
+        "isIncubating@92": 0,
+        "isIncubatingClass@108": 1,
+        "isIncubatingConstructor@120": 1,
+        "isIncubatingField@116": 1,
+        "isIncubatingOrOverrideMethod@112": 1,
+        "isInject@88": 0,
+        "isNewOrRemoved@66": 0,
+        "isOverride@124": 1,
+        "prettyPrintJson@203": 1,
+        "relativePathToMainApiChanges@216": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": {
+        "AbstractSuperClassChangesRule@28": 0,
+        "isInternal@59": 0,
+        "maybeViolation@36": 0
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_BinaryBreakingSuperclassChangeRule.groovy": {
+        "BinaryBreakingSuperclassChangeRule@34": 0,
+        "changed@38": 0,
+        "checkSuperClassChanges@43": 0
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": {
+        "IncubatingInternalInterfaceAddedRule@27": 0,
+        "addedInterfaceIsIncubatingOrInternal@74": 1,
+        "changed@31": 0,
+        "checkSuperClassChanges@35": 0,
+        "collect@58": 1,
+        "collectImplementedInterfaces@52": 1,
+        "filterChangesToReport@66": 1,
+        "implementedDirectly@70": 1,
+        "isIncubating@78": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": {
+        "KotlinModifiersBreakingChangeRule@28": 0,
+        "maybeViolation@32": 0,
+        "modifierChangeDetail@69": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": {
+        "MethodsRemovedInInternalSuperClassRule@30": 0,
+        "changed@34": 0,
+        "checkSuperClassChanges@38": 0,
+        "collect@61": 1,
+        "collectAllPublicApiMethods@55": 2,
+        "containsMethod@105": 1,
+        "filterChangesToReport@75": 1,
+        "isFirstPublicClassInHierarchy@79": 1,
+        "isPublicApi@71": 1,
+        "methodParametersFromSignature@118": 1,
+        "methodSignaturesMatch@109": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": {
+        "transform@43": 0
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": {
+        "transform@38": 0
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": {
+        "transform@39": 0
+      },
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": {
+        "addAfter@73": 0,
+        "addBefore@58": 0,
+        "addBefore@68": 0,
+        "addFirst@48": 0,
+        "leftShift@37": 1,
+        "leftShift@44": 0,
+        "setChildren@30": 0,
+        "setText@23": 0
+      },
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": {
+        "getSource@45": 0,
+        "transform@84": 0
+      },
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": {
+        "DomBuilder@28": 0,
+        "DomBuilder@33": 0,
+        "DomBuilder@38": 0,
+        "appendChild@78": 7,
+        "appendChildren@86": 0,
+        "appendChildren@90": 0,
+        "createNode@43": 0,
+        "createNode@52": 0,
+        "createNode@60": 0,
+        "createNode@70": 0,
+        "setParent@74": 0,
+        "text@94": 0
+      }
+    },
+    "groovy/gradle_dsl_snippets": {
+      "groovy/gradle_dsl_snippets/artifacts_defineRepository_groovy_build.gradle": {
+        "credentials@141": 0,
+        "credentials@37": 0,
+        "credentials@47": 0
+      },
+      "groovy/gradle_dsl_snippets/buildCache_cacheable-bundle_groovy_build.gradle": {
+        "run@14": 0
+      },
+      "groovy/gradle_dsl_snippets/codeQuality_codeQuality_groovy_build.gradle": {
+        "localGroovy@31": 0
+      },
+      "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": {
+        "action@11": 0
+      },
+      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": {
+        "apply@3": 0
+      },
+      "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": {
+        "registerTransform@45": 0,
+        "transform@13": 0
+      },
+      "groovy/gradle_dsl_snippets/ivy-publish_conditional-publishing_groovy_build.gradle": {
+        "binary@17": 0,
+        "binaryAndSources@20": 0,
+        "onlyIf@48": 0
+      },
+      "groovy/gradle_dsl_snippets/java-feature-variant_producer-separate-sourceset_groovy_build.gradle": {
+        "myLibrary@47": 0,
+        "registerFeature@27": 0
+      },
+      "groovy/gradle_dsl_snippets/maven-publish_conditional-publishing_groovy_build.gradle": {
+        "binary@17": 0,
+        "binaryAndSources@20": 0,
+        "onlyIf@47": 0,
+        "onlyIf@55": 0
+      },
+      "groovy/gradle_dsl_snippets/modelRules_basicRuleSourcePlugin_groovy_build.gradle": {
+        "createHelloTask@85": 0,
+        "getUserGroups@60": 0,
+        "person@73": 0,
+        "setFirstName@78": 0
+      },
+      "groovy/gradle_dsl_snippets/native-binaries_assembler_groovy_build.gradle": {
+        "main@21": 0,
+        "platformAsm@26": 0,
+        "platformAsm@33": 0
+      },
+      "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": {
+        "apply@30": 0
+      }
+    },
+    "groovy/gradle_integtest_specs": {
+      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_plugins_HelpTasksPluginIntegrationTest.groovy": {
+        "\"can fetch tasks during configuration - #task\"@29": 0,
+        "getMainTask@24": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_tasks_diagnostics_PropertyReportTaskIntegrationTest.groovy": {
+        "\"lists all project properties\"@30": 0,
+        "\"lists selected project property\"@40": 0,
+        "\"lists unavailable project property\"@48": 0,
+        "setup@23": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_AbstractConfigurationCacheIntegrationTest.groovy": {
+        "configurationCacheFails@53": 0,
+        "configurationCacheRun@45": 0,
+        "configurationCacheRunLenient@49": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_CacheableComputationIntegrationTest.groovy": {
+        "\"cacheable computation that does not trigger execution-time deprecations\"@23": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheAllowedStartParametersIntegrationTest.groovy": {
+        "\"kotlin dsl cid property change doesn't invalidate cache entry\"@23": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": {
+        "\"can ignore unsupported build events listener\"@138": 0,
+        "\"can use build service provider as build events listener\"@30": 0,
+        "\"cannot use #object as build events listener in builds without work\"@103": 0,
+        "\"cannot use custom listener objects as build events listener\"@82": 0,
+        "\"cannot use mapped build service provider as build events listener\"@60": 0,
+        "assertUnsupportedListenerReported@209": 3,
+        "nonServiceTaskListener@180": 3,
+        "taskListenerService@169": 3,
+        "withBuildEventsListenerRegistryPlugin@191": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": {
+        "\"build feature indicates requested and active status\"@21": 0,
+        "\"not active even if requested due to --export-keys flag\"@65": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": {
+        "\"invalidates cache upon change to #inputName used by buildSrc\"@64": 0,
+        "\"invalidates cache upon change to buildSrc #changeFixtureSpec\"@29": 0,
+        "\"invalidates cache upon change to presence of valid buildSrc by creating #buildSrcNewFile\"@141": 0,
+        "\"invalidates cache upon change to presence of valid buildSrc in #parentBuild build by creating #buildSrcNewFile\"@177": 0,
+        "\"reuses cache upon changing invalid buildSrc by creating #description\"@225": 0,
+        "withPlatformPath@263": 2
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcIntegrationTest.groovy": {
+        "\"can use task types defined in buildSrc\"@25": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": {
+        "\"does not report configuration and runtime problems in buildSrc\"@20": 0,
+        "\"reports problems in buildSrc tasks that run in main build\"@87": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCircularReferenceIntegrationTest.groovy": {
+        "'circular reference in HashSet is fully initialized prior to insertion but problems are reported'@91": 0,
+        "'circular reference without hashCode override is no problem'@22": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": {
+        "\"reuses cached ClassLoaders\"@55": 0,
+        "\"reuses strict ClassLoaders but discards scripts with non-strict ones\"@124": 0,
+        "buildscriptWithCustomClasspath@181": 0,
+        "configurationCacheRun@189": 0,
+        "setup@23": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderValidationIntegrationTest.groovy": {
+        "\"invalidates entry when script classpath file dependency changes\"@25": 0,
+        "jarWithPrintTask@68": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": {
+        "\"cleanup deletes old entries\"@39": 0,
+        "configurationCacheRunNoDaemon@77": 0,
+        "daysAgo@56": 0,
+        "getConfigurationCacheDir@85": 0,
+        "getGcFile@81": 0,
+        "setup@34": 0,
+        "subDirsOf@89": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCompositeBuildProblemReportingIntegrationTest.groovy": {
+        "\"does not report problems in tasks that produce plugins\"@57": 0,
+        "\"reports task problems in tasks from included build that run in main build\"@23": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": {
+        "\"doesn't restore convention value to incompatible field type\"@28": 0,
+        "\"restores convention mapped task input property explicitly set to null\"@57": 0,
+        "\"restores convention mapped task input property named after field with value of type #typeName\"@74": 0,
+        "withConventionMappingForPropertyOfType@107": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCustomClassLoaderErrorIntegrationTest.groovy": {
+        "'reports problem for custom classloader'@21": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": {
+        "\"logs categorized open/close frame events for state and fingerprint files\"@59": 0,
+        "\"logs oid and hashes\"@28": 0,
+        "collectOutputEvents@128": 2
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirIntegrationTest.groovy": {
+        "\"configuration cache dir is not created unless needed\"@21": 0,
+        "\"configuration cache honours --project-cache-dir\"@35": 0,
+        "\"configuration cache honours org.gradle.projectcachedir\"@58": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirectoryPluginIntegrationTest.groovy": {
+        "\"directory based plugins are instrumented and violations are reported\"@21": 0,
+        "generateExternalPlugin@51": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheEnablementIntegrationTest.groovy": {
+        "\"can disable with a command line #cliOrigin when enabled in gradle.properties\"@86": 0,
+        "\"can enable configuration cache using incubating and final property variants\"@104": 0,
+        "\"can enable with a command line #origin\"@28": 0,
+        "\"can enable with a property in gradle user home gradle.properties\"@66": 0,
+        "\"can enable with a property in root directory gradle.properties\"@47": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFeatureFlagsIntegrationTest.groovy": {
+        "\"feature flag state is restored when running from cache\"@46": 0,
+        "\"toggling feature flag with system property invalidates cache\"@23": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileCollectionIntegrationTest.groovy": {
+        "\"directory tree is treated as build input when its contents are queried during configuration\"@22": 0,
+        "\"elements of fixed file collection are not treated as build inputs\"@170": 0,
+        "\"missing directory tree is treated as build input when its contents are queried during configuration\"@90": 0,
+        "'intricate ConfigurableFileCollection filter chain carries task dependencies'@214": 0,
+        "dir@35": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileTreeIntegrationTest.groovy": {
+        "\"filter predicates and matching patterns are evaluated lazily\"@24": 0,
+        "fileTreeOperators@92": 1,
+        "fileTrees@85": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFlowScopeIntegrationTest.groovy": {
+        "'#scriptTarget action can use build service registered #beforeOrAfter prior to the service being closed'@94": 0,
+        "'#target #injectionStyle with #parameter can react to build work result'@23": 0,
+        "'#target #injectionStyle with #parameter can react to configuration failure'@71": 0,
+        "applyPluginUsing@357": 2,
+        "getFileName@270": 0,
+        "getTargetType@274": 0,
+        "scriptFileFor@372": 3,
+        "toString@278": 1,
+        "toString@289": 0,
+        "toString@299": 0,
+        "withLavaLampPluginFor@209": 0,
+        "withLavaLampServicePluginFor@305": 0,
+        "withSimpleLavaLampPluginFor@226": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheGradlePropertiesFileIntegrationTest.groovy": {
+        "\"invalidates cache when builtin project property changes on disk\"@84": 0,
+        "\"invalidates cache when project property used at configuration time changes on disk\"@115": 0,
+        "\"invalidates cache when properties file with property used at configuration time is added\"@145": 0,
+        "\"invalidates cache when system property used at configuration time changes on disk\"@242": 0,
+        "\"reuses cache when project property changes on disk if used only at execution time via extra container\"@53": 0,
+        "\"reuses cache when properties file with unused property is added\"@178": 0,
+        "\"reuses cache when system property used at execution time changes on disk\"@209": 0,
+        "\"reuses cache when unused #kind property changes on disk\"@23": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildInputsChangesIntegrationTest.groovy": {
+        "\"invalidates cache upon change to #inputName used by included build\"@27": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildLogicChangesIntegrationTest.groovy": {
+        "\"invalidates cache upon change to included #fixtureSpec\"@23": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildLogicIntegrationTest.groovy": {
+        "\"does not run build logic tasks when loaded from cache\"@64": 0,
+        "\"does not run build logic tasks when loaded from the cache even when the tasks are also dependencies of requested tasks\"@146": 0,
+        "\"does not run build logic tasks when loaded from the cache even when the tasks are requested on the command-line\"@108": 0,
+        "setup@24": 0
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildScriptChangesIntegrationTest.groovy": {
+        "\"invalidates cache upon change to #scriptChangeSpec of included build\"@23": 0
+      }
+    },
+    "groovy/gradle_sample_task_classes": {
+      "groovy/gradle_sample_task_classes/base_customExternalTask_groovy_task_src_main_groovy_org_gradle_GreetingTask.groovy": {
+        "greet@12": 0
+      },
+      "groovy/gradle_sample_task_classes/base_customExternalTask_kotlin_task_src_main_groovy_org_gradle_GreetingTask.groovy": {
+        "greet@12": 0
+      },
+      "groovy/gradle_sample_task_classes/groovy_crossCompilation_common_src_main_groovy_org_gradle_PersonList.groovy": {
+        "find@4": 0
+      },
+      "groovy/gradle_sample_task_classes/groovy_groovyDependency_common_src_main_groovy_org_gradle_PersonList.groovy": {
+        "find@4": 0
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy": {
+        "Node@74": 0,
+        "add@4": 1,
+        "get@59": 2,
+        "remove@25": 0,
+        "size@49": 1,
+        "tail@17": 1,
+        "unlink@41": 1
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_JoinUtils.groovy": {
+        "join@8": 1
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy": {
+        "addIfValid@29": 1,
+        "isTokenValid@35": 1,
+        "split@8": 1
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_StringUtils.groovy": {
+        "join@6": 0,
+        "split@10": 0
+      },
+      "groovy/gradle_sample_task_classes/groovy_quickstart_groovy_src_main_groovy_org_gradle_Person.groovy": {
+        "Person@4": 0
+      },
+      "groovy/gradle_sample_task_classes/groovy_quickstart_kotlin_src_main_groovy_org_gradle_Person.groovy": {
+        "Person@4": 0
+      },
+      "groovy/gradle_sample_task_classes/organizingGradleProjects_customGradleDistribution_groovy_buildSrc_src_main_groovy_org_gradle_distribution_DownloadGradle.groovy": {
+        "doDownloadGradle@26": 0,
+        "getDistributionNameBase@32": 0,
+        "getDownloadFileName@37": 0
+      },
+      "groovy/gradle_sample_task_classes/testKit_automaticClasspathInjectionCustomTestSourceSet_common_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": {
+        "apply@7": 0
+      },
+      "groovy/gradle_sample_task_classes/testKit_automaticClasspathInjectionQuickstart_common_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": {
+        "apply@7": 0
+      },
+      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": {
+        "apply@7": 0
+      },
+      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_MyCacheableTask.groovy": {
+        "doSomething@13": 0
+      }
+    },
+    "groovy/jenkins_view_groovy": {
+      "groovy/jenkins_view_groovy/Jenkinsfile": {
+        "dir@197": 0,
+        "dir@94": 0,
+        "node@22": 0,
+        "node@228": 0,
+        "node@79": 0,
+        "recordIssues@155": 0,
+        "stage@141": 0,
+        "stage@20": 0,
+        "stage@82": 0,
+        "stage@89": 0,
+        "withChecks@231": 1
+      }
+    },
+    "groovy/kotlin_build_gradle": {
+      "groovy/kotlin_build_gradle/compiler_android-tests_android-module_build.gradle": {
+        "fileTree@93": 0,
+        "getDefaultProguardFile@34": 0,
+        "jarTestFolders@78": 0
+      },
+      "groovy/kotlin_build_gradle/js_npm_settings.gradle": {
+        "create@3": 0
+      },
+      "groovy/kotlin_build_gradle/libraries_examples_kotlin-gradle-subplugin-example_build.gradle": {
+        "create@87": 0,
+        "gradleApi@26": 0
+      }
+    },
+    "groovy/retrofit_gradle": {
+      "groovy/retrofit_gradle/build.gradle": {
+        "into@108": 0
+      }
+    },
+    "groovy/spock": {
+      "groovy/spock/DeepBlockRewriter.java": {
+        "DeepBlockRewriter@50": 3,
+        "DeepBlockRewriter@54": 2,
+        "defineRecorders@321": 1,
+        "doVisitBinaryExpression@106": 0,
+        "doVisitClosureExpression@136": 0,
+        "doVisitExpressionStatement@81": 0,
+        "doVisitMethodCallExpression@151": 0,
+        "forbidUseOfSuperInFixtureMethod@333": 1,
+        "getCurrentWithOrMockClosure@350": 1,
+        "getErrorCollectorSuffix@77": 3,
+        "getValueRecorderSuffix@73": 3,
+        "handleImplicitCallOnMethodParam@163": 1,
+        "handleImplicitCondition@203": 1,
+        "handleInteraction@180": 1,
+        "handleInteractionBlockCall@314": 1,
+        "handleMockCall@257": 1,
+        "handleOldCall@292": 1,
+        "handleThrownCall@269": 1,
+        "isInteractionExpression@362": 1,
+        "isThenOrExpectOrFilterBlock@358": 1,
+        "referenceToCurrentClosure@249": 1,
+        "replaceObjectExpressionWithCurrentClosure@241": 1,
+        "visit@59": 4,
+        "visitAssertStatement@64": 0,
+        "visitDeclarationExpression@146": 0,
+        "visitInteractionAwareExpressionStatement@94": 1
+      },
+      "groovy/spock/SpecParser.java": {
+        "SpecParser@47": 1,
+        "addBlock@266": 1,
+        "build@52": 1,
+        "buildBlocks@219": 1,
+        "buildFeatureMethod@175": 1,
+        "buildFixtureMethod@127": 1,
+        "buildHelperMethod@209": 1,
+        "buildVerifyMethod@196": 1,
+        "checkIsValidSuccessor@292": 2,
+        "getDescription@286": 2,
+        "isFeatureMethod@160": 1,
+        "isFixtureMethod@108": 1,
+        "isIgnoredMethod@103": 1,
+        "isVerifyMethod@186": 1,
+        "visitClass@58": 1,
+        "visitConstructor@81": 0,
+        "visitField@67": 0,
+        "visitMethod@90": 0,
+        "visitProperty@78": 0
+      },
+      "groovy/spock/SpecRewriter.java": {
+        "SpecRewriter@73": 1,
+        "addBlockListeners@429": 2,
+        "captureOldValue@680": 0,
+        "changeFinalFieldInternalName@115": 1,
+        "changeSharedFieldInternalName@111": 1,
+        "checkFieldAccessInFixtureMethod@319": 1,
+        "computeDepth@86": 1,
+        "copyLhsVariableExpressions@874": 1,
+        "copyMethod@346": 1,
+        "copyVarExpr@886": 1,
+        "createBlockListenerCall@467": 1,
+        "createCleanupTryCatch@614": 1,
+        "createDefaultValueInitializer@854": 1,
+        "createFinalFieldGetter@145": 1,
+        "createHandleSuppressedThrowableStatement@644": 1,
+        "createInternalName@342": 1,
+        "createMockControllerCall@538": 2,
+        "createSharedFieldGetter@119": 1,
+        "createSharedFieldSetter@168": 1,
+        "createThrowableAssignmentAndRethrowCatchStatement@627": 1,
+        "createVariableDeclarationStatement@604": 1,
+        "determineVisibilityForFinalFieldAccessor@209": 1,
+        "determineVisibilityForSharedFieldAccessor@199": 2,
+        "getAstNodeCache@722": 0,
+        "getCurrentBlock@675": 0,
+        "getCurrentMethod@670": 0,
+        "getErrorRecorders@751": 0,
+        "getErrorReporter@746": 0,
+        "getInitializerMethod@727": 1,
+        "getMockInvocationMatcher@700": 1,
+        "getPlainReference@362": 4,
+        "getSharedInitializerMethod@756": 1,
+        "getSharedInstance@715": 2,
+        "getSourceText@741": 0,
+        "getSpecificationContext@695": 5,
+        "handleNonSharedField@276": 1,
+        "handleSharedField@99": 1,
+        "handleWhereBlock@378": 1,
+        "ifThrowableIsNotNull@458": 2,
+        "makeSharedFieldProtectedAndVolatile@271": 1,
+        "moveInitializer@295": 2,
+        "moveInteractions@520": 1,
+        "moveSharedFieldInitializer@217": 1,
+        "moveVariableDeclarations@806": 2,
+        "restoreFailedBlock@454": 1,
+        "rewriteWhenBlockForExceptionCondition@770": 1,
+        "setThrownException@708": 1,
+        "storeFailedBlock@449": 1,
+        "transformRhsExpressionIfNecessary@830": 1,
+        "transplantMethod@325": 1,
+        "visitAnyBlock@478": 0,
+        "visitCleanupBlock@564": 0,
+        "visitField@91": 0,
+        "visitMethod@302": 0,
+        "visitMethodAgain@397": 0,
+        "visitSpec@80": 0,
+        "visitThenBlock@500": 0,
+        "visitVerifyBlock@490": 0
+      },
+      "groovy/spock/SpockTransform.java": {
+        "SpockTransform@42": 0,
+        "isSpec@66": 1,
+        "processSpec@70": 1,
+        "visit@46": 0,
+        "visit@55": 0
+      }
+    },
+    "groovy/spock_core_groovy": {
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": {
+        "verifyAnchorlessCrossDocumentLinks@24": 0,
+        "verifyLinksAndAnchors@45": 0
+      },
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": {
+        "asArguments@39": 0,
+        "getName@27": 0
+      },
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": {
+        "apply@45": 0,
+        "applyPlugins@54": 1,
+        "compileTasks@61": 1,
+        "dependencyInsight@135": 1,
+        "jacoco@126": 1,
+        "jarTasks@79": 1,
+        "testTasks@100": 1
+      },
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": {
+        "asArguments@39": 0,
+        "getName@29": 0
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": {
+        "determineImportedFiles@31": 0
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": {
+        "execute@24": 0,
+        "getImportedFiles@39": 1
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": {
+        "PreprocessGithubWorkflow@49": 0,
+        "getWorkflowFile@38": 0,
+        "preprocessGithubWorkflow@53": 0
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": {
+        "execute@17": 0
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": {
+        "apply@29": 0
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": {
+        "closeQuietly@38": 0,
+        "filterNullValues@42": 0,
+        "tryAll@22": 0
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": {
+        "EmbeddedSpecCompiler@49": 0,
+        "EmbeddedSpecCompiler@65": 0,
+        "addClassImport@80": 0,
+        "addClassImport@84": 0,
+        "addClassMemberImport@92": 0,
+        "addClassMemberImport@96": 0,
+        "addPackageImport@72": 2,
+        "addPackageImport@76": 0,
+        "compile@104": 1,
+        "compileFeatureBody@121": 1,
+        "compileSpecBody@115": 1,
+        "compileWithImports@108": 2,
+        "doCompile@171": 2,
+        "doTranspile@160": 2,
+        "transpile@155": 0,
+        "transpileFeatureBody@146": 0,
+        "transpileSpecBody@137": 1,
+        "transpileWithImports@127": 1
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": {
+        "EmbeddedSpecRunner@56": 0,
+        "EmbeddedSpecRunner@68": 0,
+        "EmbeddedSpecRunner@80": 0,
+        "SummarizedEngineExecutionResults@186": 0,
+        "addClassImport@101": 0,
+        "addClassImport@97": 0,
+        "addClassMemberImport@105": 0,
+        "addClassMemberImport@109": 0,
+        "addPackageImport@89": 0,
+        "addPackageImport@93": 0,
+        "configurationScript@85": 0,
+        "doRunRequest@164": 3,
+        "doRunRequestInner@170": 1,
+        "getContainersAbortedCount@260": 0,
+        "getContainersFailedCount@270": 0,
+        "getContainersFoundCount@245": 0,
+        "getContainersSkippedCount@255": 0,
+        "getContainersStartedCount@250": 0,
+        "getContainersSucceededCount@265": 0,
+        "getDynamicallyRegisteredCount@220": 0,
+        "getFailureCount@193": 0,
+        "getFailures@315": 0,
+        "getIgnoreCount@203": 0,
+        "getRunCount@198": 0,
+        "getTestIdentifier@326": 0,
+        "getTestsAbortedCount@290": 0,
+        "getTestsFailedCount@300": 0,
+        "getTestsFoundCount@275": 0,
+        "getTestsSkippedCount@285": 0,
+        "getTestsStartedCount@280": 0,
+        "getTestsSucceededCount@295": 0,
+        "getTimeFinished@213": 0,
+        "getTimeStarted@208": 0,
+        "getTotalAbortedCount@232": 0,
+        "getTotalFailureCount@240": 0,
+        "getTotalSkippedCount@228": 0,
+        "getTotalStartedCount@224": 0,
+        "getTotalSucceededCount@236": 0,
+        "printFailuresTo@310": 0,
+        "printTo@305": 0,
+        "run@135": 0,
+        "runClass@129": 2,
+        "runClasses@123": 2,
+        "runFeatureBody@148": 0,
+        "runSpecBody@143": 0,
+        "runWithImports@139": 0,
+        "runWithSelectors@113": 0,
+        "runWithSelectors@117": 0,
+        "withNewContext@154": 0
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_concurrent_BlockingVariables.groovy": {
+        "BlockingVariables@57": 0,
+        "BlockingVariables@71": 0,
+        "BlockingVariables@84": 0,
+        "getProperty@109": 0,
+        "setProperty@96": 0
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_HamcrestMatchers.groovy": {
+        "closeTo@46": 0
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_IsCloseTo.groovy": {
+        "IsCloseTo@28": 0,
+        "delta@55": 2,
+        "describeMismatchSafely@41": 0,
+        "describeTo@48": 0,
+        "matchesSafely@36": 0
+      },
+      "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_extension_SpockSnapshotter.groovy": {
+        "SpockSnapshotter@42": 0,
+        "featureBody@57": 0,
+        "specBody@52": 0,
+        "wrappedAs@46": 2
+      },
+      "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_jacoco_JacocoAstDumpTrigger.groovy": {
+        "visit@23": 0
+      }
+    },
+    "groovy/spock_smoke_specs": {
+      "groovy/spock_smoke_specs/AccessingOldValues.groovy": {
+        "\"basic usage\"@25": 0,
+        "\"behaves correctly when part of a failing condition\"@148": 0,
+        "\"can access data-driven value\"@67": 0,
+        "\"may occur in nested position\"@57": 0,
+        "\"may occur outside of a condition\"@137": 0,
+        "\"may only occur in a then-block\"@106": 0,
+        "\"multiple references are captured individually\"@46": 0,
+        "\"multiple references to old value are possible\"@35": 0,
+        "\"old() must have exactly one argument\"@119": 0,
+        "\"refers to an expression's value before entering the previous when-block\"@78": 0,
+        "\"works in presence of exception condition\"@94": 0
+      },
+      "groovy/spock_smoke_specs/AnonymousInnerClasses.groovy": {
+        "\"anonymous inner class and dot in feature name does not fail execution\"@22": 0,
+        "\"enclosing method of anonymous inner class can be accessed\"@35": 0
+      },
+      "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": {
+        "\"assertion error returns (same) message for getMessage() and toString()\"@24": 0,
+        "createSpockAssertionError@33": 1
+      },
+      "groovy/spock_smoke_specs/Blocks.groovy": {
+        "\"labels and comments\"@27": 0,
+        "\"unknown label\"@77": 0
+      },
+      "groovy/spock_smoke_specs/BuiltInMembersOfClassSpecification.groovy": {
+        "\"can be referred to by 'this'\"@47": 0,
+        "\"can be referred to by simple name\"@29": 0,
+        "\"can be used in field initializers\"@82": 0,
+        "\"cannot be referred to by 'super'\"@65": 0
+      },
+      "groovy/spock_smoke_specs/CleanupBlocks.groovy": {
+        "\"basic usage\"@34": 0,
+        "\"cleanup blocks don't destroy method reference when invocation is assigned to a multi-assignment with the same name\"@197": 0,
+        "\"cleanup blocks don't destroy method reference when invocation is assigned to variable with the same name\"@185": 0,
+        "\"declared type of variable is kept\"@140": 0,
+        "\"feature exception and cleanup exception are both reported\"@86": 0,
+        "\"if exception is thrown, code between occurrence of exception and cleanup-block is not executed\"@112": 0,
+        "\"is executed if exception is thrown\"@67": 0,
+        "\"is executed if no exception is thrown\"@58": 0,
+        "\"may access all previously defined local vars\"@41": 0,
+        "\"multi-declaration with all primitive types in presence of cleanup-block\"@163": 0,
+        "\"multi-declaration with primitive type in presence of cleanup-block\"@148": 0,
+        "\"variable with primitive type can be declared in presence of cleanup-block\"@122": 0,
+        "\"variable with primitive type can be read in cleanup-block\"@133": 0,
+        "consume@209": 2,
+        "foobar@213": 2,
+        "setup@28": 0
+      },
+      "groovy/spock_smoke_specs/CompileTimeErrorReporting.groovy": {
+        "\"'old' method used outside then-block\"@44": 0,
+        "\"compiling with missing dependencies does not fail\"@92": 0,
+        "\"constructor declaration\"@24": 0,
+        "\"multiple thrown clauses\"@58": 0,
+        "\"non-parameterization in where-block\"@73": 0,
+        "\"wrong spelling of 'setup' method\"@34": 0,
+        "bar@89": 0,
+        "getDebug@88": 0
+      },
+      "groovy/spock_smoke_specs/DisambiguationInConditions.groovy": {
+        "'test groovy class forwarding to groovy class with type cast'@48": 0,
+        "'test groovy class forwarding to java class with type cast'@40": 0,
+        "'test groovy class not forwarding'@56": 0,
+        "'test java class forwarding to java class with type cast'@24": 0,
+        "'test java class forwarding to java class without type cast'@16": 0,
+        "'test java class not forwarding'@32": 0,
+        "Groovy1@65": 0,
+        "Groovy1@69": 0,
+        "Groovy2@75": 0,
+        "Groovy2@79": 0,
+        "Groovy3@85": 0,
+        "Groovy3@89": 0,
+        "Groovy4@95": 0,
+        "Groovy4@99": 0
+      },
+      "groovy/spock_smoke_specs/ExpectBlocks.groovy": {
+        "\"may not contain exception conditions\"@27": 0,
+        "\"may not contain interactions\"@37": 0
+      },
+      "groovy/spock_smoke_specs/FeatureFiltering.groovy": {
+        "\"filter selected feature methods\"@23": 0,
+        "\"filtering across inheritance chain\"@61": 0,
+        "\"filtering all feature methods results in empty result\"@43": 0
+      },
+      "groovy/spock_smoke_specs/FeatureMethods.groovy": {
+        "\"are nevertheless reported with their original name\"@40": 0,
+        "\"can have names containing any characters in embedded specs\"@57": 0,
+        "\"can.have?names#con/tain!ing~any`char(act \\\\ers?!\"@53": 0,
+        "\"cannot be called from user code\"@26": 0,
+        "\"don't make it into the class file with their original name\"@34": 0,
+        "featureMethod@71": 1
+      },
+      "groovy/spock_smoke_specs/FinalFields.groovy": {
+        "\"can modify normal fields\"@20": 0,
+        "\"can modify normal shared fields\"@31": 0,
+        "\"cannot modify final fields\"@42": 0,
+        "\"cannot modify final shared fields\"@55": 0,
+        "\"final fields need an initializer\"@81": 0,
+        "\"final shared fields need an initializer\"@92": 0,
+        "\"normal fields don't need an initializer\"@70": 0
+      },
+      "groovy/spock_smoke_specs/FixtureMethods.groovy": {
+        "\"are run in correct order across class hierarchy\"@50": 0,
+        "\"are run in correct order\"@33": 0,
+        "\"cleanup() is not run when field initializer fails\"@126": 0,
+        "\"cleanup() is run when setup() fails\"@111": 0,
+        "\"cleanupSpec() may not access instance fields (only @Shared and static fields)\"@95": 0,
+        "\"setupSpec() may not access instance fields (only @Shared and static fields)\"@79": 0,
+        "BlowUp@144": 0,
+        "setup@27": 0
+      },
+      "groovy/spock_smoke_specs/GroovyCallChain.groovy": {
+        "a@25": 0,
+        "b@29": 1,
+        "c@34": 0,
+        "inner@39": 1,
+        "staticInner@45": 1
+      },
+      "groovy/spock_smoke_specs/InteractionsAndExceptionConditions.groovy": {
+        "\"exception condition followed by interaction\"@38": 0,
+        "\"interaction followed by exception condition\"@26": 0
+      },
+      "groovy/spock_smoke_specs/MethodAccessibility.groovy": {
+        "cleanup@34": 0,
+        "cleanupSpec@42": 0,
+        "private@46": 0,
+        "setup@30": 0,
+        "setupSpec@38": 0
+      },
+      "groovy/spock_smoke_specs/MethodExecutionOrder.groovy": {
+        "\"first feature\"@40": 0,
+        "\"help, I need somebody\"@36": 0,
+        "\"helpless\"@75": 0,
+        "\"just helping out\"@50": 0,
+        "\"parameterized feature\"@83": 0,
+        "\"short one\"@64": 0,
+        "\"strangely named feature\"@54": 0,
+        "\"very very long name but still nothing but a feature\"@59": 0,
+        "cleanup@28": 0,
+        "cleanupSpec@32": 0,
+        "secondFeatureWithStandardName@45": 0,
+        "setup@71": 0,
+        "setupSpec@79": 0
+      },
+      "groovy/spock_smoke_specs/MisspelledFixtureMethods.groovy": {
+        "\"correctly spelled setup compiles successfully\"@66": 0,
+        "\"misspelled cleanup causes compile error\"@36": 0,
+        "\"misspelled cleanupSpec causes compile error\"@56": 0,
+        "\"misspelled setup causes compile error\"@26": 0,
+        "\"misspelled setupSpec causes compile error\"@46": 0
+      },
+      "groovy/spock_smoke_specs/MixingExpectAndWhenThenBlocks.groovy": {
+        "mix@24": 0
+      },
+      "groovy/spock_smoke_specs/NameClashes.groovy": {
+        "'addArgName does not clash with rewritten interaction'@125": 0,
+        "'addBarrier does not clash with rewritten specification'@202": 0,
+        "'addCodeArg does not clash with rewritten interaction'@146": 0,
+        "'addCodeResponse does not clash with rewritten interaction'@167": 0,
+        "'addConstantResponse does not clash with rewritten interaction'@174": 0,
+        "'addEqualArg does not clash with rewritten interaction'@153": 0,
+        "'addEqualMethodName does not clash with rewritten interaction'@90": 0,
+        "'addEqualPropertyName does not clash with rewritten interaction'@104": 0,
+        "'addEqualTarget does not clash with rewritten interaction'@76": 0,
+        "'addInteraction does not clash with rewritten interaction'@55": 0,
+        "'addIterableResponse does not clash with rewritten interaction'@160": 0,
+        "'addRegexMethodName does not clash with rewritten interaction'@97": 0,
+        "'addRegexPropertyName does not clash with rewritten interaction'@111": 0,
+        "'addSuppressed does not clash with rewritten specification'@212": 0,
+        "'addWildcardTarget does not clash with rewritten interaction'@83": 0,
+        "'build does not clash with rewritten interaction'@181": 0,
+        "'despreadList does not clash with rewritten condition'@37": 0,
+        "'enterScope does not clash with rewritten specification'@194": 0,
+        "'getAt data variable in multi assignment does not clash with getAt method in data processor method'@10": 0,
+        "'getMockController does not clash with rewritten specification'@221": 0,
+        "'getSpecificationContext does not clash with rewritten specification'@245": 0,
+        "'isInstance does not clash with rewritten instanceof condition'@19": 0,
+        "'leaveScope does not clash with rewritten specification'@188": 0,
+        "'negateLastArg does not clash with rewritten interaction'@132": 0,
+        "'realizeNas does not clash with rewritten condition'@43": 0,
+        "'record does not clash with rewritten condition'@25": 0,
+        "'reset does not clash with rewritten condition'@49": 0,
+        "'setArgListKind does not clash with rewritten interaction'@118": 0,
+        "'setFixedCount does not clash with rewritten interaction'@69": 0,
+        "'setRangeCount does not clash with rewritten interaction'@62": 0,
+        "'setThrownException does not clash with rewritten specification'@227": 0,
+        "'startRecordingValue does not clash with rewritten condition'@31": 0,
+        "'typeLastArg does not clash with rewritten interaction'@139": 0,
+        "'validateCollectedErrors does not clash with rewritten specification'@235": 0
+      },
+      "groovy/spock_smoke_specs/RecorderScope.groovy": {
+        "\"assert within closure\"@11": 0,
+        "\"assert within external closure\"@22": 0,
+        "\"in verifyAll blocks\"@50": 0,
+        "\"in with blocks\"@30": 0,
+        "\"method condition\"@42": 0,
+        "\"nested conditions without top-level condition\"@72": 0,
+        "externalClosure@61": 1,
+        "verifyAll@55": 0,
+        "with@36": 0,
+        "with@45": 0
+      },
+      "groovy/spock_smoke_specs/SetupBlocks.groovy": {
+        "\"and-ed\"@45": 0,
+        "\"blocks are executed\"@85": 0,
+        "\"consecutive setup's\"@61": 0,
+        "\"explicit\"@31": 0,
+        "\"full house\"@50": 0,
+        "\"given is alias for setup\"@92": 0,
+        "\"implicit and explicit\"@35": 0,
+        "\"implicit\"@27": 0,
+        "\"multiple setup's\"@73": 0,
+        "\"named\"@40": 0
+      },
+      "groovy/spock_smoke_specs/SharedFields.groovy": {
+        "\"can be accessed from subclass\"@23": 0,
+        "'can have name that starts with $'@42": 0,
+        "'getters and setters generated for shared fields use the declared type of the field'@65": 0
+      },
+      "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": {
+        "\"can access shared private field\"@11": 0,
+        "\"can access shared property\"@24": 0,
+        "\"can access shared protected field\"@16": 0,
+        "\"can access shared public field\"@20": 0
+      }
+    },
+    "groovy/spock_specs": {
+      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": {
+        "\"access field\"@141": 0,
+        "\"access local variable\"@125": 0,
+        "\"adding elements to collection\"@85": 0,
+        "\"configure collection property and choose collection type\"@71": 0,
+        "\"configure collection property that has concrete declared type\"@58": 0,
+        "\"configure collection property\"@46": 0,
+        "\"configure nested property\"@34": 0,
+        "\"configure primitives\"@100": 0,
+        "\"configure top-level property\"@24": 0,
+        "\"parse enum value\"@153": 0
+      },
+      "groovy/spock_specs/org_spockframework_buildsupport_SpecClassFileFinderSpec.groovy": {
+        "\"class file of abstract spec isn't considered a runnable spec\"@30": 0,
+        "\"class file of concrete spec is considered a runnable spec\"@35": 0,
+        "\"class file of regular class isn't considered a runnable spec\"@25": 0
+      },
+      "groovy/spock_specs/org_spockframework_datapipes_DataPipesIteratorSpec.groovy": {
+        "\"Collection data provider will use size method to estimate number of iterations\"@33": 0,
+        "\"Iterable uses the Groovy default size method to estimate number of iterations\"@46": 0,
+        "\"Iterable with size method shall use the size method to estimate number of iterations\"@59": 0,
+        "\"Iterator shall be only called once\"@73": 0,
+        "cleanup@29": 0,
+        "dataProvider@98": 4,
+        "getDataProvider@103": 0,
+        "hasNext@156": 0,
+        "iterator@113": 0,
+        "iterator@135": 0,
+        "iterator@145": 0,
+        "next@165": 0,
+        "runIterations@87": 4,
+        "size@119": 0,
+        "size@130": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": {
+        "\"#lastName\"@571": 0,
+        "\"#person is #person.age years old\"@550": 0,
+        "\"#person.name.toUpperCase()\"@560": 0,
+        "\"data pipes\"@537": 0,
+        "\"excluding iterations\"@584": 0,
+        "\"maximum of two numbers combined assignment\"@479": 0,
+        "\"maximum of two numbers data variable assignment\"@395": 0,
+        "\"maximum of two numbers multi-assignment star\"@468": 0,
+        "\"maximum of two numbers multi-assignment\"@458": 0,
+        "\"maximum of two numbers previous column access over multiple tables\"@434": 0,
+        "\"maximum of two numbers previous column access\"@421": 0,
+        "\"maximum of two numbers sql data variable assignment\"@407": 0,
+        "\"maximum of two numbers star\"@330": 0,
+        "\"maximum of two numbers\"@321": 0,
+        "\"multiple data provider combined\"@104": 0,
+        "\"multiple tables joined\"@70": 0,
+        "\"multiple tables with top border\"@84": 0,
+        "\"multiple tables\"@50": 0,
+        "\"named multi-variable data pipes\"@357": 0,
+        "\"nested and named multi-variable data pipes\"@380": 0,
+        "\"nested multi-variable data pipes\"@340": 0,
+        "\"only single data providers are combined - part 1\"@197": 0,
+        "\"only single data providers are combined - part 2\"@244": 0,
+        "\"single column\"@37": 0,
+        "\"type coercion for data variable values with own coercion\"@507": 0,
+        "\"type coercion for data variable values\"@497": 0,
+        "cleanupSpec@33": 0,
+        "in@586": 0,
+        "setupSpec@17": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v1_MathSpec.groovy": {
+        "\"maximum of two numbers\"@7": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v2_MathSpec.groovy": {
+        "\"maximum of two numbers\"@8": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v3_MathSpec.groovy": {
+        "\"maximum of two numbers\"@7": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v4_MathSpec.groovy": {
+        "\"maximum of two numbers\"@8": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v5_MathSpec.groovy": {
+        "\"maximum of #a and #b is #c\"@7": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v6_MathSpec.groovy": {
+        "\"maximum of two numbers\"@7": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v7_MathSpec.groovy": {
+        "\"maximum of two numbers\"@7": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_ConfineMetaClassChangesDocSpec.groovy": {
+        "\"I run first\"@10": 0,
+        "\"I run second\"@19": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": {
+        "\"extension store example\"@36": 0,
+        "executionStart@113": 0,
+        "executionStop@119": 0,
+        "setup@30": 0,
+        "visitSpec@108": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_FancyMockMakerDocSpec.groovy": {
+        "\"FancyMockMaker usage\"@24": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_IgnoreIfDocSpec.groovy": {
+        "\"For the given reason, I will not run on MacOS\"@58": 0,
+        "\"I will run everywhere but not on Windows\"@34": 0,
+        "\"I will run everywhere but on Windows\"@17": 0,
+        "\"I'll run everywhere but on Windows and only if a != 5 and b < 6\"@43": 0,
+        "\"I'll run everywhere but on Windows or anywhere on Java 8\"@25": 0,
+        "\"I'll run everywhere but on Windows\"@10": 0,
+        "\"IgnoreIf can be configured to be inherited\"@65": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_InterceptorSpec.groovy": {
+        "\"a method\"@32": 0,
+        "I@40": 0,
+        "visitFeatureAnnotation@84": 0,
+        "visitSpecAnnotation@50": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_IssueDocSpec.groovy": {
+        "\"Foo should do bar\"@9": 0,
+        "\"I have three related issues\"@19": 0,
+        "\"I have two related issues\"@14": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_MockMakerConfigurationDocSpec.groovy": {
+        "\"preferredMockMaker configuration setting\"@25": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_ParameterInjectionSpec.groovy": {
+        "\"test\"@26": 0,
+        "cleanup@34": 0,
+        "cleanupSpec@38": 0,
+        "setup@22": 0,
+        "setupSpec@17": 0,
+        "visitParameterAnnotation@51": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": {
+        "\"I have various problems in certain situations\"@26": 0,
+        "\"I'm not yet implemented on windows, but I am on other operating systems\"@10": 0,
+        "\"This feature isn't deployed out to production yet, and isn't expected to pass\"@18": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_RequiresDocSpec.groovy": {
+        "\"I'll only run on Windows\"@8": 0,
+        "\"I'll run only on Windows with Java 8\"@16": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_RetryDocSpec.groovy": {
+        "\"only retry if condition on failure holds\"@34": 0,
+        "\"only retry if condition on instance holds\"@38": 0,
+        "\"only retry on IOException\"@28": 0,
+        "\"retry 3 times\"@18": 0,
+        "\"retry 5 times\"@23": 0,
+        "\"retry after 1000 ms delay\"@59": 0,
+        "\"retry failing feature methods\"@43": 0,
+        "\"retry with setup and cleanup\"@51": 0,
+        "\"will be retried using its own config\"@75": 0,
+        "\"will be retried with config from class\"@71": 0,
+        "bar@98": 0,
+        "foo@91": 0,
+        "inherited@85": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_SeeDocSpec.groovy": {
+        "\"And even more information is available on the feature\"@14": 0,
+        "\"Even more information is available on the feature\"@9": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_SnapshotDocSpec.groovy": {
+        "\"custom matching\"@55": 0,
+        "\"multi snapshot\"@47": 0,
+        "\"using field based snapshot\"@29": 0,
+        "\"using parameter based snapshot\"@40": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_StepwiseDocSpec.groovy": {
+        "\"Annotation on feature\"@28": 0,
+        "\"Annotation on spec\"@8": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_TagDocSpec.groovy": {
+        "\"has one tag\"@9": 0,
+        "\"has two tags\"@13": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_TempDirDocSpec.groovy": {
+        "demo@43": 0,
+        "setup@38": 0,
+        "setupSpec@16": 0
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_UseDocSpec.groovy": {
+        "\"can use avg() method\"@12": 0,
+        "avg@8": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_interaction_BuilderExampleSpec.groovy": {
+        "\"build example\"@9": 0
+      }
+    },
+    "groovy/spring_boot_gradle": {
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": {
+        "gradlePluginPortal@75": 0,
+        "optional@54": 0
+      },
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": {
+        "dockerTestImplementation@41": 0,
+        "intTestImplementation@85": 0,
+        "optional@61": 0
+      },
+      "groovy/spring_boot_gradle/cli_spring-boot-cli_build.gradle": {
+        "configureArchive@93": 0,
+        "getByName@136": 0,
+        "getByName@148": 0
+      },
+      "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-metadata-changelog-generator_build.gradle": {
+        "bootArtifactsFromBom@66": 0
+      },
+      "groovy/spring_boot_gradle/core_spring-boot-test_build.gradle": {
+        "optional@42": 0
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Fan In"
+  ],
+  "shard": "groovy"
+}

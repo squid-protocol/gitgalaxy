@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "postgresql": {
+      "postgresql/SOURCES.md": 220.51
+    },
+    "postgresql/pgvector_extension": {
+      "postgresql/pgvector_extension/vector--0.1.0--0.1.1.sql": 77.82,
+      "postgresql/pgvector_extension/vector--0.1.1--0.1.3.sql": 14.81,
+      "postgresql/pgvector_extension/vector--0.1.3--0.1.4.sql": 19.3,
+      "postgresql/pgvector_extension/vector--0.1.4--0.1.5.sql": 35.74,
+      "postgresql/pgvector_extension/vector--0.1.5--0.1.6.sql": 45.31,
+      "postgresql/pgvector_extension/vector--0.1.6--0.1.7.sql": -10.54,
+      "postgresql/pgvector_extension/vector--0.1.7--0.1.8.sql": 49.78,
+      "postgresql/pgvector_extension/vector--0.1.8--0.2.0.sql": 39.9
+    },
+    "postgresql/pgvector_tests": {
+      "postgresql/pgvector_tests/cast.sql": -183.03,
+      "postgresql/pgvector_tests/halfvec.sql": -140.45,
+      "postgresql/pgvector_tests/hnsw_sparsevec.sql": -198.71,
+      "postgresql/pgvector_tests/hnsw_vector.sql": -142.23,
+      "postgresql/pgvector_tests/ivfflat_vector.sql": -175.4,
+      "postgresql/pgvector_tests/sparsevec.sql": -155.21,
+      "postgresql/pgvector_tests/vector_type.sql": -178.3
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "postgresql"
+}

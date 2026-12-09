@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": "Prose Extension (.md)"
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": "Single Indicator (Ext: .js)",
+      "javascript/cesium_particle_emitters/LICENSE.md": "Prose Extension (.md)"
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": "Single Indicator (Ext: .js)"
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": "Prose Extension (.txt)",
+      "javascript/jquery/ajax.js": "Single Indicator (Ext: .js)",
+      "javascript/jquery/buildFragment.js": "Single Indicator (Ext: .js)",
+      "javascript/jquery/core.js": "Single Indicator (Ext: .js)",
+      "javascript/jquery/css.js": "Single Indicator (Ext: .js)",
+      "javascript/jquery/deferred.js": "Single Indicator (Ext: .js)",
+      "javascript/jquery/event.js": "Single Indicator (Ext: .js)",
+      "javascript/jquery/tokenize.js": "Single Indicator (Ext: .js)"
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": "Single Indicator (Ext: .js)",
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "Single Indicator (Ext: .js)",
+      "javascript/node_tls_security_tests/test-fs-lchown.js": "Single Indicator (Ext: .js)",
+      "javascript/node_tls_security_tests/test-https-host-headers.js": "Single Indicator (Ext: .js)",
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "Single Indicator (Ext: .js)",
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": "Single Indicator (Ext: .js)",
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "Single Indicator (Ext: .js)"
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": "Single Indicator (Ext: .ts)",
+      "javascript/react/ReactFiberBeginWork.js": "Single Indicator (Ext: .js)",
+      "javascript/react/ReactFiberWorkLoop.js": "Single Indicator (Ext: .js)",
+      "javascript/react/ReactFlightServer.js": "Single Indicator (Ext: .js)",
+      "javascript/react/ReactSymbols.js": "Single Indicator (Ext: .js)",
+      "javascript/react/build.js": "Single Indicator (Ext: .js)"
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": "Single Indicator (Ext: .js)"
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": "Single Indicator (Ext: .js)",
+      "javascript/threejs/Editor.js": "Single Indicator (Ext: .js)",
+      "javascript/threejs/GLTFLoader.js": "Single Indicator (Ext: .js)",
+      "javascript/threejs/Matrix4.js": "Single Indicator (Ext: .js)",
+      "javascript/threejs/Nodes.js": "Single Indicator (Ext: .js)",
+      "javascript/threejs/WebGLProgram.js": "Single Indicator (Ext: .js)",
+      "javascript/threejs/WebGLRenderer.js": "Single Indicator (Ext: .js)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "javascript"
+}

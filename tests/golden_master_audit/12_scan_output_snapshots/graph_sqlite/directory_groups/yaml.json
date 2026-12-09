@@ -1,0 +1,22 @@
+{
+  "items": {
+    "yaml": "9e033bfbb08c",
+    "yaml/ansible": "8e2a44248841",
+    "yaml/ansible/blocks": "3b716d13567b",
+    "yaml/ansible/include_import_tasks/tasks": "a7f896afe60d",
+    "yaml/ansible/yaml_parsing": "3ad69e1d2526",
+    "yaml/ansible/yaml_parsing/tasks": "fd5c489ef4a4",
+    "yaml/black_action": "f02cf795c54f",
+    "yaml/grafana_compose": "74eed9ab86b9",
+    "yaml/moby_workflows": "1e21c8f6dcd4",
+    "yaml/serenity_composite_actions": "b7ac87037fce",
+    "yaml/sqlmap_openapi": "4142a8b541ea",
+    "yaml/vscode_workflows": "1c8f1008763b"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "yaml"
+}

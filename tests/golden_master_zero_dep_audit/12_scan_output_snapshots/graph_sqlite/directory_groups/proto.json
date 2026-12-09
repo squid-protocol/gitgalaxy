@@ -1,0 +1,12 @@
+{
+  "items": {
+    "proto": "f106fe2f5532",
+    "proto/tensorflow/framework": "319afb382d3b"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "proto"
+}

@@ -1,0 +1,24 @@
+{
+  "groups": {
+    "agc_assembly/apollo-11": {
+      "agc_assembly/apollo-11/ALARM_AND_ABORT.agc": 0,
+      "agc_assembly/apollo-11/BURN_BABY_BURN--MASTER_IGNITION_ROUTINE.agc": 1,
+      "agc_assembly/apollo-11/PINBALL_GAME_BUTTONS_AND_LIGHTS.agc": 4,
+      "agc_assembly/apollo-11/RCS_FAILURE_MONITOR.agc": 2
+    },
+    "agc_assembly/apollo-11_comanche055_cm": {
+      "agc_assembly/apollo-11_comanche055_cm/FRESH_START_AND_RESTART.agc": 9,
+      "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 0
+    },
+    "agc_assembly/apollo-11_luminary099_lm": {
+      "agc_assembly/apollo-11_luminary099_lm/DAPIDLER_PROGRAM.agc": 1,
+      "agc_assembly/apollo-11_luminary099_lm/SERVICER.agc": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Manual Memory Allocation (Weighted View)"
+  ],
+  "shard": "agc_assembly"
+}

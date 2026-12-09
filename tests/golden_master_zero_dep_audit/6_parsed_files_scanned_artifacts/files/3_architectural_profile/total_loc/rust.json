@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "rust": {
+      "rust/SOURCES.md": 17
+    },
+    "rust/bevy": {
+      "rust/bevy/LICENSE-APACHE": 177,
+      "rust/bevy/LICENSE-MIT": 20,
+      "rust/bevy/bevy_ecs_macros.rs": 792,
+      "rust/bevy/bevy_ecs_query.rs": 855,
+      "rust/bevy/bevy_ecs_table.rs": 429,
+      "rust/bevy/bevy_ecs_world.rs": 4643,
+      "rust/bevy/bevy_reflect_path.rs": 205,
+      "rust/bevy/bevy_render_phase.rs": 40,
+      "rust/bevy/bevy_schedule_graph.rs": 283
+    },
+    "rust/bevy_asset_examples": {
+      "rust/bevy_asset_examples/LICENSE-APACHE": 177,
+      "rust/bevy_asset_examples/LICENSE-MIT": 20,
+      "rust/bevy_asset_examples/image_node.rs": 43,
+      "rust/bevy_asset_examples/rotation.rs": 247
+    },
+    "rust/holylang": {
+      "rust/holylang/ast.rs": 45,
+      "rust/holylang/compile.rs": 62,
+      "rust/holylang/error.rs": 27,
+      "rust/holylang/main.rs": 18,
+      "rust/holylang/parser.rs": 905,
+      "rust/holylang/semantic.rs": 1098,
+      "rust/holylang/transpiler.rs": 492
+    },
+    "rust/serde": {
+      "rust/serde/LICENSE-APACHE": 177,
+      "rust/serde/LICENSE-MIT": 24,
+      "rust/serde/serde_core_de_impls.rs": 3174,
+      "rust/serde/serde_core_de_mod.rs": 2393,
+      "rust/serde/serde_core_macros.rs": 231,
+      "rust/serde/serde_derive_de.rs": 977,
+      "rust/serde/serde_internals_ast.rs": 226,
+      "rust/serde/serde_internals_attr.rs": 1819,
+      "rust/serde/test_annotations.rs": 3577
+    },
+    "rust/syn": {
+      "rust/syn/LICENSE-APACHE": 177,
+      "rust/syn/bigint.rs": 69,
+      "rust/syn/buffer.rs": 438,
+      "rust/syn/classify.rs": 312,
+      "rust/syn/custom_keyword.rs": 261,
+      "rust/syn/custom_punctuation.rs": 306,
+      "rust/syn/data.rs": 426,
+      "rust/syn/derive.rs": 261
+    },
+    "rust/tokio": {
+      "rust/tokio/addr_of.rs": 28,
+      "rust/tokio/block_on.rs": 23,
+      "rust/tokio/blocking.rs": 64,
+      "rust/tokio/builder.rs": 1893,
+      "rust/tokio/config.rs": 55,
+      "rust/tokio/fuzz.rs": 2,
+      "rust/tokio/interval.rs": 644,
+      "rust/tokio/lib.rs": 695,
+      "rust/tokio/maybe_done.rs": 124,
+      "rust/tokio/tests.rs": 979,
+      "rust/tokio/tokio_mpsc_bounded.rs": 1950,
+      "rust/tokio/tokio_named_pipe.rs": 2700,
+      "rust/tokio/tokio_udp.rs": 2342
+    },
+    "rust/tokio_util_rand": {
+      "rust/tokio_util_rand/rand.rs": 96
+    },
+    "rust/wasmtime": {
+      "rust/wasmtime/wasmtime_component_macro.rs": 56,
+      "rust/wasmtime/wasmtime_instance.rs": 1209,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 1541,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 983,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 5631
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "rust"
+}

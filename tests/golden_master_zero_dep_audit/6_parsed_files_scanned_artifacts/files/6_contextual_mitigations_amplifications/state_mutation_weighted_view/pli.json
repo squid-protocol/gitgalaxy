@@ -1,0 +1,36 @@
+{
+  "groups": {
+    "pli/dsf_cics_admin": {
+      "pli/dsf_cics_admin/R0010301.pli": 193,
+      "pli/dsf_cics_admin/R0010420.pli": 26,
+      "pli/dsf_cics_admin/R0010422.pli": 74,
+      "pli/dsf_cics_admin/R0010423.pli": 59,
+      "pli/dsf_cics_admin/R0010424.pli": 40,
+      "pli/dsf_cics_admin/R0010425.pli": 46,
+      "pli/dsf_cics_admin/R0010426.pli": 24,
+      "pli/dsf_cics_admin/R001TK62.pli": 53
+    },
+    "pli/dsf_pli_more": {
+      "pli/dsf_pli_more/src_A0010301.pli": 144,
+      "pli/dsf_pli_more/src_GML_R0011121.pli": 16,
+      "pli/dsf_pli_more/src_GML_R0014155.pli": 3,
+      "pli/dsf_pli_more/src_GML_R001N522.pli": 86,
+      "pli/dsf_pli_more/src_GML_R001U821.pli": 110,
+      "pli/dsf_pli_more/src_R0011203.pli": 128,
+      "pli/dsf_pli_more/src_R0014153.pli": 122,
+      "pli/dsf_pli_more/src_R0015308.pli": 73,
+      "pli/dsf_pli_more/src_R0019934.pli": 26
+    },
+    "pli/zopeneditor_sample": {
+      "pli/zopeneditor_sample/PSAM1.pli": 73,
+      "pli/zopeneditor_sample/PSAM1LIB.pli": 73,
+      "pli/zopeneditor_sample/PSAM2.pli": 46
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "pli"
+}

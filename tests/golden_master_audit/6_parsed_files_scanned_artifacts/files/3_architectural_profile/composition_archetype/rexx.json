@@ -1,0 +1,74 @@
+{
+  "groups": {
+    "rexx": {
+      "rexx/PROVENANCE.md": "Data / Markup / Trivial",
+      "rexx/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": "Data / Markup / Trivial",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": "Many-Argument Workhorses Files",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": "Large Core Modules (3)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": "Large Core Modules",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "Compute Cores Files",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": "Declarative / Non-Code",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": "Compute Cores Files"
+    },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_cust1.rexx": "Declarative / Non-Code",
+      "rexx/genapp_rexx/base_exec_mac1.rexx": "Declarative / Non-Code"
+    },
+    "rexx/hercules_390_hyperion": {
+      "rexx/hercules_390_hyperion/COPYRIGHT": "Data / Markup / Trivial",
+      "rexx/hercules_390_hyperion/sample.rexx": "Declarative / Non-Code"
+    },
+    "rexx/hercules_hyperion": {
+      "rexx/hercules_hyperion/COPYRIGHT": "Data / Markup / Trivial",
+      "rexx/hercules_hyperion/cmpsc.rexx": "Interface Declarations Files",
+      "rexx/hercules_hyperion/hbasic1.rexx": "Declarative / Non-Code",
+      "rexx/hercules_hyperion/hcommand.rexx": "Large Core Modules",
+      "rexx/hercules_hyperion/hexecio.rexx": "Declarative / Non-Code",
+      "rexx/hercules_hyperion/hlinein.rexx": "Declarative / Non-Code",
+      "rexx/hercules_hyperion/hrecurs.rexx": "Declarative / Non-Code"
+    },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/LICENSE.md": "Data / Markup / Trivial",
+      "rexx/ibm_z_zos/bpxget.rexx": "Large Core Modules (3)",
+      "rexx/ibm_z_zos/bpxput.rexx": "Large Core Modules (3)",
+      "rexx/ibm_z_zos/bpxwtabs.rexx": "Large Core Modules",
+      "rexx/ibm_z_zos/colonies.rexx": "Type Conversions Files",
+      "rexx/ibm_z_zos/devinfo.rexx": "Large Core Modules",
+      "rexx/ibm_z_zos/domchk.rexx": "Large Core Modules",
+      "rexx/ibm_z_zos/ftpget.rexx": "Interface Declarations Files",
+      "rexx/ibm_z_zos/i.rexx": "Large Core Modules",
+      "rexx/ibm_z_zos/jobwait.rexx": "Declarative / Non-Code",
+      "rexx/ibm_z_zos/rangelks.rexx": "Large Core Modules (3)",
+      "rexx/ibm_z_zos/rangelks2.rexx": "Large Core Modules (3)",
+      "rexx/ibm_z_zos/which.rexx": "Compute Cores Files",
+      "rexx/ibm_z_zos/wjsacl.rexx": "Large Core Modules",
+      "rexx/ibm_z_zos/wjscrck.rexx": "Large Core Modules (3)",
+      "rexx/ibm_z_zos/wjsdvino.rexx": "Interface Declarations Files",
+      "rexx/ibm_z_zos/wjssh.rexx": "Compute Cores Files",
+      "rexx/ibm_z_zos/wjssmfr.rexx": "Large Core Modules",
+      "rexx/ibm_z_zos/wjsst92.rexx": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "rexx"
+}

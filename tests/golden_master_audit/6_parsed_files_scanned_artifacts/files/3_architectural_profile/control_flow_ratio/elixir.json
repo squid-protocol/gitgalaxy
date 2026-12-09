@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": "0.0%"
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": "11.4%",
+      "elixir/elixir_stdlib/agent.ex": "0.3%",
+      "elixir/elixir_stdlib/agent_server.ex": "7.5%",
+      "elixir/elixir_stdlib/application.ex": "5.5%",
+      "elixir/elixir_stdlib/atom.ex": "0.0%",
+      "elixir/elixir_stdlib/base.ex": "12.3%",
+      "elixir/elixir_stdlib/behaviour.ex": "12.1%",
+      "elixir/elixir_stdlib/bitwise.ex": "4.7%",
+      "elixir/elixir_stdlib/calendar.ex": "3.2%",
+      "elixir/elixir_stdlib/calendar_date.ex": "5.4%",
+      "elixir/elixir_stdlib/calendar_date_range.ex": "11.7%",
+      "elixir/elixir_stdlib/calendar_duration.ex": "3.4%",
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": "3.2%",
+      "elixir/elixir_stdlib/calendar_time.ex": "5.0%",
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": "0.0%",
+      "elixir/elixir_stdlib/code_fragment.ex": "24.3%"
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": "2.5%",
+      "elixir/elixir_tests/agent_test.exs": "1.3%",
+      "elixir/elixir_tests/application_test.exs": "1.3%",
+      "elixir/elixir_tests/atom_test.exs": "0.0%"
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": "0.0%",
+      "elixir/phoenix_framework/channel.ex": "0.2%",
+      "elixir/phoenix_framework/channel_server.ex": "12.4%",
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": "8.9%",
+      "elixir/phoenix_framework/code_reloader_proxy.ex": "14.5%",
+      "elixir/phoenix_framework/code_reloader_server.ex": "19.6%",
+      "elixir/phoenix_framework/config.ex": "16.7%",
+      "elixir/phoenix_framework/controller_pipeline.ex": "12.3%",
+      "elixir/phoenix_framework/debug.ex": "17.6%",
+      "elixir/phoenix_framework/digester.ex": "12.5%",
+      "elixir/phoenix_framework/digester_compressor.ex": "0.0%",
+      "elixir/phoenix_framework/digester_gzip.ex": "12.5%",
+      "elixir/phoenix_framework/endpoint.ex": "3.9%",
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "17.1%"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Control Flow Ratio"
+  ],
+  "shard": "elixir"
+}

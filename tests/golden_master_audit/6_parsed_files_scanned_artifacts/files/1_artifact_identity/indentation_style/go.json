@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "go": {
+      "go/SOURCES.md": "Neutral / No Indentation"
+    },
+    "go/core": {
+      "go/core/PATENTS": "Neutral / No Indentation",
+      "go/core/main.go": "Tabs",
+      "go/core/mgc.go": "Tabs",
+      "go/core/mutex.go": "Tabs",
+      "go/core/proc.go": "Tabs",
+      "go/core/server.go": "Tabs",
+      "go/core/syscall_linux.go": "Tabs",
+      "go/core/value.go": "Tabs"
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": "Tabs"
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": "Tabs",
+      "go/kubernetes/generic.go": "Tabs",
+      "go/kubernetes/kubelet.go": "Tabs",
+      "go/kubernetes/options.go": "Tabs",
+      "go/kubernetes/proxier.go": "Tabs",
+      "go/kubernetes/replica_set.go": "Tabs",
+      "go/kubernetes/scheduler.go": "Tabs"
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "Tabs"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "go"
+}

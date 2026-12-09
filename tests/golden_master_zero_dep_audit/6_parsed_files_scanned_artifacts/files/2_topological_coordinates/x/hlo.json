@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "hlo": {
+      "hlo/SOURCES.md": -8103.92
+    },
+    "hlo/xla/gpu_emitters": {
+      "hlo/xla/gpu_emitters/f4e2m1fn_intrinsics.hlo": 13464.9,
+      "hlo/xla/gpu_emitters/reduction_groups_two_in_same_group.hlo": 13477.56,
+      "hlo/xla/gpu_emitters/side_output.hlo": 13240.97
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "hlo"
+}

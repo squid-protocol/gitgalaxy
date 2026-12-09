@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": 12
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": 53,
+      "matlab/eeglab/eeg_eval.m": 193,
+      "matlab/eeglab/eeglab.m": 2293,
+      "matlab/eeglab/eegobj.m": 15,
+      "matlab/eeglab/pop_loadset.m": 432,
+      "matlab/eeglab/runica.m": 1582,
+      "matlab/eeglab/supergui.m": 606
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": 675,
+      "matlab/fieldtrip_core/ft_analysispipeline.m": 825,
+      "matlab/fieldtrip_core/ft_annotate.m": 78,
+      "matlab/fieldtrip_core/ft_anonymizedata.m": 353,
+      "matlab/fieldtrip_core/ft_appenddata.m": 278,
+      "matlab/fieldtrip_core/ft_appendfreq.m": 143,
+      "matlab/fieldtrip_core/ft_appendlayout.m": 299,
+      "matlab/fieldtrip_core/ft_appendsens.m": 316,
+      "matlab/fieldtrip_core/ft_appendsource.m": 358,
+      "matlab/fieldtrip_core/ft_appendspike.m": 158,
+      "matlab/fieldtrip_core/ft_appendtimelock.m": 151
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": 675,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": 238,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 754,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 177,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 585,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 258,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": 262,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": 223,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 83,
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": 235,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": 37,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 171,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 164
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "matlab"
+}

@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "makefile": {
+      "makefile/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": "Declarative / Non-Code",
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": "Declarative / Non-Code",
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": "Data / Markup / Trivial",
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": "Declarative / Non-Code",
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": "Declarative / Non-Code",
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": "Declarative / Non-Code"
+    },
+    "makefile/freebsd": {
+      "makefile/freebsd/COPYRIGHT": "Data / Markup / Trivial",
+      "makefile/freebsd/Makefile": "Large Core Modules"
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/docs_Makefile": "Data / Markup / Trivial",
+      "makefile/micropython_make/extmod_extmod.mk": "Declarative / Non-Code",
+      "makefile/micropython_make/py_dynruntime.mk": "State Mutators Files",
+      "makefile/micropython_make/py_mkenv.mk": "Large Core Modules (2)",
+      "makefile/micropython_make/py_mkrules.mk": "Large Core Modules",
+      "makefile/micropython_make/py_py.mk": "Large Core Modules"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "makefile"
+}

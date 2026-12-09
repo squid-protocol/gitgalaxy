@@ -1,0 +1,221 @@
+{
+  "groups": {
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/all.lua": [
+        "import:elixir/phoenix_framework/debug.ex",
+        "import:lua/cosmopolitan/api.lua",
+        "import:lua/cosmopolitan/attrib.lua",
+        "import:lua/cosmopolitan/bitwise.lua",
+        "import:lua/cosmopolitan/calls.lua",
+        "import:lua/cosmopolitan/closure.lua",
+        "import:lua/cosmopolitan/code.lua",
+        "import:lua/cosmopolitan/constructs.lua",
+        "import:lua/cosmopolitan/coroutine.lua",
+        "import:lua/cosmopolitan/cstack.lua",
+        "import:lua/cosmopolitan/db.lua",
+        "import:lua/cosmopolitan/errors.lua",
+        "import:lua/cosmopolitan/events.lua",
+        "import:lua/cosmopolitan/files.lua",
+        "import:lua/cosmopolitan/gengc.lua",
+        "import:lua/cosmopolitan/goto.lua",
+        "import:lua/cosmopolitan/locals.lua",
+        "import:lua/cosmopolitan/main.lua",
+        "import:lua/cosmopolitan/nextvar.lua",
+        "import:lua/cosmopolitan/pm.lua",
+        "import:lua/cosmopolitan/tpack.lua",
+        "import:lua/cosmopolitan/tracegc.lua"
+      ],
+      "lua/cosmopolitan/api.lua": [
+        "import:elixir/phoenix_framework/debug.ex",
+        "import:scheme/racket/io.ss"
+      ],
+      "lua/cosmopolitan/attrib.lua": [
+        "import:assembly/bootos/os.asm",
+        "import:hlasm/che4z_hlasm/A.hlasm",
+        "import:hlasm/che4z_hlasm/B.hlasm",
+        "import:lua/cosmopolitan/coroutine.lua",
+        "import:scheme/racket/io.ss"
+      ],
+      "lua/cosmopolitan/big.lua": [
+        "fcall:lua/cosmopolitan/nextvar.lua",
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/bitwise.lua": [
+        "import:lua/cosmopolitan/bwcoercion.lua"
+      ],
+      "lua/cosmopolitan/call-lua-module.lua": [
+        "import:lua/cosmopolitan/mymodule.lua"
+      ],
+      "lua/cosmopolitan/calls.lua": [
+        "fcall:lua/cosmopolitan/closure.lua",
+        "fcall:lua/pandoc/sample.lua",
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/closure.lua": [
+        "fcall:lua/cosmopolitan/calls.lua",
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/constructs.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/coroutine.lua": [
+        "fcall:lua/cosmopolitan/closure.lua",
+        "fcall:lua/cosmopolitan/nextvar.lua",
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/cstack.lua": [
+        "import:lua/cosmopolitan/tracegc.lua"
+      ],
+      "lua/cosmopolitan/db.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/errors.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/events.lua": [
+        "fcall:lua/cosmopolitan/closure.lua",
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/files.lua": [
+        "fcall:lua/cosmopolitan/api.lua",
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/gc.lua": [
+        "fcall:lua/cosmopolitan/nextvar.lua",
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/gengc.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/goto.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/literals.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/locals.lua": [
+        "import:elixir/phoenix_framework/debug.ex",
+        "import:lua/cosmopolitan/tracegc.lua"
+      ],
+      "lua/cosmopolitan/main.lua": [
+        "fcall:lua/cosmopolitan/api.lua",
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/nextvar.lua": [
+        "import:elixir/phoenix_framework/debug.ex"
+      ],
+      "lua/cosmopolitan/strings.lua": [
+        "fcall:lua/cosmopolitan/nextvar.lua"
+      ]
+    },
+    "lua/darwin-xnu": {
+      "lua/darwin-xnu/benchmark.lua": [
+        "fcall:lua/cosmopolitan/coroutine.lua",
+        "import:lua/redis/strict.lua"
+      ],
+      "lua/darwin-xnu/bridgetime.lua": [
+        "fcall:lua/redis/printf.lua"
+      ],
+      "lua/darwin-xnu/fault_throughput.lua": [
+        "fcall:lua/cosmopolitan/coroutine.lua",
+        "import:assembly/bootos/os.asm",
+        "import:lua/redis/strict.lua"
+      ],
+      "lua/darwin-xnu/kqtrace.lua": [
+        "fcall:lua/redis/printf.lua"
+      ],
+      "lua/darwin-xnu/ktruss.lua": [
+        "fcall:lua/cosmopolitan/crashreport.lua"
+      ],
+      "lua/darwin-xnu/perf_madvise.lua": [
+        "fcall:lua/cosmopolitan/coroutine.lua",
+        "import:lua/redis/strict.lua"
+      ],
+      "lua/darwin-xnu/wqtrace.lua": [
+        "fcall:lua/redis/printf.lua"
+      ]
+    },
+    "lua/freebsd-src": {
+      "lua/freebsd-src/cli.lua": [
+        "fcall:lua/freebsd-src/config.lua",
+        "fcall:lua/freebsd-src/core.lua"
+      ],
+      "lua/freebsd-src/color.lua": [
+        "import:lua/freebsd-src/hook.lua"
+      ],
+      "lua/freebsd-src/config.lua": [
+        "fcall:lua/cosmopolitan/api.lua",
+        "fcall:lua/cosmopolitan/nextvar.lua",
+        "fcall:lua/freebsd-src/cli.lua",
+        "import:lua/freebsd-src/hook.lua"
+      ],
+      "lua/freebsd-src/core.lua": [
+        "fcall:lua/cosmopolitan/nextvar.lua",
+        "fcall:lua/freebsd-src/config.lua",
+        "import:lua/freebsd-src/hook.lua"
+      ],
+      "lua/freebsd-src/drawer.lua": [
+        "fcall:lua/freebsd-src/config.lua",
+        "fcall:lua/freebsd-src/core.lua",
+        "import:lua/freebsd-src/color.lua",
+        "import:lua/freebsd-src/screen.lua"
+      ],
+      "lua/freebsd-src/loader.lua": [
+        "fcall:lua/freebsd-src/config.lua",
+        "fcall:lua/freebsd-src/core.lua",
+        "import:lua/freebsd-src/color.lua",
+        "import:lua/freebsd-src/password.lua"
+      ],
+      "lua/freebsd-src/menu.lua": [
+        "fcall:lua/freebsd-src/cli.lua",
+        "fcall:lua/freebsd-src/config.lua",
+        "fcall:lua/freebsd-src/core.lua",
+        "import:lua/freebsd-src/color.lua",
+        "import:lua/freebsd-src/drawer.lua",
+        "import:lua/freebsd-src/screen.lua"
+      ],
+      "lua/freebsd-src/password.lua": [
+        "fcall:lua/freebsd-src/core.lua",
+        "import:lua/freebsd-src/screen.lua"
+      ],
+      "lua/freebsd-src/screen.lua": [
+        "import:lua/freebsd-src/color.lua"
+      ]
+    },
+    "lua/pandoc": {
+      "lua/pandoc/count_words.lua": [
+        "fcall:lua/cosmopolitan/api.lua"
+      ],
+      "lua/pandoc/creole.lua": [
+        "fcall:lua/cosmopolitan/api.lua"
+      ],
+      "lua/pandoc/manfilter.lua": [
+        "fcall:lua/cosmopolitan/api.lua"
+      ],
+      "lua/pandoc/pandoc-list.lua": [
+        "fcall:lua/cosmopolitan/coroutine.lua",
+        "fcall:lua/cosmopolitan/nextvar.lua"
+      ],
+      "lua/pandoc/sample.lua": [
+        "fcall:lua/cosmopolitan/api.lua"
+      ]
+    },
+    "lua/redis": {
+      "lua/redis/factorial.lua": [
+        "fcall:lua/cosmopolitan/closure.lua"
+      ],
+      "lua/redis/life.lua": [
+        "fcall:lua/freebsd-src/drawer.lua"
+      ],
+      "lua/redis/luac.lua": [
+        "fcall:lua/cosmopolitan/api.lua"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "lua"
+}

@@ -1,0 +1,626 @@
+{
+  "groups": {
+    "jcl": {
+      "jcl/SOURCES.md": {}
+    },
+    "jcl/cash-account-cobol": {
+      "jcl/cash-account-cobol/DB2BIND.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cash-account-cobol/DB2DDL.jcl": {
+        "I/O & Config Routines": 4
+      },
+      "jcl/cash-account-cobol/DEFKSDS.jcl": {
+        "I/O & Config Routines": 1
+      }
+    },
+    "jcl/cics-banking-sample-application-cbsa": {
+      "jcl/cics-banking-sample-application-cbsa/ABNDPROC.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/ACCLOAD.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/ACCOFFL.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BANKDATA.jcl": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BATCH.jcl": {
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1ACC.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CAC.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CAM.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCA.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCM.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCS.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CDM.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1CRA.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1DAC.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1DAM.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1DCM.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1DCS.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1MAI.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1TFM.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1TFN.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1UAC.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNK1UAM.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BNKMENU.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/BTCHSQL.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CICS.jcl": {
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl": {
+        "Defensive Guards": 2,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 4
+      },
+      "jcl/cics-banking-sample-application-cbsa/COMPALL.jcl": {
+        "Interface Declarations": 37,
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY1.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY2.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY3.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY4.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY5.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREACC.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRECUST.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREDB00.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREDB2L.jcl": {
+        "Interface Declarations": 2
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREI101.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREI201.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREI301.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL001.jcl": {
+        "Interface Declarations": 2
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL002.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL003.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL004.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL005.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL006.jcl": {
+        "Interface Declarations": 2
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL007.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL008.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL009.jcl": {
+        "Interface Declarations": 2
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL010.jcl": {
+        "Interface Declarations": 2
+      },
+      "jcl/cics-banking-sample-application-cbsa/CREL011.jcl": {
+        "Interface Declarations": 2
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRESG01.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRESG02.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRESG03.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETB01.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETB02.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETB03.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETS01.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETS02.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/CRETS03.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DB2BIND.jcl": {
+        "I/O & Config Routines": 2
+      },
+      "jcl/cics-banking-sample-application-cbsa/DBCRFUN.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl": {},
+      "jcl/cics-banking-sample-application-cbsa/DELACC.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DELCUS.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DROPDB2.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPDB00.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPI101.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPI201.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPI301.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPSG01.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPSG02.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPSG03.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTB01.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTB02.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTB03.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTS01.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTS02.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/DRPTS03.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/EXTDCUST.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/GETCOMPY.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/GETSCODE.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/INQACC.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/INQACCCU.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/INQCUST.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/INSTDB2.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl": {
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 2
+      },
+      "jcl/cics-banking-sample-application-cbsa/RACF001.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/REPLCICS.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/REPLSIP.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/RESTCICS.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/RESTZOSC.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/SHUTCICS.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/SHUTZOSC.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/UPDACC.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/UPDCUST.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/XFRFUN.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cics-banking-sample-application-cbsa/ZOSCSEC.jcl": {
+        "Parameter Forwarders": 1
+      }
+    },
+    "jcl/cics-genapp": {
+      "jcl/cics-genapp/README.md": {},
+      "jcl/cics-genapp/adef121.jcl": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 4
+      },
+      "jcl/cics-genapp/asmmap.jcl": {
+        "Defensive Guards": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2
+      },
+      "jcl/cics-genapp/cdef121.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/cdef122.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/cdef123.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/cdef124.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/cdef125.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/cobol.jcl": {
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 30
+      },
+      "jcl/cics-genapp/cpsmde2.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/db2bind.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/db2cre.jcl": {
+        "I/O & Config Routines": 10
+      },
+      "jcl/cics-genapp/db2del.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/defdrep.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "jcl/cics-genapp/defwrep.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cics-genapp/itpentr.jcl": {
+        "Parameter Forwarders": 1
+      },
+      "jcl/cics-genapp/itpll.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cics-genapp/itpstl.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "State Mutators": 21
+      },
+      "jcl/cics-genapp/sampcma.jcl": {
+        "Many-Argument Workhorses": 1
+      },
+      "jcl/cics-genapp/sampncs.jcl": {
+        "Parameter Forwarders": 1
+      },
+      "jcl/cics-genapp/samptsq.jcl": {
+        "Parameter Forwarders": 1
+      },
+      "jcl/cics-genapp/sampwui.jcl": {
+        "Many-Argument Workhorses": 1
+      },
+      "jcl/cics-genapp/wsaac01.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/wsaap01.jcl": {
+        "I/O & Config Routines": 4
+      },
+      "jcl/cics-genapp/wsaic01.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/wsaip01.jcl": {
+        "I/O & Config Routines": 5
+      },
+      "jcl/cics-genapp/wsauc01.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/wsaup01.jcl": {
+        "I/O & Config Routines": 4
+      },
+      "jcl/cics-genapp/wsavc01.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cics-genapp/wsavp01.jcl": {
+        "I/O & Config Routines": 1
+      }
+    },
+    "jcl/cics-java-jcics-samples": {
+      "jcl/cics-java-jcics-samples/etc_VSAM_DEFVSAM.jcl": {
+        "I/O & Config Routines": 1
+      }
+    },
+    "jcl/cobol-programming-course": {
+      "jcl/cobol-programming-course/ADDAMT.jcl": {
+        "I/O & Config Routines": 2
+      },
+      "jcl/cobol-programming-course/CBL0001J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0002J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0003J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0004J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0005J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0006J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0007J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0008J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0009J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0010J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0011J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0012J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0013J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0014J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0033J.jcl": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL006AJ.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBL0106J.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBLDB21C.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cobol-programming-course/CBLDB21R.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBLDB22C.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cobol-programming-course/CBLDB22R.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CBLDB23C.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cobol-programming-course/CBLDB23R.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/COBRUN.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/CRETBL.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/cobol-programming-course/DB2CBL.jcl": {
+        "Compute Cores": 1,
+        "Interface Declarations": 2
+      },
+      "jcl/cobol-programming-course/DB2JCL.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/DB2SETUP.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/DBRMLIB.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/DEPTPAY.JCL": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2
+      },
+      "jcl/cobol-programming-course/DSNUPROC.jcl": {
+        "Parameter Forwarders": 1
+      },
+      "jcl/cobol-programming-course/EMPPAY.JCL": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/HELLO.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cobol-programming-course/IGYWC.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/IGYWCL.jcl": {
+        "Interface Declarations": 2
+      },
+      "jcl/cobol-programming-course/IGYWCLG.jcl": {
+        "Interface Declarations": 3
+      },
+      "jcl/cobol-programming-course/LOADTBL.jcl": {
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 1
+      },
+      "jcl/cobol-programming-course/PAYROL00.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cobol-programming-course/PAYROL0X.jcl": {
+        "State Mutators": 1
+      },
+      "jcl/cobol-programming-course/SELTBL.jcl": {
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/SRCHBINJ.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/cobol-programming-course/SRCHSERJ.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      }
+    },
+    "jcl/zopeneditor-sample": {
+      "jcl/zopeneditor-sample/ALLOCATE.jcl": {
+        "I/O & Config Routines": 2
+      },
+      "jcl/zopeneditor-sample/ASMALLOC.jcl": {
+        "I/O & Config Routines": 2
+      },
+      "jcl/zopeneditor-sample/COMPROC.jcl": {
+        "Parameter Forwarders": 1
+      },
+      "jcl/zopeneditor-sample/COMPSET.jcl": {},
+      "jcl/zopeneditor-sample/INCLUDE.jcl": {
+        "I/O & Config Routines": 1
+      },
+      "jcl/zopeneditor-sample/PLIALLOC.jcl": {
+        "I/O & Config Routines": 2
+      },
+      "jcl/zopeneditor-sample/REXALLOC.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "jcl/zopeneditor-sample/RUN.jcl": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 2
+      },
+      "jcl/zopeneditor-sample/RUNASAM1.jcl": {
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 1
+      },
+      "jcl/zopeneditor-sample/RUNPSAM1.jcl": {
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 2
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "jcl"
+}

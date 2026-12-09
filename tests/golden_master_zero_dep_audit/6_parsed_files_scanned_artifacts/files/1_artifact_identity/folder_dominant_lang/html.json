@@ -1,0 +1,107 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": "markdown"
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": "html",
+      "html/angular_adev_templates/app.component.html": "html",
+      "html/angular_adev_templates/navigation.component.html": "html",
+      "html/angular_adev_templates/playground.component.html": "html",
+      "html/angular_adev_templates/update.component.html": "html"
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": "html",
+      "html/baseline/control_standard.html": "html"
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": "html",
+      "html/cesium_sandcastle/HelloWorld.html": "html",
+      "html/cesium_sandcastle/LICENSE.md": "html",
+      "html/cesium_sandcastle/bucket.html": "html",
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "html"
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": "html",
+      "html/cpython_jinja/download.html": "html",
+      "html/cpython_jinja/layout.html": "html",
+      "html/cpython_jinja/search.html": "html"
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": "html",
+      "html/html5_boilerplate/dist_404.html": "html",
+      "html/html5_boilerplate/dist_index.html": "html",
+      "html/html5_boilerplate/src_404.html": "html",
+      "html/html5_boilerplate/src_index.html": "html"
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": "html",
+      "html/jquery_test_fixtures/csp-nonce.html": "html",
+      "html/jquery_test_fixtures/iframe.html": "html",
+      "html/jquery_test_fixtures/name.html": "html",
+      "html/jquery_test_fixtures/qunit-fixture.html": "html",
+      "html/jquery_test_fixtures/table.html": "html",
+      "html/jquery_test_fixtures/trusted-html.html": "html"
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": "html",
+      "html/odoo_mako/mako_footer.html": "html",
+      "html/odoo_mako/mako_header.html": "html",
+      "html/odoo_mako/status_display.html": "html"
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": "html",
+      "html/playwright_dom_fixtures/dynamic-oopif.html": "html",
+      "html/playwright_dom_fixtures/headings.html": "html",
+      "html/playwright_dom_fixtures/historyapi.html": "html",
+      "html/playwright_dom_fixtures/overflow-large.html": "html",
+      "html/playwright_dom_fixtures/window-stop.html": "html"
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": "plaintext",
+      "html/polyglot_emscripten/pyrepl_index.html": "plaintext"
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": "plaintext",
+      "html/polyglot_odoo/database_manager.qweb.html": "plaintext"
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": "plaintext",
+      "html/polyglot_vscode/vscode_builtin.html": "plaintext"
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": "html",
+      "html/revealjs_decks/auto-animate.html": "html",
+      "html/revealjs_decks/barebones.html": "html",
+      "html/revealjs_decks/demo.html": "html",
+      "html/revealjs_decks/math.html": "html"
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": "html",
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": "html",
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": "html",
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": "html",
+      "html/threejs_shader_examples/webgl_custom_attributes.html": "html"
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": "html",
+      "html/vscode_webviews/build_builtin_index.html": "html",
+      "html/vscode_webviews/github_auth_media_index.html": "html",
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "html",
+      "html/vscode_webviews/webview_pre_index.html": "html",
+      "html/vscode_webviews/workbench.html": "html"
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": "html",
+      "html/wordpress_blocks/index.html": "html",
+      "html/wordpress_blocks/page.html": "html",
+      "html/wordpress_blocks/search.html": "html"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Folder Dominant Lang"
+  ],
+  "shard": "html"
+}

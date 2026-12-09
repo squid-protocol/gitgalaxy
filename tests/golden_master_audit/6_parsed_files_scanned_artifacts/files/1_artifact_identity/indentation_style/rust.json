@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "rust": {
+      "rust/SOURCES.md": "Neutral / No Indentation"
+    },
+    "rust/bevy": {
+      "rust/bevy/LICENSE-APACHE": "Neutral / No Indentation",
+      "rust/bevy/LICENSE-MIT": "Neutral / No Indentation",
+      "rust/bevy/bevy_ecs_macros.rs": "Spaces",
+      "rust/bevy/bevy_ecs_query.rs": "Spaces",
+      "rust/bevy/bevy_ecs_table.rs": "Spaces",
+      "rust/bevy/bevy_ecs_world.rs": "Spaces",
+      "rust/bevy/bevy_reflect_path.rs": "Spaces",
+      "rust/bevy/bevy_render_phase.rs": "Spaces",
+      "rust/bevy/bevy_schedule_graph.rs": "Spaces"
+    },
+    "rust/bevy_asset_examples": {
+      "rust/bevy_asset_examples/LICENSE-APACHE": "Neutral / No Indentation",
+      "rust/bevy_asset_examples/LICENSE-MIT": "Neutral / No Indentation",
+      "rust/bevy_asset_examples/image_node.rs": "Spaces",
+      "rust/bevy_asset_examples/rotation.rs": "Spaces"
+    },
+    "rust/holylang": {
+      "rust/holylang/ast.rs": "Spaces",
+      "rust/holylang/compile.rs": "Spaces",
+      "rust/holylang/error.rs": "Spaces",
+      "rust/holylang/main.rs": "Spaces",
+      "rust/holylang/parser.rs": "Spaces",
+      "rust/holylang/semantic.rs": "Spaces",
+      "rust/holylang/transpiler.rs": "Spaces"
+    },
+    "rust/serde": {
+      "rust/serde/LICENSE-APACHE": "Neutral / No Indentation",
+      "rust/serde/LICENSE-MIT": "Neutral / No Indentation",
+      "rust/serde/serde_core_de_impls.rs": "Spaces",
+      "rust/serde/serde_core_de_mod.rs": "Spaces",
+      "rust/serde/serde_core_macros.rs": "Spaces",
+      "rust/serde/serde_derive_de.rs": "Spaces",
+      "rust/serde/serde_internals_ast.rs": "Spaces",
+      "rust/serde/serde_internals_attr.rs": "Spaces",
+      "rust/serde/test_annotations.rs": "Spaces"
+    },
+    "rust/syn": {
+      "rust/syn/LICENSE-APACHE": "Neutral / No Indentation",
+      "rust/syn/bigint.rs": "Spaces",
+      "rust/syn/buffer.rs": "Spaces",
+      "rust/syn/classify.rs": "Spaces",
+      "rust/syn/custom_keyword.rs": "Spaces",
+      "rust/syn/custom_punctuation.rs": "Spaces",
+      "rust/syn/data.rs": "Spaces",
+      "rust/syn/derive.rs": "Spaces"
+    },
+    "rust/tokio": {
+      "rust/tokio/addr_of.rs": "Spaces",
+      "rust/tokio/block_on.rs": "Spaces",
+      "rust/tokio/blocking.rs": "Spaces",
+      "rust/tokio/builder.rs": "Spaces",
+      "rust/tokio/config.rs": "Spaces",
+      "rust/tokio/fuzz.rs": "Neutral / No Indentation",
+      "rust/tokio/interval.rs": "Spaces",
+      "rust/tokio/lib.rs": "Spaces",
+      "rust/tokio/maybe_done.rs": "Spaces",
+      "rust/tokio/tests.rs": "Spaces",
+      "rust/tokio/tokio_mpsc_bounded.rs": "Spaces",
+      "rust/tokio/tokio_named_pipe.rs": "Spaces",
+      "rust/tokio/tokio_udp.rs": "Spaces"
+    },
+    "rust/tokio_util_rand": {
+      "rust/tokio_util_rand/rand.rs": "Spaces"
+    },
+    "rust/wasmtime": {
+      "rust/wasmtime/wasmtime_component_macro.rs": "Spaces",
+      "rust/wasmtime/wasmtime_instance.rs": "Spaces",
+      "rust/wasmtime/wasmtime_ir_instructions.rs": "Spaces",
+      "rust/wasmtime/wasmtime_isle_parser.rs": "Spaces",
+      "rust/wasmtime/wasmtime_pulley_interp.rs": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "rust"
+}

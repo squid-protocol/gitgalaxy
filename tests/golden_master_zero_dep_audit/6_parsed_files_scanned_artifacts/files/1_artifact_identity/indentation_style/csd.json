@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": "Neutral / No Indentation"
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": "Spaces",
+      "csd/carddemo/CRDDEMO2.csd": "Spaces",
+      "csd/carddemo/CRDDEMOD.csd": "Spaces",
+      "csd/carddemo/CRDDEMOM.csd": "Spaces",
+      "csd/carddemo/NOTICE": "Neutral / No Indentation",
+      "csd/carddemo/PROVENANCE.md": "Neutral / No Indentation"
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": "Spaces",
+      "csd/cbsa/PROVENANCE.md": "Neutral / No Indentation"
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": "Neutral / No Indentation",
+      "csd/z_sms_gateway/ZSMSCSD.csd": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "csd"
+}

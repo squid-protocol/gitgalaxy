@@ -1,0 +1,13 @@
+{
+  "items": {
+    "postgresql": "686877792448",
+    "postgresql/pgvector_extension": "40d2028241d9",
+    "postgresql/pgvector_tests": "d44d9a99ec22"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "postgresql"
+}

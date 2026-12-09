@@ -1,0 +1,110 @@
+{
+  "groups": {
+    "sqlite": {
+      "sqlite/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "sqlite/dancer2_sqlite": {
+      "sqlite/dancer2_sqlite/entries.sql": "Data / Markup / Trivial",
+      "sqlite/dancer2_sqlite/users.sql": "Data / Markup / Trivial"
+    },
+    "sqlite/flask_tutorial_sqlite": {
+      "sqlite/flask_tutorial_sqlite/LICENSE.txt": "Data / Markup / Trivial",
+      "sqlite/flask_tutorial_sqlite/data.sql": "Data / Markup / Trivial",
+      "sqlite/flask_tutorial_sqlite/schema.sql": "Declarative / Non-Code"
+    },
+    "sqlite/mediawiki_sqlite_alterpatches": {
+      "sqlite/mediawiki_sqlite_alterpatches/COPYING": "Data / Markup / Trivial",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-drop-el_to.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_default.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_path.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-filearchive-fa_size_to_bigint.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-image-img_size_to_bigint.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-add-il_target_id.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-pk.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-iwlinks-drop-iwl_prefix_from_title.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-objectcache-drop-modtoken.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-oldimage-oi_size_to_bigint.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-pagelinks-drop-pl_title.sql": "Declarative / Non-Code"
+    },
+    "sqlite/mediawiki_sqlite_tables": {
+      "sqlite/mediawiki_sqlite_tables/COPYING": "Data / Markup / Trivial",
+      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": "Data / Markup / Trivial",
+      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": "Data / Markup / Trivial",
+      "sqlite/mediawiki_sqlite_tables/patch-file.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_tables/patch-user-user_is_temp.sql": "Data / Markup / Trivial",
+      "sqlite/mediawiki_sqlite_tables/patch-user_autocreate_serial-uas_year.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_tables/searchindex-fts3.sql": "Data / Markup / Trivial",
+      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": "Declarative / Non-Code",
+      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": "Declarative / Non-Code"
+    },
+    "sqlite/prisma_sqlite_migrations": {
+      "sqlite/prisma_sqlite_migrations/provider-switch-postgresql-to-sqlite__20210215145936_hello.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-db-exists__20240527130802_init.sql": "Declarative / Non-Code",
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-migration-exists__20240527130802_init.sql": "Declarative / Non-Code",
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-migration-failed__20240527130802_init.sql": "Data / Markup / Trivial"
+    },
+    "sqlite/prisma_typed_sql": {
+      "sqlite/prisma_typed_sql/findBigInt.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/findBytes.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/findDateTime.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/findDecimal.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/findDouble.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/findInt.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/findJson.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/findString.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/getBigInt.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/getBytes.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/getDateTime.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/getDecimal.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/getDouble.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/getInt.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/getJson.sql": "Data / Markup / Trivial",
+      "sqlite/prisma_typed_sql/getString.sql": "Data / Markup / Trivial"
+    },
+    "sqlite/sqitch_sqlite_engine": {
+      "sqlite/sqitch_sqlite_engine/LICENSE.md": "Data / Markup / Trivial",
+      "sqlite/sqitch_sqlite_engine/engine_sqlite.sql": "Declarative / Non-Code",
+      "sqlite/sqitch_sqlite_engine/t_upgradable_registry.sql": "Declarative / Non-Code",
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.0.sql": "Declarative / Non-Code",
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.1.sql": "Declarative / Non-Code"
+    },
+    "sqlite/sqlite_cli_scripts": {
+      "sqlite/sqlite_cli_scripts/LICENSE.md": "Data / Markup / Trivial",
+      "sqlite/sqlite_cli_scripts/dblwidth-a.sql": "Declarative / Non-Code",
+      "sqlite/sqlite_cli_scripts/dotcmd01.sql": "Declarative / Non-Code",
+      "sqlite/sqlite_cli_scripts/fptest01.sql": "Declarative / Non-Code",
+      "sqlite/sqlite_cli_scripts/import01.sql": "Large Core Modules (3)",
+      "sqlite/sqlite_cli_scripts/imposter1.sql": "Declarative / Non-Code",
+      "sqlite/sqlite_cli_scripts/intck01.sql": "Declarative / Non-Code",
+      "sqlite/sqlite_cli_scripts/modeA.sql": "Declarative / Non-Code",
+      "sqlite/sqlite_cli_scripts/regexp1.sql": "Declarative / Non-Code",
+      "sqlite/sqlite_cli_scripts/vt100-a.sql": "Declarative / Non-Code",
+      "sqlite/sqlite_cli_scripts/wasm_000-mandelbrot.sql": "Declarative / Non-Code",
+      "sqlite/sqlite_cli_scripts/wasm_001-sudoku.sql": "Declarative / Non-Code"
+    },
+    "sqlite/yii2_sqlite_schema": {
+      "sqlite/yii2_sqlite_schema/LICENSE.md": "Data / Markup / Trivial",
+      "sqlite/yii2_sqlite_schema/framework_caching_schema-sqlite.sql": "Declarative / Non-Code",
+      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": "Declarative / Non-Code",
+      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": "Declarative / Non-Code",
+      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": "Declarative / Non-Code",
+      "sqlite/yii2_sqlite_schema/framework_web_schema-sqlite.sql": "Declarative / Non-Code",
+      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "sqlite"
+}

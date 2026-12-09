@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": [
+        "fcall:tcl/macports_port_api/portfetch.tcl"
+      ],
+      "tcl/macports_port_api/library.tcl": [
+        "fcall:tcl/macports_port_api/portmain.tcl"
+      ],
+      "tcl/macports_port_api/portbump.tcl": [
+        "fcall:tcl/sqlite/tester.tcl",
+        "import:tcl/macports_port_api/portchecksum.tcl"
+      ],
+      "tcl/macports_port_api/portdestroot.tcl": [
+        "fcall:tcl/sqlite/tester.tcl"
+      ],
+      "tcl/macports_port_api/portdistcheck.tcl": [
+        "fcall:tcl/macports_port_api/fetch_common.tcl",
+        "import:tcl/macports_port_api/portfetch.tcl"
+      ],
+      "tcl/macports_port_api/portdistfiles.tcl": [
+        "fcall:tcl/macports_port_api/fetch_common.tcl",
+        "import:tcl/macports_port_api/portchecksum.tcl",
+        "import:tcl/macports_port_api/portfetch.tcl"
+      ],
+      "tcl/macports_port_api/portfetch.tcl": [
+        "import:tcl/macports_port_api/fetch_common.tcl",
+        "import:tcl/macports_port_api/portextract.tcl"
+      ],
+      "tcl/macports_port_api/portinstall.tcl": [
+        "fcall:tcl/sqlite/tester.tcl"
+      ],
+      "tcl/macports_port_api/portlint.tcl": [
+        "import:tcl/macports_port_api/portchecksum.tcl"
+      ],
+      "tcl/macports_port_api/portlivecheck.tcl": [
+        "import:tcl/macports_port_api/portfetch.tcl"
+      ]
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/depends.tcl": [
+        "import:tcl/macports_registry/common.tcl"
+      ],
+      "tcl/macports_registry/entry.tcl": [
+        "fcall:tcl/sqlite/tester.tcl",
+        "import:tcl/macports_registry/common.tcl"
+      ],
+      "tcl/macports_registry/portimage.tcl": [
+        "import:tcl/macports_registry/registry.tcl",
+        "import:tcl/macports_registry/registry_util.tcl"
+      ],
+      "tcl/macports_registry/portuninstall.tcl": [
+        "import:tcl/macports_registry/registry.tcl",
+        "import:tcl/macports_registry/registry_util.tcl"
+      ],
+      "tcl/macports_registry/receipt_flat.tcl": [
+        "fcall:tcl/sqlite/tester.tcl"
+      ],
+      "tcl/macports_registry/receipt_sqlite.tcl": [
+        "import:tcl/macports_registry/registry_util.tcl"
+      ],
+      "tcl/macports_registry/registry.tcl": [
+        "fcall:tcl/sqlite/tester.tcl",
+        "import:tcl/macports_registry/portimage.tcl",
+        "import:tcl/macports_registry/portuninstall.tcl",
+        "import:tcl/macports_registry/receipt_flat.tcl",
+        "import:tcl/macports_registry/receipt_sqlite.tcl"
+      ]
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/malloc_common.tcl": [
+        "fcall:tcl/sqlite/tester.tcl"
+      ],
+      "tcl/sqlite/tester.tcl": [
+        "import:tcl/sqlite/malloc_common.tcl"
+      ],
+      "tcl/sqlite/testrunner.tcl": [
+        "import:tcl/sqlite/tester.tcl"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "tcl"
+}

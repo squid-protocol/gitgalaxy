@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "groovy/gradle": {
+      "groovy/gradle/DefaultPluginManager.java": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "instantiatePlugin",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    },
+    "groovy/spock_smoke_specs": {
+      "groovy/spock_smoke_specs/GroovyCallChain.groovy": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "c",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "groovy"
+}

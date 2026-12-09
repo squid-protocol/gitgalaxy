@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 109,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 297,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 472,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 18,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 126,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 91,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": 443,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 72,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": 118,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": 24,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 7,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 63,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 83,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 14,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 8,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 448,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": 67,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 708
+    },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_cust1.rexx": 72,
+      "rexx/genapp_rexx/base_exec_mac1.rexx": 6
+    },
+    "rexx/hercules_390_hyperion": {
+      "rexx/hercules_390_hyperion/sample.rexx": 12
+    },
+    "rexx/hercules_hyperion": {
+      "rexx/hercules_hyperion/cmpsc.rexx": 348,
+      "rexx/hercules_hyperion/hbasic1.rexx": 12,
+      "rexx/hercules_hyperion/hcommand.rexx": 62,
+      "rexx/hercules_hyperion/hlinein.rexx": 9,
+      "rexx/hercules_hyperion/hrecurs.rexx": 20
+    },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/bpxget.rexx": 71,
+      "rexx/ibm_z_zos/bpxput.rexx": 80,
+      "rexx/ibm_z_zos/bpxwtabs.rexx": 60,
+      "rexx/ibm_z_zos/colonies.rexx": 68,
+      "rexx/ibm_z_zos/devinfo.rexx": 885,
+      "rexx/ibm_z_zos/domchk.rexx": 133,
+      "rexx/ibm_z_zos/ftpget.rexx": 59,
+      "rexx/ibm_z_zos/i.rexx": 10,
+      "rexx/ibm_z_zos/jobwait.rexx": 24,
+      "rexx/ibm_z_zos/rangelks.rexx": 276,
+      "rexx/ibm_z_zos/rangelks2.rexx": 233,
+      "rexx/ibm_z_zos/which.rexx": 75,
+      "rexx/ibm_z_zos/wjsacl.rexx": 246,
+      "rexx/ibm_z_zos/wjscrck.rexx": 186,
+      "rexx/ibm_z_zos/wjsdvino.rexx": 3,
+      "rexx/ibm_z_zos/wjssh.rexx": 33,
+      "rexx/ibm_z_zos/wjssmfr.rexx": 453,
+      "rexx/ibm_z_zos/wjsst92.rexx": 326
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "rexx"
+}

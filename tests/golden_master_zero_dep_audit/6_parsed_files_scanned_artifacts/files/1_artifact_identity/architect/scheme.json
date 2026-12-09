@@ -1,0 +1,35 @@
+{
+  "groups": {
+    "scheme": {
+      "scheme/SOURCES.md": "Unknown Architect"
+    },
+    "scheme/racket": {
+      "scheme/racket/LICENSE.txt": "Unknown Architect",
+      "scheme/racket/cpnanopass.ss": "Unknown Architect",
+      "scheme/racket/eval.c": "Unknown Architect",
+      "scheme/racket/fun.c": "Unknown Architect",
+      "scheme/racket/io.ss": "Unknown Architect",
+      "scheme/racket/schemify.rkt": "Unknown Architect",
+      "scheme/racket/thread.rkt": "Unknown Architect"
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/LICENSE.txt": "Unknown Architect",
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": "Unknown Architect",
+      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": "Unknown Architect",
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": "Unknown Architect",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": "Unknown Architect",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": "Unknown Architect",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": "Unknown Architect",
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": "Unknown Architect",
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": "Unknown Architect",
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": "Unknown Architect",
+      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "scheme"
+}

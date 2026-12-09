@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": 13903.59
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": 2826.62
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": 8065.08,
+      "c/cpython/ceval.c": 8450.14,
+      "c/cpython/compile.c": 8940.35,
+      "c/cpython/dictobject.c": 8052.93,
+      "c/cpython/frameobject.c": 7864.53,
+      "c/cpython/gc.c": 8196.42,
+      "c/cpython/object.c": 8725.19,
+      "c/cpython/typeobject.c": 8407.93
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": -9177.14,
+      "c/doom/README.TXT": -10032.94,
+      "c/doom/d_main.c": -9675.38,
+      "c/doom/doomdef.h": -9641.65,
+      "c/doom/i_system.c": -8941.86,
+      "c/doom/m_fixed.c": -8861.76,
+      "c/doom/m_fixed.h": -9098.41,
+      "c/doom/p_mobj.c": -9382.54,
+      "c/doom/p_mobj.h": -10024.66,
+      "c/doom/r_bsp.c": -9332.92,
+      "c/doom/r_defs.h": -9574.95,
+      "c/doom/w_wad.c": -9134.36,
+      "c/doom/z_zone.c": -9954.15
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": 10268.93
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": 7668.59,
+      "c/micropython/compile.h": 7817.82,
+      "c/micropython/emitnative.c": 7366.39,
+      "c/micropython/gc.c": 7915.18,
+      "c/micropython/gc.h": 8259.38,
+      "c/micropython/modmachine.c": 7051.23,
+      "c/micropython/modmachine.h": 7518.33,
+      "c/micropython/objtype.c": 7697.86,
+      "c/micropython/objtype.h": 7934.41,
+      "c/micropython/vfs.c": 8094.18,
+      "c/micropython/vfs.h": 7355.88,
+      "c/micropython/vm.c": 7155.33
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": 9190.39,
+      "c/sqlite/README.md": 9011.3,
+      "c/sqlite/lemon.c": 8917.1,
+      "c/sqlite/parse.y": 8623.93
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "c"
+}

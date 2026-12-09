@@ -1,0 +1,122 @@
+{
+  "groups": {
+    "bms": {
+      "bms/SOURCES.md": {}
+    },
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COACTUP.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COACTVW.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COADM01.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COBIL00.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COMEN01.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_CORPT00.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COSGN00.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COTRN00.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COTRN01.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COTRN02.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COUSR00.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COUSR01.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COUSR02.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/carddemo_bms/app_bms_COUSR03.bms": {
+        "I/O & Config Routines": 1
+      }
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/cbsa/BNK1CAM.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/cbsa/BNK1CCM.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/cbsa/BNK1CDM.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/cbsa/BNK1DAM.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/cbsa/BNK1DCM.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/cbsa/BNK1MAI.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/cbsa/BNK1TFM.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/cbsa/BNK1UAM.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/cbsa/PROVENANCE.md": {}
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": {
+        "I/O & Config Routines": 1
+      },
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": {
+        "Parameter Forwarders": 1
+      }
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": {
+        "I/O & Config Routines": 5,
+        "State Mutators": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "bms"
+}

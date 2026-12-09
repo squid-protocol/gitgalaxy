@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "crystal": {
+      "crystal/SOURCES.md": -12714.29
+    },
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": 4422.68,
+      "crystal/crystal_stdlib_http/client_response.cr": 4509.97,
+      "crystal/crystal_stdlib_http/common.cr": 4622.37,
+      "crystal/crystal_stdlib_http/content.cr": 4125.35,
+      "crystal/crystal_stdlib_http/cookie.cr": 5141.38,
+      "crystal/crystal_stdlib_http/cookies.cr": 4931.13,
+      "crystal/crystal_stdlib_http/formdata.cr": 4062.28,
+      "crystal/crystal_stdlib_http/formdata_builder.cr": 5226.36,
+      "crystal/crystal_stdlib_http/formdata_parser.cr": 5336.03,
+      "crystal/crystal_stdlib_http/formdata_part.cr": 4080.74,
+      "crystal/crystal_stdlib_http/headers.cr": 4898.45,
+      "crystal/crystal_stdlib_http/log.cr": 5268.01,
+      "crystal/crystal_stdlib_http/params.cr": 3848.92,
+      "crystal/crystal_stdlib_http/request.cr": 4658.92,
+      "crystal/crystal_stdlib_http/server.cr": 4343.07,
+      "crystal/crystal_stdlib_http/server_context.cr": 4537.82,
+      "crystal/crystal_stdlib_http/server_handler.cr": 4191.79,
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 4886.01
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal.cr": -2612.07,
+      "crystal/kemal_framework/kemal_base_log_handler.cr": -2374.58,
+      "crystal/kemal_framework/kemal_cli.cr": -2912.01,
+      "crystal/kemal_framework/kemal_config.cr": -2833.01,
+      "crystal/kemal_framework/kemal_dsl.cr": -2786.24,
+      "crystal/kemal_framework/kemal_event_stream.cr": -2058.36,
+      "crystal/kemal_framework/kemal_exception_handler.cr": -2324.88,
+      "crystal/kemal_framework/kemal_ext_context.cr": -3062.17,
+      "crystal/kemal_framework/kemal_ext_response.cr": -2350.17,
+      "crystal/kemal_framework/kemal_file_upload.cr": -3187.92,
+      "crystal/kemal_framework/kemal_filter_handler.cr": -2627.8,
+      "crystal/kemal_framework/kemal_handler.cr": -2157.39
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "crystal"
+}

@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/Proxy.sol": "1 instances"
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "2 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Danger"
+  ],
+  "shard": "solidity"
+}

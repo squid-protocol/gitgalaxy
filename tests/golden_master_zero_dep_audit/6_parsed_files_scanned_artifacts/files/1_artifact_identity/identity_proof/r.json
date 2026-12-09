@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "r": {
+      "r/SOURCES.md": "Prose Extension (.md)"
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/LICENSE.md": "Prose Extension (.md)",
+      "r/dplyr_package/across.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/all-equal.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/arrange.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/bind-cols.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/bind-rows.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/by.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/case-match.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/case-when.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/coalesce.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/colwise-arrange.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/colwise-distinct.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/colwise-filter.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/colwise-funs.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/colwise-group-by.R": "Single Indicator (Ext: .r)",
+      "r/dplyr_package/colwise-mutate.R": "Single Indicator (Ext: .r)"
+    },
+    "r/rlang_package": {
+      "r/rlang_package/LICENSE.md": "Prose Extension (.md)",
+      "r/rlang_package/aaa-topics.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/aaa.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/arg.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/attr.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/bytes.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/c-lib.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/call.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/cnd-abort.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/cnd-entrace.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/cnd-handlers.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/cnd-last.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/cnd-message.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/cnd-signal.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/cnd.R": "Single Indicator (Ext: .r)",
+      "r/rlang_package/deparse.R": "Single Indicator (Ext: .r)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "r"
+}

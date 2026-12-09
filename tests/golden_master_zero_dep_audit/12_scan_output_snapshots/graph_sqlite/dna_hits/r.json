@@ -1,0 +1,43 @@
+{
+  "items": {
+    "r/SOURCES.md": "ff111c6ac112",
+    "r/dplyr_package/LICENSE.md": "ff111c6ac112",
+    "r/dplyr_package/across.R": "0ea1cbfcd94e",
+    "r/dplyr_package/all-equal.R": "73b5e6a02d15",
+    "r/dplyr_package/arrange.R": "c46f817e0c3f",
+    "r/dplyr_package/bind-cols.R": "d5ccbf1e5b77",
+    "r/dplyr_package/bind-rows.R": "f389194452aa",
+    "r/dplyr_package/by.R": "64041f3fc720",
+    "r/dplyr_package/case-match.R": "e913f7e4a095",
+    "r/dplyr_package/case-when.R": "f7d5012907f7",
+    "r/dplyr_package/coalesce.R": "e5292dc80c67",
+    "r/dplyr_package/colwise-arrange.R": "0eecd43f2fa9",
+    "r/dplyr_package/colwise-distinct.R": "eb2333ab6179",
+    "r/dplyr_package/colwise-filter.R": "52007b6de9e7",
+    "r/dplyr_package/colwise-funs.R": "096380aee0ef",
+    "r/dplyr_package/colwise-group-by.R": "91ef69665d0c",
+    "r/dplyr_package/colwise-mutate.R": "09b701f13243",
+    "r/rlang_package/LICENSE.md": "ff111c6ac112",
+    "r/rlang_package/aaa-topics.R": "050a75d4100d",
+    "r/rlang_package/aaa.R": "62aa974dd883",
+    "r/rlang_package/arg.R": "fcdf6ca40b27",
+    "r/rlang_package/attr.R": "00e06e27c2a1",
+    "r/rlang_package/bytes.R": "e43bb30ce869",
+    "r/rlang_package/c-lib.R": "a98bf2c66e70",
+    "r/rlang_package/call.R": "9a7df3812f79",
+    "r/rlang_package/cnd-abort.R": "8daecfcfa79a",
+    "r/rlang_package/cnd-entrace.R": "345bde9ae837",
+    "r/rlang_package/cnd-handlers.R": "a43c05d5160b",
+    "r/rlang_package/cnd-last.R": "37cf97bf8ac1",
+    "r/rlang_package/cnd-message.R": "9722da05223a",
+    "r/rlang_package/cnd-signal.R": "5b4420e7cd56",
+    "r/rlang_package/cnd.R": "f6daef355c32",
+    "r/rlang_package/deparse.R": "b239f968fc55"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "r"
+}

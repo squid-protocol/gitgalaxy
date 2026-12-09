@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "batch/cpython/Tools/msi": {
+      "batch/cpython/Tools/msi/buildrelease.bat": {
+        "build@113": 0.0
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Z-Score"
+  ],
+  "shard": "batch"
+}

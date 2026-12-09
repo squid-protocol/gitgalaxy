@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": "cpp/SOURCES.md"
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": "cpp/NVDA/CODE_OF_CONDUCT.md",
+      "cpp/NVDA/__init__.py": "cpp/NVDA/__init__.py",
+      "cpp/NVDA/braille.py": "cpp/NVDA/braille.py",
+      "cpp/NVDA/contributors.txt": "cpp/NVDA/contributors.txt",
+      "cpp/NVDA/copying.txt": "cpp/NVDA/copying.txt",
+      "cpp/NVDA/core.py": "cpp/NVDA/core.py",
+      "cpp/NVDA/ensureuv.ps1": "cpp/NVDA/ensureuv.ps1",
+      "cpp/NVDA/espeak.py": "cpp/NVDA/espeak.py",
+      "cpp/NVDA/inProcess.cpp": "cpp/NVDA/inProcess.cpp",
+      "cpp/NVDA/nvdaControllerInternal.cpp": "cpp/NVDA/nvdaControllerInternal.cpp",
+      "cpp/NVDA/readme.md": "cpp/NVDA/readme.md",
+      "cpp/NVDA/storage.cpp": "cpp/NVDA/storage.cpp"
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": "cpp/godot/AUTHORS.md",
+      "cpp/godot/DONORS.md": "cpp/godot/DONORS.md",
+      "cpp/godot/LICENSE.txt": "cpp/godot/LICENSE.txt",
+      "cpp/godot/editor_node.cpp": "cpp/godot/editor_node.cpp",
+      "cpp/godot/editor_node.h": "cpp/godot/editor_node.h",
+      "cpp/godot/gdscript_vm.cpp": "cpp/godot/gdscript_vm.cpp",
+      "cpp/godot/main.cpp": "cpp/godot/main.cpp",
+      "cpp/godot/main.h": "cpp/godot/main.h",
+      "cpp/godot/node.cpp": "cpp/godot/node.cpp",
+      "cpp/godot/node.h": "cpp/godot/node.h",
+      "cpp/godot/object.cpp": "cpp/godot/object.cpp",
+      "cpp/godot/object.h": "cpp/godot/object.h",
+      "cpp/godot/rendering_server_default.cpp": "cpp/godot/rendering_server_default.cpp",
+      "cpp/godot/rendering_server_default.h": "cpp/godot/rendering_server_default.h",
+      "cpp/godot/variant.cpp": "cpp/godot/variant.cpp",
+      "cpp/godot/variant.h": "cpp/godot/variant.h"
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": "cpp/mlir/flatbuffer_export.cc",
+      "cpp/mlir/glob_lit_test.bzl": "cpp/mlir/glob_lit_test.bzl",
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": "cpp/mlir/mlir_bridge_rollout_policy.cc",
+      "cpp/mlir/mlir_graph_optimization_pass.cc": "cpp/mlir/mlir_graph_optimization_pass.cc",
+      "cpp/mlir/stablehlo.cc": "cpp/mlir/stablehlo.cc",
+      "cpp/mlir/tf_mlir_opt_main.cc": "cpp/mlir/tf_mlir_opt_main.cc",
+      "cpp/mlir/tf_tfl_translate.cc": "cpp/mlir/tf_tfl_translate.cc"
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": "cpp/powertoys/FancyZones.cpp",
+      "cpp/powertoys/FancyZones.h": "cpp/powertoys/FancyZones.h",
+      "cpp/powertoys/ImageResizerExt.cpp": "cpp/powertoys/ImageResizerExt.cpp",
+      "cpp/powertoys/centralized_kb_hook.cpp": "cpp/powertoys/centralized_kb_hook.cpp",
+      "cpp/powertoys/logger.cpp": "cpp/powertoys/logger.cpp",
+      "cpp/powertoys/main.cpp": "cpp/powertoys/main.cpp",
+      "cpp/powertoys/powertoy_module.h": "cpp/powertoys/powertoy_module.h"
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp",
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "cpp/serenity_ak_siphash_cpu/SipHash.cpp"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "cpp"
+}

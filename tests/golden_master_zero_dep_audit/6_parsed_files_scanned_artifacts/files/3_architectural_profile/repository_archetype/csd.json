@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": "file_cluster_2",
+      "csd/carddemo/CRDDEMO2.csd": "file_cluster_2",
+      "csd/carddemo/CRDDEMOD.csd": "file_cluster_2",
+      "csd/carddemo/CRDDEMOM.csd": "file_cluster_2",
+      "csd/carddemo/NOTICE": "Static: Literature & Documentation",
+      "csd/carddemo/PROVENANCE.md": "Static: Literature & Documentation"
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": "file_cluster_2",
+      "csd/cbsa/PROVENANCE.md": "Static: Literature & Documentation"
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": "Static: Literature & Documentation",
+      "csd/z_sms_gateway/ZSMSCSD.csd": "file_cluster_2"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "csd"
+}

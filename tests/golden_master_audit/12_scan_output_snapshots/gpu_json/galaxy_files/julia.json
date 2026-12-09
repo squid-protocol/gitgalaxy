@@ -1,0 +1,42 @@
+{
+  "items": {
+    "julia/SOURCES.md": "30fa5ff8ebed",
+    "julia/dataframes_jl/DataFrames.jl": "d4b2139da2dc",
+    "julia/dataframes_jl/LICENSE.md": "f9069d488967",
+    "julia/dataframes_jl/abstractdataframe_io.jl": "5ba0d9ce30e4",
+    "julia/dataframes_jl/abstractdataframe_iteration.jl": "c8cc08b4baf6",
+    "julia/dataframes_jl/abstractdataframe_prettytables.jl": "146bc4e455e8",
+    "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": "b101d35002f8",
+    "julia/dataframes_jl/abstractdataframe_reshape.jl": "4e368b83b249",
+    "julia/dataframes_jl/abstractdataframe_selectionfast.jl": "5ab00ecb10dc",
+    "julia/dataframes_jl/abstractdataframe_show.jl": "1f18a4a6c1d9",
+    "julia/dataframes_jl/abstractdataframe_sort.jl": "8f067ab20ec5",
+    "julia/dataframes_jl/abstractdataframe_subset.jl": "431f64db34c5",
+    "julia/dataframes_jl/abstractdataframe_unique.jl": "397893140ea8",
+    "julia/dataframes_jl/dataframe_dataframe.jl": "f68dd5a0c46f",
+    "julia/dataframes_jl/dataframe_insertion.jl": "4614a529ead3",
+    "julia/dataframes_jl/dataframerow_dataframerow.jl": "864d371ce74e",
+    "julia/dataframes_jl/dataframerow_show.jl": "08ede7650039",
+    "julia/dataframes_jl/deprecated.jl": "0aef85dc74b6",
+    "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "d75d47526d4e",
+    "julia/dataframes_jl/groupeddataframe_complextransforms.jl": "65f3a76242cd",
+    "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "6819f0a3f1f0",
+    "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "66c2725134eb",
+    "julia/dataframes_jl/groupeddataframe_show.jl": "c16d0f1c6d41",
+    "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "9eb31498df65",
+    "julia/dataframes_jl/groupeddataframe_utils.jl": "73cee808113a",
+    "julia/dataframes_jl/join_core.jl": "90417d678933",
+    "julia/dataframes_jl/join_inplace.jl": "7bb6cce752a1",
+    "julia/dataframes_jl/other_broadcasting.jl": "104f9a085408",
+    "julia/dataframes_jl/other_index.jl": "e14eb691e6e9",
+    "julia/dataframes_jl/other_metadata.jl": "12750e4d4f5c",
+    "julia/dataframes_jl/other_names.jl": "af5468efaa6c",
+    "julia/dataframes_jl/other_precompile.jl": "627475fe0051"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "julia"
+}

@@ -1,0 +1,42 @@
+{
+  "items": {
+    "m4/curl/m4/curl-confopts.m4": "fc1f53df3163",
+    "m4/curl/m4/curl-mbedtls.m4": "9eca9b8d2699",
+    "m4/curl/m4/curl-sysconfig.m4": "9efb824ae71a",
+    "m4/curl/m4/xc-am-iface.m4": "8775690a21d2",
+    "m4/curl/m4/zz40-xc-ovr.m4": "01f846f37dd3",
+    "m4/gnucobol/configure.ac": "a6a2cde42faf",
+    "m4/gnupg_m4/gpg-error.m4": "e7346dbf9923",
+    "m4/gnupg_m4/ksba.m4": "d8757e704de4",
+    "m4/gnupg_m4/ldap.m4": "4ec27c03a836",
+    "m4/gnupg_m4/libassuan.m4": "9c59c1e6ef3c",
+    "m4/gnupg_m4/libgcrypt.m4": "543dbc7ec7aa",
+    "m4/gnupg_m4/npth.m4": "c4e88f950d25",
+    "m4/gnupg_m4/ntbtls.m4": "a8f299146b01",
+    "m4/gnupg_m4/readline.m4": "7b5962114f6a",
+    "m4/gnupg_m4/socklen.m4": "1614a05af883",
+    "m4/libffi_racket/acinclude.m4": "4be01e32db0e",
+    "m4/libffi_racket/configure.ac": "dfda56a3854d",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4": "426037d12d70",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_arg_bool.m4": "e9d0cbf488e2",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_attribute_syntax.m4": "9c91fc69a786",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_c_typeof.m4": "54e62e7b792a",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_cross_compile.m4": "b2a2bfefa669",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_csym.m4": "38bf5866914c",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_endian.m4": "721841fe1572",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_find_flags.m4": "10a02d3e930b",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4": "bbee874007c8",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_func_attribute.m4": "baf17b647b50",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4": "2d80a987c942",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_flagvar.m4": "a1b1ad68dd66",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_foreach.m4": "a65273e63ab3",
+    "m4/nasm_autoconf_macros/autoconf_m4_pa_libext.m4": "3970ed2a56b2",
+    "m4/nasm_autoconf_macros/configure.ac": "2fd1b9ab3240"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "m4"
+}

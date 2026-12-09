@@ -1,0 +1,205 @@
+{
+  "groups": {
+    "makefile": {
+      "makefile/SOURCES.md": []
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": [],
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": [],
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": [],
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": [],
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": [],
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": []
+    },
+    "makefile/freebsd": {
+      "makefile/freebsd/COPYRIGHT": [],
+      "makefile/freebsd/Makefile": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 23,
+          "Function Name": ".PATH",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 4,
+          "Structural Impact": 2.0
+        }
+      ]
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/docs_Makefile": [],
+      "makefile/micropython_make/extmod_extmod.mk": [],
+      "makefile/micropython_make/py_dynruntime.mk": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 247,
+          "Function Name": "clean",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 38,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 210,
+          "Structural Impact": 2.0
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 208,
+          "Function Name": "all",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 208,
+          "Structural Impact": 1.1
+        }
+      ],
+      "makefile/micropython_make/py_mkenv.mk": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 61,
+          "Function Name": "all",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 56,
+          "Structural Impact": 1.3
+        }
+      ],
+      "makefile/micropython_make/py_mkrules.mk": [
+        {
+          "Control Flow Branches": 4,
+          "Control Flow Ratio": "66.7%",
+          "End Line": 289,
+          "Function Name": "submodules",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 271,
+          "Structural Impact": 6.0
+        },
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "50.0%",
+          "End Line": 256,
+          "Function Name": "all",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 244,
+          "Structural Impact": 3.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 307,
+          "Function Name": "print-def",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 301,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 264,
+          "Function Name": "clean-prog",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 259,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 299,
+          "Function Name": "print-cfg",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 295,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 258,
+          "Function Name": "clean",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 258,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 293,
+          "Function Name": "clean",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 291,
+          "Structural Impact": 1.1
+        }
+      ],
+      "makefile/micropython_make/py_py.mk": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 280,
+          "Function Name": "FORCE",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 49,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 232,
+          "Structural Impact": 2.5
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "makefile"
+}

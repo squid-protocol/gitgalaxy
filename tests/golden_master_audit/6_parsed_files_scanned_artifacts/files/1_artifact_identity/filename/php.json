@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": "SOURCES.md"
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": "Client.php",
+      "php/guzzle/CurlFactory.php": "CurlFactory.php",
+      "php/guzzle/CurlMultiHandler.php": "CurlMultiHandler.php",
+      "php/guzzle/Middleware.php": "Middleware.php",
+      "php/guzzle/Pool.php": "Pool.php",
+      "php/guzzle/RequestException.php": "RequestException.php",
+      "php/guzzle/StreamHandler.php": "StreamHandler.php"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": "Application.php",
+      "php/laravel_core/BladeCompiler.php": "BladeCompiler.php",
+      "php/laravel_core/Collection.php": "Collection.php",
+      "php/laravel_core/Container.php": "Container.php",
+      "php/laravel_core/Facade.php": "Facade.php",
+      "php/laravel_core/LICENSE.md": "LICENSE.md",
+      "php/laravel_core/Model.php": "Model.php",
+      "php/laravel_core/Router.php": "Router.php"
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": "Can.php",
+      "php/laravel_validation_rules/LICENSE.md": "LICENSE.md"
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": "AbstractBlock.php",
+      "php/magento2/AbstractModel.php": "AbstractModel.php",
+      "php/magento2/Application.php": "Application.php",
+      "php/magento2/Http.php": "Http.php",
+      "php/magento2/Interceptor.php": "Interceptor.php",
+      "php/magento2/LICENSE.txt": "LICENSE.txt",
+      "php/magento2/Mysql.php": "Mysql.php",
+      "php/magento2/ObjectManager.php": "ObjectManager.php"
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": "Application.php",
+      "php/symfony/ContainerBuilder.php": "ContainerBuilder.php",
+      "php/symfony/EventDispatcher.php": "EventDispatcher.php",
+      "php/symfony/HttpKernel.php": "HttpKernel.php",
+      "php/symfony/Parser.php": "Parser.php",
+      "php/symfony/Request.php": "Request.php",
+      "php/symfony/Router.php": "Router.php"
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": "emoji-ccp.php"
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": "admin-ajax.php",
+      "php/wordpress/class-wp-query.php": "class-wp-query.php",
+      "php/wordpress/formatting.php": "formatting.php",
+      "php/wordpress/functions.php": "functions.php",
+      "php/wordpress/license.txt": "license.txt",
+      "php/wordpress/plugin.php": "plugin.php",
+      "php/wordpress/wp-login.php": "wp-login.php",
+      "php/wordpress/wp-settings.php": "wp-settings.php"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "php"
+}

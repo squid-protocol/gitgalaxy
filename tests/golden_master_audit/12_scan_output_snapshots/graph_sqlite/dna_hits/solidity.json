@@ -1,0 +1,39 @@
+{
+  "items": {
+    "solidity/SOURCES.md": "ff111c6ac112",
+    "solidity/openzeppelin/AccessControl.sol": "8287e948f6dd",
+    "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "07c1b002766b",
+    "solidity/openzeppelin/ERC2771Forwarder.sol": "ac669e7ef0f3",
+    "solidity/openzeppelin/Governor.sol": "f845b04ff908",
+    "solidity/openzeppelin/Proxy.sol": "c62fef45fca8",
+    "solidity/openzeppelin/ReentrancyGuard.sol": "79a5493d8f3d",
+    "solidity/openzeppelin/StorageSlot.sol": "d91f0b026bdc",
+    "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "dd93e8e21ac3",
+    "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "ceeffe63a48d",
+    "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "3bb193750a77",
+    "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "ce1a71f6a10a",
+    "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "09b957b9d6fa",
+    "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "cf1fb3c90b8a",
+    "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "4abfe757934c",
+    "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "eab54167aa14",
+    "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "dbda2588f67e",
+    "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "e6d441d7c14e",
+    "solidity/solady_utils/src_Milady.sol": "042ce00b5db2",
+    "solidity/solady_utils/src_accounts_LibEIP7702.sol": "1ffd8a547570",
+    "solidity/solady_utils/src_auth_OwnableRoles.sol": "ae3fb2b9203c",
+    "solidity/solady_utils/src_utils_Base58.sol": "cbdf899f83b6",
+    "solidity/solady_utils/src_utils_ECDSA.sol": "1859ba6b0210",
+    "solidity/solady_utils/src_utils_Initializable.sol": "28a1d31a88f5",
+    "solidity/solady_utils/src_utils_LibRLP.sol": "8e109d260f73",
+    "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "3c9cfb04dbb2",
+    "solidity/solady_utils/src_utils_SafeCastLib.sol": "47dcebf15b7c",
+    "solidity/solady_utils/src_utils_clz_LibRLP.sol": "fb389f3d789f",
+    "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "98c306e43375"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "solidity"
+}

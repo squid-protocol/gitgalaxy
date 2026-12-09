@@ -1,0 +1,225 @@
+{
+  "groups": {
+    "abap": {
+      "abap/SOURCES.md": {}
+    },
+    "abap/abap2xlsx": {
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_alv.clas.locals_def.abap": {},
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": {
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 1
+      },
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": {
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 1
+      },
+      "abap/abap2xlsx/src_zcl_excel.clas.abap": {
+        "Compute Cores": 6,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 8,
+        "Parameter Forwarders": 18
+      },
+      "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": {
+        "Compute Cores": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 5
+      },
+      "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 4
+      },
+      "abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap": {
+        "I/O & Config Routines": 1
+      },
+      "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": {
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 6
+      },
+      "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2
+      },
+      "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": {
+        "Defensive Guards": 1
+      },
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": {
+        "Compute Cores": 4,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
+      },
+      "abap/abap2xlsx/src_zcl_excel_style.clas.abap": {
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": {
+        "I/O & Config Routines": 6
+      },
+      "abap/abap2xlsx/src_zif_excel_book_protection.intf.abap": {},
+      "abap/abap2xlsx/src_zif_excel_sheet_printsettings.intf.abap": {},
+      "abap/abap2xlsx/test_cl_excel_test.clas.abap": {
+        "Compute Cores": 1
+      },
+      "abap/abap2xlsx/test_cl_excel_test.clas.testclasses.abap": {
+        "Interface Declarations": 1
+      }
+    },
+    "abap/abapGit": {
+      "abap/abapGit/package.devc.xml": {},
+      "abap/abapGit/zabapgit.prog.abap": {},
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": {
+        "Defensive Guards": 7,
+        "I/O & Config Routines": 19,
+        "Interface Declarations": 12,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 4
+      },
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 15,
+        "Parameter Forwarders": 2
+      },
+      "abap/abapGit/zcl_abapgit_http_client.clas.abap": {
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 1
+      },
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": {
+        "Compute Cores": 6,
+        "Defensive Guards": 7,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 13,
+        "Parameter Forwarders": 3
+      },
+      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": {
+        "Compute Cores": 4,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 3
+      },
+      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": {
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 2
+      }
+    },
+    "abap/abapgit_objects_core": {
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap": {},
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap": {},
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": {
+        "I/O & Config Routines": 1
+      },
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": {
+        "I/O & Config Routines": 1
+      },
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": {
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1
+      },
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": {
+        "C Struct Operations": 2,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 16,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": {
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1
+      },
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": {
+        "C Struct Operations": 1,
+        "I/O & Config Routines": 28,
+        "Interface Declarations": 4
+      },
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": {
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 4
+      },
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": {
+        "C Struct Operations": 1,
+        "I/O & Config Routines": 11,
+        "Interface Declarations": 1
+      }
+    },
+    "abap/abapgit_ui_pages": {
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 2
+      },
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": {
+        "Compute Cores": 3,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 8,
+        "Parameter Forwarders": 4
+      },
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": {
+        "Compute Cores": 1,
+        "Defensive Guards": 4,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 1
+      },
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": {
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2
+      },
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": {
+        "I/O & Config Routines": 6,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 3
+      },
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": {
+        "Compute Cores": 4,
+        "I/O & Config Routines": 8,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 2
+      },
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 5,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 3
+      },
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": {
+        "Many-Argument Workhorses": 1
+      },
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": {
+        "Compute Cores": 5,
+        "Defensive Guards": 4,
+        "I/O & Config Routines": 9,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 14,
+        "Parameter Forwarders": 7
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "abap"
+}

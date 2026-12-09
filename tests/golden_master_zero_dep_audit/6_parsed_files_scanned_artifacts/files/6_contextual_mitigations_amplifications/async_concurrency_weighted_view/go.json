@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "go/core": {
+      "go/core/mgc.go": 18,
+      "go/core/server.go": 57
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": 15,
+      "go/kubernetes/generic.go": 12,
+      "go/kubernetes/kubelet.go": 12,
+      "go/kubernetes/replica_set.go": 37
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "go"
+}

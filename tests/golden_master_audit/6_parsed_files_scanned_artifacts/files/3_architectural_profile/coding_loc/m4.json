@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "m4": {
+      "m4/SOURCES.md": 0
+    },
+    "m4/curl": {
+      "m4/curl/COPYING": 0,
+      "m4/curl/configure.ac": 4237
+    },
+    "m4/curl/m4": {
+      "m4/curl/m4/curl-confopts.m4": 375,
+      "m4/curl/m4/curl-mbedtls.m4": 70,
+      "m4/curl/m4/curl-sysconfig.m4": 21,
+      "m4/curl/m4/xc-am-iface.m4": 19,
+      "m4/curl/m4/zz40-xc-ovr.m4": 338
+    },
+    "m4/gnucobol": {
+      "m4/gnucobol/COPYING": 0,
+      "m4/gnucobol/configure.ac": 2144
+    },
+    "m4/gnupg_m4": {
+      "m4/gnupg_m4/COPYING": 0,
+      "m4/gnupg_m4/gpg-error.m4": 158,
+      "m4/gnupg_m4/ksba.m4": 171,
+      "m4/gnupg_m4/ldap.m4": 61,
+      "m4/gnupg_m4/libassuan.m4": 187,
+      "m4/gnupg_m4/libgcrypt.m4": 184,
+      "m4/gnupg_m4/npth.m4": 114,
+      "m4/gnupg_m4/ntbtls.m4": 133,
+      "m4/gnupg_m4/readline.m4": 42,
+      "m4/gnupg_m4/socklen.m4": 38
+    },
+    "m4/libffi_racket": {
+      "m4/libffi_racket/acinclude.m4": 241,
+      "m4/libffi_racket/configure.ac": 334
+    },
+    "m4/nasm_autoconf_macros": {
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4": 32,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_arg_bool.m4": 10,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_attribute_syntax.m4": 3,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_c_typeof.m4": 26,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_cross_compile.m4": 24,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_csym.m4": 5,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_endian.m4": 45,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_flags.m4": 6,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4": 9,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_func_attribute.m4": 62,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4": 25,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_flagvar.m4": 14,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_foreach.m4": 10,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_libext.m4": 14,
+      "m4/nasm_autoconf_macros/configure.ac": 216
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Coding LOC"
+  ],
+  "shard": "m4"
+}

@@ -1,0 +1,80 @@
+{
+  "groups": {
+    "swift": {
+      "swift/SOURCES.md": "0.0%"
+    },
+    "swift/alamofire": {
+      "swift/alamofire/AFError.swift": "20.2%",
+      "swift/alamofire/Alamofire.podspec": "0.0%",
+      "swift/alamofire/Package.swift": "0.0%",
+      "swift/alamofire/ParameterEncoder.swift": "14.9%",
+      "swift/alamofire/Request.swift": "12.7%",
+      "swift/alamofire/Response.swift": "4.6%",
+      "swift/alamofire/Session.swift": "6.2%"
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": "2.4%",
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": "16.7%",
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": "23.2%",
+      "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": "25.0%",
+      "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": "0.0%",
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": "9.1%",
+      "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": "0.0%",
+      "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": "15.0%",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": "0.0%",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": "12.5%",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": "8.8%",
+      "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": "25.0%"
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/LICENSE.txt": "0.0%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": "8.2%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": "12.9%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": "21.7%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": "20.0%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": "11.9%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": "21.2%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": "34.2%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": "17.1%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": "16.7%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": "10.4%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": "8.3%",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": "10.5%"
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/LICENSE.txt": "0.0%",
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": "0.0%",
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": "4.6%",
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": "19.5%",
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": "20.7%",
+      "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": "0.0%",
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": "12.9%",
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": "9.2%",
+      "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": "0.0%",
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": "0.0%",
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": "1.5%",
+      "swift/swift_nio_core/Sources_NIO_Exports.swift": "0.0%",
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": "3.3%"
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": "6.4%",
+      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": "0.0%",
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": "4.3%",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": "18.8%",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "10.2%",
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "13.4%",
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": "1.9%",
+      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": "0.0%",
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": "0.0%",
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": "14.6%",
+      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": "7.7%",
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": "0.0%"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Control Flow Ratio"
+  ],
+  "shard": "swift"
+}

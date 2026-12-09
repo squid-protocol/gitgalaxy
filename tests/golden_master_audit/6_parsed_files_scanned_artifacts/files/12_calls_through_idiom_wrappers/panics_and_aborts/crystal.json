@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": {
+        "Literal Sites": 16,
+        "Wrapped Sites": 2
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "panics_and_aborts"
+  ],
+  "shard": "crystal"
+}

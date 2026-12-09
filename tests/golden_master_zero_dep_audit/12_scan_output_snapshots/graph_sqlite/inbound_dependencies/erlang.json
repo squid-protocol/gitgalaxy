@@ -1,0 +1,12 @@
+{
+  "items": {
+    "erlang/cowboy_http_server/cowboy_middleware.erl": "de65740d014e",
+    "erlang/ranch_socket_pool/ranch_protocol.erl": "d82e937d1e53"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "erlang"
+}

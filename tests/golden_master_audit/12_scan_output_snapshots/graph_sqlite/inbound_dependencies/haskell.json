@@ -1,0 +1,11 @@
+{
+  "items": {
+    "haskell/pandoc/Options.hs": "d8a982311539"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "haskell"
+}

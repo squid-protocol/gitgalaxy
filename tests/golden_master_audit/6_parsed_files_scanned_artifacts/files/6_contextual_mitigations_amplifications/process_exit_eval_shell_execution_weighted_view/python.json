@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "python/fastapi/tests": {
+      "python/fastapi/tests/test_fastapi_cli.py": 0
+    },
+    "python/numpy": {
+      "python/numpy/crackfortran.py": 1
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Process Exit, Eval & Shell Execution (Weighted View)"
+  ],
+  "shard": "python"
+}

@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": 0
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": 0,
+      "matlab/eeglab/eeg_eval.m": 42,
+      "matlab/eeglab/eeglab.m": 511,
+      "matlab/eeglab/eegobj.m": 2,
+      "matlab/eeglab/pop_loadset.m": 140,
+      "matlab/eeglab/runica.m": 437,
+      "matlab/eeglab/supergui.m": 156
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": 0,
+      "matlab/fieldtrip_core/ft_analysispipeline.m": 215,
+      "matlab/fieldtrip_core/ft_annotate.m": 5,
+      "matlab/fieldtrip_core/ft_anonymizedata.m": 95,
+      "matlab/fieldtrip_core/ft_appenddata.m": 75,
+      "matlab/fieldtrip_core/ft_appendfreq.m": 27,
+      "matlab/fieldtrip_core/ft_appendlayout.m": 99,
+      "matlab/fieldtrip_core/ft_appendsens.m": 80,
+      "matlab/fieldtrip_core/ft_appendsource.m": 78,
+      "matlab/fieldtrip_core/ft_appendspike.m": 28,
+      "matlab/fieldtrip_core/ft_appendtimelock.m": 27
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": 0,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": 36,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 212,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 48,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 158,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 62,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": 87,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": 43,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 5,
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": 32,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": 3,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 28,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 24
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "State Mutation"
+  ],
+  "shard": "matlab"
+}

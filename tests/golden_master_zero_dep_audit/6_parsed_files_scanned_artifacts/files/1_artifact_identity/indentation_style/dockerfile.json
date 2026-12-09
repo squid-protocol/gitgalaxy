@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "dockerfile": {
+      "dockerfile/SOURCES.md": "Neutral / No Indentation"
+    },
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/buildargs.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/builder.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/builder_windows.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/copy.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/copy_test.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/evaluator.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/imageprobe.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/internals.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/internals_test.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/metrics.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": "Tabs",
+      "dockerfile/moby/builder/dockerfile/utils_test.go": "Tabs"
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/archive.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/detect.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/detect_test.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/filehash.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/git.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/mimetype.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/mimetype_test.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/remote.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/remote_test.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/utils_test.go": "Tabs"
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": "Tabs"
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "Neutral / No Indentation",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": "Tabs"
+    },
+    "dockerfile/moby/builder/remotecontext/urlutil": {
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": "Tabs",
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": "Tabs"
+    },
+    "dockerfile/moby/test_targets": {
+      "dockerfile/moby/test_targets/daemon.Dockerfile": "Spaces",
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": "Spaces",
+      "dockerfile/moby/test_targets/syscall.Dockerfile": "Tabs",
+      "dockerfile/moby/test_targets/windows.Dockerfile": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "dockerfile"
+}

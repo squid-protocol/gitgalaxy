@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "abap/abap2xlsx": {
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": "33 instances",
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": "2 instances",
+      "abap/abap2xlsx/src_zcl_excel.clas.abap": "33 instances",
+      "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": "1 instances",
+      "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": "56 instances",
+      "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": "4 instances",
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": "20 instances",
+      "abap/abap2xlsx/src_zcl_excel_style.clas.abap": "4 instances",
+      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": "22 instances"
+    },
+    "abap/abapGit": {
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": "65 instances",
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": "57 instances",
+      "abap/abapGit/zcl_abapgit_http_client.clas.abap": "3 instances",
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": "80 instances",
+      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": "11 instances",
+      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": "6 instances"
+    },
+    "abap/abapgit_objects_core": {
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": "70 instances",
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": "7 instances",
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": "35 instances",
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": "6 instances"
+    },
+    "abap/abapgit_ui_pages": {
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": "26 instances",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": "46 instances",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": "19 instances",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": "2 instances",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": "26 instances",
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": "56 instances",
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": "2 instances",
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": "17 instances",
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": "83 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "abap"
+}

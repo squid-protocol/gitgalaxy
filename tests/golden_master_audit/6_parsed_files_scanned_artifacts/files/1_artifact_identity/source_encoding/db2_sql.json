@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "db2_sql": {
+      "db2_sql/SOURCES.md": "utf-8"
+    },
+    "db2_sql/carddemo_ddl": {
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_AUTHFRDS.ddl": "utf-8",
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_XAUTHFRD.ddl": "utf-8",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYCAT.ddl": "utf-8",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYPE.ddl": "utf-8",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYCAT.ddl": "utf-8",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYPE.ddl": "utf-8"
+    },
+    "db2_sql/db2unit": {
+      "db2_sql/db2unit/00-Prereqs.sql": "utf-8",
+      "db2_sql/db2unit/01-ObjectsAdmin.sql": "utf-8",
+      "db2_sql/db2unit/02-Objects.sql": "utf-8",
+      "db2_sql/db2unit/03-Headers.sql": "utf-8",
+      "db2_sql/db2unit/06-AssertsNoMessage.sql": "utf-8",
+      "db2_sql/db2unit/07-Version.sql": "utf-8",
+      "db2_sql/db2unit/98-Clean.sql": "utf-8",
+      "db2_sql/db2unit/99-CleanAdmin.sql": "utf-8",
+      "db2_sql/db2unit/LICENSE.txt": "utf-8",
+      "db2_sql/db2unit/PROVENANCE.md": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "db2_sql"
+}

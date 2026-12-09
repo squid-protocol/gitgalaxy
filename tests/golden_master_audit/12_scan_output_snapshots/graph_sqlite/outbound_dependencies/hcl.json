@@ -1,0 +1,18 @@
+{
+  "items": {
+    "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": "dabbef43627b",
+    "hcl/terraform_aws_vpc/examples_complete_main.tf": "726ef464d42a",
+    "hcl/terraform_aws_vpc/examples_flow-log_main.tf": "abb2b17bd4e0",
+    "hcl/terraform_aws_vpc/examples_ipam_main.tf": "fc31ad4b4c06",
+    "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": "fc31ad4b4c06",
+    "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": "fc31ad4b4c06",
+    "hcl/terraform_aws_vpc/examples_issues_main.tf": "dabbef43627b",
+    "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": "dabbef43627b"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "hcl"
+}

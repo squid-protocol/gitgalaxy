@@ -1,0 +1,292 @@
+{
+  "groups": {
+    "yaml/black_action": {
+      "yaml/black_action/action.yml": {
+        "black@50": "I/O & Config Routines"
+      }
+    },
+    "yaml/moby_workflows": {
+      "yaml/moby_workflows/arm64.yml": {
+        "Check artifacts@67": "I/O & Config Routines",
+        "Create summary@180": "I/O & Config Routines",
+        "Create summary@285": "I/O & Config Routines",
+        "Install teststat@176": "I/O & Config Routines",
+        "Install teststat@281": "I/O & Config Routines",
+        "List artifacts@63": "I/O & Config Routines",
+        "Prepare reports@130": "I/O & Config Routines",
+        "Prepare reports@226": "I/O & Config Routines",
+        "Test daemon logs@246": "I/O & Config Routines",
+        "Test@126": "I/O & Config Routines",
+        "Test@219": "I/O & Config Routines"
+      },
+      "yaml/moby_workflows/buildkit.yml": {
+        "Add binaries to PATH@338": "I/O & Config Routines",
+        "Add buildctl to binaries@233": "I/O & Config Routines",
+        "Build base image@210": "I/O & Config Routines",
+        "Build binaries@218": "I/O & Config Routines",
+        "BuildKit ref@113": "I/O & Config Routines",
+        "BuildKit ref@319": "I/O & Config Routines",
+        "Copy artifacts@238": "I/O & Config Routines",
+        "Docker info@206": "I/O & Config Routines",
+        "Env@190": "I/O & Config Routines",
+        "Moby - Init@194": "I/O & Config Routines",
+        "Prepare@296": "I/O & Config Routines",
+        "Prepare@88": "I/O & Config Routines",
+        "Test Prep@343": "I/O & Config Routines",
+        "Test@156": "I/O & Config Routines",
+        "Test@360": "I/O & Config Routines",
+        "Update daemon.json@141": "I/O & Config Routines",
+        "run@182": "I/O & Config Routines"
+      },
+      "yaml/moby_workflows/ci.yml": {
+        "Check artifacts@126": "I/O & Config Routines",
+        "Check artifacts@63": "I/O & Config Routines",
+        "Create matrix@80": "I/O & Config Routines",
+        "List artifacts@122": "I/O & Config Routines",
+        "List artifacts@59": "I/O & Config Routines",
+        "Prepare@103": "I/O & Config Routines",
+        "Show matrix@86": "I/O & Config Routines"
+      },
+      "yaml/moby_workflows/test.yml": {
+        "Build api module image@180": "I/O & Config Routines",
+        "Create matrix@115": "I/O & Config Routines",
+        "Create matrix@202": "I/O & Config Routines",
+        "Load dev image@158": "I/O & Config Routines",
+        "Prepare@224": "I/O & Config Routines",
+        "Prepare@50": "I/O & Config Routines",
+        "Show matrix@121": "I/O & Config Routines",
+        "Show matrix@208": "I/O & Config Routines",
+        "Validate swagger@184": "I/O & Config Routines",
+        "Validate@162": "I/O & Config Routines",
+        "run@170": "I/O & Config Routines",
+        "script@133": "State Mutators"
+      },
+      "yaml/moby_workflows/validate-pr.yml": {
+        "Check changelog description@42": "I/O & Config Routines",
+        "Check release branch@81": "I/O & Config Routines",
+        "Missing `area/` label@21": "I/O & Config Routines",
+        "Missing `kind/` label@26": "I/O & Config Routines",
+        "OK@31": "I/O & Config Routines"
+      },
+      "yaml/moby_workflows/windows-2022.yml": {
+        "run@25": "Compute Cores"
+      },
+      "yaml/moby_workflows/windows-2025.yml": {
+        "run@29": "Compute Cores"
+      }
+    },
+    "yaml/serenity_composite_actions": {
+      "yaml/serenity_composite_actions/cache-restore_action.yml": {
+        "@132": "I/O & Config Routines",
+        "@150": "I/O & Config Routines",
+        "@69": "I/O & Config Routines",
+        "@75": "I/O & Config Routines",
+        "@98": "I/O & Config Routines"
+      },
+      "yaml/serenity_composite_actions/cache-save_action.yml": {
+        "@100": "I/O & Config Routines",
+        "@109": "I/O & Config Routines",
+        "@87": "I/O & Config Routines",
+        "run@59": "I/O & Config Routines"
+      },
+      "yaml/serenity_composite_actions/setup_action.yml": {
+        "@16": "I/O & Config Routines",
+        "@47": "I/O & Config Routines",
+        "@52": "I/O & Config Routines",
+        "@59": "I/O & Config Routines",
+        "@83": "I/O & Config Routines",
+        "@91": "I/O & Config Routines",
+        "Enable KVM group perms@75": "I/O & Config Routines"
+      }
+    },
+    "yaml/vscode_workflows": {
+      "yaml/vscode_workflows/api-proposal-version-check.yml": {
+        "Check for override comment@63": "I/O & Config Routines",
+        "Check for version changes@181": "I/O & Config Routines",
+        "Fail if version changed without override@293": "I/O & Config Routines",
+        "Get PR info@36": "I/O & Config Routines",
+        "Pass on override comment@168": "I/O & Config Routines",
+        "Post warning comment@242": "I/O & Config Routines",
+        "Re-run failed workflow on override@126": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/copilot-setup-steps.yml": {
+        "Create .build folder@114": "I/O & Config Routines",
+        "Create node_modules archive@106": "I/O & Config Routines",
+        "Download Electron and Playwright@137": "I/O & Config Routines",
+        "Download built-in extensions@128": "Interface Declarations",
+        "Extract node_modules cache@63": "I/O & Config Routines",
+        "Install build dependencies@67": "I/O & Config Routines",
+        "Install dependencies@84": "I/O & Config Routines",
+        "Prepare built-in extensions cache key@117": "I/O & Config Routines",
+        "Prepare node_modules cache key@53": "I/O & Config Routines",
+        "Setup system services@36": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/monaco-editor.yml": {
+        "Compile Editor Tests@93": "I/O & Config Routines",
+        "Compute node modules cache key@30": "I/O & Config Routines",
+        "Download Playwright@64": "I/O & Config Routines",
+        "Editor Distro & ESM@70": "I/O & Config Routines",
+        "Editor ESM sources check@73": "I/O & Config Routines",
+        "Execute npm@56": "I/O & Config Routines",
+        "Get npm cache directory path@40": "I/O & Config Routines",
+        "Install system dependencies@51": "I/O & Config Routines",
+        "Package Editor with Webpack@89": "I/O & Config Routines",
+        "Run Editor Tests@97": "I/O & Config Routines",
+        "Run Monaco Editor Checks@67": "I/O & Config Routines",
+        "Typings validation prep@77": "I/O & Config Routines",
+        "Typings validation@81": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/no-engineering-system-changes.yml": {
+        "Allow automated distro updates@24": "I/O & Config Routines",
+        "Check for engineering system changes@76": "I/O & Config Routines",
+        "Check if engineering systems were modified@14": "I/O & Config Routines",
+        "Prevent Copilot from modifying engineering systems@54": "I/O & Config Routines",
+        "Set control output variable@67": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/pr-darwin-test.yml": {
+        "Build integration tests@145": "I/O & Config Routines",
+        "Compile extensions for smoke tests@186": "I/O & Config Routines",
+        "Compile smoke tests@182": "I/O & Config Routines",
+        "Create .build folder@84": "I/O & Config Routines",
+        "Create node_modules archive@76": "I/O & Config Routines",
+        "Diagnostics after smoke test run@209": "I/O & Config Routines",
+        "Diagnostics before smoke test run@189": "I/O & Config Routines",
+        "Download Electron and Playwright@107": "I/O & Config Routines",
+        "Download built-in extensions@98": "Interface Declarations",
+        "Extract node_modules cache@44": "I/O & Config Routines",
+        "Install dependencies@48": "I/O & Config Routines",
+        "Prepare built-in extensions cache key@87": "I/O & Config Routines",
+        "Prepare node_modules cache key@34": "I/O & Config Routines",
+        "Transpile client and extensions@104": "I/O & Config Routines",
+        "🧪 Run integration tests (Browser, Webkit)@172": "I/O & Config Routines",
+        "🧪 Run integration tests (Electron)@167": "I/O & Config Routines",
+        "🧪 Run integration tests (Remote)@177": "I/O & Config Routines",
+        "🧪 Run smoke tests (Browser, Chromium)@199": "I/O & Config Routines",
+        "🧪 Run smoke tests (Electron)@194": "I/O & Config Routines",
+        "🧪 Run smoke tests (Remote)@204": "I/O & Config Routines",
+        "🧪 Run unit tests (Browser, Webkit)@138": "I/O & Config Routines",
+        "🧪 Run unit tests (Electron)@128": "I/O & Config Routines",
+        "🧪 Run unit tests (node.js)@133": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/pr-linux-cli-test.yml": {
+        "Check Rust versions@34": "I/O & Config Routines",
+        "Clippy lint@40": "I/O & Config Routines",
+        "Install Rust@21": "I/O & Config Routines",
+        "Set Rust version@27": "I/O & Config Routines",
+        "🧪 Run unit tests@44": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/pr-linux-test.yml": {
+        "Build integration tests@177": "I/O & Config Routines",
+        "Compile extensions for smoke tests@222": "I/O & Config Routines",
+        "Compile smoke tests@218": "I/O & Config Routines",
+        "Create .build folder@114": "I/O & Config Routines",
+        "Create node_modules archive@106": "I/O & Config Routines",
+        "Diagnostics after smoke test run (processes, max_user_watches, number of opened file handles)@253": "I/O & Config Routines",
+        "Diagnostics before smoke test run (processes, max_user_watches, number of opened file handles)@225": "I/O & Config Routines",
+        "Download Electron and Playwright@137": "I/O & Config Routines",
+        "Download built-in extensions@128": "Interface Declarations",
+        "Extract node_modules cache@63": "I/O & Config Routines",
+        "Install build dependencies@67": "I/O & Config Routines",
+        "Install dependencies@84": "I/O & Config Routines",
+        "Prepare built-in extensions cache key@117": "I/O & Config Routines",
+        "Prepare node_modules cache key@53": "I/O & Config Routines",
+        "Setup system services@34": "I/O & Config Routines",
+        "Transpile client and extensions@134": "I/O & Config Routines",
+        "🧪 Run integration tests (Browser, Chromium)@206": "I/O & Config Routines",
+        "🧪 Run integration tests (Electron)@199": "I/O & Config Routines",
+        "🧪 Run integration tests (Remote)@211": "I/O & Config Routines",
+        "🧪 Run smoke tests (Browser, Chromium)@241": "I/O & Config Routines",
+        "🧪 Run smoke tests (Electron)@234": "I/O & Config Routines",
+        "🧪 Run smoke tests (Remote)@246": "I/O & Config Routines",
+        "🧪 Run unit tests (Browser, Chromium)@170": "I/O & Config Routines",
+        "🧪 Run unit tests (Electron)@158": "I/O & Config Routines",
+        "🧪 Run unit tests (node.js)@165": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/pr-node-modules.yml": {
+        "Create node_modules archive@151": "I/O & Config Routines",
+        "Create node_modules archive@212": "I/O & Config Routines",
+        "Create node_modules archive@277": "I/O & Config Routines",
+        "Create node_modules archive@59": "I/O & Config Routines",
+        "Download built-in extensions@81": "Interface Declarations",
+        "Extract node_modules cache@33": "I/O & Config Routines",
+        "Install build dependencies@112": "I/O & Config Routines",
+        "Install build tools@37": "I/O & Config Routines",
+        "Install dependencies@129": "I/O & Config Routines",
+        "Install dependencies@184": "I/O & Config Routines",
+        "Install dependencies@248": "I/O & Config Routines",
+        "Install dependencies@41": "I/O & Config Routines",
+        "Prepare built-in extensions cache key@67": "I/O & Config Routines",
+        "Prepare node_modules cache key@102": "I/O & Config Routines",
+        "Prepare node_modules cache key@174": "I/O & Config Routines",
+        "Prepare node_modules cache key@23": "I/O & Config Routines",
+        "Prepare node_modules cache key@235": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/pr-win32-test.yml": {
+        "Build integration tests@157": "I/O & Config Routines",
+        "Compile extensions for smoke tests@223": "I/O & Config Routines",
+        "Compile smoke tests@218": "I/O & Config Routines",
+        "Create .build folder@91": "I/O & Config Routines",
+        "Create node_modules archive@81": "I/O & Config Routines",
+        "Diagnostics after integration test runs@206": "I/O & Config Routines",
+        "Diagnostics after smoke test run@245": "I/O & Config Routines",
+        "Diagnostics before integration test runs@182": "I/O & Config Routines",
+        "Diagnostics before smoke test run@212": "I/O & Config Routines",
+        "Download Electron and Playwright@117": "I/O & Config Routines",
+        "Download built-in extensions@107": "Interface Declarations",
+        "Extract node_modules cache@47": "I/O & Config Routines",
+        "Install dependencies@52": "I/O & Config Routines",
+        "Prepare built-in extensions cache key@95": "I/O & Config Routines",
+        "Prepare node_modules cache key@34": "I/O & Config Routines",
+        "Transpile client and extensions@113": "I/O & Config Routines",
+        "🧪 Run integration tests (Browser, Chromium)@194": "I/O & Config Routines",
+        "🧪 Run integration tests (Electron)@188": "I/O & Config Routines",
+        "🧪 Run integration tests (Remote)@200": "I/O & Config Routines",
+        "🧪 Run smoke tests (Browser, Chromium)@233": "I/O & Config Routines",
+        "🧪 Run smoke tests (Electron)@227": "I/O & Config Routines",
+        "🧪 Run smoke tests (Remote)@239": "I/O & Config Routines",
+        "🧪 Run unit tests (Browser, Chromium)@149": "I/O & Config Routines",
+        "🧪 Run unit tests (Electron)@137": "I/O & Config Routines",
+        "🧪 Run unit tests (node.js)@143": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/pr.yml": {
+        "Check cyclic dependencies@85": "I/O & Config Routines",
+        "Compile & Hygiene@80": "Interface Declarations",
+        "Create node_modules archive@68": "I/O & Config Routines",
+        "Extract node_modules cache@42": "I/O & Config Routines",
+        "Install build tools@46": "I/O & Config Routines",
+        "Install dependencies@50": "I/O & Config Routines",
+        "Prepare node_modules cache key@32": "I/O & Config Routines",
+        "Type check /build/ scripts@76": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/screenshot-test.yml": {
+        "Build vite@49": "I/O & Config Routines",
+        "Capture screenshots@56": "I/O & Config Routines",
+        "Compare screenshots@59": "I/O & Config Routines",
+        "Install Playwright Chromium@53": "I/O & Config Routines",
+        "Install build dependencies@41": "I/O & Config Routines",
+        "Install build/vite dependencies@45": "I/O & Config Routines",
+        "Install dependencies@34": "Interface Declarations",
+        "Prepare explorer artifact@67": "I/O & Config Routines",
+        "Set check title@90": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/sessions-e2e.yml": {
+        "Install E2E test dependencies@49": "I/O & Config Routines",
+        "Install Playwright browsers@53": "I/O & Config Routines",
+        "Install build dependencies@42": "I/O & Config Routines",
+        "Install build tools@32": "I/O & Config Routines",
+        "Install dependencies@35": "Interface Declarations",
+        "Run Sessions E2E tests@56": "I/O & Config Routines",
+        "Transpile sources@46": "I/O & Config Routines"
+      },
+      "yaml/vscode_workflows/telemetry.yml": {
+        "@18": "Interface Declarations"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "yaml"
+}

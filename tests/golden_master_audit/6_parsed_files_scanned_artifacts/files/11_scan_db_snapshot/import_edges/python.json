@@ -1,0 +1,1317 @@
+{
+  "groups": {
+    "python": {
+      "python/SOURCES.md": [
+        "import:embedded_python/SOURCES.md"
+      ]
+    },
+    "python/airflow": {
+      "python/airflow/s3.py": [
+        "import:embedded_python/meow_turtle/logging.py"
+      ],
+      "python/airflow/scheduler_job_runner.py": [
+        "fcall:python/airflow/dag.py",
+        "import:embedded_python/meow_turtle/logging.py"
+      ]
+    },
+    "python/airflow_ai_providers": {
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": [
+        "fcall:python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py"
+      ]
+    },
+    "python/cython": {
+      "python/cython/CodeGeneration.py": [
+        "import:python/cython/Nodes.py"
+      ]
+    },
+    "python/fastapi/fastapi": {
+      "python/fastapi/fastapi/__init__.py": [
+        "import:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/background.py",
+        "import:python/fastapi/fastapi/datastructures.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/requests.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/websockets.py"
+      ],
+      "python/fastapi/fastapi/__main__.py": [
+        "import:python/fastapi/fastapi/cli.py"
+      ],
+      "python/fastapi/fastapi/applications.py": [
+        "import:python/fastapi/fastapi/datastructures.py",
+        "import:python/fastapi/fastapi/exception_handlers.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/logger.py",
+        "import:python/fastapi/fastapi/params.py",
+        "import:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/types.py",
+        "import:python/fastapi/fastapi/utils.py"
+      ],
+      "python/fastapi/fastapi/encoders.py": [
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/types.py"
+      ],
+      "python/fastapi/fastapi/exception_handlers.py": [
+        "import:python/fastapi/fastapi/encoders.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/utils.py",
+        "import:python/fastapi/fastapi/websockets.py"
+      ],
+      "python/fastapi/fastapi/logger.py": [
+        "import:embedded_python/meow_turtle/logging.py"
+      ],
+      "python/fastapi/fastapi/param_functions.py": [
+        "import:python/fastapi/fastapi/datastructures.py",
+        "import:python/fastapi/fastapi/params.py"
+      ],
+      "python/fastapi/fastapi/params.py": [
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/datastructures.py",
+        "import:python/fastapi/fastapi/exceptions.py"
+      ],
+      "python/fastapi/fastapi/responses.py": [
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/sse.py"
+      ],
+      "python/fastapi/fastapi/routing.py": [
+        "import:python/fastapi/fastapi/datastructures.py",
+        "import:python/fastapi/fastapi/encoders.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/params.py",
+        "import:python/fastapi/fastapi/sse.py",
+        "import:python/fastapi/fastapi/types.py",
+        "import:python/fastapi/fastapi/utils.py"
+      ],
+      "python/fastapi/fastapi/utils.py": [
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/datastructures.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/routing.py"
+      ]
+    },
+    "python/fastapi/tests": {
+      "python/fastapi/tests/main.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/twisted/http.py"
+      ],
+      "python/fastapi/tests/test_additional_properties.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_additional_properties_bool.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_additional_response_extra.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_additional_responses_bad.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_additional_responses_custom_model_in_callback.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_additional_responses_custom_validationerror.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_additional_responses_default_validationerror.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_additional_responses_response_class.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_additional_responses_router.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_additional_responses_union_duplicate_anyof.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_allow_inf_nan_in_enforcing.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_ambiguous_params.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_annotated.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_application.py": [
+        "import:python/fastapi/fastapi/testclient.py",
+        "import:python/fastapi/tests/main.py"
+      ],
+      "python/fastapi/tests/test_arbitrary_types.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_callable_endpoint.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_compat.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_computed_fields.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_custom_middleware_exception.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_custom_route_class.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_custom_schema_fields.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_custom_swagger_ui_redirect.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_datastructures.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/datastructures.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_datetime_custom_encoder.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_default_response_class.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_default_response_class_router.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_after_yield_raise.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/exceptions.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_after_yield_streaming.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_after_yield_websockets.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_cache.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_class.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_contextmanager.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/background.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_contextvars.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_duplicates.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_overrides.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_paramless.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/exceptions.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_partial.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_pep695.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_security_overrides.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_wrapped.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/concurrency.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_yield_except_httpexception.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/exceptions.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_yield_scope.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dependency_yield_scope_websockets.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_depends_hashable.py": [
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py"
+      ],
+      "python/fastapi/tests/test_deprecated_openapi_prefix.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_deprecated_responses.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_dump_json_fast_path.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_duplicate_models_openapi.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_empty_router.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_enforce_once_required_parameter.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_exception_handlers.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_extra_routes.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_fastapi_cli.py": [
+        "import:python/fastapi/fastapi/cli.py"
+      ],
+      "python/fastapi/tests/test_file_and_form_order_issue_9116.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_filter_pydantic_sub_model_pv2.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_form_default.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py"
+      ],
+      "python/fastapi/tests/test_forms_from_non_typing_sequences.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_forms_single_model.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_forms_single_param.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_generate_unique_id_function.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_generic_parameterless_depends.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_get_model_definitions_formfeed_escape.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_get_request_body.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_http_connection_injection.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/requests.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_include_route.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_include_router_defaults_overrides.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_infer_param_optionality.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_inherited_custom_class.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_invalid_path_param.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py"
+      ],
+      "python/fastapi/tests/test_invalid_sequence_param.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py"
+      ],
+      "python/fastapi/tests/test_json_type.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_jsonable_encoder.py": [
+        "import:python/fastapi/fastapi/encoders.py",
+        "import:python/fastapi/fastapi/exceptions.py"
+      ],
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_multi_body_errors.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_multi_query_errors.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_multipart_installation.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py"
+      ],
+      "python/fastapi/tests/test_no_schema_split.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_no_swagger_ui_redirect.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_openapi_cache_root_path.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_openapi_examples.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_openapi_model_description_trim_on_formfeed.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_openapi_query_parameter_extension.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_openapi_route_extensions.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_openapi_servers.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_operations_signatures.py": [
+        "import:python/fastapi/fastapi/__init__.py"
+      ],
+      "python/fastapi/tests/test_optional_file_list.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_orjson_response_class.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_param_class.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/params.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_param_in_path_and_dependency.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_param_include_in_schema.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_params_repr.py": [
+        "import:python/fastapi/fastapi/params.py"
+      ],
+      "python/fastapi/tests/test_path.py": [
+        "import:python/fastapi/fastapi/testclient.py",
+        "import:python/fastapi/tests/main.py"
+      ],
+      "python/fastapi/tests/test_put_no_body.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_pydantic_v1_error.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/tests/utils.py"
+      ],
+      "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_query.py": [
+        "import:python/fastapi/fastapi/testclient.py",
+        "import:python/fastapi/tests/main.py"
+      ],
+      "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_read_with_orm_mode.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_regex_deprecated_body.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py",
+        "import:python/fastapi/tests/utils.py"
+      ],
+      "python/fastapi/tests/test_regex_deprecated_params.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py",
+        "import:python/fastapi/tests/utils.py"
+      ],
+      "python/fastapi/tests/test_repeated_cookie_headers.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_repeated_dependency_schema.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_repeated_parameter_alias.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_reponse_set_reponse_code_empty.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_request_body_parameters_media_type.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_request_param_model_by_alias.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_required_noneable.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_response_by_alias.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_response_change_status_code.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_response_class_no_mediatype.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_response_code_no_body.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_response_dependency.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/background.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_response_model_as_return_annotation.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_response_model_data_filter.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_response_model_default_factory.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_response_model_include_exclude.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_response_model_invalid.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py"
+      ],
+      "python/fastapi/tests/test_response_model_sub_types.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_return_none_stringified_annotations.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py",
+        "import:python/twisted/http.py"
+      ],
+      "python/fastapi/tests/test_route_scope.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_router_circular_import.py": [
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py"
+      ],
+      "python/fastapi/tests/test_router_events.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_router_prefix_with_template.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_router_redirect_slashes.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_schema_compat_pydantic_v2.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py",
+        "import:python/fastapi/tests/utils.py"
+      ],
+      "python/fastapi/tests/test_schema_extra_examples.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_schema_ref_pydantic_v2.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_api_key_cookie.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_api_key_cookie_description.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_api_key_cookie_optional.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_api_key_header.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_api_key_header_description.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_api_key_header_optional.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_api_key_query.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_api_key_query_description.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_api_key_query_optional.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_base.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_base_description.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_base_optional.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_basic_optional.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_basic_realm.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_basic_realm_description.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_bearer.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_bearer_description.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_bearer_optional.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_digest.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_digest_description.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_http_digest_optional.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_oauth2.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_description.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_scopes_openapi.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_scopes_openapi_simple.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_oauth2_optional.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_oauth2_optional_description.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_oauth2_password_bearer_optional.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_oauth2_password_bearer_optional_description.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_openid_connect.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_openid_connect_description.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_openid_connect_optional.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_scopes.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_scopes_dont_propagate.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_security_scopes_sub_dependency.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_serialize_response.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_serialize_response_dataclass.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_serialize_response_model.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py"
+      ],
+      "python/fastapi/tests/test_skip_defaults.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_sse.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py",
+        "import:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/sse.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_starlette_exception.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_starlette_urlconvertors.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_stream_bare_type.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_stream_cancellation.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/responses.py"
+      ],
+      "python/fastapi/tests/test_stream_json_validation_error.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_strict_content_type_app_level.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_strict_content_type_nested.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_strict_content_type_router_level.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_stringified_annotation_dependency.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_stringified_annotation_dependency_py314.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py",
+        "import:python/fastapi/tests/utils.py"
+      ],
+      "python/fastapi/tests/test_stringified_annotations_simple.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py",
+        "import:python/fastapi/tests/utils.py"
+      ],
+      "python/fastapi/tests/test_swagger_ui_init_oauth.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_top_level_security_scheme_in_openapi.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_tuples.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_typing_python39.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py",
+        "import:python/fastapi/tests/utils.py"
+      ],
+      "python/fastapi/tests/test_union_body.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_union_body_discriminator.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_union_body_discriminator_annotated.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_union_forms.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_union_inherited_body.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_validate_response.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_validate_response_dataclass.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_validation_error_context.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_vibe.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/exceptions.py"
+      ],
+      "python/fastapi/tests/test_webhooks_security.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_wrapped_method_forward_reference.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py",
+        "import:python/fastapi/tests/__init__.py"
+      ],
+      "python/fastapi/tests/test_ws_dependencies.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ],
+      "python/fastapi/tests/test_ws_router.py": [
+        "fcall:python/fastapi/fastapi/applications.py",
+        "fcall:python/fastapi/fastapi/param_functions.py",
+        "fcall:python/fastapi/fastapi/routing.py",
+        "import:python/fastapi/fastapi/__init__.py",
+        "import:python/fastapi/fastapi/testclient.py"
+      ]
+    },
+    "python/homeassistant_ble_integrations": {
+      "python/homeassistant_ble_integrations/aranet___init__.py": [
+        "import:embedded_python/meow_turtle/logging.py"
+      ],
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": [
+        "import:embedded_python/meow_turtle/logging.py"
+      ]
+    },
+    "python/numpy": {
+      "python/numpy/_linalg.py": [
+        "import:python/numpy/__init__.py"
+      ],
+      "python/numpy/cfuncs.py": [
+        "import:python/numpy/__init__.py"
+      ],
+      "python/numpy/core.py": [
+        "import:python/numpy/__init__.py"
+      ],
+      "python/numpy/crackfortran.py": [
+        "import:python/numpy/__init__.py",
+        "import:python/numpy/symbolic.py"
+      ],
+      "python/numpy/func2subr.py": [
+        "import:python/numpy/__init__.py"
+      ],
+      "python/numpy/lapack_litemodule.c": [
+        "fcall:c/cpython/dictobject.c"
+      ],
+      "python/numpy/testutils.py": [
+        "import:python/numpy/__init__.py",
+        "import:python/numpy/core.py"
+      ]
+    },
+    "python/scikit-learn_examples": {
+      "python/scikit-learn_examples/linear_model_plot_nnls.py": [
+        "import:python/numpy/__init__.py"
+      ],
+      "python/scikit-learn_examples/svm_plot_custom_kernel.py": [
+        "import:python/numpy/__init__.py"
+      ]
+    },
+    "python/thealgorithms_machine_learning": {
+      "python/thealgorithms_machine_learning/logistic_regression.py": [
+        "import:python/numpy/__init__.py"
+      ],
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": [
+        "import:python/numpy/__init__.py"
+      ]
+    },
+    "python/wtfpython": {
+      "python/wtfpython/README.md": [
+        "import:python/wtfpython/mixed_tabs_and_spaces.py"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "python"
+}

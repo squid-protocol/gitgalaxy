@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": "SOURCES.md"
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": "CircleEmitter.js",
+      "javascript/cesium_particle_emitters/LICENSE.md": "LICENSE.md"
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": "fullAdder.js"
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": "LICENSE.txt",
+      "javascript/jquery/ajax.js": "ajax.js",
+      "javascript/jquery/buildFragment.js": "buildFragment.js",
+      "javascript/jquery/core.js": "core.js",
+      "javascript/jquery/css.js": "css.js",
+      "javascript/jquery/deferred.js": "deferred.js",
+      "javascript/jquery/event.js": "event.js",
+      "javascript/jquery/tokenize.js": "tokenize.js"
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": "regexp-unicode-sets.js",
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "test-crypto-dh-modp2.js",
+      "javascript/node_tls_security_tests/test-fs-lchown.js": "test-fs-lchown.js",
+      "javascript/node_tls_security_tests/test-https-host-headers.js": "test-https-host-headers.js",
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "test-tls-cert-ext-encoding.js",
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": "test-tls-psk-server.js",
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "test-tls-use-after-free-regression.js"
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": "BabelPlugin.ts",
+      "javascript/react/ReactFiberBeginWork.js": "ReactFiberBeginWork.js",
+      "javascript/react/ReactFiberWorkLoop.js": "ReactFiberWorkLoop.js",
+      "javascript/react/ReactFlightServer.js": "ReactFlightServer.js",
+      "javascript/react/ReactSymbols.js": "ReactSymbols.js",
+      "javascript/react/build.js": "build.js"
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": "extract-errors.js"
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": "BufferGeometry.js",
+      "javascript/threejs/Editor.js": "Editor.js",
+      "javascript/threejs/GLTFLoader.js": "GLTFLoader.js",
+      "javascript/threejs/Matrix4.js": "Matrix4.js",
+      "javascript/threejs/Nodes.js": "Nodes.js",
+      "javascript/threejs/WebGLProgram.js": "WebGLProgram.js",
+      "javascript/threejs/WebGLRenderer.js": "WebGLRenderer.js"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "javascript"
+}

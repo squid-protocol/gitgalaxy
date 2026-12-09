@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "protobuf": {
+      "protobuf/SOURCES.md": 0
+    },
+    "protobuf/baseline": {
+      "protobuf/baseline/control.proto": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Time & Date Logic"
+  ],
+  "shard": "protobuf"
+}

@@ -1,0 +1,63 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": {}
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": {
+        "Annotated & Test Methods": 15
+      },
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": {},
+      "xml/apex/IterationRecipes_Tests.cls": {
+        "Annotated & Test Methods": 3
+      },
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": {},
+      "xml/apex/LICENSE.md": {},
+      "xml/apex/ListSortingRecipes_Tests.cls": {
+        "Annotated & Test Methods": 3,
+        "I/O & Config Routines": 1
+      },
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": {}
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": {},
+      "xml/jenkins/XStreamDOMTest.data1.xml": {},
+      "xml/jenkins/XStreamDOMTest.data2.xml": {},
+      "xml/jenkins/excludesFilter.xml": {}
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": {}
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": {},
+      "xml/odoo/views/test_orm_views.xml": {},
+      "xml/odoo/views/views.xml": {}
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": {},
+      "xml/powertoys/MainWindow.xaml.cs": {
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 1
+      }
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": {}
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": {}
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": {}
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": {}
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "xml"
+}

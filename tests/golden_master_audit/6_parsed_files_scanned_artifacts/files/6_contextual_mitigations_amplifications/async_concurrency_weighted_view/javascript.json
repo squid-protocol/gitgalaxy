@@ -1,0 +1,24 @@
+{
+  "groups": {
+    "javascript/jquery": {
+      "javascript/jquery/ajax.js": 13,
+      "javascript/jquery/deferred.js": 13
+    },
+    "javascript/react": {
+      "javascript/react/ReactFiberWorkLoop.js": 7,
+      "javascript/react/ReactFlightServer.js": 103,
+      "javascript/react/build.js": 21
+    },
+    "javascript/threejs": {
+      "javascript/threejs/Editor.js": 8,
+      "javascript/threejs/GLTFLoader.js": 400,
+      "javascript/threejs/WebGLRenderer.js": 10
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "javascript"
+}

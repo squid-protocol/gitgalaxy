@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "apex/apex-recipes": {
+      "apex/apex-recipes/QueueableRecipes.cls": "2 instances",
+      "apex/apex-recipes/SOQLRecipes.cls": "2 instances",
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": "10 instances"
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": "2 instances",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "18 instances",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "13 instances",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "13 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "apex"
+}

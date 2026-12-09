@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "hlo": {
+      "hlo/SOURCES.md": "Neutral / No Indentation"
+    },
+    "hlo/xla/gpu_emitters": {
+      "hlo/xla/gpu_emitters/f4e2m1fn_intrinsics.hlo": "Spaces",
+      "hlo/xla/gpu_emitters/reduction_groups_two_in_same_group.hlo": "Spaces",
+      "hlo/xla/gpu_emitters/side_output.hlo": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "hlo"
+}

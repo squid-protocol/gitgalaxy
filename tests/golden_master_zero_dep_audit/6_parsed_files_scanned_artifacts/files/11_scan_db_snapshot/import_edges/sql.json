@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "sql/baseline": {
+      "sql/baseline/schema.php": [
+        "fcall:php/wordpress/formatting.php",
+        "fcall:php/wordpress/functions.php",
+        "fcall:php/wordpress/plugin.php"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "sql"
+}

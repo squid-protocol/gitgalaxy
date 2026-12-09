@@ -1,0 +1,29 @@
+{
+  "items": {
+    "fsharp/giraffe_web/Auth.fs": "406a076e3481",
+    "fsharp/giraffe_web/Core.fs": "794d06a4f199",
+    "fsharp/giraffe_web/Csrf.fs": "d66c66aa8568",
+    "fsharp/giraffe_web/DateTimeExtensions.fs": "c26fdee0ac62",
+    "fsharp/giraffe_web/EndpointRouting.fs": "bfed2740bfb4",
+    "fsharp/giraffe_web/FormatExpressions.fs": "3344afbe0f85",
+    "fsharp/giraffe_web/Helpers.fs": "fdc0ef9a0409",
+    "fsharp/giraffe_web/HttpContextExtensions.fs": "238ef6e9a7f6",
+    "fsharp/giraffe_web/Json.fs": "d02b0ae6943f",
+    "fsharp/giraffe_web/Middleware.fs": "3d69320a92bb",
+    "fsharp/giraffe_web/ModelParser.fs": "fc1d55aaa3cf",
+    "fsharp/giraffe_web/Negotiation.fs": "949873908687",
+    "fsharp/giraffe_web/Preconditional.fs": "15d481176c2f",
+    "fsharp/giraffe_web/RequestLimitation.fs": "5b4ea7df115e",
+    "fsharp/giraffe_web/ResponseCaching.fs": "74156d38f406",
+    "fsharp/giraffe_web/Routing.fs": "101d34e936d0",
+    "fsharp/giraffe_web/ShortGuid.fs": "9b911a5030e3",
+    "fsharp/giraffe_web/Streaming.fs": "54f5a6272ec5",
+    "fsharp/giraffe_web/Xml.fs": "ad0654242e9d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "fsharp"
+}

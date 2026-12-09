@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "td": {
+      "td/SOURCES.md": "None Detected"
+    },
+    "td/tensorflow/compiler/mlir/tfrt": {
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": "None Detected",
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": "None Detected"
+    },
+    "td/tensorflow/core/ir": {
+      "td/tensorflow/core/ir/dialect.td": "None Detected",
+      "td/tensorflow/core/ir/ops.td": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "td"
+}

@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "dockerfile": {
+      "dockerfile/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/buildargs.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": "Large Core Modules",
+      "dockerfile/moby/builder/dockerfile/builder.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": "Data / Markup / Trivial",
+      "dockerfile/moby/builder/dockerfile/builder_windows.go": "Type Conversions Files",
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/dockerfile/copy.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/dockerfile/copy_test.go": "Large Core Modules",
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": "Declarative / Non-Code",
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": "Type Conversions Files",
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": "Compute Cores Files",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "Large Core Modules",
+      "dockerfile/moby/builder/dockerfile/evaluator.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": "Parameter Forwarders Files",
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": "State Mutators Files",
+      "dockerfile/moby/builder/dockerfile/imageprobe.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/dockerfile/internals.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": "Large Core Modules",
+      "dockerfile/moby/builder/dockerfile/internals_test.go": "Interface Declarations Files",
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": "Many-Argument Workhorses Files",
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": "Large Core Modules",
+      "dockerfile/moby/builder/dockerfile/metrics.go": "Large Core Modules",
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": "Parameter Forwarders Files",
+      "dockerfile/moby/builder/dockerfile/utils_test.go": "Type Conversions Files"
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/archive.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/remotecontext/detect.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/remotecontext/detect_test.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/remotecontext/filehash.go": "State Mutators Files",
+      "dockerfile/moby/builder/remotecontext/git.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/remotecontext/mimetype.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/remotecontext/mimetype_test.go": "State Mutators Files",
+      "dockerfile/moby/builder/remotecontext/remote.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/remotecontext/remote_test.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/remotecontext/utils_test.go": "Type Conversions Files"
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": "State Mutators Files"
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": "Compute Cores Files",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": "Interface Declarations Files",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "Data / Markup / Trivial",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "Large Core Modules (2)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "Large Core Modules (3)",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": "Interface Declarations Files"
+    },
+    "dockerfile/moby/builder/remotecontext/urlutil": {
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": "Compute Cores Files",
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": "Compute Cores Files"
+    },
+    "dockerfile/moby/test_targets": {
+      "dockerfile/moby/test_targets/daemon.Dockerfile": "Large Core Modules",
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": "Large Core Modules",
+      "dockerfile/moby/test_targets/syscall.Dockerfile": "Large Core Modules (3)",
+      "dockerfile/moby/test_targets/windows.Dockerfile": "Large Core Modules"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "dockerfile"
+}

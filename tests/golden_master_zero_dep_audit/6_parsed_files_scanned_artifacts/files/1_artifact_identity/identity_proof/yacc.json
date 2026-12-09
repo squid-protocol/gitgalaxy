@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": "Prose Extension (.md)"
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": "Metadata Anchor (COPYRIGHT)",
+      "yacc/freebsd/config.y": "Single Indicator (Internal Signature)",
+      "yacc/freebsd/jailparse.y": "Single Indicator (Internal Signature)"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": "Metadata Anchor (COPYRIGHT)",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "Single Indicator (Internal Signature)",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "Absolute Consensus (Ext + Internal Signature)",
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "Single Indicator (Internal Signature)",
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": "Absolute Consensus (Ext + Internal Signature)",
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "Single Indicator (Internal Signature)",
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "Absolute Consensus (Ext + Internal Signature)",
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "Single Indicator (Internal Signature)",
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "Absolute Consensus (Ext + Internal Signature)",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "Absolute Consensus (Ext + Internal Signature)",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "Single Indicator (Internal Signature)",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "Single Indicator (Internal Signature)",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": "Metadata Anchor (COPYING)",
+      "yacc/gnucobol_cobc/cobc_pplex.l": "Absolute Consensus (Ext + Internal Signature)",
+      "yacc/gnucobol_cobc/cobc_ppparse.y": "Single Indicator (Internal Signature)",
+      "yacc/gnucobol_cobc/cobc_scanner.l": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "Absolute Consensus (Ext + Internal Signature)",
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": "Absolute Consensus (Ext + Internal Signature)",
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "Single Indicator (Internal Signature)"
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": "Prose Extension (.md)",
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "Single Indicator (Internal Signature)",
+      "yacc/sqlite_lemon/test_lemon-test01.y": "Single Indicator (Internal Signature)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "yacc"
+}

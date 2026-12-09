@@ -1,0 +1,19 @@
+{
+  "groups": {
+    "mlir": {
+      "mlir/SOURCES.md": "None Detected"
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": "None Detected",
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": "None Detected"
+    },
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt": {
+      "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "mlir"
+}

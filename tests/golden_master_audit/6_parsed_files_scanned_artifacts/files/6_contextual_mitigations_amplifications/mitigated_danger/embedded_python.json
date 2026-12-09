@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/app.py": "1 instances",
+      "embedded_python/meow_turtle/boot.py": "2 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Danger"
+  ],
+  "shard": "embedded_python"
+}

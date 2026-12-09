@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "td": {
+      "td/SOURCES.md": 10
+    },
+    "td/tensorflow/compiler/mlir/tfrt": {
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": 550,
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": 83
+    },
+    "td/tensorflow/core/ir": {
+      "td/tensorflow/core/ir/dialect.td": 178,
+      "td/tensorflow/core/ir/ops.td": 1013
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "td"
+}

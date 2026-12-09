@@ -1,0 +1,42 @@
+{
+  "groups": {
+    "fortran/fpm_fortran": {
+      "fortran/fpm_fortran/app_main.f90": 19,
+      "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": 3,
+      "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": 3,
+      "fortran/fpm_fortran/src_fpm_environment.f90": 198,
+      "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": 15
+    },
+    "fortran/stdlib_fortran": {
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": 172
+    },
+    "fortran/wrf": {
+      "fortran/wrf/cleanCMake.sh": 37,
+      "fortran/wrf/configure_reader.py": 314,
+      "fortran/wrf/gen_be_wrapper.ksh": 9,
+      "fortran/wrf/module_configure.F": 203,
+      "fortran/wrf/module_domain.F": 1271,
+      "fortran/wrf/module_initialize_real.F": 5861,
+      "fortran/wrf/module_physics_init.F": 1470,
+      "fortran/wrf/module_sf_noahdrv.F": 2680,
+      "fortran/wrf/sourcetree.py": 173,
+      "fortran/wrf/wrf_timeseries.F": 759
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/phys_module_bl_qnsepbl.F": 830,
+      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": 665,
+      "fortran/wrf_physics/phys_module_diag_pld.F": 131,
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": 172,
+      "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F": 16,
+      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": 270,
+      "fortran/wrf_physics/phys_module_sf_myjsfc.F": 818,
+      "fortran/wrf_physics/phys_module_sf_sfcdiags.F": 36
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "fortran"
+}

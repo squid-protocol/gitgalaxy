@@ -1,0 +1,201 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": {}
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": {
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1
+      },
+      "tcl/macports_port_api/library.tcl": {
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 1
+      },
+      "tcl/macports_port_api/portactivate.tcl": {
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 1
+      },
+      "tcl/macports_port_api/portbuild.tcl": {
+        "Compute Cores": 4,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 2
+      },
+      "tcl/macports_port_api/portbump.tcl": {
+        "Compute Cores": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2
+      },
+      "tcl/macports_port_api/portchecksum.tcl": {
+        "Compute Cores": 3,
+        "Parameter Forwarders": 6
+      },
+      "tcl/macports_port_api/portclean.tcl": {
+        "Compute Cores": 1,
+        "Defensive Guards": 4,
+        "Parameter Forwarders": 1
+      },
+      "tcl/macports_port_api/portdeactivate.tcl": {
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 1
+      },
+      "tcl/macports_port_api/portdepends.tcl": {
+        "Compute Cores": 1,
+        "Parameter Forwarders": 1
+      },
+      "tcl/macports_port_api/portdestroot.tcl": {
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "tcl/macports_port_api/portdistcheck.tcl": {
+        "Compute Cores": 1
+      },
+      "tcl/macports_port_api/portdistfiles.tcl": {
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 1
+      },
+      "tcl/macports_port_api/portextract.tcl": {
+        "Compute Cores": 6,
+        "Defensive Guards": 1,
+        "Interface Declarations": 2
+      },
+      "tcl/macports_port_api/portfetch.tcl": {
+        "Compute Cores": 4,
+        "Defensive Guards": 14,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 2
+      },
+      "tcl/macports_port_api/portinstall.tcl": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "tcl/macports_port_api/portlint.tcl": {
+        "Compute Cores": 3,
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "tcl/macports_port_api/portlivecheck.tcl": {
+        "Defensive Guards": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "tcl/macports_port_api/portload.tcl": {
+        "Defensive Guards": 1
+      },
+      "tcl/macports_port_api/portmain.tcl": {
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 2
+      }
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": {
+        "Parameter Forwarders": 4
+      },
+      "tcl/macports_registry/depends.tcl": {
+        "I/O & Config Routines": 1
+      },
+      "tcl/macports_registry/entry.tcl": {
+        "I/O & Config Routines": 1
+      },
+      "tcl/macports_registry/portimage.tcl": {
+        "Compute Cores": 5,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 8,
+        "Parameter Forwarders": 1
+      },
+      "tcl/macports_registry/portuninstall.tcl": {
+        "Compute Cores": 2,
+        "Many-Argument Workhorses": 2
+      },
+      "tcl/macports_registry/receipt_flat.tcl": {
+        "Compute Cores": 10,
+        "Defensive Guards": 5,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 4
+      },
+      "tcl/macports_registry/receipt_sqlite.tcl": {
+        "Compute Cores": 5,
+        "Defensive Guards": 4,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 3
+      },
+      "tcl/macports_registry/registry.tcl": {
+        "Compute Cores": 5,
+        "Defensive Guards": 4,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 22
+      },
+      "tcl/macports_registry/registry_util.tcl": {
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 3
+      }
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": {},
+      "tcl/sqlite/README.md": {},
+      "tcl/sqlite/malloc_common.tcl": {
+        "Compute Cores": 2,
+        "Defensive Guards": 3,
+        "Interface Declarations": 11,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 16
+      },
+      "tcl/sqlite/speedtest.tcl": {},
+      "tcl/sqlite/tester.tcl": {
+        "Compute Cores": 17,
+        "Defensive Guards": 28,
+        "I/O & Config Routines": 9,
+        "Interface Declarations": 12,
+        "Many-Argument Workhorses": 12,
+        "Parameter Forwarders": 31
+      },
+      "tcl/sqlite/testrunner.tcl": {
+        "Compute Cores": 11,
+        "Defensive Guards": 6,
+        "I/O & Config Routines": 9,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 4
+      }
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": {}
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": {}
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": {}
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": {}
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": {}
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": {}
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "tcl"
+}

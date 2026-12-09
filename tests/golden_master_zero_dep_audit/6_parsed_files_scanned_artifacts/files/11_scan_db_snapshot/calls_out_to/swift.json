@@ -1,0 +1,1746 @@
+{
+  "groups": {
+    "swift/alamofire": {
+      "swift/alamofire/AFError.swift": {
+        "asAFError@239": [
+          "fatalError",
+          "message"
+        ],
+        "asAFError@247": [
+          "defaultAFError"
+        ],
+        "init@151": []
+      },
+      "swift/alamofire/ParameterEncoder.swift": {
+        "encode@159": [
+          "encode",
+          "parameterEncoderFailed",
+          "missingRequiredComponent",
+          "httpMethod",
+          "encodesParametersInURL",
+          "URLComponents",
+          "mapError",
+          "encoderFailed",
+          "get",
+          "compactMap",
+          "joinedWithAmpersands",
+          "update",
+          "contentType"
+        ],
+        "encode@38": [
+          "encode",
+          "JSONParameterEncoder",
+          "JSONEncoder"
+        ],
+        "encode@75": [
+          "encode",
+          "update",
+          "contentType",
+          "parameterEncodingFailed",
+          "jsonEncodingFailed"
+        ],
+        "encodesParametersInURL@131": [
+          "contains"
+        ],
+        "init@154": [
+          "URLEncodedFormEncoder"
+        ],
+        "init@71": [
+          "JSONEncoder"
+        ],
+        "json@103": [
+          "JSONEncoder",
+          "JSONParameterEncoder"
+        ],
+        "urlEncodedForm@209": [
+          "URLEncodedFormEncoder",
+          "URLEncodedFormParameterEncoder"
+        ]
+      },
+      "swift/alamofire/Request.swift": {
+        "==@1119": [],
+        "adapt@988": [
+          "write",
+          "Interceptor"
+        ],
+        "appendResponseSerializer@561": [
+          "write",
+          "append",
+          "async",
+          "processNextResponseSerializer",
+          "canTransitionTo",
+          "resume"
+        ],
+        "authenticate@772": [
+          "URLCredential"
+        ],
+        "authenticate@784": [],
+        "cURLDescription@1148": [
+          "append",
+          "URLProtectionSpace",
+          "credentials",
+          "cookies",
+          "isEmpty",
+          "map",
+          "joined",
+          "HTTPHeaders",
+          "replacingOccurrences",
+          "String"
+        ],
+        "cURLDescription@876": [
+          "write",
+          "async",
+          "handler"
+        ],
+        "cURLDescription@898": [],
+        "cacheResponse@854": [
+          "write",
+          "precondition"
+        ],
+        "callCURLHandlerIfNecessary@375": [
+          "write",
+          "async",
+          "handler",
+          "cURLDescription"
+        ],
+        "canTransitionTo@50": [],
+        "cancel@692": [
+          "cancel",
+          "write",
+          "canTransitionTo",
+          "async",
+          "didCancel",
+          "finish",
+          "resume",
+          "didCancelTask"
+        ],
+        "cleanup@1087": [
+          "cleanup",
+          "write",
+          "removeAll",
+          "forEach"
+        ],
+        "didAdaptInitialRequest@330": [
+          "dispatchPrecondition",
+          "onQueue",
+          "write",
+          "append",
+          "request"
+        ],
+        "didCancel@435": [
+          "dispatchPrecondition",
+          "onQueue",
+          "write",
+          "requestDidCancel"
+        ],
+        "didCancelTask@448": [
+          "dispatchPrecondition",
+          "onQueue",
+          "request"
+        ],
+        "didCompleteTask@487": [
+          "dispatchPrecondition",
+          "onQueue",
+          "write",
+          "read",
+          "forEach",
+          "request",
+          "retryOrFinish"
+        ],
+        "didCreateInitialURLRequest@300": [
+          "dispatchPrecondition",
+          "onQueue",
+          "write",
+          "append",
+          "request"
+        ],
+        "didCreateTask@388": [
+          "dispatchPrecondition",
+          "onQueue",
+          "write",
+          "append",
+          "async",
+          "handler",
+          "request"
+        ],
+        "didCreateURLRequest@360": [
+          "dispatchPrecondition",
+          "onQueue",
+          "read",
+          "async",
+          "handler",
+          "request",
+          "callCURLHandlerIfNecessary"
+        ],
+        "didFailTask@470": [
+          "dispatchPrecondition",
+          "onQueue",
+          "request"
+        ],
+        "didFailToAdaptURLRequest@345": [
+          "dispatchPrecondition",
+          "onQueue",
+          "request",
+          "callCURLHandlerIfNecessary",
+          "retryOrFinish"
+        ],
+        "didFailToCreateURLRequest@313": [
+          "dispatchPrecondition",
+          "onQueue",
+          "request",
+          "callCURLHandlerIfNecessary",
+          "retryOrFinish"
+        ],
+        "didGatherMetrics@457": [
+          "dispatchPrecondition",
+          "onQueue",
+          "write",
+          "append",
+          "request"
+        ],
+        "didResume@403": [
+          "dispatchPrecondition",
+          "onQueue",
+          "requestDidResume"
+        ],
+        "didResumeTask@412": [
+          "dispatchPrecondition",
+          "onQueue",
+          "request"
+        ],
+        "didSuspend@419": [
+          "dispatchPrecondition",
+          "onQueue",
+          "requestDidSuspend"
+        ],
+        "didSuspendTask@428": [
+          "dispatchPrecondition",
+          "onQueue",
+          "request"
+        ],
+        "downloadProgress@800": [],
+        "eventMonitor@1044": [
+          "write",
+          "CompositeEventMonitor"
+        ],
+        "finish@535": [
+          "dispatchPrecondition",
+          "onQueue",
+          "write",
+          "processNextResponseSerializer",
+          "requestDidFinish"
+        ],
+        "hash@1125": [
+          "combine"
+        ],
+        "init@276": [
+          "UUID",
+          "Protected",
+          "MutableState"
+        ],
+        "interceptor@960": [
+          "write",
+          "Interceptor"
+        ],
+        "onFinish@1071": [
+          "write",
+          "append",
+          "finishHandler"
+        ],
+        "onURLRequestCreation@915": [
+          "write",
+          "async",
+          "handler"
+        ],
+        "onURLSessionTaskCreation@940": [
+          "write",
+          "async",
+          "handler"
+        ],
+        "prepareForRetry@501": [
+          "dispatchPrecondition",
+          "onQueue",
+          "write",
+          "reset",
+          "requestIsRetrying"
+        ],
+        "processNextResponseSerializer@585": [
+          "write",
+          "async",
+          "responseSerializer",
+          "removeAll",
+          "canTransitionTo",
+          "forEach",
+          "cleanup",
+          "executeOutside"
+        ],
+        "redirect@834": [
+          "write",
+          "precondition"
+        ],
+        "reset@637": [
+          "write"
+        ],
+        "responseSerializerDidComplete@628": [
+          "write",
+          "append",
+          "processNextResponseSerializer"
+        ],
+        "resume@739": [
+          "resume",
+          "write",
+          "canTransitionTo",
+          "async",
+          "didResume",
+          "didResumeTask",
+          "readyToPerform"
+        ],
+        "retry@1015": [
+          "write",
+          "Interceptor"
+        ],
+        "retryOrFinish@515": [
+          "dispatchPrecondition",
+          "onQueue",
+          "finish",
+          "retryResult",
+          "asAFError",
+          "retryRequest"
+        ],
+        "suspend@718": [
+          "suspend",
+          "write",
+          "canTransitionTo",
+          "async",
+          "didSuspend",
+          "didSuspendTask"
+        ],
+        "task@679": [
+          "fatalError"
+        ],
+        "updateUploadProgress@656": [
+          "async",
+          "handler"
+        ],
+        "uploadProgress@817": [],
+        "withState@666": [
+          "withState"
+        ]
+      },
+      "swift/alamofire/Response.swift": {
+        "description@398": [
+          "description",
+          "indentingNewlines"
+        ],
+        "description@410": [
+          "description",
+          "indentingNewlines"
+        ],
+        "description@418": [
+          "sorted",
+          "indentingNewlines"
+        ],
+        "description@428": [
+          "compactMap",
+          "contains",
+          "String",
+          "trimmingCharacters",
+          "indentingNewlines"
+        ],
+        "indentingNewlines@449": [
+          "String",
+          "replacingOccurrences"
+        ],
+        "init@256": [],
+        "init@70": [],
+        "map@139": [
+          "map",
+          "DataResponse"
+        ],
+        "map@320": [
+          "map",
+          "DownloadResponse"
+        ],
+        "mapError@181": [
+          "mapError",
+          "DataResponse"
+        ],
+        "mapError@364": [
+          "mapError",
+          "DownloadResponse"
+        ],
+        "tryMap@162": [
+          "tryMap",
+          "DataResponse"
+        ],
+        "tryMap@344": [
+          "tryMap",
+          "DownloadResponse"
+        ],
+        "tryMapError@202": [
+          "tryMapError",
+          "DataResponse"
+        ],
+        "tryMapError@386": [
+          "tryMapError",
+          "DownloadResponse"
+        ]
+      },
+      "swift/alamofire/Session.swift": {
+        "adapter@1329": [
+          "Interceptor"
+        ],
+        "asURLRequest@284": [
+          "URLRequest",
+          "requestModifier",
+          "encode"
+        ],
+        "asURLRequest@334": [
+          "URLRequest",
+          "requestModifier",
+          "map",
+          "encode"
+        ],
+        "asURLRequest@731": [
+          "URLRequest",
+          "requestModifier"
+        ],
+        "asURLRequest@747": [
+          "asURLRequest"
+        ],
+        "cancelAllRequests@262": [
+          "forEach",
+          "cancel",
+          "async",
+          "completion"
+        ],
+        "cancelRequestsForSessionInvalidation@1452": [
+          "dispatchPrecondition",
+          "onQueue",
+          "forEach",
+          "finish",
+          "sessionInvalidated"
+        ],
+        "cleanup@1375": [
+          "remove"
+        ],
+        "createUploadable@743": [
+          "createUploadable"
+        ],
+        "credential@1445": [
+          "dispatchPrecondition",
+          "onQueue",
+          "defaultCredential"
+        ],
+        "didCompleteTask@1433": [
+          "dispatchPrecondition",
+          "onQueue",
+          "disassociateIfNecessaryAfterCompletingTask",
+          "completion"
+        ],
+        "didCreateURLRequest@1278": [
+          "didCreateURLRequest",
+          "dispatchPrecondition",
+          "onQueue",
+          "task",
+          "didCreateTask",
+          "updateStatesForTask"
+        ],
+        "didGatherMetricsForTask@1422": [
+          "dispatchPrecondition",
+          "onQueue",
+          "disassociateIfNecessaryAfterGatheringMetricsForTask"
+        ],
+        "didReceiveResumeData@1292": [
+          "dispatchPrecondition",
+          "onQueue",
+          "task",
+          "didCreateTask",
+          "updateStatesForTask"
+        ],
+        "download@602": [
+          "RequestConvertible"
+        ],
+        "download@639": [
+          "RequestEncodableConvertible"
+        ],
+        "download@668": [
+          "DownloadRequest",
+          "request",
+          "performEagerlyIfNecessary"
+        ],
+        "download@705": [
+          "DownloadRequest",
+          "resumeData",
+          "performEagerlyIfNecessary"
+        ],
+        "finishRequestsForDeinit@1347": [
+          "async",
+          "finish"
+        ],
+        "init@129": [
+          "AlamofireNotifications",
+          "precondition",
+          "DispatchQueue",
+          "CompositeEventMonitor"
+        ],
+        "init@197": [
+          "SessionDelegate",
+          "DispatchQueue",
+          "AlamofireNotifications",
+          "precondition",
+          "OperationQueue",
+          "URLSession"
+        ],
+        "perform@1156": [
+          "async",
+          "insert",
+          "performUploadRequest",
+          "performDataRequest",
+          "performDownloadRequest",
+          "performDataStreamRequest",
+          "performWebSocketRequest",
+          "fatalError",
+          "type"
+        ],
+        "performDataRequest@1186": [
+          "dispatchPrecondition",
+          "onQueue",
+          "performSetupOperations"
+        ],
+        "performDataStreamRequest@1192": [
+          "dispatchPrecondition",
+          "onQueue",
+          "performSetupOperations"
+        ],
+        "performDownloadRequest@1222": [
+          "dispatchPrecondition",
+          "onQueue",
+          "performSetupOperations",
+          "async",
+          "didReceiveResumeData"
+        ],
+        "performEagerlyIfNecessary@1147": [
+          "perform"
+        ],
+        "performSetupOperations@1233": [
+          "dispatchPrecondition",
+          "onQueue",
+          "asURLRequest",
+          "validate",
+          "async",
+          "didFailToCreateURLRequest",
+          "asAFError",
+          "createURLRequestFailed",
+          "didCreateInitialURLRequest",
+          "adapter",
+          "shouldCreateTask",
+          "didCreateURLRequest",
+          "RequestAdapterState",
+          "adapt",
+          "get",
+          "didAdaptInitialRequest",
+          "didFailToAdaptURLRequest",
+          "requestAdaptationFailed"
+        ],
+        "performUploadRequest@1207": [
+          "dispatchPrecondition",
+          "onQueue",
+          "performSetupOperations",
+          "createUploadable",
+          "async",
+          "didCreateUploadable",
+          "didFailToCreateUploadable",
+          "asAFError",
+          "createUploadableFailed"
+        ],
+        "performWebSocketRequest@1199": [
+          "dispatchPrecondition",
+          "onQueue",
+          "performSetupOperations"
+        ],
+        "readyToPerform@1365": [
+          "async",
+          "perform"
+        ],
+        "request@1416": [
+          "dispatchPrecondition",
+          "onQueue"
+        ],
+        "request@308": [
+          "RequestConvertible"
+        ],
+        "request@357": [
+          "RequestEncodableConvertible"
+        ],
+        "request@383": [
+          "DataRequest",
+          "performEagerlyIfNecessary"
+        ],
+        "retrier@1337": [
+          "Interceptor"
+        ],
+        "retryRequest@1395": [
+          "async",
+          "prepareForRetry",
+          "perform",
+          "after",
+          "retry"
+        ],
+        "retryResult@1379": [
+          "retrier",
+          "async",
+          "completion",
+          "retry",
+          "requestRetryFailed",
+          "doNotRetryWithError"
+        ],
+        "streamRequest@421": [
+          "RequestEncodableConvertible"
+        ],
+        "streamRequest@459": [
+          "RequestEncodableConvertible"
+        ],
+        "streamRequest@491": [
+          "DataStreamRequest",
+          "performEagerlyIfNecessary"
+        ],
+        "updateStatesForTask@1304": [
+          "dispatchPrecondition",
+          "onQueue",
+          "withState",
+          "resume",
+          "async",
+          "didResumeTask",
+          "suspend",
+          "didSuspendTask",
+          "cancel",
+          "didCancelTask"
+        ],
+        "upload@1006": [
+          "MultipartFormData",
+          "multipartFormData"
+        ],
+        "upload@1052": [
+          "ParameterlessRequestConvertible",
+          "MultipartUpload"
+        ],
+        "upload@1100": [
+          "MultipartUpload"
+        ],
+        "upload@1117": [
+          "Upload"
+        ],
+        "upload@1127": [
+          "UploadRequest",
+          "performEagerlyIfNecessary"
+        ],
+        "upload@769": [
+          "ParameterlessRequestConvertible"
+        ],
+        "upload@799": [
+          "data"
+        ],
+        "upload@827": [
+          "ParameterlessRequestConvertible"
+        ],
+        "upload@859": [
+          "file"
+        ],
+        "upload@889": [
+          "ParameterlessRequestConvertible"
+        ],
+        "upload@915": [
+          "stream"
+        ],
+        "upload@956": [
+          "ParameterlessRequestConvertible",
+          "MultipartFormData",
+          "multipartFormData"
+        ],
+        "webSocketRequest@510": [],
+        "webSocketRequest@530": [
+          "RequestEncodableConvertible",
+          "WebSocketRequest",
+          "performEagerlyIfNecessary"
+        ],
+        "webSocketRequest@561": [
+          "WebSocketRequest",
+          "performEagerlyIfNecessary"
+        ],
+        "withAllRequests@247": [
+          "async",
+          "action"
+        ]
+      }
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": {
+        "init@8": [
+          "ghostty_init",
+          "UInt",
+          "preconditionFailure",
+          "StateObject",
+          "App"
+        ]
+      },
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": {
+        "performDefaultImplementation@11": [
+          "validateScript",
+          "sendText"
+        ]
+      },
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": {
+        "controller@136": [
+          "first",
+          "stableID"
+        ],
+        "handleActivateWindow@178": [
+          "validateScript",
+          "makeKeyAndOrderFront",
+          "activate"
+        ],
+        "handleCloseWindow@194": [
+          "validateScript",
+          "closeWindowImmediately",
+          "close"
+        ],
+        "init@32": [
+          "stableID"
+        ],
+        "stableID@239": [
+          "ObjectIdentifier"
+        ],
+        "stableID@252": [
+          "ObjectIdentifier"
+        ],
+        "stableID@257": [
+          "ObjectIdentifier"
+        ],
+        "tabIndex@112": [
+          "firstIndex",
+          "map"
+        ],
+        "tabIsSelected@118": [],
+        "valueInTabs@82": [
+          "controller",
+          "ScriptTab"
+        ],
+        "valueInTerminals@101": [
+          "flatMap",
+          "leaves",
+          "first",
+          "map"
+        ]
+      },
+      "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": {
+        "init?@8": []
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": {
+        "<@18": [
+          "comparator"
+        ],
+        "==@22": [
+          "comparator"
+        ]
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": {
+        "setImageIfDesired@5": [
+          "NSImage"
+        ]
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": {
+        "temporaryFile@11": [
+          "appendingPathComponent",
+          "appendingPathExtension",
+          "write"
+        ],
+        "truncate@2": [
+          "prefix"
+        ]
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": {
+        "restore@31": [
+          "array",
+          "CGPoint",
+          "min",
+          "contains",
+          "max",
+          "setFrame"
+        ],
+        "save@9": [
+          "set"
+        ]
+      }
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": {
+        "valueCompletion@330": [
+          "map",
+          "shellEscapeForSingleQuotedString",
+          "joined",
+          "commonCustomCompletionCall"
+        ]
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": {
+        "argumentActionAndSetupScript@187": [
+          "map",
+          "shellEscapeForSingleQuotedString",
+          "joined",
+          "variableName",
+          "commonCustomCompletionCall"
+        ],
+        "variableName@233": [
+          "shellEscapeForVariableName"
+        ],
+        "zshEscapeForSingleQuotedDescribeCompletion@276": [
+          "replacing",
+          "shellEscapeForSingleQuotedString"
+        ],
+        "zshEscapeForSingleQuotedOptionSpec@282": [
+          "replacing",
+          "shellEscapeForSingleQuotedString"
+        ]
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": {
+        "append@44": [
+          "append"
+        ],
+        "counter@185": [
+          "Help",
+          "ArgumentDefinition",
+          "name",
+          "nullary",
+          "element",
+          "set",
+          "ArgumentSet"
+        ],
+        "errorForMissingValue@274": [
+          "argumentIndex",
+          "originalInput",
+          "Name",
+          "missingValueOrUnknownCompositeOption",
+          "InputOrigin",
+          "missingValueForOption"
+        ],
+        "first@227": [
+          "map"
+        ],
+        "firstPositional@233": [
+          "first",
+          "contains"
+        ],
+        "flag@136": [
+          "enableDisableNamePair",
+          "map",
+          "Help",
+          "ArgumentDefinition",
+          "named",
+          "nullary",
+          "updateFlag",
+          "set",
+          "ArgumentSet"
+        ],
+        "flag@73": [
+          "Help",
+          "ArgumentDefinition",
+          "name",
+          "nullary",
+          "set",
+          "ArgumentSet"
+        ],
+        "init@260": [
+          "ArgumentSet"
+        ],
+        "init@34": [],
+        "init@36": [],
+        "init@40": [
+          "joined"
+        ],
+        "next@566": [
+          "popFirst"
+        ],
+        "parse@624": [
+          "contains",
+          "ParsedValues",
+          "InputOrigin",
+          "setInitialValues",
+          "popNext",
+          "removeAll",
+          "formUnion",
+          "first",
+          "includesPassthroughArguments",
+          "unexpectedValueForOption",
+          "update",
+          "insert",
+          "parseValue",
+          "parseOptionalUnaryValue",
+          "parsePositionalValues"
+        ],
+        "parseOptionalUnaryValue@474": [
+          "peekNext",
+          "option",
+          "first",
+          "InputOrigin",
+          "nullaryHandler",
+          "formUnion",
+          "parseValue"
+        ],
+        "parsePositionalValues@529": [
+          "first",
+          "unary",
+          "firstIndex",
+          "update",
+          "argumentIndex",
+          "filter",
+          "next",
+          "popFirst",
+          "InputOrigin",
+          "preconditionFailure",
+          "originalInput",
+          "insert",
+          "SplitArguments",
+          "Array"
+        ],
+        "parseValue@293": [
+          "InputOrigin",
+          "update",
+          "formUnion",
+          "extractJoinedElement",
+          "inserting",
+          "String",
+          "popNextElementIfValue",
+          "errorForMissingValue",
+          "popNextValue",
+          "peekNext",
+          "option",
+          "first",
+          "popNextElementAsValue",
+          "initial",
+          "removeAll"
+        ],
+        "positional@239": [
+          "filter"
+        ],
+        "setInitialValues@211": [
+          "initial",
+          "InputOrigin"
+        ],
+        "subscript@64": [],
+        "updateFlag@103": [
+          "element",
+          "set",
+          "duplicateExclusiveValues",
+          "update"
+        ]
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": {
+        "<@117": [],
+        "forEach@105": [
+          "forEach"
+        ],
+        "formUnion@101": [
+          "formUnion"
+        ],
+        "init@73": [
+          "Set"
+        ],
+        "init@77": [
+          "Set"
+        ],
+        "init@81": [],
+        "init@85": [
+          "argumentIndex"
+        ],
+        "insert@89": [
+          "insert",
+          "contains"
+        ],
+        "inserting@94": [
+          "contains",
+          "insert"
+        ]
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": {
+        "element@55": [],
+        "set@37": [
+          "Element"
+        ],
+        "set@42": [
+          "formUnion"
+        ],
+        "update@59": [
+          "element",
+          "Element",
+          "InputOrigin",
+          "closure",
+          "formUnion",
+          "set"
+        ],
+        "update@73": [
+          "element",
+          "Element",
+          "InputOrigin",
+          "removeAll",
+          "closure",
+          "formUnion",
+          "set"
+        ]
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": {
+        "allArguments@33": [
+          "map",
+          "ArgumentSet",
+          "versionArgumentDefinition",
+          "append",
+          "helpArgumentDefinition"
+        ],
+        "init?@137": [],
+        "init?@191": [
+          "list",
+          "file",
+          "shellCommand"
+        ],
+        "init?@96": [
+          "KindV0",
+          "init",
+          "contains",
+          "ParsingStrategyV0",
+          "map",
+          "CompletionKindV0"
+        ],
+        "init@157": [],
+        "init@17": [],
+        "init@178": [
+          "String"
+        ],
+        "init@21": [
+          "ToolInfoV0"
+        ],
+        "init@46": [
+          "CommandInfoV0"
+        ],
+        "init@58": [
+          "preconditionFailure",
+          "dropLast",
+          "map",
+          "insert",
+          "append",
+          "allArguments",
+          "compactMap"
+        ],
+        "rendered@25": [
+          "encode"
+        ]
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": {
+        "fullText@160": [],
+        "init@17": [
+          "help",
+          "HelpGenerator",
+          "rendered",
+          "DumpHelpGenerator",
+          "map",
+          "last",
+          "CompletionsGenerator",
+          "generateCompletionScript",
+          "CommandError",
+          "userValidationError",
+          "usageMessage",
+          "joined",
+          "getPrimaryHelpName",
+          "validation",
+          "CommandParser",
+          "commandStack",
+          "other",
+          "describe",
+          "ArgumentSet",
+          "errorDescription",
+          "helpDescription",
+          "String"
+        ]
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": {
+        "describe@19": [
+          "String",
+          "type"
+        ],
+        "encode@37": [
+          "encode",
+          "JSONEncoder",
+          "insert",
+          "String"
+        ]
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": {
+        "uniquing@15": [
+          "Set",
+          "filter",
+          "insert"
+        ],
+        "uniquingAdjacentElements@25": [
+          "makeIterator",
+          "next",
+          "append"
+        ]
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": {
+        "==@34": [],
+        "addChild@27": [
+          "append"
+        ],
+        "firstChild@83": [
+          "first"
+        ],
+        "firstChild@87": [
+          "first",
+          "contains"
+        ],
+        "hash@38": [
+          "combine",
+          "ObjectIdentifier"
+        ],
+        "init@21": [],
+        "init@94": [
+          "recursiveSubcommand",
+          "contains",
+          "aliasMatchingCommand",
+          "addChild"
+        ],
+        "path@46": [
+          "predicate",
+          "sequence",
+          "reversed",
+          "insert",
+          "contains",
+          "append"
+        ],
+        "path@79": [
+          "map"
+        ]
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": {
+        "validate@35": [
+          "Mirror",
+          "init",
+          "compactMap",
+          "InputKey",
+          "argumentSet",
+          "flatMap",
+          "contains",
+          "Error"
+        ]
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": {
+        "validate@30": [
+          "Mirror",
+          "init",
+          "compactMap",
+          "InputKey",
+          "argumentSet",
+          "reduce",
+          "flatMap",
+          "filter",
+          "Error"
+        ]
+      }
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": {
+        "init@23": [
+          "readBytes"
+        ],
+        "init@42": [
+          "readString"
+        ],
+        "init@65": [
+          "readDispatchData"
+        ]
+      },
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": {
+        "==@113": [],
+        "init@101": [
+          "withUnsafeFileDescriptor",
+          "lseek",
+          "Int"
+        ],
+        "init@75": [
+          "precondition",
+          "_UInt56",
+          "UInt64"
+        ],
+        "moveReaderIndex@89": [
+          "assert"
+        ]
+      },
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": {
+        "_decodeLoop@253": [
+          "ByteBuffer",
+          "decodeLast",
+          "messageReceiver",
+          "assert",
+          "_withNonCoWBuffer",
+          "_postDecodeCheck"
+        ],
+        "_postDecodeCheck@345": [
+          "PayloadTooLargeError",
+          "shouldReclaimBytes",
+          "discardReadBytes"
+        ],
+        "_withNonCoWBuffer@236": [
+          "body"
+        ],
+        "append@226": [
+          "writeBuffer"
+        ],
+        "decode@58": [
+          "fireChannelRead",
+          "wrapInboundOut"
+        ],
+        "decodeLast@53": [
+          "throws"
+        ],
+        "decodeLast@67": [
+          "fireChannelRead",
+          "wrapInboundOut"
+        ],
+        "decodeNext@314": [
+          "ByteBuffer",
+          "decodeLast",
+          "_withNonCoWBuffer",
+          "_postDecodeCheck"
+        ],
+        "decodeOnce@271": [
+          "decode",
+          "decodeLast"
+        ],
+        "decodeOnce@330": [
+          "decode",
+          "decodeLast"
+        ],
+        "finishProcessing@393": [
+          "_decodeLoop"
+        ],
+        "init@219": [],
+        "process@378": [
+          "append",
+          "_decodeLoop"
+        ]
+      },
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": {
+        "activeThreadPool@456": [],
+        "clearSource@167": [
+          "withLockedValue"
+        ],
+        "didReadBytes@484": [
+          "updateRangeWithReadBytes",
+          "producing",
+          "done",
+          "pausedProducing"
+        ],
+        "didReadNextChunk@261": [
+          "assert",
+          "withLockedValue",
+          "didReadBytes",
+          "done",
+          "finish",
+          "clearSource",
+          "yield",
+          "CollectionOfOne",
+          "pauseProducing"
+        ],
+        "didTerminate@309": [
+          "withLockedValue",
+          "done"
+        ],
+        "done@514": [
+          "done"
+        ],
+        "fileReadingState@465": [
+          "descriptorIfAvailable",
+          "success",
+          "FileSystemError",
+          "here",
+          "failure"
+        ],
+        "init@139": [
+          "init",
+          "NIOLockedValueBox"
+        ],
+        "init@360": [
+          "init",
+          "done",
+          "producing"
+        ],
+        "init@40": [
+          "partial",
+          "makeFileChunksStream",
+          "BufferedOrAnyStream"
+        ],
+        "init@73": [],
+        "makeAsyncIterator@66": [
+          "makeAsyncIterator",
+          "FileChunkIterator"
+        ],
+        "makeFileChunksStream@101": [
+          "FileChunkProducer",
+          "makeSequence",
+          "HighLowWatermark",
+          "setSource"
+        ],
+        "next@77": [
+          "next"
+        ],
+        "pauseProducing@505": [
+          "pausedProducing"
+        ],
+        "performedProduceMore@421": [
+          "producing",
+          "preconditionFailure",
+          "pausedProducing"
+        ],
+        "produceMore@179": [
+          "withLockedValue",
+          "activeThreadPool",
+          "submit",
+          "requestedProduceMore",
+          "readNextChunk",
+          "failure",
+          "CancellationError",
+          "didReadNextChunk",
+          "done",
+          "finish",
+          "clearSource",
+          "performedProduceMore"
+        ],
+        "readNextChunk@235": [
+          "withLockedValue",
+          "fileReadingState",
+          "flatMap",
+          "min",
+          "readChunk",
+          "mapError",
+          "read",
+          "here",
+          "success",
+          "ByteBuffer",
+          "get"
+        ],
+        "requestedProduceMore@377": [
+          "producing",
+          "pausedProducing"
+        ],
+        "setSource@154": [
+          "withLockedValue",
+          "finish"
+        ],
+        "updateRangeWithReadBytes@529": [
+          "Int64"
+        ]
+      },
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": {
+        "channelRead@27": [
+          "unwrapInboundIn",
+          "readString",
+          "print"
+        ],
+        "write@45": [
+          "write",
+          "unwrapOutboundIn",
+          "buffer",
+          "wrapOutboundOut",
+          "AddressedEnvelope"
+        ]
+      },
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": {
+        "buffer@112": [
+          "moveWriterIndex",
+          "moveReaderIndex",
+          "writeBytes",
+          "repeatElement"
+        ],
+        "init@28": [
+          "EmbeddedChannel",
+          "ByteBufferAllocator",
+          "buffer"
+        ],
+        "run@82": [
+          "runWithCoWs",
+          "runWithoutCoWs"
+        ],
+        "runWithCoWs@92": [
+          "write"
+        ],
+        "runWithoutCoWs@99": [
+          "buffer",
+          "WebSocketFrame",
+          "write"
+        ],
+        "setUp@68": [
+          "addHandler",
+          "WriteConsumingHandler",
+          "NoOpOutboundHandler",
+          "WebSocketFrameEncoder",
+          "WebSocketFrame"
+        ],
+        "tearDown@78": [
+          "finish"
+        ],
+        "write@138": [
+          "succeed"
+        ]
+      },
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": {
+        "asyncDo@31": [
+          "isolated",
+          "body"
+        ]
+      },
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": {
+        "_addCustom@159": [
+          "add"
+        ],
+        "_shouldAllowUpgrade@166": [
+          "SHA1",
+          "update",
+          "String",
+          "finish"
+        ],
+        "_upgrade@184": [
+          "makeCompletedFuture",
+          "addHandler",
+          "WebSocketFrameEncoder",
+          "ByteToMessageHandler",
+          "WebSocketFrameDecoder",
+          "WebSocketProtocolErrorHandler",
+          "flatMap",
+          "upgradePipelineHandler"
+        ],
+        "addCustom@113": [
+          "_addCustom"
+        ],
+        "addCustom@58": [
+          "_addCustom"
+        ],
+        "init@43": [
+          "randomRequestKey",
+          "precondition"
+        ],
+        "init@99": [
+          "randomRequestKey",
+          "precondition"
+        ],
+        "randomRequestKey@136": [
+          "ByteBuffer",
+          "reserveCapacity",
+          "writeMultipleIntegers",
+          "random",
+          "String"
+        ],
+        "randomRequestKey@151": [
+          "randomRequestKey",
+          "SystemRandomNumberGenerator"
+        ],
+        "shouldAllowUpgrade@117": [
+          "_shouldAllowUpgrade"
+        ],
+        "shouldAllowUpgrade@62": [
+          "_shouldAllowUpgrade"
+        ],
+        "upgrade@121": [
+          "_upgrade"
+        ],
+        "upgrade@66": [
+          "_upgrade"
+        ]
+      },
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": {
+        "<@153": [],
+        "Unknown_Block@143": [
+          "ByteCount"
+        ],
+        "Unknown_Block@147": [
+          "ByteCount"
+        ],
+        "bytes@22": [
+          "ByteCount"
+        ],
+        "gibibytes@100": [
+          "ByteCount",
+          "multipliedSaturating"
+        ],
+        "gigabytes@61": [
+          "ByteCount",
+          "multipliedSaturating"
+        ],
+        "kibibytes@74": [
+          "ByteCount",
+          "multipliedSaturating"
+        ],
+        "kilobytes@35": [
+          "ByteCount",
+          "multipliedSaturating"
+        ],
+        "mebibytes@87": [
+          "ByteCount",
+          "multipliedSaturating"
+        ],
+        "megabytes@48": [
+          "ByteCount",
+          "multipliedSaturating"
+        ],
+        "multipliedSaturating@108": [
+          "multipliedReportingOverflow"
+        ]
+      }
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": {
+        "asyncBoot@261": [
+          "withLockedValue",
+          "swap",
+          "willBootAsync",
+          "didBootAsync"
+        ],
+        "asyncShutdown@308": [
+          "asyncShutdown",
+          "assert",
+          "debug",
+          "trace",
+          "reversed",
+          "shutdownAsync",
+          "clear",
+          "shutdownGracefully",
+          "warning",
+          "withLockedValue"
+        ],
+        "boot@247": [
+          "withLockedValue",
+          "forEach",
+          "willBoot",
+          "didBoot"
+        ],
+        "execute@203": [
+          "startup",
+          "get",
+          "report"
+        ],
+        "init@126": [
+          "Logger",
+          "use",
+          "load",
+          "shared"
+        ],
+        "init@138": [
+          "init",
+          "MultiThreadedEventLoopGroup",
+          "initialize",
+          "use",
+          "RoutesCommand"
+        ],
+        "init@54": [],
+        "init@77": [
+          "init"
+        ],
+        "insertOrReturn@350": [
+          "value"
+        ],
+        "lock@82": [
+          "withLock",
+          "withLockedValue",
+          "insertOrReturn",
+          "init"
+        ],
+        "make@169": [
+          "Logger"
+        ],
+        "make@173": [
+          "Application",
+          "use",
+          "load"
+        ],
+        "run@187": [
+          "start",
+          "wait",
+          "report"
+        ],
+        "shutdown@279": [
+          "shutdown",
+          "assert",
+          "debug",
+          "trace",
+          "reversed",
+          "forEach",
+          "clear",
+          "syncShutdownGracefully",
+          "warning",
+          "withLockedValue"
+        ],
+        "start@221": [
+          "any",
+          "makeFutureWithTask",
+          "startup",
+          "wait"
+        ],
+        "startup@232": [
+          "asyncBoot",
+          "AsyncCommands",
+          "merging",
+          "group",
+          "CommandContext",
+          "run"
+        ],
+        "use@58": [
+          "append"
+        ]
+      },
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": {
+        "connect@101": [
+          "init"
+        ],
+        "connect@122": [
+          "connect",
+          "init",
+          "WebSocketClient",
+          "shared",
+          "get"
+        ],
+        "connect@81": [
+          "init",
+          "URL"
+        ],
+        "webSocket@10": [
+          "makePromise",
+          "completeWithTask",
+          "shouldUpgrade",
+          "onUpgrade"
+        ],
+        "webSocket@46": [],
+        "webSocket@66": [
+          "webSocket",
+          "on"
+        ]
+      },
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": {
+        "init?@51": [
+          "init",
+          "lowercased",
+          "Date",
+          "Int",
+          "SameSitePolicy"
+        ],
+        "init@160": [],
+        "init@184": [],
+        "init@238": [],
+        "init@242": [
+          "init",
+          "reduce"
+        ],
+        "init@251": [],
+        "serialize@191": [],
+        "subscript@287": []
+      },
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": {
+        "extract@93": [
+          "joined"
+        ],
+        "init@10": [],
+        "init@17": [],
+        "respond@23": [
+          "respond",
+          "extract",
+          "HTTPHeadersExtractor",
+          "withSpan",
+          "updateAttributes",
+          "map",
+          "joined",
+          "setCustomAttributes",
+          "Int",
+          "setStatus",
+          "init"
+        ]
+      },
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": {
+        "decodeRequest@25": [],
+        "decodeRequest@29": [
+          "makeSucceededFuture"
+        ],
+        "encodeResponse@13": [],
+        "encodeResponse@50": [
+          "map",
+          "withLockedValue",
+          "replaceOrAdd"
+        ],
+        "encodeResponse@67": [
+          "makeSucceededFuture"
+        ],
+        "encodeResponse@74": [
+          "Response",
+          "init",
+          "makeSucceededFuture"
+        ],
+        "encodeResponse@82": [
+          "Response",
+          "init",
+          "makeSucceededFuture"
+        ],
+        "encodeResponse@90": [
+          "encodeResponse",
+          "flatMap",
+          "propagateTracingIfEnabled"
+        ]
+      },
+      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": {
+        "init@4": []
+      },
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": {
+        "encodeResponse@47": [
+          "encodeResponse"
+        ],
+        "init@43": []
+      },
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": {
+        "??@29": [
+          "map"
+        ],
+        "makeOptionalType@47": [],
+        "makeOptionalType@65": [],
+        "unwrap@13": [
+          "flatMapThrowing",
+          "error"
+        ]
+      },
+      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": {
+        "count@13": [
+          "count",
+          "advanced"
+        ],
+        "count@18": [
+          "count"
+        ],
+        "count@23": [
+          "count",
+          "advanced"
+        ],
+        "count@27": [
+          "range"
+        ],
+        "count@3": [
+          "count"
+        ],
+        "count@8": [
+          "count"
+        ]
+      },
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": {
+        "init@4": []
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "swift"
+}

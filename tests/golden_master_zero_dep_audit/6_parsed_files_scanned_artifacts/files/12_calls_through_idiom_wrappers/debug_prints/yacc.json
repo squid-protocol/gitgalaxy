@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": {
+        "Literal Sites": 5,
+        "Wrapped Sites": 1
+      }
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/test_lemon-test01.y": {
+        "Literal Sites": 4,
+        "Wrapped Sites": 4
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "debug_prints"
+  ],
+  "shard": "yacc"
+}

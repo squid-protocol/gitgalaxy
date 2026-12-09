@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": -11677.0
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": 9947.43,
+      "php/guzzle/CurlFactory.php": 10405.66,
+      "php/guzzle/CurlMultiHandler.php": 10690.81,
+      "php/guzzle/Middleware.php": 10126.77,
+      "php/guzzle/Pool.php": 11135.88,
+      "php/guzzle/RequestException.php": 10455.64,
+      "php/guzzle/StreamHandler.php": 10713.0
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": -4199.03,
+      "php/laravel_core/BladeCompiler.php": -4293.72,
+      "php/laravel_core/Collection.php": -3977.22,
+      "php/laravel_core/Container.php": -4562.43,
+      "php/laravel_core/Facade.php": -3380.91,
+      "php/laravel_core/LICENSE.md": -4591.44,
+      "php/laravel_core/Model.php": -3818.97,
+      "php/laravel_core/Router.php": -3505.24
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": -11346.3,
+      "php/laravel_validation_rules/LICENSE.md": -11249.59
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": -682.59,
+      "php/magento2/AbstractModel.php": -1266.88,
+      "php/magento2/Application.php": -451.63,
+      "php/magento2/Http.php": -1083.32,
+      "php/magento2/Interceptor.php": -274.27,
+      "php/magento2/LICENSE.txt": -1412.12,
+      "php/magento2/Mysql.php": -990.57,
+      "php/magento2/ObjectManager.php": -1286.41
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": 7341.62,
+      "php/symfony/ContainerBuilder.php": 8056.27,
+      "php/symfony/EventDispatcher.php": 7820.57,
+      "php/symfony/HttpKernel.php": 7595.96,
+      "php/symfony/Parser.php": 8515.47,
+      "php/symfony/Request.php": 7861.02,
+      "php/symfony/Router.php": 8561.56
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": -11877.14
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": -9444.44,
+      "php/wordpress/class-wp-query.php": -9436.23,
+      "php/wordpress/formatting.php": -10445.99,
+      "php/wordpress/functions.php": -10024.36,
+      "php/wordpress/license.txt": -10588.4,
+      "php/wordpress/plugin.php": -10031.15,
+      "php/wordpress/wp-login.php": -9664.87,
+      "php/wordpress/wp-settings.php": -10056.63
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "php"
+}

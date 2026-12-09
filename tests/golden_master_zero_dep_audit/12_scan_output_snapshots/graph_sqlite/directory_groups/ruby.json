@@ -1,0 +1,15 @@
+{
+  "items": {
+    "ruby": "c789fd4222e6",
+    "ruby/homebrew_ruby": "3705ff8725bb",
+    "ruby/rails": "0e761cdc67b8",
+    "ruby/rails_http_token_auth": "60da3699b3b2",
+    "ruby/selenium_ruby": "d875687b2168"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "ruby"
+}

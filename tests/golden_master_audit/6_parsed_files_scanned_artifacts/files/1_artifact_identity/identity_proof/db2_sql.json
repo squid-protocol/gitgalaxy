@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "db2_sql": {
+      "db2_sql/SOURCES.md": "Prose Extension (.md)"
+    },
+    "db2_sql/carddemo_ddl": {
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_AUTHFRDS.ddl": "Ecosystem Consensus Lock (85% Local Dominance)",
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_XAUTHFRD.ddl": "Ecosystem Consensus Lock (85% Local Dominance)",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYCAT.ddl": "Ecosystem Consensus Lock (85% Local Dominance)",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYPE.ddl": "Ecosystem Consensus Lock (85% Local Dominance)",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYCAT.ddl": "Ecosystem Consensus Lock (85% Local Dominance)",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYPE.ddl": "Ecosystem Consensus Lock (85% Local Dominance)"
+    },
+    "db2_sql/db2unit": {
+      "db2_sql/db2unit/00-Prereqs.sql": "Single Indicator (Internal Signature)",
+      "db2_sql/db2unit/01-ObjectsAdmin.sql": "Single Indicator (Internal Signature)",
+      "db2_sql/db2unit/02-Objects.sql": "Single Indicator (Internal Signature)",
+      "db2_sql/db2unit/03-Headers.sql": "Single Indicator (Internal Signature)",
+      "db2_sql/db2unit/06-AssertsNoMessage.sql": "Single Indicator (Internal Signature)",
+      "db2_sql/db2unit/07-Version.sql": "Single Indicator (Internal Signature)",
+      "db2_sql/db2unit/98-Clean.sql": "Single Indicator (Internal Signature)",
+      "db2_sql/db2unit/99-CleanAdmin.sql": "Single Indicator (Internal Signature)",
+      "db2_sql/db2unit/LICENSE.txt": "Prose Extension (.txt)",
+      "db2_sql/db2unit/PROVENANCE.md": "Prose Extension (.md)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "db2_sql"
+}

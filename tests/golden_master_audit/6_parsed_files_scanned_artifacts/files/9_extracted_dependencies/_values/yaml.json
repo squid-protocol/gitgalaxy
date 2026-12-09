@@ -1,0 +1,210 @@
+{
+  "groups": {
+    "yaml": {
+      "yaml/SOURCES.md": []
+    },
+    "yaml/ansible": {
+      "yaml/ansible/COPYING": []
+    },
+    "yaml/ansible/blocks": {
+      "yaml/ansible/blocks/block_fail_tasks.yml": [],
+      "yaml/ansible/blocks/block_in_rescue.yml": []
+    },
+    "yaml/ansible/include_import_tasks/tasks": {
+      "yaml/ansible/include_import_tasks/tasks/test_include_dupe_loop.yml": [],
+      "yaml/ansible/include_import_tasks/tasks/test_recursion.yml": []
+    },
+    "yaml/ansible/yaml_parsing": {
+      "yaml/ansible/yaml_parsing/playbook.yml": []
+    },
+    "yaml/ansible/yaml_parsing/tasks": {
+      "yaml/ansible/yaml_parsing/tasks/main.yml": [],
+      "yaml/ansible/yaml_parsing/tasks/unsafe.yml": []
+    },
+    "yaml/black_action": {
+      "yaml/black_action/action.yml": []
+    },
+    "yaml/grafana_compose": {
+      "yaml/grafana_compose/docker_ha-test-unified-alerting_docker-compose.yaml": [
+        "jwilder/nginx-proxy",
+        "mysql:8.0.32",
+        "prom/mysqld-exporter",
+        "prom/prometheus:v2.4.2",
+        "webhook-receiver"
+      ],
+      "yaml/grafana_compose/frontend-service_docker-compose.yaml": [
+        "busybox:1.37.0@sha256:e3652a00a2fabd16ce889f0aa32c38eec347b997e73bd09e69c962ec7f8732ee",
+        "gofeatureflag/go-feature-flag:latest",
+        "grafana-fs-dev",
+        "grafana-proxy",
+        "grafana/alloy:v1.11.3@sha256:8c7256f412feb9f5f48f9f6f9394dc97ca887f63dea9304f347970ecc1787669",
+        "grafana/loki:3.5.7@sha256:0eaee7bf39cc83aaef46914fb58f287d4f4c4be6ec96b86c2ed55719a75e49c8",
+        "grafana/tempo:2.9.0@sha256:65a5789759435f1ef696f1953258b9bbdb18eb571d5ce711ff812d2e128288a4",
+        "postgres:16.1-alpine3.19@sha256:17eb369d9330fe7fbdb2f705418c18823d66322584c77c2b43cc0e1851d01de7",
+        "prom/prometheus:v3.7.3@sha256:49214755b6153f90a597adcbff0252cc61069f8ab69ce8411285cd4a560e8038"
+      ],
+      "yaml/grafana_compose/local_cdn_docker-compose.yaml": [
+        "nginx:alpine"
+      ]
+    },
+    "yaml/moby_workflows": {
+      "yaml/moby_workflows/arm64.yml": [
+        "./.github/actions/setup-runner",
+        "./.github/actions/setup-tracing",
+        "./.github/workflows/.dco.yml",
+        "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+        "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+        "actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417",
+        "actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f",
+        "codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2",
+        "docker/bake-action@82490499d2e5613fcead7e128237ef0b0ea210f7",
+        "docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd",
+        "docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a"
+      ],
+      "yaml/moby_workflows/bin-image.yml": [
+        "./.github/workflows/.dco.yml",
+        "docker/github-builder@70313223e2665c3211b454b3fea6534624e78d64"
+      ],
+      "yaml/moby_workflows/buildkit.yml": [
+        "./.github/workflows/.dco.yml",
+        "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+        "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+        "actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417",
+        "actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f",
+        "crazy-max/ghaction-github-runtime@04d248b84655b509d8c44dc1d6f990c879747487",
+        "docker/bake-action@82490499d2e5613fcead7e128237ef0b0ea210f7",
+        "docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd",
+        "docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a"
+      ],
+      "yaml/moby_workflows/ci.yml": [
+        "./.github/workflows/.dco.yml",
+        "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+        "docker/bake-action@82490499d2e5613fcead7e128237ef0b0ea210f7",
+        "docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd",
+        "github/codeql-action/upload-sarif@c10b8064de6f491fea524254123dbe5e09572f13"
+      ],
+      "yaml/moby_workflows/codeql.yml": [
+        "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+        "actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417",
+        "github/codeql-action/analyze@c10b8064de6f491fea524254123dbe5e09572f13",
+        "github/codeql-action/autobuild@c10b8064de6f491fea524254123dbe5e09572f13",
+        "github/codeql-action/init@c10b8064de6f491fea524254123dbe5e09572f13"
+      ],
+      "yaml/moby_workflows/labeler.yml": [
+        "actions/labeler@634933edcd8ababfe52f92936142cc22ac488b1b"
+      ],
+      "yaml/moby_workflows/test.yml": [
+        "./.github/actions/setup-runner",
+        "./.github/workflows/.dco.yml",
+        "./.github/workflows/.test-unit.yml",
+        "./.github/workflows/.test.yml",
+        "actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7",
+        "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+        "docker/bake-action@82490499d2e5613fcead7e128237ef0b0ea210f7",
+        "docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd",
+        "docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a"
+      ],
+      "yaml/moby_workflows/validate-pr.yml": [],
+      "yaml/moby_workflows/vm.yml": [
+        "./.github/workflows/.dco.yml",
+        "./.github/workflows/.vm.yml"
+      ],
+      "yaml/moby_workflows/windows-2022.yml": [
+        "./.github/workflows/.dco.yml",
+        "./.github/workflows/.windows.yml"
+      ],
+      "yaml/moby_workflows/windows-2025.yml": [
+        "./.github/workflows/.dco.yml",
+        "./.github/workflows/.windows.yml"
+      ]
+    },
+    "yaml/serenity_composite_actions": {
+      "yaml/serenity_composite_actions/cache-restore_action.yml": [
+        "actions/cache/restore@v4",
+        "actions/cache@v4"
+      ],
+      "yaml/serenity_composite_actions/cache-save_action.yml": [
+        "actions/cache/save@v4"
+      ],
+      "yaml/serenity_composite_actions/setup_action.yml": []
+    },
+    "yaml/sqlmap_openapi": {
+      "yaml/sqlmap_openapi/sqlmapapi.yaml": []
+    },
+    "yaml/vscode_workflows": {
+      "yaml/vscode_workflows/LICENSE.txt": [],
+      "yaml/vscode_workflows/api-proposal-version-check.yml": [
+        "actions/checkout@v6",
+        "actions/github-script@v8"
+      ],
+      "yaml/vscode_workflows/copilot-setup-steps.yml": [
+        "actions/cache/restore@v5",
+        "actions/checkout@v6",
+        "actions/setup-node@v6"
+      ],
+      "yaml/vscode_workflows/monaco-editor.yml": [
+        "actions/cache@v5",
+        "actions/checkout@v6",
+        "actions/setup-node@v6"
+      ],
+      "yaml/vscode_workflows/no-engineering-system-changes.yml": [
+        "octokit/request-action@b91aabaa861c777dcdb14e2387e30eddf04619ae",
+        "trilom/file-changes-action@a6ca26c14274c33b15e6499323aac178af06ad4b"
+      ],
+      "yaml/vscode_workflows/pr-darwin-test.yml": [
+        "actions/cache/restore@v5",
+        "actions/checkout@v6",
+        "actions/setup-node@v6",
+        "actions/upload-artifact@v7"
+      ],
+      "yaml/vscode_workflows/pr-linux-cli-test.yml": [
+        "actions/checkout@v6"
+      ],
+      "yaml/vscode_workflows/pr-linux-test.yml": [
+        "actions/cache/restore@v5",
+        "actions/checkout@v6",
+        "actions/setup-node@v6",
+        "actions/upload-artifact@v7"
+      ],
+      "yaml/vscode_workflows/pr-node-modules.yml": [
+        "actions/cache@v5",
+        "actions/checkout@v6",
+        "actions/setup-node@v6"
+      ],
+      "yaml/vscode_workflows/pr-win32-test.yml": [
+        "actions/cache/restore@v5",
+        "actions/checkout@v6",
+        "actions/setup-node@v6",
+        "actions/upload-artifact@v7"
+      ],
+      "yaml/vscode_workflows/pr.yml": [
+        "./.github/workflows/pr-darwin-test.yml",
+        "./.github/workflows/pr-linux-cli-test.yml",
+        "./.github/workflows/pr-linux-test.yml",
+        "./.github/workflows/pr-win32-test.yml",
+        "actions/cache/restore@v5",
+        "actions/checkout@v6",
+        "actions/setup-node@v6"
+      ],
+      "yaml/vscode_workflows/screenshot-test.yml": [
+        "actions/checkout@v6",
+        "actions/setup-node@v6",
+        "actions/upload-artifact@v7"
+      ],
+      "yaml/vscode_workflows/sessions-e2e.yml": [
+        "actions/checkout@v6",
+        "actions/setup-node@v6",
+        "actions/upload-artifact@v7"
+      ],
+      "yaml/vscode_workflows/telemetry.yml": [
+        "actions/checkout@v6",
+        "actions/setup-node@v6"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "yaml"
+}

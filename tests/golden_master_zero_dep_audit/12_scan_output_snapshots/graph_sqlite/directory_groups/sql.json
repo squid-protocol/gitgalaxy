@@ -1,0 +1,17 @@
+{
+  "items": {
+    "sql": "3b581ec014ce",
+    "sql/baseline": "ac24d1579a35",
+    "sql/mediawiki_mysql": "88c0a634359e",
+    "sql/mediawiki_postgresql": "fb2ee8738c3e",
+    "sql/spamassassin_mysql": "1f81d49ddd62",
+    "sql/sqlite": "1d27b87f72ce",
+    "sql/sqlmap_postgresql": "f3994efe5097"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "sql"
+}

@@ -1,0 +1,32 @@
+{
+  "items": {
+    "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": "1a3f44a59c17",
+    "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": "ecd3dfc8148b",
+    "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala": "5e2d75bd8ceb",
+    "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala": "df941878efd9",
+    "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_parser_decoders_BinaryNumbersSpec.scala": "818ebe77dd65",
+    "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_reader_FixedLenNestedReaderSpec.scala": "8d9b89fd3f1d",
+    "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala": "0196214a2e34",
+    "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": "db02ab14dcf4",
+    "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_writer_WriterAst.scala": "963c89036662",
+    "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_ParametersParsingSpec.scala": "f08fbe33a860",
+    "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_integration_Test18PathSpecialCharSpec.scala": "5107ddb659bb",
+    "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_force_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala": "a1bf1ee01dce",
+    "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_quickstart_kotlin_src_main_scala_org_gradle_sample_Named.scala": "706de4c8f3ed",
+    "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_scala3_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala": "a6cb36cc699b",
+    "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_zinc_kotlin_src_main_scala_org_gradle_sample_Person.scala": "706de4c8f3ed",
+    "scala/kafka/Kafka.scala": "cb85852b90bd",
+    "scala/kafka/KafkaApis.scala": "87e518beff41",
+    "scala/kafka/KafkaRaftManager.scala": "f95ba11370c6",
+    "scala/kafka/LogManager.scala": "821a1339b500",
+    "scala/kafka/Partition.scala": "3c0db64bc979",
+    "scala/kafka/ReplicaManager.scala": "44ca2e367928",
+    "scala/kafka/SocketServer.scala": "ab87ea15c1fd"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "scala"
+}

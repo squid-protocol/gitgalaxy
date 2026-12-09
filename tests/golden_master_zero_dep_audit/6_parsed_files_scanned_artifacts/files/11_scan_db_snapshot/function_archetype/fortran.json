@@ -1,0 +1,391 @@
+{
+  "groups": {
+    "fortran/fpm_fortran": {
+      "fortran/fpm_fortran/app_main.f90": {
+        "get_working_dir@119": "Defensive Guards",
+        "handle_error@110": "Defensive Guards",
+        "has_manifest@103": "Defensive Guards",
+        "main@1": "I/O & Config Routines"
+      },
+      "fortran/fpm_fortran/example_packages_auto_with_nondefault_main_app_non_default_name.f90": {
+        "main@1": "Interface Declarations"
+      },
+      "fortran/fpm_fortran/example_packages_features_with_dependency_app_main.f90": {
+        "features_with_dependency_demo@1": "Interface Declarations"
+      },
+      "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": {
+        "greet_test@1": "Defensive Guards"
+      },
+      "fortran/fpm_fortran/example_packages_hello_world_app_main.f90": {
+        "hello_world@1": "Interface Declarations"
+      },
+      "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": {
+        "run2@1": "Defensive Guards"
+      },
+      "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": {
+        "metapackage_netcdf@1": "Defensive Guards"
+      },
+      "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": {
+        "hello_fpm@1": "Interface Declarations"
+      },
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": {
+        "unused_sub@6": "Defensive Guards"
+      },
+      "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": {
+        "demo@1": "Interface Declarations"
+      },
+      "fortran/fpm_fortran/src_fpm_environment.f90": {
+        "OS_NAME@76": "Defensive Guards",
+        "build_threads@307": "Defensive Guards",
+        "c_setenv@459": "Defensive Guards",
+        "c_unsetenv@502": "Defensive Guards",
+        "delete_env@492": "Defensive Guards",
+        "f2cs@523": "Defensive Guards",
+        "get_command_arguments_quoted@315": "Defensive Guards",
+        "get_env@264": "Defensive Guards",
+        "get_os_type@131": "I/O & Config Routines",
+        "has_openmp@300": "Interface Declarations",
+        "library_filename@42": "Defensive Guards",
+        "match_os_type@95": "Defensive Guards",
+        "os_is_unix@251": "Defensive Guards",
+        "separator@350": "I/O & Config Routines",
+        "set_env@442": "Defensive Guards",
+        "validate_os_name@112": "Defensive Guards"
+      },
+      "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": {
+        "check@94": "Defensive Guards",
+        "default_fortran_config@36": "Defensive Guards",
+        "dump_to_toml@150": "Defensive Guards",
+        "fortran_is_same@125": "Defensive Guards",
+        "load_from_toml@171": "Defensive Guards",
+        "new_fortran_config@46": "Defensive Guards"
+      }
+    },
+    "fortran/stdlib_fortran": {
+      "fortran/stdlib_fortran/example_ansi_example_ansi_color.f90": {
+        "example_ansi_color@1": "I/O & Config Routines"
+      },
+      "fortran/stdlib_fortran/example_bitsets_example_bitsets_read_bitset.f90": {
+        "example_read_bitset@1": "I/O & Config Routines"
+      },
+      "fortran/stdlib_fortran/example_hashmaps_example_hashmaps_fnv_1_hasher.f90": {
+        "example_fnv_1_hasher@1": "Defensive Guards"
+      },
+      "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90": {
+        "example_gemv@1": "I/O & Config Routines"
+      },
+      "fortran/stdlib_fortran/example_linalg_example_is_symmetric.f90": {
+        "example_is_symmetric@1": "Interface Declarations"
+      },
+      "fortran/stdlib_fortran/example_linalg_example_state1.f90": {
+        "example_state1@1": "I/O & Config Routines"
+      },
+      "fortran/stdlib_fortran/example_quadrature_example_simps_weights.f90": {
+        "example_simps_weights@1": "Defensive Guards"
+      },
+      "fortran/stdlib_fortran/example_specialmatrices_example_specialmatrices_dp_spmv.f90": {
+        "example_tridiagonal_matrix@1": "I/O & Config Routines"
+      },
+      "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90": {
+        "example_constructor_logical@1": "Interface Declarations"
+      },
+      "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90": {
+        "example_constructor@1": "I/O & Config Routines"
+      },
+      "fortran/stdlib_fortran/example_system_example_make_directory.f90": {
+        "example_make_directory@2": "I/O & Config Routines"
+      },
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": {
+        "c_loadlib_close@114": "Defensive Guards",
+        "c_loadlib_data@104": "Defensive Guards",
+        "c_loadlib_open@84": "Defensive Guards",
+        "c_loadlib_symbol@94": "Defensive Guards",
+        "candidate_names@412": "Defensive Guards",
+        "from_c_buffer@489": "Defensive Guards",
+        "has_separator@479": "Defensive Guards",
+        "is_separator@452": "Type Conversions",
+        "last_separator@463": "Defensive Guards",
+        "lib_close@315": "Defensive Guards",
+        "lib_data@279": "Defensive Guards",
+        "lib_filename@355": "Defensive Guards",
+        "lib_has_symbol@297": "Defensive Guards",
+        "lib_is_loaded@345": "Defensive Guards",
+        "lib_open@197": "Many-Argument Workhorses",
+        "lib_symbol@261": "Defensive Guards",
+        "library_filename@159": "Defensive Guards",
+        "load_library@139": "Defensive Guards",
+        "lookup@374": "Many-Argument Workhorses",
+        "shared_library_suffix@178": "Defensive Guards"
+      }
+    },
+    "fortran/wrf": {
+      "fortran/wrf/cleanCMake.sh": {
+        "help@5": "I/O & Config Routines"
+      },
+      "fortran/wrf/configure_reader.py": {
+        "__init__@26": "Parameter Forwarders",
+        "__str__@216": "Type Conversions",
+        "dereference@80": "Many-Argument Workhorses",
+        "dmCompilersAvailable@208": "Parameter Forwarders",
+        "findFirstDifference@246": "Many-Argument Workhorses",
+        "generateCMakeToolChainFile@522": "Many-Argument Workhorses",
+        "getOptionsParser@284": "I/O & Config Routines",
+        "getStringOptionSelection@412": "Many-Argument Workhorses",
+        "getSubOptions@452": "Many-Argument Workhorses",
+        "main@495": "I/O & Config Routines",
+        "parse@40": "Compute Cores",
+        "projectSpecificOptions@557": "Compute Cores",
+        "removeComments@134": "Parameter Forwarders",
+        "removeReferences@122": "Compute Cores",
+        "sanitize@151": "I/O & Config Routines",
+        "selectStanza@348": "Compute Cores",
+        "serialCompilersAvailable@205": "Parameter Forwarders",
+        "splitIntoFieldAndFlags@138": "Parameter Forwarders"
+      },
+      "fortran/wrf/module_configure.F": {
+        "change_to_lower_case@839": "Type Conversions",
+        "get_config_as_buffer@237": "Defensive Guards",
+        "get_config_as_buffer@277": "Defensive Guards",
+        "get_funit@597": "Defensive Guards",
+        "in_use_for_config@353": "Compute Cores",
+        "init_module_configure@423": "Defensive Guards",
+        "init_module_irr_diag@31": "I/O & Config Routines",
+        "init_module_scalar_tables@10": "Defensive Guards",
+        "initial_config@84": "I/O & Config Routines",
+        "model_to_grid_config_rec@312": "Defensive Guards",
+        "set_config_as_buffer@258": "Defensive Guards",
+        "set_config_as_buffer@295": "Defensive Guards",
+        "set_scalar_indices_from_config@616": "Many-Argument Workhorses",
+        "wrf_alt_nml_obsolete@429": "Many-Argument Workhorses"
+      },
+      "fortran/wrf/module_domain.F": {
+        "Is_alarm_tstep@2484": "Defensive Guards",
+        "adjust_domain_dims_for_move@75": "Many-Argument Workhorses",
+        "alloc_and_configure_domain@519": "Many-Argument Workhorses",
+        "alloc_space_field@1288": "Many-Argument Workhorses",
+        "change_to_lower_case@1024": "Type Conversions",
+        "dealloc_linked_lists@1599": "Defensive Guards",
+        "dealloc_space_domain@1461": "Defensive Guards",
+        "dealloc_space_field@1641": "Defensive Guards",
+        "domain_alarm_create@2260": "Many-Argument Workhorses",
+        "domain_alarms_destroy@1842": "Defensive Guards",
+        "domain_clock_create@2231": "Defensive Guards",
+        "domain_clock_destroy@1869": "Defensive Guards",
+        "domain_clock_get@2040": "Many-Argument Workhorses",
+        "domain_clock_set@2336": "Many-Argument Workhorses",
+        "domain_clockadvance@2405": "Defensive Guards",
+        "domain_clockissimstarttime@2212": "Defensive Guards",
+        "domain_clockisstarttime@2196": "Defensive Guards",
+        "domain_clockisstopsubtime@1924": "Defensive Guards",
+        "domain_clockisstoptime@1904": "Defensive Guards",
+        "domain_clockprint@2393": "Defensive Guards",
+        "domain_destroy@1510": "Defensive Guards",
+        "domain_get_advanceCount@1818": "Defensive Guards",
+        "domain_get_current_time@1738": "Defensive Guards",
+        "domain_get_sim_start_time@1960": "Compute Cores",
+        "domain_get_start_time@1758": "Defensive Guards",
+        "domain_get_stop_time@1778": "Defensive Guards",
+        "domain_get_time_since_sim_start@2016": "Defensive Guards",
+        "domain_get_time_step@1798": "Defensive Guards",
+        "domain_last_time_step@1887": "Defensive Guards",
+        "domain_setgmtetc@2429": "Type Conversions",
+        "domain_time_test@2637": "Many-Argument Workhorses",
+        "domain_time_test_print@2538": "Defensive Guards",
+        "ensure_space_field@1386": "Many-Argument Workhorses",
+        "find_grid_by_id@1655": "Defensive Guards",
+        "first_loc_integer@1693": "Defensive Guards",
+        "get_current_grid_name@2765": "Defensive Guards",
+        "get_current_time_string@2727": "Defensive Guards",
+        "get_dims_from_grid_id@2883": "Many-Argument Workhorses",
+        "get_fieldstr@989": "Defensive Guards",
+        "get_ijk_from_grid1@186": "Many-Argument Workhorses",
+        "get_ijk_from_grid2@243": "Many-Argument Workhorses",
+        "get_ijk_from_grid_ext@2778": "Many-Argument Workhorses",
+        "get_ijk_from_grid_id@2934": "Many-Argument Workhorses",
+        "get_ijk_from_subgrid@287": "Many-Argument Workhorses",
+        "get_ijk_from_subgrid_ext@2839": "Many-Argument Workhorses",
+        "init_module_domain@1726": "Interface Declarations",
+        "modify_io_masks1@1045": "Many-Argument Workhorses",
+        "modify_io_masks@2978": "Defensive Guards",
+        "set_current_grid_ptr@2463": "Defensive Guards",
+        "show_nest_subtree@1618": "Defensive Guards",
+        "test_adjust_io_timestr@2551": "Many-Argument Workhorses",
+        "warn_me_or_set_mask@1223": "Many-Argument Workhorses",
+        "wrf_patch_domain@331": "Many-Argument Workhorses"
+      },
+      "fortran/wrf/module_initialize_real.F": {
+        "TRIDIAGONAL_LINEAR_EQ@6625": "Many-Argument Workhorses",
+        "compute_eta@7567": "Many-Argument Workhorses",
+        "const_module_initialize@4951": "Defensive Guards",
+        "cubic_spline@6586": "Many-Argument Workhorses",
+        "dry_stratos@8940": "Many-Argument Workhorses",
+        "eightday_selector@8099": "Many-Argument Workhorses",
+        "fillitup@5477": "Many-Argument Workhorses",
+        "filter_topo@8617": "Many-Argument Workhorses",
+        "filter_topo_old@8754": "Many-Argument Workhorses",
+        "find_my_parent2@5312": "Many-Argument Workhorses",
+        "find_my_parent@5270": "Many-Argument Workhorses",
+        "find_p_top@6832": "Many-Argument Workhorses",
+        "foo@7519": "I/O & Config Routines",
+        "init_domain@41": "Defensive Guards",
+        "init_domain_rk@65": "Many-Argument Workhorses",
+        "init_module_initialize@9200": "Interface Declarations",
+        "integ_moist@6967": "Many-Argument Workhorses",
+        "lagrange_interp@6667": "Many-Argument Workhorses",
+        "lagrange_setup@6345": "Many-Argument Workhorses",
+        "levels@7897": "Many-Argument Workhorses",
+        "make_DropletNumber@9119": "Defensive Guards",
+        "make_IceNumber@9044": "Many-Argument Workhorses",
+        "make_RainNumber@9163": "Defensive Guards",
+        "monthly_avg@8008": "Many-Argument Workhorses",
+        "monthly_interp_to_date@8029": "Many-Argument Workhorses",
+        "monthly_min_max@7966": "Many-Argument Workhorses",
+        "p_dhs@6797": "Many-Argument Workhorses",
+        "p_dry@6710": "Many-Argument Workhorses",
+        "p_dts@6764": "Many-Argument Workhorses",
+        "rebalance@4982": "Many-Argument Workhorses",
+        "rebalance_driver@4966": "Defensive Guards",
+        "rh_to_mxrat1@7331": "Many-Argument Workhorses",
+        "rh_to_mxrat2@7163": "Many-Argument Workhorses",
+        "sfcprs2@8449": "Many-Argument Workhorses",
+        "sfcprs3@8511": "Many-Argument Workhorses",
+        "sfcprs@8139": "Many-Argument Workhorses",
+        "skip_middle_points_t@5573": "Parameter Forwarders",
+        "snowHires@9003": "Many-Argument Workhorses",
+        "t_to_theta@6882": "Many-Argument Workhorses",
+        "theta_to_t@6919": "Many-Argument Workhorses",
+        "vert_interp@5590": "Many-Argument Workhorses",
+        "vint@5375": "I/O & Config Routines",
+        "wrf_error_fatal@5471": "Parameter Forwarders",
+        "wrf_message@5580": "Defensive Guards"
+      },
+      "fortran/wrf/module_physics_init.F": {
+        "ALLOCATE_CAM_ARRAYS@5183": "I/O & Config Routines",
+        "CAM_INIT@5038": "Many-Argument Workhorses",
+        "aerosol_in@5221": "Many-Argument Workhorses",
+        "aerosol_in_cu@5471": "Many-Argument Workhorses",
+        "bl_init@2461": "Many-Argument Workhorses",
+        "compute_2d_dx_area@5658": "Many-Argument Workhorses",
+        "cu_init@3923": "Many-Argument Workhorses",
+        "fdob_init@4823": "Many-Argument Workhorses",
+        "fg_init@4700": "Many-Argument Workhorses",
+        "interp_vec@5407": "Many-Argument Workhorses",
+        "interp_vec_cu@5595": "Many-Argument Workhorses",
+        "landuse_init@1745": "Many-Argument Workhorses",
+        "lin_interp@5363": "Defensive Guards",
+        "mp_init@4365": "Many-Argument Workhorses",
+        "phy_init@31": "Many-Argument Workhorses",
+        "ra_init@2033": "Many-Argument Workhorses",
+        "shalwater_init@5693": "Many-Argument Workhorses",
+        "shcu_init@4217": "Many-Argument Workhorses",
+        "z2sigma@4965": "Many-Argument Workhorses"
+      },
+      "fortran/wrf/module_sf_noahdrv.F": {
+        "LSMINIT@1788": "Many-Argument Workhorses",
+        "SOIL_VEG_GEN_PARM@1999": "Many-Argument Workhorses",
+        "lsm@38": "Many-Argument Workhorses",
+        "lsm_mosaic@2349": "Many-Argument Workhorses",
+        "lsm_mosaic_init@4948": "Many-Argument Workhorses"
+      },
+      "fortran/wrf/regtest.csh": {
+        "Anonymous_Block_[Truncated]@24": "Many-Argument Workhorses"
+      },
+      "fortran/wrf/regtest_hwrf.csh": {
+        "Anonymous_Block_[Truncated]@45": "Many-Argument Workhorses"
+      },
+      "fortran/wrf/regtest_nmmnest.csh": {
+        "Anonymous_Block_[Truncated]@46": "Many-Argument Workhorses"
+      },
+      "fortran/wrf/sourcetree.py": {
+        "__init__@28": "Stateful Encapsulated Methods",
+        "__init__@282": "Stateful Encapsulated Methods",
+        "_find_installed_optional_components@358": "Stateful Encapsulated Methods",
+        "checkout@165": "Defensive Guards",
+        "checkout@374": "Many-Argument Workhorses",
+        "clone_recursive@212": "Parameter Forwarders",
+        "from_externals_file@229": "Many-Argument Workhorses",
+        "get_local_path@77": "Parameter Forwarders",
+        "get_name@71": "Parameter Forwarders",
+        "get_repo@89": "Parameter Forwarders",
+        "get_repo_dir_path@83": "Parameter Forwarders",
+        "get_subexternals_path@86": "Parameter Forwarders",
+        "replace_subexternal_sourcetree@209": "Encapsulated Accessors",
+        "status@322": "Many-Argument Workhorses",
+        "status@92": "Many-Argument Workhorses"
+      },
+      "fortran/wrf/wrf_timeseries.F": {
+        "calc_p8w@1150": "Many-Argument Workhorses",
+        "calc_ts@327": "Many-Argument Workhorses",
+        "calc_ts_locations@12": "Compute Cores",
+        "write_ts@640": "Many-Argument Workhorses"
+      }
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/phys_module_bl_qnsepbl.F": {
+        "DIFCOF@973": "Many-Argument Workhorses",
+        "MIXLEN@665": "Many-Argument Workhorses",
+        "PRODQ2@886": "Many-Argument Workhorses",
+        "QNSEPBL@142": "Many-Argument Workhorses",
+        "QNSEPBLINIT@1326": "Many-Argument Workhorses",
+        "VDIFH@1147": "Many-Argument Workhorses",
+        "VDIFQ@1066": "Many-Argument Workhorses",
+        "VDIFV@1245": "Many-Argument Workhorses"
+      },
+      "fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F": {
+        "modal_aero_initialize_phys@13": "I/O & Config Routines"
+      },
+      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": {
+        "camzm_driver@46": "Many-Argument Workhorses",
+        "get_tpert@873": "Many-Argument Workhorses",
+        "zm_conv_init@764": "Many-Argument Workhorses",
+        "zm_conv_tend_2@1028": "Many-Argument Workhorses"
+      },
+      "fortran/wrf_physics/phys_module_diag_pld.F": {
+        "diag_pld_stub@4": "Interface Declarations",
+        "pld@14": "Many-Argument Workhorses"
+      },
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": {
+        "fs_mpi_checkreceive@517": "Defensive Guards",
+        "fs_mpi_init@375": "Compute Cores",
+        "fs_mpi_nothing2send@490": "Defensive Guards",
+        "fs_mpi_recv@546": "Many-Argument Workhorses",
+        "fs_mpi_recvbuff1_int@238": "Defensive Guards",
+        "fs_mpi_recvbuff1_real@207": "Defensive Guards",
+        "fs_mpi_recvbuffsize@177": "Defensive Guards",
+        "fs_mpi_recvfrompatch_int@154": "Defensive Guards",
+        "fs_mpi_recvfrompatch_real@130": "Defensive Guards",
+        "fs_mpi_send2neighbors@270": "Many-Argument Workhorses",
+        "fs_mpi_sendbuff1_int@730": "Defensive Guards",
+        "fs_mpi_sendbuff1_real@705": "Defensive Guards",
+        "fs_mpi_sendbuff_int@651": "Defensive Guards",
+        "fs_mpi_sendbuff_real@625": "Defensive Guards",
+        "fs_mpi_sendbuffsize@676": "Defensive Guards",
+        "get_local_ijk@758": "Defensive Guards"
+      },
+      "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F": {
+        "ltng_cpmpr92z@18": "Many-Argument Workhorses"
+      },
+      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": {
+        "interpolate_CAMgases@362": "Many-Argument Workhorses",
+        "interpolate_lin@420": "Many-Argument Workhorses",
+        "orig_val@447": "Many-Argument Workhorses",
+        "read_CAMgases@100": "Many-Argument Workhorses",
+        "valid_years@291": "Many-Argument Workhorses"
+      },
+      "fortran/wrf_physics/phys_module_sf_myjsfc.F": {
+        "MYJSFC@66": "Many-Argument Workhorses",
+        "MYJSFCINIT@1059": "Many-Argument Workhorses",
+        "SFCDIF@361": "Many-Argument Workhorses"
+      },
+      "fortran/wrf_physics/phys_module_sf_sfcdiags.F": {
+        "SFCDIAGS@7": "Many-Argument Workhorses"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "fortran"
+}

@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": "Unknown Architect"
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": "Unknown Architect",
+      "zig/bun/MimallocArena.zig": "Unknown Architect",
+      "zig/bun/Parser.zig": "Unknown Architect",
+      "zig/bun/comptime_string_map.zig": "Unknown Architect",
+      "zig/bun/napi.zig": "Unknown Architect"
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": "Unknown Architect",
+      "zig/mach/StringTable.zig": "Unknown Architect",
+      "zig/mach/collision.zig": "Unknown Architect",
+      "zig/mach/graph.zig": "Unknown Architect",
+      "zig/mach/main.zig": "Unknown Architect",
+      "zig/mach/module.zig": "Unknown Architect",
+      "zig/mach/testing.zig": "Unknown Architect",
+      "zig/mach/win32.zig": "Unknown Architect"
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": "Unknown Architect",
+      "zig/tigerbeetle/build.zig": "Unknown Architect",
+      "zig/tigerbeetle/build_multiversion.zig": "Unknown Architect",
+      "zig/tigerbeetle/cluster.zig": "Unknown Architect",
+      "zig/tigerbeetle/config.zig": "Unknown Architect",
+      "zig/tigerbeetle/constants.zig": "Unknown Architect",
+      "zig/tigerbeetle/copyhound.zig": "Unknown Architect",
+      "zig/tigerbeetle/counting_allocator.zig": "Unknown Architect",
+      "zig/tigerbeetle/direction.zig": "Unknown Architect",
+      "zig/tigerbeetle/download.sh": "Unknown Architect",
+      "zig/tigerbeetle/download.win.ps1": "Unknown Architect",
+      "zig/tigerbeetle/state_machine.zig": "Unknown Architect"
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": "Unknown Architect",
+      "zig/zig/InternPool.zig": "Unknown Architect",
+      "zig/zig/Sema.zig": "Unknown Architect",
+      "zig/zig/Type.zig": "Unknown Architect",
+      "zig/zig/Zcu.zig": "Unknown Architect",
+      "zig/zig/main.zig": "Unknown Architect"
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": "Unknown Architect"
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": "Unknown Architect",
+      "zig/zls/DocumentStore.zig": "Unknown Architect",
+      "zig/zls/Server.zig": "Unknown Architect",
+      "zig/zls/analysis.zig": "Unknown Architect",
+      "zig/zls/ast.zig": "Unknown Architect",
+      "zig/zls/config_gen.zig": "Unknown Architect",
+      "zig/zls/langref.html.in": "Unknown Architect",
+      "zig/zls/print_ast.zig": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "zig"
+}

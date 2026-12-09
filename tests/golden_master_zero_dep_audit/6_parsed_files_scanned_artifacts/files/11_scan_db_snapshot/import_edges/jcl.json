@@ -1,0 +1,308 @@
+{
+  "groups": {
+    "jcl/cash-account-cobol": {
+      "jcl/cash-account-cobol/DB2BIND.jcl": [
+        "import:jcl/cobol-programming-course/DBRMLIB.jcl"
+      ]
+    },
+    "jcl/cics-banking-sample-application-cbsa": {
+      "jcl/cics-banking-sample-application-cbsa/ABNDPROC.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/ACCLOAD.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/ACCOFFL.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BANKDATA.jcl": [
+        "exec:cobol/cics-banking-sample-application-cbsa/BANKDATA.cbl",
+        "import:cobol/cics-banking-sample-application-cbsa/CUSTOMER.cpy"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1ACC.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CAC.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CAM.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCA.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCM.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCS.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CDM.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CRA.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DAC.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DAM.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DCM.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DCS.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1MAI.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1TFM.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1TFN.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1UAC.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1UAM.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNKMENU.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/COMPALL.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY1.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY2.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY3.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY4.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY5.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREACC.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRECUST.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREDB2L.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL001.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL002.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL003.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL004.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL005.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL006.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL007.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL008.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL009.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL010.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL011.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/CREDB2L.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/CREL001.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/CREL002.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/CREL003.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/CREL004.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/CREL005.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/CREL006.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/CREL007.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/CREL008.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/CREL009.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/CREL010.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/CREL011.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DB2BIND.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DBCRFUN.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DELACC.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DELCUS.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/EXTDCUST.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/GETCOMPY.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/GETSCODE.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INQACC.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INQACCCU.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INQCUST.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INSTDB2.jcl": [
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/UPDACC.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/UPDCUST.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/XFRFUN.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
+        "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
+      ]
+    },
+    "jcl/cics-genapp": {
+      "jcl/cics-genapp/cdef121.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl"
+      ],
+      "jcl/cics-genapp/cdef122.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl"
+      ],
+      "jcl/cics-genapp/cdef123.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl"
+      ],
+      "jcl/cics-genapp/cdef124.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl"
+      ],
+      "jcl/cics-genapp/cdef125.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl"
+      ]
+    },
+    "jcl/cobol-programming-course": {
+      "jcl/cobol-programming-course/CBL0106J.jcl": [
+        "exec:cobol/cobol-programming-course/CBL0106.cbl"
+      ],
+      "jcl/cobol-programming-course/CBLDB21R.jcl": [
+        "exec:cobol/cobol-programming-course/CBLDB21.cbl"
+      ],
+      "jcl/cobol-programming-course/CBLDB22R.jcl": [
+        "exec:cobol/cobol-programming-course/CBLDB22.cbl"
+      ],
+      "jcl/cobol-programming-course/CBLDB23R.jcl": [
+        "exec:cobol/cobol-programming-course/CBLDB23.cbl"
+      ],
+      "jcl/cobol-programming-course/DB2CBL.jcl": [
+        "import:jcl/cobol-programming-course/DBRMLIB.jcl"
+      ],
+      "jcl/cobol-programming-course/DB2SETUP.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl",
+        "import:jcl/cobol-programming-course/DBRMLIB.jcl"
+      ],
+      "jcl/cobol-programming-course/DBRMLIB.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/cobol-programming-course/DEPTPAY.JCL": [
+        "exec:cobol/cobol-programming-course/DEPTPAY.CBL"
+      ],
+      "jcl/cobol-programming-course/EMPPAY.JCL": [
+        "exec:cobol/cobol-programming-course/EMPPAY.CBL"
+      ],
+      "jcl/cobol-programming-course/LOADTBL.jcl": [
+        "fcall:jcl/cobol-programming-course/DSNUPROC.jcl"
+      ]
+    },
+    "jcl/zopeneditor-sample": {
+      "jcl/zopeneditor-sample/ALLOCATE.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/zopeneditor-sample/ASMALLOC.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/zopeneditor-sample/INCLUDE.jcl": [
+        "import:jcl/zopeneditor-sample/COMPSET.jcl"
+      ],
+      "jcl/zopeneditor-sample/PLIALLOC.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/zopeneditor-sample/REXALLOC.jcl": [
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/zopeneditor-sample/RUN.jcl": [
+        "exec:cobol/zopeneditor-sample/SAM1.cbl",
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/zopeneditor-sample/RUNASAM1.jcl": [
+        "exec:hlasm/zopeneditor_sample/ASAM1.asm",
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ],
+      "jcl/zopeneditor-sample/RUNPSAM1.jcl": [
+        "exec:pli/zopeneditor_sample/PSAM1.pli",
+        "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "jcl"
+}

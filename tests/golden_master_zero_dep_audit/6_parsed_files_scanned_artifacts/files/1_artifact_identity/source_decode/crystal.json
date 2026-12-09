@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "crystal": {
+      "crystal/SOURCES.md": "utf-8"
+    },
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": "utf-8",
+      "crystal/crystal_stdlib_http/client_response.cr": "utf-8",
+      "crystal/crystal_stdlib_http/common.cr": "utf-8",
+      "crystal/crystal_stdlib_http/content.cr": "utf-8",
+      "crystal/crystal_stdlib_http/cookie.cr": "utf-8",
+      "crystal/crystal_stdlib_http/cookies.cr": "utf-8",
+      "crystal/crystal_stdlib_http/formdata.cr": "utf-8",
+      "crystal/crystal_stdlib_http/formdata_builder.cr": "utf-8",
+      "crystal/crystal_stdlib_http/formdata_parser.cr": "utf-8",
+      "crystal/crystal_stdlib_http/formdata_part.cr": "utf-8",
+      "crystal/crystal_stdlib_http/headers.cr": "utf-8",
+      "crystal/crystal_stdlib_http/log.cr": "utf-8",
+      "crystal/crystal_stdlib_http/params.cr": "utf-8",
+      "crystal/crystal_stdlib_http/request.cr": "utf-8",
+      "crystal/crystal_stdlib_http/server.cr": "utf-8",
+      "crystal/crystal_stdlib_http/server_context.cr": "utf-8",
+      "crystal/crystal_stdlib_http/server_handler.cr": "utf-8",
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": "utf-8"
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal.cr": "utf-8",
+      "crystal/kemal_framework/kemal_base_log_handler.cr": "utf-8",
+      "crystal/kemal_framework/kemal_cli.cr": "utf-8",
+      "crystal/kemal_framework/kemal_config.cr": "utf-8",
+      "crystal/kemal_framework/kemal_dsl.cr": "utf-8",
+      "crystal/kemal_framework/kemal_event_stream.cr": "utf-8",
+      "crystal/kemal_framework/kemal_exception_handler.cr": "utf-8",
+      "crystal/kemal_framework/kemal_ext_context.cr": "utf-8",
+      "crystal/kemal_framework/kemal_ext_response.cr": "utf-8",
+      "crystal/kemal_framework/kemal_file_upload.cr": "utf-8",
+      "crystal/kemal_framework/kemal_filter_handler.cr": "utf-8",
+      "crystal/kemal_framework/kemal_handler.cr": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "crystal"
+}

@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "r": {
+      "r/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/LICENSE.md": "Static: Literature & Documentation",
+      "r/dplyr_package/across.R": "file_cluster_4",
+      "r/dplyr_package/all-equal.R": "file_cluster_9",
+      "r/dplyr_package/arrange.R": "file_cluster_15",
+      "r/dplyr_package/bind-cols.R": "file_cluster_15",
+      "r/dplyr_package/bind-rows.R": "file_cluster_15",
+      "r/dplyr_package/by.R": "file_cluster_15",
+      "r/dplyr_package/case-match.R": "file_cluster_2",
+      "r/dplyr_package/case-when.R": "file_cluster_4",
+      "r/dplyr_package/coalesce.R": "file_cluster_15",
+      "r/dplyr_package/colwise-arrange.R": "file_cluster_2",
+      "r/dplyr_package/colwise-distinct.R": "file_cluster_2",
+      "r/dplyr_package/colwise-filter.R": "file_cluster_15",
+      "r/dplyr_package/colwise-funs.R": "file_cluster_4",
+      "r/dplyr_package/colwise-group-by.R": "file_cluster_15",
+      "r/dplyr_package/colwise-mutate.R": "file_cluster_15"
+    },
+    "r/rlang_package": {
+      "r/rlang_package/LICENSE.md": "Static: Literature & Documentation",
+      "r/rlang_package/aaa-topics.R": "file_cluster_15",
+      "r/rlang_package/aaa.R": "file_cluster_15",
+      "r/rlang_package/arg.R": "file_cluster_15",
+      "r/rlang_package/attr.R": "file_cluster_15",
+      "r/rlang_package/bytes.R": "file_cluster_15",
+      "r/rlang_package/c-lib.R": "file_cluster_15",
+      "r/rlang_package/call.R": "file_cluster_15",
+      "r/rlang_package/cnd-abort.R": "file_cluster_4",
+      "r/rlang_package/cnd-entrace.R": "file_cluster_6",
+      "r/rlang_package/cnd-handlers.R": "file_cluster_15",
+      "r/rlang_package/cnd-last.R": "file_cluster_12",
+      "r/rlang_package/cnd-message.R": "file_cluster_15",
+      "r/rlang_package/cnd-signal.R": "file_cluster_15",
+      "r/rlang_package/cnd.R": "file_cluster_15",
+      "r/rlang_package/deparse.R": "file_cluster_15"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "r"
+}

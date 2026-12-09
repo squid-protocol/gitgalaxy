@@ -1,0 +1,13 @@
+{
+  "items": {
+    "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": "5c0bd5c6ac28",
+    "abap/abapGit/zabapgit.prog.abap": "b30c287997f1",
+    "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap": "b841df33895b"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "abap"
+}

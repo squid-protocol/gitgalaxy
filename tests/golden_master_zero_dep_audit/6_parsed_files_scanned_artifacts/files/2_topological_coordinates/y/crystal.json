@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "crystal": {
+      "crystal/SOURCES.md": 173.93
+    },
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": -71.54,
+      "crystal/crystal_stdlib_http/client_response.cr": -157.78,
+      "crystal/crystal_stdlib_http/common.cr": -122.2,
+      "crystal/crystal_stdlib_http/content.cr": -55.42,
+      "crystal/crystal_stdlib_http/cookie.cr": -131.15,
+      "crystal/crystal_stdlib_http/cookies.cr": -81.23,
+      "crystal/crystal_stdlib_http/formdata.cr": -12.63,
+      "crystal/crystal_stdlib_http/formdata_builder.cr": -253.7,
+      "crystal/crystal_stdlib_http/formdata_parser.cr": -206.13,
+      "crystal/crystal_stdlib_http/formdata_part.cr": 50.85,
+      "crystal/crystal_stdlib_http/headers.cr": -181.26,
+      "crystal/crystal_stdlib_http/log.cr": -214.24,
+      "crystal/crystal_stdlib_http/params.cr": -28.74,
+      "crystal/crystal_stdlib_http/request.cr": -27.09,
+      "crystal/crystal_stdlib_http/server.cr": -17.51,
+      "crystal/crystal_stdlib_http/server_context.cr": -54.84,
+      "crystal/crystal_stdlib_http/server_handler.cr": -71.57,
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": -240.68
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal.cr": 9.92,
+      "crystal/kemal_framework/kemal_base_log_handler.cr": 106.18,
+      "crystal/kemal_framework/kemal_cli.cr": 21.3,
+      "crystal/kemal_framework/kemal_config.cr": 94.85,
+      "crystal/kemal_framework/kemal_dsl.cr": 43.85,
+      "crystal/kemal_framework/kemal_event_stream.cr": 20.91,
+      "crystal/kemal_framework/kemal_exception_handler.cr": 54.29,
+      "crystal/kemal_framework/kemal_ext_context.cr": 78.18,
+      "crystal/kemal_framework/kemal_ext_response.cr": 13.09,
+      "crystal/kemal_framework/kemal_file_upload.cr": 75.79,
+      "crystal/kemal_framework/kemal_filter_handler.cr": 72.13,
+      "crystal/kemal_framework/kemal_handler.cr": 57.87
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "crystal"
+}

@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": "Unknown Architect"
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": "Unknown Architect"
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": "Unknown Architect",
+      "c/cpython/ceval.c": "Unknown Architect",
+      "c/cpython/compile.c": "Unknown Architect",
+      "c/cpython/dictobject.c": "Unknown Architect",
+      "c/cpython/frameobject.c": "Unknown Architect",
+      "c/cpython/gc.c": "Unknown Architect",
+      "c/cpython/object.c": "Unknown Architect",
+      "c/cpython/typeobject.c": "Unknown Architect"
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": "Unknown Architect",
+      "c/doom/README.TXT": "Unknown Architect",
+      "c/doom/d_main.c": "Unknown Architect",
+      "c/doom/doomdef.h": "Unknown Architect",
+      "c/doom/i_system.c": "Unknown Architect",
+      "c/doom/m_fixed.c": "Unknown Architect",
+      "c/doom/m_fixed.h": "Unknown Architect",
+      "c/doom/p_mobj.c": "Unknown Architect",
+      "c/doom/p_mobj.h": "Unknown Architect",
+      "c/doom/r_bsp.c": "Unknown Architect",
+      "c/doom/r_defs.h": "Unknown Architect",
+      "c/doom/w_wad.c": "Unknown Architect",
+      "c/doom/z_zone.c": "Unknown Architect"
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": "Unknown Architect"
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": "Unknown Architect",
+      "c/micropython/compile.h": "Unknown Architect",
+      "c/micropython/emitnative.c": "Unknown Architect",
+      "c/micropython/gc.c": "Unknown Architect",
+      "c/micropython/gc.h": "Unknown Architect",
+      "c/micropython/modmachine.c": "Unknown Architect",
+      "c/micropython/modmachine.h": "Unknown Architect",
+      "c/micropython/objtype.c": "Unknown Architect",
+      "c/micropython/objtype.h": "Unknown Architect",
+      "c/micropython/vfs.c": "Unknown Architect",
+      "c/micropython/vfs.h": "Unknown Architect",
+      "c/micropython/vm.c": "Unknown Architect"
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": "Unknown Architect",
+      "c/sqlite/README.md": "Unknown Architect",
+      "c/sqlite/lemon.c": "Unknown Architect",
+      "c/sqlite/parse.y": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "c"
+}

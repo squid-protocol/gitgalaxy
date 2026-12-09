@@ -1,0 +1,177 @@
+{
+  "groups": {
+    "ocaml": {
+      "ocaml/SOURCES.md": []
+    },
+    "ocaml/janestreet_base": {
+      "ocaml/janestreet_base/LICENSE.md": [],
+      "ocaml/janestreet_base/applicative.ml": [
+        "Applicative_infix",
+        "Applicative_intf.Definitions",
+        "For_let_syntax",
+        "For_let_syntax2",
+        "For_let_syntax3",
+        "Import0",
+        "Let_syntax",
+        "Let_syntax2",
+        "Let_syntax3",
+        "M",
+        "Make_using_map2",
+        "X"
+      ],
+      "ocaml/janestreet_base/applicative.mli": [
+        "Applicative_intf.Applicative"
+      ],
+      "ocaml/janestreet_base/applicative_intf.ml": [
+        "Applicative_infix3",
+        "Basic3",
+        "Basic3_using_map2",
+        "Definitions",
+        "For_let_syntax",
+        "For_let_syntax2",
+        "For_let_syntax3",
+        "Import0",
+        "Let_syntax",
+        "Let_syntax2",
+        "Let_syntax3",
+        "S",
+        "S3",
+        "S3_kernel"
+      ],
+      "ocaml/janestreet_base/array.ml": [
+        "Array",
+        "Array_intf.Definitions",
+        "Binary_searchable.Make1",
+        "Import",
+        "S",
+        "Sort"
+      ],
+      "ocaml/janestreet_base/array.mli": [
+        "Array_intf.Array"
+      ],
+      "ocaml/janestreet_base/array0.ml": [
+        "Array",
+        "Import0"
+      ],
+      "ocaml/janestreet_base/array0.mli": [],
+      "ocaml/janestreet_base/array_intf.ml": [
+        "Binary_searchable.S1",
+        "Blit.S1",
+        "Definitions",
+        "Import0",
+        "Indexed_container.S1_with_creators",
+        "Invariant.S1",
+        "Public",
+        "Sort"
+      ],
+      "ocaml/janestreet_base/array_permute.ml": [
+        "Array0",
+        "Import0"
+      ],
+      "ocaml/janestreet_base/array_permute.mli": [],
+      "ocaml/janestreet_base/avltree.ml": [
+        "Import0"
+      ],
+      "ocaml/janestreet_base/avltree.mli": [
+        "Import0"
+      ],
+      "ocaml/janestreet_base/backtrace.ml": [
+        "Import0"
+      ],
+      "ocaml/janestreet_base/backtrace.mli": [
+        "Import0"
+      ],
+      "ocaml/janestreet_base/base.ml": [
+        "Container.Export",
+        "Export",
+        "Float.O_dot",
+        "Iarray.O",
+        "Import",
+        "Int.O",
+        "Int_conversions",
+        "Int_replace_polymorphic_compare",
+        "Int_string_conversions",
+        "List.Infix",
+        "Modes.Export",
+        "Ppx_enumerate_lib.Export",
+        "Shadow_stdlib",
+        "T"
+      ],
+      "ocaml/janestreet_base/binary_search.ml": [
+        "Import0",
+        "Int_replace_polymorphic_compare"
+      ],
+      "ocaml/janestreet_base/binary_search.mli": [
+        "Import0"
+      ],
+      "ocaml/janestreet_base/binary_searchable.ml": [
+        "Binary_searchable_intf.Definitions",
+        "Import0",
+        "T"
+      ],
+      "ocaml/janestreet_base/binary_searchable.mli": [
+        "Binary_searchable_intf.Binary_searchable"
+      ],
+      "ocaml/janestreet_base/binary_searchable_intf.ml": [
+        "Definitions",
+        "Import0"
+      ],
+      "ocaml/janestreet_base/blit.ml": [
+        "Blit_intf.Definitions",
+        "Dst",
+        "Import0",
+        "Make1_phantom2_distinct",
+        "Sequence",
+        "Src",
+        "To_bytes"
+      ],
+      "ocaml/janestreet_base/blit.mli": [
+        "Blit_intf.Blit"
+      ],
+      "ocaml/janestreet_base/blit_intf.ml": [
+        "Definitions",
+        "Import0",
+        "S1_phantom2_distinct",
+        "Sequence"
+      ],
+      "ocaml/janestreet_base/bool.ml": [
+        "Bool0",
+        "Bool_replace_polymorphic_compare",
+        "Comparator.Make",
+        "Import",
+        "Pretty_printer.Register",
+        "T"
+      ],
+      "ocaml/janestreet_base/bool.mli": [
+        "Identifiable.S",
+        "Import0",
+        "Invariant.S"
+      ],
+      "ocaml/janestreet_base/bool0.ml": [
+        "Basement.Primitives"
+      ],
+      "ocaml/janestreet_base/bool0.mli": [],
+      "ocaml/janestreet_base/buffer.ml": [
+        "Buffer_intf.Definitions",
+        "Import",
+        "Modes.Export",
+        "Stdlib.Buffer"
+      ],
+      "ocaml/janestreet_base/buffer.mli": [
+        "Buffer_intf.Buffer"
+      ],
+      "ocaml/janestreet_base/buffer_intf.ml": [
+        "Blit.S_distinct",
+        "Blit.S_distinct_global",
+        "Definitions",
+        "Import0",
+        "S"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "ocaml"
+}

@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": "Neutral / No Indentation"
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": "Spaces",
+      "css/bootstrap_dist/bootstrap-reboot.css": "Spaces",
+      "css/bootstrap_dist/bootstrap.rtl.css": "Spaces"
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": "Tabs",
+      "css/cytoscape_docs/solarized_dark.css": "Spaces",
+      "css/cytoscape_docs/style.css": "Mixed (0.8% Spaces / 99.2% Tabs)"
+    },
+    "css/element": {
+      "css/element/common.css": "Spaces",
+      "css/element/fonts-baseline.css": "Spaces"
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": "Neutral / No Indentation",
+      "css/gutenberg_css_modules/block-theme-style.css": "Neutral / No Indentation",
+      "css/gutenberg_css_modules/button.module.css": "Tabs",
+      "css/gutenberg_css_modules/card.module.css": "Tabs",
+      "css/gutenberg_css_modules/tabs.module.css": "Tabs"
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": "Neutral / No Indentation",
+      "css/mediawiki_resources/apihelp.css": "Tabs",
+      "css/mediawiki_resources/apisandbox.css": "Tabs",
+      "css/mediawiki_resources/diff.styles.print.css": "Tabs",
+      "css/mediawiki_resources/mediawiki.action.history.css": "Tabs",
+      "css/mediawiki_resources/toc.css": "Tabs"
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": "Spaces",
+      "css/odoo/icons-baseline.css": "Spaces"
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": "Neutral / No Indentation",
+      "css/tailwindcss_atrules/playground_vite_index.css": "Neutral / No Indentation",
+      "css/tailwindcss_atrules/preflight.css": "Spaces",
+      "css/tailwindcss_atrules/theme.css": "Spaces",
+      "css/tailwindcss_atrules/utilities.css": "Neutral / No Indentation"
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": "Tabs",
+      "css/threejs_app_ui/examples_main.css": "Tabs",
+      "css/threejs_app_ui/threejs-lessons.css": "Spaces"
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": "Neutral / No Indentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "css"
+}

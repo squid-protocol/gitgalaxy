@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "protobuf": {
+      "protobuf/SOURCES.md": "None Detected"
+    },
+    "protobuf/baseline": {
+      "protobuf/baseline/control.proto": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "protobuf"
+}

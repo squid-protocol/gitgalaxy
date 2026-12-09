@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": "utf-8"
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": "utf-8",
+      "php/guzzle/CurlFactory.php": "utf-8",
+      "php/guzzle/CurlMultiHandler.php": "utf-8",
+      "php/guzzle/Middleware.php": "utf-8",
+      "php/guzzle/Pool.php": "utf-8",
+      "php/guzzle/RequestException.php": "utf-8",
+      "php/guzzle/StreamHandler.php": "utf-8"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": "utf-8",
+      "php/laravel_core/BladeCompiler.php": "utf-8",
+      "php/laravel_core/Collection.php": "utf-8",
+      "php/laravel_core/Container.php": "utf-8",
+      "php/laravel_core/Facade.php": "utf-8",
+      "php/laravel_core/LICENSE.md": "utf-8",
+      "php/laravel_core/Model.php": "utf-8",
+      "php/laravel_core/Router.php": "utf-8"
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": "utf-8",
+      "php/laravel_validation_rules/LICENSE.md": "utf-8"
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": "utf-8",
+      "php/magento2/AbstractModel.php": "utf-8",
+      "php/magento2/Application.php": "utf-8",
+      "php/magento2/Http.php": "utf-8",
+      "php/magento2/Interceptor.php": "utf-8",
+      "php/magento2/LICENSE.txt": "utf-8",
+      "php/magento2/Mysql.php": "utf-8",
+      "php/magento2/ObjectManager.php": "utf-8"
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": "utf-8",
+      "php/symfony/ContainerBuilder.php": "utf-8",
+      "php/symfony/EventDispatcher.php": "utf-8",
+      "php/symfony/HttpKernel.php": "utf-8",
+      "php/symfony/Parser.php": "utf-8",
+      "php/symfony/Request.php": "utf-8",
+      "php/symfony/Router.php": "utf-8"
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": "utf-8"
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": "utf-8",
+      "php/wordpress/class-wp-query.php": "utf-8",
+      "php/wordpress/formatting.php": "utf-8",
+      "php/wordpress/functions.php": "utf-8",
+      "php/wordpress/license.txt": "utf-8",
+      "php/wordpress/plugin.php": "utf-8",
+      "php/wordpress/wp-login.php": "utf-8",
+      "php/wordpress/wp-settings.php": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "php"
+}

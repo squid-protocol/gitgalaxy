@@ -1,0 +1,342 @@
+{
+  "groups": {
+    "sqlite": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "sqlite/SOURCES.md"
+      ]
+    },
+    "sqlite/dancer2_sqlite": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.31%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 4.68,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "sqlite/dancer2_sqlite/entries.sql",
+        "sqlite/dancer2_sqlite/users.sql"
+      ]
+    },
+    "sqlite/flask_tutorial_sqlite": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "7.72%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "23.33%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "33.33%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.55%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 10.54,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "33.3%",
+        "file_cluster_14": "33.3%",
+        "file_cluster_2": "33.3%"
+      },
+      "File Count": 3,
+      "Files": [
+        "sqlite/flask_tutorial_sqlite/LICENSE.txt",
+        "sqlite/flask_tutorial_sqlite/data.sql",
+        "sqlite/flask_tutorial_sqlite/schema.sql"
+      ]
+    },
+    "sqlite/mediawiki_sqlite_alterpatches": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "49.73%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "47.37%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.26%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 216.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "5.3%",
+        "file_cluster_12": "5.3%",
+        "file_cluster_7": "89.5%"
+      },
+      "File Count": 19,
+      "Files": [
+        "sqlite/mediawiki_sqlite_alterpatches/COPYING",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-drop-el_to.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_default.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_path.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-filearchive-fa_size_to_bigint.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-image-img_size_to_bigint.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-add-il_target_id.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-pk.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-iwlinks-drop-iwl_prefix_from_title.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-objectcache-drop-modtoken.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-oldimage-oi_size_to_bigint.sql",
+        "sqlite/mediawiki_sqlite_alterpatches/patch-pagelinks-drop-pl_title.sql"
+      ]
+    },
+    "sqlite/mediawiki_sqlite_tables": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.32%",
+        "Cognitive Load Exposure": "0.47%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "21.62%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "45.45%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.13%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 314.54,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "9.1%",
+        "file_cluster_14": "18.2%",
+        "file_cluster_2": "63.6%",
+        "file_cluster_7": "9.1%"
+      },
+      "File Count": 11,
+      "Files": [
+        "sqlite/mediawiki_sqlite_tables/COPYING",
+        "sqlite/mediawiki_sqlite_tables/patch-block_target.sql",
+        "sqlite/mediawiki_sqlite_tables/patch-collation.sql",
+        "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql",
+        "sqlite/mediawiki_sqlite_tables/patch-file.sql",
+        "sqlite/mediawiki_sqlite_tables/patch-user-user_is_temp.sql",
+        "sqlite/mediawiki_sqlite_tables/patch-user_autocreate_serial-uas_year.sql",
+        "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql",
+        "sqlite/mediawiki_sqlite_tables/searchindex-fts3.sql",
+        "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql",
+        "sqlite/mediawiki_sqlite_tables/tables-generated.sql"
+      ]
+    },
+    "sqlite/prisma_sqlite_migrations": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 0.85,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Unclassified": "25.0%",
+        "file_cluster_2": "75.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "sqlite/prisma_sqlite_migrations/provider-switch-postgresql-to-sqlite__20210215145936_hello.sql",
+        "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-db-exists__20240527130802_init.sql",
+        "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-migration-exists__20240527130802_init.sql",
+        "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-migration-failed__20240527130802_init.sql"
+      ]
+    },
+    "sqlite/prisma_typed_sql": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "5.12%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.33%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 46.72,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 16,
+      "Files": [
+        "sqlite/prisma_typed_sql/findBigInt.sql",
+        "sqlite/prisma_typed_sql/findBytes.sql",
+        "sqlite/prisma_typed_sql/findDateTime.sql",
+        "sqlite/prisma_typed_sql/findDecimal.sql",
+        "sqlite/prisma_typed_sql/findDouble.sql",
+        "sqlite/prisma_typed_sql/findInt.sql",
+        "sqlite/prisma_typed_sql/findJson.sql",
+        "sqlite/prisma_typed_sql/findString.sql",
+        "sqlite/prisma_typed_sql/getBigInt.sql",
+        "sqlite/prisma_typed_sql/getBytes.sql",
+        "sqlite/prisma_typed_sql/getDateTime.sql",
+        "sqlite/prisma_typed_sql/getDecimal.sql",
+        "sqlite/prisma_typed_sql/getDouble.sql",
+        "sqlite/prisma_typed_sql/getInt.sql",
+        "sqlite/prisma_typed_sql/getJson.sql",
+        "sqlite/prisma_typed_sql/getString.sql"
+      ]
+    },
+    "sqlite/sqitch_sqlite_engine": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "13.92%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "19.58%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "40.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.88%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 61.62,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "20.0%",
+        "file_cluster_2": "40.0%",
+        "file_cluster_7": "40.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "sqlite/sqitch_sqlite_engine/LICENSE.md",
+        "sqlite/sqitch_sqlite_engine/engine_sqlite.sql",
+        "sqlite/sqitch_sqlite_engine/t_upgradable_registry.sql",
+        "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.0.sql",
+        "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.1.sql"
+      ]
+    },
+    "sqlite/sqlite_cli_scripts": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "4.53%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "6.39%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "45.83%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "5.19%",
+        "Testing Exposure": "2.18%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 262.14,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "8.3%",
+        "file_cluster_12": "8.3%",
+        "file_cluster_2": "83.3%"
+      },
+      "File Count": 12,
+      "Files": [
+        "sqlite/sqlite_cli_scripts/LICENSE.md",
+        "sqlite/sqlite_cli_scripts/dblwidth-a.sql",
+        "sqlite/sqlite_cli_scripts/dotcmd01.sql",
+        "sqlite/sqlite_cli_scripts/fptest01.sql",
+        "sqlite/sqlite_cli_scripts/import01.sql",
+        "sqlite/sqlite_cli_scripts/imposter1.sql",
+        "sqlite/sqlite_cli_scripts/intck01.sql",
+        "sqlite/sqlite_cli_scripts/modeA.sql",
+        "sqlite/sqlite_cli_scripts/regexp1.sql",
+        "sqlite/sqlite_cli_scripts/vt100-a.sql",
+        "sqlite/sqlite_cli_scripts/wasm_000-mandelbrot.sql",
+        "sqlite/sqlite_cli_scripts/wasm_001-sudoku.sql"
+      ]
+    },
+    "sqlite/yii2_sqlite_schema": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.34%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "55.45%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "42.86%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "13.1%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 252.06,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "14.3%",
+        "file_cluster_14": "71.4%",
+        "file_cluster_7": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "sqlite/yii2_sqlite_schema/LICENSE.md",
+        "sqlite/yii2_sqlite_schema/framework_caching_schema-sqlite.sql",
+        "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql",
+        "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql",
+        "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql",
+        "sqlite/yii2_sqlite_schema/framework_web_schema-sqlite.sql",
+        "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "sqlite"
+}

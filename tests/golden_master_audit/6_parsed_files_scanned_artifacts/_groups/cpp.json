@@ -1,0 +1,216 @@
+{
+  "groups": {
+    "cpp": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "cpp/SOURCES.md"
+      ]
+    },
+    "cpp/NVDA": {
+      "Average Risk Exposures": {
+        "API Exposure": "15.63%",
+        "Cognitive Load Exposure": "35.34%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "5.36%",
+        "Documentation Exposure": "29.19%",
+        "Error & Exception Exposure": "40.89%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "33.33%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "58.32%",
+        "Tech Debt Exposure": "27.86%",
+        "Testing Exposure": "40.41%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 9019.84,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "33.3%",
+        "file_cluster_12": "25.0%",
+        "file_cluster_15": "16.7%",
+        "file_cluster_4": "25.0%"
+      },
+      "File Count": 12,
+      "Files": [
+        "cpp/NVDA/CODE_OF_CONDUCT.md",
+        "cpp/NVDA/__init__.py",
+        "cpp/NVDA/braille.py",
+        "cpp/NVDA/contributors.txt",
+        "cpp/NVDA/copying.txt",
+        "cpp/NVDA/core.py",
+        "cpp/NVDA/ensureuv.ps1",
+        "cpp/NVDA/espeak.py",
+        "cpp/NVDA/inProcess.cpp",
+        "cpp/NVDA/nvdaControllerInternal.cpp",
+        "cpp/NVDA/readme.md",
+        "cpp/NVDA/storage.cpp"
+      ]
+    },
+    "cpp/godot": {
+      "Average Risk Exposures": {
+        "API Exposure": "14.03%",
+        "Cognitive Load Exposure": "38.82%",
+        "Commented Logic Exposure": "1.49%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "37.11%",
+        "Error & Exception Exposure": "44.38%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "40.62%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "43.67%",
+        "Tech Debt Exposure": "32.04%",
+        "Testing Exposure": "55.29%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 21059.72,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "18.8%",
+        "file_cluster_11": "6.2%",
+        "file_cluster_15": "18.8%",
+        "file_cluster_17": "6.2%",
+        "file_cluster_4": "31.2%",
+        "file_cluster_5": "6.2%",
+        "file_cluster_6": "6.2%",
+        "file_cluster_8": "6.2%"
+      },
+      "File Count": 16,
+      "Files": [
+        "cpp/godot/AUTHORS.md",
+        "cpp/godot/DONORS.md",
+        "cpp/godot/LICENSE.txt",
+        "cpp/godot/editor_node.cpp",
+        "cpp/godot/editor_node.h",
+        "cpp/godot/gdscript_vm.cpp",
+        "cpp/godot/main.cpp",
+        "cpp/godot/main.h",
+        "cpp/godot/node.cpp",
+        "cpp/godot/node.h",
+        "cpp/godot/object.cpp",
+        "cpp/godot/object.h",
+        "cpp/godot/rendering_server_default.cpp",
+        "cpp/godot/rendering_server_default.h",
+        "cpp/godot/variant.cpp",
+        "cpp/godot/variant.h"
+      ]
+    },
+    "cpp/mlir": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.39%",
+        "Cognitive Load Exposure": "22.54%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "91.43%",
+        "Error & Exception Exposure": "36.03%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "55.49%",
+        "Tech Debt Exposure": "48.79%",
+        "Testing Exposure": "35.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2756.62,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_1": "14.3%",
+        "file_cluster_15": "14.3%",
+        "file_cluster_2": "28.6%",
+        "file_cluster_4": "14.3%",
+        "file_cluster_7": "14.3%",
+        "file_cluster_8": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "cpp/mlir/flatbuffer_export.cc",
+        "cpp/mlir/glob_lit_test.bzl",
+        "cpp/mlir/mlir_bridge_rollout_policy.cc",
+        "cpp/mlir/mlir_graph_optimization_pass.cc",
+        "cpp/mlir/stablehlo.cc",
+        "cpp/mlir/tf_mlir_opt_main.cc",
+        "cpp/mlir/tf_tfl_translate.cc"
+      ]
+    },
+    "cpp/powertoys": {
+      "Average Risk Exposures": {
+        "API Exposure": "12.54%",
+        "Cognitive Load Exposure": "21.49%",
+        "Commented Logic Exposure": "1.35%",
+        "Concurrency Exposure": "5.64%",
+        "Documentation Exposure": "85.71%",
+        "Error & Exception Exposure": "38.5%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "58.18%",
+        "Tech Debt Exposure": "25.8%",
+        "Testing Exposure": "35.66%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1135.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "14.3%",
+        "file_cluster_15": "28.6%",
+        "file_cluster_17": "14.3%",
+        "file_cluster_4": "42.9%"
+      },
+      "File Count": 7,
+      "Files": [
+        "cpp/powertoys/FancyZones.cpp",
+        "cpp/powertoys/FancyZones.h",
+        "cpp/powertoys/ImageResizerExt.cpp",
+        "cpp/powertoys/centralized_kb_hook.cpp",
+        "cpp/powertoys/logger.cpp",
+        "cpp/powertoys/main.cpp",
+        "cpp/powertoys/powertoy_module.h"
+      ]
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "56.84%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "66.47%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "99.59%",
+        "Tech Debt Exposure": "38.74%",
+        "Testing Exposure": "41.19%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 181.94,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "50.0%",
+        "file_cluster_4": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp",
+        "cpp/serenity_ak_siphash_cpu/SipHash.cpp"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "cpp"
+}

@@ -1,0 +1,141 @@
+{
+  "groups": {
+    "ada": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "ada/PROVENANCE.md",
+        "ada/SOURCES.md"
+      ]
+    },
+    "ada/alire": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.31%",
+        "Cognitive Load Exposure": "14.79%",
+        "Commented Logic Exposure": "0.21%",
+        "Concurrency Exposure": "0.71%",
+        "Documentation Exposure": "96.3%",
+        "Error & Exception Exposure": "42.21%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "48.15%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "24.65%",
+        "Tech Debt Exposure": "31.63%",
+        "Testing Exposure": "71.28%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 8412.38,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "3.7%",
+        "file_cluster_15": "48.1%",
+        "file_cluster_4": "40.7%",
+        "file_cluster_6": "3.7%",
+        "file_cluster_8": "3.7%"
+      },
+      "File Count": 27,
+      "Files": [
+        "ada/alire/LICENSE.txt",
+        "ada/alire/alire-conditional_trees.adb",
+        "ada/alire/alire-crate_configuration.adb",
+        "ada/alire/alire-dependencies-states.ads",
+        "ada/alire/alire-directories.adb",
+        "ada/alire/alire-index_on_disk-loading.adb",
+        "ada/alire/alire-origins.adb",
+        "ada/alire/alire-properties-configurations.adb",
+        "ada/alire/alire-publish.adb",
+        "ada/alire/alire-releases.adb",
+        "ada/alire/alire-releases.ads",
+        "ada/alire/alire-roots-editable.adb",
+        "ada/alire/alire-roots.adb",
+        "ada/alire/alire-roots.ads",
+        "ada/alire/alire-solutions-diffs.adb",
+        "ada/alire/alire-solutions.adb",
+        "ada/alire/alire-solutions.ads",
+        "ada/alire/alire-solver.adb",
+        "ada/alire/alire-test-runner.adb",
+        "ada/alire/alire-toml_index.adb",
+        "ada/alire/alire-toolchains.adb",
+        "ada/alire/alire-user_pins.adb",
+        "ada/alire/alire-vcss-git.adb",
+        "ada/alire/alr-commands-init.adb",
+        "ada/alire/alr-commands-self_update.adb",
+        "ada/alire/alr-commands-show.adb",
+        "ada/alire/alr-commands.adb"
+      ]
+    },
+    "ada/functional": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.19%",
+        "Cognitive Load Exposure": "5.07%",
+        "Commented Logic Exposure": "5.47%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "56.52%",
+        "Error & Exception Exposure": "6.4%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "5.77%",
+        "Tech Debt Exposure": "32.34%",
+        "Testing Exposure": "15.84%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 705.78,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "39.1%",
+        "file_cluster_11": "8.7%",
+        "file_cluster_13": "4.3%",
+        "file_cluster_15": "30.4%",
+        "file_cluster_17": "4.3%",
+        "file_cluster_2": "13.0%"
+      },
+      "File Count": 23,
+      "Files": [
+        "ada/functional/functional-either.adb",
+        "ada/functional/functional-either.ads",
+        "ada/functional/functional-option.adb",
+        "ada/functional/functional-option.ads",
+        "ada/functional/functional-result.adb",
+        "ada/functional/functional-result.ads",
+        "ada/functional/functional-scoped.adb",
+        "ada/functional/functional-scoped.ads",
+        "ada/functional/functional-try-map_to_result.adb",
+        "ada/functional/functional-try-map_to_result.ads",
+        "ada/functional/functional-try-map_to_result_with_param.adb",
+        "ada/functional/functional-try-map_to_result_with_param.ads",
+        "ada/functional/functional-try-to_option.adb",
+        "ada/functional/functional-try-to_option.ads",
+        "ada/functional/functional-try-to_result.adb",
+        "ada/functional/functional-try-to_result.ads",
+        "ada/functional/functional-try.adb",
+        "ada/functional/functional-try.ads",
+        "ada/functional/functional.ads",
+        "ada/functional/functional_tests_config.ads",
+        "ada/functional/test_framework.adb",
+        "ada/functional/test_framework.ads",
+        "ada/functional/test_try_map_to_result.adb"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "ada"
+}

@@ -1,0 +1,23 @@
+{
+  "groups": {
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/big.lua": "3 instances",
+      "lua/cosmopolitan/calls.lua": "1 instances",
+      "lua/cosmopolitan/coroutine.lua": "102 instances",
+      "lua/cosmopolitan/cstack.lua": "8 instances",
+      "lua/cosmopolitan/db.lua": "13 instances",
+      "lua/cosmopolitan/errors.lua": "2 instances",
+      "lua/cosmopolitan/files.lua": "1 instances",
+      "lua/cosmopolitan/gc.lua": "8 instances",
+      "lua/cosmopolitan/gengc.lua": "5 instances",
+      "lua/cosmopolitan/locals.lua": "19 instances",
+      "lua/cosmopolitan/nextvar.lua": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Race Conditions"
+  ],
+  "shard": "lua"
+}

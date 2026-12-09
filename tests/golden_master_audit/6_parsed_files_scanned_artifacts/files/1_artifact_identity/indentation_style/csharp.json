@@ -1,0 +1,66 @@
+{
+  "groups": {
+    "csharp": {
+      "csharp/SOURCES.md": "Neutral / No Indentation"
+    },
+    "csharp/powershell_commands_utility": {
+      "csharp/powershell_commands_utility/LICENSE.txt": "Neutral / No Indentation",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": "Spaces",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": "Spaces",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": "Spaces",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": "Spaces",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": "Spaces",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": "Spaces",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": "Spaces",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": "Spaces",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": "Spaces",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": "Spaces",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": "Spaces",
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": "Spaces"
+    },
+    "csharp/powertoys_common": {
+      "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": "Spaces",
+      "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": "Spaces",
+      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": "Spaces",
+      "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": "Spaces",
+      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": "Spaces",
+      "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": "Spaces",
+      "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": "Spaces",
+      "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": "Spaces",
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": "Spaces",
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": "Spaces",
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": "Spaces",
+      "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": "Spaces"
+    },
+    "csharp/roslyn": {
+      "csharp/roslyn/CSharpCompilation.cs": "Spaces",
+      "csharp/roslyn/CSharpSyntaxTree.cs": "Spaces",
+      "csharp/roslyn/DiagnosticAnalyzer.cs": "Spaces",
+      "csharp/roslyn/LanguageParser.cs": "Spaces",
+      "csharp/roslyn/License.txt": "Neutral / No Indentation",
+      "csharp/roslyn/MethodCompiler.cs": "Spaces",
+      "csharp/roslyn/Workspace.cs": "Spaces"
+    },
+    "csharp/runtime_linq": {
+      "csharp/runtime_linq/LICENSE.TXT": "Neutral / No Indentation",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": "Spaces",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": "Spaces",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": "Spaces",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": "Spaces",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": "Spaces",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": "Spaces",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": "Spaces",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": "Spaces",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": "Spaces",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": "Spaces",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": "Spaces",
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "csharp"
+}

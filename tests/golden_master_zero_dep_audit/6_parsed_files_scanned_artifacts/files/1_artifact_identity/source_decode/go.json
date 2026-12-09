@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "go": {
+      "go/SOURCES.md": "utf-8"
+    },
+    "go/core": {
+      "go/core/PATENTS": "utf-8",
+      "go/core/main.go": "utf-8",
+      "go/core/mgc.go": "utf-8",
+      "go/core/mutex.go": "utf-8",
+      "go/core/proc.go": "utf-8",
+      "go/core/server.go": "utf-8",
+      "go/core/syscall_linux.go": "utf-8",
+      "go/core/value.go": "utf-8"
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": "utf-8"
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": "utf-8",
+      "go/kubernetes/generic.go": "utf-8",
+      "go/kubernetes/kubelet.go": "utf-8",
+      "go/kubernetes/options.go": "utf-8",
+      "go/kubernetes/proxier.go": "utf-8",
+      "go/kubernetes/replica_set.go": "utf-8",
+      "go/kubernetes/scheduler.go": "utf-8"
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "go"
+}

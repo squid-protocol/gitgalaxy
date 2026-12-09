@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": "utf-8"
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": "utf-8",
+      "cpp/NVDA/__init__.py": "utf-8",
+      "cpp/NVDA/braille.py": "utf-8",
+      "cpp/NVDA/contributors.txt": "utf-8",
+      "cpp/NVDA/copying.txt": "utf-8",
+      "cpp/NVDA/core.py": "utf-8",
+      "cpp/NVDA/ensureuv.ps1": "utf-8",
+      "cpp/NVDA/espeak.py": "utf-8",
+      "cpp/NVDA/inProcess.cpp": "utf-8",
+      "cpp/NVDA/nvdaControllerInternal.cpp": "utf-8",
+      "cpp/NVDA/readme.md": "utf-8",
+      "cpp/NVDA/storage.cpp": "utf-8"
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": "utf-8",
+      "cpp/godot/DONORS.md": "utf-8",
+      "cpp/godot/LICENSE.txt": "utf-8",
+      "cpp/godot/editor_node.cpp": "utf-8",
+      "cpp/godot/editor_node.h": "utf-8",
+      "cpp/godot/gdscript_vm.cpp": "utf-8",
+      "cpp/godot/main.cpp": "utf-8",
+      "cpp/godot/main.h": "utf-8",
+      "cpp/godot/node.cpp": "utf-8",
+      "cpp/godot/node.h": "utf-8",
+      "cpp/godot/object.cpp": "utf-8",
+      "cpp/godot/object.h": "utf-8",
+      "cpp/godot/rendering_server_default.cpp": "utf-8",
+      "cpp/godot/rendering_server_default.h": "utf-8",
+      "cpp/godot/variant.cpp": "utf-8",
+      "cpp/godot/variant.h": "utf-8"
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": "utf-8",
+      "cpp/mlir/glob_lit_test.bzl": "utf-8",
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": "utf-8",
+      "cpp/mlir/mlir_graph_optimization_pass.cc": "utf-8",
+      "cpp/mlir/stablehlo.cc": "utf-8",
+      "cpp/mlir/tf_mlir_opt_main.cc": "utf-8",
+      "cpp/mlir/tf_tfl_translate.cc": "utf-8"
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": "utf-8",
+      "cpp/powertoys/FancyZones.h": "utf-8",
+      "cpp/powertoys/ImageResizerExt.cpp": "utf-8",
+      "cpp/powertoys/centralized_kb_hook.cpp": "utf-8",
+      "cpp/powertoys/logger.cpp": "utf-8",
+      "cpp/powertoys/main.cpp": "utf-8",
+      "cpp/powertoys/powertoy_module.h": "utf-8"
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "utf-8",
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "cpp"
+}

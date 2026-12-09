@@ -1,0 +1,23 @@
+{
+  "items": {
+    "typescript": "4e40fbc1c60a",
+    "typescript/angular_zonejs_mocha": "450e47a401c2",
+    "typescript/assemblyscript": "8ad74908a5e3",
+    "typescript/effect_ai_anthropic": "e71b063aacf0",
+    "typescript/excalibur_math": "ab7c753354f1",
+    "typescript/excalidraw_text_wrapping": "d558aaad9bbb",
+    "typescript/fp-ts": "4fd2ef3c6b46",
+    "typescript/nx_util_ai": "d4d5093d7a37",
+    "typescript/pixijs_examples": "b4c18cda2c30",
+    "typescript/playwright": "79d53cfb4ce9",
+    "typescript/typescript_compiler": "7fb180f112cc",
+    "typescript/vscode": "b6a5d4014dc6",
+    "typescript/zod": "4b2712d72e86"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "typescript"
+}

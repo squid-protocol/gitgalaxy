@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": 1
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": 1,
+      "matlab/eeglab/eeg_eval.m": 2,
+      "matlab/eeglab/eeglab.m": 2,
+      "matlab/eeglab/eegobj.m": 1.5,
+      "matlab/eeglab/pop_loadset.m": 2,
+      "matlab/eeglab/runica.m": 2,
+      "matlab/eeglab/supergui.m": 2
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": 1,
+      "matlab/fieldtrip_core/ft_analysispipeline.m": 2,
+      "matlab/fieldtrip_core/ft_annotate.m": 2,
+      "matlab/fieldtrip_core/ft_anonymizedata.m": 2,
+      "matlab/fieldtrip_core/ft_appenddata.m": 2,
+      "matlab/fieldtrip_core/ft_appendfreq.m": 2,
+      "matlab/fieldtrip_core/ft_appendlayout.m": 2,
+      "matlab/fieldtrip_core/ft_appendsens.m": 2,
+      "matlab/fieldtrip_core/ft_appendsource.m": 2,
+      "matlab/fieldtrip_core/ft_appendspike.m": 2,
+      "matlab/fieldtrip_core/ft_appendtimelock.m": 2
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": 1,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": 2,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 2,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 2,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 2,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 2,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": 2,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": 2,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 2,
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": 2,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": 2,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 2,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 2
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Lock Tier"
+  ],
+  "shard": "matlab"
+}

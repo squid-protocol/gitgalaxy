@@ -1,0 +1,198 @@
+{
+  "groups": {
+    "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": {
+        "GetBrCMD@395": "Many-Argument Workhorses"
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": {
+        "BuildDYN@109": "I/O & Config Routines",
+        "DispPanel@140": "Interface Declarations",
+        "Fit2Line@162": "Compute Cores",
+        "GenShadowLine@487": "Compute Cores",
+        "ProcessColorCode@554": "Many-Argument Workhorses",
+        "ReadASCII@154": "Interface Declarations",
+        "ReadOutput@301": "I/O & Config Routines",
+        "Scroll@188": "I/O & Config Routines",
+        "runShell@73": "I/O & Config Routines",
+        "setsize@178": "Parameter Forwarders"
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": {
+        "GetPMCMD@488": "Compute Cores",
+        "getDeps@517": "Compute Cores",
+        "getMetaData@598": "I/O & Config Routines",
+        "startDaemon@633": "I/O & Config Routines"
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": {
+        "GetCMD@623": "Compute Cores"
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": {
+        "DISPUSS@65": "I/O & Config Routines",
+        "GetLSinf@816": "Compute Cores",
+        "GetUDCMD@899": "Compute Cores",
+        "Getuss@623": "Compute Cores",
+        "XLATBITS@879": "Compute Cores"
+      }
+    },
+    "rexx/hercules_hyperion": {
+      "rexx/hercules_hyperion/cmpsc.rexx": {
+        "defsym_filename@579": "I/O & Config Routines",
+        "defsym_value@572": "I/O & Config Routines",
+        "delfile@623": "Interface Declarations",
+        "dirnamefmt@629": "I/O & Config Routines",
+        "do_test@376": "I/O & Config Routines",
+        "fullpath@614": "Interface Declarations",
+        "help@645": "I/O & Config Routines",
+        "herror@677": "Interface Declarations",
+        "hfailure@683": "Interface Declarations",
+        "isnum@610": "Interface Declarations",
+        "logmsg@605": "Interface Declarations",
+        "panel_command@592": "Interface Declarations",
+        "test_wait@490": "I/O & Config Routines"
+      },
+      "rexx/hercules_hyperion/hcommand.rexx": {
+        "herror@177": "I/O & Config Routines",
+        "hfailure@182": "I/O & Config Routines",
+        "show_results@165": "I/O & Config Routines",
+        "technique_10@158": "Interface Declarations",
+        "technique_1@107": "I/O & Config Routines",
+        "technique_2@113": "I/O & Config Routines",
+        "technique_3@119": "I/O & Config Routines",
+        "technique_4@125": "I/O & Config Routines",
+        "technique_5@131": "I/O & Config Routines",
+        "technique_6@137": "I/O & Config Routines",
+        "technique_7@143": "Interface Declarations",
+        "technique_8@148": "Interface Declarations",
+        "technique_9@153": "Interface Declarations"
+      }
+    },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/bpxget.rexx": {
+        "err@94": "Parameter Forwarders",
+        "makepath@107": "I/O & Config Routines",
+        "makevpath@124": "Compute Cores",
+        "msg@101": "Interface Declarations"
+      },
+      "rexx/ibm_z_zos/bpxput.rexx": {
+        "err@117": "Parameter Forwarders",
+        "makepath@130": "I/O & Config Routines",
+        "makevpath@147": "Compute Cores",
+        "msg@124": "Interface Declarations"
+      },
+      "rexx/ibm_z_zos/bpxwtabs.rexx": {
+        "exptabs@70": "I/O & Config Routines",
+        "instabs@99": "I/O & Config Routines"
+      },
+      "rexx/ibm_z_zos/colonies.rexx": {
+        "fetch@91": "Type Conversions",
+        "ofs@86": "Parameter Forwarders"
+      },
+      "rexx/ibm_z_zos/devinfo.rexx": {
+        "Channel_Summary@526": "I/O & Config Routines",
+        "DEVINW@66": "Compute Cores",
+        "Find_Specific_DDs@613": "I/O & Config Routines",
+        "GetPhysical_Chp@410": "I/O & Config Routines",
+        "GetSSID_Info@845": "I/O & Config Routines",
+        "Get_Cmd_Output@640": "I/O & Config Routines",
+        "Getdev_Info@668": "I/O & Config Routines",
+        "Initialize@246": "I/O & Config Routines",
+        "Issue_Command@623": "I/O & Config Routines"
+      },
+      "rexx/ibm_z_zos/domchk.rexx": {
+        "LOGMSGS@317": "Compute Cores",
+        "PROCESS_DOM_MAIN@148": "I/O & Config Routines",
+        "Process_DOM_Check_End@113": "Interface Declarations",
+        "Process_DOM_Check_Parms@126": "I/O & Config Routines",
+        "Process_DOM_Check_Report@218": "I/O & Config Routines",
+        "Process_DOM_Check_Start@68": "I/O & Config Routines"
+      },
+      "rexx/ibm_z_zos/ftpget.rexx": {
+        "ftpcleanup@149": "Interface Declarations",
+        "ftperr@110": "I/O & Config Routines",
+        "help@154": "Interface Declarations",
+        "say@158": "Interface Declarations",
+        "senddata@124": "I/O & Config Routines"
+      },
+      "rexx/ibm_z_zos/i.rexx": {
+        "halt@81": "Interface Declarations",
+        "nosu@106": "I/O & Config Routines",
+        "su@89": "I/O & Config Routines"
+      },
+      "rexx/ibm_z_zos/rangelks.rexx": {
+        "dump@351": "Type Conversions",
+        "fetch@329": "Type Conversions",
+        "getofs@242": "Parameter Forwarders",
+        "loadgfs@247": "I/O & Config Routines",
+        "loadsysnames@264": "Type Conversions",
+        "loadvfs@310": "I/O & Config Routines",
+        "ofs@237": "Parameter Forwarders",
+        "runvnodes@116": "I/O & Config Routines",
+        "testlk@63": "Many-Argument Workhorses"
+      },
+      "rexx/ibm_z_zos/rangelks2.rexx": {
+        "dump@281": "Type Conversions",
+        "dumplocks@73": "I/O & Config Routines",
+        "fetch@256": "Many-Argument Workhorses",
+        "loadsysnames@178": "Type Conversions",
+        "ofs@173": "Parameter Forwarders"
+      },
+      "rexx/ibm_z_zos/which.rexx": {
+        "ISMEMBER@84": "Compute Cores"
+      },
+      "rexx/ibm_z_zos/wjsacl.rexx": {
+        "copyacl@303": "I/O & Config Routines",
+        "help@410": "Interface Declarations",
+        "listacl@371": "I/O & Config Routines",
+        "listacls@350": "I/O & Config Routines",
+        "optflag@225": "Compute Cores",
+        "say@216": "Interface Declarations",
+        "setdir@239": "I/O & Config Routines",
+        "setfile@275": "I/O & Config Routines"
+      },
+      "rexx/ibm_z_zos/wjscrck.rexx": {
+        "ckerr@269": "Interface Declarations",
+        "config@279": "Compute Cores",
+        "dump@328": "Type Conversions",
+        "fsp@234": "I/O & Config Routines",
+        "gotrecord@224": "Type Conversions",
+        "put@308": "Parameter Forwarders",
+        "rpt@316": "Parameter Forwarders",
+        "say@120": "I/O & Config Routines",
+        "server@143": "Many-Argument Workhorses",
+        "start@79": "Defensive Guards",
+        "stop@102": "I/O & Config Routines"
+      },
+      "rexx/ibm_z_zos/wjsdvino.rexx": {
+        "say@74": "Interface Declarations"
+      },
+      "rexx/ibm_z_zos/wjssh.rexx": {
+        "brstem@71": "Compute Cores"
+      },
+      "rexx/ibm_z_zos/wjssmfr.rexx": {
+        "brout@147": "I/O & Config Routines",
+        "brstem@524": "Compute Cores",
+        "buildpan@558": "I/O & Config Routines",
+        "checksel@248": "Compute Cores",
+        "cleanup@612": "Interface Declarations",
+        "done@142": "I/O & Config Routines",
+        "dump@499": "Type Conversions",
+        "formatrec@286": "I/O & Config Routines",
+        "formatsec@301": "I/O & Config Routines",
+        "getargs@362": "I/O & Config Routines",
+        "gethdr@198": "Type Conversions",
+        "getsrc@591": "Compute Cores",
+        "loadmaps@169": "Type Conversions",
+        "mkmem@580": "I/O & Config Routines",
+        "put@482": "I/O & Config Routines",
+        "queryfilt@220": "I/O & Config Routines",
+        "queryloop@235": "Compute Cores",
+        "todcvt@351": "Type Conversions"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "rexx"
+}

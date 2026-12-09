@@ -1,0 +1,25 @@
+{
+  "items": {
+    "makefile/SOURCES.md": "81b875f121ec",
+    "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": "911d38b2a9ca",
+    "makefile/cosmopolitan_build_mk/examples_BUILD.mk": "fb1f8318737c",
+    "makefile/cosmopolitan_build_mk/net_BUILD.mk": "315f81064655",
+    "makefile/cosmopolitan_build_mk/test_BUILD.mk": "9c76b53fe309",
+    "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": "8472d99c8ea4",
+    "makefile/cosmopolitan_build_mk/tool_BUILD.mk": "8d9da1b5f1ba",
+    "makefile/freebsd/COPYRIGHT": "431c75dba3f9",
+    "makefile/freebsd/Makefile": "57781136f4d2",
+    "makefile/micropython_make/docs_Makefile": "77e6e6b45847",
+    "makefile/micropython_make/extmod_extmod.mk": "fb28f66d1da8",
+    "makefile/micropython_make/py_dynruntime.mk": "0debaf1e5bdc",
+    "makefile/micropython_make/py_mkenv.mk": "d73b950393b1",
+    "makefile/micropython_make/py_mkrules.mk": "6c908e3923b9",
+    "makefile/micropython_make/py_py.mk": "dbd4624ce2f4"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "makefile"
+}

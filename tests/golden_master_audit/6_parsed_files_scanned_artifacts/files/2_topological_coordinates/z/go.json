@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "go": {
+      "go/SOURCES.md": -7853.83
+    },
+    "go/core": {
+      "go/core/PATENTS": 1116.47,
+      "go/core/main.go": 1426.84,
+      "go/core/mgc.go": 1676.26,
+      "go/core/mutex.go": 2302.04,
+      "go/core/proc.go": 1787.49,
+      "go/core/server.go": 1408.47,
+      "go/core/syscall_linux.go": 2223.19,
+      "go/core/value.go": 1908.48
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": -10447.68
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": -3485.4,
+      "go/kubernetes/generic.go": -3542.43,
+      "go/kubernetes/kubelet.go": -4182.21,
+      "go/kubernetes/options.go": -3314.95,
+      "go/kubernetes/proxier.go": -3719.13,
+      "go/kubernetes/replica_set.go": -4358.26,
+      "go/kubernetes/scheduler.go": -3991.39
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 11992.41
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "go"
+}

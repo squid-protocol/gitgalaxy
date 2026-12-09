@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "td": {
+      "td/SOURCES.md": "Neutral / No Indentation"
+    },
+    "td/tensorflow/compiler/mlir/tfrt": {
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": "Spaces",
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": "Spaces"
+    },
+    "td/tensorflow/core/ir": {
+      "td/tensorflow/core/ir/dialect.td": "Spaces",
+      "td/tensorflow/core/ir/ops.td": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "td"
+}

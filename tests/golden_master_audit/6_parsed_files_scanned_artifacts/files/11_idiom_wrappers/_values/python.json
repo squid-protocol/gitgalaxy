@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "python/cython": {
+      "python/cython/MemoryView.pyx": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "_err_no_memory",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    },
+    "python/fastapi/tests": {
+      "python/fastapi/tests/test_exception_handlers.py": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "raise_value_error",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "python"
+}

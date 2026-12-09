@@ -1,0 +1,24 @@
+{
+  "items": {
+    "java/SOURCES.md": "c7ebc82f9bf1",
+    "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": "9b1c28241965",
+    "java/jenkins_cli/LICENSE.txt": "7d130a1de7ab",
+    "java/jenkins_cli/SetBuildDescriptionCommand.java": "41476c93e9d9",
+    "java/selenium_grid_session_queue/NOTICE": "df0d62195f4f",
+    "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": "49ae755acd63",
+    "java/springboot/AutoConfigurationImportSelector.java": "9d528ced3be3",
+    "java/springboot/Binder.java": "3ff0b3ae46dd",
+    "java/springboot/JarLauncher.java": "741cca3b2c7a",
+    "java/springboot/LICENSE.txt": "0e98b6c952e2",
+    "java/springboot/OnClassCondition.java": "6a8288f71822",
+    "java/springboot/ServletWebServerApplicationContext.java": "cb455002fbe8",
+    "java/springboot/SpringApplication.java": "4d80fa155304",
+    "java/springboot/WebMvcAutoConfiguration.java": "187d4b1c0905"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "java"
+}

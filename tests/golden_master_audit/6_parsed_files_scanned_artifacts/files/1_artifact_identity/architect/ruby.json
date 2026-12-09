@@ -1,0 +1,56 @@
+{
+  "groups": {
+    "ruby": {
+      "ruby/SOURCES.md": "Unknown Architect"
+    },
+    "ruby/homebrew_ruby": {
+      "ruby/homebrew_ruby/LICENSE.txt": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": "Unknown Architect",
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": "Unknown Architect"
+    },
+    "ruby/rails": {
+      "ruby/rails/MIT-LICENSE": "Unknown Architect",
+      "ruby/rails/Rakefile": "Unknown Architect",
+      "ruby/rails/base.rb": "Unknown Architect",
+      "ruby/rails/blob.rb": "Unknown Architect",
+      "ruby/rails/generator.rb": "Unknown Architect",
+      "ruby/rails/inbound_emails_controller.rb": "Unknown Architect",
+      "ruby/rails/metal.rb": "Unknown Architect",
+      "ruby/rails/routing.rb": "Unknown Architect"
+    },
+    "ruby/rails_http_token_auth": {
+      "ruby/rails_http_token_auth/MIT-LICENSE": "Unknown Architect",
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": "Unknown Architect"
+    },
+    "ruby/selenium_ruby": {
+      "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": "Unknown Architect",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": "Unknown Architect",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": "Unknown Architect",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": "Unknown Architect",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": "Unknown Architect",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": "Unknown Architect",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": "Unknown Architect",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": "Unknown Architect",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": "Unknown Architect",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": "Unknown Architect",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": "Unknown Architect",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "ruby"
+}

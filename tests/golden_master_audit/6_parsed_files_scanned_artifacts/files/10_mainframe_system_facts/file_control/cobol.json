@@ -1,0 +1,3374 @@
+{
+  "groups": {
+    "cobol/CICS-Cobol": {
+      "cobol/CICS-Cobol/CBL0102v01DivisionAmbiente.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "TCANAL",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 19,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "APXT01_CANAL"
+        }
+      ],
+      "cobol/CICS-Cobol/CBL0901v01AccesoSecuencial.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "HOST01.TXT",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 23,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "HOST001"
+        }
+      ],
+      "cobol/CICS-Cobol/CBL0901v02AccesoSecuencialFiles.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "HOST01.TXT",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 27,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "HOST001"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": "TXT-02",
+          "Assign": "HOST02.TXT",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": "INDEXED",
+          "Record Key": "COD-02",
+          "Relative Key": null,
+          "Select": "HOST002"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "HOST03.TXT",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 37,
+          "Organization": "RELATIVE",
+          "Record Key": null,
+          "Relative Key": "COD-03",
+          "Select": "HOST003"
+        }
+      ],
+      "cobol/CICS-Cobol/CBL0902v01AccesoAleatorio.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": "TXT-NOM",
+          "Assign": "HOST04.TXT",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 27,
+          "Organization": "INDEXED",
+          "Record Key": "COD-CANAL",
+          "Relative Key": null,
+          "Select": "HOST004"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "HOST05.TXT",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 33,
+          "Organization": "RELATIVE",
+          "Record Key": null,
+          "Relative Key": "COD-05",
+          "Select": "HOST005"
+        }
+      ],
+      "cobol/CICS-Cobol/CBL0903v01AccesoDinamico.cbl": [
+        {
+          "Access Mode": "DYNAMIC",
+          "Alternate Keys": "TXT-06",
+          "Assign": "HOST06.TXT",
+          "FD Copies": null,
+          "File Status": "EOF-06",
+          "Line": 24,
+          "Organization": "INDEXED",
+          "Record Key": "COD-06",
+          "Relative Key": null,
+          "Select": "HOST006"
+        },
+        {
+          "Access Mode": "DYNAMIC",
+          "Alternate Keys": null,
+          "Assign": "HOST07.TXT",
+          "FD Copies": null,
+          "File Status": "EOF-07",
+          "Line": 31,
+          "Organization": "RELATIVE",
+          "Record Key": null,
+          "Relative Key": "WS-RK-07",
+          "Select": "HOST007"
+        }
+      ]
+    },
+    "cobol/aws-mainframe-modernization-carddemo": {
+      "cobol/aws-mainframe-modernization-carddemo/CBACT01C.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "ACCTFILE",
+          "FD Copies": null,
+          "File Status": "ACCTFILE-STATUS",
+          "Line": 29,
+          "Organization": "INDEXED",
+          "Record Key": "FD-ACCT-ID",
+          "Relative Key": null,
+          "Select": "ACCTFILE-FILE"
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBACT02C.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "CARDFILE",
+          "FD Copies": null,
+          "File Status": "CARDFILE-STATUS",
+          "Line": 29,
+          "Organization": "INDEXED",
+          "Record Key": "FD-CARD-NUM",
+          "Relative Key": null,
+          "Select": "CARDFILE-FILE"
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBACT03C.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XREFFILE",
+          "FD Copies": null,
+          "File Status": "XREFFILE-STATUS",
+          "Line": 29,
+          "Organization": "INDEXED",
+          "Record Key": "FD-XREF-CARD-NUM",
+          "Relative Key": null,
+          "Select": "XREFFILE-FILE"
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBACT04C.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "TCATBALF",
+          "FD Copies": null,
+          "File Status": "TCATBALF-STATUS",
+          "Line": 28,
+          "Organization": "INDEXED",
+          "Record Key": "FD-TRAN-CAT-KEY",
+          "Relative Key": null,
+          "Select": "TCATBAL-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": "FD-XREF-ACCT-ID",
+          "Assign": "XREFFILE",
+          "FD Copies": null,
+          "File Status": "XREFFILE-STATUS",
+          "Line": 34,
+          "Organization": "INDEXED",
+          "Record Key": "FD-XREF-CARD-NUM",
+          "Relative Key": null,
+          "Select": "XREF-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "ACCTFILE",
+          "FD Copies": null,
+          "File Status": "ACCTFILE-STATUS",
+          "Line": 41,
+          "Organization": "INDEXED",
+          "Record Key": "FD-ACCT-ID",
+          "Relative Key": null,
+          "Select": "ACCOUNT-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "DISCGRP",
+          "FD Copies": null,
+          "File Status": "DISCGRP-STATUS",
+          "Line": 47,
+          "Organization": "INDEXED",
+          "Record Key": "FD-DISCGRP-KEY",
+          "Relative Key": null,
+          "Select": "DISCGRP-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "TRANSACT",
+          "FD Copies": null,
+          "File Status": "TRANFILE-STATUS",
+          "Line": 53,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TRANSACT-FILE"
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBCUS01C.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "CUSTFILE",
+          "FD Copies": null,
+          "File Status": "CUSTFILE-STATUS",
+          "Line": 29,
+          "Organization": "INDEXED",
+          "Record Key": "FD-CUST-ID",
+          "Relative Key": null,
+          "Select": "CUSTFILE-FILE"
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBTRN01C.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "DALYTRAN",
+          "FD Copies": null,
+          "File Status": "DALYTRAN-STATUS",
+          "Line": 29,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "DALYTRAN-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "CUSTFILE",
+          "FD Copies": null,
+          "File Status": "CUSTFILE-STATUS",
+          "Line": 34,
+          "Organization": "INDEXED",
+          "Record Key": "FD-CUST-ID",
+          "Relative Key": null,
+          "Select": "CUSTOMER-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XREFFILE",
+          "FD Copies": null,
+          "File Status": "XREFFILE-STATUS",
+          "Line": 40,
+          "Organization": "INDEXED",
+          "Record Key": "FD-XREF-CARD-NUM",
+          "Relative Key": null,
+          "Select": "XREF-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "CARDFILE",
+          "FD Copies": null,
+          "File Status": "CARDFILE-STATUS",
+          "Line": 46,
+          "Organization": "INDEXED",
+          "Record Key": "FD-CARD-NUM",
+          "Relative Key": null,
+          "Select": "CARD-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "ACCTFILE",
+          "FD Copies": null,
+          "File Status": "ACCTFILE-STATUS",
+          "Line": 52,
+          "Organization": "INDEXED",
+          "Record Key": "FD-ACCT-ID",
+          "Relative Key": null,
+          "Select": "ACCOUNT-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "TRANFILE",
+          "FD Copies": null,
+          "File Status": "TRANFILE-STATUS",
+          "Line": 58,
+          "Organization": "INDEXED",
+          "Record Key": "FD-TRANS-ID",
+          "Relative Key": null,
+          "Select": "TRANSACT-FILE"
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBTRN02C.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "DALYTRAN",
+          "FD Copies": null,
+          "File Status": "DALYTRAN-STATUS",
+          "Line": 29,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "DALYTRAN-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "TRANFILE",
+          "FD Copies": null,
+          "File Status": "TRANFILE-STATUS",
+          "Line": 34,
+          "Organization": "INDEXED",
+          "Record Key": "FD-TRANS-ID",
+          "Relative Key": null,
+          "Select": "TRANSACT-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XREFFILE",
+          "FD Copies": null,
+          "File Status": "XREFFILE-STATUS",
+          "Line": 40,
+          "Organization": "INDEXED",
+          "Record Key": "FD-XREF-CARD-NUM",
+          "Relative Key": null,
+          "Select": "XREF-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "DALYREJS",
+          "FD Copies": null,
+          "File Status": "DALYREJS-STATUS",
+          "Line": 46,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "DALYREJS-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "ACCTFILE",
+          "FD Copies": null,
+          "File Status": "ACCTFILE-STATUS",
+          "Line": 51,
+          "Organization": "INDEXED",
+          "Record Key": "FD-ACCT-ID",
+          "Relative Key": null,
+          "Select": "ACCOUNT-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "TCATBALF",
+          "FD Copies": null,
+          "File Status": "TCATBALF-STATUS",
+          "Line": 57,
+          "Organization": "INDEXED",
+          "Record Key": "FD-TRAN-CAT-KEY",
+          "Relative Key": null,
+          "Select": "TCATBAL-FILE"
+        }
+      ],
+      "cobol/aws-mainframe-modernization-carddemo/CBTRN03C.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "TRANFILE",
+          "FD Copies": null,
+          "File Status": "TRANFILE-STATUS",
+          "Line": 29,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TRANSACT-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "CARDXREF",
+          "FD Copies": null,
+          "File Status": "CARDXREF-STATUS",
+          "Line": 33,
+          "Organization": "INDEXED",
+          "Record Key": "FD-XREF-CARD-NUM",
+          "Relative Key": null,
+          "Select": "XREF-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "TRANTYPE",
+          "FD Copies": null,
+          "File Status": "TRANTYPE-STATUS",
+          "Line": 39,
+          "Organization": "INDEXED",
+          "Record Key": "FD-TRAN-TYPE",
+          "Relative Key": null,
+          "Select": "TRANTYPE-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "TRANCATG",
+          "FD Copies": null,
+          "File Status": "TRANCATG-STATUS",
+          "Line": 45,
+          "Organization": "INDEXED",
+          "Record Key": "FD-TRAN-CAT-KEY",
+          "Relative Key": null,
+          "Select": "TRANCATG-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "TRANREPT",
+          "FD Copies": null,
+          "File Status": "TRANREPT-STATUS",
+          "Line": 51,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "REPORT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "DATEPARM",
+          "FD Copies": null,
+          "File Status": "DATEPARM-STATUS",
+          "Line": 55,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "DATE-PARMS-FILE"
+        }
+      ]
+    },
+    "cobol/che-che4z_lsp_project_fixtures": {
+      "cobol/che-che4z_lsp_project_fixtures/HOVER.CBL": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "SOMETHING-ELSE",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 21,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TRANS-FILE-IN"
+        }
+      ]
+    },
+    "cobol/che-che4z_nist_ccvs85": {
+      "cobol/che-che4z_nist_ccvs85/DB1024.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 52,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/DB1034.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 50,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/DB1044.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 61,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX014",
+          "FD Copies": null,
+          "File Status": "GEN-STATUS",
+          "Line": 63,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "GEN-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX027",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 67,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SORT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/DB3014.2.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX014",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 15,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TFIL"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/DB3024.2.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX014",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 16,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TFIL"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/DB3054.2.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX014",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 16,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TFIL"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1014.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 39,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1024.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 28,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1034.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 34,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1044.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 34,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1064.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 38,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1074.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 37,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1084.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 30,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1094.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 30,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1104.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1144.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 42,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC1164.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 39,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2014.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2024.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 29,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2034.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 33,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2044.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 34,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2054.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 29,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2064.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 34,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2074.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2094.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 27,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2134.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 27,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2164.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 27,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2244.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 44,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 669,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2264.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 44,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2284.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 46,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2334.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 44,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX018",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 46,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TEST-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2344.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 57,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX014",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 59,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TEST-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IC2374.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 30,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 402,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1024.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1054.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 22,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1074.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1084.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1094.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1104.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1114.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1124.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1134.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1144.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1154.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1184.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1204.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 17,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1214.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 17,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1224.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 17,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1244.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1254.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1274.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 22,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1284.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 22,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1294.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 22,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1314.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1324.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 17,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1334.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1344.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 17,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1374.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1384.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 17,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1404.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1414.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 16,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IF1424.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 18,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1014.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 50,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 55,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXP024",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 57,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS1-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS1"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1024.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 62,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 67,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXP024",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 69,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS1-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS1"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1034.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 59,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 64,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXD024",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 66,
+          "Organization": "INDEXED",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "IX-FS1"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1044.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 64,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 69,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX025",
+          "FD Copies": null,
+          "File Status": "IX-FS2-STATUS",
+          "Line": 71,
+          "Organization": "INDEXED",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "IX-FS2"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1114.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 36,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX025",
+          "FD Copies": null,
+          "File Status": "IX-NOP-STATUS",
+          "Line": 39,
+          "Organization": "INDEXED",
+          "Record Key": "IX-NOP-KEY",
+          "Relative Key": null,
+          "Select": "IX-NOP"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1134.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 42,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 48,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX024",
+          "FD Copies": null,
+          "File Status": "IX-FS3-STATUS",
+          "Line": 51,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS3-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS3"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1144.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 38,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 44,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX024",
+          "FD Copies": null,
+          "File Status": "IX-FS3-STATUS",
+          "Line": 47,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS3-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS3"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1154.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 39,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 45,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX024",
+          "FD Copies": null,
+          "File Status": "IX-FS3-STATUS",
+          "Line": 48,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS3-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS3"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1164.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 39,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 45,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX024",
+          "FD Copies": null,
+          "File Status": "IX-FS3-STATUS",
+          "Line": 48,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS3-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS3"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1174.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 38,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 44,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX024",
+          "FD Copies": null,
+          "File Status": "IX-FS3-STATUS",
+          "Line": 47,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS3-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS3"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1184.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 38,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 44,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX024",
+          "FD Copies": null,
+          "File Status": "IX-FS3-STATUS",
+          "Line": 47,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS3-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS3"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1194.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 41,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 47,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX024",
+          "FD Copies": null,
+          "File Status": "IX-FS3-STATUS",
+          "Line": 50,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS3-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS3"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1204.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 40,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 46,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX024",
+          "FD Copies": null,
+          "File Status": "IX-FS3-STATUS",
+          "Line": 49,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS3-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS3"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX1214.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 45,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 51,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX024",
+          "FD Copies": null,
+          "File Status": "IX-VS2-STATUS",
+          "Line": 54,
+          "Organization": "INDEXED",
+          "Record Key": "IX-VS2-KEY",
+          "Relative Key": null,
+          "Select": "IX-VS2"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX2014.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 51,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 56,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXP024",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 58,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS1-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS1"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX2034.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 55,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 60,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "DYNAMIC",
+          "Alternate Keys": null,
+          "Assign": "XXXXD024",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 62,
+          "Organization": "INDEXED",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "IX-FD1"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX2044.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 73,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 78,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "DYNAMIC",
+          "Alternate Keys": null,
+          "Assign": "XXXXX025",
+          "FD Copies": null,
+          "File Status": "IX-FD2-STATUS",
+          "Line": 80,
+          "Organization": "INDEXED",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "IX-FD2"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX2174.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 58,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "DYNAMIC",
+          "Alternate Keys": null,
+          "Assign": "XXXXP024",
+          "FD Copies": null,
+          "File Status": "IX-FS1-STATUS",
+          "Line": 61,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS1-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS1"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXP025",
+          "FD Copies": null,
+          "File Status": "IX-VS1-STATUS",
+          "Line": 69,
+          "Organization": "INDEXED",
+          "Record Key": "IX-VS1-KEY",
+          "Relative Key": null,
+          "Select": "IX-VS1"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX2184.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 66,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 71,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXP024",
+          "FD Copies": null,
+          "File Status": "IX-FS1-STATUS",
+          "Line": 74,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS1-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS1"
+        },
+        {
+          "Access Mode": "DYNAMIC",
+          "Alternate Keys": null,
+          "Assign": "XXXXP025",
+          "FD Copies": null,
+          "File Status": "IX-FS2-STATUS",
+          "Line": 83,
+          "Organization": "INDEXED",
+          "Record Key": "IX-FS2-KEY",
+          "Relative Key": null,
+          "Select": "IX-FS2"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX3014.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX024",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 15,
+          "Organization": "INDEXED",
+          "Record Key": "RKEY",
+          "Relative Key": null,
+          "Select": "TFIL"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/IX4014.2.cbl": [
+        {
+          "Access Mode": "DYNAMIC",
+          "Alternate Keys": "BEANO",
+          "Assign": "XXXXX025",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 15,
+          "Organization": "INDEXED",
+          "Record Key": "RKEY",
+          "Relative Key": null,
+          "Select": "TFIL"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX026",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 30,
+          "Organization": "INDEXED",
+          "Record Key": "RKEY2",
+          "Relative Key": null,
+          "Select": "TFIL2"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1114.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1134.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1254.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1274.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1314.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 30,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1334.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1344.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1354.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1364.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1374.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 30,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1384.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1394.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1404.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC1414.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2104.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 30,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2144.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 54,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2154.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 51,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2194.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 69,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2224.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2244.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2354.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2364.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2374.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2384.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2394.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 31,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2404.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 34,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2414.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 33,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2424.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 35,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2434.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 33,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2444.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2454.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/NC2484.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/OBIC24.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX027",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 36,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "ST-FS1"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/OBIC34.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 34,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/OBSQ34.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 30,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 35,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXP004",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 37,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS1"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXP008",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 40,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS2"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXP009",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 43,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS3"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXP010",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 46,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS4"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXP005",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 49,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS5"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXP011",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 51,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS6"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXP012",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 54,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS7"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXP013",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 58,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS8"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/OBSQ44.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 27,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 32,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXP004",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 34,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS1"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXP008",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 36,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS2"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXP009",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 38,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS3"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXP010",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 40,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS4"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/OBSQ54.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX062",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 29,
+          "Organization": "INDEXED",
+          "Record Key": "RAW-DATA-KEY",
+          "Relative Key": null,
+          "Select": "RAW-DATA"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 34,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXD009",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 36,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS3"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXD005",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 38,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS5"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXD011",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 40,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS6"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXD012",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 42,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS7"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXD013",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 44,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SQ-FS8"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/RL3014.2.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "XXXXX021",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 15,
+          "Organization": "RELATIVE",
+          "Record Key": null,
+          "Relative Key": "RKEY",
+          "Select": "TFIL"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/RL4014.2.cbl": [
+        {
+          "Access Mode": "DYNAMIC",
+          "Alternate Keys": null,
+          "Assign": "XXXXX021",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 15,
+          "Organization": "RELATIVE",
+          "Record Key": null,
+          "Relative Key": "RKEY",
+          "Select": "TFIL"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX022",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 25,
+          "Organization": "RELATIVE",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TFIL2"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/SM1074.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 30,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/SQ3034.2.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX014",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 15,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TFIL"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX008",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 20,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TFIL2"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/ST1084.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 48,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX027",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 50,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SORTFILE-1H"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/ST1184.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX055",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 58,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX027",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 60,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "SORTFILE-1H"
+        }
+      ],
+      "cobol/che-che4z_nist_ccvs85/ST3014.2.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "XXXXX027",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 14,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TFIL"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX001",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 16,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TFIL-2"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX002",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 19,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TFIL-3"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX003",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 22,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TFIL-4"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "XXXXX004",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 25,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TFIL-5"
+        }
+      ]
+    },
+    "cobol/cics-banking-sample-application-cbsa": {
+      "cobol/cics-banking-sample-application-cbsa/BANKDATA.cbl": [
+        {
+          "Access Mode": "RANDOM",
+          "Alternate Keys": null,
+          "Assign": "VSAM",
+          "FD Copies": "CUSTOMER",
+          "File Status": "CUSTOMER-VSAM-STATUS",
+          "Line": 46,
+          "Organization": "INDEXED",
+          "Record Key": "CUSTOMER-KEY",
+          "Relative Key": null,
+          "Select": "CUSTOMER-FILE"
+        }
+      ]
+    },
+    "cobol/cobol-check": {
+      "cobol/cobol-check/src_main_cobol_FileCopy.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "INFILE",
+          "FD Copies": null,
+          "File Status": "INPUT-FILE-STATUS",
+          "Line": 9,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "INPUT-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "OUTFILE",
+          "FD Copies": "OUTREC",
+          "File Status": "OUTPUT-FILE-STATUS",
+          "Line": 13,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "OUTPUT-FILE"
+        }
+      ],
+      "cobol/cobol-check/src_main_cobol_WS88LEVEL.CBL": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "UT-S-LINEFILE",
+          "FD Copies": null,
+          "File Status": "STATUS-LINEFILE",
+          "Line": 13,
+          "Organization": "SEQUENTIAL",
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "LINEFILE"
+        }
+      ]
+    },
+    "cobol/cobol-programming-course": {
+      "cobol/cobol-programming-course/CBL0106.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "PRTLINE",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 14,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-LINE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "ACCTREC",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 15,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "ACCT-REC"
+        }
+      ],
+      "cobol/cobol-programming-course/CBL0106C.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "PRTLINE",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 14,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "PRINT-LINE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "ACCTREC",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 15,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "ACCT-REC"
+        }
+      ],
+      "cobol/cobol-programming-course/CBLDB21.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "UT-S-REPORT",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 15,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "REPOUT"
+        }
+      ],
+      "cobol/cobol-programming-course/CBLDB22.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "UT-S-REPORT",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 14,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "REPOUT"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "DA-S-RECIN",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 15,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "RECIN"
+        }
+      ],
+      "cobol/cobol-programming-course/CBLDB23.cbl": [
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "UT-S-REPORT",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 15,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "REPOUT"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "DA-S-CARDIN",
+          "FD Copies": null,
+          "File Status": null,
+          "Line": 17,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "CARDIN"
+        }
+      ]
+    },
+    "cobol/zopeneditor-sample": {
+      "cobol/zopeneditor-sample/SAM1.cbl": [
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "CUSTFILE",
+          "FD Copies": "CUSTCOPY",
+          "File Status": "WS-CUSTFILE-STATUS",
+          "Line": 40,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "CUSTOMER-FILE"
+        },
+        {
+          "Access Mode": "SEQUENTIAL",
+          "Alternate Keys": null,
+          "Assign": "CUSTOUT",
+          "FD Copies": "CUSTCOPY",
+          "File Status": "WS-CUSTOUT-STATUS",
+          "Line": 44,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "CUSTOMER-FILE-OUT"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "TRANFILE",
+          "FD Copies": "TRANREC",
+          "File Status": "WS-TRANFILE-STATUS",
+          "Line": 48,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "TRANSACTION-FILE"
+        },
+        {
+          "Access Mode": null,
+          "Alternate Keys": null,
+          "Assign": "CUSTRPT",
+          "FD Copies": null,
+          "File Status": "WS-REPORT-STATUS",
+          "Line": 51,
+          "Organization": null,
+          "Record Key": null,
+          "Relative Key": null,
+          "Select": "REPORT-FILE"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "10. Mainframe System Facts",
+    "File Control"
+  ],
+  "shard": "cobol"
+}

@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": "yacc/SOURCES.md"
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": "yacc/freebsd/COPYRIGHT",
+      "yacc/freebsd/config.y": "yacc/freebsd/config.y",
+      "yacc/freebsd/jailparse.y": "yacc/freebsd/jailparse.y"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": "yacc/freebsd_yacc_lex/COPYRIGHT",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l",
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "yacc/freebsd_yacc_lex/sbin_devd_parse.y",
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": "yacc/freebsd_yacc_lex/sbin_devd_token.l",
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "yacc/freebsd_yacc_lex/sbin_hastd_parse.y",
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "yacc/freebsd_yacc_lex/sbin_hastd_token.l",
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "yacc/freebsd_yacc_lex/sbin_setkey_parse.y",
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "yacc/freebsd_yacc_lex/sbin_setkey_token.l",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l"
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": "yacc/gnucobol_cobc/COPYING",
+      "yacc/gnucobol_cobc/cobc_pplex.l": "yacc/gnucobol_cobc/cobc_pplex.l",
+      "yacc/gnucobol_cobc/cobc_ppparse.y": "yacc/gnucobol_cobc/cobc_ppparse.y",
+      "yacc/gnucobol_cobc/cobc_scanner.l": "yacc/gnucobol_cobc/cobc_scanner.l"
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "yacc/prometheus_goyacc/model_textparse_openmetricslex.l",
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": "yacc/prometheus_goyacc/model_textparse_promlex.l",
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "yacc/prometheus_goyacc/promql_parser_generated_parser.y"
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": "yacc/sqlite_lemon/LICENSE.md",
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "yacc/sqlite_lemon/ext_fts5_fts5parse.y",
+      "yacc/sqlite_lemon/test_lemon-test01.y": "yacc/sqlite_lemon/test_lemon-test01.y"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "yacc"
+}

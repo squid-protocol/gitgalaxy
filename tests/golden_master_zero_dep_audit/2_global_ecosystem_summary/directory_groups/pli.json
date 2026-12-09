@@ -1,0 +1,85 @@
+{
+  "items": {
+    "pli": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "pli/dsf_cics_admin": {
+      "avg_exposures": {
+        "api_exposure": 2.13,
+        "churn": 0.0,
+        "cognitive_load": 65.37,
+        "concurrency": 0.0,
+        "dead_code": 1.25,
+        "documentation": 46.1,
+        "safety_score": 51.31,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 41.67,
+        "state_flux": 79.75,
+        "tech_debt": 13.99,
+        "verification": 14.93
+      },
+      "file_count": 12,
+      "total_mass": 979.72
+    },
+    "pli/dsf_pli_more": {
+      "avg_exposures": {
+        "api_exposure": 0.17,
+        "churn": 0.0,
+        "cognitive_load": 40.17,
+        "concurrency": 0.0,
+        "dead_code": 3.61,
+        "documentation": 74.32,
+        "safety_score": 60.63,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.15,
+        "state_flux": 81.86,
+        "tech_debt": 21.9,
+        "verification": 32.05
+      },
+      "file_count": 13,
+      "total_mass": 1471.24
+    },
+    "pli/zopeneditor_sample": {
+      "avg_exposures": {
+        "api_exposure": 1.21,
+        "churn": 0.0,
+        "cognitive_load": 42.65,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 70.07,
+        "safety_score": 52.16,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 37.5,
+        "state_flux": 75.0,
+        "tech_debt": 9.44,
+        "verification": 1.79
+      },
+      "file_count": 4,
+      "total_mass": 279.08
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "pli"
+}

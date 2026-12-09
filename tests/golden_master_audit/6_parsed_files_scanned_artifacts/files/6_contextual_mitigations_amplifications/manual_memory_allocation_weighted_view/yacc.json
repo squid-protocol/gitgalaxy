@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "yacc/freebsd": {
+      "yacc/freebsd/config.y": 2,
+      "yacc/freebsd/jailparse.y": 0
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": 3,
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": 1,
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": 1,
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Manual Memory Allocation (Weighted View)"
+  ],
+  "shard": "yacc"
+}

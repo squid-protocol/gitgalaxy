@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "text": {
+      "text/SOURCES.md": "Unknown Architect"
+    },
+    "text/baseline": {
+      "text/baseline/control-readme.md": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "text"
+}

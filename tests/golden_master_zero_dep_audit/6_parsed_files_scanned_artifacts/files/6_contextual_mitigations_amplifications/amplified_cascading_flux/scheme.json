@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "scheme/racket": {
+      "scheme/racket/cpnanopass.ss": "263 instances",
+      "scheme/racket/eval.c": "753 instances",
+      "scheme/racket/fun.c": "1932 instances",
+      "scheme/racket/io.ss": "84 instances",
+      "scheme/racket/schemify.rkt": "2 instances",
+      "scheme/racket/thread.rkt": "1 instances"
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": "1 instances",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": "2 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "scheme"
+}

@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": 0
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
+      "cpp/NVDA/__init__.py": 426,
+      "cpp/NVDA/braille.py": 536,
+      "cpp/NVDA/contributors.txt": 0,
+      "cpp/NVDA/copying.txt": 0,
+      "cpp/NVDA/core.py": 89,
+      "cpp/NVDA/ensureuv.ps1": 18,
+      "cpp/NVDA/espeak.py": 43,
+      "cpp/NVDA/inProcess.cpp": 26,
+      "cpp/NVDA/nvdaControllerInternal.cpp": 0,
+      "cpp/NVDA/readme.md": 0,
+      "cpp/NVDA/storage.cpp": 247
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": 0,
+      "cpp/godot/DONORS.md": 0,
+      "cpp/godot/LICENSE.txt": 0,
+      "cpp/godot/editor_node.cpp": 1764,
+      "cpp/godot/editor_node.h": 3,
+      "cpp/godot/gdscript_vm.cpp": 409,
+      "cpp/godot/main.cpp": 962,
+      "cpp/godot/main.h": 0,
+      "cpp/godot/node.cpp": 667,
+      "cpp/godot/node.h": 27,
+      "cpp/godot/object.cpp": 418,
+      "cpp/godot/object.h": 36,
+      "cpp/godot/rendering_server_default.cpp": 59,
+      "cpp/godot/rendering_server_default.h": 17,
+      "cpp/godot/variant.cpp": 1040,
+      "cpp/godot/variant.h": 38
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": 611,
+      "cpp/mlir/glob_lit_test.bzl": 5,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 4,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 52,
+      "cpp/mlir/stablehlo.cc": 0,
+      "cpp/mlir/tf_mlir_opt_main.cc": 0,
+      "cpp/mlir/tf_tfl_translate.cc": 27
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": 211,
+      "cpp/powertoys/FancyZones.h": 0,
+      "cpp/powertoys/ImageResizerExt.cpp": 5,
+      "cpp/powertoys/centralized_kb_hook.cpp": 28,
+      "cpp/powertoys/logger.cpp": 8,
+      "cpp/powertoys/main.cpp": 67,
+      "cpp/powertoys/powertoy_module.h": 1
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 5,
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 20
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Branches & Conditionals"
+  ],
+  "shard": "cpp"
+}

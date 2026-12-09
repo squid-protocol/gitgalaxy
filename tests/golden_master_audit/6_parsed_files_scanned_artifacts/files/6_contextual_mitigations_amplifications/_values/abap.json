@@ -1,0 +1,36 @@
+{
+  "groups": {
+    "abap": {
+      "abap/SOURCES.md": "None Detected"
+    },
+    "abap/abap2xlsx": {
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_alv.clas.locals_def.abap": "None Detected",
+      "abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap": "None Detected",
+      "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": "None Detected",
+      "abap/abap2xlsx/src_zif_excel_book_protection.intf.abap": "None Detected",
+      "abap/abap2xlsx/src_zif_excel_sheet_printsettings.intf.abap": "None Detected",
+      "abap/abap2xlsx/test_cl_excel_test.clas.abap": "None Detected",
+      "abap/abap2xlsx/test_cl_excel_test.clas.testclasses.abap": "None Detected"
+    },
+    "abap/abapGit": {
+      "abap/abapGit/package.devc.xml": "None Detected",
+      "abap/abapGit/zabapgit.prog.abap": "None Detected"
+    },
+    "abap/abapgit_objects_core": {
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap": "None Detected",
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap": "None Detected",
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": "None Detected",
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": "None Detected",
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": "None Detected",
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": "None Detected"
+    },
+    "abap/abapgit_ui_pages": {
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "abap"
+}

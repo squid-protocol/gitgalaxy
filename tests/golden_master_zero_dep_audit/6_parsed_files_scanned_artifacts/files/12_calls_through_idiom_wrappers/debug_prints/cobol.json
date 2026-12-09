@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "cobol/gnucobol_internals": {
+      "cobol/gnucobol_internals/codegen.c": {
+        "Literal Sites": 2,
+        "Wrapped Sites": 2
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "debug_prints"
+  ],
+  "shard": "cobol"
+}

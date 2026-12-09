@@ -1,0 +1,77 @@
+{
+  "groups": {
+    "batch": {
+      "batch/SOURCES.md": {}
+    },
+    "batch/cpython/Tools/buildbot": {
+      "batch/cpython/Tools/buildbot/clean.bat": {
+        "file_cluster_0": 8.686,
+        "file_cluster_1": 100.557,
+        "file_cluster_10": 6.612,
+        "file_cluster_11": 6.508,
+        "file_cluster_12": 8.993,
+        "file_cluster_13": 6.245,
+        "file_cluster_14": 20.186,
+        "file_cluster_15": 6.401,
+        "file_cluster_16": 7.217,
+        "file_cluster_17": 4.99,
+        "file_cluster_2": 2.094,
+        "file_cluster_3": 53.322,
+        "file_cluster_4": 11.976,
+        "file_cluster_5": 13.05,
+        "file_cluster_6": 19.581,
+        "file_cluster_7": 12.17,
+        "file_cluster_8": 31.906,
+        "file_cluster_9": 10.905
+      }
+    },
+    "batch/cpython/Tools/msi": {
+      "batch/cpython/Tools/msi/build.bat": {
+        "file_cluster_0": 8.671,
+        "file_cluster_1": 100.55,
+        "file_cluster_10": 6.58,
+        "file_cluster_11": 6.5,
+        "file_cluster_12": 8.914,
+        "file_cluster_13": 6.243,
+        "file_cluster_14": 20.184,
+        "file_cluster_15": 6.343,
+        "file_cluster_16": 7.121,
+        "file_cluster_17": 4.985,
+        "file_cluster_2": 2.067,
+        "file_cluster_3": 53.305,
+        "file_cluster_4": 11.857,
+        "file_cluster_5": 13.013,
+        "file_cluster_6": 19.515,
+        "file_cluster_7": 12.171,
+        "file_cluster_8": 31.871,
+        "file_cluster_9": 10.874
+      },
+      "batch/cpython/Tools/msi/buildrelease.bat": {
+        "file_cluster_0": 9.711,
+        "file_cluster_1": 100.621,
+        "file_cluster_10": 7.892,
+        "file_cluster_11": 7.617,
+        "file_cluster_12": 9.623,
+        "file_cluster_13": 7.616,
+        "file_cluster_14": 20.449,
+        "file_cluster_15": 7.4,
+        "file_cluster_16": 8.223,
+        "file_cluster_17": 6.962,
+        "file_cluster_2": 4.657,
+        "file_cluster_3": 53.427,
+        "file_cluster_4": 12.299,
+        "file_cluster_5": 13.71,
+        "file_cluster_6": 19.805,
+        "file_cluster_7": 12.942,
+        "file_cluster_8": 32.065,
+        "file_cluster_9": 11.517
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Fingerprint"
+  ],
+  "shard": "batch"
+}

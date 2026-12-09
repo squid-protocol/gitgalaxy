@@ -1,0 +1,27 @@
+{
+  "items": {
+    "go/SOURCES.md": "ff111c6ac112",
+    "go/core/main.go": "33d7d8f6c0ea",
+    "go/core/mgc.go": "e0f5fb1c655f",
+    "go/core/mutex.go": "1ca3c5b4deb8",
+    "go/core/proc.go": "ac2695aca7c7",
+    "go/core/server.go": "61832095a79c",
+    "go/core/syscall_linux.go": "49d41e41b1b5",
+    "go/core/value.go": "28b88e6bf27d",
+    "go/go_runtime_rand/rand.go": "3712bdd445ab",
+    "go/kubernetes/csi_plugin.go": "d71516671f0d",
+    "go/kubernetes/generic.go": "f92f7b3f56c0",
+    "go/kubernetes/kubelet.go": "ca64a982ad0d",
+    "go/kubernetes/options.go": "777fab25658b",
+    "go/kubernetes/proxier.go": "4ee68fecc913",
+    "go/kubernetes/replica_set.go": "fa2ee1e4aa09",
+    "go/kubernetes/scheduler.go": "64c2fb639a7b",
+    "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "d91e2cee9763"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "go"
+}

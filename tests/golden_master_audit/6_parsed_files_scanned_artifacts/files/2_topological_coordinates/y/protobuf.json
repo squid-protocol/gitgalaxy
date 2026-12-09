@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "protobuf": {
+      "protobuf/SOURCES.md": -37.33
+    },
+    "protobuf/baseline": {
+      "protobuf/baseline/control.proto": -23.25
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "protobuf"
+}

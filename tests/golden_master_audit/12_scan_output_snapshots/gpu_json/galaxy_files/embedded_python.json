@@ -1,0 +1,25 @@
+{
+  "items": {
+    "embedded_python/SOURCES.md": "b81ab1ee4ab2",
+    "embedded_python/meow_turtle/actuators.py": "46ccd7900082",
+    "embedded_python/meow_turtle/app.py": "74aa028db280",
+    "embedded_python/meow_turtle/bldc_driver.py": "e81d5157ba6c",
+    "embedded_python/meow_turtle/boot.py": "bca15c34b8c7",
+    "embedded_python/meow_turtle/diagnostics.py": "9eb5a1ec7155",
+    "embedded_python/meow_turtle/logging.py": "bd61cf937988",
+    "embedded_python/meow_turtle/meowprotocol.py": "eb2fb456d2ac",
+    "embedded_python/meow_turtle/mpu6050.py": "f630185524cc",
+    "embedded_python/meow_turtle/ota.py": "7cfc4bad2529",
+    "embedded_python/meow_turtle/pio_programs.py": "88231f41e3d4",
+    "embedded_python/meow_turtle/sensors.py": "f875429e6c74",
+    "embedded_python/meow_turtle/tester.py": "f4abbc65a1fd",
+    "embedded_python/meow_turtle/tsl2591.py": "7d57a1dbee14",
+    "embedded_python/meow_turtle/vibration_driver.py": "618fab0fdf53"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "embedded_python"
+}

@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": "Markdown"
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": "Javascript",
+      "javascript/cesium_particle_emitters/LICENSE.md": "Markdown"
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": "Javascript"
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": "Plaintext",
+      "javascript/jquery/ajax.js": "Javascript",
+      "javascript/jquery/buildFragment.js": "Javascript",
+      "javascript/jquery/core.js": "Javascript",
+      "javascript/jquery/css.js": "Javascript",
+      "javascript/jquery/deferred.js": "Javascript",
+      "javascript/jquery/event.js": "Javascript",
+      "javascript/jquery/tokenize.js": "Javascript"
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": "Javascript",
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "Javascript",
+      "javascript/node_tls_security_tests/test-fs-lchown.js": "Javascript",
+      "javascript/node_tls_security_tests/test-https-host-headers.js": "Javascript",
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "Javascript",
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": "Javascript",
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "Javascript"
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": "Typescript",
+      "javascript/react/ReactFiberBeginWork.js": "Javascript",
+      "javascript/react/ReactFiberWorkLoop.js": "Javascript",
+      "javascript/react/ReactFlightServer.js": "Javascript",
+      "javascript/react/ReactSymbols.js": "Javascript",
+      "javascript/react/build.js": "Javascript"
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": "Javascript"
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": "Javascript",
+      "javascript/threejs/Editor.js": "Javascript",
+      "javascript/threejs/GLTFLoader.js": "Javascript",
+      "javascript/threejs/Matrix4.js": "Javascript",
+      "javascript/threejs/Nodes.js": "Javascript",
+      "javascript/threejs/WebGLProgram.js": "Javascript",
+      "javascript/threejs/WebGLRenderer.js": "Javascript"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "javascript"
+}

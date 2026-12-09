@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "haskell": {
+      "haskell/SOURCES.md": "Unknown Architect"
+    },
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": "Unknown Architect",
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": "Unknown Architect",
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": "Unknown Architect",
+      "haskell/aeson_core/examples_src_Generic.hs": "Unknown Architect",
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": "Unknown Architect",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": "Unknown Architect",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": "Unknown Architect",
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": "Unknown Architect",
+      "haskell/aeson_core/tests_DataFamilies_Instances.hs": "Unknown Architect",
+      "haskell/aeson_core/tests_PropUtils.hs": "Unknown Architect",
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": "Unknown Architect",
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": "Unknown Architect"
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/AUTHORS.md": "Unknown Architect",
+      "haskell/pandoc/App.hs": "John MacFarlane",
+      "haskell/pandoc/CONTRIBUTING.md": "Unknown Architect",
+      "haskell/pandoc/COPYING.md": "Unknown Architect",
+      "haskell/pandoc/COPYRIGHT": "Unknown Architect",
+      "haskell/pandoc/Class.hs": "Jesse Rosenthal",
+      "haskell/pandoc/Filter.hs": "John MacFarlane",
+      "haskell/pandoc/Options.hs": "John MacFarlane",
+      "haskell/pandoc/Pandoc.hs": "John MacFarlane",
+      "haskell/pandoc/Parsing.hs": "John MacFarlane",
+      "haskell/pandoc/Shared.hs": "John MacFarlane"
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/COPYING.md": "Unknown Architect",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": "Christian Despres",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": "John MacFarlane",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": "John MacFarlane",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": "Clare Macrae",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": "John MacFarlane",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": "Albert Krewinkel",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": "John MacFarlane",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": "John MacFarlane",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": "Alexander Krotov",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": "Albert Krewinkel"
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": "sjanssen@cse.unl.edu",
+      "haskell/xmonad_core/src_XMonad.hs": "Don Stewart",
+      "haskell/xmonad_core/src_XMonad_Core.hs": "spencerjanssen@gmail.com",
+      "haskell/xmonad_core/src_XMonad_Main.hs": "spencerjanssen@gmail.com",
+      "haskell/xmonad_core/src_XMonad_Operations.hs": "dons@cse.unsw.edu.au",
+      "haskell/xmonad_core/tests_Instances.hs": "Unknown Architect",
+      "haskell/xmonad_core/tests_Properties_Delete.hs": "Unknown Architect",
+      "haskell/xmonad_core/tests_Properties_Floating.hs": "Unknown Architect",
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": "Unknown Architect",
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": "Unknown Architect",
+      "haskell/xmonad_core/tests_Properties_Screen.hs": "Unknown Architect",
+      "haskell/xmonad_core/tests_Properties_Stack.hs": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "haskell"
+}

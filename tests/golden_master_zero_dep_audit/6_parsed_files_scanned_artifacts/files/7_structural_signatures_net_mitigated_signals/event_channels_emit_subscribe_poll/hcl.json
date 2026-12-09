@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hcl": {
+      "hcl/SOURCES.md": 0
+    },
+    "hcl/terraform_aws_vpc": {
+      "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": 0,
+      "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": 0,
+      "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf": 0,
+      "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": 0,
+      "hcl/terraform_aws_vpc/examples_complete_main.tf": 0,
+      "hcl/terraform_aws_vpc/examples_complete_outputs.tf": 0,
+      "hcl/terraform_aws_vpc/examples_complete_variables.tf": 0,
+      "hcl/terraform_aws_vpc/examples_complete_versions.tf": 0,
+      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": 0,
+      "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": 0,
+      "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": 0,
+      "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipam_main.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipam_variables.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipam_versions.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf": 0,
+      "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": 0,
+      "hcl/terraform_aws_vpc/examples_issues_main.tf": 0,
+      "hcl/terraform_aws_vpc/examples_issues_outputs.tf": 0,
+      "hcl/terraform_aws_vpc/examples_issues_variables.tf": 0,
+      "hcl/terraform_aws_vpc/examples_issues_versions.tf": 0,
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": 0,
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Event Channels (emit/subscribe/poll)"
+  ],
+  "shard": "hcl"
+}

@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": 16
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": 484,
+      "php/guzzle/CurlFactory.php": 742,
+      "php/guzzle/CurlMultiHandler.php": 288,
+      "php/guzzle/Middleware.php": 269,
+      "php/guzzle/Pool.php": 126,
+      "php/guzzle/RequestException.php": 151,
+      "php/guzzle/StreamHandler.php": 635
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": 1736,
+      "php/laravel_core/BladeCompiler.php": 1097,
+      "php/laravel_core/Collection.php": 2006,
+      "php/laravel_core/Container.php": 1857,
+      "php/laravel_core/Facade.php": 366,
+      "php/laravel_core/LICENSE.md": 22,
+      "php/laravel_core/Model.php": 2896,
+      "php/laravel_core/Router.php": 1530
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": 87,
+      "php/laravel_validation_rules/LICENSE.md": 22
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": 1233,
+      "php/magento2/AbstractModel.php": 1057,
+      "php/magento2/Application.php": 73,
+      "php/magento2/Http.php": 159,
+      "php/magento2/Interceptor.php": 159,
+      "php/magento2/LICENSE.txt": 48,
+      "php/magento2/Mysql.php": 4388,
+      "php/magento2/ObjectManager.php": 102
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": 1422,
+      "php/symfony/ContainerBuilder.php": 1837,
+      "php/symfony/EventDispatcher.php": 257,
+      "php/symfony/HttpKernel.php": 327,
+      "php/symfony/Parser.php": 442,
+      "php/symfony/Request.php": 2274,
+      "php/symfony/Router.php": 307
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": 498
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": 212,
+      "php/wordpress/class-wp-query.php": 5114,
+      "php/wordpress/formatting.php": 6297,
+      "php/wordpress/functions.php": 9285,
+      "php/wordpress/license.txt": 385,
+      "php/wordpress/plugin.php": 1022,
+      "php/wordpress/wp-login.php": 1659,
+      "php/wordpress/wp-settings.php": 798
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "php"
+}

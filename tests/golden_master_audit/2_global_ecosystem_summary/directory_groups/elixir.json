@@ -1,0 +1,85 @@
+{
+  "items": {
+    "elixir": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "elixir/elixir_stdlib": {
+      "avg_exposures": {
+        "api_exposure": 1.76,
+        "churn": 0.0,
+        "cognitive_load": 14.76,
+        "concurrency": 9.24,
+        "dead_code": 0.0,
+        "documentation": 88.54,
+        "safety_score": 5.99,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 1.59,
+        "tech_debt": 15.38,
+        "verification": 50.9
+      },
+      "file_count": 16,
+      "total_mass": 3455.48
+    },
+    "elixir/elixir_tests": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 29.8,
+        "concurrency": 29.36,
+        "dead_code": 0.0,
+        "documentation": 50.0,
+        "safety_score": 14.37,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 14.3,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 4,
+      "total_mass": 116.52
+    },
+    "elixir/phoenix_framework": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 14.17,
+        "concurrency": 27.64,
+        "dead_code": 0.0,
+        "documentation": 55.01,
+        "safety_score": 9.79,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.43,
+        "state_flux": 4.9,
+        "tech_debt": 39.58,
+        "verification": 35.5
+      },
+      "file_count": 14,
+      "total_mass": 1324.9
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "elixir"
+}

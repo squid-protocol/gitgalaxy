@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "r": {
+      "r/SOURCES.md": "r/SOURCES.md"
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/LICENSE.md": "r/dplyr_package/LICENSE.md",
+      "r/dplyr_package/across.R": "r/dplyr_package/across.R",
+      "r/dplyr_package/all-equal.R": "r/dplyr_package/all-equal.R",
+      "r/dplyr_package/arrange.R": "r/dplyr_package/arrange.R",
+      "r/dplyr_package/bind-cols.R": "r/dplyr_package/bind-cols.R",
+      "r/dplyr_package/bind-rows.R": "r/dplyr_package/bind-rows.R",
+      "r/dplyr_package/by.R": "r/dplyr_package/by.R",
+      "r/dplyr_package/case-match.R": "r/dplyr_package/case-match.R",
+      "r/dplyr_package/case-when.R": "r/dplyr_package/case-when.R",
+      "r/dplyr_package/coalesce.R": "r/dplyr_package/coalesce.R",
+      "r/dplyr_package/colwise-arrange.R": "r/dplyr_package/colwise-arrange.R",
+      "r/dplyr_package/colwise-distinct.R": "r/dplyr_package/colwise-distinct.R",
+      "r/dplyr_package/colwise-filter.R": "r/dplyr_package/colwise-filter.R",
+      "r/dplyr_package/colwise-funs.R": "r/dplyr_package/colwise-funs.R",
+      "r/dplyr_package/colwise-group-by.R": "r/dplyr_package/colwise-group-by.R",
+      "r/dplyr_package/colwise-mutate.R": "r/dplyr_package/colwise-mutate.R"
+    },
+    "r/rlang_package": {
+      "r/rlang_package/LICENSE.md": "r/rlang_package/LICENSE.md",
+      "r/rlang_package/aaa-topics.R": "r/rlang_package/aaa-topics.R",
+      "r/rlang_package/aaa.R": "r/rlang_package/aaa.R",
+      "r/rlang_package/arg.R": "r/rlang_package/arg.R",
+      "r/rlang_package/attr.R": "r/rlang_package/attr.R",
+      "r/rlang_package/bytes.R": "r/rlang_package/bytes.R",
+      "r/rlang_package/c-lib.R": "r/rlang_package/c-lib.R",
+      "r/rlang_package/call.R": "r/rlang_package/call.R",
+      "r/rlang_package/cnd-abort.R": "r/rlang_package/cnd-abort.R",
+      "r/rlang_package/cnd-entrace.R": "r/rlang_package/cnd-entrace.R",
+      "r/rlang_package/cnd-handlers.R": "r/rlang_package/cnd-handlers.R",
+      "r/rlang_package/cnd-last.R": "r/rlang_package/cnd-last.R",
+      "r/rlang_package/cnd-message.R": "r/rlang_package/cnd-message.R",
+      "r/rlang_package/cnd-signal.R": "r/rlang_package/cnd-signal.R",
+      "r/rlang_package/cnd.R": "r/rlang_package/cnd.R",
+      "r/rlang_package/deparse.R": "r/rlang_package/deparse.R"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "r"
+}

@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": "elixir/SOURCES.md"
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": "elixir/elixir_stdlib/access.ex",
+      "elixir/elixir_stdlib/agent.ex": "elixir/elixir_stdlib/agent.ex",
+      "elixir/elixir_stdlib/agent_server.ex": "elixir/elixir_stdlib/agent_server.ex",
+      "elixir/elixir_stdlib/application.ex": "elixir/elixir_stdlib/application.ex",
+      "elixir/elixir_stdlib/atom.ex": "elixir/elixir_stdlib/atom.ex",
+      "elixir/elixir_stdlib/base.ex": "elixir/elixir_stdlib/base.ex",
+      "elixir/elixir_stdlib/behaviour.ex": "elixir/elixir_stdlib/behaviour.ex",
+      "elixir/elixir_stdlib/bitwise.ex": "elixir/elixir_stdlib/bitwise.ex",
+      "elixir/elixir_stdlib/calendar.ex": "elixir/elixir_stdlib/calendar.ex",
+      "elixir/elixir_stdlib/calendar_date.ex": "elixir/elixir_stdlib/calendar_date.ex",
+      "elixir/elixir_stdlib/calendar_date_range.ex": "elixir/elixir_stdlib/calendar_date_range.ex",
+      "elixir/elixir_stdlib/calendar_duration.ex": "elixir/elixir_stdlib/calendar_duration.ex",
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": "elixir/elixir_stdlib/calendar_naive_datetime.ex",
+      "elixir/elixir_stdlib/calendar_time.ex": "elixir/elixir_stdlib/calendar_time.ex",
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": "elixir/elixir_stdlib/calendar_time_zone_database.ex",
+      "elixir/elixir_stdlib/code_fragment.ex": "elixir/elixir_stdlib/code_fragment.ex"
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": "elixir/elixir_tests/access_test.exs",
+      "elixir/elixir_tests/agent_test.exs": "elixir/elixir_tests/agent_test.exs",
+      "elixir/elixir_tests/application_test.exs": "elixir/elixir_tests/application_test.exs",
+      "elixir/elixir_tests/atom_test.exs": "elixir/elixir_tests/atom_test.exs"
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": "elixir/phoenix_framework/LICENSE.md",
+      "elixir/phoenix_framework/channel.ex": "elixir/phoenix_framework/channel.ex",
+      "elixir/phoenix_framework/channel_server.ex": "elixir/phoenix_framework/channel_server.ex",
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": "elixir/phoenix_framework/code_reloader_mix_listener.ex",
+      "elixir/phoenix_framework/code_reloader_proxy.ex": "elixir/phoenix_framework/code_reloader_proxy.ex",
+      "elixir/phoenix_framework/code_reloader_server.ex": "elixir/phoenix_framework/code_reloader_server.ex",
+      "elixir/phoenix_framework/config.ex": "elixir/phoenix_framework/config.ex",
+      "elixir/phoenix_framework/controller_pipeline.ex": "elixir/phoenix_framework/controller_pipeline.ex",
+      "elixir/phoenix_framework/debug.ex": "elixir/phoenix_framework/debug.ex",
+      "elixir/phoenix_framework/digester.ex": "elixir/phoenix_framework/digester.ex",
+      "elixir/phoenix_framework/digester_compressor.ex": "elixir/phoenix_framework/digester_compressor.ex",
+      "elixir/phoenix_framework/digester_gzip.ex": "elixir/phoenix_framework/digester_gzip.ex",
+      "elixir/phoenix_framework/endpoint.ex": "elixir/phoenix_framework/endpoint.ex",
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "elixir"
+}

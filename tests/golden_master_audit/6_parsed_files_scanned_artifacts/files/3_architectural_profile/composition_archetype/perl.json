@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "perl": {
+      "perl/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "perl/ack3_tests": {
+      "perl/ack3_tests/LICENSE.md": "Data / Markup / Trivial",
+      "perl/ack3_tests/file-permission.t": "Type Conversions Files"
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": "Large Core Modules (2)",
+      "perl/bugzilla/Bug.pm": "Large Core Modules (3)",
+      "perl/bugzilla/CGI.pm": "Compute Cores Files",
+      "perl/bugzilla/DB.pm": "Large Core Modules (3)",
+      "perl/bugzilla/Requirements.pm": "Compute Cores Files"
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": "Large Core Modules (3)",
+      "perl/exiftool/META.json": "Data / Markup / Trivial",
+      "perl/exiftool/Makefile.PL": "Declarative / Non-Code",
+      "perl/exiftool/README": "Data / Markup / Trivial",
+      "perl/exiftool/RandomAccess.pm": "Compute Cores Files",
+      "perl/exiftool/exiftool": "Large Core Modules (3)"
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": "Large Core Modules (3)",
+      "perl/mojo/Makefile.PL": "Declarative / Non-Code",
+      "perl/mojo/Promise.pm": "Large Core Modules (3)",
+      "perl/mojo/Template.pm": "Large Core Modules (3)",
+      "perl/mojo/WebSocket.pm": "Large Core Modules (3)"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": "Large Core Modules (3)",
+      "perl/spamassassin/Bayes.pm": "Parameter Forwarders Files",
+      "perl/spamassassin/HTML.pm": "Compute Cores Files",
+      "perl/spamassassin/Makefile.PL": "Large Core Modules (3)",
+      "perl/spamassassin/Message.pm": "Large Core Modules (3)",
+      "perl/spamassassin/Parser.pm": "Large Core Modules (3)",
+      "perl/spamassassin/PerMsgStatus.pm": "Large Core Modules (3)",
+      "perl/spamassassin/SpamAssassin.pm": "Large Core Modules (3)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "perl"
+}

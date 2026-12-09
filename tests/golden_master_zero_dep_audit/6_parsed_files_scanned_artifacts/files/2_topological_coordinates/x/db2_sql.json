@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "db2_sql": {
+      "db2_sql/SOURCES.md": 5352.37
+    },
+    "db2_sql/carddemo_ddl": {
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_AUTHFRDS.ddl": -3444.98,
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_XAUTHFRD.ddl": -3836.57,
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYCAT.ddl": -3630.95,
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYPE.ddl": -3031.56,
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYCAT.ddl": -3431.76,
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYPE.ddl": -3228.61
+    },
+    "db2_sql/db2unit": {
+      "db2_sql/db2unit/00-Prereqs.sql": -8291.77,
+      "db2_sql/db2unit/01-ObjectsAdmin.sql": -8549.2,
+      "db2_sql/db2unit/02-Objects.sql": -8069.93,
+      "db2_sql/db2unit/03-Headers.sql": -8532.15,
+      "db2_sql/db2unit/06-AssertsNoMessage.sql": -8343.79,
+      "db2_sql/db2unit/07-Version.sql": -8454.82,
+      "db2_sql/db2unit/98-Clean.sql": -8766.47,
+      "db2_sql/db2unit/99-CleanAdmin.sql": -7771.28,
+      "db2_sql/db2unit/LICENSE.txt": -7921.22,
+      "db2_sql/db2unit/PROVENANCE.md": -8892.61
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "db2_sql"
+}

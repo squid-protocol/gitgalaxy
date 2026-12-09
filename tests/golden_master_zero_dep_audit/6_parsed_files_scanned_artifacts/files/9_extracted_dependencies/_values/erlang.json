@@ -1,0 +1,80 @@
+{
+  "groups": {
+    "erlang": {
+      "erlang/SOURCES.md": []
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": [],
+      "erlang/cowboy_http_server/cowboy_app.erl": [
+        "application"
+      ],
+      "erlang/cowboy_http_server/cowboy_children.erl": [],
+      "erlang/cowboy_http_server/cowboy_clear.erl": [
+        "ranch_protocol"
+      ],
+      "erlang/cowboy_http_server/cowboy_clock.erl": [
+        "gen_server"
+      ],
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": [
+        "cowboy_stream"
+      ],
+      "erlang/cowboy_http_server/cowboy_constraints.erl": [],
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": [
+        "cowboy_stream"
+      ],
+      "erlang/cowboy_http_server/cowboy_handler.erl": [
+        "cowboy_middleware"
+      ],
+      "erlang/cowboy_http_server/cowboy_http3.erl": [],
+      "erlang/cowboy_http_server/cowboy_loop.erl": [
+        "cowboy_sub_protocol"
+      ],
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": [
+        "cowboy_stream"
+      ],
+      "erlang/cowboy_http_server/cowboy_middleware.erl": [],
+      "erlang/cowboy_http_server/cowboy_quicer.erl": [
+        "quicer/include/quicer.hrl"
+      ],
+      "erlang/cowboy_http_server/cowboy_req.erl": [
+        "stdlib/include/assert.hrl"
+      ],
+      "erlang/cowboy_http_server/cowboy_router.erl": [
+        "cowboy_middleware"
+      ]
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": [],
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": [],
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": [
+        "supervisor"
+      ],
+      "erlang/ranch_socket_pool/ranch_app.erl": [
+        "application"
+      ],
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": [],
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": [
+        "supervisor"
+      ],
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": [],
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": [
+        "supervisor"
+      ],
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": [
+        "supervisor"
+      ],
+      "erlang/ranch_socket_pool/ranch_protocol.erl": [],
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": [
+        "stdlib/include/assert.hrl"
+      ],
+      "erlang/ranch_socket_pool/ranch_server.erl": [
+        "gen_server"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "erlang"
+}

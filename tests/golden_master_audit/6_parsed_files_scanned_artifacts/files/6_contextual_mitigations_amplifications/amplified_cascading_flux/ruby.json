@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "ruby/homebrew_ruby": {
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": "3 instances",
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "6 instances",
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": "5 instances"
+    },
+    "ruby/rails": {
+      "ruby/rails/Rakefile": "22 instances",
+      "ruby/rails/base.rb": "6 instances",
+      "ruby/rails/blob.rb": "5 instances",
+      "ruby/rails/generator.rb": "33 instances",
+      "ruby/rails/inbound_emails_controller.rb": "1 instances",
+      "ruby/rails/metal.rb": "18 instances"
+    },
+    "ruby/rails_http_token_auth": {
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": "1 instances"
+    },
+    "ruby/selenium_ruby": {
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": "4 instances",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": "2 instances",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": "1 instances",
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": "12 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "ruby"
+}

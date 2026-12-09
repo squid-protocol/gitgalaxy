@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "julia": {
+      "julia/SOURCES.md": 0
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": 0,
+      "julia/dataframes_jl/LICENSE.md": 0,
+      "julia/dataframes_jl/abstractdataframe_io.jl": 0,
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": 0,
+      "julia/dataframes_jl/abstractdataframe_prettytables.jl": 0,
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": 0,
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": 0,
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": 0,
+      "julia/dataframes_jl/abstractdataframe_show.jl": 0,
+      "julia/dataframes_jl/abstractdataframe_sort.jl": 0,
+      "julia/dataframes_jl/abstractdataframe_subset.jl": 0,
+      "julia/dataframes_jl/abstractdataframe_unique.jl": 0,
+      "julia/dataframes_jl/dataframe_dataframe.jl": 0,
+      "julia/dataframes_jl/dataframe_insertion.jl": 0,
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": 0,
+      "julia/dataframes_jl/dataframerow_show.jl": 0,
+      "julia/dataframes_jl/deprecated.jl": 0,
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": 0,
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": 0,
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": 0,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 0,
+      "julia/dataframes_jl/groupeddataframe_show.jl": 0,
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 0,
+      "julia/dataframes_jl/groupeddataframe_utils.jl": 0,
+      "julia/dataframes_jl/join_core.jl": 0,
+      "julia/dataframes_jl/join_inplace.jl": 0,
+      "julia/dataframes_jl/other_broadcasting.jl": 0,
+      "julia/dataframes_jl/other_index.jl": 0,
+      "julia/dataframes_jl/other_metadata.jl": 0,
+      "julia/dataframes_jl/other_names.jl": 0,
+      "julia/dataframes_jl/other_precompile.jl": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Cloud LLM API Calls"
+  ],
+  "shard": "julia"
+}

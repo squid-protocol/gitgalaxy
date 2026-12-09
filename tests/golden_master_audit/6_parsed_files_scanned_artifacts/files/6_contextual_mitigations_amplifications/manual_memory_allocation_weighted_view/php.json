@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "php/guzzle": {
+      "php/guzzle/Client.php": 4,
+      "php/guzzle/CurlFactory.php": 7,
+      "php/guzzle/CurlMultiHandler.php": 1,
+      "php/guzzle/StreamHandler.php": 13
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Model.php": 19
+    },
+    "php/magento2": {
+      "php/magento2/Mysql.php": 4
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": 47,
+      "php/symfony/ContainerBuilder.php": 44,
+      "php/symfony/Parser.php": 29,
+      "php/symfony/Request.php": 33,
+      "php/symfony/Router.php": 3
+    },
+    "php/wordpress": {
+      "php/wordpress/class-wp-query.php": 2,
+      "php/wordpress/wp-settings.php": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Manual Memory Allocation (Weighted View)"
+  ],
+  "shard": "php"
+}

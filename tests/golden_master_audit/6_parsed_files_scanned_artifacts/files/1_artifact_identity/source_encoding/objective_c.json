@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "objective-c": {
+      "objective-c/SOURCES.md": "utf-8"
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "utf-8",
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "utf-8",
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": "utf-8",
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "utf-8",
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": "utf-8",
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": "utf-8",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": "utf-8",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": "utf-8",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "utf-8",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": "utf-8",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": "utf-8",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": "utf-8",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": "utf-8",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": "utf-8",
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": "utf-8"
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/LICENSE.txt": "utf-8",
+      "objective-c/godot_ios/device_metrics.mm": "utf-8",
+      "objective-c/godot_ios/display_layer_ios.mm": "utf-8",
+      "objective-c/godot_ios/display_server_ios.mm": "utf-8",
+      "objective-c/godot_ios/godot_view_ios.mm": "utf-8",
+      "objective-c/godot_ios/main_ios.mm": "utf-8",
+      "objective-c/godot_ios/os_ios.mm": "utf-8"
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": "utf-8",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "utf-8",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": "utf-8",
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": "utf-8",
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "utf-8",
+      "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": "utf-8",
+      "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": "utf-8",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "utf-8",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": "utf-8",
+      "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": "utf-8"
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": "utf-8",
+      "objective-c/worldwideweb/HText.c": "utf-8",
+      "objective-c/worldwideweb/HyperManager.m": "utf-8",
+      "objective-c/worldwideweb/HyperText.h": "utf-8",
+      "objective-c/worldwideweb/HyperText.m": "utf-8",
+      "objective-c/worldwideweb/TcpAccess.m": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "objective-c"
+}

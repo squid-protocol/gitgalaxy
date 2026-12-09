@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "ruby/homebrew_ruby": {
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 10,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 19,
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 15
+    },
+    "ruby/rails": {
+      "ruby/rails/Rakefile": 77,
+      "ruby/rails/base.rb": 28,
+      "ruby/rails/blob.rb": 18,
+      "ruby/rails/generator.rb": 113,
+      "ruby/rails/inbound_emails_controller.rb": 4,
+      "ruby/rails/metal.rb": 70
+    },
+    "ruby/rails_http_token_auth": {
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 42
+    },
+    "ruby/selenium_ruby": {
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 22,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 6,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 10,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 43
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "ruby"
+}

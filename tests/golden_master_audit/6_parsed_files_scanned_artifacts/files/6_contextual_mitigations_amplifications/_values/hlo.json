@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "hlo": {
+      "hlo/SOURCES.md": "None Detected"
+    },
+    "hlo/xla/gpu_emitters": {
+      "hlo/xla/gpu_emitters/f4e2m1fn_intrinsics.hlo": "None Detected",
+      "hlo/xla/gpu_emitters/reduction_groups_two_in_same_group.hlo": "None Detected",
+      "hlo/xla/gpu_emitters/side_output.hlo": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "hlo"
+}

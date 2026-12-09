@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": "SOURCES.md"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": "algorithm.nim",
+      "nim/nim_stdlib/async.nim": "async.nim",
+      "nim/nim_stdlib/asyncfile.nim": "asyncfile.nim",
+      "nim/nim_stdlib/asyncfutures.nim": "asyncfutures.nim",
+      "nim/nim_stdlib/asynchttpserver.nim": "asynchttpserver.nim",
+      "nim/nim_stdlib/asyncmacro.nim": "asyncmacro.nim",
+      "nim/nim_stdlib/asyncnet.nim": "asyncnet.nim",
+      "nim/nim_stdlib/asyncstreams.nim": "asyncstreams.nim",
+      "nim/nim_stdlib/base64.nim": "base64.nim",
+      "nim/nim_stdlib/bitops.nim": "bitops.nim",
+      "nim/nim_stdlib/browsers.nim": "browsers.nim",
+      "nim/nim_stdlib/cgi.nim": "cgi.nim",
+      "nim/nim_stdlib/collections_chains.nim": "collections_chains.nim",
+      "nim/nim_stdlib/collections_critbits.nim": "collections_critbits.nim",
+      "nim/nim_stdlib/collections_deques.nim": "collections_deques.nim",
+      "nim/nim_stdlib/collections_hashcommon.nim": "collections_hashcommon.nim",
+      "nim/nim_stdlib/collections_heapqueue.nim": "collections_heapqueue.nim",
+      "nim/nim_stdlib/collections_intsets.nim": "collections_intsets.nim",
+      "nim/nim_stdlib/collections_lists.nim": "collections_lists.nim",
+      "nim/nim_stdlib/collections_rtarrays.nim": "collections_rtarrays.nim",
+      "nim/nim_stdlib/collections_sequtils.nim": "collections_sequtils.nim",
+      "nim/nim_stdlib/collections_setimpl.nim": "collections_setimpl.nim",
+      "nim/nim_stdlib/collections_sets.nim": "collections_sets.nim",
+      "nim/nim_stdlib/collections_sharedlist.nim": "collections_sharedlist.nim",
+      "nim/nim_stdlib/collections_sharedtables.nim": "collections_sharedtables.nim",
+      "nim/nim_stdlib/collections_tableimpl.nim": "collections_tableimpl.nim",
+      "nim/nim_stdlib/colors.nim": "colors.nim",
+      "nim/nim_stdlib/complex.nim": "complex.nim",
+      "nim/nim_stdlib/concurrency_atomics.nim": "concurrency_atomics.nim",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "concurrency_cpuinfo.nim",
+      "nim/nim_stdlib/copying.txt": "copying.txt"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "nim"
+}

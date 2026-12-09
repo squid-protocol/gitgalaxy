@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": -11662.18
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": -9094.58,
+      "embedded_python/meow_turtle/app.py": -8778.7,
+      "embedded_python/meow_turtle/bldc_driver.py": -8943.84,
+      "embedded_python/meow_turtle/boot.py": -8509.88,
+      "embedded_python/meow_turtle/diagnostics.py": -9446.2,
+      "embedded_python/meow_turtle/logging.py": -9049.3,
+      "embedded_python/meow_turtle/meowprotocol.py": -9312.2,
+      "embedded_python/meow_turtle/mpu6050.py": -9400.72,
+      "embedded_python/meow_turtle/ota.py": -8381.78,
+      "embedded_python/meow_turtle/pio_programs.py": -8066.77,
+      "embedded_python/meow_turtle/sensors.py": -8761.27,
+      "embedded_python/meow_turtle/tester.py": -8573.2,
+      "embedded_python/meow_turtle/tsl2591.py": -8227.38,
+      "embedded_python/meow_turtle/vibration_driver.py": -8496.09
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "embedded_python"
+}

@@ -1,0 +1,13 @@
+{
+  "items": {
+    "nim/nim_stdlib/algorithm.nim": "223dfcdb26b4",
+    "nim/nim_stdlib/base64.nim": "bf8b39511597",
+    "nim/nim_stdlib/colors.nim": "a49341d183fb"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "nim"
+}

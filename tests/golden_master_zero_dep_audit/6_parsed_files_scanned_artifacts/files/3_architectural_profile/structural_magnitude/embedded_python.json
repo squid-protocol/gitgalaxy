@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": 1.0
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": 558.78,
+      "embedded_python/meow_turtle/app.py": 1337.0,
+      "embedded_python/meow_turtle/bldc_driver.py": 88.54,
+      "embedded_python/meow_turtle/boot.py": 344.78,
+      "embedded_python/meow_turtle/diagnostics.py": 85.34,
+      "embedded_python/meow_turtle/logging.py": 88.52,
+      "embedded_python/meow_turtle/meowprotocol.py": 206.84,
+      "embedded_python/meow_turtle/mpu6050.py": 77.1,
+      "embedded_python/meow_turtle/ota.py": 128.76,
+      "embedded_python/meow_turtle/pio_programs.py": 6.46,
+      "embedded_python/meow_turtle/sensors.py": 494.08,
+      "embedded_python/meow_turtle/tester.py": 82.38,
+      "embedded_python/meow_turtle/tsl2591.py": 86.78,
+      "embedded_python/meow_turtle/vibration_driver.py": 83.86
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Structural Magnitude"
+  ],
+  "shard": "embedded_python"
+}

@@ -1,0 +1,19 @@
+{
+  "groups": {
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": "1 instances"
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/extmod_extmod.mk": "47 instances",
+      "makefile/micropython_make/py_dynruntime.mk": "22 instances",
+      "makefile/micropython_make/py_mkrules.mk": "10 instances",
+      "makefile/micropython_make/py_py.mk": "8 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "makefile"
+}

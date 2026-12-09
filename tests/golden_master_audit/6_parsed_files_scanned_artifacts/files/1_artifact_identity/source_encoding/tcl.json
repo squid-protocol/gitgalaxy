@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": "utf-8"
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": "utf-8",
+      "tcl/macports_port_api/library.tcl": "utf-8",
+      "tcl/macports_port_api/portactivate.tcl": "utf-8",
+      "tcl/macports_port_api/portbuild.tcl": "utf-8",
+      "tcl/macports_port_api/portbump.tcl": "utf-8",
+      "tcl/macports_port_api/portchecksum.tcl": "utf-8",
+      "tcl/macports_port_api/portclean.tcl": "utf-8",
+      "tcl/macports_port_api/portdeactivate.tcl": "utf-8",
+      "tcl/macports_port_api/portdepends.tcl": "utf-8",
+      "tcl/macports_port_api/portdestroot.tcl": "utf-8",
+      "tcl/macports_port_api/portdistcheck.tcl": "utf-8",
+      "tcl/macports_port_api/portdistfiles.tcl": "utf-8",
+      "tcl/macports_port_api/portextract.tcl": "utf-8",
+      "tcl/macports_port_api/portfetch.tcl": "utf-8",
+      "tcl/macports_port_api/portinstall.tcl": "utf-8",
+      "tcl/macports_port_api/portlint.tcl": "utf-8",
+      "tcl/macports_port_api/portlivecheck.tcl": "utf-8",
+      "tcl/macports_port_api/portload.tcl": "utf-8",
+      "tcl/macports_port_api/portmain.tcl": "utf-8"
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": "utf-8",
+      "tcl/macports_registry/depends.tcl": "utf-8",
+      "tcl/macports_registry/entry.tcl": "utf-8",
+      "tcl/macports_registry/portimage.tcl": "utf-8",
+      "tcl/macports_registry/portuninstall.tcl": "utf-8",
+      "tcl/macports_registry/receipt_flat.tcl": "utf-8",
+      "tcl/macports_registry/receipt_sqlite.tcl": "utf-8",
+      "tcl/macports_registry/registry.tcl": "utf-8",
+      "tcl/macports_registry/registry_util.tcl": "utf-8"
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": "utf-8",
+      "tcl/sqlite/README.md": "utf-8",
+      "tcl/sqlite/malloc_common.tcl": "utf-8",
+      "tcl/sqlite/speedtest.tcl": "utf-8",
+      "tcl/sqlite/tester.tcl": "utf-8",
+      "tcl/sqlite/testrunner.tcl": "utf-8"
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": "utf-8"
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": "utf-8"
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": "utf-8"
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": "utf-8"
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": "utf-8"
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "tcl"
+}

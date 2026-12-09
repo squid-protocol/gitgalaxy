@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "r": {
+      "r/SOURCES.md": 0
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/LICENSE.md": 0,
+      "r/dplyr_package/across.R": 241,
+      "r/dplyr_package/all-equal.R": 33,
+      "r/dplyr_package/arrange.R": 83,
+      "r/dplyr_package/bind-cols.R": 26,
+      "r/dplyr_package/bind-rows.R": 29,
+      "r/dplyr_package/by.R": 23,
+      "r/dplyr_package/case-match.R": 162,
+      "r/dplyr_package/case-when.R": 287,
+      "r/dplyr_package/coalesce.R": 68,
+      "r/dplyr_package/colwise-arrange.R": 36,
+      "r/dplyr_package/colwise-distinct.R": 49,
+      "r/dplyr_package/colwise-filter.R": 66,
+      "r/dplyr_package/colwise-funs.R": 2,
+      "r/dplyr_package/colwise-group-by.R": 55,
+      "r/dplyr_package/colwise-mutate.R": 238
+    },
+    "r/rlang_package": {
+      "r/rlang_package/LICENSE.md": 0,
+      "r/rlang_package/aaa-topics.R": 0,
+      "r/rlang_package/aaa.R": 93,
+      "r/rlang_package/arg.R": 277,
+      "r/rlang_package/attr.R": 208,
+      "r/rlang_package/bytes.R": 47,
+      "r/rlang_package/c-lib.R": 14,
+      "r/rlang_package/call.R": 535,
+      "r/rlang_package/cnd-abort.R": 647,
+      "r/rlang_package/cnd-entrace.R": 124,
+      "r/rlang_package/cnd-handlers.R": 246,
+      "r/rlang_package/cnd-last.R": 147,
+      "r/rlang_package/cnd-message.R": 122,
+      "r/rlang_package/cnd-signal.R": 73,
+      "r/rlang_package/cnd.R": 213,
+      "r/rlang_package/deparse.R": 95
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Documentation Blocks"
+  ],
+  "shard": "r"
+}

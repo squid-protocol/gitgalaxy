@@ -1,0 +1,16 @@
+{
+  "items": {
+    "blueprint/SOURCES.md": "ff111c6ac112",
+    "blueprint/ghostty/command-palette.blp": "fc7f68407444",
+    "blueprint/ghostty/imgui-widget.blp": "cd0fc1025c2a",
+    "blueprint/ghostty/split-tree-split.blp": "eea825ca175f",
+    "blueprint/ghostty/split-tree.blp": "4812accab55b",
+    "blueprint/ghostty/window.blp": "2339bcc84477"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "blueprint"
+}

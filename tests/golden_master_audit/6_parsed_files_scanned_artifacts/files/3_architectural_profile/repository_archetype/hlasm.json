@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hlasm": {
+      "hlasm/PROVENANCE.md": "Static: Literature & Documentation",
+      "hlasm/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": "file_cluster_9",
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": "file_cluster_11"
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/A.hlasm": "Unclassified",
+      "hlasm/che4z_hlasm/AAAAA.hlasm": "file_cluster_2",
+      "hlasm/che4z_hlasm/B.hlasm": "Unclassified",
+      "hlasm/che4z_hlasm/BBBBB.hlasm": "file_cluster_17",
+      "hlasm/che4z_hlasm/CCCCC.hlasm": "file_cluster_2",
+      "hlasm/che4z_hlasm/NOTICE.md": "Static: Literature & Documentation",
+      "hlasm/che4z_hlasm/code_action_1.hlasm": "file_cluster_2",
+      "hlasm/che4z_hlasm/code_action_2.hlasm": "file_cluster_2",
+      "hlasm/che4z_hlasm/comments.hlasm": "file_cluster_2",
+      "hlasm/che4z_hlasm/factorial.hlasm": "file_cluster_17",
+      "hlasm/che4z_hlasm/forward_dependency.hlasm": "file_cluster_17",
+      "hlasm/che4z_hlasm/infinite.hlasm": "file_cluster_2",
+      "hlasm/che4z_hlasm/output.hlasm": "file_cluster_17",
+      "hlasm/che4z_hlasm/remote.hlasm": "file_cluster_2",
+      "hlasm/che4z_hlasm/remote2.hlasm": "file_cluster_2",
+      "hlasm/che4z_hlasm/tutorial.hlasm": "file_cluster_17",
+      "hlasm/che4z_hlasm/virtual_file.hlasm": "file_cluster_17"
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": "file_cluster_1",
+      "hlasm/zecs/ZECSNC.asm": "file_cluster_9"
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": "file_cluster_2",
+      "hlasm/zopeneditor_sample/REGISTRS.asm": "file_cluster_17"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "hlasm"
+}

@@ -1,0 +1,42 @@
+{
+  "items": {
+    "nim/SOURCES.md": "91f94d574f9f",
+    "nim/nim_stdlib/algorithm.nim": "01c2c5f9b1a1",
+    "nim/nim_stdlib/async.nim": "0649dd61125e",
+    "nim/nim_stdlib/asyncfile.nim": "f64ae11489e7",
+    "nim/nim_stdlib/asyncfutures.nim": "9e9e58662e45",
+    "nim/nim_stdlib/asynchttpserver.nim": "8e105b684e88",
+    "nim/nim_stdlib/asyncmacro.nim": "796d6fe99cdc",
+    "nim/nim_stdlib/asyncnet.nim": "3356d267905c",
+    "nim/nim_stdlib/asyncstreams.nim": "2921ff035159",
+    "nim/nim_stdlib/base64.nim": "d624b99294db",
+    "nim/nim_stdlib/bitops.nim": "1184c8894dec",
+    "nim/nim_stdlib/browsers.nim": "87841a3abe4d",
+    "nim/nim_stdlib/cgi.nim": "e04bafe8c957",
+    "nim/nim_stdlib/collections_chains.nim": "cf260f85410f",
+    "nim/nim_stdlib/collections_critbits.nim": "6f3c2f3847a1",
+    "nim/nim_stdlib/collections_deques.nim": "75c0242e788c",
+    "nim/nim_stdlib/collections_hashcommon.nim": "c7d88d2513ff",
+    "nim/nim_stdlib/collections_heapqueue.nim": "97a2eb73db06",
+    "nim/nim_stdlib/collections_intsets.nim": "31e9fab522c2",
+    "nim/nim_stdlib/collections_lists.nim": "ea40738ab5b8",
+    "nim/nim_stdlib/collections_rtarrays.nim": "72c2aa52fa8e",
+    "nim/nim_stdlib/collections_sequtils.nim": "23c9f12699c5",
+    "nim/nim_stdlib/collections_setimpl.nim": "310a580e70da",
+    "nim/nim_stdlib/collections_sets.nim": "33b73d42df9f",
+    "nim/nim_stdlib/collections_sharedlist.nim": "4e9fbf425cf1",
+    "nim/nim_stdlib/collections_sharedtables.nim": "ed88f5d15d21",
+    "nim/nim_stdlib/collections_tableimpl.nim": "2a8c915fcc69",
+    "nim/nim_stdlib/colors.nim": "451bf21d6fe0",
+    "nim/nim_stdlib/complex.nim": "3f6bb9bb5371",
+    "nim/nim_stdlib/concurrency_atomics.nim": "cf1cc9829bce",
+    "nim/nim_stdlib/concurrency_cpuinfo.nim": "d110746eebd1",
+    "nim/nim_stdlib/copying.txt": "dc2bcb862442"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "nim"
+}

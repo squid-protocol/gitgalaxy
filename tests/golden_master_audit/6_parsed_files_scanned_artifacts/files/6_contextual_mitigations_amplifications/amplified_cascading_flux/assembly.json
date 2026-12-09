@@ -1,0 +1,58 @@
+{
+  "groups": {
+    "assembly/bootos": {
+      "assembly/bootos/counter.asm": "2 instances",
+      "assembly/bootos/os.asm": "4 instances"
+    },
+    "assembly/cosmopolitan": {
+      "assembly/cosmopolitan/BUILD.mk": "1 instances",
+      "assembly/cosmopolitan/ape.S": "11 instances",
+      "assembly/cosmopolitan/loader.c": "225 instances"
+    },
+    "assembly/cosmopolitan_runtime": {
+      "assembly/cosmopolitan_runtime/kcpuids.S": "3 instances",
+      "assembly/cosmopolitan_runtime/khalfcache3.S": "3 instances",
+      "assembly/cosmopolitan_runtime/longjmp.S": "1 instances"
+    },
+    "assembly/cpm65_6502": {
+      "assembly/cpm65_6502/apps_bedit.asm": "1 instances",
+      "assembly/cpm65_6502/apps_dinfo.asm": "3 instances",
+      "assembly/cpm65_6502/apps_ls.asm": "5 instances",
+      "assembly/cpm65_6502/apps_more.asm": "1 instances",
+      "assembly/cpm65_6502/apps_scrntest.asm": "1 instances",
+      "assembly/cpm65_6502/apps_xrecv.asm": "3 instances"
+    },
+    "assembly/freebsd_kernel_arch": {
+      "assembly/freebsd_kernel_arch/amd64_amd64_support.S": "1 instances"
+    },
+    "assembly/freebsd_libc_string": {
+      "assembly/freebsd_libc_string/string_memchr.S": "5 instances",
+      "assembly/freebsd_libc_string/string_memmove.S": "1 instances",
+      "assembly/freebsd_libc_string/string_stpcpy.S": "1 instances",
+      "assembly/freebsd_libc_string/string_stpncpy.S": "1 instances",
+      "assembly/freebsd_libc_string/string_strchrnul.S": "6 instances",
+      "assembly/freebsd_libc_string/string_strcmp.S": "5 instances",
+      "assembly/freebsd_libc_string/string_strncmp.S": "8 instances"
+    },
+    "assembly/linux_1_0_kernel": {
+      "assembly/linux_1_0_kernel/boot_bootsect.S": "1 instances",
+      "assembly/linux_1_0_kernel/boot_head.S": "1 instances",
+      "assembly/linux_1_0_kernel/boot_setup.S": "14 instances",
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_sub.S": "1 instances"
+    },
+    "assembly/nasm_testsuite": {
+      "assembly/nasm_testsuite/aouttest.asm": "1 instances"
+    },
+    "assembly/x86_bare_metal": {
+      "assembly/x86_bare_metal/bios_pixel.S": "2 instances",
+      "assembly/x86_bare_metal/bios_pixel_line.S": "2 instances",
+      "assembly/x86_bare_metal/bios_sleep.S": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "assembly"
+}

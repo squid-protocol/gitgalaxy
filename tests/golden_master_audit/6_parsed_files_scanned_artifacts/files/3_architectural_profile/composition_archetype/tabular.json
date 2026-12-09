@@ -1,0 +1,28 @@
+{
+  "groups": {
+    "tabular": {
+      "tabular/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "tabular/baseline": {
+      "tabular/baseline/control_standard.csv": "Data / Markup / Trivial",
+      "tabular/baseline/control_standard.tsv": "Data / Markup / Trivial"
+    },
+    "tabular/csv_erp": {
+      "tabular/csv_erp/LICENSE.txt": "Data / Markup / Trivial",
+      "tabular/csv_erp/ir.model.access.csv": "Data / Markup / Trivial",
+      "tabular/csv_erp/test.translation.import.model1-translated.csv": "Data / Markup / Trivial"
+    },
+    "tabular/devsecops_payloads": {
+      "tabular/devsecops_payloads/weaponized_export.csv": "Data / Markup / Trivial"
+    },
+    "tabular/tsv_genomics": {
+      "tabular/tsv_genomics/B.cell_eQTL.tsv": "Data / Markup / Trivial"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "tabular"
+}

@@ -1,0 +1,16 @@
+{
+  "items": {
+    "csd/carddemo/CARDDEMO.CSD": "b73e26ea92e5",
+    "csd/carddemo/CRDDEMO2.csd": "f0536b29248a",
+    "csd/carddemo/CRDDEMOD.csd": "ed5a4c249d13",
+    "csd/carddemo/CRDDEMOM.csd": "5b0deb701945",
+    "csd/cbsa/BANK.csd": "ba1748f86108",
+    "csd/z_sms_gateway/ZSMSCSD.csd": "8bcf03eea601"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "csd"
+}

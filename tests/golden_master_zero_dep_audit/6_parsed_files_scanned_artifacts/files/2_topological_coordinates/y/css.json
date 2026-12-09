@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": 164.27
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": 120.51,
+      "css/bootstrap_dist/bootstrap-reboot.css": 216.69,
+      "css/bootstrap_dist/bootstrap.rtl.css": 182.66
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": -18.12,
+      "css/cytoscape_docs/solarized_dark.css": -150.26,
+      "css/cytoscape_docs/style.css": -91.61
+    },
+    "css/element": {
+      "css/element/common.css": 152.01,
+      "css/element/fonts-baseline.css": 110.36
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": -14.9,
+      "css/gutenberg_css_modules/block-theme-style.css": 84.4,
+      "css/gutenberg_css_modules/button.module.css": 84.89,
+      "css/gutenberg_css_modules/card.module.css": 22.95,
+      "css/gutenberg_css_modules/tabs.module.css": -30.59
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": 98.47,
+      "css/mediawiki_resources/apihelp.css": 101.11,
+      "css/mediawiki_resources/apisandbox.css": 78.48,
+      "css/mediawiki_resources/diff.styles.print.css": 122.85,
+      "css/mediawiki_resources/mediawiki.action.history.css": 68.89,
+      "css/mediawiki_resources/toc.css": 61.87
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": -118.19,
+      "css/odoo/icons-baseline.css": -124.89
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": -167.04,
+      "css/tailwindcss_atrules/playground_vite_index.css": -194.61,
+      "css/tailwindcss_atrules/preflight.css": -185.54,
+      "css/tailwindcss_atrules/theme.css": -228.9,
+      "css/tailwindcss_atrules/utilities.css": -236.1
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": -38.17,
+      "css/threejs_app_ui/examples_main.css": -89.5,
+      "css/threejs_app_ui/threejs-lessons.css": 37.89
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": 12.49
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "css"
+}

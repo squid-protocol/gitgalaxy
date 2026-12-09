@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": "Neutral / No Indentation"
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": "Spaces"
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": "Mixed (0.4% Spaces / 99.6% Tabs)",
+      "c/cpython/ceval.c": "Mixed (99.7% Spaces / 0.3% Tabs)",
+      "c/cpython/compile.c": "Spaces",
+      "c/cpython/dictobject.c": "Spaces",
+      "c/cpython/frameobject.c": "Spaces",
+      "c/cpython/gc.c": "Spaces",
+      "c/cpython/object.c": "Spaces",
+      "c/cpython/typeobject.c": "Spaces"
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": "Neutral / No Indentation",
+      "c/doom/README.TXT": "Neutral / No Indentation",
+      "c/doom/d_main.c": "Mixed (58.4% Spaces / 41.6% Tabs)",
+      "c/doom/doomdef.h": "Spaces",
+      "c/doom/i_system.c": "Mixed (95.2% Spaces / 4.8% Tabs)",
+      "c/doom/m_fixed.c": "Mixed (83.3% Spaces / 16.7% Tabs)",
+      "c/doom/m_fixed.h": "Neutral / No Indentation",
+      "c/doom/p_mobj.c": "Mixed (63.6% Spaces / 36.4% Tabs)",
+      "c/doom/p_mobj.h": "Spaces",
+      "c/doom/r_bsp.c": "Mixed (70.7% Spaces / 29.3% Tabs)",
+      "c/doom/r_defs.h": "Spaces",
+      "c/doom/w_wad.c": "Mixed (67.1% Spaces / 32.9% Tabs)",
+      "c/doom/z_zone.c": "Mixed (61.0% Spaces / 39.0% Tabs)"
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": "Tabs"
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": "Spaces",
+      "c/micropython/compile.h": "Neutral / No Indentation",
+      "c/micropython/emitnative.c": "Spaces",
+      "c/micropython/gc.c": "Spaces",
+      "c/micropython/gc.h": "Spaces",
+      "c/micropython/modmachine.c": "Spaces",
+      "c/micropython/modmachine.h": "Spaces",
+      "c/micropython/objtype.c": "Spaces",
+      "c/micropython/objtype.h": "Spaces",
+      "c/micropython/vfs.c": "Spaces",
+      "c/micropython/vfs.h": "Spaces",
+      "c/micropython/vm.c": "Spaces"
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": "Neutral / No Indentation",
+      "c/sqlite/README.md": "Neutral / No Indentation",
+      "c/sqlite/lemon.c": "Spaces",
+      "c/sqlite/parse.y": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "c"
+}

@@ -1,0 +1,218 @@
+{
+  "groups": {
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": {
+        "media@1734": "I/O & Config Routines",
+        "media@2197": "I/O & Config Routines",
+        "media@22": "I/O & Config Routines",
+        "media@2660": "I/O & Config Routines",
+        "media@27": "I/O & Config Routines",
+        "media@283": "I/O & Config Routines",
+        "media@3123": "I/O & Config Routines",
+        "media@32": "I/O & Config Routines",
+        "media@3586": "I/O & Config Routines",
+        "media@37": "I/O & Config Routines",
+        "media@4049": "I/O & Config Routines",
+        "media@42": "I/O & Config Routines",
+        "media@452": "I/O & Config Routines",
+        "media@621": "I/O & Config Routines",
+        "media@790": "I/O & Config Routines",
+        "media@959": "I/O & Config Routines"
+      },
+      "css/bootstrap_dist/bootstrap-reboot.css": {
+        "media@189": "I/O & Config Routines",
+        "media@227": "I/O & Config Routines",
+        "media@236": "I/O & Config Routines",
+        "media@245": "I/O & Config Routines",
+        "media@254": "I/O & Config Routines",
+        "media@522": "I/O & Config Routines"
+      },
+      "css/bootstrap_dist/bootstrap.rtl.css": {
+        "media@1015": "I/O & Config Routines",
+        "media@10289": "I/O & Config Routines",
+        "media@10850": "I/O & Config Routines",
+        "media@11411": "I/O & Config Routines",
+        "media@1184": "I/O & Config Routines",
+        "media@11972": "I/O & Config Routines",
+        "media@11986": "I/O & Config Routines",
+        "media@1353": "I/O & Config Routines",
+        "media@1522": "I/O & Config Routines",
+        "media@1691": "I/O & Config Routines",
+        "media@190": "I/O & Config Routines",
+        "media@2057": "I/O & Config Routines",
+        "media@2063": "I/O & Config Routines",
+        "media@2069": "I/O & Config Routines",
+        "media@2075": "I/O & Config Routines",
+        "media@2081": "I/O & Config Routines",
+        "media@2134": "I/O & Config Routines",
+        "media@2200": "I/O & Config Routines",
+        "media@228": "I/O & Config Routines",
+        "media@2327": "I/O & Config Routines",
+        "media@237": "I/O & Config Routines",
+        "media@246": "I/O & Config Routines",
+        "media@2462": "I/O & Config Routines",
+        "media@2536": "I/O & Config Routines",
+        "media@255": "I/O & Config Routines",
+        "media@2565": "I/O & Config Routines",
+        "media@2621": "I/O & Config Routines",
+        "media@2986": "I/O & Config Routines",
+        "media@3343": "I/O & Config Routines",
+        "media@3361": "I/O & Config Routines",
+        "media@3371": "I/O & Config Routines",
+        "media@3467": "I/O & Config Routines",
+        "media@3483": "I/O & Config Routines",
+        "media@3499": "I/O & Config Routines",
+        "media@3515": "I/O & Config Routines",
+        "media@3531": "I/O & Config Routines",
+        "media@3820": "I/O & Config Routines",
+        "media@4030": "I/O & Config Routines",
+        "media@4060": "I/O & Config Routines",
+        "media@4107": "I/O & Config Routines",
+        "media@4154": "I/O & Config Routines",
+        "media@4201": "I/O & Config Routines",
+        "media@4248": "I/O & Config Routines",
+        "media@4505": "I/O & Config Routines",
+        "media@4583": "I/O & Config Routines",
+        "media@4608": "I/O & Config Routines",
+        "media@4750": "I/O & Config Routines",
+        "media@4963": "I/O & Config Routines",
+        "media@4985": "I/O & Config Routines",
+        "media@5100": "I/O & Config Routines",
+        "media@5124": "I/O & Config Routines",
+        "media@5148": "I/O & Config Routines",
+        "media@5172": "I/O & Config Routines",
+        "media@5196": "I/O & Config Routines",
+        "media@523": "I/O & Config Routines",
+        "media@5497": "I/O & Config Routines",
+        "media@5603": "I/O & Config Routines",
+        "media@5617": "I/O & Config Routines",
+        "media@5623": "I/O & Config Routines",
+        "media@5647": "I/O & Config Routines",
+        "media@5667": "I/O & Config Routines",
+        "media@5687": "I/O & Config Routines",
+        "media@5707": "I/O & Config Routines",
+        "media@5727": "I/O & Config Routines",
+        "media@6018": "I/O & Config Routines",
+        "media@6057": "I/O & Config Routines",
+        "media@6083": "I/O & Config Routines",
+        "media@610": "I/O & Config Routines",
+        "media@6155": "I/O & Config Routines",
+        "media@621": "I/O & Config Routines",
+        "media@6251": "I/O & Config Routines",
+        "media@6272": "I/O & Config Routines",
+        "media@6288": "I/O & Config Routines",
+        "media@6293": "I/O & Config Routines",
+        "media@632": "I/O & Config Routines",
+        "media@6332": "I/O & Config Routines",
+        "media@6350": "I/O & Config Routines",
+        "media@6366": "I/O & Config Routines",
+        "media@6371": "I/O & Config Routines",
+        "media@6410": "I/O & Config Routines",
+        "media@6428": "I/O & Config Routines",
+        "media@643": "I/O & Config Routines",
+        "media@6444": "I/O & Config Routines",
+        "media@6449": "I/O & Config Routines",
+        "media@6488": "I/O & Config Routines",
+        "media@6506": "I/O & Config Routines",
+        "media@6522": "I/O & Config Routines",
+        "media@6527": "I/O & Config Routines",
+        "media@654": "I/O & Config Routines",
+        "media@6566": "I/O & Config Routines",
+        "media@6584": "I/O & Config Routines",
+        "media@6600": "I/O & Config Routines",
+        "media@6605": "I/O & Config Routines",
+        "media@6644": "I/O & Config Routines",
+        "media@665": "I/O & Config Routines",
+        "media@6676": "I/O & Config Routines",
+        "media@6974": "I/O & Config Routines",
+        "media@7047": "I/O & Config Routines",
+        "media@7061": "I/O & Config Routines",
+        "media@7075": "I/O & Config Routines",
+        "media@7089": "I/O & Config Routines",
+        "media@7103": "I/O & Config Routines",
+        "media@755": "I/O & Config Routines",
+        "media@760": "I/O & Config Routines",
+        "media@765": "I/O & Config Routines",
+        "media@770": "I/O & Config Routines",
+        "media@775": "I/O & Config Routines",
+        "media@9167": "I/O & Config Routines",
+        "media@9728": "I/O & Config Routines",
+        "placeholder-glow@6788": "Interface Declarations",
+        "placeholder-wave@6801": "Interface Declarations",
+        "progress-bar-stripes@4929": "Interface Declarations",
+        "spinner-border@6205": "Interface Declarations",
+        "spinner-grow@6227": "I/O & Config Routines"
+      }
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/style.css": {
+        "media@905": "I/O & Config Routines",
+        "media@936": "I/O & Config Routines",
+        "media@980": "I/O & Config Routines"
+      }
+    },
+    "css/element": {
+      "css/element/common.css": {
+        "media@153": "I/O & Config Routines",
+        "media@160": "I/O & Config Routines"
+      }
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/button.module.css": {
+        "layer@3": "I/O & Config Routines",
+        "loading-animation@237": "I/O & Config Routines",
+        "media@121": "I/O & Config Routines",
+        "media@223": "I/O & Config Routines",
+        "media@55": "I/O & Config Routines",
+        "media@92": "I/O & Config Routines"
+      },
+      "css/gutenberg_css_modules/card.module.css": {
+        "layer@3": "I/O & Config Routines"
+      },
+      "css/gutenberg_css_modules/tabs.module.css": {
+        "layer@3": "I/O & Config Routines",
+        "media@139": "I/O & Config Routines",
+        "media@163": "I/O & Config Routines",
+        "media@240": "I/O & Config Routines",
+        "media@54": "I/O & Config Routines"
+      }
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/apihelp.css": {
+        "media@94": "I/O & Config Routines"
+      }
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": {
+        "media@1": "I/O & Config Routines"
+      }
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/preflight.css": {
+        "supports@291": "I/O & Config Routines"
+      },
+      "css/tailwindcss_atrules/theme.css": {
+        "bounce@463": "I/O & Config Routines",
+        "ping@449": "Interface Declarations",
+        "pulse@457": "Interface Declarations",
+        "spin@443": "Interface Declarations"
+      }
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": {
+        "media@660": "I/O & Config Routines",
+        "media@720": "I/O & Config Routines",
+        "media@939": "I/O & Config Routines"
+      },
+      "css/threejs_app_ui/examples_main.css": {
+        "media@48": "I/O & Config Routines"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "css"
+}

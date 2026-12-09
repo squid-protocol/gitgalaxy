@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "swift/alamofire": {
+      "swift/alamofire/Request.swift": "15 instances",
+      "swift/alamofire/Session.swift": "5 instances"
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": "3 instances"
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": "1 instances",
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": "6 instances"
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": "6 instances",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "1 instances",
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "3 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Race Conditions"
+  ],
+  "shard": "swift"
+}

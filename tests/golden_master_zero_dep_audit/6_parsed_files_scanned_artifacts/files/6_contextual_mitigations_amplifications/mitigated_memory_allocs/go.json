@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "go/core": {
+      "go/core/proc.go": "1 instances",
+      "go/core/server.go": "8 instances"
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": "1 instances"
+    },
+    "go/kubernetes": {
+      "go/kubernetes/generic.go": "1 instances",
+      "go/kubernetes/proxier.go": "1 instances",
+      "go/kubernetes/replica_set.go": "2 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "go"
+}

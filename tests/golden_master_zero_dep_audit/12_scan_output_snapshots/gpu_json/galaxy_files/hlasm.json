@@ -1,0 +1,35 @@
+{
+  "items": {
+    "hlasm/PROVENANCE.md": "7189008a57e2",
+    "hlasm/SOURCES.md": "9e1e2239ef9f",
+    "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": "eef95f314f5a",
+    "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": "71b99a8df32d",
+    "hlasm/che4z_hlasm/A.hlasm": "60982b33899e",
+    "hlasm/che4z_hlasm/AAAAA.hlasm": "49a36e02d1ec",
+    "hlasm/che4z_hlasm/B.hlasm": "4848e809b6a1",
+    "hlasm/che4z_hlasm/BBBBB.hlasm": "e7e542b2dba5",
+    "hlasm/che4z_hlasm/CCCCC.hlasm": "5211d2654401",
+    "hlasm/che4z_hlasm/NOTICE.md": "4b4d5dc0b81c",
+    "hlasm/che4z_hlasm/code_action_1.hlasm": "06d572d38bb3",
+    "hlasm/che4z_hlasm/code_action_2.hlasm": "7fa225f7e2c0",
+    "hlasm/che4z_hlasm/comments.hlasm": "7c260f70ea5c",
+    "hlasm/che4z_hlasm/factorial.hlasm": "dfe7b992b76d",
+    "hlasm/che4z_hlasm/forward_dependency.hlasm": "fff9ee793f64",
+    "hlasm/che4z_hlasm/infinite.hlasm": "70b4896743b9",
+    "hlasm/che4z_hlasm/output.hlasm": "419e70971d8e",
+    "hlasm/che4z_hlasm/remote.hlasm": "2bedb68755e4",
+    "hlasm/che4z_hlasm/remote2.hlasm": "19693d30222f",
+    "hlasm/che4z_hlasm/tutorial.hlasm": "1fd800655c0d",
+    "hlasm/che4z_hlasm/virtual_file.hlasm": "4913810b0292",
+    "hlasm/zecs/ZECS002.asm": "3830de58963b",
+    "hlasm/zecs/ZECSNC.asm": "670cb7ba067f",
+    "hlasm/zopeneditor_sample/ASAM1.asm": "1e29ab7fea4b",
+    "hlasm/zopeneditor_sample/REGISTRS.asm": "02d372934df9"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "hlasm"
+}

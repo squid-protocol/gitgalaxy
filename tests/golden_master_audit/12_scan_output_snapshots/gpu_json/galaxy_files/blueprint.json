@@ -1,0 +1,16 @@
+{
+  "items": {
+    "blueprint/SOURCES.md": "44397130ba1a",
+    "blueprint/ghostty/command-palette.blp": "5cc626b79c57",
+    "blueprint/ghostty/imgui-widget.blp": "9ea09b864f3d",
+    "blueprint/ghostty/split-tree-split.blp": "a600b6ea5264",
+    "blueprint/ghostty/split-tree.blp": "2ac156b04866",
+    "blueprint/ghostty/window.blp": "f69129198452"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "blueprint"
+}

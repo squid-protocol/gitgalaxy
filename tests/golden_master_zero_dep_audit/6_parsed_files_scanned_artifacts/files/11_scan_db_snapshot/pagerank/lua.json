@@ -1,0 +1,789 @@
+{
+  "groups": {
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/all.lua": {
+        "F@88": 1.7e-05,
+        "Message@75": 9e-06,
+        "report@141": 2e-05,
+        "round@89": 2.4e-05
+      },
+      "lua/cosmopolitan/api.lua": {
+        "B@317": 1.8e-05,
+        "F@516": 1.3e-05,
+        "O@254": 1e-05,
+        "check3@496": 1e-05,
+        "check@1132": 9e-06,
+        "checkerr@23": 1.8e-05,
+        "checkerrnopro@506": 1.3e-05,
+        "close@1396": 9.6e-05,
+        "count@319": 1e-05,
+        "expand@1311": 1e-05,
+        "f@948": 2.8e-05,
+        "foo@1420": 1.3e-05,
+        "gsub@1480": 9.2e-05,
+        "newresource@1085": 9e-06,
+        "printlocks@768": 9e-06,
+        "tcheck@17": 1.8e-05,
+        "testalloc@1239": 6.7e-05,
+        "testamem@1259": 0.000135,
+        "testbytes@1214": 6.7e-05,
+        "to@350": 1e-05
+      },
+      "lua/cosmopolitan/attrib.lua": {
+        "D@87": 4.5e-05,
+        "DC@93": 1.6e-05,
+        "createfiles@99": 1.2e-05,
+        "f@345": 9e-06,
+        "f@406": 1.6e-05,
+        "foo@431": 9e-06,
+        "foo@441": 9e-06,
+        "foo@489": 9e-06,
+        "foo@500": 9e-06,
+        "foo@512": 1.2e-05,
+        "import@251": 9e-06,
+        "removefiles@109": 1.2e-05,
+        "xuxu@321": 1.7e-05
+      },
+      "lua/cosmopolitan/binarytrees.lua": {
+        "BinaryTreesDemo@92": 9e-06,
+        "CheckTree@36": 1.2e-05,
+        "MakeTree@23": 1.2e-05,
+        "OnSigxcpu@11": 9e-06,
+        "WriteForm@49": 1.2e-05,
+        "main@157": 1.7e-05
+      },
+      "lua/cosmopolitan/bitwise.lua": {
+        "bit.arshift@163": 1e-05,
+        "bit.band@118": 2.2e-05,
+        "bit.bnot@108": 1.3e-05,
+        "bit.bor@129": 1.8e-05,
+        "bit.btest@151": 1.1e-05,
+        "bit.bxor@140": 1.1e-05,
+        "bit.extract@191": 1e-05,
+        "bit.lrotate@172": 3e-05,
+        "bit.lshift@155": 1.8e-05,
+        "bit.replace@196": 1e-05,
+        "bit.rrotate@179": 1.1e-05,
+        "bit.rshift@159": 1.1e-05,
+        "checkfield@183": 2.8e-05
+      },
+      "lua/cosmopolitan/bwcoercion.lua": {
+        "checkargs@36": 5.6e-05,
+        "toint@10": 3.3e-05,
+        "trymt@22": 3.3e-05
+      },
+      "lua/cosmopolitan/calls.lua": {
+        "a.b.c.f1@59": 1e-05,
+        "a.b.c:f2@60": 9e-06,
+        "a.y@42": 1e-05,
+        "a:add@53": 9e-06,
+        "a:deep@122": 9e-06,
+        "a:x@41": 9e-06,
+        "a@219": 1.3e-05,
+        "cannotload@308": 1e-05,
+        "deep@110": 9e-06,
+        "deep@119": 1.7e-05,
+        "dummy@98": 1.2e-05,
+        "equaltab@260": 1e-05,
+        "err_on_n@91": 9e-06,
+        "f@19": 9e-06,
+        "f@240": 4.1e-05,
+        "f@269": 9e-06,
+        "f@67": 9e-06,
+        "fact@28": 1e-05,
+        "fat@78": 1e-05,
+        "foo1@128": 1e-05,
+        "foo1@144": 9e-06,
+        "foo2@135": 1e-05,
+        "foo@126": 9e-06,
+        "foo@143": 9e-06,
+        "foo@174": 2.6e-05,
+        "g@239": 1e-05,
+        "h@378": 9e-06,
+        "loop@161": 9e-06,
+        "read1@299": 1e-05,
+        "ret2@270": 1e-05,
+        "t:_012345678901234567890123456789012345678901234567890123456789@454": 9e-06,
+        "unlpack@253": 1e-05
+      },
+      "lua/cosmopolitan/closure.lua": {
+        "c@223": 7.2e-05,
+        "f@111": 3.2e-05,
+        "f@145": 9e-06,
+        "f@53": 9e-06,
+        "f@7": 9e-06,
+        "t@222": 2e-05,
+        "v@224": 1.5e-05
+      },
+      "lua/cosmopolitan/code.lua": {
+        "check@89": 0.000105,
+        "checkF@284": 1e-05,
+        "checkI@278": 1e-05,
+        "checkK@272": 1e-05,
+        "checkKlist@37": 2.3e-05,
+        "checkR@102": 1e-05,
+        "checkequal@110": 1e-05,
+        "f1@432": 1e-05,
+        "f@30": 2.9e-05,
+        "foo@45": 9e-06
+      },
+      "lua/cosmopolitan/constructs.lua": {
+        "F@305": 1e-05,
+        "check@120": 1e-05,
+        "checkload@9": 1e-05,
+        "createcases@361": 1e-05,
+        "f@105": 9e-06,
+        "f@133": 9e-06,
+        "f@169": 3.4e-05,
+        "f@205": 9e-06,
+        "f@222": 9e-06,
+        "g@212": 1e-05,
+        "g@232": 9e-06,
+        "g@234": 9e-06,
+        "g@273": 9e-06,
+        "h@277": 1e-05
+      },
+      "lua/cosmopolitan/coroutine.lua": {
+        "all@383": 1.7e-05,
+        "apico@977": 1e-05,
+        "co_func@423": 9e-06,
+        "dotrace@346": 9e-06,
+        "eqtab@24": 1e-05,
+        "f@310": 2.6e-05,
+        "f@324": 9e-06,
+        "f@404": 1.7e-05,
+        "fact@519": 1.3e-05,
+        "filter@107": 1.7e-05,
+        "foo@228": 9e-06,
+        "foo@248": 4.9e-05,
+        "foo@34": 9e-06,
+        "foo@359": 9e-06,
+        "foo@572": 9e-06,
+        "foo@74": 9e-06,
+        "func2close@132": 7.7e-05,
+        "g@311": 2.4e-05,
+        "gen@100": 1e-05,
+        "goo@366": 9e-06,
+        "h@243": 3e-05,
+        "new@815": 0.000123,
+        "pf@87": 9e-06,
+        "run@824": 4.9e-05,
+        "run@913": 9e-06,
+        "test@551": 1.3e-05,
+        "test@922": 9e-06,
+        "val@774": 8.8e-05
+      },
+      "lua/cosmopolitan/crashreport.lua": {
+        "dosomething@7": 3.6e-05,
+        "main@23": 1.7e-05,
+        "start@18": 3.1e-05
+      },
+      "lua/cosmopolitan/cstack.lua": {
+        "body@117": 9e-06,
+        "checkerror@15": 1.1e-05,
+        "err@156": 1.1e-05,
+        "f@167": 1.9e-05,
+        "f@36": 1.1e-05,
+        "foo@135": 9e-06,
+        "foo@49": 9e-06,
+        "loop@22": 9e-06,
+        "stack@72": 9e-06
+      },
+      "lua/cosmopolitan/db.lua": {
+        "a:f@458": 9e-06,
+        "aux@492": 9e-06,
+        "checkactivelines@206": 4.1e-05,
+        "checkdeep@925": 9e-06,
+        "checktraceback@725": 1.8e-05,
+        "collectlocals@443": 2.1e-05,
+        "countlines@913": 1.3e-05,
+        "deep@917": 1.3e-05,
+        "dostring@54": 1.4e-05,
+        "dostring@8": 9e-06,
+        "eqseq@510": 1e-05,
+        "f@21": 9e-06,
+        "f@302": 9e-06,
+        "f@342": 4.2e-05,
+        "f@401": 9e-06,
+        "f@427": 9e-06,
+        "f@607": 9e-06,
+        "f@736": 9e-06,
+        "f@811": 9e-06,
+        "f@837": 9e-06,
+        "f@855": 9e-06,
+        "f@886": 9e-06,
+        "f@92": 1.3e-05,
+        "foo1@546": 9e-06,
+        "foo1@570": 1e-05,
+        "foo2@571": 9e-06,
+        "foo@255": 9e-06,
+        "foo@268": 9e-06,
+        "foo@273": 1.8e-05,
+        "foo@357": 9e-06,
+        "foo@486": 9e-06,
+        "foo@545": 9e-06,
+        "foo@651": 9e-06,
+        "foo@996": 9e-06,
+        "g1@620": 9e-06,
+        "g@111": 2.9e-05,
+        "g@372": 9e-06,
+        "g@408": 9e-06,
+        "g@618": 9e-06,
+        "g@833": 9e-06,
+        "getupvalues@556": 1e-05,
+        "h@622": 1e-05,
+        "hook@522": 9e-06,
+        "test@19": 1.8e-05
+      },
+      "lua/cosmopolitan/errors.lua": {
+        "YY@472": 9e-06,
+        "auxy@471": 2.6e-05,
+        "checkerr@13": 1.2e-05,
+        "checkmessage@27": 1e-05,
+        "checksize@360": 1.7e-05,
+        "checkstackmessage@478": 1e-05,
+        "checksyntax@33": 1e-05,
+        "checksyntax@72": 9e-06,
+        "doit@19": 3.7e-05,
+        "f@344": 1e-05,
+        "f@519": 1e-05,
+        "f@556": 9e-06,
+        "g@493": 9e-06,
+        "lineerror@376": 1e-05,
+        "loop@529": 1e-05,
+        "testrep@617": 1e-05
+      },
+      "lua/cosmopolitan/events.lua": {
+        "Op@227": 1.9e-05,
+        "Set@259": 1e-05,
+        "checkcap@145": 1e-05,
+        "f@109": 9e-06,
+        "f@123": 9e-06,
+        "f@41": 1e-05,
+        "f@55": 9e-06,
+        "rawSet@253": 1.9e-05,
+        "test@229": 1e-05
+      },
+      "lua/cosmopolitan/fetch.lua": {
+        "WriteForm@3": 2.4e-05,
+        "main@35": 1.7e-05
+      },
+      "lua/cosmopolitan/files.lua": {
+        "checkDateTable@795": 1.9e-05,
+        "checkerr@21": 2.6e-05,
+        "foo@449": 9e-06,
+        "gettoclose@428": 2.5e-05,
+        "ismsg@365": 1.1e-05,
+        "testerr@15": 3.6e-05,
+        "testloadfile@527": 1.1e-05
+      },
+      "lua/cosmopolitan/gc.lua": {
+        "GC1@57": 1.5e-05,
+        "GC2@77": 1.5e-05,
+        "GC@96": 1e-05,
+        "a:test@120": 9e-06,
+        "dosteps@185": 1.8e-05,
+        "f@531": 1.3e-05,
+        "fn@507": 9e-06,
+        "foo@564": 1.3e-05,
+        "gcinfo@23": 4.2e-05,
+        "newproxy@402": 1.7e-05,
+        "nop@21": 1e-05
+      },
+      "lua/cosmopolitan/gengc.lua": {
+        "foo@43": 1.7e-05,
+        "gcf@64": 9e-06
+      },
+      "lua/cosmopolitan/gensvg.lua": {
+        "rect@40": 3e-05,
+        "render@57": 1.7e-05,
+        "writeBlock@49": 2.4e-05
+      },
+      "lua/cosmopolitan/goto.lua": {
+        "errmsg@6": 1.2e-05,
+        "foo@159": 9e-06,
+        "foo@98": 1.2e-05,
+        "testG@223": 1.2e-05
+      },
+      "lua/cosmopolitan/heavy.lua": {
+        "aux@92": 9e-06,
+        "controlstruct@50": 9e-06,
+        "f@35": 3.1e-05,
+        "hugeid@74": 9e-06,
+        "loadrep@31": 3.3e-05,
+        "loadrepfunc@90": 1.7e-05,
+        "manylines@66": 9e-06,
+        "teststring@4": 9e-06,
+        "toomanyconst@110": 9e-06,
+        "toomanyidx@147": 1.7e-05,
+        "toomanyinst@83": 9e-06,
+        "toomanystr@129": 9e-06
+      },
+      "lua/cosmopolitan/literals.lua": {
+        "dostring@9": 1.8e-05,
+        "foo1@220": 1e-05,
+        "foo2@221": 1e-05,
+        "foo@219": 1e-05,
+        "gen@282": 1.7e-05,
+        "getadd@214": 1e-05,
+        "lexerror@80": 1e-05,
+        "lexstring@34": 1e-05,
+        "malformednum@335": 1e-05
+      },
+      "lua/cosmopolitan/locals.lua": {
+        "a@304": 1.7e-05,
+        "additems@127": 1.7e-05,
+        "bar@329": 1e-05,
+        "check@868": 1e-05,
+        "checkro@184": 1e-05,
+        "checktable@573": 1e-05,
+        "enter@662": 2.1e-05,
+        "errorh@590": 9e-06,
+        "f@13": 9e-06,
+        "f@16": 9e-06,
+        "f@19": 9e-06,
+        "f@375": 9e-06,
+        "f@46": 1e-05,
+        "foo1@356": 1e-05,
+        "foo@159": 1e-05,
+        "foo@249": 9e-06,
+        "foo@323": 9e-06,
+        "foo@349": 9e-06,
+        "foo@388": 9e-06,
+        "foo@423": 9e-06,
+        "foo@466": 9e-06,
+        "foo@487": 9e-06,
+        "foo@498": 9e-06,
+        "foo@506": 9e-06,
+        "foo@513": 9e-06,
+        "foo@532": 9e-06,
+        "foo@549": 9e-06,
+        "foo@640": 9e-06,
+        "foo@791": 9e-06,
+        "foo@887": 9e-06,
+        "foo@899": 9e-06,
+        "foo@905": 9e-06,
+        "foo@912": 9e-06,
+        "foo@926": 2.1e-05,
+        "func2close@211": 0.000296,
+        "getenv@73": 1e-05,
+        "hook@752": 9e-06,
+        "hook@787": 9e-06,
+        "loop@625": 1.7e-05,
+        "open@1140": 3.6e-05,
+        "overflow@584": 9e-06,
+        "stack@209": 3.2e-05,
+        "tail@354": 1.3e-05,
+        "test@373": 1e-05,
+        "test@669": 9e-06,
+        "test@679": 9e-06
+      },
+      "lua/cosmopolitan/main.lua": {
+        "NoRun@68": 1.8e-05,
+        "RUN@62": 1.4e-05,
+        "checkout@54": 1e-05,
+        "checkprogout@45": 1e-05,
+        "convert@193": 1e-05,
+        "getoutput@37": 4.7e-05,
+        "kill@515": 1.8e-05,
+        "runback@521": 1e-05
+      },
+      "lua/cosmopolitan/math.lua": {
+        "anan@624": 1.3e-05,
+        "aux@945": 9e-06,
+        "aux@977": 1e-05,
+        "checkcompt@287": 1e-05,
+        "checkerror@45": 2.2e-05,
+        "eq@53": 2.6e-05,
+        "eqT@65": 1.8e-05,
+        "f2i@299": 1.4e-05,
+        "f@440": 1e-05,
+        "incd@345": 1e-05,
+        "isNaN@25": 2.5e-05,
+        "testnear@810": 3.3e-05
+      },
+      "lua/cosmopolitan/maxmind.lua": {
+        "Dump@219": 2.4e-05,
+        "main@254": 1.7e-05
+      },
+      "lua/cosmopolitan/mymodule.lua": {
+        "mymodule.hello@3": 1.7e-05
+      },
+      "lua/cosmopolitan/nextvar.lua": {
+        "check@12": 4e-05,
+        "checkerror@6": 4.1e-05,
+        "checkfloat@623": 1e-05,
+        "checkfor@678": 1e-05,
+        "checkint@634": 1.8e-05,
+        "checknext@308": 1e-05,
+        "f@743": 2e-05,
+        "find1@251": 1e-05,
+        "find@241": 8.1e-05,
+        "foo1@775": 9e-06,
+        "foo@192": 1e-05,
+        "foo@770": 9e-06,
+        "mp2@90": 3.2e-05,
+        "table.maxn@330": 1e-05,
+        "test@422": 9e-06,
+        "test@484": 1e-05
+      },
+      "lua/cosmopolitan/pm.lua": {
+        "checkerror@6": 1e-05,
+        "dostring@194": 9e-06,
+        "f1@91": 1e-05,
+        "f@12": 1e-05,
+        "f@190": 9e-06,
+        "isbalanced@213": 1e-05,
+        "malform@361": 1e-05,
+        "range@106": 1e-05,
+        "rev@256": 1e-05,
+        "setglobal@184": 1e-05,
+        "strset@116": 1e-05
+      },
+      "lua/cosmopolitan/printpayload.lua": {
+        "main@1": 1.7e-05
+      },
+      "lua/cosmopolitan/redbean-form.lua": {
+        "main@3": 1.7e-05
+      },
+      "lua/cosmopolitan/sort.lua": {
+        "check@202": 9e-06,
+        "check@212": 2.8e-05,
+        "checkerror@14": 1.8e-05,
+        "checkmove@166": 1e-05,
+        "eqT@96": 1e-05,
+        "f@203": 3.3e-05,
+        "perm@225": 1e-05,
+        "timesort@251": 1e-05
+      },
+      "lua/cosmopolitan/strings.lua": {
+        "callpfs@475": 2.4e-05,
+        "check@363": 1.1e-05,
+        "checkQ@217": 1.1e-05,
+        "checkerror@10": 2.8e-05,
+        "matchhexa@308": 1.7e-05,
+        "testpfs@482": 1.3e-05,
+        "trylocale@421": 1.7e-05
+      },
+      "lua/cosmopolitan/tpack.lua": {
+        "checkerror@38": 4e-05
+      },
+      "lua/cosmopolitan/tracegc.lua": {
+        "M.start@25": 1.8e-05,
+        "M.stop@33": 1.6e-05,
+        "mt.__gc@17": 9e-06
+      }
+    },
+    "lua/darwin-xnu": {
+      "lua/darwin-xnu/benchmark.lua": {
+        "QueueTest@55": 1.7e-05
+      },
+      "lua/darwin-xnu/fault_throughput.lua": {
+        "QueueTest@57": 1.7e-05
+      },
+      "lua/darwin-xnu/kqtrace.lua": {
+        "event_prefix_string@14": 3.2e-05,
+        "kevent_filter_string@130": 1.4e-05,
+        "kevent_process@324": 1.1e-05,
+        "kevent_register@311": 1.1e-05,
+        "processing_begin@212": 1.1e-05,
+        "processing_end@234": 1.1e-05,
+        "qos_string@40": 2.8e-05,
+        "state_string@62": 2.4e-05,
+        "thread_adjust@290": 9e-06,
+        "thread_request@282": 1.1e-05
+      }
+    },
+    "lua/freebsd-src": {
+      "lua/freebsd-src/cli.lua": {
+        "cli.arguments@253": 3.6e-05,
+        "cli.autoboot@118": 9e-06,
+        "cli.boot@108": 9e-06,
+        "cli_execute@81": 3.7e-05,
+        "cli_execute_unparsed@102": 3.2e-05,
+        "parseBootArgs@38": 1.6e-05,
+        "setModule@66": 2e-05
+      },
+      "lua/freebsd-src/color.lua": {
+        "color.default@101": 1.7e-05,
+        "color.escape@88": 2.4e-05,
+        "color.escapebg@74": 2.5e-05,
+        "color.escapefg@60": 5.7e-05,
+        "color.highlight@108": 7.8e-05,
+        "color.isEnabled@52": 3e-05,
+        "color.resetbg@81": 9e-06,
+        "color.resetfg@67": 2.6e-05,
+        "recalcDisabled@34": 1.3e-05
+      },
+      "lua/freebsd-src/config.lua": {
+        "_realCheck@213": 1.4e-05,
+        "checkNextboot@459": 1.6e-05,
+        "checkPattern@212": 1.7e-05,
+        "config.disableModule@879": 2.3e-05,
+        "config.enableModule@866": 2.3e-05,
+        "config.getCarouselIndex@520": 2.1e-05,
+        "config.getModuleInfo@905": 1.7e-05,
+        "config.isModuleEnabled@891": 1.2e-05,
+        "config.load@818": 2.4e-05,
+        "config.loadKernel@717": 1.5e-05,
+        "config.loadelf@842": 2.5e-05,
+        "config.parse@585": 1.8e-05,
+        "config.processFile@531": 1.4e-05,
+        "config.readConf@624": 1.9e-05,
+        "config.reload@835": 3.5e-05,
+        "config.selectKernel@814": 2.1e-05,
+        "config.setCarouselIndex@524": 1.7e-05,
+        "escapeName@152": 1.7e-05,
+        "getBlacklist@364": 4e-05,
+        "getEnv@115": 1.4e-05,
+        "getModulePath@732": 1.2e-05,
+        "isValidComment@351": 1.7e-05,
+        "loadBootfile@747": 1.2e-05,
+        "loadModule@377": 1.5e-05,
+        "processEnv@504": 1.1e-05,
+        "processEnvVar@156": 1.3e-05,
+        "readFile@440": 1.8e-05,
+        "restoreEnv@84": 1.9e-05,
+        "setEnv@124": 5.2e-05,
+        "setKey@142": 3.3e-05,
+        "tryLoad@721": 2.2e-05
+      },
+      "lua/freebsd-src/core.lua": {
+        "composeLoaderCmd@42": 2.2e-05,
+        "core.autoboot@393": 1.5e-05,
+        "core.boot@402": 3e-05,
+        "core.bootenvDefault@304": 3.3e-05,
+        "core.bootenvDefaultRewinded@347": 1.4e-05,
+        "core.bootenvList@308": 1.3e-05,
+        "core.changeRewindCheckpoint@369": 1e-05,
+        "core.clearCachedKernels@194": 9e-06,
+        "core.deepCopyTable@485": 1.3e-05,
+        "core.getACPI@147": 1.2e-05,
+        "core.getConsoleName@520": 1.3e-05,
+        "core.hasACPI@135": 1.9e-05,
+        "core.hasFeature@411": 2.6e-05,
+        "core.hasUnicode@559": 1.7e-05,
+        "core.isCheckpointed@343": 1.3e-05,
+        "core.isFramebufferConsole@440": 2.2e-05,
+        "core.isMenuSkipped@480": 1.2e-05,
+        "core.isRewinded@365": 3.5e-05,
+        "core.isSerialBoot@466": 9e-06,
+        "core.isSerialConsole@453": 1.9e-05,
+        "core.isSingleUserBoot@420": 1.3e-05,
+        "core.isUEFIBoot@425": 3.9e-05,
+        "core.isZFSBoot@431": 1.7e-05,
+        "core.kernelList@201": 9e-06,
+        "core.loadEntropy@377": 2.5e-05,
+        "core.loaderTooOld@570": 2.5e-05,
+        "core.nextConsoleChoice@536": 1.7e-05,
+        "core.popFrontTable@500": 4.3e-05,
+        "core.setACPI@157": 1.4e-05,
+        "core.setDefaults@386": 9e-06,
+        "core.setSafeMode@172": 1.1e-05,
+        "core.setSingleUser@122": 2.2e-05,
+        "core.setVerbose@109": 1.4e-05,
+        "recordDefaults@49": 1.3e-05,
+        "try_include@66": 2.2e-05
+      },
+      "lua/freebsd-src/drawer.lua": {
+        "adapt_fb_shim@106": 3.9e-05,
+        "defaultframe@250": 1.2e-05,
+        "draw@195": 2.8e-05,
+        "drawbox@318": 9e-06,
+        "drawbrand@358": 9e-06,
+        "drawer.addBrand@551": 1.4e-05,
+        "drawer.addLogo@555": 1.4e-05,
+        "drawer.drawscreen@611": 1.5e-05,
+        "drawframe@264": 1.3e-05,
+        "drawitem@448": 1.6e-05,
+        "drawlogo@391": 9e-06,
+        "drawmenu@202": 1.6e-05,
+        "getBranddef@137": 1.1e-05,
+        "getLogodef@166": 1.1e-05,
+        "gfxcapable@260": 1.5e-05,
+        "gfxenabled@257": 1.5e-05,
+        "menuEntryName@63": 1.6e-05,
+        "processFile@75": 1.5e-05
+      },
+      "lua/freebsd-src/hook.lua": {
+        "hook.register@47": 1.7e-05,
+        "hook.registerType@43": 1.3e-05,
+        "hook.runAll@61": 3.4e-05
+      },
+      "lua/freebsd-src/menu.lua": {
+        "OnOff@45": 2.5e-05,
+        "bootenvSet@55": 2.1e-05,
+        "cli.menu@584": 9e-06,
+        "menu.autoboot@541": 1.2e-05,
+        "menu.draw@446": 2.1e-05,
+        "menu.process@456": 2e-05,
+        "menu.run@505": 1.7e-05,
+        "multiUserPrompt@64": 9e-06
+      },
+      "lua/freebsd-src/password.lua": {
+        "clear_incorrect_text_prompt@92": 1.5e-05,
+        "compare@117": 1.1e-05,
+        "doPrompt@89": 2e-05,
+        "draw_twiddle@52": 1.6e-05,
+        "password.check@87": 1.2e-05,
+        "password.read@48": 1.5e-05,
+        "setup_screen@41": 1.5e-05
+      },
+      "lua/freebsd-src/screen.lua": {
+        "screen.clear@38": 2.2e-05,
+        "screen.defcolor@60": 9e-06,
+        "screen.defcursor@64": 3.4e-05,
+        "screen.setbackground@53": 9e-06,
+        "screen.setcursor@42": 0.0001,
+        "screen.setforeground@46": 9e-06
+      }
+    },
+    "lua/pandoc": {
+      "lua/pandoc/attr-test.lua": {
+        "Div@1": 9e-06
+      },
+      "lua/pandoc/block-count.lua": {
+        "Block@3": 9e-06,
+        "Pandoc@7": 9e-06
+      },
+      "lua/pandoc/blocks-filter.lua": {
+        "Blocks@1": 9e-06
+      },
+      "lua/pandoc/bytestring-reader.lua": {
+        "ByteStringReader@1": 9e-06
+      },
+      "lua/pandoc/bytestring.lua": {
+        "ByteStringWriter@1": 9e-06
+      },
+      "lua/pandoc/count_words.lua": {
+        "Pandoc@39": 9e-06
+      },
+      "lua/pandoc/creole.lua": {
+        "ListItem@23": 1.7e-05,
+        "Reader@188": 9e-06,
+        "trim@19": 9e-06
+      },
+      "lua/pandoc/extensions.lua": {
+        "Writer@1": 9e-06
+      },
+      "lua/pandoc/extract-changes.lua": {
+        "Pandoc@3": 9e-06
+      },
+      "lua/pandoc/implicit-doc-filter.lua": {
+        "Pandoc@1": 9e-06
+      },
+      "lua/pandoc/inlines-filter.lua": {
+        "Inlines@6": 9e-06,
+        "isWorldAfterSpace@1": 1.7e-05
+      },
+      "lua/pandoc/manfilter.lua": {
+        "Header@5": 9e-06,
+        "Link@37": 9e-06,
+        "Note@42": 9e-06,
+        "Table@16": 9e-06
+      },
+      "lua/pandoc/sample.lua": {
+        "BlockQuote@220": 9e-06,
+        "Blocksep@74": 9e-06,
+        "BulletList@246": 9e-06,
+        "CaptionedImage@286": 9e-06,
+        "Cite@198": 9e-06,
+        "Code@154": 9e-06,
+        "CodeBlock@233": 9e-06,
+        "DefinitionList@262": 9e-06,
+        "DisplayMath@162": 9e-06,
+        "Div@356": 9e-06,
+        "Doc@83": 9e-06,
+        "DoubleQuoted@170": 9e-06,
+        "Emph@120": 9e-06,
+        "Figure@298": 9e-06,
+        "Header@216": 9e-06,
+        "HorizontalRule@224": 9e-06,
+        "Image@149": 9e-06,
+        "InlineMath@158": 9e-06,
+        "LineBlock@228": 9e-06,
+        "LineBreak@116": 9e-06,
+        "Link@144": 9e-06,
+        "Note@174": 9e-06,
+        "OrderedList@254": 9e-06,
+        "Para@211": 9e-06,
+        "Plain@207": 9e-06,
+        "RawBlock@348": 9e-06,
+        "RawInline@190": 9e-06,
+        "SingleQuoted@166": 9e-06,
+        "SmallCaps@136": 9e-06,
+        "SoftBreak@112": 9e-06,
+        "Space@108": 9e-06,
+        "Span@186": 9e-06,
+        "Str@104": 9e-06,
+        "Strikeout@140": 9e-06,
+        "Strong@124": 9e-06,
+        "Subscript@128": 9e-06,
+        "Superscript@132": 9e-06,
+        "Table@307": 9e-06,
+        "Writer@16": 9e-06,
+        "add@309": 1.3e-05,
+        "add@85": 2.5e-05,
+        "attributes@60": 9e-06,
+        "escape@39": 2.5e-05,
+        "html_align@274": 1.3e-05
+      },
+      "lua/pandoc/writer-template.lua": {
+        "Template@5": 9e-06,
+        "Writer@1": 9e-06
+      }
+    },
+    "lua/redis": {
+      "lua/redis/bisect.lua": {
+        "bisect@5": 1.6e-05,
+        "f@22": 3.1e-05,
+        "solve@15": 1.7e-05
+      },
+      "lua/redis/factorial.lua": {
+        "test@26": 1.7e-05
+      },
+      "lua/redis/fib.lua": {
+        "cache@14": 1.3e-05,
+        "fib@4": 9e-06,
+        "test@27": 1.3e-05
+      },
+      "lua/redis/fibfor.lua": {
+        "generatefib@3": 1.7e-05
+      },
+      "lua/redis/life.lua": {
+        "ARRAY2D@16": 2.3e-05,
+        "CELLS@67": 1.6e-05,
+        "LIFE@85": 1.7e-05,
+        "_CELLS:draw@55": 9e-06,
+        "_CELLS:evolve@39": 9e-06,
+        "_CELLS:spawn@30": 9e-06,
+        "delay@11": 9e-06
+      },
+      "lua/redis/printf.lua": {
+        "printf@3": 0.000274
+      },
+      "lua/redis/sieve.lua": {
+        "filter@12": 1.7e-05,
+        "gen@5": 1.7e-05
+      },
+      "lua/redis/sort.lua": {
+        "qsort@5": 1.4e-05,
+        "selectionsort@27": 1.4e-05,
+        "show@40": 1.4e-05,
+        "testsorts@51": 1.7e-05
+      },
+      "lua/redis/strict.lua": {
+        "what@19": 2.5e-05
+      },
+      "lua/redis/trace-calls.lua": {
+        "hook@6": 9e-06
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "PageRank"
+  ],
+  "shard": "lua"
+}

@@ -1,0 +1,711 @@
+{
+  "groups": {
+    "m4/curl/m4": {
+      "m4/curl/m4/curl-confopts.m4": {
+        "CURL_CHECK_LIB_ARES@393": [
+          "AC_DEFUN",
+          "CURL_CHECK_PKGCONFIG",
+          "AC_MSG_NOTICE",
+          "AC_CHECK_FUNC",
+          "AC_MSG_ERROR",
+          "AC_DEFINE"
+        ],
+        "CURL_CHECK_NONBLOCKING_SOCKET@334": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "AC_MSG_CHECKING",
+          "AC_MSG_RESULT",
+          "AC_MSG_WARN"
+        ],
+        "CURL_CHECK_OPTION_ARES@75": [
+          "AC_DEFUN",
+          "AC_BEFORE",
+          "AC_MSG_CHECKING",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "AC_MSG_RESULT"
+        ],
+        "CURL_CHECK_OPTION_DEBUG@110": [
+          "AC_DEFUN",
+          "AC_BEFORE",
+          "AC_MSG_CHECKING",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "AC_MSG_RESULT"
+        ],
+        "CURL_CHECK_OPTION_ECH@510": [
+          "AC_DEFUN",
+          "AC_MSG_CHECKING",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "AC_MSG_RESULT"
+        ],
+        "CURL_CHECK_OPTION_HTTPSRR@475": [
+          "AC_DEFUN",
+          "AC_MSG_CHECKING",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "AC_MSG_RESULT"
+        ],
+        "CURL_CHECK_OPTION_OPTIMIZE@142": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "AC_BEFORE",
+          "AC_MSG_CHECKING",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "AC_MSG_RESULT"
+        ],
+        "CURL_CHECK_OPTION_RT@238": [
+          "AC_DEFUN",
+          "AC_BEFORE",
+          "AC_MSG_CHECKING",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "AC_MSG_RESULT"
+        ],
+        "CURL_CHECK_OPTION_SSLS_EXPORT@546": [
+          "AC_DEFUN",
+          "AC_MSG_CHECKING",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "AC_MSG_RESULT"
+        ],
+        "CURL_CHECK_OPTION_SYMBOL_HIDING@198": [
+          "AC_DEFUN",
+          "AC_BEFORE",
+          "AC_MSG_CHECKING",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "AC_MSG_RESULT"
+        ],
+        "CURL_CHECK_OPTION_THREADED_RESOLVER@34": [
+          "AC_DEFUN",
+          "AC_MSG_CHECKING",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "AC_MSG_RESULT"
+        ],
+        "CURL_CHECK_OPTION_WARNINGS@270": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "AC_BEFORE",
+          "AC_MSG_CHECKING",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "AC_MSG_RESULT"
+        ],
+        "CURL_CHECK_OPTION_WERROR@304": [
+          "AC_DEFUN",
+          "AC_BEFORE",
+          "AC_MSG_CHECKING",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "AC_MSG_RESULT"
+        ],
+        "CURL_CONFIGURE_SYMBOL_HIDING@369": [
+          "AC_DEFUN",
+          "AC_MSG_CHECKING",
+          "AC_DEFINE_UNQUOTED",
+          "AC_MSG_RESULT",
+          "AM_CONDITIONAL",
+          "AC_SUBST"
+        ]
+      },
+      "m4/curl/m4/curl-mbedtls.m4": {
+        "CURL_WITH_MBEDTLS@28": [
+          "AC_DEFUN",
+          "AC_CHECK_LIB",
+          "AC_DEFINE",
+          "AC_MSG_NOTICE",
+          "AC_CHECK_FUNCS"
+        ]
+      },
+      "m4/curl/m4/curl-sysconfig.m4": {
+        "CURL_DARWIN_SYSTEMCONFIGURATION@25": [
+          "AC_DEFUN",
+          "AC_MSG_CHECKING",
+          "AC_COMPILE_IFELSE",
+          "AC_LANG_PROGRAM",
+          "AC_MSG_RESULT"
+        ]
+      },
+      "m4/curl/m4/xc-am-iface.m4": {
+        "XC_AUTOMAKE@73": [
+          "AC_DEFUN",
+          "AC_PREREQ",
+          "AC_BEFORE",
+          "m4_undefine"
+        ],
+        "_XC_AUTOMAKE_BODY@41": [
+          "AM_INIT_AUTOMAKE"
+        ]
+      },
+      "m4/curl/m4/zz40-xc-ovr.m4": {
+        "XC_CHECK_PATH_SEPARATOR@612": [
+          "AC_DEFUN",
+          "AC_PREREQ",
+          "AC_BEFORE",
+          "AC_REQUIRE",
+          "AC_MSG_ERROR",
+          "set",
+          "AC_MSG_CHECKING",
+          "AC_MSG_RESULT",
+          "mismatch",
+          "m4_pattern_forbid"
+        ],
+        "XC_CONFIGURE_PREAMBLE@473": [
+          "AC_DEFUN",
+          "AC_PREREQ",
+          "AC_BEFORE",
+          "AC_REQUIRE",
+          "m4_pattern_forbid"
+        ],
+        "XC_CONFIGURE_PREAMBLE_VER_MAJOR@34": [],
+        "XC_CONFIGURE_PREAMBLE_VER_MINOR@35": [],
+        "_AC_INIT_PREPARE_FS_SEPARATORS@559": [
+          "m4_defun",
+          "AC_REQUIRE"
+        ],
+        "_AS_PATH_SEPARATOR_PREPARE@545": [
+          "m4_defun",
+          "AC_REQUIRE"
+        ],
+        "_LT_AC_LIBTOOL_SYS_PATH_SEPARATOR@574": [
+          "m4_defun",
+          "AC_REQUIRE"
+        ],
+        "_XC_CFG_PRE_BASIC_CHK_CMD_ECHO@91": [
+          "AC_DEFUN",
+          "AC_REQUIRE"
+        ],
+        "_XC_CFG_PRE_BASIC_CHK_CMD_EXPR@176": [
+          "AC_DEFUN",
+          "AC_REQUIRE"
+        ],
+        "_XC_CFG_PRE_BASIC_CHK_CMD_TEST@120": [
+          "AC_DEFUN",
+          "AC_REQUIRE"
+        ],
+        "_XC_CFG_PRE_BASIC_CHK_UTIL_CAT@328": [
+          "AC_DEFUN",
+          "AC_REQUIRE"
+        ],
+        "_XC_CFG_PRE_BASIC_CHK_UTIL_GREP@241": [
+          "AC_DEFUN",
+          "AC_REQUIRE"
+        ],
+        "_XC_CFG_PRE_BASIC_CHK_UTIL_SED@208": [
+          "AC_DEFUN",
+          "AC_REQUIRE"
+        ],
+        "_XC_CFG_PRE_BASIC_CHK_UTIL_TR@270": [
+          "AC_DEFUN",
+          "AC_REQUIRE"
+        ],
+        "_XC_CFG_PRE_BASIC_CHK_UTIL_WC@299": [
+          "AC_DEFUN",
+          "AC_REQUIRE"
+        ],
+        "_XC_CFG_PRE_BASIC_CHK_VAR_PATH@148": [
+          "AC_DEFUN",
+          "AC_REQUIRE"
+        ],
+        "_XC_CFG_PRE_CHECK_PATH_SEPARATOR@369": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "AC_SUBST"
+        ],
+        "_XC_CFG_PRE_POSTLUDE@428": [
+          "AC_DEFUN",
+          "AC_REQUIRE"
+        ],
+        "_XC_CFG_PRE_PREAMBLE@42": [
+          "AC_DEFUN"
+        ]
+      }
+    },
+    "m4/gnucobol": {
+      "m4/gnucobol/configure.ac": {
+        "AC_PROG_CXX@657": [
+          "AC_DEFUN"
+        ],
+        "AC_PROG_F77@658": [
+          "AC_DEFUN"
+        ]
+      }
+    },
+    "m4/gnupg_m4": {
+      "m4/gnupg_m4/gpg-error.m4": {
+        "AM_PATH_GPG_ERROR@154": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "AC_MSG_NOTICE",
+          "AC_MSG_CHECKING",
+          "AC_MSG_RESULT",
+          "yes",
+          "AC_MSG_WARN",
+          "AC_SUBST"
+        ],
+        "_AM_PATH_GPGRT_CONFIG@62": [
+          "AC_DEFUN",
+          "AC_PATH_PROG"
+        ],
+        "_AM_PATH_POSSIBLE_GPG_ERROR_CONFIG@19": [
+          "AC_DEFUN",
+          "AC_ARG_WITH",
+          "AS_HELP_STRING",
+          "installed",
+          "AC_MSG_WARN",
+          "AC_PATH_PROG"
+        ]
+      },
+      "m4/gnupg_m4/ksba.m4": {
+        "AM_PATH_KSBA@109": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "AC_ARG_WITH",
+          "AS_HELP_STRING",
+          "installed",
+          "AC_MSG_NOTICE",
+          "AC_PATH_PROG",
+          "AC_MSG_CHECKING",
+          "AC_MSG_RESULT",
+          "yes",
+          "AC_MSG_WARN",
+          "AC_SUBST"
+        ],
+        "_AM_PATH_GPGRT_CONFIG@19": [
+          "AC_DEFUN",
+          "AC_PATH_PROG"
+        ]
+      },
+      "m4/gnupg_m4/ldap.m4": {
+        "GNUPG_CHECK_LDAP@13": [
+          "AC_DEFUN",
+          "AC_ARG_WITH",
+          "AS_HELP_STRING",
+          "AC_MSG_CHECKING",
+          "AC_LINK_IFELSE",
+          "AC_LANG_PROGRAM",
+          "ldap_open",
+          "AC_MSG_RESULT",
+          "AC_DEFINE",
+          "AC_CHECK_FUNCS",
+          "AC_SUBST"
+        ]
+      },
+      "m4/gnupg_m4/libassuan.m4": {
+        "AM_CHECK_LIBASSUAN@232": [
+          "AC_DEFUN",
+          "_AM_PATH_LIBASSUAN_COMMON"
+        ],
+        "AM_PATH_LIBASSUAN@248": [
+          "AC_DEFUN",
+          "_AM_PATH_LIBASSUAN_COMMON",
+          "AC_SUBST"
+        ],
+        "_AM_PATH_GPGRT_CONFIG@19": [
+          "AC_DEFUN",
+          "AC_PATH_PROG"
+        ],
+        "_AM_PATH_LIBASSUAN_COMMON@103": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "AC_ARG_WITH",
+          "AS_HELP_STRING",
+          "installed",
+          "AC_MSG_NOTICE",
+          "AC_PATH_PROG",
+          "AC_MSG_CHECKING",
+          "AC_MSG_RESULT",
+          "yes",
+          "AC_DEFINE_UNQUOTED",
+          "AC_MSG_WARN"
+        ]
+      },
+      "m4/gnupg_m4/libgcrypt.m4": {
+        "AM_PATH_LIBGCRYPT@116": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "AC_ARG_WITH",
+          "AS_HELP_STRING",
+          "installed",
+          "AC_MSG_NOTICE",
+          "AC_MSG_CHECKING",
+          "AC_MSG_RESULT",
+          "AC_MSG_WARN",
+          "AC_SUBST"
+        ],
+        "_AM_PATH_GPGRT_CONFIG@21": [
+          "AC_DEFUN",
+          "AC_PATH_PROG"
+        ]
+      },
+      "m4/gnupg_m4/npth.m4": {
+        "AM_PATH_NPTH@52": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "AC_MSG_CHECKING",
+          "AC_MSG_RESULT",
+          "yes",
+          "AC_MSG_WARN",
+          "AC_SUBST"
+        ],
+        "_AM_PATH_NPTH_CONFIG@14": [
+          "AC_DEFUN",
+          "AC_ARG_WITH",
+          "AS_HELP_STRING",
+          "installed",
+          "AC_MSG_NOTICE",
+          "AC_PATH_PROG"
+        ]
+      },
+      "m4/gnupg_m4/ntbtls.m4": {
+        "AM_PATH_NTBTLS@26": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "AC_ARG_WITH",
+          "AS_HELP_STRING",
+          "installed",
+          "AC_MSG_NOTICE",
+          "AC_MSG_CHECKING",
+          "AC_MSG_RESULT",
+          "AC_MSG_WARN",
+          "AC_SUBST"
+        ]
+      },
+      "m4/gnupg_m4/readline.m4": {
+        "GNUPG_CHECK_READLINE@14": [
+          "AC_DEFUN",
+          "AC_ARG_WITH",
+          "AS_HELP_STRING",
+          "AC_MSG_CHECKING",
+          "AC_LINK_IFELSE",
+          "AC_LANG_PROGRAM",
+          "add_history",
+          "rl_completion_matches",
+          "AC_MSG_RESULT",
+          "AC_DEFINE",
+          "AC_SUBST"
+        ]
+      },
+      "m4/gnupg_m4/socklen.m4": {
+        "gl_CHECK_SOCKET_HEADERS@67": [
+          "AC_DEFUN",
+          "AC_CHECK_HEADERS_ONCE",
+          "AC_CHECK_HEADERS"
+        ],
+        "gl_SOCKET_HEADERS@51": [
+          "AC_DEFUN"
+        ],
+        "gl_TYPE_SOCKLEN_T@15": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "AC_CHECK_TYPE",
+          "AC_CACHE_CHECK",
+          "AC_COMPILE_IFELSE",
+          "AC_LANG_PROGRAM",
+          "getpeername",
+          "AC_MSG_ERROR",
+          "AC_DEFINE_UNQUOTED"
+        ]
+      }
+    },
+    "m4/libffi_racket": {
+      "m4/libffi_racket/acinclude.m4": {
+        "AC_FUNC_MMAP_BLACKLIST@3": [
+          "AC_DEFUN",
+          "AC_CHECK_HEADER",
+          "AC_CHECK_FUNC",
+          "AC_CACHE_CHECK",
+          "MAP_ANON",
+          "AC_COMPILE_IFELSE",
+          "AC_LANG_PROGRAM",
+          "AC_DEFINE"
+        ],
+        "LIBFFI_CHECK_LINKER_FEATURES@149": [
+          "AC_DEFUN",
+          "AC_REQUIRE",
+          "changequote",
+          "AC_MSG_CHECKING",
+          "AC_RUN_IFELSE",
+          "AC_LANG_SOURCE",
+          "main",
+          "AC_MSG_RESULT",
+          "AC_SUBST"
+        ],
+        "LIBFFI_ENABLE@105": [
+          "AC_ARG_ENABLE",
+          "m4_bmatch",
+          "m4_bpatsubst",
+          "AC_MSG_ERROR",
+          "m4_undefine"
+        ],
+        "LIBFFI_ENABLE_SYMVERS@251": [
+          "AC_DEFUN",
+          "LIBFFI_ENABLE",
+          "AC_REQUIRE",
+          "AC_MSG_WARN",
+          "AC_MSG_CHECKING",
+          "AC_LINK_IFELSE",
+          "AC_LANG_PROGRAM",
+          "main",
+          "changequote",
+          "AC_MSG_RESULT",
+          "libgcc_s",
+          "AC_DEFINE",
+          "AM_CONDITIONAL",
+          "AC_MSG_NOTICE"
+        ],
+        "_g_help@107": [
+          "AS_HELP_STRING"
+        ],
+        "_g_switch@106": []
+      },
+      "m4/libffi_racket/configure.ac": {
+        "_AC_ARG_VAR_PRECIOUS@29": []
+      }
+    },
+    "m4/nasm_autoconf_macros": {
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4": {
+        "PA_ADD_FLAGS@8": [
+          "AC_DEFUN",
+          "AS_VAR_PUSHDEF",
+          "PA_SHSYM",
+          "AS_VAR_COPY",
+          "AC_CACHE_VAL",
+          "AS_VAR_APPEND",
+          "AS_VAR_SET",
+          "PA_LANG_FOREACH",
+          "PA_FLAGS_LANGLIST",
+          "AS_VAR_IF",
+          "AC_MSG_CHECKING",
+          "m4_case",
+          "AC_LINK_IFELSE",
+          "AC_LANG_PROGRAM",
+          "AC_COMPILE_IFELSE",
+          "AC_MSG_RESULT",
+          "m4_default",
+          "m4_foreach_w",
+          "AC_DEFINE",
+          "PA_SYM",
+          "AS_VAR_POPDEF"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_arg_bool.m4": {
+        "PA_ARG_BOOL@10": [
+          "AC_DEFUN",
+          "m4_pushdef",
+          "m4_default",
+          "m4_normalize",
+          "m4_case",
+          "AC_ARG_ENABLE",
+          "AS_HELP_STRING",
+          "m4_defn",
+          "m4_popdef",
+          "AS_IF"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_attribute_syntax.m4": {
+        "PA_ATTRIBUTE_SYNTAX@9": [
+          "AC_DEFUN"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_c_typeof.m4": {
+        "PA_C_TYPEOF@7": [
+          "AC_DEFUN",
+          "AC_CACHE_CHECK",
+          "AS_IF",
+          "AC_COMPILE_IFELSE",
+          "AC_LANG_SOURCE",
+          "testme",
+          "pa_typeof_try",
+          "AC_DEFINE",
+          "AC_DEFINE_UNQUOTED"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_cross_compile.m4": {
+        "PA_CROSS_COMPILE@15": [
+          "AC_DEFUN_ONCE",
+          "AC_BEFORE"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_csym.m4": {
+        "PA_CSYM@9": [
+          "AC_DEFUN",
+          "m4_bpatsubsts",
+          "m4_quote",
+          "m4_toupper",
+          "m4_normalize"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_endian.m4": {
+        "PA_ENDIAN@6": [
+          "AC_DEFUN",
+          "AC_C_BIGENDIAN",
+          "AC_DEFINE",
+          "AH_TEMPLATE",
+          "first",
+          "AC_CHECK_HEADERS_ONCE",
+          "AS_IF",
+          "PA_HAVE_FUNC",
+          "PA_FIND_FUNC"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_flags.m4": {
+        "PA_FIND_FLAGS@8": [
+          "AC_DEFUN",
+          "m4_foreach",
+          "AS_IF",
+          "PA_ADD_FLAGS"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4": {
+        "PA_FIND_FUNC@14": [
+          "AC_DEFUN",
+          "m4_map"
+        ],
+        "_PA_FIND_FUNC@7": [
+          "AC_DEFUN",
+          "AS_IF",
+          "PA_HAVE_FUNC"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_func_attribute.m4": {
+        "PA_FUNC_ATTRIBUTE@91": [
+          "AC_DEFUN",
+          "_PA_FUNC_ATTRIBUTE",
+          "_PA_FUNC_PTR_ATTRIBUTE"
+        ],
+        "_PA_FUNC_ATTRIBUTE@15": [
+          "AC_DEFUN",
+          "m4_join",
+          "m4_quote",
+          "AC_MSG_CHECKING",
+          "AC_COMPILE_IFELSE",
+          "AC_LANG_SOURCE",
+          "ATTRIBUTE",
+          "bar",
+          "foo",
+          "AC_MSG_RESULT",
+          "AC_DEFINE",
+          "PA_SYM",
+          "AH_BOTTOM"
+        ],
+        "_PA_FUNC_PTR_ATTRIBUTE@48": [
+          "AC_DEFUN",
+          "m4_join",
+          "m4_quote",
+          "AC_MSG_CHECKING",
+          "AC_COMPILE_IFELSE",
+          "AC_LANG_SOURCE",
+          "ATTRIBUTE",
+          "foo1",
+          "bar1",
+          "foo2",
+          "bar2",
+          "AC_MSG_RESULT",
+          "AC_DEFINE",
+          "PA_SYM",
+          "AH_BOTTOM"
+        ],
+        "_pa_fam@17": [
+          "m4_join",
+          "m4_for",
+          "m4_count",
+          "m4_quote"
+        ],
+        "_pa_fam@50": [
+          "m4_join",
+          "m4_for",
+          "m4_count",
+          "m4_quote"
+        ],
+        "_pa_mac@19": [],
+        "_pa_mac@52": [],
+        "_pa_suf@18": [
+          "m4_count"
+        ],
+        "_pa_suf@51": [
+          "m4_count"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4": {
+        "PA_HAVE_FUNC@15": [
+          "AC_DEFUN",
+          "AS_VAR_PUSHDEF",
+          "PA_SHSYM",
+          "AC_CACHE_CHECK",
+          "m4_ifnblank",
+          "AC_CHECK_HEADERS_ONCE",
+          "m4_pushdef",
+          "m4_strip",
+          "m4_default",
+          "AC_LINK_IFELSE",
+          "AC_LANG_PROGRAM",
+          "m4_map_args_w",
+          "_PA_HAVE_FUNC_INCLUDE",
+          "m4_cond",
+          "AS_VAR_SET",
+          "m4_popdef",
+          "AS_VAR_IF",
+          "AC_DEFINE",
+          "PA_CSYM"
+        ],
+        "_PA_HAVE_FUNC_INCLUDE@9": [
+          "AC_DEFUN",
+          "m4_echo"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_flagvar.m4": {
+        "PA_LANG_FLAGVAR@7": [
+          "AC_DEFUN",
+          "m4_case",
+          "m4_quote",
+          "m4_default",
+          "m4_fatal"
+        ],
+        "PA_LANG_HAVE_FLAGVAR_LIST@19": [
+          "AC_DEFUN"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_foreach.m4": {
+        "PA_LANG_FOREACH@16": [
+          "AC_DEFUN",
+          "_PA_LANG_FOREACH",
+          "m4_dquote",
+          "PA_LANG_SEEN_LIST"
+        ],
+        "_PA_LANG_FOREACH@7": [
+          "AC_DEFUN",
+          "m4_pushdef",
+          "m4_foreach",
+          "AC_LANG_PUSH",
+          "AC_LANG_POP",
+          "m4_popdef"
+        ]
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_libext.m4": {
+        "PA_LIBEXT@6": [
+          "AC_DEFUN",
+          "AC_MSG_CHECKING",
+          "AC_MSG_RESULT",
+          "AC_SUBST"
+        ]
+      },
+      "m4/nasm_autoconf_macros/configure.ac": {
+        "VERSION@4": [
+          "m4_normalize",
+          "m4_include"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "m4"
+}

@@ -1,0 +1,5657 @@
+{
+  "groups": {
+    "jcl": {
+      "jcl/SOURCES.md": []
+    },
+    "jcl/cash-account-cobol": {
+      "jcl/cash-account-cobol/DB2BIND.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 46,
+          "Function Name": "BIND",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 41,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 3.1
+        }
+      ],
+      "jcl/cash-account-cobol/DB2DDL.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 62,
+          "Function Name": "CRTABS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 27,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 36,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 31,
+          "Function Name": "CREATE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 24,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 2.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 103,
+          "Function Name": "CRINDX",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 17,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 87,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 82,
+          "Function Name": "CRGRACC",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 15,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 68,
+          "Structural Impact": 1.8
+        }
+      ],
+      "jcl/cash-account-cobol/DEFKSDS.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 17,
+          "Function Name": "STEPNAME",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.6
+        }
+      ]
+    },
+    "jcl/cics-banking-sample-application-cbsa": {
+      "jcl/cics-banking-sample-application-cbsa/ABNDPROC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/ACCLOAD.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/ACCOFFL.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BANKDATA.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 78,
+          "Function Name": "BANKDAT1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 23,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 56,
+          "Structural Impact": 2.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 55,
+          "Function Name": "BANKDAT0",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 36,
+          "Structural Impact": 2.0
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 114,
+          "Function Name": "BANKDAT5",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 21,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 94,
+          "Structural Impact": 2.0
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BATCH.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 40,
+          "Function Name": "COBOL",
+          "Has Header Comment": 1,
+          "Input Parameters": 6,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 36,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5,
+          "Structural Impact": 4.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 56,
+          "Function Name": "LKED",
+          "Has Header Comment": 0,
+          "Input Parameters": 5,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 15,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 42,
+          "Structural Impact": 3.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1ACC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 8,
+          "Function Name": "BNK1ACC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CAC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CAM.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 8,
+          "Function Name": "BNK1CAM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCA.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCM.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 8,
+          "Function Name": "BNK1CCM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCS.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CDM.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 8,
+          "Function Name": "BNK1CDM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CRA.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DAC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DAM.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 8,
+          "Function Name": "BNK1DAM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DCM.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 8,
+          "Function Name": "BNK1DCM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DCS.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1MAI.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 8,
+          "Function Name": "BNK1MAI",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1TFM.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 8,
+          "Function Name": "BNK1TFM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1TFN.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1UAC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1UAM.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 8,
+          "Function Name": "BNK1UAM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNKMENU.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BTCHSQL.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 23,
+          "Function Name": "DFHCSDUP",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 17,
+          "Structural Impact": 1.4
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CICS.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 40,
+          "Function Name": "COBOL",
+          "Has Header Comment": 1,
+          "Input Parameters": 6,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 36,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5,
+          "Structural Impact": 4.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 58,
+          "Function Name": "LKED",
+          "Has Header Comment": 0,
+          "Input Parameters": 5,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 16,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 43,
+          "Structural Impact": 3.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 140,
+          "Function Name": "CICS",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 98,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 43,
+          "Structural Impact": 6.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 151,
+          "Function Name": "PRTDMPA",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 143,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 162,
+          "Function Name": "PRTDMPB",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 154,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 172,
+          "Function Name": "PRTAUXT",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 167,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 182,
+          "Function Name": "PRTBUXT",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 177,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 31,
+          "Function Name": "CICSCNTL",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 28,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 38,
+          "Function Name": "DTCNTL",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 35,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/COMPALL.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 103,
+          "Function Name": "XFRFUN",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 97,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 15,
+          "Function Name": "ABNDPROC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 19,
+          "Function Name": "BANKDATA",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 16,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 24,
+          "Function Name": "BNK1MAI",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 20,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 28,
+          "Function Name": "BNKMENU",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "CRDTAGY1",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 29,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 36,
+          "Function Name": "CRDTAGY2",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 33,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 40,
+          "Function Name": "CRDTAGY3",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 37,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 44,
+          "Function Name": "CRDTAGY4",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 41,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 48,
+          "Function Name": "CRDTAGY5",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 45,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 52,
+          "Function Name": "CREACC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 49,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 56,
+          "Function Name": "CRECUST",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 53,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 60,
+          "Function Name": "DBCRFUN",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 57,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 64,
+          "Function Name": "DELACC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 61,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 68,
+          "Function Name": "DELCUS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 65,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 72,
+          "Function Name": "GETCOMPY",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 69,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 76,
+          "Function Name": "GETSCODE",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 73,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 80,
+          "Function Name": "INQACC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 77,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 84,
+          "Function Name": "INQACCCU",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 81,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 88,
+          "Function Name": "INQCUST",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 85,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 92,
+          "Function Name": "UPDACC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 89,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 96,
+          "Function Name": "UPDCUST",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 93,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 108,
+          "Function Name": "BNK1ACC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 104,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 113,
+          "Function Name": "BNK1CAM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 109,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 117,
+          "Function Name": "BNK1CAC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 114,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 121,
+          "Function Name": "BNK1CCA",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 118,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 126,
+          "Function Name": "BNK1CCM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 122,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 130,
+          "Function Name": "BNK1CCS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 127,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 135,
+          "Function Name": "BNK1CDM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 131,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 139,
+          "Function Name": "BNK1CRA",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 136,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 144,
+          "Function Name": "BNK1DAM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 140,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 148,
+          "Function Name": "BNK1DAC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 145,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 153,
+          "Function Name": "BNK1DCM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 149,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 158,
+          "Function Name": "BNK1DCS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 154,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 163,
+          "Function Name": "BNK1TFM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 159,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 167,
+          "Function Name": "BNK1TFN",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 164,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 172,
+          "Function Name": "BNK1UAM",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 168,
+          "Structural Impact": 1.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 173,
+          "Function Name": "BNK1UAC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 173,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY1.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY2.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY3.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY4.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY5.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREACC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRECUST.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREDB00.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 23,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 15,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.8
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREDB2L.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 17,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 25,
+          "Function Name": "STEP20",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 21,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREI101.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 23,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 15,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.8
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREI201.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 23,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 15,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.8
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREI301.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 23,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 15,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.8
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL001.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 24,
+          "Function Name": "STEP20",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 20,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL002.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.3
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL003.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.3
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL004.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.3
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL005.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.3
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL006.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 24,
+          "Function Name": "STEP20",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 20,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL007.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.3
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL008.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.3
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL009.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 24,
+          "Function Name": "STEP20",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 20,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL010.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 24,
+          "Function Name": "STEP20",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 20,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL011.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 16,
+          "Function Name": "STEP10",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.3
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 24,
+          "Function Name": "STEP20",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 20,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 20,
+          "Function Name": "IEFBR14",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRESG01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRESG02.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRESG03.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETB01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 36,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 28,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 2.4
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETB02.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 34,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 26,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 2.3
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETB03.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 28,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 2.0
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETS01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETS02.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETS03.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DB2BIND.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 86,
+          "Function Name": "BIND",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 75,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 4.8
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 109,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 90,
+          "Structural Impact": 2.0
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DBCRFUN.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl": [],
+      "jcl/cics-banking-sample-application-cbsa/DELACC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DELCUS.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DROPDB2.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 38,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 30,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 2.5
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPDB00.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPI101.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPI201.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPI301.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPSG01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPSG02.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPSG03.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTB01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTB02.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTB03.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTS01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTS02.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTS03.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "GRANT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/EXTDCUST.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/GETCOMPY.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/GETSCODE.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INQACC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INQACCCU.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INQCUST.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INSTDB2.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 105,
+          "Function Name": "GRANT",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 90,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 16,
+          "Structural Impact": 4.0
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 49,
+          "Function Name": "ASMDSECT",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 40,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 38,
+          "Function Name": "LINKMAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 33,
+          "Structural Impact": 1.7
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "ASMMAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 20,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 19,
+          "Function Name": "COPY",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 13,
+          "Structural Impact": 1.4
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/RACF001.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 19,
+          "Function Name": "TSO",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/REPLCICS.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "JOBSTEP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.7
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/REPLSIP.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "JOBSTEP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.7
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/RESTCICS.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 12,
+          "Function Name": "STEP0001",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/RESTZOSC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 12,
+          "Function Name": "STEP0001",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/SHUTCICS.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 12,
+          "Function Name": "STEP0001",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/SHUTZOSC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 12,
+          "Function Name": "STEP0001",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/UPDACC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/UPDCUST.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 8,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/XFRFUN.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "Unknown_Block",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/ZOSCSEC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 13,
+          "Function Name": "BPXIT",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.7
+        }
+      ]
+    },
+    "jcl/cics-genapp": {
+      "jcl/cics-genapp/README.md": [],
+      "jcl/cics-genapp/adef121.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 28,
+          "Function Name": "DEFINE1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 17,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 53,
+          "Function Name": "DEFINE2",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 17,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 37,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 74,
+          "Function Name": "POLYDATA",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 65,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 11,
+          "Function Name": "DELETE1",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 36,
+          "Function Name": "DELETE2",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 30,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 63,
+          "Function Name": "CUSTDATA",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 55,
+          "Structural Impact": 1.4
+        }
+      ],
+      "jcl/cics-genapp/asmmap.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 35,
+          "Function Name": "ASMMAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 16,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 20,
+          "Structural Impact": 2.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 66,
+          "Function Name": "ASMDSECT",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 15,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 52,
+          "Structural Impact": 2.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 46,
+          "Function Name": "LINKMAP",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 39,
+          "Structural Impact": 1.8
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 15,
+          "Function Name": "COPY",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.4
+        }
+      ],
+      "jcl/cics-genapp/cdef121.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 158,
+          "Function Name": "CSDDEFS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 151,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 4.0
+        }
+      ],
+      "jcl/cics-genapp/cdef122.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 244,
+          "Function Name": "CSDDEFS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 237,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 4.0
+        }
+      ],
+      "jcl/cics-genapp/cdef123.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 284,
+          "Function Name": "CSDDEFS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 277,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 4.0
+        }
+      ],
+      "jcl/cics-genapp/cdef124.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 31,
+          "Function Name": "CSDDEFS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 24,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cics-genapp/cdef125.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 34,
+          "Function Name": "CSDDEFS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 27,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 2.4
+        }
+      ],
+      "jcl/cics-genapp/cobol.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 51,
+          "Function Name": "COBL",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 40,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 3.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 80,
+          "Function Name": "LKED",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 67,
+          "Structural Impact": 2.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 62,
+          "Function Name": "COPYLINK",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 56,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 83,
+          "Function Name": "LGACDB01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 83,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 84,
+          "Function Name": "LGACDB02",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 84,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 85,
+          "Function Name": "LGACUS01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 85,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 86,
+          "Function Name": "LGACVS01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 86,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 87,
+          "Function Name": "LGAPDB01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 87,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 88,
+          "Function Name": "LGAPOL01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 88,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 89,
+          "Function Name": "LGAPVS01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 89,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 90,
+          "Function Name": "LGASTAT1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 90,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 91,
+          "Function Name": "LGDPDB01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 91,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 92,
+          "Function Name": "LGDPOL01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 92,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 93,
+          "Function Name": "LGDPVS01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 93,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 94,
+          "Function Name": "LGICDB01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 94,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 95,
+          "Function Name": "LGICUS01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 95,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 96,
+          "Function Name": "LGICVS01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 96,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 97,
+          "Function Name": "LGIPDB01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 97,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 98,
+          "Function Name": "LGIPOL01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 98,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 99,
+          "Function Name": "LGIPVS01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 99,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 100,
+          "Function Name": "LGSETUP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 100,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 101,
+          "Function Name": "LGSTSQ",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 101,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 102,
+          "Function Name": "LGTESTC1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 102,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 103,
+          "Function Name": "LGTESTP1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 103,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 104,
+          "Function Name": "LGTESTP2",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 104,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 105,
+          "Function Name": "LGTESTP3",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 105,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 106,
+          "Function Name": "LGTESTP4",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 106,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 107,
+          "Function Name": "LGUCDB01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 107,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 108,
+          "Function Name": "LGUCUS01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 108,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 109,
+          "Function Name": "LGUCVS01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 109,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 110,
+          "Function Name": "LGUPDB01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 110,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 111,
+          "Function Name": "LGUPOL01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 111,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 112,
+          "Function Name": "LGUPVS01",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 112,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 114,
+          "Function Name": "LGWEBST5",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 113,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-genapp/cpsmde2.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 203,
+          "Function Name": "EYU9XDBT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 193,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 1.5
+        }
+      ],
+      "jcl/cics-genapp/db2bind.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 148,
+          "Function Name": "BIND",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 143,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 5.0
+        }
+      ],
+      "jcl/cics-genapp/db2cre.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 1241,
+          "Function Name": "INSERT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 838,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 404,
+          "Structural Impact": 4.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 83,
+          "Function Name": "CREATE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 73,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 4.0
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 137,
+          "Function Name": "CRTABS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 47,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 91,
+          "Structural Impact": 3.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 336,
+          "Function Name": "CRTABS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 43,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 294,
+          "Structural Impact": 3.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 179,
+          "Function Name": "CRTABS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 38,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 142,
+          "Structural Impact": 2.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 216,
+          "Function Name": "CRTABS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 33,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 184,
+          "Structural Impact": 2.7
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 288,
+          "Function Name": "CRTABS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 33,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 256,
+          "Structural Impact": 2.7
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 373,
+          "Function Name": "CRTABS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 32,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 342,
+          "Structural Impact": 2.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 250,
+          "Function Name": "CRTABS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 30,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 221,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 401,
+          "Function Name": "CRGRACC",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 27,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 375,
+          "Structural Impact": 2.4
+        }
+      ],
+      "jcl/cics-genapp/db2del.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 44,
+          "Function Name": "DELETE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 34,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 11,
+          "Structural Impact": 2.7
+        }
+      ],
+      "jcl/cics-genapp/defdrep.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 52,
+          "Function Name": "DREPINIT",
+          "Has Header Comment": 0,
+          "Input Parameters": 5,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 16,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 37,
+          "Structural Impact": 3.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 35,
+          "Function Name": "DEFDREP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 17,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 19,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 15,
+          "Function Name": "DELWREP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.4
+        }
+      ],
+      "jcl/cics-genapp/defwrep.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 41,
+          "Function Name": "DEFWREP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 23,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 19,
+          "Structural Impact": 2.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 15,
+          "Function Name": "DELWREP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 1.4
+        }
+      ],
+      "jcl/cics-genapp/itpentr.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 15,
+          "Function Name": "RUNSIM",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.9
+        }
+      ],
+      "jcl/cics-genapp/itpll.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 18,
+          "Function Name": "LOGLIST",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cics-genapp/itpstl.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 15,
+          "Function Name": "ITPSTL",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 17,
+          "Function Name": "#ONCICS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 17,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 18,
+          "Function Name": "#SSVARS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 18,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 19,
+          "Function Name": "SSC1A1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 19,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 20,
+          "Function Name": "SSC1I1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 20,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "SSP1A1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 21,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 22,
+          "Function Name": "SSP1D1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 22,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 23,
+          "Function Name": "SSP1I1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 23,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 24,
+          "Function Name": "SSP1U1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 24,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 25,
+          "Function Name": "SSP2A1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 26,
+          "Function Name": "SSP2D1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 27,
+          "Function Name": "SSP2I1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 27,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 28,
+          "Function Name": "SSP2U1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 28,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 29,
+          "Function Name": "SSP3A1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 29,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 30,
+          "Function Name": "SSP3D1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 30,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 31,
+          "Function Name": "SSP3I1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 31,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "SSP3U1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 32,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 33,
+          "Function Name": "SSP4A1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 33,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 34,
+          "Function Name": "SSP4D1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 34,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 35,
+          "Function Name": "SSP4I1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 35,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 36,
+          "Function Name": "STOP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 36,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 37,
+          "Function Name": "WSC1A1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 37,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 39,
+          "Function Name": "WSC1I1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 38,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cics-genapp/sampcma.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 81,
+          "Function Name": "CMAS",
+          "Has Header Comment": 1,
+          "Input Parameters": 4,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 76,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 6.0
+        }
+      ],
+      "jcl/cics-genapp/sampncs.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 11,
+          "Function Name": "NCSERVER",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5,
+          "Structural Impact": 1.8
+        }
+      ],
+      "jcl/cics-genapp/samptsq.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 13,
+          "Function Name": "SHARETSQ",
+          "Has Header Comment": 1,
+          "Input Parameters": 3,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5,
+          "Structural Impact": 2.5
+        }
+      ],
+      "jcl/cics-genapp/sampwui.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 114,
+          "Function Name": "GENAPP1",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 110,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5,
+          "Structural Impact": 7.2
+        }
+      ],
+      "jcl/cics-genapp/wsaac01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "LS2WS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 13,
+          "Structural Impact": 1.5
+        }
+      ],
+      "jcl/cics-genapp/wsaap01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "LS2WS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 14,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 54,
+          "Function Name": "LS2WS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 36,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 76,
+          "Function Name": "LS2WS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 58,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 99,
+          "Function Name": "LS2WS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 80,
+          "Structural Impact": 1.5
+        }
+      ],
+      "jcl/cics-genapp/wsaic01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "LS2WS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 13,
+          "Structural Impact": 1.5
+        }
+      ],
+      "jcl/cics-genapp/wsaip01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 33,
+          "Function Name": "LS2WSM",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 15,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 55,
+          "Function Name": "LS2WSH",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 37,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 77,
+          "Function Name": "LS2WSE",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 59,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 99,
+          "Function Name": "LS2WSB",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 81,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 122,
+          "Function Name": "LS2WSB",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 103,
+          "Structural Impact": 1.5
+        }
+      ],
+      "jcl/cics-genapp/wsauc01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "LS2WS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 13,
+          "Structural Impact": 1.5
+        }
+      ],
+      "jcl/cics-genapp/wsaup01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "LS2WS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 14,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 54,
+          "Function Name": "LS2WS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 36,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 76,
+          "Function Name": "LS2WS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 19,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 58,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 99,
+          "Function Name": "LS2WS",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 80,
+          "Structural Impact": 1.5
+        }
+      ],
+      "jcl/cics-genapp/wsavc01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "LS2WSVS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 13,
+          "Structural Impact": 1.5
+        }
+      ],
+      "jcl/cics-genapp/wsavp01.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "LS2WSVS",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 13,
+          "Structural Impact": 1.5
+        }
+      ]
+    },
+    "jcl/cics-java-jcics-samples": {
+      "jcl/cics-java-jcics-samples/etc_VSAM_DEFVSAM.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 38,
+          "Function Name": "DEFINE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 35,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 4,
+          "Structural Impact": 2.5
+        }
+      ]
+    },
+    "jcl/cobol-programming-course": {
+      "jcl/cobol-programming-course/ADDAMT.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "14.3%",
+          "End Line": 26,
+          "Function Name": "STEP2",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 15,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.8
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0001J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0002J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0003J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0004J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0005J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0006J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0007J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0008J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0009J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0010J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0011J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0012J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0013J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "16.7%",
+          "End Line": 16,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 7,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 3,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0014J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "16.7%",
+          "End Line": 16,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 7,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 3,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0033J.jcl": [
+        {
+          "Control Flow Branches": 2,
+          "Control Flow Ratio": "20.0%",
+          "End Line": 30,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 19,
+          "Structural Impact": 3.6
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 17,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.3
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL006AJ.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0106J.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CBLDB21C.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 11,
+          "Function Name": "COMPILE",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.7
+        }
+      ],
+      "jcl/cobol-programming-course/CBLDB21R.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 20,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cobol-programming-course/CBLDB22C.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 11,
+          "Function Name": "COMPILE",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.7
+        }
+      ],
+      "jcl/cobol-programming-course/CBLDB22R.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 23,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 16,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.8
+        }
+      ],
+      "jcl/cobol-programming-course/CBLDB23C.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 11,
+          "Function Name": "COMPILE",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.7
+        }
+      ],
+      "jcl/cobol-programming-course/CBLDB23R.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 23,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 16,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 8,
+          "Structural Impact": 1.8
+        }
+      ],
+      "jcl/cobol-programming-course/COBRUN.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 22,
+          "Function Name": "STEP2",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/CRETBL.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 37,
+          "Function Name": "SQLEXEC",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 32,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.5
+        }
+      ],
+      "jcl/cobol-programming-course/DB2CBL.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "3.7%",
+          "End Line": 40,
+          "Function Name": "COBOL",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 32,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 4.4
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 52,
+          "Function Name": "LKED",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 41,
+          "Structural Impact": 2.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 60,
+          "Function Name": "BIND",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 53,
+          "Structural Impact": 1.4
+        }
+      ],
+      "jcl/cobol-programming-course/DB2JCL.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 17,
+          "Function Name": "SQL",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cobol-programming-course/DB2SETUP.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "JOBSTEP",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 27,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 36,
+          "Function Name": "DBRMLIB",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 33,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cobol-programming-course/DBRMLIB.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 10,
+          "Function Name": "ALLOC",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cobol-programming-course/DEPTPAY.JCL": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 9,
+          "Function Name": "COPY2DS1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 12,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 10,
+          "Structural Impact": 1.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 14,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 13,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cobol-programming-course/DSNUPROC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 15,
+          "Function Name": "DSNUPROC",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 13,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 3,
+          "Structural Impact": 2.1
+        }
+      ],
+      "jcl/cobol-programming-course/EMPPAY.JCL": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/HELLO.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 6,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cobol-programming-course/IGYWC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 29,
+          "Function Name": "COBOL",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 24,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/IGYWCL.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "4.3%",
+          "End Line": 30,
+          "Function Name": "COBOL",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 25,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 3.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 38,
+          "Function Name": "LKED",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 31,
+          "Structural Impact": 1.4
+        }
+      ],
+      "jcl/cobol-programming-course/IGYWCLG.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "4.3%",
+          "End Line": 31,
+          "Function Name": "COBOL",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 26,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 3.3
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 42,
+          "Function Name": "LKED",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 33,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 50,
+          "Function Name": "GO",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 44,
+          "Structural Impact": 1.4
+        }
+      ],
+      "jcl/cobol-programming-course/LOADTBL.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 21,
+          "Function Name": "LOAD",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 16,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 25,
+          "Function Name": "RUNSTAT",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 22,
+          "Structural Impact": 1.6
+        }
+      ],
+      "jcl/cobol-programming-course/PAYROL00.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 6,
+          "Function Name": "PAYROLL",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cobol-programming-course/PAYROL0X.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 6,
+          "Function Name": "PAYROLL",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 1,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/cobol-programming-course/SELTBL.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 10,
+          "Function Name": "SQLEXEC",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.2
+        }
+      ],
+      "jcl/cobol-programming-course/SRCHBINJ.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/cobol-programming-course/SRCHSERJ.jcl": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "12.5%",
+          "End Line": 21,
+          "Function Name": "RUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 12,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 10,
+          "Function Name": "COBRUN",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 2.2
+        }
+      ]
+    },
+    "jcl/zopeneditor-sample": {
+      "jcl/zopeneditor-sample/ALLOCATE.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 89,
+          "Function Name": "ALLOCAT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 40,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 50,
+          "Structural Impact": 3.0
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 45,
+          "Function Name": "DELETE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 25,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 21,
+          "Structural Impact": 2.2
+        }
+      ],
+      "jcl/zopeneditor-sample/ASMALLOC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 72,
+          "Function Name": "ALLOCAT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 29,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 44,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 40,
+          "Function Name": "DELETE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 20,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 21,
+          "Structural Impact": 2.0
+        }
+      ],
+      "jcl/zopeneditor-sample/COMPROC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 52,
+          "Function Name": "CMPLSAM2",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 23,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 30,
+          "Structural Impact": 2.6
+        }
+      ],
+      "jcl/zopeneditor-sample/COMPSET.jcl": [],
+      "jcl/zopeneditor-sample/INCLUDE.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 25,
+          "Function Name": "STEP1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 3,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 23,
+          "Structural Impact": 1.1
+        }
+      ],
+      "jcl/zopeneditor-sample/PLIALLOC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 90,
+          "Function Name": "ALLOCAT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 41,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 50,
+          "Structural Impact": 3.1
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 46,
+          "Function Name": "DELETE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 26,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 21,
+          "Structural Impact": 2.3
+        }
+      ],
+      "jcl/zopeneditor-sample/REXALLOC.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 65,
+          "Function Name": "ALLOCAT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 25,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 41,
+          "Structural Impact": 2.2
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 36,
+          "Function Name": "DELETE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 16,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 21,
+          "Structural Impact": 1.8
+        }
+      ],
+      "jcl/zopeneditor-sample/RUN.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 95,
+          "Function Name": "CMPLSAM1",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 24,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 72,
+          "Structural Impact": 2.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 63,
+          "Function Name": "CMPLSAM2",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 22,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 42,
+          "Structural Impact": 2.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 167,
+          "Function Name": "SAM1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 21,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 147,
+          "Structural Impact": 2.0
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 131,
+          "Function Name": "LINKSAM1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 120,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 112,
+          "Function Name": "LINKSAM2",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 103,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 143,
+          "Function Name": "DELETE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 135,
+          "Structural Impact": 1.4
+        }
+      ],
+      "jcl/zopeneditor-sample/RUNASAM1.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 47,
+          "Function Name": "ASM1",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 36,
+          "Structural Impact": 2.0
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 74,
+          "Function Name": "EXECUTE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 64,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 60,
+          "Function Name": "LKED",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 10,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 51,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 32,
+          "Function Name": "DELETE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 1.4
+        }
+      ],
+      "jcl/zopeneditor-sample/RUNPSAM1.jcl": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 54,
+          "Function Name": "CMPPSAM1",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 9,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 46,
+          "Structural Impact": 1.9
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 41,
+          "Function Name": "CMPPSAM2",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 35,
+          "Structural Impact": 1.8
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 69,
+          "Function Name": "LNKPSAM1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 11,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 59,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 85,
+          "Function Name": "RUNPSAM1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 74,
+          "Structural Impact": 1.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 30,
+          "Function Name": "DELETE",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 1.3
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "jcl"
+}

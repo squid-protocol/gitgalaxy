@@ -1,0 +1,43 @@
+{
+  "items": {
+    "ruby/SOURCES.md": "ff111c6ac112",
+    "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": "0422b8661cb5",
+    "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": "761120b78f9b",
+    "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": "3c8831c090a2",
+    "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": "37c4e236a375",
+    "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "2b1ade05f2a1",
+    "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": "7f1be051c2e2",
+    "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": "3592fc097c03",
+    "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": "581c3e087691",
+    "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": "1ac22dc865e8",
+    "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": "3c8961aa823e",
+    "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": "fe225ba766e6",
+    "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": "0b1e7782ed6a",
+    "ruby/rails/Rakefile": "9b0c8d0f4605",
+    "ruby/rails/base.rb": "411649201144",
+    "ruby/rails/blob.rb": "d6b6da220e2c",
+    "ruby/rails/generator.rb": "c660e58d537f",
+    "ruby/rails/inbound_emails_controller.rb": "24eb9726f0ca",
+    "ruby/rails/metal.rb": "7fbbf54c5212",
+    "ruby/rails/routing.rb": "b762137b46d6",
+    "ruby/rails_http_token_auth/http_token_authentication_test.rb": "c87396d1288b",
+    "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": "a42c02c0fc53",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": "75409c1bc097",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": "072456092d01",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": "ace84ba2b9e8",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": "73ecc667be4e",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": "7644ef8ec269",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": "c6eac5c3cd40",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": "8d6457e54947",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": "492498c7817e",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": "37c761140731",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": "d70bf0ad6444",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": "8bd31ee01be4"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "ruby"
+}

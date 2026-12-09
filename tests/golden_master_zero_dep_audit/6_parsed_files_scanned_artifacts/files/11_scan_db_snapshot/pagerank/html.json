@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": {
+        "startup@29": 9e-06
+      }
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/layout.html": {
+        "media@40": 9e-06
+      }
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/dist_404.html": {
+        "media@40": 9e-06
+      },
+      "html/html5_boilerplate/src_404.html": {
+        "media@40": 9e-06
+      }
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/trusted-html.html": {
+        "createHTML@48": 9e-06,
+        "runTests@22": 1.7e-05,
+        "toString@65": 9e-06,
+        "wrapInTrustedHtml@53": 9e-06
+      }
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/dynamic-oopif.html": {
+        "goLocal@14": 9e-06,
+        "goRemote@18": 1.7e-05
+      }
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": {
+        "animate@157": 9e-06,
+        "init@72": 1.7e-05,
+        "onWindowResize@148": 9e-06
+      },
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": {
+        "animate@163": 9e-06,
+        "init@94": 1.7e-05,
+        "onWindowResize@154": 9e-06
+      },
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": {
+        "animate@164": 9e-06,
+        "init@81": 1.7e-05,
+        "onWindowResize@153": 9e-06
+      },
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": {
+        "addLines@101": 2.4e-05,
+        "animate@221": 9e-06,
+        "hideLines@170": 9e-06,
+        "init@72": 1.7e-05,
+        "onWindowResize@212": 9e-06,
+        "showAllLines@195": 9e-06,
+        "updateCount@163": 4.5e-05
+      },
+      "html/threejs_shader_examples/webgl_custom_attributes.html": {
+        "animate@153": 9e-06,
+        "init@82": 1.7e-05,
+        "onWindowResize@144": 9e-06,
+        "render@160": 1.7e-05
+      }
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": {
+        "createWorker@92": 1.7e-05,
+        "onerror@139": 9e-06,
+        "onmessage@114": 9e-06,
+        "onmessage@144": 9e-06,
+        "onmessage@78": 9e-06,
+        "sendError@59": 3.5e-05,
+        "start@70": 1.3e-05
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "PageRank"
+  ],
+  "shard": "html"
+}

@@ -1,0 +1,12 @@
+{
+  "items": {
+    "hcl": "cac857fbe989",
+    "hcl/terraform_aws_vpc": "d6be7780d903"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "hcl"
+}

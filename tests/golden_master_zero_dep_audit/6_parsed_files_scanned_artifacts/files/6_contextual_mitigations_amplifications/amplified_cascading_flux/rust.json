@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "rust/bevy": {
+      "rust/bevy/bevy_ecs_macros.rs": "14 instances",
+      "rust/bevy/bevy_ecs_table.rs": "1 instances",
+      "rust/bevy/bevy_ecs_world.rs": "11 instances",
+      "rust/bevy/bevy_reflect_path.rs": "1 instances",
+      "rust/bevy/bevy_schedule_graph.rs": "16 instances"
+    },
+    "rust/bevy_asset_examples": {
+      "rust/bevy_asset_examples/rotation.rs": "3 instances"
+    },
+    "rust/holylang": {
+      "rust/holylang/compile.rs": "3 instances",
+      "rust/holylang/parser.rs": "32 instances",
+      "rust/holylang/semantic.rs": "15 instances",
+      "rust/holylang/transpiler.rs": "74 instances"
+    },
+    "rust/serde": {
+      "rust/serde/serde_core_de_impls.rs": "15 instances",
+      "rust/serde/serde_derive_de.rs": "6 instances",
+      "rust/serde/serde_internals_ast.rs": "1 instances",
+      "rust/serde/serde_internals_attr.rs": "25 instances"
+    },
+    "rust/syn": {
+      "rust/syn/bigint.rs": "8 instances",
+      "rust/syn/buffer.rs": "8 instances",
+      "rust/syn/data.rs": "1 instances",
+      "rust/syn/derive.rs": "5 instances"
+    },
+    "rust/tokio": {
+      "rust/tokio/builder.rs": "1 instances",
+      "rust/tokio/tests.rs": "3 instances",
+      "rust/tokio/tokio_mpsc_bounded.rs": "1 instances",
+      "rust/tokio/tokio_named_pipe.rs": "12 instances"
+    },
+    "rust/tokio_util_rand": {
+      "rust/tokio_util_rand/rand.rs": "1 instances"
+    },
+    "rust/wasmtime": {
+      "rust/wasmtime/wasmtime_instance.rs": "4 instances",
+      "rust/wasmtime/wasmtime_ir_instructions.rs": "12 instances",
+      "rust/wasmtime/wasmtime_isle_parser.rs": "23 instances",
+      "rust/wasmtime/wasmtime_pulley_interp.rs": "118 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "rust"
+}

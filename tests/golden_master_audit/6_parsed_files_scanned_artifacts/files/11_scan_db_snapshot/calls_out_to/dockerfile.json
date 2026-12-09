@@ -1,0 +1,2818 @@
+{
+  "groups": {
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/buildargs.go": {
+        "AddArg@96": [],
+        "AddMetaArg@91": [],
+        "Clone@49": [
+          "NewBuildArgs",
+          "Copy"
+        ],
+        "FilterAllowed@134": [
+          "convertKVStringsToMap",
+          "GetAllAllowed",
+          "append",
+          "Sprintf"
+        ],
+        "GetAllAllowed@111": [
+          "getAllFromMapping"
+        ],
+        "GetAllMeta@116": [
+          "getAllFromMapping"
+        ],
+        "IsReferencedOrNotBuiltin@104": [],
+        "MergeReferencedArgs@61": [],
+        "NewBuildArgs@39": [
+          "make"
+        ],
+        "ResetAllowed@86": [
+          "make"
+        ],
+        "WarnOnUnusedBuildArgs@69": [
+          "append",
+          "len",
+          "Strings",
+          "Fprintf"
+        ],
+        "getAllFromMapping@120": [
+          "make",
+          "keysFromMaps",
+          "getBuildArg"
+        ],
+        "getBuildArg@146": [],
+        "keysFromMaps@162": [
+          "append"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": {
+        "TestGetAllAllowed@16": [
+          "NewBuildArgs",
+          "strPtr",
+          "AddMetaArg",
+          "AddArg",
+          "GetAllAllowed",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestGetAllMeta@49": [
+          "NewBuildArgs",
+          "strPtr",
+          "AddMetaArg",
+          "GetAllMeta",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestIsUnreferencedBuiltin@90": [
+          "NewBuildArgs",
+          "strPtr",
+          "AddArg",
+          "Check",
+          "IsReferencedOrNotBuiltin"
+        ],
+        "TestWarnOnUnusedBuildArgs@71": [
+          "NewBuildArgs",
+          "strPtr",
+          "AddArg",
+          "new",
+          "WarnOnUnusedBuildArgs",
+          "String",
+          "Assert",
+          "Contains",
+          "Check"
+        ],
+        "strPtr@12": []
+      },
+      "dockerfile/moby/builder/dockerfile/builder.go": {
+        "Build@65": [
+          "Inc",
+          "Detect",
+          "Close",
+          "G",
+          "Debugf",
+          "WithCancel",
+          "cancel",
+          "newBuilder",
+          "build"
+        ],
+        "BuildFromConfig@322": [
+          "len",
+          "Parse",
+          "NewBufferString",
+          "Join",
+          "InvalidParameter",
+          "ToLower",
+          "Errorf",
+          "ParseCommand",
+          "append",
+          "newBuilder",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "newStagesBuildResults",
+          "copyRunConfig",
+          "dispatch",
+          "updateRunConfig"
+        ],
+        "NewBuildManager@55": [],
+        "build@185": [
+          "Unmount",
+          "Parse",
+          "As",
+          "WithValues",
+          "Inc",
+          "InvalidParameter",
+          "HasStage",
+          "Errorf",
+          "buildLabelOptions",
+          "PrintWarnings",
+          "dispatchDockerfileWithCancellation",
+          "New"
+        ],
+        "buildLabelOptions@169": [
+          "append",
+          "Strings",
+          "len",
+          "AddCommand",
+          "NewLabelCommand"
+        ],
+        "convertKVStringsToMap@381": [
+          "make",
+          "len",
+          "Cut"
+        ],
+        "convertMapToEnvList@372": [
+          "append"
+        ],
+        "dispatchDockerfileWithCancellation@249": [
+          "NewBuildArgs",
+          "len",
+          "NewLex",
+          "printCommand",
+          "processMetaArg",
+          "newStagesBuildResults",
+          "checkStageNameAvailable",
+          "newDispatchRequest",
+          "initializeStage",
+          "updateRunConfig",
+          "Fprintf",
+          "TruncateID",
+          "Done",
+          "G",
+          "Debug",
+          "Fprint",
+          "WithValues",
+          "Inc",
+          "New",
+          "dispatch",
+          "emitImageID",
+          "MergeReferencedArgs",
+          "commitStage",
+          "WarnOnUnusedBuildArgs"
+        ],
+        "emitImageID@220": [
+          "Emit"
+        ],
+        "newBuilder@130": [
+          "newImageProber",
+          "newImageSources",
+          "newContainerManager",
+          "Parse",
+          "InvalidParameter"
+        ],
+        "printCommand@243": [
+          "Fprintf",
+          "Fprintln"
+        ],
+        "processMetaArg@227": [
+          "EnvsFromSlice",
+          "convertMapToEnvList",
+          "GetAllAllowed",
+          "Expand",
+          "ProcessWord",
+          "AddArg",
+          "AddMetaArg"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": {
+        "defaultShellForOS@5": []
+      },
+      "dockerfile/moby/builder/dockerfile/builder_windows.go": {
+        "defaultShellForOS@9": [],
+        "isAbs@24": [
+          "IsAbs",
+          "HasPrefix",
+          "string"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": {
+        "Create@31": [
+          "ContainerCreateIgnoreImagesArgsEscaped"
+        ],
+        "Error@115": [
+          "Error"
+        ],
+        "RemoveAll@127": [
+          "ContainerRm",
+          "IsNotFound",
+          "Fprintf",
+          "TruncateID",
+          "delete"
+        ],
+        "Run@46": [
+          "make",
+          "ContainerAttachRaw",
+          "Done",
+          "G",
+          "Debugln",
+          "ContainerRm",
+          "Fprintf",
+          "TruncateID",
+          "ContainerStart",
+          "close",
+          "logCancellationError",
+          "Error",
+          "ContainerWait",
+          "Sprintf",
+          "ExitCode",
+          "Err"
+        ],
+        "StatusCode@122": [],
+        "logCancellationError@104": [
+          "G",
+          "TODO",
+          "Debugf"
+        ],
+        "newContainerManager@23": [
+          "make"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/copy.go": {
+        "Cleanup@160": [
+          "RemoveAll",
+          "Release"
+        ],
+        "calcCopyInfo@172": [
+          "validateCopySourcePath",
+          "NewRWLayer",
+          "NewLazySource",
+          "Root",
+          "Wrapf",
+          "Errorf",
+          "FromSlash",
+          "TrimPrefix",
+          "string",
+          "containsWildcards",
+          "copyWithWildcards",
+          "ImageID",
+          "Load",
+          "newCopyInfos",
+          "newCopyInfoFromSource",
+          "copyInfoForFile",
+          "Is",
+          "storeInPathCache",
+          "walkSource",
+          "hashStringSlice"
+        ],
+        "copierFromDispatchRequest@86": [
+          "getPlatform"
+        ],
+        "copyDirectory@507": [
+          "isExistingDirectory",
+          "Wrapf",
+          "CopyWithTar",
+          "fixPermissions"
+        ],
+        "copyFile@522": [
+          "MkdirAll",
+          "Dir",
+          "MkdirAllAndChown",
+          "Wrapf",
+          "CopyFileWithTar",
+          "fixPermissions"
+        ],
+        "copyInfoForFile@280": [
+          "StatAt",
+          "Is",
+          "WithStack",
+          "IsDir",
+          "Hash",
+          "newCopyInfoFromSource"
+        ],
+        "copyWithWildcards@247": [
+          "Root",
+          "WalkDir",
+          "Rel",
+          "Match",
+          "calcCopyInfo",
+          "append"
+        ],
+        "createCopyInstruction@98": [
+          "FromSlash",
+          "getCopyInfosForSourcePaths",
+          "Wrapf",
+          "len",
+          "HasSuffix",
+          "string",
+          "Errorf"
+        ],
+        "downloadSource@368": [
+          "Parse",
+          "GetWithStatusError",
+          "getFilenameForDownload",
+          "MkdirTemp",
+          "RemoveAll",
+          "G",
+          "TODO",
+          "WithError",
+          "Debug",
+          "Join",
+          "OpenFile",
+          "Close",
+          "Is",
+          "NewJSONProgressOutput",
+          "NewProgressReader",
+          "Copy",
+          "Fprintln",
+          "Get",
+          "ParseTime",
+          "Chtimes",
+          "NewLazySource"
+        ],
+        "errOnSourceDownload@343": [
+          "New"
+        ],
+        "fullPath@48": [
+          "FollowSymlinkInScope",
+          "Join"
+        ],
+        "getCopyInfoForSourcePath@133": [
+          "IsURL",
+          "calcCopyInfo",
+          "download",
+          "HasSuffix",
+          "Errorf",
+          "append",
+          "Root",
+          "Hash",
+          "newCopyInfoFromSource",
+          "newCopyInfos"
+        ],
+        "getCopyInfosForSourcePaths@117": [
+          "getCopyInfoForSourcePath",
+          "append",
+          "len",
+          "New"
+        ],
+        "getFilenameForDownload@347": [
+          "HasSuffix",
+          "Base",
+          "FromSlash",
+          "Get",
+          "ParseMediaType"
+        ],
+        "isExistingDirectory@543": [
+          "Stat",
+          "Is",
+          "IsDir"
+        ],
+        "newCopyInfoFromSource@52": [
+          "Root"
+        ],
+        "newCopyInfos@56": [],
+        "newRemoteSourceDownloader@337": [
+          "downloadSource"
+        ],
+        "performCopyForInfo@461": [
+          "fullPath",
+          "Stat",
+          "Wrapf",
+          "IsDir",
+          "copyDirectory",
+          "IsArchivePath",
+          "Open",
+          "Close",
+          "Untar",
+          "isExistingDirectory",
+          "HasSuffix",
+          "string",
+          "Join",
+          "Base",
+          "copyFile"
+        ],
+        "storeInPathCache@241": [
+          "Store",
+          "ImageID"
+        ],
+        "walkSource@301": [
+          "FullPath",
+          "WalkDir",
+          "Rel",
+          "Root",
+          "Hash",
+          "append",
+          "Strings"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/copy_test.go": {
+        "TestGetFilenameForDownload@50": [
+          "make",
+          "Add",
+          "getFilenameForDownload",
+          "Check",
+          "Equal"
+        ],
+        "TestIsExistingDirectory@13": [
+          "TempDir",
+          "Join",
+          "WriteFile",
+          "byte",
+          "NilError",
+          "isExistingDirectory",
+          "Check",
+          "Equal"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": {
+        "containsWildcards@60": [
+          "len"
+        ],
+        "fixPermissions@12": [
+          "isExistingDirectory",
+          "WalkDir",
+          "Rel",
+          "Join",
+          "Lchown"
+        ],
+        "normalizeDest@46": [
+          "FromSlash",
+          "HasSuffix",
+          "string",
+          "IsAbs",
+          "Join",
+          "ToSlash"
+        ],
+        "validateCopySourcePath@73": []
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": {
+        "dispatchAdd@95": [
+          "New",
+          "newRemoteSourceDownloader",
+          "copierFromDispatchRequest",
+          "Cleanup",
+          "createCopyInstruction",
+          "performCopy"
+        ],
+        "dispatchArg@737": [
+          "WriteString",
+          "AddArg",
+          "commit",
+          "String"
+        ],
+        "dispatchCmd@439": [
+          "resolveCmdLine",
+          "Name",
+          "String",
+          "len",
+          "Fprintf",
+          "commit",
+          "Sprintf"
+        ],
+        "dispatchCopy@116": [
+          "New",
+          "getImageMount",
+          "Wrapf",
+          "copierFromDispatchRequest",
+          "Cleanup",
+          "createCopyInstruction",
+          "performCopy"
+        ],
+        "dispatchEntrypoint@488": [
+          "resolveCmdLine",
+          "Name",
+          "String",
+          "len",
+          "ToLower",
+          "Fprintf",
+          "commit",
+          "Sprintf"
+        ],
+        "dispatchEnv@43": [
+          "NewBufferString",
+          "String",
+          "WriteString",
+          "Cut",
+          "EqualEnvKeys",
+          "append",
+          "commit"
+        ],
+        "dispatchExpose@517": [
+          "ProcessWords",
+          "append",
+          "parsePortSpecs",
+          "make",
+          "commit",
+          "Join"
+        ],
+        "dispatchHealthcheck@469": [
+          "len",
+          "Fprintf",
+          "commit",
+          "Sprintf"
+        ],
+        "dispatchLabel@78": [
+          "make",
+          "WriteString",
+          "String",
+          "commit"
+        ],
+        "dispatchMaintainer@70": [
+          "commit"
+        ],
+        "dispatchOnbuild@288": [
+          "append",
+          "commit"
+        ],
+        "dispatchRun@338": [
+          "CheckOS",
+          "len",
+          "Errorf",
+          "resolveCmdLine",
+          "Name",
+          "String",
+          "FilterAllowed",
+          "prependEnvOnCmd",
+          "copyRunConfig",
+          "withCmd",
+          "withArgsEscaped",
+          "withEntrypointOverride",
+          "probeCache",
+          "withEnv",
+          "append",
+          "withoutHealthcheck",
+          "create",
+          "Run",
+          "Sprintf",
+          "Join",
+          "StatusCode",
+          "Error",
+          "commitContainer"
+        ],
+        "dispatchShell@758": [
+          "commit",
+          "Sprintf"
+        ],
+        "dispatchStopSignal@723": [
+          "ParseSignal",
+          "InvalidParameter",
+          "commit",
+          "Sprintf"
+        ],
+        "dispatchTriggeredOnBuild@196": [
+          "Fprintf",
+          "len",
+          "Fprint",
+          "Fprintln",
+          "updateRunConfig",
+          "Parse",
+          "NewReader",
+          "New",
+          "ParseCommand",
+          "As",
+          "WithValues",
+          "Inc",
+          "dispatch"
+        ],
+        "dispatchUser@699": [
+          "commit",
+          "Sprintf"
+        ],
+        "dispatchVolume@707": [
+          "New",
+          "commit",
+          "Sprintf"
+        ],
+        "dispatchWorkdir@296": [
+          "normalizeWorkdir",
+          "copyRunConfig",
+          "withCmdCommentString",
+          "probeAndCreate",
+          "ContainerCreateWorkdir",
+          "commitContainer"
+        ],
+        "getExpandedString@227": [
+          "GetAllMeta",
+          "append",
+          "ProcessWord",
+          "EnvsFromSlice"
+        ],
+        "getFromImage@274": [
+          "getExpandedString",
+          "Errorf",
+          "getImageOrStage"
+        ],
+        "getImageMount@141": [
+          "get",
+          "Get"
+        ],
+        "getImageOrStage@240": [
+          "getByName",
+          "New",
+          "Image",
+          "Get"
+        ],
+        "initializeStage@160": [
+          "Reset",
+          "getExpandedString",
+          "Wrapf",
+          "Parse",
+          "InvalidParameter",
+          "getFromImage",
+          "beginStage",
+          "len",
+          "dispatchTriggeredOnBuild"
+        ],
+        "parsePortSpec@576": [
+          "splitParts",
+          "splitProtoPort",
+          "Errorf",
+          "ToLower",
+          "validateProto",
+          "SplitHostPort",
+          "MaybeParseAddr",
+          "ParsePortRange",
+          "New",
+          "Start",
+          "End",
+          "make",
+          "Itoa",
+          "int",
+          "append",
+          "MustParsePort",
+          "Sprintf"
+        ],
+        "parsePortSpecs@550": [
+          "make",
+          "len",
+          "parsePortSpec",
+          "append"
+        ],
+        "prependEnvOnCmd@421": [
+          "make",
+          "len",
+          "Cut",
+          "IsReferencedOrNotBuiltin",
+          "append",
+          "Strings",
+          "Sprintf"
+        ],
+        "splitParts@650": [
+          "Split",
+          "len",
+          "Join"
+        ],
+        "splitProtoPort@673": [
+          "Cut"
+        ],
+        "validateProto@685": [
+          "New"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": {
+        "TestArg@390": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Check",
+          "DeepEqual",
+          "GetAllAllowed"
+        ],
+        "TestCmd@250": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestDispatchUnsupportedOptions@587": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "Run",
+          "dispatch",
+          "Context",
+          "Error",
+          "ParseInstruction",
+          "NilError",
+          "Sprintf"
+        ],
+        "TestEntrypoint@305": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestEnv2Variables@50": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestEnvValueWithExistingRunConfigEnv@69": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestExpose@327": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Assert",
+          "Len",
+          "Check",
+          "Contains",
+          "MustParsePort"
+        ],
+        "TestFromMultiStageWithNamedStage@205": [
+          "newBuilderWithMockBackend",
+          "newStagesBuildResults",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "initializeStage",
+          "Context",
+          "NilError",
+          "Check",
+          "hasFromImage",
+          "append"
+        ],
+        "TestFromScratch@115": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "initializeStage",
+          "Context",
+          "Check",
+          "Error",
+          "NilError",
+          "hasFromImage",
+          "Equal",
+          "DefaultPathEnv",
+          "DeepEqual"
+        ],
+        "TestFromWithArg@136": [
+          "Check",
+          "Equal",
+          "newBuilderWithMockBackend",
+          "NewBuildArgs",
+          "make",
+          "processMetaArg",
+          "NewLex",
+          "newDispatchRequest",
+          "newStagesBuildResults",
+          "NilError",
+          "initializeStage",
+          "Context",
+          "ImageID",
+          "Len",
+          "GetAllAllowed",
+          "GetAllMeta"
+        ],
+        "TestFromWithArgButBuildArgsNotGiven@168": [
+          "newBuilderWithMockBackend",
+          "NewBuildArgs",
+          "make",
+          "processMetaArg",
+          "NewLex",
+          "newDispatchRequest",
+          "newStagesBuildResults",
+          "NilError",
+          "initializeStage",
+          "Context",
+          "Error"
+        ],
+        "TestFromWithUndefinedArg@184": [
+          "Check",
+          "Equal",
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "initializeStage",
+          "Context",
+          "NilError"
+        ],
+        "TestHealthcheckCmd@289": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Assert",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestHealthcheckNone@274": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Assert",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestLabel@97": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Assert",
+          "Contains",
+          "Check",
+          "Equal"
+        ],
+        "TestMaintainer@87": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Check",
+          "Equal"
+        ],
+        "TestOnbuild@222": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Check",
+          "Equal"
+        ],
+        "TestParseNetworkOptsNegativePorts@1094": [
+          "parsePortSpecs",
+          "Error",
+          "len",
+          "Errorf"
+        ],
+        "TestParseNetworkOptsPrivateOnly@1007": [
+          "parsePortSpecs",
+          "Fatal",
+          "len",
+          "Errorf",
+          "Proto",
+          "Num",
+          "Error",
+          "MustParseAddr"
+        ],
+        "TestParseNetworkOptsPublic@1043": [
+          "parsePortSpecs",
+          "Fatal",
+          "len",
+          "Errorf",
+          "Proto",
+          "Num",
+          "Error",
+          "MustParseAddr"
+        ],
+        "TestParseNetworkOptsPublicNoPort@1079": [
+          "parsePortSpecs",
+          "Error",
+          "Errorf"
+        ],
+        "TestParseNetworkOptsSctp@1145": [
+          "parsePortSpecs",
+          "Fatal",
+          "len",
+          "Errorf",
+          "Proto",
+          "Num",
+          "Error",
+          "MustParseAddr"
+        ],
+        "TestParseNetworkOptsUdp@1109": [
+          "parsePortSpecs",
+          "Fatal",
+          "len",
+          "Errorf",
+          "Proto",
+          "Num",
+          "Error",
+          "MustParseAddr"
+        ],
+        "TestParsePortSpecEmptyContainerPort@749": [
+          "Run",
+          "parsePortSpec",
+          "Error",
+          "Fatalf"
+        ],
+        "TestParsePortSpecFull@782": [
+          "parsePortSpec",
+          "Fatalf",
+          "MustParsePort",
+          "IPv4Unspecified",
+          "DeepEqual"
+        ],
+        "TestParsePortSpecs@634": [
+          "MustParsePort",
+          "parsePortSpecs",
+          "String",
+          "Fatalf",
+          "Fatal",
+          "len",
+          "IsValid",
+          "splitProtoPort",
+          "IPv4Unspecified"
+        ],
+        "TestParsePortSpecsWithRange@905": [
+          "parsePortSpecs",
+          "Fatalf",
+          "MustParsePort",
+          "Fatal",
+          "len",
+          "IsValid",
+          "splitProtoPort",
+          "String",
+          "IPv4Unspecified"
+        ],
+        "TestPartPortSpecIPV6@813": [
+          "MustParsePort",
+          "MustParseAddr",
+          "IPv6Loopback",
+          "IPv6Unspecified",
+          "Run",
+          "parsePortSpec",
+          "Fatalf",
+          "DeepEqual"
+        ],
+        "TestPrependEnvOnCmd@418": [
+          "NewBuildArgs",
+          "AddArg",
+          "prependEnvOnCmd",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestRunIgnoresHealthcheck@516": [
+          "newBuilderWithMockBackend",
+          "NewBuildArgs",
+          "make",
+          "newDispatchRequest",
+          "newStagesBuildResults",
+          "newImageProber",
+          "Context",
+          "NilError",
+          "initializeStage",
+          "ParseInstruction",
+          "dispatch",
+          "Assert",
+          "Check",
+          "DeepEqual",
+          "AddArg",
+          "strPtr"
+        ],
+        "TestRunWithBuildArgs@431": [
+          "newBuilderWithMockBackend",
+          "NewBuildArgs",
+          "make",
+          "strPtr",
+          "newDispatchRequest",
+          "newStagesBuildResults",
+          "Join",
+          "append",
+          "getShell",
+          "Check",
+          "DeepEqual",
+          "Nil",
+          "newImageProber",
+          "Context",
+          "NilError",
+          "Contains",
+          "initializeStage",
+          "AddArg",
+          "ParseInstruction",
+          "dispatch"
+        ],
+        "TestShell@404": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestSplitProtoPort@1181": [
+          "Run",
+          "splitProtoPort",
+          "Errorf"
+        ],
+        "TestStopSignal@372": [
+          "Skip",
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Check",
+          "Equal"
+        ],
+        "TestUser@344": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Check",
+          "Equal"
+        ],
+        "TestVolume@356": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Assert",
+          "Check",
+          "Len",
+          "Contains"
+        ],
+        "TestWorkdir@233": [
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "NilError",
+          "Check",
+          "Equal"
+        ],
+        "newBuilderWithMockBackend@27": [
+          "Helper",
+          "Background",
+          "newImageProber",
+          "NilError",
+          "new",
+          "newImageSources",
+          "newContainerManager"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": {
+        "normalizeWorkdir@16": [
+          "New",
+          "FromSlash",
+          "IsAbs",
+          "Join",
+          "string",
+          "Clean"
+        ],
+        "resolveCmdLine@30": [
+          "append",
+          "getShell"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": {
+        "TestNormalizeWorkdir@10": [
+          "normalizeWorkdir",
+          "Fatalf",
+          "Error"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": {
+        "normalizeWorkdir@20": [
+          "normalizeWorkdirWindows",
+          "normalizeWorkdirUnix"
+        ],
+        "normalizeWorkdirUnix@32": [
+          "New",
+          "ReplaceAll",
+          "string",
+          "IsAbs",
+          "Join"
+        ],
+        "normalizeWorkdirWindows@46": [
+          "New",
+          "Clean",
+          "MatchString",
+          "Errorf",
+          "len",
+          "isAbs",
+          "string",
+          "Join",
+          "TrimLeft",
+          "getShell",
+          "append"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": {
+        "TestNormalizeWorkdir@7": [
+          "normalizeWorkdir",
+          "Fatalf",
+          "Error"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/evaluator.go": {
+        "beginStage@216": [
+          "ImageID",
+          "OperatingSystem",
+          "CheckOS",
+          "RunConfig",
+          "copyRunConfig",
+          "setDefaultPath"
+        ],
+        "checkStageNameAvailable@165": [
+          "getByName",
+          "Errorf"
+        ],
+        "commitStage@174": [
+          "getByName",
+          "Errorf",
+          "ToLower",
+          "append"
+        ],
+        "commitStage@185": [
+          "commitStage"
+        ],
+        "dispatch@38": [
+          "CheckPlatform",
+          "InvalidParameter",
+          "EnvsFromSlice",
+          "append",
+          "FilterAllowed",
+          "Expand",
+          "ProcessWord",
+          "RemoveAll",
+          "dispatchEnv",
+          "dispatchMaintainer",
+          "dispatchLabel",
+          "dispatchAdd",
+          "dispatchCopy",
+          "dispatchOnbuild",
+          "dispatchWorkdir",
+          "dispatchRun",
+          "dispatchCmd",
+          "dispatchHealthcheck",
+          "dispatchEntrypoint",
+          "dispatchExpose",
+          "dispatchUser",
+          "dispatchVolume",
+          "dispatchStopSignal",
+          "dispatchArg",
+          "dispatchShell",
+          "Errorf",
+          "TypeOf"
+        ],
+        "get@151": [
+          "getByName",
+          "ParseInt",
+          "validateIndex",
+          "int"
+        ],
+        "getByName@136": [
+          "ToLower"
+        ],
+        "hasFromImage@212": [
+          "ImageID"
+        ],
+        "newDispatchRequest@197": [
+          "newDispatchState",
+          "NewLex"
+        ],
+        "newDispatchState@119": [
+          "Clone",
+          "ResetAllowed"
+        ],
+        "newStagesBuildResults@130": [
+          "make"
+        ],
+        "setDefaultPath@239": [
+          "DefaultPathEnv",
+          "convertKVStringsToMap",
+          "append"
+        ],
+        "updateRunConfig@207": [],
+        "validateIndex@141": [
+          "len",
+          "New"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": {
+        "TestDispatch@31": [
+          "If",
+          "Getuid",
+          "Run",
+          "TempDir",
+          "createTestTempFile",
+          "Tar",
+          "Fatalf",
+          "Close",
+          "FromArchive",
+          "newBuilderWithMockBackend",
+          "newDispatchRequest",
+          "NewBuildArgs",
+          "make",
+          "newStagesBuildResults",
+          "dispatch",
+          "Context",
+          "Check",
+          "ErrorContains"
+        ],
+        "TestMain@24": [
+          "Init",
+          "Exit",
+          "Run"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": {
+        "Add@74": [
+          "DefaultSpec",
+          "ImageID",
+          "append"
+        ],
+        "Get@50": [
+          "getImage",
+          "newImageMount",
+          "Add"
+        ],
+        "Image@122": [],
+        "ImageID@130": [
+          "ImageID"
+        ],
+        "NewRWLayer@126": [
+          "NewRWLayer"
+        ],
+        "Unmount@64": [
+          "unmount",
+          "G",
+          "TODO",
+          "Error"
+        ],
+        "newImageMount@106": [],
+        "newImageSources@26": [
+          "GetImageAndReleasableLayer",
+          "make"
+        ],
+        "unmount@111": [
+          "Release",
+          "Wrapf",
+          "ImageID"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": {
+        "TestAddFromScratchDoesNotModifyArgPlatform@70": [
+          "getMockImageSource",
+          "New",
+          "getMockImageMount",
+          "Add",
+          "DeepEqual"
+        ],
+        "TestAddFromScratchPopulatesPlatform@43": [
+          "getMockImageSource",
+          "New",
+          "getMockImageMount",
+          "Equal",
+          "len",
+          "Add",
+          "Assert"
+        ],
+        "TestAddFromScratchPopulatesPlatformIfNil@86": [
+          "getMockImageSource",
+          "New",
+          "getMockImageMount",
+          "Add",
+          "Assert",
+          "DefaultSpec",
+          "Equal"
+        ],
+        "TestAddScratchImageAddsToMounts@33": [
+          "getMockImageSource",
+          "New",
+          "getMockImageMount",
+          "Equal",
+          "len",
+          "Add"
+        ],
+        "TestImageSourceGetAddsToMounts@102": [
+          "getMockImageSource",
+          "Background",
+          "Get",
+          "NilError",
+          "Equal",
+          "len"
+        ],
+        "getMockImageMount@26": [],
+        "getMockImageSource@16": [
+          "make"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/imageprobe.go": {
+        "Probe@55": [
+          "GetCache",
+          "G",
+          "TODO",
+          "Debugf"
+        ],
+        "Probe@78": [],
+        "Reset@43": [
+          "reset"
+        ],
+        "Reset@74": [],
+        "newImageProber@27": [
+          "MakeImageCache",
+          "reset"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/internals.go": {
+        "commit@35": [
+          "hasFromImage",
+          "New",
+          "copyRunConfig",
+          "withCmdComment",
+          "probeAndCreate",
+          "commitContainer"
+        ],
+        "commitContainer@52": [
+          "copyRunConfig",
+          "CommitBuildStep",
+          "string"
+        ],
+        "copyRunConfig@282": [
+          "Clone",
+          "modifier"
+        ],
+        "create@328": [
+          "G",
+          "Debugf",
+          "hostConfigFromOptions",
+          "Create",
+          "Fprintf",
+          "TruncateID"
+        ],
+        "createDestInfo@187": [
+          "normalizeDest",
+          "Wrapf",
+          "Root"
+        ],
+        "exportImage@70": [
+          "Commit",
+          "Errorf",
+          "Add",
+          "newImageMount",
+          "NewChildImage",
+          "DiffID",
+          "copyRunConfig",
+          "MarshalJSON",
+          "Wrap",
+          "CreateImage",
+          "ContentStoreDigest",
+          "Wrapf",
+          "ImageID"
+        ],
+        "getArchiver@31": [
+          "NewArchiver"
+        ],
+        "getPlatform@378": [
+          "DefaultSpec"
+        ],
+        "getShell@301": [
+          "len",
+          "append",
+          "defaultShellForOS"
+        ],
+        "getSourceHashFromInfos@200": [
+          "len",
+          "append",
+          "hashStringSlice"
+        ],
+        "hashStringSlice@211": [
+          "New",
+          "Write",
+          "byte",
+          "Join",
+          "EncodeToString",
+          "Sum"
+        ],
+        "hostConfigFromOptions@343": [
+          "NetworkMode"
+        ],
+        "performCopy@123": [
+          "getSourceHashFromInfos",
+          "Sprintf",
+          "copyRunConfig",
+          "withCmdCommentString",
+          "probeCache",
+          "Get",
+          "Wrapf",
+          "NewRWLayer",
+          "Release",
+          "createDestInfo",
+          "RootPair",
+          "parseChownFlag",
+          "getArchiver",
+          "performCopyForInfo",
+          "exportImage",
+          "Image"
+        ],
+        "probeAndCreate@321": [
+          "probeCache",
+          "create"
+        ],
+        "probeCache@308": [
+          "Probe",
+          "getPlatform",
+          "Fprintln"
+        ],
+        "withArgsEscaped@225": [],
+        "withCmd@219": [],
+        "withCmdComment@233": [
+          "append",
+          "getShell"
+        ],
+        "withCmdCommentString@243": [
+          "append",
+          "getShell"
+        ],
+        "withEntrypointOverride@262": [
+          "len"
+        ],
+        "withEnv@249": [],
+        "withoutHealthcheck@274": []
+      },
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": {
+        "lookupGroup@71": [
+          "Atoi",
+          "ParseGroupFileFilter",
+          "len",
+          "New"
+        ],
+        "lookupUser@52": [
+          "Atoi",
+          "ParsePasswdFileFilter",
+          "len",
+          "New"
+        ],
+        "parseChownFlag@14": [
+          "Split",
+          "len",
+          "New",
+          "FollowSymlinkInScope",
+          "Join",
+          "Wrap",
+          "lookupUser",
+          "lookupGroup",
+          "ToHost"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": {
+        "TestChownFlagParsing@14": [
+          "TempDir",
+          "Mkdir",
+          "Join",
+          "Fatalf",
+          "createTestTempFile",
+          "Run",
+          "parseChownFlag",
+          "Context",
+          "NilError",
+          "Check",
+          "DeepEqual",
+          "Error"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/internals_test.go": {
+        "Commit@178": [],
+        "ContentStoreDigest@188": [],
+        "DiffID@191": [],
+        "NewRWLayer@190": [],
+        "Release@176": [],
+        "Release@189": [],
+        "Root@177": [],
+        "TestCopyRunConfig@86": [
+          "withCmd",
+          "withCmdComment",
+          "append",
+          "defaultShellForOS",
+          "withEnv",
+          "copyRunConfig",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestDeepCopyRunConfig@158": [
+          "fullMutableRunConfig",
+          "copyRunConfig",
+          "Check",
+          "DeepEqual",
+          "MustParsePort"
+        ],
+        "TestDockerfileOutsideTheBuildContext@44": [
+          "TempDir",
+          "readAndCheckDockerfile"
+        ],
+        "TestEmptyDockerfile@24": [
+          "TempDir",
+          "createTestTempFile",
+          "readAndCheckDockerfile"
+        ],
+        "TestExportImage@197": [
+          "newDispatchState",
+          "NewBuildArgs",
+          "getMockImageSource",
+          "getMockBuildBackend",
+          "exportImage",
+          "Context",
+          "NilError"
+        ],
+        "TestNonExistingDockerfile@55": [
+          "TempDir",
+          "readAndCheckDockerfile"
+        ],
+        "TestSymlinkDockerfile@30": [
+          "TempDir",
+          "createTestSymlink",
+          "Sprintf",
+          "readAndCheckDockerfile"
+        ],
+        "fullMutableRunConfig@136": [
+          "MustParsePort"
+        ],
+        "getMockBuildBackend@193": [],
+        "readAndCheckDockerfile@61": [
+          "If",
+          "Getuid",
+          "Tar",
+          "NilError",
+          "Close",
+          "Fatalf",
+          "Detect",
+          "Check",
+          "ErrorContains"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": {
+        "getAccountIdentity@41": [
+          "HasPrefix",
+          "StringToSid",
+          "String",
+          "LookupSID",
+          "EqualFold",
+          "lookupNTAccount"
+        ],
+        "lookupNTAccount@72": [
+          "Split",
+          "Parse",
+          "InvalidParameter",
+          "copyRunConfig",
+          "withCmdCommentString",
+          "Create",
+          "new",
+          "Run",
+          "String",
+          "StatusCode"
+        ],
+        "parseChownFlag@32": [
+          "getAccountIdentity",
+          "RootPair"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": {
+        "TestNormalizeDest@13": [
+          "drive",
+          "Sprintf",
+          "normalizeDest",
+          "Check",
+          "Equal",
+          "ErrorContains"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/metrics.go": {
+        "init@25": [
+          "NewNamespace",
+          "NewCounter",
+          "NewLabeledCounter",
+          "WithValues",
+          "Register"
+        ]
+      },
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": {
+        "Commit@142": [],
+        "CommitBuildStep@43": [
+          "commitFunc"
+        ],
+        "ContainerAttachRaw@28": [],
+        "ContainerCreateIgnoreImagesArgsEscaped@32": [
+          "containerCreateFunc"
+        ],
+        "ContainerCreateWorkdir@58": [],
+        "ContainerRm@39": [],
+        "ContainerStart@50": [],
+        "ContainerWait@54": [],
+        "ContentStoreDigest@120": [],
+        "CopyOnBuild@62": [],
+        "CreateImage@81": [],
+        "DiffID@132": [],
+        "GetCache@111": [
+          "getCacheFunc"
+        ],
+        "GetImageAndReleasableLayer@66": [
+          "getImageFunc"
+        ],
+        "ImageID@90": [],
+        "MakeImageCache@74": [
+          "makeImageCacheFunc"
+        ],
+        "MarshalJSON@102": [
+          "Marshal",
+          "rawImage"
+        ],
+        "NewRWLayer@128": [],
+        "OperatingSystem@98": [],
+        "Release@124": [],
+        "Release@138": [],
+        "Root@146": [],
+        "RunConfig@94": []
+      },
+      "dockerfile/moby/builder/dockerfile/utils_test.go": {
+        "createTestSymlink@22": [
+          "Join",
+          "Symlink",
+          "Fatalf"
+        ],
+        "createTestTempFile@11": [
+          "Join",
+          "WriteFile",
+          "byte",
+          "Fatalf"
+        ]
+      }
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/archive.go": {
+        "Close@22": [
+          "RemoveAll"
+        ],
+        "FromArchive@50": [
+          "MkdirTemp",
+          "Close",
+          "DecompressStream",
+          "NewTarSum",
+          "Untar",
+          "GetSums"
+        ],
+        "Hash@98": [
+          "normalize",
+          "Rel",
+          "convertPathError",
+          "GetFile",
+          "ToSlash",
+          "Sum"
+        ],
+        "Remove@90": [
+          "normalize",
+          "RemoveAll"
+        ],
+        "Root@86": [],
+        "convertPathError@26": [
+          "As"
+        ],
+        "normalize@119": [
+          "Clean",
+          "string",
+          "FollowSymlinkInScope",
+          "Join",
+          "Wrapf"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/detect.go": {
+        "Detect@31": [
+          "newArchiveRemote",
+          "InvalidParameter",
+          "New",
+          "IsGitURL",
+          "newGitRemote",
+          "IsURL",
+          "newURLRemote",
+          "Errorf"
+        ],
+        "FullPath@177": [
+          "Root",
+          "FollowSymlinkInScope",
+          "Join",
+          "Errorf"
+        ],
+        "StatAt@168": [
+          "FullPath",
+          "Stat"
+        ],
+        "newArchiveRemote@47": [
+          "Close",
+          "FromArchive",
+          "withDockerfileFromContext"
+        ],
+        "newGitRemote@88": [
+          "MakeGitContext",
+          "withDockerfileFromContext"
+        ],
+        "newURLRemote@96": [
+          "downloadRemote",
+          "Close",
+          "Parse",
+          "progressReader",
+          "InvalidParameter",
+          "FromArchive",
+          "withDockerfileFromContext"
+        ],
+        "openAt@159": [
+          "FullPath",
+          "Open"
+        ],
+        "readAndParseDockerfile@142": [
+          "NewReader",
+          "Peek",
+          "InvalidParameter",
+          "Errorf",
+          "Wrap",
+          "Parse",
+          "Wrapf"
+        ],
+        "removeDockerfile@116": [
+          "openAt",
+          "IsNotExist",
+          "ReadAll",
+          "Close",
+          "Wrap",
+          "append",
+          "MatchesOrParentMatches",
+          "Remove",
+          "G",
+          "TODO",
+          "Errorf"
+        ],
+        "withDockerfileFromContext@57": [
+          "openAt",
+          "Is",
+          "ToLower",
+          "StatAt",
+          "Errorf",
+          "Close",
+          "readAndParseDockerfile",
+          "removeDockerfile"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/detect_test.go": {
+        "Close@110": [
+          "New"
+        ],
+        "Hash@102": [
+          "New"
+        ],
+        "Remove@114": [
+          "Remove",
+          "Join"
+        ],
+        "Root@106": [],
+        "TestProcessNoDockerignore@74": [
+          "TempDir",
+          "createTestTempFile",
+          "executeProcess",
+          "checkDirectory"
+        ],
+        "TestProcessShouldLeaveAllFiles@85": [
+          "TempDir",
+          "createTestTempFile",
+          "executeProcess",
+          "checkDirectory"
+        ],
+        "TestProcessShouldRemoveDockerfileDockerignore@62": [
+          "TempDir",
+          "createTestTempFile",
+          "executeProcess",
+          "checkDirectory"
+        ],
+        "checkDirectory@32": [
+          "ReadDir",
+          "Fatalf",
+          "len",
+          "extractFilenames",
+          "Strings"
+        ],
+        "executeProcess@53": [
+          "removeDockerfile",
+          "Fatalf"
+        ],
+        "extractFilenames@22": [
+          "make",
+          "len",
+          "Name"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/filehash.go": {
+        "NewFileHash@14": [
+          "Mode",
+          "Readlink",
+          "FileInfoHeader",
+          "ReadSecurityXattrToTarHeader",
+          "New",
+          "Reset"
+        ],
+        "Reset@41": [
+          "Reset",
+          "WriteV1Header"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/git.go": {
+        "MakeGitContext@15": [
+          "Clone",
+          "WithIsolatedConfig",
+          "Tar",
+          "Close",
+          "G",
+          "TODO",
+          "WithFields",
+          "Error",
+          "RemoveAll",
+          "FromArchive"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": {
+        "Close@32": [],
+        "Hash@36": [
+          "normalize",
+          "Rel",
+          "WithStack",
+          "convertPathError",
+          "Lstat",
+          "prepareHash"
+        ],
+        "NewLazySource@16": [
+          "make"
+        ],
+        "Root@28": [],
+        "prepareHash@65": [
+          "Join",
+          "NewFileHash",
+          "Wrapf",
+          "Mode",
+          "IsRegular",
+          "Size",
+          "Open",
+          "Close",
+          "Copy",
+          "EncodeToString",
+          "Sum"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/mimetype.go": {
+        "detectContentType@20": [
+          "ParseMediaType",
+          "DetectContentType"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/mimetype_test.go": {
+        "TestDetectContentType@10": [
+          "byte",
+          "detectContentType",
+          "NilError",
+          "Check",
+          "Equal"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/remote.go": {
+        "GetWithStatusError@46": [
+          "Get",
+          "NotFound",
+          "System",
+          "Sprintf",
+          "ReadAll",
+          "Close",
+          "New",
+          "string",
+          "TrimSpace",
+          "InvalidParameter",
+          "Unauthorized",
+          "Forbidden",
+          "Unknown"
+        ],
+        "downloadRemote@26": [
+          "GetWithStatusError",
+          "Wrapf",
+          "inspectResponse",
+          "Get",
+          "Close",
+          "NewReadCloserWrapper"
+        ],
+        "inspectResponse@88": [
+          "make",
+          "Read",
+          "New",
+          "Is",
+          "NewReader",
+          "MultiReader",
+          "detectContentType",
+          "selectAcceptableMIME",
+          "Errorf"
+        ],
+        "selectAcceptableMIME@126": [
+          "FindString"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/remote_test.go": {
+        "TestDownloadRemote@174": [
+          "TempDir",
+          "createTestTempFile",
+          "NewServeMux",
+          "NewServer",
+          "Parse",
+          "String",
+          "Handle",
+          "FileServer",
+          "Dir",
+          "downloadRemote",
+          "NilError",
+          "Check",
+          "Equal",
+          "ReadAll",
+          "string"
+        ],
+        "TestGetWithStatusError@196": [
+          "NewServer",
+          "HandlerFunc",
+          "NewBufferString",
+          "WriteHeader",
+          "Write",
+          "Bytes",
+          "Close",
+          "GetWithStatusError",
+          "NilError",
+          "readBody",
+          "Check",
+          "Contains",
+          "string",
+          "ErrorContains"
+        ],
+        "TestInspectEmptyResponse@51": [
+          "NopCloser",
+          "NewReader",
+          "byte",
+          "inspectResponse",
+          "Fatal",
+          "Fatalf",
+          "ReadAll",
+          "len"
+        ],
+        "TestInspectResponseBinary@70": [
+          "NopCloser",
+          "NewReader",
+          "inspectResponse",
+          "int64",
+          "len",
+          "Fatal",
+          "Fatalf",
+          "ReadAll"
+        ],
+        "TestInspectResponseEmptyContentType@135": [
+          "byte",
+          "NopCloser",
+          "NewReader",
+          "inspectResponse",
+          "int64",
+          "len",
+          "Fatal",
+          "Fatalf",
+          "ReadAll",
+          "string"
+        ],
+        "TestInspectResponseTextSimple@115": [
+          "byte",
+          "NopCloser",
+          "NewReader",
+          "inspectResponse",
+          "int64",
+          "len",
+          "Fatal",
+          "Fatalf",
+          "ReadAll",
+          "string"
+        ],
+        "TestResponseUnsupportedContentType@94": [
+          "byte",
+          "NopCloser",
+          "NewReader",
+          "inspectResponse",
+          "int64",
+          "len",
+          "Fatal",
+          "Fatalf",
+          "ReadAll",
+          "string"
+        ],
+        "TestSelectAcceptableMIME@18": [
+          "selectAcceptableMIME",
+          "Fatalf"
+        ],
+        "TestUnknownContentLength@154": [
+          "byte",
+          "NopCloser",
+          "NewReader",
+          "inspectResponse",
+          "Fatal",
+          "Fatalf",
+          "ReadAll",
+          "string"
+        ],
+        "readBody@236": [
+          "Close",
+          "ReadAll"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": {
+        "TestCloseRootDirectory@28": [
+          "makeTestArchiveContext",
+          "TempDir",
+          "Close",
+          "Fatalf",
+          "Stat",
+          "Root",
+          "Is",
+          "Fatal"
+        ],
+        "TestHashFile@41": [
+          "TempDir",
+          "createTestTempFile",
+          "makeTestArchiveContext",
+          "Hash",
+          "Fatalf"
+        ],
+        "TestHashSubdir@64": [
+          "TempDir",
+          "Join",
+          "Mkdir",
+          "Fatalf",
+          "createTestTempFile",
+          "makeTestArchiveContext",
+          "Rel",
+          "Hash"
+        ],
+        "TestMain@21": [
+          "Init",
+          "Exit",
+          "Run"
+        ],
+        "TestRemoveDirectory@98": [
+          "TempDir",
+          "MkdirTemp",
+          "Fatalf",
+          "Rel",
+          "makeTestArchiveContext",
+          "Stat",
+          "Join",
+          "Root",
+          "Remove",
+          "Is"
+        ],
+        "makeTestArchiveContext@130": [
+          "If",
+          "Getuid",
+          "Tar",
+          "Fatalf",
+          "Close",
+          "FromArchive"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/utils_test.go": {
+        "createTestTempFile@11": [
+          "Helper",
+          "Join",
+          "WriteFile",
+          "byte",
+          "Fatalf"
+        ]
+      }
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": {
+        "Clone@36": [
+          "parseRemoteURL",
+          "opt",
+          "clone"
+        ],
+        "WithIsolatedConfig@28": [],
+        "checkout@175": [
+          "gitWithinDir",
+          "Wrapf",
+          "FollowSymlinkInScope",
+          "Join",
+          "Stat",
+          "IsDir",
+          "Errorf"
+        ],
+        "clone@49": [
+          "fetchArgs",
+          "MkdirTemp",
+          "RemoveAll",
+          "gitWithinDir",
+          "Wrapf",
+          "checkout",
+          "Command",
+          "CombinedOutput"
+        ],
+        "fetchArgs@130": [
+          "supportsShallowClone",
+          "append"
+        ],
+        "getRefAndSubdir@122": [
+          "Cut"
+        ],
+        "getScheme@238": [
+          "Parse"
+        ],
+        "gitWithinDir@204": [
+          "append",
+          "Command",
+          "Environ",
+          "CombinedOutput"
+        ],
+        "isGitTransport@223": [
+          "HasPrefix",
+          "getScheme"
+        ],
+        "parseRemoteURL@92": [
+          "isGitTransport",
+          "HasPrefix",
+          "Cut",
+          "getRefAndSubdir",
+          "Parse",
+          "String",
+          "Errorf"
+        ],
+        "supportsShallowClone@142": [
+          "getScheme",
+          "Head",
+          "Close",
+          "Get"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": {
+        "TestCheckoutGit@173": [
+          "TempDir",
+          "LookPath",
+          "NilError",
+          "Command",
+          "CombinedOutput",
+          "Logf",
+          "HandlerFunc",
+          "Buffer",
+          "ServeHTTP",
+          "Len",
+          "ReadString",
+          "Log",
+          "NewServer",
+          "Close",
+          "gitGetConfig",
+          "Helper",
+          "len",
+          "Join",
+          "must",
+          "gitWithinDir",
+          "WriteFile",
+          "byte",
+          "Mkdir",
+          "Symlink",
+          "append",
+          "Run",
+          "getRefAndSubdir",
+          "clone",
+          "Check",
+          "ErrorContains",
+          "RemoveAll",
+          "ReadFile",
+          "Equal",
+          "string",
+          "Stat",
+          "Assert",
+          "IsNotExist"
+        ],
+        "TestCloneArgsDumbHttp@141": [
+          "NewServeMux",
+          "NewServer",
+          "Parse",
+          "HandleFunc",
+          "Header",
+          "Set",
+          "fetchArgs",
+          "String",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestCloneArgsGit@157": [
+          "fetchArgs",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestCloneArgsSmartHttp@124": [
+          "NewServeMux",
+          "NewServer",
+          "Parse",
+          "HandleFunc",
+          "Query",
+          "Get",
+          "Header",
+          "Set",
+          "Sprintf",
+          "fetchArgs",
+          "String",
+          "Check",
+          "DeepEqual"
+        ],
+        "TestGitInvalidRef@366": [
+          "Clone",
+          "Assert",
+          "Check",
+          "Contains",
+          "ToLower",
+          "Error"
+        ],
+        "TestParseRemoteURL@22": [
+          "Run",
+          "parseRemoteURL",
+          "NilError",
+          "Check",
+          "DeepEqual",
+          "AllowUnexported"
+        ],
+        "TestValidGitTransport@339": [
+          "isGitTransport",
+          "Fatalf"
+        ],
+        "gitGetConfig@163": [
+          "gitWithinDir",
+          "TrimSpace",
+          "string"
+        ]
+      }
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": {
+        "Remove@13": [
+          "Name",
+          "append"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": {
+        "TestTarSumRemove@40": [
+          "Open",
+          "Fatal",
+          "Close",
+          "NewTarSum",
+          "Copy",
+          "Errorf",
+          "len",
+          "GetSums",
+          "Remove",
+          "Fatalf"
+        ],
+        "TestTarSumRemoveNonExistent@10": [
+          "Open",
+          "Fatal",
+          "Close",
+          "NewTarSum",
+          "Copy",
+          "Errorf",
+          "len",
+          "GetSums",
+          "Remove",
+          "Fatalf"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": {
+        "GetAllFile@56": [
+          "Name",
+          "append"
+        ],
+        "GetDuplicatePaths@67": [
+          "make",
+          "len",
+          "Name",
+          "append"
+        ],
+        "GetFile@43": [
+          "EqualFold",
+          "Name"
+        ],
+        "Len@81": [
+          "len"
+        ],
+        "Less@110": [
+          "Name",
+          "Pos"
+        ],
+        "Less@123": [
+          "Name",
+          "Pos",
+          "Sum"
+        ],
+        "Less@133": [
+          "Pos"
+        ],
+        "Name@27": [],
+        "Pos@35": [],
+        "SortByNames@92": [
+          "Sort"
+        ],
+        "SortByPos@87": [
+          "Sort"
+        ],
+        "SortBySums@97": [
+          "GetDuplicatePaths",
+          "len",
+          "Sort"
+        ],
+        "Sum@31": [],
+        "Swap@84": []
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": {
+        "TestSortFileInfoSums@16": [
+          "newFileInfoSums",
+          "GetAllFile",
+          "len",
+          "Errorf",
+          "SortByNames",
+          "Pos",
+          "SortBySums",
+          "Sum",
+          "Name",
+          "SortByPos",
+          "Error",
+          "GetFile"
+        ],
+        "newFileInfoSums@5": []
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": {
+        "GetSums@296": [],
+        "Hash@116": [],
+        "Hash@155": [
+          "h"
+        ],
+        "Name@154": [],
+        "NewTHash@131": [],
+        "NewTarSum@47": [
+          "NewTarSumHash"
+        ],
+        "NewTarSumForLabel@64": [
+          "Cut",
+          "New",
+          "Errorf",
+          "NewTHash",
+          "NewTarSumHash"
+        ],
+        "NewTarSumHash@53": [
+          "getTarHeaderSelector",
+          "initTarSum"
+        ],
+        "Read@191": [
+          "Read",
+          "len",
+          "make",
+          "Is",
+          "Write",
+          "append",
+          "EncodeToString",
+          "Sum",
+          "Reset",
+          "Next",
+          "Close",
+          "Copy",
+          "Join",
+          "encodeHeader",
+          "WriteHeader",
+          "Flush"
+        ],
+        "Sum@283": [
+          "Sum",
+          "SortBySums",
+          "Hash",
+          "Write",
+          "byte",
+          "Version",
+          "String",
+          "Name",
+          "EncodeToString"
+        ],
+        "Version@120": [],
+        "encodeHeader@157": [
+          "selectHeaders",
+          "Write",
+          "byte"
+        ],
+        "initTarSum@171": [
+          "NewBuffer",
+          "NewReader",
+          "NewWriter",
+          "Hash",
+          "Reset"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": {
+        "Benchmark1kFilesTar@638": [
+          "benchmarkTar"
+        ],
+        "Benchmark1kFilesTarGzip@643": [
+          "benchmarkTar"
+        ],
+        "Benchmark1mbSingleFileTar@628": [
+          "benchmarkTar"
+        ],
+        "Benchmark1mbSingleFileTarGzip@633": [
+          "benchmarkTar"
+        ],
+        "Benchmark9kTar@565": [
+          "NewBuffer",
+          "Open",
+          "Error",
+          "Close",
+          "Copy",
+          "NewReader",
+          "Bytes",
+          "SetBytes",
+          "Loop",
+          "Seek",
+          "NewTarSum",
+          "Sum"
+        ],
+        "Benchmark9kTarGzip@596": [
+          "NewBuffer",
+          "Open",
+          "Error",
+          "Close",
+          "Copy",
+          "NewReader",
+          "Bytes",
+          "SetBytes",
+          "Loop",
+          "Seek",
+          "NewTarSum",
+          "Sum"
+        ],
+        "TestEmptyTar@236": [
+          "emptyTarSum",
+          "NilError",
+          "make",
+          "new",
+          "Copy",
+          "int64",
+          "len",
+          "Equal",
+          "Bytes",
+          "Fatalf",
+          "Version",
+          "String",
+          "EncodeToString",
+          "New",
+          "Sum",
+          "Reset",
+          "NewWriter",
+          "NewBuffer",
+          "Close",
+          "NewTarSum",
+          "NewReader",
+          "Fatal",
+          "Check"
+        ],
+        "TestIteration@417": [
+          "byte",
+          "renderSumForHeader",
+          "Fatal",
+          "Errorf"
+        ],
+        "TestNewTarSumForLabel@210": [
+          "Open",
+          "Fatal",
+          "Close",
+          "Split",
+          "NewTarSumForLabel",
+          "make",
+          "Read",
+          "Errorf"
+        ],
+        "TestNewTarSumForLabelInvalid@195": [
+          "NewReader",
+          "NewTarSumForLabel",
+          "Fatalf"
+        ],
+        "TestTarSums@328": [
+          "Open",
+          "Errorf",
+          "sizedTar",
+          "Close",
+          "NewTarSum",
+          "NewTarSumHash",
+          "make",
+          "Read",
+          "Copy",
+          "ReadAll",
+          "Sum",
+          "Name",
+          "Hash"
+        ],
+        "TestTarSumsReadSize@301": [
+          "Open",
+          "Fatal",
+          "Close",
+          "NewTarSum",
+          "make",
+          "Read",
+          "Errorf"
+        ],
+        "benchmarkTar@647": [
+          "sizedTar",
+          "Remove",
+          "Name",
+          "Close",
+          "SetBytes",
+          "ResetTimer",
+          "NewTarSum",
+          "Error",
+          "Copy",
+          "Sum",
+          "Seek"
+        ],
+        "emptyTarSum@180": [
+          "Pipe",
+          "NewWriter",
+          "Close",
+          "NewTarSum"
+        ],
+        "renderSumForHeader@530": [
+          "NewBuffer",
+          "NewWriter",
+          "WriteHeader",
+          "Write",
+          "Close",
+          "NewTarSum",
+          "NewReader",
+          "Next",
+          "Is",
+          "Copy",
+          "Sum"
+        ],
+        "sizedTar@135": [
+          "CreateTemp",
+          "NewBuffer",
+          "NewWriter",
+          "Close",
+          "int64",
+          "WriteHeader",
+          "Sprintf",
+          "make",
+          "Read",
+          "Write"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": {
+        "GetVersionFromTarsum@71": [
+          "Cut"
+        ],
+        "GetVersions@45": [
+          "append"
+        ],
+        "String@66": [],
+        "VersionLabelForChecksum@35": [
+          "Cut"
+        ],
+        "WriteV1Header@26": [
+          "v1TarHeaderSelect",
+          "Write",
+          "byte"
+        ],
+        "getTarHeaderSelector@159": [],
+        "selectHeaders@95": [
+          "f"
+        ],
+        "v0TarHeaderSelect@99": [
+          "FormatInt",
+          "Itoa",
+          "UTC",
+          "Unix",
+          "string"
+        ],
+        "v1TarHeaderSelect@116": [
+          "CutPrefix",
+          "append",
+          "Slice",
+          "make",
+          "len",
+          "v0TarHeaderSelect"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": {
+        "TestGetVersion@54": [
+          "GetVersionFromTarsum",
+          "Fatalf",
+          "Errorf",
+          "Is"
+        ],
+        "TestGetVersions@84": [
+          "GetVersions",
+          "len",
+          "Fatalf",
+          "containsVersion"
+        ],
+        "TestSelectXattrsV1@103": [
+          "v1TarHeaderSelect",
+          "Fprintf",
+          "Logf",
+          "String",
+          "Check",
+          "DeepEqual",
+          "len"
+        ],
+        "TestVersion@34": [
+          "String",
+          "Errorf"
+        ],
+        "TestVersionLabelForChecksum@15": [
+          "VersionLabelForChecksum",
+          "Fatalf"
+        ],
+        "containsVersion@99": [
+          "Contains"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": {
+        "Close@16": [],
+        "Flush@20": []
+      }
+    },
+    "dockerfile/moby/builder/remotecontext/urlutil": {
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": {
+        "IsGitURL@77": [
+          "IsURL",
+          "MatchString",
+          "HasPrefix"
+        ],
+        "IsURL@21": [
+          "HasPrefix"
+        ]
+      },
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": {
+        "TestIsGIT@24": [
+          "IsGitURL",
+          "Fatalf"
+        ]
+      }
+    },
+    "dockerfile/moby/test_targets": {
+      "dockerfile/moby/test_targets/daemon.Dockerfile": {
+        "ENTRYPOINT@439": [],
+        "ENTRYPOINT@449": [],
+        "RUN@101": [],
+        "RUN@113": [],
+        "RUN@119": [],
+        "RUN@124": [],
+        "RUN@138": [],
+        "RUN@146": [],
+        "RUN@152": [],
+        "RUN@157": [],
+        "RUN@163": [],
+        "RUN@183": [],
+        "RUN@191": [],
+        "RUN@198": [],
+        "RUN@204": [],
+        "RUN@214": [],
+        "RUN@227": [],
+        "RUN@237": [],
+        "RUN@243": [],
+        "RUN@248": [],
+        "RUN@256": [],
+        "RUN@273": [],
+        "RUN@277": [],
+        "RUN@281": [],
+        "RUN@285": [],
+        "RUN@291": [],
+        "RUN@308": [],
+        "RUN@310": [],
+        "RUN@315": [],
+        "RUN@322": [],
+        "RUN@340": [],
+        "RUN@354": [],
+        "RUN@378": [],
+        "RUN@380": [],
+        "RUN@385": [],
+        "RUN@390": [],
+        "RUN@442": [],
+        "RUN@454": [],
+        "RUN@460": [],
+        "RUN@461": [],
+        "RUN@465": [],
+        "RUN@467": [],
+        "RUN@468": [],
+        "RUN@471": [],
+        "RUN@474": [],
+        "RUN@507": [],
+        "RUN@523": [],
+        "RUN@531": [],
+        "RUN@553": [],
+        "RUN@559": [],
+        "RUN@57": [],
+        "RUN@597": [],
+        "RUN@68": [],
+        "RUN@69": [],
+        "RUN@70": [],
+        "RUN@75": [],
+        "RUN@85": [],
+        "RUN@91": []
+      },
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": {
+        "RUN@14": [],
+        "RUN@25": [],
+        "RUN@35": [],
+        "RUN@50": [],
+        "RUN@61": [],
+        "RUN@9": []
+      },
+      "dockerfile/moby/test_targets/syscall.Dockerfile": {
+        "RUN@12": [],
+        "RUN@20": [],
+        "RUN@6": []
+      },
+      "dockerfile/moby/test_targets/windows.Dockerfile": {
+        "ENTRYPOINT@307": [],
+        "RUN@189": [],
+        "RUN@278": [],
+        "RUN@292": []
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "dockerfile"
+}

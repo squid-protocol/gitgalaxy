@@ -1,0 +1,143 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": {}
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": {
+        "file_cluster_0": 9.058,
+        "file_cluster_1": 100.652,
+        "file_cluster_10": 7.648,
+        "file_cluster_11": 7.302,
+        "file_cluster_12": 9.387,
+        "file_cluster_13": 6.786,
+        "file_cluster_14": 20.721,
+        "file_cluster_15": 7.017,
+        "file_cluster_16": 7.959,
+        "file_cluster_17": 6.561,
+        "file_cluster_2": 5.531,
+        "file_cluster_3": 53.468,
+        "file_cluster_4": 12.286,
+        "file_cluster_5": 13.211,
+        "file_cluster_6": 19.838,
+        "file_cluster_7": 12.911,
+        "file_cluster_8": 32.105,
+        "file_cluster_9": 11.623
+      },
+      "csd/carddemo/CRDDEMO2.csd": {
+        "file_cluster_0": 9.014,
+        "file_cluster_1": 100.652,
+        "file_cluster_10": 7.541,
+        "file_cluster_11": 7.238,
+        "file_cluster_12": 9.448,
+        "file_cluster_13": 6.741,
+        "file_cluster_14": 20.665,
+        "file_cluster_15": 7.049,
+        "file_cluster_16": 7.995,
+        "file_cluster_17": 6.537,
+        "file_cluster_2": 5.321,
+        "file_cluster_3": 53.473,
+        "file_cluster_4": 12.322,
+        "file_cluster_5": 13.321,
+        "file_cluster_6": 19.861,
+        "file_cluster_7": 12.826,
+        "file_cluster_8": 32.118,
+        "file_cluster_9": 11.633
+      },
+      "csd/carddemo/CRDDEMOD.csd": {
+        "file_cluster_0": 9.007,
+        "file_cluster_1": 100.649,
+        "file_cluster_10": 7.507,
+        "file_cluster_11": 7.223,
+        "file_cluster_12": 9.436,
+        "file_cluster_13": 6.734,
+        "file_cluster_14": 20.651,
+        "file_cluster_15": 7.025,
+        "file_cluster_16": 7.988,
+        "file_cluster_17": 6.525,
+        "file_cluster_2": 5.276,
+        "file_cluster_3": 53.468,
+        "file_cluster_4": 12.314,
+        "file_cluster_5": 13.318,
+        "file_cluster_6": 19.854,
+        "file_cluster_7": 12.813,
+        "file_cluster_8": 32.112,
+        "file_cluster_9": 11.612
+      },
+      "csd/carddemo/CRDDEMOM.csd": {
+        "file_cluster_0": 9.007,
+        "file_cluster_1": 100.654,
+        "file_cluster_10": 7.54,
+        "file_cluster_11": 7.226,
+        "file_cluster_12": 9.462,
+        "file_cluster_13": 6.724,
+        "file_cluster_14": 20.659,
+        "file_cluster_15": 7.053,
+        "file_cluster_16": 8.013,
+        "file_cluster_17": 6.533,
+        "file_cluster_2": 5.299,
+        "file_cluster_3": 53.477,
+        "file_cluster_4": 12.355,
+        "file_cluster_5": 13.324,
+        "file_cluster_6": 19.879,
+        "file_cluster_7": 12.815,
+        "file_cluster_8": 32.127,
+        "file_cluster_9": 11.634
+      },
+      "csd/carddemo/NOTICE": {},
+      "csd/carddemo/PROVENANCE.md": {}
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": {
+        "file_cluster_0": 8.965,
+        "file_cluster_1": 100.651,
+        "file_cluster_10": 7.526,
+        "file_cluster_11": 7.195,
+        "file_cluster_12": 9.382,
+        "file_cluster_13": 6.705,
+        "file_cluster_14": 20.664,
+        "file_cluster_15": 7.003,
+        "file_cluster_16": 7.91,
+        "file_cluster_17": 6.546,
+        "file_cluster_2": 5.472,
+        "file_cluster_3": 53.465,
+        "file_cluster_4": 12.237,
+        "file_cluster_5": 13.266,
+        "file_cluster_6": 19.817,
+        "file_cluster_7": 12.827,
+        "file_cluster_8": 32.098,
+        "file_cluster_9": 11.626
+      },
+      "csd/cbsa/PROVENANCE.md": {}
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": {},
+      "csd/z_sms_gateway/ZSMSCSD.csd": {
+        "file_cluster_0": 8.857,
+        "file_cluster_1": 100.667,
+        "file_cluster_10": 7.642,
+        "file_cluster_11": 7.07,
+        "file_cluster_12": 9.346,
+        "file_cluster_13": 6.535,
+        "file_cluster_14": 20.719,
+        "file_cluster_15": 6.907,
+        "file_cluster_16": 7.929,
+        "file_cluster_17": 6.583,
+        "file_cluster_2": 6.103,
+        "file_cluster_3": 53.5,
+        "file_cluster_4": 12.442,
+        "file_cluster_5": 13.009,
+        "file_cluster_6": 19.934,
+        "file_cluster_7": 12.883,
+        "file_cluster_8": 32.159,
+        "file_cluster_9": 11.615
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Fingerprint"
+  ],
+  "shard": "csd"
+}

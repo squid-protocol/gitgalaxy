@@ -1,0 +1,369 @@
+{
+  "groups": {
+    "kotlin": {
+      "kotlin/SOURCES.md": []
+    },
+    "kotlin/okhttp": {
+      "kotlin/okhttp/Call.kt": [
+        "kotlin.reflect.KClass",
+        "okio.IOException",
+        "okio.Timeout"
+      ],
+      "kotlin/okhttp/Dispatcher.kt": [
+        "java.util.ArrayDeque",
+        "java.util.concurrent.ExecutorService",
+        "java.util.concurrent.SynchronousQueue",
+        "java.util.concurrent.ThreadPoolExecutor",
+        "java.util.concurrent.TimeUnit",
+        "okhttp3.internal.assertLockNotHeld",
+        "okhttp3.internal.connection.RealCall",
+        "okhttp3.internal.connection.RealCall.AsyncCall",
+        "okhttp3.internal.okHttpName",
+        "okhttp3.internal.threadFactory",
+        "okhttp3.internal.unmodifiable"
+      ],
+      "kotlin/okhttp/LICENSE.txt": [],
+      "kotlin/okhttp/OkHttp.android.kt": [
+        "android.content.Context",
+        "okhttp3.internal.CONST_VERSION",
+        "okhttp3.internal.platform.PlatformRegistry"
+      ],
+      "kotlin/okhttp/OkHttp.jvm.kt": [
+        "okhttp3.internal.CONST_VERSION"
+      ],
+      "kotlin/okhttp/OkHttp.kt": [],
+      "kotlin/okhttp/build.gradle.kts": [
+        "okhttp3.buildsupport.alpnBootVersion",
+        "okhttp3.buildsupport.platform",
+        "okhttp3.buildsupport.testJavaVersion",
+        "org.jetbrains.kotlin.gradle.tasks.KotlinCompile",
+        "org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile",
+        "ru.vyarus.gradle.plugin.animalsniffer.AnimalSniffer",
+        "ru.vyarus.gradle.plugin.animalsniffer.AnimalSnifferExtension"
+      ]
+    },
+    "kotlin/retrofit_kotlin": {
+      "kotlin/retrofit_kotlin/LICENSE.txt": [],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": [
+        "kotlinx.serialization.DeserializationStrategy",
+        "okhttp3.ResponseBody",
+        "retrofit2.Converter"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": [
+        "java.lang.reflect.Type",
+        "kotlinx.serialization.BinaryFormat",
+        "kotlinx.serialization.StringFormat",
+        "okhttp3.MediaType",
+        "okhttp3.RequestBody",
+        "okhttp3.ResponseBody",
+        "retrofit2.Converter",
+        "retrofit2.Retrofit",
+        "retrofit2.converter.kotlinx.serialization.Serializer.FromBytes",
+        "retrofit2.converter.kotlinx.serialization.Serializer.FromString"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": [
+        "kotlinx.serialization.SerializationStrategy",
+        "okhttp3.MediaType",
+        "okhttp3.RequestBody",
+        "retrofit2.Converter"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": [
+        "java.lang.reflect.Type",
+        "kotlinx.serialization.BinaryFormat",
+        "kotlinx.serialization.DeserializationStrategy",
+        "kotlinx.serialization.KSerializer",
+        "kotlinx.serialization.SerialFormat",
+        "kotlinx.serialization.SerializationStrategy",
+        "kotlinx.serialization.StringFormat",
+        "kotlinx.serialization.serializer",
+        "okhttp3.MediaType",
+        "okhttp3.RequestBody",
+        "okhttp3.RequestBody.Companion.toRequestBody",
+        "okhttp3.ResponseBody"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": [
+        "kotlinx.serialization.ExperimentalSerializationApi",
+        "kotlinx.serialization.Serializable",
+        "kotlinx.serialization.protobuf.ProtoBuf",
+        "kotlinx.serialization.protobuf.ProtoNumber",
+        "okhttp3.MediaType",
+        "okhttp3.MediaType.Companion.toMediaType",
+        "okhttp3.mockwebserver.MockResponse",
+        "okhttp3.mockwebserver.MockWebServer",
+        "okio.Buffer",
+        "okio.ByteString",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Before",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "retrofit2.Call",
+        "retrofit2.Retrofit",
+        "retrofit2.http.Body",
+        "retrofit2.http.GET",
+        "retrofit2.http.POST"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": [
+        "kotlinx.serialization.Serializable",
+        "kotlinx.serialization.json.Json",
+        "okhttp3.MediaType",
+        "okhttp3.MediaType.Companion.toMediaType",
+        "okhttp3.mockwebserver.MockResponse",
+        "okhttp3.mockwebserver.MockWebServer",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Before",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "retrofit2.Call",
+        "retrofit2.Retrofit",
+        "retrofit2.http.Body",
+        "retrofit2.http.GET",
+        "retrofit2.http.POST"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": [
+        "kotlinx.serialization.KSerializer",
+        "kotlinx.serialization.Serializable",
+        "kotlinx.serialization.descriptors.PrimitiveKind",
+        "kotlinx.serialization.descriptors.PrimitiveSerialDescriptor",
+        "kotlinx.serialization.encoding.Decoder",
+        "kotlinx.serialization.encoding.Encoder",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.modules.SerializersModule",
+        "kotlinx.serialization.modules.contextual",
+        "okhttp3.MediaType",
+        "okhttp3.MediaType.Companion.toMediaType",
+        "okhttp3.mockwebserver.MockResponse",
+        "okhttp3.mockwebserver.MockWebServer",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Before",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "retrofit2.Call",
+        "retrofit2.Retrofit",
+        "retrofit2.http.Body",
+        "retrofit2.http.GET",
+        "retrofit2.http.POST"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": [
+        "kotlinx.serialization.KSerializer",
+        "kotlinx.serialization.Serializable",
+        "kotlinx.serialization.descriptors.PrimitiveKind",
+        "kotlinx.serialization.descriptors.PrimitiveSerialDescriptor",
+        "kotlinx.serialization.encoding.Decoder",
+        "kotlinx.serialization.encoding.Encoder",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.modules.SerializersModule",
+        "kotlinx.serialization.modules.contextual",
+        "okhttp3.MediaType",
+        "okhttp3.MediaType.Companion.toMediaType",
+        "okhttp3.mockwebserver.MockResponse",
+        "okhttp3.mockwebserver.MockWebServer",
+        "org.junit.Assert.assertEquals",
+        "org.junit.Before",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "retrofit2.Call",
+        "retrofit2.Retrofit",
+        "retrofit2.http.Body",
+        "retrofit2.http.GET",
+        "retrofit2.http.POST"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": [],
+      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": [
+        "com.google.common.truth.Truth.assertThat",
+        "java.io.IOException",
+        "java.util.Random",
+        "java.util.concurrent.TimeUnit.MILLISECONDS",
+        "java.util.concurrent.TimeUnit.NANOSECONDS",
+        "kotlinx.coroutines.runBlocking",
+        "org.junit.Before",
+        "org.junit.Test",
+        "retrofit2.Response",
+        "retrofit2.Retrofit"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": [
+        "javax.annotation.processing.AbstractProcessor",
+        "javax.annotation.processing.RoundEnvironment",
+        "javax.lang.model.SourceVersion",
+        "javax.lang.model.element.ExecutableElement",
+        "javax.lang.model.element.TypeElement",
+        "javax.lang.model.type.DeclaredType",
+        "javax.lang.model.type.TypeMirror",
+        "javax.lang.model.type.WildcardType",
+        "javax.tools.StandardLocation.CLASS_OUTPUT"
+      ],
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": [
+        "com.google.common.truth.Truth.assertAbout",
+        "com.google.testing.compile.JavaFileObjects",
+        "com.google.testing.compile.JavaSourceSubjectFactory.javaSource",
+        "java.nio.charset.StandardCharsets.UTF_8",
+        "javax.tools.StandardLocation.CLASS_OUTPUT",
+        "org.junit.Test"
+      ],
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": [
+        "okhttp3.mockwebserver.MockWebServer",
+        "org.junit.Assert.assertNotNull",
+        "org.junit.Rule",
+        "org.junit.Test"
+      ],
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": [
+        "com.google.common.truth.Truth.assertThat",
+        "java.io.IOException",
+        "java.lang.reflect.ParameterizedType",
+        "java.lang.reflect.Type",
+        "kotlin.coroutines.CoroutineContext",
+        "kotlinx.coroutines.CoroutineDispatcher",
+        "kotlinx.coroutines.GlobalScope",
+        "kotlinx.coroutines.async",
+        "kotlinx.coroutines.runBlocking",
+        "kotlinx.coroutines.withContext",
+        "okhttp3.OkHttpClient",
+        "okhttp3.mockwebserver.MockResponse",
+        "okhttp3.mockwebserver.MockWebServer",
+        "okhttp3.mockwebserver.SocketPolicy.DISCONNECT_AFTER_REQUEST",
+        "okhttp3.mockwebserver.SocketPolicy.NO_RESPONSE",
+        "org.junit.Assert.assertTrue",
+        "org.junit.Assert.fail",
+        "org.junit.Ignore",
+        "org.junit.Rule",
+        "org.junit.Test",
+        "retrofit2.helpers.ToStringConverterFactory",
+        "retrofit2.http.GET",
+        "retrofit2.http.HEAD",
+        "retrofit2.http.Path"
+      ],
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": [
+        "kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED",
+        "kotlin.coroutines.intrinsics.intercepted",
+        "kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn",
+        "kotlin.coroutines.resume",
+        "kotlin.coroutines.resumeWithException",
+        "kotlinx.coroutines.Dispatchers",
+        "kotlinx.coroutines.suspendCancellableCoroutine"
+      ],
+      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": [
+        "okhttp3.Interceptor",
+        "okhttp3.OkHttpClient",
+        "okhttp3.Response",
+        "okhttp3.ResponseBody",
+        "okhttp3.logging.HttpLoggingInterceptor",
+        "okhttp3.mockwebserver.MockResponse",
+        "okhttp3.mockwebserver.MockWebServer",
+        "retrofit2.Invocation",
+        "retrofit2.Retrofit",
+        "retrofit2.create",
+        "retrofit2.http.GET"
+      ]
+    },
+    "kotlin/spring_boot_kotlin": {
+      "kotlin/spring_boot_kotlin/LICENSE.txt": [],
+      "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": [],
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": [
+        "org.springframework.boot.SpringBootConfiguration",
+        "org.springframework.boot.runApplication"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": [
+        "org.assertj.core.api.Assertions.assertThatIllegalStateException",
+        "org.junit.jupiter.api.Test",
+        "org.springframework.boot.test.context.SpringBootTest.UseMainMethod",
+        "org.springframework.test.context.TestContext",
+        "org.springframework.test.context.TestContextManager"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": [
+        "kotlin.reflect.KClass",
+        "org.springframework.context.ConfigurableApplicationContext",
+        "org.springframework.util.Assert",
+        "org.springframework.util.ClassUtils",
+        "org.springframework.util.ReflectionUtils"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": [
+        "org.assertj.core.api.Assertions.assertThat",
+        "org.assertj.core.api.Assertions.assertThatIllegalStateException",
+        "org.junit.jupiter.api.Test",
+        "org.springframework.beans.factory.getBean",
+        "org.springframework.boot.kotlinsample.TestKotlinApplication",
+        "org.springframework.context.annotation.Bean",
+        "org.springframework.context.annotation.Configuration",
+        "org.springframework.core.env.StandardEnvironment"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": [
+        "org.assertj.core.api.Assertions.assertThat",
+        "org.junit.jupiter.api.Test",
+        "org.springframework.beans.factory.support.DefaultListableBeanFactory",
+        "org.springframework.boot.context.properties.bind.BindMethod"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": [
+        "org.assertj.core.api.Assertions.assertThat",
+        "org.junit.jupiter.api.AfterEach",
+        "org.junit.jupiter.api.Test",
+        "org.springframework.beans.factory.support.BeanDefinitionRegistry",
+        "org.springframework.beans.factory.support.RootBeanDefinition",
+        "org.springframework.boot.context.properties.bind.Name",
+        "org.springframework.context.annotation.AnnotationConfigApplicationContext",
+        "org.springframework.context.annotation.Configuration",
+        "org.springframework.context.annotation.Import",
+        "org.springframework.test.context.support.TestPropertySourceUtils"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": [
+        "org.assertj.core.api.Assertions.assertThat",
+        "org.junit.jupiter.api.Test",
+        "org.springframework.aot.hint.MemberCategory",
+        "org.springframework.aot.hint.RuntimeHints"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": [
+        "org.assertj.core.api.Assertions.assertThat",
+        "org.junit.jupiter.api.Test",
+        "org.springframework.boot.context.properties.source.ConfigurationPropertyName",
+        "org.springframework.boot.context.properties.source.MockConfigurationPropertySource",
+        "org.springframework.core.ResolvableType"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": [
+        "org.assertj.core.api.Assertions.assertThat",
+        "org.assertj.core.api.Assertions.assertThatIllegalStateException",
+        "org.junit.jupiter.api.Test",
+        "org.springframework.beans.factory.annotation.Autowired"
+      ],
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": [
+        "org.springframework.boot.runApplication",
+        "org.springframework.context.annotation.Configuration"
+      ],
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": [],
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": [
+        "jakarta.persistence.EntityManager",
+        "jakarta.persistence.EntityManagerFactory",
+        "jakarta.persistence.PersistenceUnitUtil",
+        "org.assertj.core.api.Assertions.assertThat",
+        "org.junit.jupiter.api.BeforeEach",
+        "org.junit.jupiter.api.Test",
+        "org.junit.jupiter.api.extension.ExtendWith",
+        "org.mockito.BDDMockito.given",
+        "org.mockito.BDDMockito.then",
+        "org.mockito.Mock",
+        "org.mockito.junit.jupiter.MockitoExtension",
+        "org.springframework.orm.jpa.EntityManagerHolder",
+        "org.springframework.transaction.support.TransactionSynchronizationManager"
+      ],
+      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": [
+        "kotlinx.serialization.ExperimentalSerializationApi",
+        "kotlinx.serialization.SerialName",
+        "kotlinx.serialization.Serializable",
+        "kotlinx.serialization.SerializationException",
+        "kotlinx.serialization.json.Json",
+        "kotlinx.serialization.json.JsonNames",
+        "kotlinx.serialization.json.JsonNamingStrategy",
+        "org.assertj.core.api.Assertions.assertThatExceptionOfType",
+        "org.assertj.core.api.AssertionsForInterfaceTypes.assertThat",
+        "org.junit.jupiter.api.Test",
+        "org.springframework.boot.autoconfigure.AutoConfigurations",
+        "org.springframework.boot.test.context.FilteredClassLoader",
+        "org.springframework.boot.test.context.runner.ApplicationContextRunner",
+        "org.springframework.context.annotation.Bean",
+        "org.springframework.context.annotation.Configuration"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "kotlin"
+}

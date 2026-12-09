@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": {
+        "COBDATFT@17": "I/O & Config Routines"
+      },
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": {
+        "MVSWAIT@17": "Interface Declarations"
+      }
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/AAAAA.hlasm": {
+        "TEST@3": "I/O & Config Routines"
+      },
+      "hlasm/che4z_hlasm/factorial.hlasm": {
+        "FACT@4": "I/O & Config Routines"
+      },
+      "hlasm/che4z_hlasm/infinite.hlasm": {
+        "MAC@4": "I/O & Config Routines"
+      },
+      "hlasm/che4z_hlasm/virtual_file.hlasm": {
+        "MAC@9": "I/O & Config Routines"
+      }
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": {
+        "ZECS002@68": "I/O & Config Routines"
+      },
+      "hlasm/zecs/ZECSNC.asm": {
+        "ZECSNC@91": "I/O & Config Routines"
+      }
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": {
+        "ASAM1@2": "I/O & Config Routines"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "hlasm"
+}

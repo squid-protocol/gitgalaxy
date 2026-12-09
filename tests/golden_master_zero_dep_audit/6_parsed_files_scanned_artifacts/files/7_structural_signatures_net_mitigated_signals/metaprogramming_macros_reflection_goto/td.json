@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "td": {
+      "td/SOURCES.md": 0
+    },
+    "td/tensorflow/compiler/mlir/tfrt": {
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": 0,
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": 0
+    },
+    "td/tensorflow/core/ir": {
+      "td/tensorflow/core/ir/dialect.td": 0,
+      "td/tensorflow/core/ir/ops.td": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Metaprogramming (Macros, Reflection, goto)"
+  ],
+  "shard": "td"
+}

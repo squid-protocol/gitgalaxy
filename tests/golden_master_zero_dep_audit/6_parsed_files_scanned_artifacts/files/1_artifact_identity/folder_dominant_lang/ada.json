@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "ada": {
+      "ada/PROVENANCE.md": "markdown",
+      "ada/SOURCES.md": "markdown"
+    },
+    "ada/alire": {
+      "ada/alire/LICENSE.txt": "ada",
+      "ada/alire/alire-conditional_trees.adb": "ada",
+      "ada/alire/alire-crate_configuration.adb": "ada",
+      "ada/alire/alire-dependencies-states.ads": "ada",
+      "ada/alire/alire-directories.adb": "ada",
+      "ada/alire/alire-index_on_disk-loading.adb": "ada",
+      "ada/alire/alire-origins.adb": "ada",
+      "ada/alire/alire-properties-configurations.adb": "ada",
+      "ada/alire/alire-publish.adb": "ada",
+      "ada/alire/alire-releases.adb": "ada",
+      "ada/alire/alire-releases.ads": "ada",
+      "ada/alire/alire-roots-editable.adb": "ada",
+      "ada/alire/alire-roots.adb": "ada",
+      "ada/alire/alire-roots.ads": "ada",
+      "ada/alire/alire-solutions-diffs.adb": "ada",
+      "ada/alire/alire-solutions.adb": "ada",
+      "ada/alire/alire-solutions.ads": "ada",
+      "ada/alire/alire-solver.adb": "ada",
+      "ada/alire/alire-test-runner.adb": "ada",
+      "ada/alire/alire-toml_index.adb": "ada",
+      "ada/alire/alire-toolchains.adb": "ada",
+      "ada/alire/alire-user_pins.adb": "ada",
+      "ada/alire/alire-vcss-git.adb": "ada",
+      "ada/alire/alr-commands-init.adb": "ada",
+      "ada/alire/alr-commands-self_update.adb": "ada",
+      "ada/alire/alr-commands-show.adb": "ada",
+      "ada/alire/alr-commands.adb": "ada"
+    },
+    "ada/functional": {
+      "ada/functional/functional-either.adb": "ada",
+      "ada/functional/functional-either.ads": "ada",
+      "ada/functional/functional-option.adb": "ada",
+      "ada/functional/functional-option.ads": "ada",
+      "ada/functional/functional-result.adb": "ada",
+      "ada/functional/functional-result.ads": "ada",
+      "ada/functional/functional-scoped.adb": "ada",
+      "ada/functional/functional-scoped.ads": "ada",
+      "ada/functional/functional-try-map_to_result.adb": "ada",
+      "ada/functional/functional-try-map_to_result.ads": "ada",
+      "ada/functional/functional-try-map_to_result_with_param.adb": "ada",
+      "ada/functional/functional-try-map_to_result_with_param.ads": "ada",
+      "ada/functional/functional-try-to_option.adb": "ada",
+      "ada/functional/functional-try-to_option.ads": "ada",
+      "ada/functional/functional-try-to_result.adb": "ada",
+      "ada/functional/functional-try-to_result.ads": "ada",
+      "ada/functional/functional-try.adb": "ada",
+      "ada/functional/functional-try.ads": "ada",
+      "ada/functional/functional.ads": "ada",
+      "ada/functional/functional_tests_config.ads": "ada",
+      "ada/functional/test_framework.adb": "ada",
+      "ada/functional/test_framework.ads": "ada",
+      "ada/functional/test_try_map_to_result.adb": "ada"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Folder Dominant Lang"
+  ],
+  "shard": "ada"
+}

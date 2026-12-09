@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "pli": {
+      "pli/SOURCES.md": "Unknown Architect"
+    },
+    "pli/dsf_cics_admin": {
+      "pli/dsf_cics_admin/LICENSE.md": "Unknown Architect",
+      "pli/dsf_cics_admin/PROVENANCE.md": "Unknown Architect",
+      "pli/dsf_cics_admin/R0010301.pli": "Unknown Architect",
+      "pli/dsf_cics_admin/R0010420.pli": "Unknown Architect",
+      "pli/dsf_cics_admin/R0010421.pli": "Unknown Architect",
+      "pli/dsf_cics_admin/R0010422.pli": "Unknown Architect",
+      "pli/dsf_cics_admin/R0010423.pli": "Unknown Architect",
+      "pli/dsf_cics_admin/R0010424.pli": "Unknown Architect",
+      "pli/dsf_cics_admin/R0010425.pli": "Unknown Architect",
+      "pli/dsf_cics_admin/R0010426.pli": "Unknown Architect",
+      "pli/dsf_cics_admin/R0010427.pli": "Unknown Architect",
+      "pli/dsf_cics_admin/R001TK62.pli": "Unknown Architect"
+    },
+    "pli/dsf_pli_more": {
+      "pli/dsf_pli_more/LICENSE.md": "Unknown Architect",
+      "pli/dsf_pli_more/src_A0010301.pli": "Unknown Architect",
+      "pli/dsf_pli_more/src_GML_R0011121.pli": "Unknown Architect",
+      "pli/dsf_pli_more/src_GML_R0014155.pli": "Unknown Architect",
+      "pli/dsf_pli_more/src_GML_R0015314.pli": "Unknown Architect",
+      "pli/dsf_pli_more/src_GML_R0019056.pli": "Unknown Architect",
+      "pli/dsf_pli_more/src_GML_R001N522.pli": "Unknown Architect",
+      "pli/dsf_pli_more/src_GML_R001U821.pli": "Unknown Architect",
+      "pli/dsf_pli_more/src_R0011203.pli": "Unknown Architect",
+      "pli/dsf_pli_more/src_R0014153.pli": "Unknown Architect",
+      "pli/dsf_pli_more/src_R0015308.pli": "Unknown Architect",
+      "pli/dsf_pli_more/src_R0019934.pli": "Unknown Architect",
+      "pli/dsf_pli_more/src_R001N802.pli": "Unknown Architect"
+    },
+    "pli/zopeneditor_sample": {
+      "pli/zopeneditor_sample/PROVENANCE.md": "Unknown Architect",
+      "pli/zopeneditor_sample/PSAM1.pli": "DOUG STOUT",
+      "pli/zopeneditor_sample/PSAM1LIB.pli": "DOUG STOUT",
+      "pli/zopeneditor_sample/PSAM2.pli": "DOUG STOUT"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "pli"
+}

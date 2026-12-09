@@ -1,0 +1,80 @@
+{
+  "groups": {
+    "swift": {
+      "swift/SOURCES.md": "markdown"
+    },
+    "swift/alamofire": {
+      "swift/alamofire/AFError.swift": "swift",
+      "swift/alamofire/Alamofire.podspec": "swift",
+      "swift/alamofire/Package.swift": "swift",
+      "swift/alamofire/ParameterEncoder.swift": "swift",
+      "swift/alamofire/Request.swift": "swift",
+      "swift/alamofire/Response.swift": "swift",
+      "swift/alamofire/Session.swift": "swift"
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": "swift",
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": "swift",
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": "swift",
+      "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": "swift",
+      "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": "swift",
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": "swift",
+      "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": "swift",
+      "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": "swift",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": "swift",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": "swift",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": "swift",
+      "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": "swift"
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/LICENSE.txt": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": "swift",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": "swift"
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/LICENSE.txt": "swift",
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": "swift",
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": "swift",
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": "swift",
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": "swift",
+      "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": "swift",
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": "swift",
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": "swift",
+      "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": "swift",
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": "swift",
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": "swift",
+      "swift/swift_nio_core/Sources_NIO_Exports.swift": "swift",
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": "swift"
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": "swift",
+      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": "swift",
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": "swift",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": "swift",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "swift",
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "swift",
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": "swift",
+      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": "swift",
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": "swift",
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": "swift",
+      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": "swift",
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": "swift"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Folder Dominant Lang"
+  ],
+  "shard": "swift"
+}

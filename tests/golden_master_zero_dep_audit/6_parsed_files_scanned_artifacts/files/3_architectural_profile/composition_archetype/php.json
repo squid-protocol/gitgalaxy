@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": "Large Core Modules (2)",
+      "php/guzzle/CurlFactory.php": "Large Core Modules (3)",
+      "php/guzzle/CurlMultiHandler.php": "Large Core Modules (3)",
+      "php/guzzle/Middleware.php": "Callbacks & Closures Files",
+      "php/guzzle/Pool.php": "Large Core Modules (2)",
+      "php/guzzle/RequestException.php": "Interface Declarations Files",
+      "php/guzzle/StreamHandler.php": "Large Core Modules (2)"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": "Large Core Modules (3)",
+      "php/laravel_core/BladeCompiler.php": "Large Core Modules (3)",
+      "php/laravel_core/Collection.php": "Parameter Forwarders Files",
+      "php/laravel_core/Container.php": "Large Core Modules (3)",
+      "php/laravel_core/Facade.php": "Large Core Modules (3)",
+      "php/laravel_core/LICENSE.md": "Data / Markup / Trivial",
+      "php/laravel_core/Model.php": "Large Core Modules (3)",
+      "php/laravel_core/Router.php": "Large Core Modules (3)"
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": "Parameter Forwarders Files",
+      "php/laravel_validation_rules/LICENSE.md": "Data / Markup / Trivial"
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": "Large Core Modules (3)",
+      "php/magento2/AbstractModel.php": "Large Core Modules (3)",
+      "php/magento2/Application.php": "Encapsulated Accessors Files",
+      "php/magento2/Http.php": "Large Core Modules (2)",
+      "php/magento2/Interceptor.php": "Interface Declarations Files",
+      "php/magento2/LICENSE.txt": "Data / Markup / Trivial",
+      "php/magento2/Mysql.php": "Large Core Modules (3)",
+      "php/magento2/ObjectManager.php": "Parameter Forwarders Files"
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": "Large Core Modules (3)",
+      "php/symfony/ContainerBuilder.php": "Large Core Modules (2)",
+      "php/symfony/EventDispatcher.php": "Large Core Modules (2)",
+      "php/symfony/HttpKernel.php": "Large Core Modules (2)",
+      "php/symfony/Parser.php": "Large Core Modules (3)",
+      "php/symfony/Request.php": "Large Core Modules (3)",
+      "php/symfony/Router.php": "Large Core Modules (3)"
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": "Declarative / Non-Code"
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": "Declarative / Non-Code",
+      "php/wordpress/class-wp-query.php": "Large Core Modules (3)",
+      "php/wordpress/formatting.php": "Large Core Modules (3)",
+      "php/wordpress/functions.php": "Large Core Modules (3)",
+      "php/wordpress/license.txt": "Data / Markup / Trivial",
+      "php/wordpress/plugin.php": "Large Core Modules (3)",
+      "php/wordpress/wp-login.php": "Large Core Modules (3)",
+      "php/wordpress/wp-settings.php": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "php"
+}

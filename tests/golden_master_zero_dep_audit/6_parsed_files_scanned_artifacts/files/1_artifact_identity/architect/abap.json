@@ -1,0 +1,66 @@
+{
+  "groups": {
+    "abap": {
+      "abap/SOURCES.md": "Unknown Architect"
+    },
+    "abap/abap2xlsx": {
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_alv.clas.locals_def.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zcl_excel.clas.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zcl_excel_font.clas.testclasses.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zcl_excel_obsolete_func_wrap.clas.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zcl_excel_style.clas.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zif_excel_book_protection.intf.abap": "Unknown Architect",
+      "abap/abap2xlsx/src_zif_excel_sheet_printsettings.intf.abap": "Unknown Architect",
+      "abap/abap2xlsx/test_cl_excel_test.clas.abap": "Unknown Architect",
+      "abap/abap2xlsx/test_cl_excel_test.clas.testclasses.abap": "Unknown Architect"
+    },
+    "abap/abapGit": {
+      "abap/abapGit/package.devc.xml": "Unknown Architect",
+      "abap/abapGit/zabapgit.prog.abap": "Unknown Architect",
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": "Unknown Architect",
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": "Unknown Architect",
+      "abap/abapGit/zcl_abapgit_http_client.clas.abap": "Unknown Architect",
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": "Unknown Architect",
+      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": "Unknown Architect",
+      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": "Unknown Architect"
+    },
+    "abap/abapgit_objects_core": {
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.lzabapgit_paralleltop.abap": "Unknown Architect",
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.saplzabapgit_parallel.abap": "Unknown Architect",
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_package.abap": "Unknown Architect",
+      "abap/abapgit_objects_core/zabapgit_parallel.fugr.z_abapgit_serialize_parallel.abap": "Unknown Architect",
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": "Unknown Architect",
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": "Unknown Architect",
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": "Unknown Architect",
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.testclasses.abap": "Unknown Architect",
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": "Unknown Architect",
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.testclasses.abap": "Unknown Architect"
+    },
+    "abap/abapgit_ui_pages": {
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": "Unknown Architect",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": "Unknown Architect",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": "Unknown Architect",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": "Unknown Architect",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": "Unknown Architect",
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": "Unknown Architect",
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": "Unknown Architect",
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": "Unknown Architect",
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff.clas.abap": "Unknown Architect",
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "abap"
+}

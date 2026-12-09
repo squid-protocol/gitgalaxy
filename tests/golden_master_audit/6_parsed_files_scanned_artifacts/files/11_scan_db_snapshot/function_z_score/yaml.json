@@ -1,0 +1,292 @@
+{
+  "groups": {
+    "yaml/black_action": {
+      "yaml/black_action/action.yml": {
+        "black@50": 0.0
+      }
+    },
+    "yaml/moby_workflows": {
+      "yaml/moby_workflows/arm64.yml": {
+        "Check artifacts@67": -0.612,
+        "Create summary@180": -0.612,
+        "Create summary@285": -0.612,
+        "Install teststat@176": -0.612,
+        "Install teststat@281": -0.612,
+        "List artifacts@63": -0.612,
+        "Prepare reports@130": 1.633,
+        "Prepare reports@226": 1.633,
+        "Test daemon logs@246": 1.633,
+        "Test@126": -0.612,
+        "Test@219": -0.612
+      },
+      "yaml/moby_workflows/buildkit.yml": {
+        "Add binaries to PATH@338": -0.431,
+        "Add buildctl to binaries@233": -0.431,
+        "Build base image@210": -0.431,
+        "Build binaries@218": -0.431,
+        "BuildKit ref@113": -0.431,
+        "BuildKit ref@319": -0.431,
+        "Copy artifacts@238": -0.431,
+        "Docker info@206": -0.431,
+        "Env@190": -0.431,
+        "Moby - Init@194": -0.431,
+        "Prepare@296": 1.402,
+        "Prepare@88": 1.402,
+        "Test Prep@343": 3.235,
+        "Test@156": -0.431,
+        "Test@360": -0.431,
+        "Update daemon.json@141": -0.431,
+        "run@182": -0.431
+      },
+      "yaml/moby_workflows/ci.yml": {
+        "Check artifacts@126": 0.0,
+        "Check artifacts@63": 0.0,
+        "Create matrix@80": 0.0,
+        "List artifacts@122": 0.0,
+        "List artifacts@59": 0.0,
+        "Prepare@103": 0.0,
+        "Show matrix@86": 0.0
+      },
+      "yaml/moby_workflows/test.yml": {
+        "Build api module image@180": -0.447,
+        "Create matrix@115": 2.236,
+        "Create matrix@202": -0.447,
+        "Load dev image@158": -0.447,
+        "Prepare@224": -0.447,
+        "Prepare@50": 2.236,
+        "Show matrix@121": -0.447,
+        "Show matrix@208": -0.447,
+        "Validate swagger@184": -0.447,
+        "Validate@162": -0.447,
+        "run@170": -0.447,
+        "script@133": -0.447
+      },
+      "yaml/moby_workflows/validate-pr.yml": {
+        "Check changelog description@42": 1.581,
+        "Check release branch@81": 0.0,
+        "Missing `area/` label@21": 0.0,
+        "Missing `kind/` label@26": 0.0,
+        "OK@31": -1.581
+      },
+      "yaml/moby_workflows/windows-2022.yml": {
+        "run@25": 0.0
+      },
+      "yaml/moby_workflows/windows-2025.yml": {
+        "run@29": 0.0
+      }
+    },
+    "yaml/serenity_composite_actions": {
+      "yaml/serenity_composite_actions/cache-restore_action.yml": {
+        "@132": 0.0,
+        "@150": 0.0,
+        "@69": -0.913,
+        "@75": 1.826,
+        "@98": -0.913
+      },
+      "yaml/serenity_composite_actions/cache-save_action.yml": {
+        "@100": -0.577,
+        "@109": -0.577,
+        "@87": 1.732,
+        "run@59": -0.577
+      },
+      "yaml/serenity_composite_actions/setup_action.yml": {
+        "@16": -0.632,
+        "@47": 1.581,
+        "@52": 1.581,
+        "@59": -0.632,
+        "@83": -0.632,
+        "@91": -0.632,
+        "Enable KVM group perms@75": -0.632
+      }
+    },
+    "yaml/vscode_workflows": {
+      "yaml/vscode_workflows/api-proposal-version-check.yml": {
+        "Check for override comment@63": 0.931,
+        "Check for version changes@181": 1.432,
+        "Fail if version changed without override@293": -0.824,
+        "Get PR info@36": -1.074,
+        "Pass on override comment@168": -1.325,
+        "Post warning comment@242": 0.179,
+        "Re-run failed workflow on override@126": 0.68
+      },
+      "yaml/vscode_workflows/copilot-setup-steps.yml": {
+        "Create .build folder@114": -1.0,
+        "Create node_modules archive@106": -0.333,
+        "Download Electron and Playwright@137": 1.0,
+        "Download built-in extensions@128": -0.333,
+        "Extract node_modules cache@63": -0.333,
+        "Install build dependencies@67": 1.667,
+        "Install dependencies@84": 1.667,
+        "Prepare built-in extensions cache key@117": -1.0,
+        "Prepare node_modules cache key@53": -0.333,
+        "Setup system services@36": -1.0
+      },
+      "yaml/vscode_workflows/monaco-editor.yml": {
+        "Compile Editor Tests@93": -0.548,
+        "Compute node modules cache key@30": -0.548,
+        "Download Playwright@64": -0.548,
+        "Editor Distro & ESM@70": -0.548,
+        "Editor ESM sources check@73": -0.548,
+        "Execute npm@56": 1.826,
+        "Get npm cache directory path@40": 1.826,
+        "Install system dependencies@51": 1.826,
+        "Package Editor with Webpack@89": -0.548,
+        "Run Editor Tests@97": -0.548,
+        "Run Monaco Editor Checks@67": -0.548,
+        "Typings validation prep@77": -0.548,
+        "Typings validation@81": -0.548
+      },
+      "yaml/vscode_workflows/no-engineering-system-changes.yml": {
+        "Allow automated distro updates@24": 1.976,
+        "Check for engineering system changes@76": -0.395,
+        "Check if engineering systems were modified@14": -0.791,
+        "Prevent Copilot from modifying engineering systems@54": -0.395,
+        "Set control output variable@67": -0.395
+      },
+      "yaml/vscode_workflows/pr-darwin-test.yml": {
+        "Build integration tests@145": -1.13,
+        "Compile extensions for smoke tests@186": 0.0,
+        "Compile smoke tests@182": -1.13,
+        "Create .build folder@84": -1.13,
+        "Create node_modules archive@76": 0.0,
+        "Diagnostics after smoke test run@209": 0.0,
+        "Diagnostics before smoke test run@189": 0.0,
+        "Download Electron and Playwright@107": 2.261,
+        "Download built-in extensions@98": 0.0,
+        "Extract node_modules cache@44": 0.0,
+        "Install dependencies@48": 3.391,
+        "Prepare built-in extensions cache key@87": -1.13,
+        "Prepare node_modules cache key@34": 0.0,
+        "Transpile client and extensions@104": -1.13,
+        "🧪 Run integration tests (Browser, Webkit)@172": 0.0,
+        "🧪 Run integration tests (Electron)@167": 0.0,
+        "🧪 Run integration tests (Remote)@177": 0.0,
+        "🧪 Run smoke tests (Browser, Chromium)@199": 0.0,
+        "🧪 Run smoke tests (Electron)@194": 0.0,
+        "🧪 Run smoke tests (Remote)@204": 0.0,
+        "🧪 Run unit tests (Browser, Webkit)@138": 0.0,
+        "🧪 Run unit tests (Electron)@128": 0.0,
+        "🧪 Run unit tests (node.js)@133": 0.0
+      },
+      "yaml/vscode_workflows/pr-linux-cli-test.yml": {
+        "Check Rust versions@34": 0.0,
+        "Clippy lint@40": 0.0,
+        "Install Rust@21": 0.0,
+        "Set Rust version@27": 0.0,
+        "🧪 Run unit tests@44": 0.0
+      },
+      "yaml/vscode_workflows/pr-linux-test.yml": {
+        "Build integration tests@177": -1.023,
+        "Compile extensions for smoke tests@222": -0.076,
+        "Compile smoke tests@218": -1.023,
+        "Create .build folder@114": -1.023,
+        "Create node_modules archive@106": -0.076,
+        "Diagnostics after smoke test run (processes, max_user_watches, number of opened file handles)@253": -0.076,
+        "Diagnostics before smoke test run (processes, max_user_watches, number of opened file handles)@225": -0.076,
+        "Download Electron and Playwright@137": 1.819,
+        "Download built-in extensions@128": -0.076,
+        "Extract node_modules cache@63": -0.076,
+        "Install build dependencies@67": 2.767,
+        "Install dependencies@84": 2.767,
+        "Prepare built-in extensions cache key@117": -1.023,
+        "Prepare node_modules cache key@53": -0.076,
+        "Setup system services@34": -1.023,
+        "Transpile client and extensions@134": -1.023,
+        "🧪 Run integration tests (Browser, Chromium)@206": -0.076,
+        "🧪 Run integration tests (Electron)@199": -0.076,
+        "🧪 Run integration tests (Remote)@211": -0.076,
+        "🧪 Run smoke tests (Browser, Chromium)@241": -0.076,
+        "🧪 Run smoke tests (Electron)@234": -0.076,
+        "🧪 Run smoke tests (Remote)@246": -0.076,
+        "🧪 Run unit tests (Browser, Chromium)@170": -0.076,
+        "🧪 Run unit tests (Electron)@158": -0.076,
+        "🧪 Run unit tests (node.js)@165": -0.076
+      },
+      "yaml/vscode_workflows/pr-node-modules.yml": {
+        "Create node_modules archive@151": -0.548,
+        "Create node_modules archive@212": -0.548,
+        "Create node_modules archive@277": -0.548,
+        "Create node_modules archive@59": -0.548,
+        "Download built-in extensions@81": -0.548,
+        "Extract node_modules cache@33": -0.548,
+        "Install build dependencies@112": 1.603,
+        "Install build tools@37": 0.169,
+        "Install dependencies@129": 1.603,
+        "Install dependencies@184": 1.603,
+        "Install dependencies@248": 0.886,
+        "Install dependencies@41": 1.603,
+        "Prepare built-in extensions cache key@67": -1.265,
+        "Prepare node_modules cache key@102": -0.548,
+        "Prepare node_modules cache key@174": -0.548,
+        "Prepare node_modules cache key@23": -0.548,
+        "Prepare node_modules cache key@235": -1.265
+      },
+      "yaml/vscode_workflows/pr-win32-test.yml": {
+        "Build integration tests@157": -1.349,
+        "Compile extensions for smoke tests@223": 0.184,
+        "Compile smoke tests@218": -1.349,
+        "Create .build folder@91": -1.349,
+        "Create node_modules archive@81": 0.184,
+        "Diagnostics after integration test runs@206": 0.184,
+        "Diagnostics after smoke test run@245": 0.184,
+        "Diagnostics before integration test runs@182": 0.184,
+        "Diagnostics before smoke test run@212": 0.184,
+        "Download Electron and Playwright@117": 1.717,
+        "Download built-in extensions@107": 0.184,
+        "Extract node_modules cache@47": 0.184,
+        "Install dependencies@52": 3.25,
+        "Prepare built-in extensions cache key@95": -1.349,
+        "Prepare node_modules cache key@34": -1.349,
+        "Transpile client and extensions@113": -1.349,
+        "🧪 Run integration tests (Browser, Chromium)@194": 0.184,
+        "🧪 Run integration tests (Electron)@188": 0.184,
+        "🧪 Run integration tests (Remote)@200": 0.184,
+        "🧪 Run smoke tests (Browser, Chromium)@233": 0.184,
+        "🧪 Run smoke tests (Electron)@227": 0.184,
+        "🧪 Run smoke tests (Remote)@239": 0.184,
+        "🧪 Run unit tests (Browser, Chromium)@149": 0.184,
+        "🧪 Run unit tests (Electron)@137": 0.184,
+        "🧪 Run unit tests (node.js)@143": 0.184
+      },
+      "yaml/vscode_workflows/pr.yml": {
+        "Check cyclic dependencies@85": -0.887,
+        "Compile & Hygiene@80": -0.887,
+        "Create node_modules archive@68": -0.099,
+        "Extract node_modules cache@42": -0.099,
+        "Install build tools@46": 0.69,
+        "Install dependencies@50": 2.266,
+        "Prepare node_modules cache key@32": -0.099,
+        "Type check /build/ scripts@76": -0.887
+      },
+      "yaml/vscode_workflows/screenshot-test.yml": {
+        "Build vite@49": -0.44,
+        "Capture screenshots@56": -0.44,
+        "Compare screenshots@59": -0.44,
+        "Install Playwright Chromium@53": -0.44,
+        "Install build dependencies@41": -0.44,
+        "Install build/vite dependencies@45": -0.08,
+        "Install dependencies@34": -0.44,
+        "Prepare explorer artifact@67": -0.08,
+        "Set check title@90": 2.798
+      },
+      "yaml/vscode_workflows/sessions-e2e.yml": {
+        "Install E2E test dependencies@49": -0.408,
+        "Install Playwright browsers@53": -0.408,
+        "Install build dependencies@42": -0.408,
+        "Install build tools@32": 2.449,
+        "Install dependencies@35": -0.408,
+        "Run Sessions E2E tests@56": -0.408,
+        "Transpile sources@46": -0.408
+      },
+      "yaml/vscode_workflows/telemetry.yml": {
+        "@18": 0.0
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Z-Score"
+  ],
+  "shard": "yaml"
+}

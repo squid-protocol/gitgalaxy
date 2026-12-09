@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": 10
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": 5
+    },
+    "javascript/jquery": {
+      "javascript/jquery/ajax.js": 337,
+      "javascript/jquery/buildFragment.js": 78,
+      "javascript/jquery/core.js": 127,
+      "javascript/jquery/css.js": 150,
+      "javascript/jquery/deferred.js": 74,
+      "javascript/jquery/event.js": 350,
+      "javascript/jquery/tokenize.js": 43
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 3,
+      "javascript/node_tls_security_tests/test-https-host-headers.js": 12,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 12
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": 6,
+      "javascript/react/ReactFiberBeginWork.js": 755,
+      "javascript/react/ReactFiberWorkLoop.js": 1021,
+      "javascript/react/ReactFlightServer.js": 1349,
+      "javascript/react/build.js": 43
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": 22
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": 261,
+      "javascript/threejs/Editor.js": 202,
+      "javascript/threejs/GLTFLoader.js": 1061,
+      "javascript/threejs/Matrix4.js": 520,
+      "javascript/threejs/WebGLProgram.js": 117,
+      "javascript/threejs/WebGLRenderer.js": 828
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "javascript"
+}

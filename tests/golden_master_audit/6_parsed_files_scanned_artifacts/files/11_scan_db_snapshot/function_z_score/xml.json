@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": {
+        "canCrudAccountCreatePositive@6": -0.392,
+        "canCrudAccountDeletePositive@54": -0.392,
+        "canCrudAccountReadPositive@22": -0.392,
+        "canCrudAccountUpdatePositive@38": -0.392,
+        "canCrudCreateAccountPositive@14": -0.392,
+        "canCrudDestroyAccountPositive@62": -0.392,
+        "canCrudEditAccountPositive@46": -0.392,
+        "canCrudReadAccountPositive@30": -0.392,
+        "getBulkFLSAccessibleWithAccountPositive@86": 2.55,
+        "getBulkFLSAccessibleWithAccountPositiveWithNegativeResults@101": -0.392,
+        "getBulkFLSUpdatableWithAccountPositive@120": 2.55,
+        "getBulkFLSUpdatableWithAccountPositiveWithNegativeResults@135": -0.392,
+        "getFLSofAccountIDNegative@78": -0.392,
+        "getFLSofAccountNamePositive@70": -0.392,
+        "memoizedFLSMDCcomparesAccesibleToUpdatable@154": -0.392
+      },
+      "xml/apex/IterationRecipes_Tests.cls": {
+        "testIterableApiClientRecipeNegativeWhenRecordPageRequestFails@46": 0.0,
+        "testIterableApiClientRecipePositive@19": 0.0,
+        "testIterateOnAccountListPositive@6": 0.0
+      },
+      "xml/apex/ListSortingRecipes_Tests.cls": {
+        "testASCComparatorException@95": 0.0,
+        "testSortAccountsByNumberOfEmployees@118": 0.0,
+        "testSortAccountsByShippingCountry@35": 0.0,
+        "testSortAccountsByShippingCountryInDescending@65": 0.0
+      }
+    },
+    "xml/powertoys": {
+      "xml/powertoys/MainWindow.xaml.cs": {
+        "Grid_MouseMove@28": 1.414,
+        "MainWindow@20": -0.707,
+        "MyHitTestResult@99": -0.707
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Z-Score"
+  ],
+  "shard": "xml"
+}

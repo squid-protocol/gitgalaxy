@@ -1,0 +1,62 @@
+{
+  "groups": {
+    "pli/dsf_cics_admin": {
+      "pli/dsf_cics_admin/R0010301.pli": [
+        "call:pli/dsf_cics_admin/R0010420.pli",
+        "call:pli/dsf_cics_admin/R0010426.pli"
+      ],
+      "pli/dsf_cics_admin/R0010420.pli": [
+        "call:pli/dsf_cics_admin/R0010422.pli",
+        "call:pli/dsf_cics_admin/R0010423.pli",
+        "call:pli/dsf_cics_admin/R0010424.pli",
+        "call:pli/dsf_cics_admin/R0010425.pli",
+        "call:pli/dsf_cics_admin/R0010427.pli"
+      ],
+      "pli/dsf_cics_admin/R0010421.pli": [
+        "call:pli/dsf_cics_admin/R0010301.pli",
+        "call:pli/dsf_cics_admin/R0010420.pli"
+      ],
+      "pli/dsf_cics_admin/R0010422.pli": [
+        "call:pli/dsf_cics_admin/R0010301.pli",
+        "call:pli/dsf_cics_admin/R0010420.pli"
+      ],
+      "pli/dsf_cics_admin/R0010423.pli": [
+        "call:pli/dsf_cics_admin/R0010301.pli",
+        "call:pli/dsf_cics_admin/R0010420.pli"
+      ],
+      "pli/dsf_cics_admin/R0010424.pli": [
+        "call:pli/dsf_cics_admin/R0010301.pli",
+        "call:pli/dsf_cics_admin/R0010420.pli"
+      ],
+      "pli/dsf_cics_admin/R0010425.pli": [
+        "call:pli/dsf_cics_admin/R0010301.pli",
+        "call:pli/dsf_cics_admin/R0010420.pli"
+      ],
+      "pli/dsf_cics_admin/R0010426.pli": [
+        "call:pli/dsf_cics_admin/R0010301.pli"
+      ]
+    },
+    "pli/dsf_pli_more": {
+      "pli/dsf_pli_more/src_A0010301.pli": [
+        "call:pli/dsf_cics_admin/R0010420.pli",
+        "call:pli/dsf_cics_admin/R0010426.pli"
+      ]
+    },
+    "pli/zopeneditor_sample": {
+      "pli/zopeneditor_sample/PSAM1.pli": [
+        "call:pli/zopeneditor_sample/PSAM2.pli",
+        "fcall:pli/zopeneditor_sample/PSAM2.pli"
+      ],
+      "pli/zopeneditor_sample/PSAM1LIB.pli": [
+        "call:pli/zopeneditor_sample/PSAM2.pli",
+        "fcall:pli/zopeneditor_sample/PSAM2.pli"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "pli"
+}

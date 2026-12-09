@@ -1,0 +1,20 @@
+{
+  "items": {
+    "cpp/NVDA/CODE_OF_CONDUCT.md": "c305bb53e9e6",
+    "cpp/NVDA/braille.py": "c3b84372ee0f",
+    "cpp/godot/editor_node.h": "a242170ca81d",
+    "cpp/godot/main.h": "5fa2e5030742",
+    "cpp/godot/node.h": "d38ed3e9c2c8",
+    "cpp/godot/object.h": "112a16a45a07",
+    "cpp/godot/rendering_server_default.h": "631c2b1ead11",
+    "cpp/godot/variant.h": "e32b479caf5f",
+    "cpp/powertoys/FancyZones.h": "555209031f41",
+    "cpp/powertoys/powertoy_module.h": "7309e59a9d0b"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "cpp"
+}

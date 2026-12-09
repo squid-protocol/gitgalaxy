@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": "file_cluster_4",
+      "php/guzzle/CurlFactory.php": "file_cluster_4",
+      "php/guzzle/CurlMultiHandler.php": "file_cluster_16",
+      "php/guzzle/Middleware.php": "file_cluster_10",
+      "php/guzzle/Pool.php": "file_cluster_15",
+      "php/guzzle/RequestException.php": "file_cluster_11",
+      "php/guzzle/StreamHandler.php": "file_cluster_4"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": "file_cluster_15",
+      "php/laravel_core/BladeCompiler.php": "file_cluster_12",
+      "php/laravel_core/Collection.php": "file_cluster_15",
+      "php/laravel_core/Container.php": "file_cluster_16",
+      "php/laravel_core/Facade.php": "file_cluster_11",
+      "php/laravel_core/LICENSE.md": "Static: Literature & Documentation",
+      "php/laravel_core/Model.php": "file_cluster_15",
+      "php/laravel_core/Router.php": "file_cluster_15"
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": "file_cluster_11",
+      "php/laravel_validation_rules/LICENSE.md": "Static: Literature & Documentation"
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": "file_cluster_15",
+      "php/magento2/AbstractModel.php": "file_cluster_16",
+      "php/magento2/Application.php": "file_cluster_16",
+      "php/magento2/Http.php": "file_cluster_12",
+      "php/magento2/Interceptor.php": "file_cluster_11",
+      "php/magento2/LICENSE.txt": "Static: Literature & Documentation",
+      "php/magento2/Mysql.php": "file_cluster_4",
+      "php/magento2/ObjectManager.php": "file_cluster_11"
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": "file_cluster_4",
+      "php/symfony/ContainerBuilder.php": "file_cluster_4",
+      "php/symfony/EventDispatcher.php": "file_cluster_6",
+      "php/symfony/HttpKernel.php": "file_cluster_9",
+      "php/symfony/Parser.php": "file_cluster_6",
+      "php/symfony/Request.php": "file_cluster_4",
+      "php/symfony/Router.php": "file_cluster_15"
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": "file_cluster_2"
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": "file_cluster_2",
+      "php/wordpress/class-wp-query.php": "file_cluster_4",
+      "php/wordpress/formatting.php": "file_cluster_4",
+      "php/wordpress/functions.php": "file_cluster_4",
+      "php/wordpress/license.txt": "Static: Literature & Documentation",
+      "php/wordpress/plugin.php": "file_cluster_15",
+      "php/wordpress/wp-login.php": "file_cluster_8",
+      "php/wordpress/wp-settings.php": "file_cluster_2"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "php"
+}

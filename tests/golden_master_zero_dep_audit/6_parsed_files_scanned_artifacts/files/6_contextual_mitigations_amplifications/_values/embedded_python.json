@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": "None Detected"
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/pio_programs.py": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "embedded_python"
+}

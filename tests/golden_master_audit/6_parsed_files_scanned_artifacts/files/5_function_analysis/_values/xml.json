@@ -1,0 +1,405 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": []
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": [
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 99,
+          "Function Name": "getBulkFLSAccessibleWithAccountPositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 86,
+          "Structural Impact": 2.7
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "100.0%",
+          "End Line": 133,
+          "Function Name": "getBulkFLSUpdatableWithAccountPositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 120,
+          "Structural Impact": 2.7
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 118,
+          "Function Name": "getBulkFLSAccessibleWithAccountPositiveWithNegativeResults",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 18,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 101,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 152,
+          "Function Name": "getBulkFLSUpdatableWithAccountPositiveWithNegativeResults",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 18,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 135,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 165,
+          "Function Name": "memoizedFLSMDCcomparesAccesibleToUpdatable",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 154,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 12,
+          "Function Name": "canCrudAccountCreatePositive",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 20,
+          "Function Name": "canCrudCreateAccountPositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 14,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 28,
+          "Function Name": "canCrudAccountReadPositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 22,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 36,
+          "Function Name": "canCrudReadAccountPositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 30,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 44,
+          "Function Name": "canCrudAccountUpdatePositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 38,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 52,
+          "Function Name": "canCrudEditAccountPositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 46,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 60,
+          "Function Name": "canCrudAccountDeletePositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 54,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 68,
+          "Function Name": "canCrudDestroyAccountPositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 62,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 76,
+          "Function Name": "getFLSofAccountNamePositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 70,
+          "Structural Impact": 1.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 84,
+          "Function Name": "getFLSofAccountIDNegative",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 7,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 78,
+          "Structural Impact": 1.4
+        }
+      ],
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": [],
+      "xml/apex/IterationRecipes_Tests.cls": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 72,
+          "Function Name": "testIterableApiClientRecipeNegativeWhenRecordPageRequestFails",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 27,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 46,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 44,
+          "Function Name": "testIterableApiClientRecipePositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 26,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 19,
+          "Structural Impact": 2.0
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 17,
+          "Function Name": "testIterateOnAccountListPositive",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 1.5
+        }
+      ],
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": [],
+      "xml/apex/LICENSE.md": [],
+      "xml/apex/ListSortingRecipes_Tests.cls": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 116,
+          "Function Name": "testASCComparatorException",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 22,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 95,
+          "Structural Impact": 2.0
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 63,
+          "Function Name": "testSortAccountsByShippingCountry",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 29,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 35,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 93,
+          "Function Name": "testSortAccountsByShippingCountryInDescending",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 29,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 65,
+          "Structural Impact": 1.5
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 148,
+          "Function Name": "testSortAccountsByNumberOfEmployees",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 31,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 118,
+          "Structural Impact": 1.5
+        }
+      ],
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": []
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": [],
+      "xml/jenkins/XStreamDOMTest.data1.xml": [],
+      "xml/jenkins/XStreamDOMTest.data2.xml": [],
+      "xml/jenkins/excludesFilter.xml": []
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": []
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": [],
+      "xml/odoo/views/test_orm_views.xml": [],
+      "xml/odoo/views/views.xml": []
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": [],
+      "xml/powertoys/MainWindow.xaml.cs": [
+        {
+          "Control Flow Branches": 6,
+          "Control Flow Ratio": "75.0%",
+          "End Line": 97,
+          "Function Name": "Grid_MouseMove",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 70,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 28,
+          "Structural Impact": 15.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 106,
+          "Function Name": "MyHitTestResult",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 8,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 99,
+          "Structural Impact": 1.8
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 23,
+          "Function Name": "MainWindow",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 4,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 20,
+          "Structural Impact": 1.2
+        }
+      ]
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": []
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": []
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": []
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "xml"
+}

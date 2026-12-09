@@ -1,0 +1,43 @@
+{
+  "groups": {
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": "19 instances"
+    },
+    "c/cpython": {
+      "c/cpython/ceval.c": "250 instances",
+      "c/cpython/compile.c": "157 instances",
+      "c/cpython/dictobject.c": "571 instances",
+      "c/cpython/frameobject.c": "139 instances",
+      "c/cpython/gc.c": "126 instances",
+      "c/cpython/object.c": "144 instances",
+      "c/cpython/typeobject.c": "764 instances"
+    },
+    "c/doom": {
+      "c/doom/d_main.c": "145 instances",
+      "c/doom/i_system.c": "2 instances",
+      "c/doom/m_fixed.c": "1 instances",
+      "c/doom/p_mobj.c": "167 instances",
+      "c/doom/r_bsp.c": "74 instances",
+      "c/doom/w_wad.c": "72 instances",
+      "c/doom/z_zone.c": "56 instances"
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": "241 instances",
+      "c/micropython/emitnative.c": "96 instances",
+      "c/micropython/gc.c": "112 instances",
+      "c/micropython/objtype.c": "88 instances",
+      "c/micropython/vfs.c": "41 instances",
+      "c/micropython/vm.c": "93 instances"
+    },
+    "c/sqlite": {
+      "c/sqlite/lemon.c": "1616 instances",
+      "c/sqlite/parse.y": "215 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "c"
+}

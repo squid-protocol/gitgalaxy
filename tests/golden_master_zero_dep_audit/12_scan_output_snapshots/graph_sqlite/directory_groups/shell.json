@@ -1,0 +1,25 @@
+{
+  "items": {
+    "shell": "0c22639c03c6",
+    "shell/ansible": "b95dcec66ca5",
+    "shell/brew": "4bbb71b943a4",
+    "shell/curl": "4a1ed7b36a6a",
+    "shell/darwin-xnu": "f4fb0d882e9e",
+    "shell/freebsd-src": "79202fdb4020",
+    "shell/freebsd_sysbuild": "da78060c8a0a",
+    "shell/haiku": "62718ac07de9",
+    "shell/illumos-gate": "fd64193010eb",
+    "shell/kubernetes": "47ce3dd0c8f0",
+    "shell/linux": "83567c8daa8f",
+    "shell/moby": "c62a23441b24",
+    "shell/reactos": "8a37d526a0c4",
+    "shell/serenity": "cbc482d49edc",
+    "shell/sqlite": "18f7f16035f7"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "shell"
+}

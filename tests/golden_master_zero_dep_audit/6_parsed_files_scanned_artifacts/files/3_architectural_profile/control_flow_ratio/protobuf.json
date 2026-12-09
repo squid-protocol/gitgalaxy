@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "protobuf": {
+      "protobuf/SOURCES.md": "0.0%"
+    },
+    "protobuf/baseline": {
+      "protobuf/baseline/control.proto": "0.0%"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Control Flow Ratio"
+  ],
+  "shard": "protobuf"
+}

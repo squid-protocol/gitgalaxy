@@ -1,0 +1,121 @@
+{
+  "groups": {
+    "r": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "r/SOURCES.md"
+      ]
+    },
+    "r/dplyr_package": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "6.74%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "39.21%",
+        "Error & Exception Exposure": "23.29%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.88%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "19.19%",
+        "Tech Debt Exposure": "48.52%",
+        "Testing Exposure": "31.41%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 991.74,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "6.2%",
+        "file_cluster_15": "50.0%",
+        "file_cluster_2": "18.8%",
+        "file_cluster_4": "18.8%",
+        "file_cluster_9": "6.2%"
+      },
+      "File Count": 16,
+      "Files": [
+        "r/dplyr_package/LICENSE.md",
+        "r/dplyr_package/across.R",
+        "r/dplyr_package/all-equal.R",
+        "r/dplyr_package/arrange.R",
+        "r/dplyr_package/bind-cols.R",
+        "r/dplyr_package/bind-rows.R",
+        "r/dplyr_package/by.R",
+        "r/dplyr_package/case-match.R",
+        "r/dplyr_package/case-when.R",
+        "r/dplyr_package/coalesce.R",
+        "r/dplyr_package/colwise-arrange.R",
+        "r/dplyr_package/colwise-distinct.R",
+        "r/dplyr_package/colwise-filter.R",
+        "r/dplyr_package/colwise-funs.R",
+        "r/dplyr_package/colwise-group-by.R",
+        "r/dplyr_package/colwise-mutate.R"
+      ]
+    },
+    "r/rlang_package": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "9.41%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "40.81%",
+        "Error & Exception Exposure": "34.44%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.88%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "28.1%",
+        "Tech Debt Exposure": "62.51%",
+        "Testing Exposure": "50.78%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2583.16,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "6.2%",
+        "file_cluster_12": "6.2%",
+        "file_cluster_15": "75.0%",
+        "file_cluster_4": "6.2%",
+        "file_cluster_6": "6.2%"
+      },
+      "File Count": 16,
+      "Files": [
+        "r/rlang_package/LICENSE.md",
+        "r/rlang_package/aaa-topics.R",
+        "r/rlang_package/aaa.R",
+        "r/rlang_package/arg.R",
+        "r/rlang_package/attr.R",
+        "r/rlang_package/bytes.R",
+        "r/rlang_package/c-lib.R",
+        "r/rlang_package/call.R",
+        "r/rlang_package/cnd-abort.R",
+        "r/rlang_package/cnd-entrace.R",
+        "r/rlang_package/cnd-handlers.R",
+        "r/rlang_package/cnd-last.R",
+        "r/rlang_package/cnd-message.R",
+        "r/rlang_package/cnd-signal.R",
+        "r/rlang_package/cnd.R",
+        "r/rlang_package/deparse.R"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "r"
+}

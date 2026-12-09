@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "ada": {
+      "ada/PROVENANCE.md": "Data / Markup / Trivial",
+      "ada/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "ada/alire": {
+      "ada/alire/LICENSE.txt": "Data / Markup / Trivial",
+      "ada/alire/alire-conditional_trees.adb": "Large Core Modules (3)",
+      "ada/alire/alire-crate_configuration.adb": "Large Core Modules (3)",
+      "ada/alire/alire-dependencies-states.ads": "Parameter Forwarders Files",
+      "ada/alire/alire-directories.adb": "Large Core Modules (3)",
+      "ada/alire/alire-index_on_disk-loading.adb": "Large Core Modules (3)",
+      "ada/alire/alire-origins.adb": "Large Core Modules (3)",
+      "ada/alire/alire-properties-configurations.adb": "Compute Cores Files",
+      "ada/alire/alire-publish.adb": "Compute Cores Files",
+      "ada/alire/alire-releases.adb": "Large Core Modules (3)",
+      "ada/alire/alire-releases.ads": "Parameter Forwarders Files",
+      "ada/alire/alire-roots-editable.adb": "Large Core Modules (3)",
+      "ada/alire/alire-roots.adb": "Large Core Modules (3)",
+      "ada/alire/alire-roots.ads": "Parameter Forwarders Files",
+      "ada/alire/alire-solutions-diffs.adb": "Large Core Modules (3)",
+      "ada/alire/alire-solutions.adb": "Compute Cores Files",
+      "ada/alire/alire-solutions.ads": "Compute Cores Files",
+      "ada/alire/alire-solver.adb": "Large Core Modules (3)",
+      "ada/alire/alire-test-runner.adb": "Large Core Modules (3)",
+      "ada/alire/alire-toml_index.adb": "Large Core Modules (3)",
+      "ada/alire/alire-toolchains.adb": "Large Core Modules (3)",
+      "ada/alire/alire-user_pins.adb": "Large Core Modules (3)",
+      "ada/alire/alire-vcss-git.adb": "Large Core Modules (3)",
+      "ada/alire/alr-commands-init.adb": "Large Core Modules (3)",
+      "ada/alire/alr-commands-self_update.adb": "Compute Cores Files",
+      "ada/alire/alr-commands-show.adb": "Many-Argument Workhorses Files",
+      "ada/alire/alr-commands.adb": "Large Core Modules (3)"
+    },
+    "ada/functional": {
+      "ada/functional/functional-either.adb": "Compute Cores Files",
+      "ada/functional/functional-either.ads": "Declarative / Non-Code",
+      "ada/functional/functional-option.adb": "Compute Cores Files",
+      "ada/functional/functional-option.ads": "Declarative / Non-Code",
+      "ada/functional/functional-result.adb": "Compute Cores Files",
+      "ada/functional/functional-result.ads": "Declarative / Non-Code",
+      "ada/functional/functional-scoped.adb": "Large Core Modules (2)",
+      "ada/functional/functional-scoped.ads": "Declarative / Non-Code",
+      "ada/functional/functional-try-map_to_result.adb": "Large Core Modules (2)",
+      "ada/functional/functional-try-map_to_result.ads": "Declarative / Non-Code",
+      "ada/functional/functional-try-map_to_result_with_param.adb": "Large Core Modules (2)",
+      "ada/functional/functional-try-map_to_result_with_param.ads": "Declarative / Non-Code",
+      "ada/functional/functional-try-to_option.adb": "Large Core Modules (2)",
+      "ada/functional/functional-try-to_option.ads": "Declarative / Non-Code",
+      "ada/functional/functional-try-to_result.adb": "Large Core Modules (2)",
+      "ada/functional/functional-try-to_result.ads": "Parameter Forwarders Files",
+      "ada/functional/functional-try.adb": "Large Core Modules (2)",
+      "ada/functional/functional-try.ads": "Parameter Forwarders Files",
+      "ada/functional/functional.ads": "Data / Markup / Trivial",
+      "ada/functional/functional_tests_config.ads": "Declarative / Non-Code",
+      "ada/functional/test_framework.adb": "Interface Declarations Files",
+      "ada/functional/test_framework.ads": "Declarative / Non-Code",
+      "ada/functional/test_try_map_to_result.adb": "Large Core Modules (3)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "ada"
+}

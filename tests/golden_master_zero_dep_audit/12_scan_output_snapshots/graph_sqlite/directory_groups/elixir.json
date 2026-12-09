@@ -1,0 +1,14 @@
+{
+  "items": {
+    "elixir": "07585115fcf4",
+    "elixir/elixir_stdlib": "22288552947c",
+    "elixir/elixir_tests": "2429fb132729",
+    "elixir/phoenix_framework": "6384408ef71c"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "elixir"
+}

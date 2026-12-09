@@ -1,0 +1,85 @@
+{
+  "items": {
+    "kotlin": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "kotlin/okhttp": {
+      "avg_exposures": {
+        "api_exposure": 0.54,
+        "churn": 0.0,
+        "cognitive_load": 8.28,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 8.13,
+        "safety_score": 23.9,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 42.86,
+        "state_flux": 35.46,
+        "tech_debt": 32.1,
+        "verification": 13.1
+      },
+      "file_count": 7,
+      "total_mass": 240.96
+    },
+    "kotlin/retrofit_kotlin": {
+      "avg_exposures": {
+        "api_exposure": 0.33,
+        "churn": 0.0,
+        "cognitive_load": 9.43,
+        "concurrency": 21.65,
+        "dead_code": 0.0,
+        "documentation": 89.31,
+        "safety_score": 27.5,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.06,
+        "state_flux": 7.51,
+        "tech_debt": 47.05,
+        "verification": 2.22
+      },
+      "file_count": 17,
+      "total_mass": 332.2
+    },
+    "kotlin/spring_boot_kotlin": {
+      "avg_exposures": {
+        "api_exposure": 0.34,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 80.0,
+        "safety_score": 25.26,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.67,
+        "state_flux": 2.42,
+        "tech_debt": 44.69,
+        "verification": 2.16
+      },
+      "file_count": 15,
+      "total_mass": 190.68
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "kotlin"
+}

@@ -1,0 +1,407 @@
+{
+  "groups": {
+    "livecode": {
+      "livecode/SOURCES.md": {}
+    },
+    "livecode/livecode": {
+      "livecode/livecode/_clipboard_private_setter.livecodescript": {
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/_commandname.livecodescript": {
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/_log.livecodescript": {
+        "Encapsulated Accessors": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2
+      },
+      "livecode/livecode/accountsignupcardbehavior.livecodescript": {
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/accountsignuppasswordfieldbehaviorbuttonbehavior.livecodescript": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/arithmetic-commands.livecodescript": {
+        "Encapsulated Accessors": 4,
+        "Interface Declarations": 4,
+        "Stateful Encapsulated Methods": 1
+      },
+      "livecode/livecode/arithmetic.lcb": {},
+      "livecode/livecode/array.lcb": {},
+      "livecode/livecode/array.livecodescript": {
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 2,
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 1,
+        "Stateful Encapsulated Methods": 5
+      },
+      "livecode/livecode/assert.lcb": {
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 1
+      },
+      "livecode/livecode/assign-ops.lcb": {
+        "I/O & Config Routines": 2
+      },
+      "livecode/livecode/automaticactivationactivationgroupbehavior.livecodescript": {
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 2
+      },
+      "livecode/livecode/automaticactivationactivationinputpassfieldbehavior.livecodescript": {
+        "I/O & Config Routines": 1
+      },
+      "livecode/livecode/automaticactivationbackgroundgroupbehavior.livecodescript": {
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/automaticactivationcardbehavior.livecodescript": {
+        "I/O & Config Routines": 1
+      },
+      "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": {
+        "Interface Declarations": 3
+      },
+      "livecode/livecode/background-pattern-scroll.livecodescript": {
+        "I/O & Config Routines": 1
+      },
+      "livecode/livecode/basic.livecodescript": {
+        "I/O & Config Routines": 6,
+        "Interface Declarations": 2
+      },
+      "livecode/livecode/binary.lcb": {},
+      "livecode/livecode/bitwise.lcb": {},
+      "livecode/livecode/bom.livecodescript": {
+        "I/O & Config Routines": 3
+      },
+      "livecode/livecode/builder_tool.livecodescript": {
+        "Compute Cores": 3,
+        "Parameter Forwarders": 1
+      },
+      "livecode/livecode/builder_utilities.livecodescript": {
+        "Compute Cores": 6,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 3,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 42,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 16,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 4,
+        "Type Conversions": 3
+      },
+      "livecode/livecode/button.livecodescript": {
+        "I/O & Config Routines": 4
+      },
+      "livecode/livecode/byte.lcb": {},
+      "livecode/livecode/bytecode.lcb": {
+        "Encapsulated Accessors": 2
+      },
+      "livecode/livecode/canvas.livecodescript": {
+        "I/O & Config Routines": 4
+      },
+      "livecode/livecode/case-senstive-db-type.livecodescript": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2
+      },
+      "livecode/livecode/char.lcb": {},
+      "livecode/livecode/char.livecodescript": {
+        "Encapsulated Accessors": 2,
+        "I/O & Config Routines": 7,
+        "Stateful Encapsulated Methods": 1
+      },
+      "livecode/livecode/clipmessages.livecodescript": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 4
+      },
+      "livecode/livecode/code.livecodescript": {
+        "I/O & Config Routines": 2
+      },
+      "livecode/livecode/codeunit.lcb": {},
+      "livecode/livecode/combine.livecodescript": {
+        "I/O & Config Routines": 5
+      },
+      "livecode/livecode/compound.livecodescript": {
+        "Interface Declarations": 4
+      },
+      "livecode/livecode/connect.livecodescript": {
+        "Interface Declarations": 2
+      },
+      "livecode/livecode/constants.livecodescript": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/dashes.livecodescript": {
+        "Interface Declarations": 3
+      },
+      "livecode/livecode/date.lcb": {},
+      "livecode/livecode/datetime.livecodescript": {
+        "I/O & Config Routines": 1,
+        "Type Conversions": 1
+      },
+      "livecode/livecode/db_getters.livecodescript": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "livecode/livecode/default-values.lcb": {
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 9
+      },
+      "livecode/livecode/docs_builder.livecodescript": {
+        "Compute Cores": 3,
+        "Encapsulated Accessors": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 3,
+        "Stateful Encapsulated Methods": 7,
+        "Type Conversions": 1
+      },
+      "livecode/livecode/docsparser.livecodescript": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2
+      },
+      "livecode/livecode/dynamic-call.lcb": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 2
+      },
+      "livecode/livecode/edition_utilities.livecodescript": {
+        "Compute Cores": 3,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2
+      },
+      "livecode/livecode/encoding.lcb": {},
+      "livecode/livecode/encrypt.livecodescript": {
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 2,
+        "Stateful Encapsulated Methods": 1
+      },
+      "livecode/livecode/engine.livecodescript": {
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 7,
+        "Parameter Forwarders": 1
+      },
+      "livecode/livecode/engine_builder.livecodescript": {
+        "Encapsulated Accessors": 12,
+        "Many-Argument Workhorses": 1,
+        "Stateful Encapsulated Methods": 6
+      },
+      "livecode/livecode/ext-urls.livecodescript": {
+        "I/O & Config Routines": 4
+      },
+      "livecode/livecode/file.lcb": {},
+      "livecode/livecode/filters.livecodescript": {
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 13,
+        "Stateful Encapsulated Methods": 1
+      },
+      "livecode/livecode/foreign-aggregate.lcb": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/foreign-binding.lcb": {
+        "Encapsulated Accessors": 4,
+        "I/O & Config Routines": 2
+      },
+      "livecode/livecode/foreign.lcb": {},
+      "livecode/livecode/getstartedgetstartedstatusgroupbehavior.livecodescript": {
+        "Parameter Forwarders": 1
+      },
+      "livecode/livecode/infinity.livecodescript": {
+        "I/O & Config Routines": 1
+      },
+      "livecode/livecode/installer_utilities.livecodescript": {
+        "Compute Cores": 3,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 8,
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 4,
+        "Stateful Encapsulated Methods": 28
+      },
+      "livecode/livecode/installeruiconfirmcardbehavior.livecodescript": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/installeruicustomizecardbehavior.livecodescript": {
+        "Compute Cores": 1,
+        "Interface Declarations": 2
+      },
+      "livecode/livecode/installeruicustomizechangelocationbuttonbehavior.livecodescript": {
+        "I/O & Config Routines": 1,
+        "State Mutators": 1
+      },
+      "livecode/livecode/installeruifinishcardbehavior.livecodescript": {
+        "I/O & Config Routines": 3
+      },
+      "livecode/livecode/installeruiinstallcardbehavior.livecodescript": {
+        "Compute Cores": 4,
+        "Defensive Guards": 1,
+        "Interface Declarations": 2
+      },
+      "livecode/livecode/installeruilicensecardbehavior.livecodescript": {
+        "Interface Declarations": 2
+      },
+      "livecode/livecode/invoke.lcb": {
+        "Encapsulated Accessors": 1,
+        "Interface Declarations": 2
+      },
+      "livecode/livecode/item.lcb": {},
+      "livecode/livecode/iterator.lcb": {
+        "I/O & Config Routines": 1
+      },
+      "livecode/livecode/java.lcb": {
+        "Parameter Forwarders": 7
+      },
+      "livecode/livecode/java.livecodescript": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/lexical-scoping.lcb": {
+        "I/O & Config Routines": 2
+      },
+      "livecode/livecode/line.lcb": {},
+      "livecode/livecode/list.lcb": {},
+      "livecode/livecode/literal-evaluation.livecodescript": {
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/log.livecodescript": {
+        "I/O & Config Routines": 1
+      },
+      "livecode/livecode/logic.lcb": {},
+      "livecode/livecode/map.lcb": {},
+      "livecode/livecode/math-foundation.lcb": {},
+      "livecode/livecode/math.lcb": {
+        "Parameter Forwarders": 13
+      },
+      "livecode/livecode/network.livecodescript": {
+        "I/O & Config Routines": 15,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/printing.livecodescript": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/recursion.livecodescript": {
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 2,
+        "Stateful Encapsulated Methods": 2
+      },
+      "livecode/livecode/repeat.livecodescript": {
+        "I/O & Config Routines": 10,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/revdeploylibraryandroid.livecodescript": {
+        "Compute Cores": 6,
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 8,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 10,
+        "Stateful Encapsulated Methods": 8,
+        "Type Conversions": 2
+      },
+      "livecode/livecode/revdeploylibraryemscripten.livecodescript": {
+        "Compute Cores": 1,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 3,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2,
+        "Stateful Encapsulated Methods": 2
+      },
+      "livecode/livecode/revdeploylibraryios.livecodescript": {
+        "Compute Cores": 6,
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 3
+      },
+      "livecode/livecode/revdocsparser.livecodescript": {
+        "Compute Cores": 29,
+        "Encapsulated Accessors": 10,
+        "Many-Argument Workhorses": 12,
+        "Parameter Forwarders": 28,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 9,
+        "Type Conversions": 2
+      },
+      "livecode/livecode/revhtml5urllibrary.livecodescript": {
+        "Encapsulated Accessors": 16,
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 5,
+        "State Mutators": 2,
+        "Stateful Encapsulated Methods": 3
+      },
+      "livecode/livecode/revliburl.livecodescript": {
+        "Compute Cores": 79,
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 5,
+        "I/O & Config Routines": 15,
+        "Interface Declarations": 9,
+        "Many-Argument Workhorses": 11,
+        "Parameter Forwarders": 18,
+        "State Mutators": 4,
+        "Stateful Encapsulated Methods": 11,
+        "Type Conversions": 3
+      },
+      "livecode/livecode/revsaveasandroidstandalone.livecodescript": {
+        "Compute Cores": 3,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 20,
+        "Many-Argument Workhorses": 8,
+        "Parameter Forwarders": 3,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 17
+      },
+      "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": {
+        "Encapsulated Accessors": 11,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 3,
+        "Stateful Encapsulated Methods": 8
+      },
+      "livecode/livecode/stdlib__arithmetic.lcb": {
+        "Encapsulated Accessors": 3,
+        "I/O & Config Routines": 13,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/stdlib__array.lcb": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "livecode/livecode/stdlib__assert.lcb": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 4
+      },
+      "livecode/livecode/stdlib__bitwise.lcb": {
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 2
+      },
+      "livecode/livecode/stdlib__byte.lcb": {
+        "I/O & Config Routines": 9,
+        "Interface Declarations": 16,
+        "Parameter Forwarders": 1
+      },
+      "livecode/livecode/testlib.lcb": {
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 2
+      },
+      "livecode/livecode/trivial.livecodescript": {
+        "I/O & Config Routines": 4
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "livecode"
+}

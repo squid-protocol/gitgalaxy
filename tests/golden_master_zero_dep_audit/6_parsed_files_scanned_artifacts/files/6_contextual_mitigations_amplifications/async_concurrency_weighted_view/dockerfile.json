@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/builder.go": 7,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 24
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "dockerfile"
+}

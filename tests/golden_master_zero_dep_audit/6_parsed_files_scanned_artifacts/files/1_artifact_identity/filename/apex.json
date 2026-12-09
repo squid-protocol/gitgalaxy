@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "apex": {
+      "apex/SOURCES.md": "SOURCES.md"
+    },
+    "apex/apex-recipes": {
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": "AuraEnabledRecipes_Tests.cls",
+      "apex/apex-recipes/LICENSE.md": "LICENSE.md",
+      "apex/apex-recipes/QueueableRecipes.cls": "QueueableRecipes.cls",
+      "apex/apex-recipes/SOQLRecipes.cls": "SOQLRecipes.cls",
+      "apex/apex-recipes/SOQLRecipes.cls-meta.xml": "SOQLRecipes.cls-meta.xml",
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": "SOQLRecipes_Tests.cls",
+      "apex/apex-recipes/project-scratch-def.json": "project-scratch-def.json",
+      "apex/apex-recipes/sfdx-project.json": "sfdx-project.json"
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": "sfdx-source_apex-common_main_classes_fflib_Application.cls",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": "sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": "sfdx-source_apex-common_main_classes_fflib_IObjects.cls",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": "sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": "sfdx-source_apex-common_main_classes_fflib_ISObjects.cls",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": "sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": "sfdx-source_apex-common_main_classes_fflib_Objects.cls",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "sfdx-source_apex-common_main_classes_fflib_SObjects.cls",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls",
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": "sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "apex"
+}

@@ -1,0 +1,17 @@
+{
+  "items": {
+    "jcl": "529038c2aea5",
+    "jcl/cash-account-cobol": "e6f59f20d090",
+    "jcl/cics-banking-sample-application-cbsa": "c08fce76a01b",
+    "jcl/cics-genapp": "20fb096d45e9",
+    "jcl/cics-java-jcics-samples": "56b365ed6358",
+    "jcl/cobol-programming-course": "349a16257a14",
+    "jcl/zopeneditor-sample": "ecb54ae84057"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "jcl"
+}

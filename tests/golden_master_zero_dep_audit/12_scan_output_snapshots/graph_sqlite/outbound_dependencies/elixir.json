@@ -1,0 +1,27 @@
+{
+  "items": {
+    "elixir/elixir_stdlib/agent_server.ex": "e084d93cd165",
+    "elixir/elixir_stdlib/base.ex": "fc4152c28700",
+    "elixir/elixir_stdlib/bitwise.ex": "fc4152c28700",
+    "elixir/elixir_stdlib/calendar_date_range.ex": "a6e2c9b57686",
+    "elixir/elixir_tests/access_test.exs": "ff964eb03359",
+    "elixir/elixir_tests/agent_test.exs": "6b2e0682acc9",
+    "elixir/elixir_tests/application_test.exs": "905a75b3f2e3",
+    "elixir/elixir_tests/atom_test.exs": "ff964eb03359",
+    "elixir/phoenix_framework/channel.ex": "d7f138dfb434",
+    "elixir/phoenix_framework/channel_server.ex": "7e482eae2c51",
+    "elixir/phoenix_framework/code_reloader_mix_listener.ex": "e084d93cd165",
+    "elixir/phoenix_framework/code_reloader_proxy.ex": "e084d93cd165",
+    "elixir/phoenix_framework/code_reloader_server.ex": "a08fe2b49aa3",
+    "elixir/phoenix_framework/config.ex": "e084d93cd165",
+    "elixir/phoenix_framework/controller_pipeline.ex": "e03851230a61",
+    "elixir/phoenix_framework/endpoint.ex": "547f30102094",
+    "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "bdbdbb0ed8ef"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "elixir"
+}

@@ -1,0 +1,161 @@
+{
+  "groups": {
+    "matlab/eeglab": {
+      "matlab/eeglab/eeg_eval.m": {
+        "eeg_eval@50": "Many-Argument Workhorses",
+        "update_datafield@185": "Defensive Guards"
+      },
+      "matlab/eeglab/eeglab.m": {
+        "addpathifnotexist@2213": "Defensive Guards",
+        "addpathifnotinlist@2197": "Defensive Guards",
+        "eeg_mainfig@1334": "Compute Cores",
+        "eeglab@151": "Many-Argument Workhorses",
+        "eegmenu@2287": "Parameter Forwarders",
+        "ismatlab@2276": "I/O & Config Routines",
+        "myaddpath@2222": "Defensive Guards",
+        "myguihandles@2172": "Defensive Guards",
+        "mywhich@2280": "Defensive Guards",
+        "parsepluginname@2243": "Defensive Guards",
+        "popask@2164": "Compute Cores",
+        "rmpathifpresent@2182": "Defensive Guards",
+        "updatemenu@1496": "I/O & Config Routines"
+      },
+      "matlab/eeglab/eegobj.m": {
+        "eegobj@1": "Defensive Guards"
+      },
+      "matlab/eeglab/pop_loadset.m": {
+        "checkoldformat@307": "Defensive Guards",
+        "pop_loadset@58": "Many-Argument Workhorses"
+      },
+      "matlab/eeglab/runica.m": {
+        "icaprintf@1575": "Defensive Guards",
+        "runica@149": "Many-Argument Workhorses"
+      },
+      "matlab/eeglab/supergui.m": {
+        "getcoord@541": "Many-Argument Workhorses",
+        "getcoordold@567": "Many-Argument Workhorses",
+        "supergui@103": "Many-Argument Workhorses"
+      }
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/ft_analysispipeline.m": {
+        "button@331": "Many-Argument Workhorses",
+        "escapestruct@808": "Defensive Guards",
+        "ft_analysispipeline@1": "Many-Argument Workhorses",
+        "getnode@286": "Defensive Guards",
+        "getvalue@308": "Compute Cores",
+        "makelabel@469": "Defensive Guards",
+        "myfileparts@319": "Compute Cores",
+        "pipeline2dotfile@607": "Compute Cores",
+        "pipeline2htmlfile@649": "Many-Argument Workhorses",
+        "pipeline2matlabfigure@353": "Many-Argument Workhorses",
+        "pipeline2matlabscript@558": "Many-Argument Workhorses",
+        "pipeline2provfile@726": "Many-Argument Workhorses",
+        "walktree@243": "Defensive Guards"
+      },
+      "matlab/fieldtrip_core/ft_annotate.m": {
+        "ft_annotate@1": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_core/ft_anonymizedata.m": {
+        "ft_anonymizedata@1": "Many-Argument Workhorses",
+        "getparent@256": "Compute Cores",
+        "keyboard_cb@272": "Many-Argument Workhorses",
+        "redraw_cb@264": "Parameter Forwarders",
+        "resize_cb@343": "Parameter Forwarders",
+        "sort_cb@319": "Compute Cores"
+      },
+      "matlab/fieldtrip_core/ft_appenddata.m": {
+        "ft_appenddata@1": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_core/ft_appendfreq.m": {
+        "ft_appendfreq@1": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_core/ft_appendlayout.m": {
+        "ft_appendlayout@1": "Many-Argument Workhorses",
+        "scalelayout@288": "Compute Cores",
+        "shiftlayout@273": "Compute Cores"
+      },
+      "matlab/fieldtrip_core/ft_appendsens.m": {
+        "ft_appendsens@1": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_core/ft_appendsource.m": {
+        "ft_appendsource@1": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_core/ft_appendspike.m": {
+        "ft_appendspike@1": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_core/ft_appendtimelock.m": {
+        "ft_appendtimelock@1": "Many-Argument Workhorses"
+      }
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": {
+        "ft_colormap@1": "Compute Cores"
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": {
+        "ft_plot_cloud@1": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": {
+        "ft_plot_headshape@1": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": {
+        "add_tf_plot@420": "Many-Argument Workhorses",
+        "add_time_plot@333": "Many-Argument Workhorses",
+        "button_down@373": "Parameter Forwarders",
+        "button_down@477": "Parameter Forwarders",
+        "button_up@380": "Parameter Forwarders",
+        "button_up@486": "Parameter Forwarders",
+        "cb_plot_timecourse@255": "Many-Argument Workhorses",
+        "fire_tfpoint_change@546": "Many-Argument Workhorses",
+        "fire_timepoint_change@529": "Compute Cores",
+        "frq_to_ind@574": "Parameter Forwarders",
+        "ft_plot_mesh_interactive@46": "Defensive Guards",
+        "init_surface_click_event@250": "Many-Argument Workhorses",
+        "init_surface_plots@133": "Defensive Guards",
+        "mouse_dragged@388": "Parameter Forwarders",
+        "mouse_dragged@495": "Parameter Forwarders",
+        "rot_ended@185": "Parameter Forwarders",
+        "rotfilter@196": "Parameter Forwarders",
+        "set_clim@206": "Defensive Guards",
+        "show@120": "Defensive Guards",
+        "tim_to_ind@566": "Parameter Forwarders",
+        "window_closed@402": "Defensive Guards",
+        "window_closed@511": "Defensive Guards"
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": {
+        "ft_plot_patch@1": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": {
+        "ft_plot_topo3d@1": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": {
+        "ft_select_channel@1": "Many-Argument Workhorses",
+        "select_channel_multiple@181": "Many-Argument Workhorses",
+        "select_channel_single@123": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": {
+        "ft_select_voxel@1": "Many-Argument Workhorses"
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": {
+        "dccnpath@1": "Compute Cores",
+        "isemptydir@232": "Defensive Guards"
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": {
+        "ft_cfg2keyval@1": "I/O & Config Routines"
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": {
+        "ft_checkopt@1": "Many-Argument Workhorses",
+        "printcell@164": "Defensive Guards"
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": {
+        "ft_datatype_comp@1": "Many-Argument Workhorses"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "matlab"
+}

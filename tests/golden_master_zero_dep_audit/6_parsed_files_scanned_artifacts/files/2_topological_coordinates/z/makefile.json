@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "makefile": {
+      "makefile/SOURCES.md": 2865.33
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 9406.95,
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": 8872.24,
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 8845.64,
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": 9100.6,
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": 8693.5,
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 9213.18
+    },
+    "makefile/freebsd": {
+      "makefile/freebsd/COPYRIGHT": 12050.54,
+      "makefile/freebsd/Makefile": 11959.8
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/docs_Makefile": -7748.48,
+      "makefile/micropython_make/extmod_extmod.mk": -7379.95,
+      "makefile/micropython_make/py_dynruntime.mk": -7083.36,
+      "makefile/micropython_make/py_mkenv.mk": -7393.0,
+      "makefile/micropython_make/py_mkrules.mk": -7695.99,
+      "makefile/micropython_make/py_py.mk": -7097.68
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "makefile"
+}

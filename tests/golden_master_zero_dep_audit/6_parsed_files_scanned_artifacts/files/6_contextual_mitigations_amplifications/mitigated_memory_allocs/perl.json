@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "perl/bugzilla": {
+      "perl/bugzilla/Bug.pm": "1 instances"
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": "76 instances",
+      "perl/exiftool/exiftool": "184 instances"
+    },
+    "perl/mojo": {
+      "perl/mojo/WebSocket.pm": "3 instances"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/HTML.pm": "1 instances",
+      "perl/spamassassin/Message.pm": "6 instances",
+      "perl/spamassassin/PerMsgStatus.pm": "2 instances",
+      "perl/spamassassin/SpamAssassin.pm": "10 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "perl"
+}

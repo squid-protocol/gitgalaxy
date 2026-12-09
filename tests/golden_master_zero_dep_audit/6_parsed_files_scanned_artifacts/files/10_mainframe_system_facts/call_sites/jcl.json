@@ -1,0 +1,1948 @@
+{
+  "groups": {
+    "jcl/cash-account-cobol": {
+      "jcl/cash-account-cobol/DB2BIND.jcl": [
+        {
+          "Form": "literal",
+          "Line": 6,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 43,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cash-account-cobol/DB2DDL.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 36,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 68,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 87,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 12,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 40,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 72,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 91,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cash-account-cobol/DEFKSDS.jcl": [
+        {
+          "Form": "literal",
+          "Line": 6,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        }
+      ]
+    },
+    "jcl/cics-banking-sample-application-cbsa": {
+      "jcl/cics-banking-sample-application-cbsa/BANKDATA.jcl": [
+        {
+          "Form": "literal",
+          "Line": 36,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 56,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 94,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 109,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "BANKDATA",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BATCH.jcl": [
+        {
+          "Form": "literal",
+          "Line": 5,
+          "Operand": "IGYCRCTL",
+          "Target": "IGYCRCTL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 42,
+          "Operand": "IEWL",
+          "Target": "IEWL",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BTCHSQL.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl": [
+        {
+          "Form": "literal",
+          "Line": 17,
+          "Operand": "DFHCSDUP",
+          "Target": "DFHCSDUP",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CICS.jcl": [
+        {
+          "Form": "literal",
+          "Line": 5,
+          "Operand": "IGYCRCTL",
+          "Target": "IGYCRCTL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 43,
+          "Operand": "IEWL",
+          "Target": "IEWL",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl": [
+        {
+          "Form": "literal",
+          "Line": 28,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 35,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 43,
+          "Operand": "DFHSIP",
+          "Target": "DFHSIP",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 143,
+          "Operand": "DFHDU730",
+          "Target": "DFHDU730",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 154,
+          "Operand": "DFHDU730",
+          "Target": "DFHDU730",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 167,
+          "Operand": "DFHTU730",
+          "Target": "DFHTU730",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 177,
+          "Operand": "DFHTU730",
+          "Target": "DFHTU730",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREDB00.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREDB2L.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 21,
+          "Operand": "ICEGENER",
+          "Target": "ICEGENER",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREI101.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREI201.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREI301.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL001.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 20,
+          "Operand": "ICEGENER",
+          "Target": "ICEGENER",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL002.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL003.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL004.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL005.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL006.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 20,
+          "Operand": "ICEGENER",
+          "Target": "ICEGENER",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL007.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL008.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL009.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 20,
+          "Operand": "ICEGENER",
+          "Target": "ICEGENER",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL010.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 20,
+          "Operand": "ICEGENER",
+          "Target": "ICEGENER",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL011.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 20,
+          "Operand": "ICEGENER",
+          "Target": "ICEGENER",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRESG01.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRESG02.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRESG03.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETB01.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETB02.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETB03.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETS01.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETS02.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETS03.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DB2BIND.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 90,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 98,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DROPDB2.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPDB00.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPI101.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPI201.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPI301.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPSG01.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPSG02.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPSG03.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTB01.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTB02.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTB03.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTS01.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTS02.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTS03.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INSTDB2.jcl": [
+        {
+          "Form": "literal",
+          "Line": 16,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 25,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl": [
+        {
+          "Form": "literal",
+          "Line": 13,
+          "Operand": "IEBGENER",
+          "Target": "IEBGENER",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 33,
+          "Operand": "IEWL",
+          "Target": "IEWL",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/RACF001.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/REPLCICS.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IEBCOPY",
+          "Target": "IEBCOPY",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/REPLSIP.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IEBCOPY",
+          "Target": "IEBCOPY",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/RESTCICS.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/RESTZOSC.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/SHUTCICS.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/SHUTZOSC.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-banking-sample-application-cbsa/ZOSCSEC.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "BPXBATCH",
+          "Target": "BPXBATCH",
+          "Verb": "EXEC PGM"
+        }
+      ]
+    },
+    "jcl/cics-genapp": {
+      "jcl/cics-genapp/adef121.jcl": [
+        {
+          "Form": "literal",
+          "Line": 5,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 30,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 37,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 55,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 65,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/asmmap.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IEBGENER",
+          "Target": "IEBGENER",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 20,
+          "Operand": "ASMA90",
+          "Target": "ASMA90",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 39,
+          "Operand": "IEWL",
+          "Target": "IEWL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 52,
+          "Operand": "ASMA90",
+          "Target": "ASMA90",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/cdef121.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "DFHCSDUP",
+          "Target": "DFHCSDUP",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/cdef122.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "DFHCSDUP",
+          "Target": "DFHCSDUP",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/cdef123.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "DFHCSDUP",
+          "Target": "DFHCSDUP",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/cdef124.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "DFHCSDUP",
+          "Target": "DFHCSDUP",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/cdef125.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "DFHCSDUP",
+          "Target": "DFHCSDUP",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/cobol.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "IGYCRCTL",
+          "Target": "IGYCRCTL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 56,
+          "Operand": "IEBGENER",
+          "Target": "IEBGENER",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 67,
+          "Operand": "HEWL",
+          "Target": "HEWL",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/db2bind.jcl": [
+        {
+          "Form": "literal",
+          "Line": 6,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 139,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/db2cre.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 91,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 142,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 184,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 221,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 256,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 294,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 342,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 375,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 404,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 95,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 146,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 188,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 225,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 260,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 298,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 346,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 379,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 409,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/db2del.jcl": [
+        {
+          "Form": "literal",
+          "Line": 11,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 15,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTIAD",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/defdrep.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 19,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 37,
+          "Operand": "EYU9XDUT",
+          "Target": "EYU9XDUT",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/defwrep.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 19,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/itpentr.jcl": [
+        {
+          "Form": "literal",
+          "Line": 6,
+          "Operand": "ITPENTER",
+          "Target": "ITPENTER",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/itpll.jcl": [
+        {
+          "Form": "literal",
+          "Line": 6,
+          "Operand": "ITPLL",
+          "Target": "ITPLL",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/itpstl.jcl": [
+        {
+          "Form": "literal",
+          "Line": 7,
+          "Operand": "ITPSTL",
+          "Target": "ITPSTL",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/sampcma.jcl": [
+        {
+          "Form": "literal",
+          "Line": 6,
+          "Operand": "EYU9XECS",
+          "Target": "EYU9XECS",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/sampncs.jcl": [
+        {
+          "Form": "literal",
+          "Line": 5,
+          "Operand": "DFHNCMN",
+          "Target": "DFHNCMN",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/samptsq.jcl": [
+        {
+          "Form": "literal",
+          "Line": 5,
+          "Operand": "DFHXQMN",
+          "Target": "DFHXQMN",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cics-genapp/sampwui.jcl": [
+        {
+          "Form": "literal",
+          "Line": 5,
+          "Operand": "DFHSIP",
+          "Target": "DFHSIP",
+          "Verb": "EXEC PGM"
+        }
+      ]
+    },
+    "jcl/cics-java-jcics-samples": {
+      "jcl/cics-java-jcics-samples/etc_VSAM_DEFVSAM.jcl": [
+        {
+          "Form": "literal",
+          "Line": 4,
+          "Operand": "IDCAMS",
+          "Target": "IDCAMS",
+          "Verb": "EXEC PGM"
+        }
+      ]
+    },
+    "jcl/cobol-programming-course": {
+      "jcl/cobol-programming-course/ADDAMT.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "ADDAMT",
+          "Target": "ADDAMT",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0001J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0001",
+          "Target": "CBL0001",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0002J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0002",
+          "Target": "CBL0002",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0003J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0001",
+          "Target": "CBL0001",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0004J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0004",
+          "Target": "CBL0004",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0005J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0005",
+          "Target": "CBL0005",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0006J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0006",
+          "Target": "CBL0006",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0007J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0007",
+          "Target": "CBL0007",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0008J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0008",
+          "Target": "CBL0008",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0009J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0009",
+          "Target": "CBL0009",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0010J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0010",
+          "Target": "CBL0010",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0011J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0011",
+          "Target": "CBL0011",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0012J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0012",
+          "Target": "CBL0012",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0013J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "CBL0013",
+          "Target": "CBL0013",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0014J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "CBL0014",
+          "Target": "CBL0014",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0033J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 19,
+          "Operand": "CBL0033",
+          "Target": "CBL0033",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL006AJ.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL006A",
+          "Target": "CBL006A",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBL0106J.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "CBL0106",
+          "Target": "CBL0106",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBLDB21R.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 13,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "CBLDB21",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBLDB22R.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 16,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "CBLDB22",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/CBLDB23R.jcl": [
+        {
+          "Form": "literal",
+          "Line": 8,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 16,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "CBLDB23",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/COBRUN.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "COBEXEC",
+          "Target": "COBEXEC",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/DB2CBL.jcl": [
+        {
+          "Form": "literal",
+          "Line": 9,
+          "Operand": "IGYCRCTL",
+          "Target": "IGYCRCTL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 41,
+          "Operand": "IEWBLINK",
+          "Target": "IEWBLINK",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 53,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/DB2JCL.jcl": [
+        {
+          "Form": "literal",
+          "Line": 6,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "runner",
+          "Line": 11,
+          "Operand": "IKJEFT01 RUN PROGRAM",
+          "Target": "DSNTEP2",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/DB2SETUP.jcl": [
+        {
+          "Form": "literal",
+          "Line": 6,
+          "Operand": "IEBCOPY",
+          "Target": "IEBCOPY",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 33,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/DBRMLIB.jcl": [
+        {
+          "Form": "literal",
+          "Line": 7,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/DEPTPAY.JCL": [
+        {
+          "Form": "literal",
+          "Line": 2,
+          "Operand": "IKJEFT01",
+          "Target": "IKJEFT01",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 13,
+          "Operand": "DEPTPAY",
+          "Target": "DEPTPAY",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/DSNUPROC.jcl": [
+        {
+          "Form": "literal",
+          "Line": 3,
+          "Operand": "DSNUTILB",
+          "Target": "DSNUTILB",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/EMPPAY.JCL": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "EMPPAY",
+          "Target": "EMPPAY",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/IGYWC.jcl": [
+        {
+          "Form": "literal",
+          "Line": 6,
+          "Operand": "IGYCRCTL",
+          "Target": "IGYCRCTL",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/IGYWCL.jcl": [
+        {
+          "Form": "literal",
+          "Line": 6,
+          "Operand": "IGYCRCTL",
+          "Target": "IGYCRCTL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 31,
+          "Operand": "IEWBLINK",
+          "Target": "IEWBLINK",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/IGYWCLG.jcl": [
+        {
+          "Form": "literal",
+          "Line": 6,
+          "Operand": "IGYCRCTL",
+          "Target": "IGYCRCTL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 33,
+          "Operand": "IEWBLINK",
+          "Target": "IEWBLINK",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/SRCHBINJ.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "SRCHBIN",
+          "Target": "SRCHBIN",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/cobol-programming-course/SRCHSERJ.jcl": [
+        {
+          "Form": "literal",
+          "Line": 12,
+          "Operand": "SRCHSER",
+          "Target": "SRCHSER",
+          "Verb": "EXEC PGM"
+        }
+      ]
+    },
+    "jcl/zopeneditor-sample": {
+      "jcl/zopeneditor-sample/ALLOCATE.jcl": [
+        {
+          "Form": "literal",
+          "Line": 21,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 50,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/zopeneditor-sample/ASMALLOC.jcl": [
+        {
+          "Form": "literal",
+          "Line": 21,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 44,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/zopeneditor-sample/COMPROC.jcl": [
+        {
+          "Form": "literal",
+          "Line": 30,
+          "Operand": "IGYCRCTL",
+          "Target": "IGYCRCTL",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/zopeneditor-sample/PLIALLOC.jcl": [
+        {
+          "Form": "literal",
+          "Line": 21,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 50,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/zopeneditor-sample/REXALLOC.jcl": [
+        {
+          "Form": "literal",
+          "Line": 21,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 41,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/zopeneditor-sample/RUN.jcl": [
+        {
+          "Form": "literal",
+          "Line": 42,
+          "Operand": "IGYCRCTL",
+          "Target": "IGYCRCTL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 72,
+          "Operand": "IGYCRCTL",
+          "Target": "IGYCRCTL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 103,
+          "Operand": "IEWL",
+          "Target": "IEWL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 120,
+          "Operand": "IEWL",
+          "Target": "IEWL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 135,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 147,
+          "Operand": "SAM1",
+          "Target": "SAM1",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/zopeneditor-sample/RUNASAM1.jcl": [
+        {
+          "Form": "literal",
+          "Line": 26,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 36,
+          "Operand": "ASMA90",
+          "Target": "ASMA90",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 51,
+          "Operand": "IEWL",
+          "Target": "IEWL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 64,
+          "Operand": "ASAM1",
+          "Target": "ASAM1",
+          "Verb": "EXEC PGM"
+        }
+      ],
+      "jcl/zopeneditor-sample/RUNPSAM1.jcl": [
+        {
+          "Form": "literal",
+          "Line": 25,
+          "Operand": "IEFBR14",
+          "Target": "IEFBR14",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 35,
+          "Operand": "IBMZPLI",
+          "Target": "IBMZPLI",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 46,
+          "Operand": "IBMZPLI",
+          "Target": "IBMZPLI",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 59,
+          "Operand": "IEWL",
+          "Target": "IEWL",
+          "Verb": "EXEC PGM"
+        },
+        {
+          "Form": "literal",
+          "Line": 74,
+          "Operand": "PSAM1",
+          "Target": "PSAM1",
+          "Verb": "EXEC PGM"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "10. Mainframe System Facts",
+    "Call Sites"
+  ],
+  "shard": "jcl"
+}

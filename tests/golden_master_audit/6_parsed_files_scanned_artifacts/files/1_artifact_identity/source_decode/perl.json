@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "perl": {
+      "perl/SOURCES.md": "utf-8"
+    },
+    "perl/ack3_tests": {
+      "perl/ack3_tests/LICENSE.md": "utf-8",
+      "perl/ack3_tests/file-permission.t": "utf-8"
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": "utf-8",
+      "perl/bugzilla/Bug.pm": "utf-8",
+      "perl/bugzilla/CGI.pm": "utf-8",
+      "perl/bugzilla/DB.pm": "utf-8",
+      "perl/bugzilla/Requirements.pm": "utf-8"
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": "utf-8",
+      "perl/exiftool/META.json": "utf-8",
+      "perl/exiftool/Makefile.PL": "utf-8",
+      "perl/exiftool/README": "utf-8",
+      "perl/exiftool/RandomAccess.pm": "utf-8",
+      "perl/exiftool/exiftool": "utf-8"
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": "utf-8",
+      "perl/mojo/Makefile.PL": "utf-8",
+      "perl/mojo/Promise.pm": "utf-8",
+      "perl/mojo/Template.pm": "utf-8",
+      "perl/mojo/WebSocket.pm": "utf-8"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": "utf-8",
+      "perl/spamassassin/Bayes.pm": "utf-8",
+      "perl/spamassassin/HTML.pm": "utf-8",
+      "perl/spamassassin/Makefile.PL": "utf-8",
+      "perl/spamassassin/Message.pm": "utf-8",
+      "perl/spamassassin/Parser.pm": "utf-8",
+      "perl/spamassassin/PerMsgStatus.pm": "utf-8",
+      "perl/spamassassin/SpamAssassin.pm": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "perl"
+}

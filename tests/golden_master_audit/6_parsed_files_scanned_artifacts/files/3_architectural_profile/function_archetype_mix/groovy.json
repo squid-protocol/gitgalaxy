@@ -1,0 +1,926 @@
+{
+  "groups": {
+    "groovy": {
+      "groovy/SOURCES.md": {}
+    },
+    "groovy/fineract_gradle_plugin": {
+      "groovy/fineract_gradle_plugin/LICENSE_RELEASE": {},
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_FineractPluginExtension.groovy": {
+        "State Mutators": 1
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_ConfluenceService.groovy": {
+        "Defensive Guards": 1,
+        "State Mutators": 4,
+        "Stateful Encapsulated Methods": 1
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_EmailService.groovy": {
+        "Encapsulated Accessors": 1,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GitService.groovy": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 2,
+        "State Mutators": 4,
+        "Stateful Encapsulated Methods": 1
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_GpgService.groovy": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 2,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_JiraService.groovy": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_SubversionService.groovy": {
+        "Annotated & Test Methods": 1,
+        "State Mutators": 4
+      },
+      "groovy/fineract_gradle_plugin/org_apache_fineract_gradle_service_TemplateService.groovy": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Stateful Encapsulated Methods": 1
+      }
+    },
+    "groovy/flutter_android_gradle": {
+      "groovy/flutter_android_gradle/dev_a11y_assessments_android_app_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_a11y_assessments_android_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_a11y_assessments_android_settings.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_complex_layout_android_app_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_complex_layout_android_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_complex_layout_android_settings.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_macrobenchmarks_android_app_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_macrobenchmarks_android_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_macrobenchmarks_android_settings.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_microbenchmarks_android_app_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_microbenchmarks_android_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_microbenchmarks_android_settings.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_multiple_flutters_android_app_build.gradle": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/flutter_android_gradle/dev_benchmarks_multiple_flutters_android_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_multiple_flutters_android_settings.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_android_app_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_android_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_android_settings.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_hybrid_composition_android_app_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_hybrid_composition_android_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_platform_views_layout_hybrid_composition_android_settings.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_test_apps_stocks_android_app_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_test_apps_stocks_android_build.gradle": {},
+      "groovy/flutter_android_gradle/dev_benchmarks_test_apps_stocks_android_settings.gradle": {}
+    },
+    "groovy/godot_android_gradle": {
+      "groovy/godot_android_gradle/LICENSE.txt": {},
+      "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": {},
+      "groovy/godot_android_gradle/java_app_build.gradle": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/godot_android_gradle/java_app_settings.gradle": {},
+      "groovy/godot_android_gradle/java_editor_build.gradle": {
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 2
+      },
+      "groovy/godot_android_gradle/java_lib_build.gradle": {
+        "State Mutators": 3
+      },
+      "groovy/godot_android_gradle/java_nativeSrcsConfigs_build.gradle": {},
+      "groovy/godot_android_gradle/java_scripts_publish-module.gradle": {
+        "I/O & Config Routines": 3
+      },
+      "groovy/godot_android_gradle/java_scripts_publish-root.gradle": {},
+      "groovy/godot_android_gradle/java_settings.gradle": {}
+    },
+    "groovy/gradle": {
+      "groovy/gradle/DefaultPluginManager.java": {
+        "Annotated & Test Methods": 13,
+        "Encapsulated Accessors": 2,
+        "Generic / Templated Code": 9,
+        "Many-Argument Workhorses": 1,
+        "Stateful Encapsulated Methods": 7
+      },
+      "groovy/gradle/DefaultProject.java": {
+        "Annotated & Test Methods": 152,
+        "Encapsulated Accessors": 18,
+        "Generic / Templated Code": 38,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 5,
+        "State Mutators": 1,
+        "Type Conversions": 6
+      },
+      "groovy/gradle/DefaultTask.java": {
+        "Annotated & Test Methods": 41,
+        "Generic / Templated Code": 14
+      }
+    },
+    "groovy/gradle_buildlogic_groovy": {
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_EnrichedReportRenderer.groovy": {
+        "Callbacks & Closures": 2,
+        "Encapsulated Accessors": 3,
+        "I/O & Config Routines": 1,
+        "State Mutators": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChange.groovy": {
+        "Generic / Templated Code": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChanges.groovy": {
+        "Callbacks & Closures": 1,
+        "Generic / Templated Code": 2
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedApiChangesJsonFileManager.groovy": {
+        "Callbacks & Closures": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_AcceptedViolationsProvider.groovy": {
+        "Callbacks & Closures": 1,
+        "State Mutators": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_ApiChange.groovy": {
+        "Generic / Templated Code": 1,
+        "Interface Declarations": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_BinaryCompatibilityHelper.groovy": {
+        "Many-Argument Workhorses": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_CleanAcceptedApiChanges.groovy": {
+        "Callbacks & Closures": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_AnonymousClassesFilter.groovy": {
+        "Annotated & Test Methods": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_BridgeForBytecodeUpgradeAdapterClassFilter.groovy": {
+        "Annotated & Test Methods": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInternalFilter.groovy": {
+        "Annotated & Test Methods": 3
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_filters_KotlinInvokeDefaultBridgeFilter.groovy": {
+        "Annotated & Test Methods": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractGradleViolationRule.groovy": {
+        "Encapsulated Accessors": 12,
+        "Generic / Templated Code": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Stateful Encapsulated Methods": 3
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_AbstractSuperClassChangesRule.groovy": {
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_BinaryBreakingSuperclassChangeRule.groovy": {
+        "Encapsulated Accessors": 2,
+        "Generic / Templated Code": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_IncubatingInternalInterfaceAddedRule.groovy": {
+        "Encapsulated Accessors": 6,
+        "Generic / Templated Code": 1,
+        "Stateful Encapsulated Methods": 2
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_KotlinModifiersBreakingChangeRule.groovy": {
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_rules_MethodsRemovedInInternalSuperClassRule.groovy": {
+        "Encapsulated Accessors": 7,
+        "Generic / Templated Code": 1,
+        "Stateful Encapsulated Methods": 3
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_ExplodeZipAndFindJars.groovy": {
+        "Defensive Guards": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleClasspath.groovy": {
+        "Callbacks & Closures": 1
+      },
+      "groovy/gradle_buildlogic_groovy/binary-compatibility_src_main_groovy_gradlebuild_binarycompatibility_transforms_FindGradleJars.groovy": {
+        "Callbacks & Closures": 1
+      },
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_BuildableDOMCategory.groovy": {
+        "Callbacks & Closures": 3,
+        "Parameter Forwarders": 2,
+        "State Mutators": 3
+      },
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_Docbook2Xhtml.groovy": {
+        "Annotated & Test Methods": 1,
+        "Callbacks & Closures": 1
+      },
+      "groovy/gradle_buildlogic_groovy/documentation_src_main_groovy_gradlebuild_docs_DomBuilder.groovy": {
+        "Callbacks & Closures": 2,
+        "Encapsulated Accessors": 4,
+        "Parameter Forwarders": 4,
+        "Stateful Encapsulated Methods": 1,
+        "Type Conversions": 1
+      }
+    },
+    "groovy/gradle_dsl_snippets": {
+      "groovy/gradle_dsl_snippets/antlr_useAntlrPlugin_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/artifacts_defineRepository_groovy_build.gradle": {
+        "State Mutators": 3
+      },
+      "groovy/gradle_dsl_snippets/base_basePlugin_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/buildCache_cacheable-bundle_groovy_build.gradle": {
+        "Callbacks & Closures": 1
+      },
+      "groovy/gradle_dsl_snippets/codeQuality_codeQuality_groovy_build.gradle": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": {
+        "Annotated & Test Methods": 1
+      },
+      "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": {
+        "State Mutators": 1
+      },
+      "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": {
+        "Callbacks & Closures": 1,
+        "State Mutators": 1
+      },
+      "groovy/gradle_dsl_snippets/developingPlugins_capabilitiesVsConventions_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/ear_earWithWar_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/files_archiveNaming_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/groovy_crossCompilation_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/initScripts_cacheMarking_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/ivy-publish_conditional-publishing_groovy_build.gradle": {
+        "State Mutators": 3
+      },
+      "groovy/gradle_dsl_snippets/java-feature-variant_producer-separate-sourceset_groovy_build.gradle": {
+        "State Mutators": 2
+      },
+      "groovy/gradle_dsl_snippets/java-library_module-disabled_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/maven-publish_conditional-publishing_groovy_build.gradle": {
+        "State Mutators": 4
+      },
+      "groovy/gradle_dsl_snippets/modelRules_basicRuleSourcePlugin_groovy_build.gradle": {
+        "Annotated & Test Methods": 2,
+        "Generic / Templated Code": 1,
+        "State Mutators": 1
+      },
+      "groovy/gradle_dsl_snippets/native-binaries_assembler_groovy_build.gradle": {
+        "State Mutators": 3
+      },
+      "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": {
+        "State Mutators": 1
+      },
+      "groovy/gradle_dsl_snippets/scala_compilerPlugin_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/tasks_accessFromTaskContainer_groovy_build.gradle": {},
+      "groovy/gradle_dsl_snippets/testing_filtering_groovy_build.gradle": {}
+    },
+    "groovy/gradle_integtest_specs": {
+      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_plugins_HelpTasksPluginIntegrationTest.groovy": {
+        "Annotated & Test Methods": 1,
+        "I/O & Config Routines": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_base-diagnostics_src_integTest_groovy_org_gradle_api_tasks_diagnostics_PropertyReportTaskIntegrationTest.groovy": {
+        "Interface Declarations": 4
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_AbstractConfigurationCacheIntegrationTest.groovy": {
+        "State Mutators": 3
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_CacheableComputationIntegrationTest.groovy": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheAllowedStartParametersIntegrationTest.groovy": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildEventsListenerIntegrationTest.groovy": {
+        "Callbacks & Closures": 1,
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 2
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildFeatureIntegrationTest.groovy": {
+        "I/O & Config Routines": 2
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcChangesIntegrationTest.groovy": {
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 5
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcIntegrationTest.groovy": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheBuildSrcProblemReportingIntegrationTest.groovy": {
+        "I/O & Config Routines": 2
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCircularReferenceIntegrationTest.groovy": {
+        "I/O & Config Routines": 2
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderCachingIntegrationTest.groovy": {
+        "Encapsulated Accessors": 2,
+        "I/O & Config Routines": 3
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheClassLoaderValidationIntegrationTest.groovy": {
+        "Annotated & Test Methods": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCleanupIntegrationTest.groovy": {
+        "Annotated & Test Methods": 1,
+        "Encapsulated Accessors": 4,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCompositeBuildProblemReportingIntegrationTest.groovy": {
+        "I/O & Config Routines": 2
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheConventionMappingIntegrationTest.groovy": {
+        "I/O & Config Routines": 3,
+        "State Mutators": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheCustomClassLoaderErrorIntegrationTest.groovy": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDebugLogIntegrationTest.groovy": {
+        "I/O & Config Routines": 2,
+        "Stateful Encapsulated Methods": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirIntegrationTest.groovy": {
+        "I/O & Config Routines": 3
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheDirectoryPluginIntegrationTest.groovy": {
+        "I/O & Config Routines": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheEnablementIntegrationTest.groovy": {
+        "I/O & Config Routines": 5
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFeatureFlagsIntegrationTest.groovy": {
+        "I/O & Config Routines": 2
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileCollectionIntegrationTest.groovy": {
+        "I/O & Config Routines": 4,
+        "State Mutators": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFileTreeIntegrationTest.groovy": {
+        "Encapsulated Accessors": 2,
+        "I/O & Config Routines": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheFlowScopeIntegrationTest.groovy": {
+        "Annotated & Test Methods": 3,
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 3,
+        "Many-Argument Workhorses": 2,
+        "State Mutators": 2,
+        "Stateful Encapsulated Methods": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheGradlePropertiesFileIntegrationTest.groovy": {
+        "I/O & Config Routines": 8
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildInputsChangesIntegrationTest.groovy": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildLogicChangesIntegrationTest.groovy": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildLogicIntegrationTest.groovy": {
+        "I/O & Config Routines": 4
+      },
+      "groovy/gradle_integtest_specs/core-configuration_configuration-cache_src_integTest_groovy_org_gradle_internal_cc_impl_ConfigurationCacheIncludedBuildScriptChangesIntegrationTest.groovy": {
+        "I/O & Config Routines": 1
+      }
+    },
+    "groovy/gradle_sample_task_classes": {
+      "groovy/gradle_sample_task_classes/base_buildDashboard_common_src_main_groovy_org_gradle_sample_GroovyPerson.groovy": {},
+      "groovy/gradle_sample_task_classes/base_customExternalTask_groovy_task_src_main_groovy_org_gradle_GreetingTask.groovy": {
+        "Annotated & Test Methods": 1
+      },
+      "groovy/gradle_sample_task_classes/base_customExternalTask_kotlin_task_src_main_groovy_org_gradle_GreetingTask.groovy": {
+        "Annotated & Test Methods": 1
+      },
+      "groovy/gradle_sample_task_classes/codeQuality_codeQuality_groovy_src_main_groovy_org_gradle_sample_GroovyPerson.groovy": {},
+      "groovy/gradle_sample_task_classes/codeQuality_codeQuality_kotlin_src_main_groovy_org_gradle_sample_GroovyPerson.groovy": {},
+      "groovy/gradle_sample_task_classes/groovy_crossCompilation_common_src_main_groovy_org_gradle_GroovyPerson.groovy": {},
+      "groovy/gradle_sample_task_classes/groovy_crossCompilation_common_src_main_groovy_org_gradle_PersonList.groovy": {
+        "Parameter Forwarders": 1
+      },
+      "groovy/gradle_sample_task_classes/groovy_groovyDependency_common_src_main_groovy_org_gradle_GroovyPerson.groovy": {},
+      "groovy/gradle_sample_task_classes/groovy_groovyDependency_common_src_main_groovy_org_gradle_PersonList.groovy": {
+        "Parameter Forwarders": 1
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_list_LinkedList.groovy": {
+        "Compute Cores": 2,
+        "Encapsulated Accessors": 1,
+        "Interface Declarations": 1,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 2
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_JoinUtils.groovy": {
+        "Compute Cores": 1
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_SplitUtils.groovy": {
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 2
+      },
+      "groovy/gradle_sample_task_classes/groovy_library-publishing_common_my-library_src_main_groovy_org_gradle_sample_utilities_StringUtils.groovy": {
+        "Parameter Forwarders": 2
+      },
+      "groovy/gradle_sample_task_classes/groovy_quickstart_groovy_src_main_groovy_org_gradle_Person.groovy": {
+        "Callbacks & Closures": 1
+      },
+      "groovy/gradle_sample_task_classes/groovy_quickstart_kotlin_src_main_groovy_org_gradle_Person.groovy": {
+        "Callbacks & Closures": 1
+      },
+      "groovy/gradle_sample_task_classes/organizingGradleProjects_customGradleDistribution_groovy_buildSrc_src_main_groovy_org_gradle_distribution_DownloadGradle.groovy": {
+        "Annotated & Test Methods": 2,
+        "Encapsulated Accessors": 1
+      },
+      "groovy/gradle_sample_task_classes/testKit_automaticClasspathInjectionCustomTestSourceSet_common_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": {
+        "State Mutators": 1
+      },
+      "groovy/gradle_sample_task_classes/testKit_automaticClasspathInjectionQuickstart_common_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": {
+        "State Mutators": 1
+      },
+      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_HelloWorldPlugin.groovy": {
+        "State Mutators": 1
+      },
+      "groovy/gradle_sample_task_classes/testKit_testKitFunctionalTestSpockBuildCache_groovy_src_main_groovy_org_gradle_sample_MyCacheableTask.groovy": {
+        "Annotated & Test Methods": 1
+      }
+    },
+    "groovy/jenkins_view_groovy": {
+      "groovy/jenkins_view_groovy/Jenkinsfile": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 5,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 2
+      },
+      "groovy/jenkins_view_groovy/LICENSE.txt": {},
+      "groovy/jenkins_view_groovy/hudson_PluginWrapper_uninstall.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_model_AllView_noJob.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_model_EnvironmentContributor_EnvVarsHtml_index.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_model_UpdateCenter_DownloadJob_SuccessButRequiresRestart_status.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_model_UsageStatistics_global.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_security_GlobalSecurityConfiguration_index.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_security_LegacySecurityRealm_config.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_security_csrf_GlobalCrumbIssuerConfiguration_config.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_tasks_ArtifactArchiver_help-defaultExcludes.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_tasks_Fingerprinter_help-defaultExcludes.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_tasks_Shell_config.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_triggers_SlowTriggerAdminMonitor_message.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_util_JenkinsReloadFailed_index.groovy": {},
+      "groovy/jenkins_view_groovy/hudson_views_ViewsTabBar_GlobalConfigurationImpl_config.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_management_AdministrativeMonitorsConfiguration_config.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_management_AsynchronousAdministrativeMonitor_log.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_management_ShutdownLink_index.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_model_ArtifactManagerConfiguration_config.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_model_CauseOfInterruption_UserInterruption_summary.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_model_CauseOfInterruption_summary.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_model_CoreEnvironmentContributor_buildEnv.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_model_GlobalNodePropertiesConfiguration_config.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_model_GlobalPluginConfiguration_config.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_model_GlobalProjectNamingStrategyConfiguration_config.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_model_InterruptedBuildAction_summary.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_model_JenkinsLocationConfiguration_config.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_model_ProjectNamingStrategy_PatternProjectNamingStrategy_config.groovy": {},
+      "groovy/jenkins_view_groovy/jenkins_mvn_GlobalMavenConfig_config.groovy": {}
+    },
+    "groovy/kotlin_build_gradle": {
+      "groovy/kotlin_build_gradle/LICENSE.txt": {},
+      "groovy/kotlin_build_gradle/compiler_android-tests_android-module_build.gradle": {
+        "Callbacks & Closures": 2,
+        "I/O & Config Routines": 1
+      },
+      "groovy/kotlin_build_gradle/dependencies_protobuf_settings.gradle": {},
+      "groovy/kotlin_build_gradle/js_npm_settings.gradle": {
+        "State Mutators": 1
+      },
+      "groovy/kotlin_build_gradle/kotlin-native_backend.native_tests_build.gradle": {},
+      "groovy/kotlin_build_gradle/kotlin-native_gradle_kotlinGradlePlugin.gradle": {},
+      "groovy/kotlin_build_gradle/kotlin-native_gradle_loadRootProperties.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_examples_kotlin-gradle-subplugin-example_build.gradle": {
+        "I/O & Config Routines": 1,
+        "State Mutators": 1
+      },
+      "groovy/kotlin_build_gradle/libraries_stdlib_common_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_stdlib_jdk7_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_stdlib_jdk8_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-annotations-jvm_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidDaggerProject_app_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidDaggerProject_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidDaggerProject_settings.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidExtraSourceDirsApp_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIcepickProject_app_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIcepickProject_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIcepickProject_settings.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_app_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_libAndroidClassesOnly_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_libAndroid_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_libJvmClassesOnly_build.gradle": {},
+      "groovy/kotlin_build_gradle/libraries_tools_kotlin-gradle-plugin-integration-tests_src_test_resources_testProject_AndroidIncrementalMultiModule_settings.gradle": {}
+    },
+    "groovy/retrofit_gradle": {
+      "groovy/retrofit_gradle/LICENSE.txt": {},
+      "groovy/retrofit_gradle/build.gradle": {
+        "Callbacks & Closures": 1
+      },
+      "groovy/retrofit_gradle/retrofit-adapters_guava_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-adapters_java8_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-adapters_rxjava2_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-adapters_rxjava3_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-adapters_rxjava_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-adapters_scala_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-bom_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-converters_gson_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-converters_guava_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-converters_jackson_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-converters_java8_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-converters_jaxb3_build.gradle": {},
+      "groovy/retrofit_gradle/retrofit-converters_jaxb_build.gradle": {}
+    },
+    "groovy/spock": {
+      "groovy/spock/DeepBlockRewriter.java": {
+        "Annotated & Test Methods": 3,
+        "Encapsulated Accessors": 9,
+        "State Mutators": 2,
+        "Stateful Encapsulated Methods": 12
+      },
+      "groovy/spock/SpecParser.java": {
+        "Annotated & Test Methods": 4,
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 5,
+        "Parameter Forwarders": 1,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 7
+      },
+      "groovy/spock/SpecRewriter.java": {
+        "Annotated & Test Methods": 10,
+        "Compute Cores": 2,
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 14,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 2,
+        "Stateful Encapsulated Methods": 24
+      },
+      "groovy/spock/SpockTransform.java": {
+        "Annotated & Test Methods": 1,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      }
+    },
+    "groovy/spock_core_groovy": {
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_AsciiDocLinkVerifier.groovy": {
+        "Callbacks & Closures": 2
+      },
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_JacocoJavaagentProvider.groovy": {
+        "Annotated & Test Methods": 2
+      },
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockBasePlugin.groovy": {
+        "Encapsulated Accessors": 2,
+        "Parameter Forwarders": 1,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 3
+      },
+      "groovy/spock_core_groovy/build-logic_base_src_main_groovy_org_spockframework_gradle_SpockConfigArgumentProvider.groovy": {
+        "Annotated & Test Methods": 2
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFiles.groovy": {
+        "Annotated & Test Methods": 1
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_DetermineImportedFilesWorkAction.groovy": {
+        "Callbacks & Closures": 2
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflow.groovy": {
+        "Annotated & Test Methods": 1,
+        "Callbacks & Closures": 1,
+        "State Mutators": 1
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessGithubWorkflowWorkAction.groovy": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/spock_core_groovy/build-logic_preprocess-workflows_src_main_groovy_org_spockframework_gradle_PreprocessWorkflowsPlugin.groovy": {
+        "Callbacks & Closures": 1
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_org_spockframework_util_GroovyUtil.groovy": {
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 1,
+        "State Mutators": 1
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecCompiler.groovy": {
+        "Generic / Templated Code": 4,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 8,
+        "Stateful Encapsulated Methods": 2
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_EmbeddedSpecRunner.groovy": {
+        "Annotated & Test Methods": 17,
+        "Callbacks & Closures": 4,
+        "Encapsulated Accessors": 2,
+        "Generic / Templated Code": 4,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 5,
+        "State Mutators": 14,
+        "Stateful Encapsulated Methods": 1,
+        "Type Conversions": 1
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_concurrent_BlockingVariables.groovy": {
+        "Encapsulated Accessors": 1,
+        "State Mutators": 4
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_HamcrestMatchers.groovy": {
+        "Generic / Templated Code": 1
+      },
+      "groovy/spock_core_groovy/spock-core_src_main_groovy_spock_util_matcher_IsCloseTo.groovy": {
+        "Encapsulated Accessors": 2,
+        "State Mutators": 3
+      },
+      "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_extension_SpockSnapshotter.groovy": {
+        "Annotated & Test Methods": 1,
+        "State Mutators": 1,
+        "Type Conversions": 2
+      },
+      "groovy/spock_core_groovy/spock-specs_src_main_groovy_org_spockframework_specs_jacoco_JacocoAstDumpTrigger.groovy": {
+        "State Mutators": 1
+      }
+    },
+    "groovy/spock_smoke_specs": {
+      "groovy/spock_smoke_specs/AccessingOldValues.groovy": {
+        "Annotated & Test Methods": 2,
+        "Callbacks & Closures": 1,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 4,
+        "Type Conversions": 1
+      },
+      "groovy/spock_smoke_specs/AnonymousInnerClasses.groovy": {
+        "Interface Declarations": 2
+      },
+      "groovy/spock_smoke_specs/AssertionErrorMessages.groovy": {
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
+      },
+      "groovy/spock_smoke_specs/Blocks.groovy": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "groovy/spock_smoke_specs/BuiltInMembersOfClassSpecification.groovy": {
+        "Annotated & Test Methods": 1,
+        "I/O & Config Routines": 3
+      },
+      "groovy/spock_smoke_specs/CleanupBlocks.groovy": {
+        "Annotated & Test Methods": 9,
+        "Defensive Guards": 2,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 1
+      },
+      "groovy/spock_smoke_specs/CompileTimeErrorReporting.groovy": {
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 3,
+        "State Mutators": 1
+      },
+      "groovy/spock_smoke_specs/DisambiguationInConditions.groovy": {
+        "Parameter Forwarders": 4,
+        "Type Conversions": 10
+      },
+      "groovy/spock_smoke_specs/ExpectBlocks.groovy": {
+        "Interface Declarations": 2
+      },
+      "groovy/spock_smoke_specs/FeatureFiltering.groovy": {
+        "Annotated & Test Methods": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "groovy/spock_smoke_specs/FeatureMethods.groovy": {
+        "Annotated & Test Methods": 1,
+        "Interface Declarations": 5
+      },
+      "groovy/spock_smoke_specs/FinalFields.groovy": {
+        "Annotated & Test Methods": 3,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 2
+      },
+      "groovy/spock_smoke_specs/FixtureMethods.groovy": {
+        "Annotated & Test Methods": 2,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1,
+        "State Mutators": 1,
+        "Type Conversions": 2
+      },
+      "groovy/spock_smoke_specs/GroovyCallChain.groovy": {
+        "Encapsulated Accessors": 1,
+        "Interface Declarations": 2,
+        "State Mutators": 2
+      },
+      "groovy/spock_smoke_specs/InteractionsAndExceptionConditions.groovy": {
+        "I/O & Config Routines": 2
+      },
+      "groovy/spock_smoke_specs/MethodAccessibility.groovy": {
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 4
+      },
+      "groovy/spock_smoke_specs/MethodExecutionOrder.groovy": {
+        "Defensive Guards": 1,
+        "Interface Declarations": 12
+      },
+      "groovy/spock_smoke_specs/MisspelledFixtureMethods.groovy": {
+        "Interface Declarations": 5
+      },
+      "groovy/spock_smoke_specs/MixingExpectAndWhenThenBlocks.groovy": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/spock_smoke_specs/NameClashes.groovy": {
+        "Annotated & Test Methods": 3,
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 1,
+        "Interface Declarations": 28,
+        "Type Conversions": 1
+      },
+      "groovy/spock_smoke_specs/RecorderScope.groovy": {
+        "Annotated & Test Methods": 2,
+        "Callbacks & Closures": 2,
+        "Interface Declarations": 3,
+        "State Mutators": 3
+      },
+      "groovy/spock_smoke_specs/SetupBlocks.groovy": {
+        "Interface Declarations": 10
+      },
+      "groovy/spock_smoke_specs/SharedFields.groovy": {
+        "Annotated & Test Methods": 2,
+        "I/O & Config Routines": 1
+      },
+      "groovy/spock_smoke_specs/SharedFieldsInSuperclass.groovy": {
+        "Encapsulated Accessors": 2,
+        "Interface Declarations": 2
+      }
+    },
+    "groovy/spock_specs": {
+      "groovy/spock_specs/org_spockframework_builder_PojoBuilderSpec.groovy": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 7,
+        "Type Conversions": 1
+      },
+      "groovy/spock_specs/org_spockframework_buildsupport_SpecClassFileFinderSpec.groovy": {
+        "Interface Declarations": 3
+      },
+      "groovy/spock_specs/org_spockframework_datapipes_DataPipesIteratorSpec.groovy": {
+        "Annotated & Test Methods": 9,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 2,
+        "Interface Declarations": 3
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_DataSpec.groovy": {
+        "Annotated & Test Methods": 1,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 17,
+        "Interface Declarations": 10
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v1_MathSpec.groovy": {
+        "Interface Declarations": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v2_MathSpec.groovy": {
+        "Parameter Forwarders": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v3_MathSpec.groovy": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v4_MathSpec.groovy": {
+        "Annotated & Test Methods": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v5_MathSpec.groovy": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v6_MathSpec.groovy": {
+        "Interface Declarations": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_datadriven_v7_MathSpec.groovy": {
+        "I/O & Config Routines": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_ConfineMetaClassChangesDocSpec.groovy": {
+        "Annotated & Test Methods": 1,
+        "Interface Declarations": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_ExtensionStoreSpec.groovy": {
+        "Callbacks & Closures": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "State Mutators": 2
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_FancyMockMakerDocSpec.groovy": {
+        "Callbacks & Closures": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_IgnoreIfDocSpec.groovy": {
+        "Annotated & Test Methods": 4,
+        "Callbacks & Closures": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_InterceptorSpec.groovy": {
+        "Annotated & Test Methods": 1,
+        "Callbacks & Closures": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_IssueDocSpec.groovy": {
+        "Annotated & Test Methods": 3
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_MockMakerConfigurationDocSpec.groovy": {
+        "Annotated & Test Methods": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_ParameterInjectionSpec.groovy": {
+        "Defensive Guards": 4,
+        "Generic / Templated Code": 1,
+        "Parameter Forwarders": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_PendingFeatureIfDocSpec.groovy": {
+        "Annotated & Test Methods": 3
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_RequiresDocSpec.groovy": {
+        "Annotated & Test Methods": 2
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_RetryDocSpec.groovy": {
+        "Annotated & Test Methods": 8,
+        "Interface Declarations": 5
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_SeeDocSpec.groovy": {
+        "Annotated & Test Methods": 2
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_SnapshotDocSpec.groovy": {
+        "Annotated & Test Methods": 2,
+        "Callbacks & Closures": 1,
+        "Parameter Forwarders": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_StepwiseDocSpec.groovy": {
+        "I/O & Config Routines": 2
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_SubjectDocSpec.groovy": {},
+      "groovy/spock_specs/org_spockframework_docs_extension_TagDocSpec.groovy": {
+        "Annotated & Test Methods": 1,
+        "Interface Declarations": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_TempDirDocSpec.groovy": {
+        "Annotated & Test Methods": 1,
+        "Defensive Guards": 2
+      },
+      "groovy/spock_specs/org_spockframework_docs_extension_UseDocSpec.groovy": {
+        "Annotated & Test Methods": 1,
+        "State Mutators": 1
+      },
+      "groovy/spock_specs/org_spockframework_docs_interaction_BuilderExampleSpec.groovy": {
+        "I/O & Config Routines": 1
+      }
+    },
+    "groovy/spring_boot_gradle": {
+      "groovy/spring_boot_gradle/LICENSE.txt": {},
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-antlib_build.gradle": {},
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-gradle-plugin_build.gradle": {
+        "State Mutators": 2
+      },
+      "groovy/spring_boot_gradle/build-plugin_spring-boot-maven-plugin_build.gradle": {
+        "State Mutators": 3
+      },
+      "groovy/spring_boot_gradle/build.gradle": {},
+      "groovy/spring_boot_gradle/buildSrc_build.gradle": {},
+      "groovy/spring_boot_gradle/buildpack_spring-boot-buildpack-platform_build.gradle": {},
+      "groovy/spring_boot_gradle/cli_spring-boot-cli_build.gradle": {
+        "Callbacks & Closures": 1,
+        "I/O & Config Routines": 1,
+        "State Mutators": 1
+      },
+      "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-metadata-changelog-generator_build.gradle": {
+        "Callbacks & Closures": 1
+      },
+      "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-metadata_build.gradle": {},
+      "groovy/spring_boot_gradle/configuration-metadata_spring-boot-configuration-processor_build.gradle": {},
+      "groovy/spring_boot_gradle/core_spring-boot-autoconfigure-processor_build.gradle": {},
+      "groovy/spring_boot_gradle/core_spring-boot-autoconfigure_build.gradle": {},
+      "groovy/spring_boot_gradle/core_spring-boot-docker-compose_build.gradle": {},
+      "groovy/spring_boot_gradle/core_spring-boot-properties-migrator_build.gradle": {},
+      "groovy/spring_boot_gradle/core_spring-boot-test-autoconfigure_build.gradle": {},
+      "groovy/spring_boot_gradle/core_spring-boot-test_build.gradle": {
+        "State Mutators": 1
+      },
+      "groovy/spring_boot_gradle/core_spring-boot-testcontainers_build.gradle": {},
+      "groovy/spring_boot_gradle/core_spring-boot_build.gradle": {},
+      "groovy/spring_boot_gradle/documentation_spring-boot-actuator-docs_build.gradle": {},
+      "groovy/spring_boot_gradle/gradle_plugins_cycle-detection-plugin_build.gradle": {},
+      "groovy/spring_boot_gradle/integration-test_spring-boot-actuator-integration-tests_build.gradle": {},
+      "groovy/spring_boot_gradle/integration-test_spring-boot-configuration-processor-integration-tests_build.gradle": {},
+      "groovy/spring_boot_gradle/integration-test_spring-boot-integration-tests_build.gradle": {},
+      "groovy/spring_boot_gradle/integration-test_spring-boot-loader-integration-tests_build.gradle": {},
+      "groovy/spring_boot_gradle/integration-test_spring-boot-loader-integration-tests_spring-boot-loader-tests-app_build.gradle": {},
+      "groovy/spring_boot_gradle/integration-test_spring-boot-loader-integration-tests_spring-boot-loader-tests-signed-jar_build.gradle": {},
+      "groovy/spring_boot_gradle/integration-test_spring-boot-server-integration-tests_build.gradle": {}
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "groovy"
+}

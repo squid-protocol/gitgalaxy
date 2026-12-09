@@ -1,0 +1,51 @@
+{
+  "groups": {
+    "python/airflow": {
+      "python/airflow/s3.py": 114,
+      "python/airflow/scheduler_job_runner.py": 14
+    },
+    "python/fastapi/fastapi": {
+      "python/fastapi/fastapi/applications.py": 31,
+      "python/fastapi/fastapi/concurrency.py": 19,
+      "python/fastapi/fastapi/exception_handlers.py": 9,
+      "python/fastapi/fastapi/routing.py": 193
+    },
+    "python/fastapi/tests": {
+      "python/fastapi/tests/test_custom_middleware_exception.py": 25,
+      "python/fastapi/tests/test_datastructures.py": 22,
+      "python/fastapi/tests/test_dependency_cache.py": 11,
+      "python/fastapi/tests/test_dependency_contextmanager.py": 69,
+      "python/fastapi/tests/test_dependency_contextvars.py": 18,
+      "python/fastapi/tests/test_dependency_wrapped.py": 61,
+      "python/fastapi/tests/test_dependency_yield_except_httpexception.py": 6,
+      "python/fastapi/tests/test_dependency_yield_scope_websockets.py": 25,
+      "python/fastapi/tests/test_include_router_defaults_overrides.py": 52,
+      "python/fastapi/tests/test_reponse_set_reponse_code_empty.py": 6,
+      "python/fastapi/tests/test_response_change_status_code.py": 8,
+      "python/fastapi/tests/test_response_model_data_filter.py": 13,
+      "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": 13,
+      "python/fastapi/tests/test_router_events.py": 43,
+      "python/fastapi/tests/test_stream_cancellation.py": 46,
+      "python/fastapi/tests/test_stringified_annotation_dependency.py": 16,
+      "python/fastapi/tests/test_ws_router.py": 67
+    },
+    "python/homeassistant_anthropic": {
+      "python/homeassistant_anthropic/coordinator.py": 12
+    },
+    "python/homeassistant_ble_integrations": {
+      "python/homeassistant_ble_integrations/aranet___init__.py": 14,
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": 101
+    },
+    "python/langchain_agents": {
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": 13,
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": 13,
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": 12
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "python"
+}

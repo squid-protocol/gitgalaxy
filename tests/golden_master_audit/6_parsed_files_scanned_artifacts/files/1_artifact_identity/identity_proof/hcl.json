@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hcl": {
+      "hcl/SOURCES.md": "Prose Extension (.md)"
+    },
+    "hcl/terraform_aws_vpc": {
+      "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_complete_main.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_complete_outputs.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_complete_variables.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_complete_versions.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipam_main.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipam_variables.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipam_versions.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_issues_main.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_issues_outputs.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_issues_variables.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_issues_versions.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": "Single Indicator (Ext: .tf)",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": "Single Indicator (Ext: .tf)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "hcl"
+}

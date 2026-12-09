@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "crystal": {
+      "crystal/SOURCES.md": 0
+    },
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": 43,
+      "crystal/crystal_stdlib_http/client_response.cr": 19,
+      "crystal/crystal_stdlib_http/common.cr": 23,
+      "crystal/crystal_stdlib_http/content.cr": 30,
+      "crystal/crystal_stdlib_http/cookie.cr": 25,
+      "crystal/crystal_stdlib_http/cookies.cr": 25,
+      "crystal/crystal_stdlib_http/formdata.cr": 5,
+      "crystal/crystal_stdlib_http/formdata_builder.cr": 7,
+      "crystal/crystal_stdlib_http/formdata_parser.cr": 3,
+      "crystal/crystal_stdlib_http/formdata_part.cr": 1,
+      "crystal/crystal_stdlib_http/headers.cr": 54,
+      "crystal/crystal_stdlib_http/log.cr": 1,
+      "crystal/crystal_stdlib_http/params.cr": 0,
+      "crystal/crystal_stdlib_http/request.cr": 36,
+      "crystal/crystal_stdlib_http/server.cr": 30,
+      "crystal/crystal_stdlib_http/server_context.cr": 1,
+      "crystal/crystal_stdlib_http/server_handler.cr": 1,
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 7
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal.cr": 9,
+      "crystal/kemal_framework/kemal_base_log_handler.cr": 0,
+      "crystal/kemal_framework/kemal_cli.cr": 4,
+      "crystal/kemal_framework/kemal_config.cr": 27,
+      "crystal/kemal_framework/kemal_dsl.cr": 11,
+      "crystal/kemal_framework/kemal_event_stream.cr": 9,
+      "crystal/kemal_framework/kemal_exception_handler.cr": 7,
+      "crystal/kemal_framework/kemal_ext_context.cr": 21,
+      "crystal/kemal_framework/kemal_ext_response.cr": 3,
+      "crystal/kemal_framework/kemal_file_upload.cr": 4,
+      "crystal/kemal_framework/kemal_filter_handler.cr": 18,
+      "crystal/kemal_framework/kemal_handler.cr": 11
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Function Declarations"
+  ],
+  "shard": "crystal"
+}

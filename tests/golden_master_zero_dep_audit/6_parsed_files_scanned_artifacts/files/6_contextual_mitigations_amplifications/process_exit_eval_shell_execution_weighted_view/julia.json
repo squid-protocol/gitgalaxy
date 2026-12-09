@@ -1,0 +1,25 @@
+{
+  "groups": {
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": 86,
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": 145,
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": 51,
+      "julia/dataframes_jl/abstractdataframe_sort.jl": 82,
+      "julia/dataframes_jl/abstractdataframe_subset.jl": 75,
+      "julia/dataframes_jl/abstractdataframe_unique.jl": 61,
+      "julia/dataframes_jl/dataframe_dataframe.jl": 118,
+      "julia/dataframes_jl/dataframe_insertion.jl": 205,
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": 0,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 162,
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 4,
+      "julia/dataframes_jl/other_index.jl": 11,
+      "julia/dataframes_jl/other_metadata.jl": 148
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Process Exit, Eval & Shell Execution (Weighted View)"
+  ],
+  "shard": "julia"
+}

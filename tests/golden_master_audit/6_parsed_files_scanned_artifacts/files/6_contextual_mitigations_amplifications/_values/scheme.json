@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "scheme": {
+      "scheme/SOURCES.md": "None Detected"
+    },
+    "scheme/racket": {
+      "scheme/racket/LICENSE.txt": "None Detected"
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/LICENSE.txt": "None Detected",
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": "None Detected",
+      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": "None Detected",
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": "None Detected",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": "None Detected",
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": "None Detected",
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": "None Detected",
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": "None Detected",
+      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "scheme"
+}

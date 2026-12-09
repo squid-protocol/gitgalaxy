@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": "file_cluster_16",
+      "elixir/elixir_stdlib/agent.ex": "file_cluster_15",
+      "elixir/elixir_stdlib/agent_server.ex": "file_cluster_15",
+      "elixir/elixir_stdlib/application.ex": "file_cluster_16",
+      "elixir/elixir_stdlib/atom.ex": "file_cluster_15",
+      "elixir/elixir_stdlib/base.ex": "file_cluster_16",
+      "elixir/elixir_stdlib/behaviour.ex": "file_cluster_16",
+      "elixir/elixir_stdlib/bitwise.ex": "file_cluster_15",
+      "elixir/elixir_stdlib/calendar.ex": "file_cluster_16",
+      "elixir/elixir_stdlib/calendar_date.ex": "file_cluster_15",
+      "elixir/elixir_stdlib/calendar_date_range.ex": "file_cluster_16",
+      "elixir/elixir_stdlib/calendar_duration.ex": "file_cluster_16",
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": "file_cluster_15",
+      "elixir/elixir_stdlib/calendar_time.ex": "file_cluster_15",
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": "file_cluster_13",
+      "elixir/elixir_stdlib/code_fragment.ex": "file_cluster_16"
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": "file_cluster_10",
+      "elixir/elixir_tests/agent_test.exs": "file_cluster_10",
+      "elixir/elixir_tests/application_test.exs": "file_cluster_12",
+      "elixir/elixir_tests/atom_test.exs": "file_cluster_2"
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": "Static: Literature & Documentation",
+      "elixir/phoenix_framework/channel.ex": "file_cluster_15",
+      "elixir/phoenix_framework/channel_server.ex": "file_cluster_16",
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": "file_cluster_15",
+      "elixir/phoenix_framework/code_reloader_proxy.ex": "file_cluster_15",
+      "elixir/phoenix_framework/code_reloader_server.ex": "file_cluster_16",
+      "elixir/phoenix_framework/config.ex": "file_cluster_15",
+      "elixir/phoenix_framework/controller_pipeline.ex": "file_cluster_16",
+      "elixir/phoenix_framework/debug.ex": "file_cluster_16",
+      "elixir/phoenix_framework/digester.ex": "file_cluster_16",
+      "elixir/phoenix_framework/digester_compressor.ex": "file_cluster_2",
+      "elixir/phoenix_framework/digester_gzip.ex": "file_cluster_11",
+      "elixir/phoenix_framework/endpoint.ex": "file_cluster_15",
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "file_cluster_16"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "elixir"
+}

@@ -1,0 +1,76 @@
+{
+  "groups": {
+    "yaml": {
+      "yaml/SOURCES.md": 11623.6
+    },
+    "yaml/ansible": {
+      "yaml/ansible/COPYING": 4418.1
+    },
+    "yaml/ansible/blocks": {
+      "yaml/ansible/blocks/block_fail_tasks.yml": -12004.59,
+      "yaml/ansible/blocks/block_in_rescue.yml": -11785.42
+    },
+    "yaml/ansible/include_import_tasks/tasks": {
+      "yaml/ansible/include_import_tasks/tasks/test_include_dupe_loop.yml": 3522.17,
+      "yaml/ansible/include_import_tasks/tasks/test_recursion.yml": 3248.95
+    },
+    "yaml/ansible/yaml_parsing": {
+      "yaml/ansible/yaml_parsing/playbook.yml": -11923.71
+    },
+    "yaml/ansible/yaml_parsing/tasks": {
+      "yaml/ansible/yaml_parsing/tasks/main.yml": -742.08,
+      "yaml/ansible/yaml_parsing/tasks/unsafe.yml": -507.6
+    },
+    "yaml/black_action": {
+      "yaml/black_action/action.yml": 8638.76
+    },
+    "yaml/grafana_compose": {
+      "yaml/grafana_compose/docker_ha-test-unified-alerting_docker-compose.yaml": -1443.05,
+      "yaml/grafana_compose/frontend-service_docker-compose.yaml": -1168.53,
+      "yaml/grafana_compose/local_cdn_docker-compose.yaml": -1129.89
+    },
+    "yaml/moby_workflows": {
+      "yaml/moby_workflows/arm64.yml": 7398.26,
+      "yaml/moby_workflows/bin-image.yml": 6840.37,
+      "yaml/moby_workflows/buildkit.yml": 7309.34,
+      "yaml/moby_workflows/ci.yml": 7100.79,
+      "yaml/moby_workflows/codeql.yml": 7711.96,
+      "yaml/moby_workflows/labeler.yml": 7909.76,
+      "yaml/moby_workflows/test.yml": 7553.62,
+      "yaml/moby_workflows/validate-pr.yml": 7053.88,
+      "yaml/moby_workflows/vm.yml": 7172.04,
+      "yaml/moby_workflows/windows-2022.yml": 7595.46,
+      "yaml/moby_workflows/windows-2025.yml": 6796.37
+    },
+    "yaml/serenity_composite_actions": {
+      "yaml/serenity_composite_actions/cache-restore_action.yml": -11561.3,
+      "yaml/serenity_composite_actions/cache-save_action.yml": -11352.66,
+      "yaml/serenity_composite_actions/setup_action.yml": -11389.16
+    },
+    "yaml/sqlmap_openapi": {
+      "yaml/sqlmap_openapi/sqlmapapi.yaml": 13080.19
+    },
+    "yaml/vscode_workflows": {
+      "yaml/vscode_workflows/LICENSE.txt": 7812.36,
+      "yaml/vscode_workflows/api-proposal-version-check.yml": 6961.32,
+      "yaml/vscode_workflows/copilot-setup-steps.yml": 7021.56,
+      "yaml/vscode_workflows/monaco-editor.yml": 6570.24,
+      "yaml/vscode_workflows/no-engineering-system-changes.yml": 7638.54,
+      "yaml/vscode_workflows/pr-darwin-test.yml": 6667.78,
+      "yaml/vscode_workflows/pr-linux-cli-test.yml": 7361.9,
+      "yaml/vscode_workflows/pr-linux-test.yml": 7218.9,
+      "yaml/vscode_workflows/pr-node-modules.yml": 7192.13,
+      "yaml/vscode_workflows/pr-win32-test.yml": 7403.59,
+      "yaml/vscode_workflows/pr.yml": 6899.21,
+      "yaml/vscode_workflows/screenshot-test.yml": 7779.64,
+      "yaml/vscode_workflows/sessions-e2e.yml": 7421.85,
+      "yaml/vscode_workflows/telemetry.yml": 6576.23
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "yaml"
+}

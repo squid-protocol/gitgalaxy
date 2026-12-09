@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": "Neutral / No Indentation"
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": "Spaces"
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": "Spaces",
+      "json/kafka/message/SaslAuthenticateRequest.json": "Spaces",
+      "json/kafka/message/VoteRequest.json": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "json"
+}

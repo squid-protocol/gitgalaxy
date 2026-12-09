@@ -1,0 +1,16 @@
+{
+  "items": {
+    "swift": "cb104277a0dd",
+    "swift/alamofire": "6c0dcdecdb6c",
+    "swift/ghostty_macos": "79e2ac79204b",
+    "swift/swift_argument_parser": "eac4db61104a",
+    "swift/swift_nio_core": "61dc221a0fd6",
+    "swift/vapor_sources": "cb6b3964aed3"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "swift"
+}

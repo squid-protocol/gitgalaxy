@@ -1,0 +1,52 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": "Declarative / Non-Code",
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": "Data / Markup / Trivial",
+      "xml/apex/IterationRecipes_Tests.cls": "Declarative / Non-Code",
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": "Data / Markup / Trivial",
+      "xml/apex/LICENSE.md": "Data / Markup / Trivial",
+      "xml/apex/ListSortingRecipes_Tests.cls": "Large Core Modules",
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": "Data / Markup / Trivial"
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": "Data / Markup / Trivial",
+      "xml/jenkins/XStreamDOMTest.data1.xml": "Data / Markup / Trivial",
+      "xml/jenkins/XStreamDOMTest.data2.xml": "Data / Markup / Trivial",
+      "xml/jenkins/excludesFilter.xml": "Data / Markup / Trivial"
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": "Declarative / Non-Code"
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": "Data / Markup / Trivial",
+      "xml/odoo/views/test_orm_views.xml": "Data / Markup / Trivial",
+      "xml/odoo/views/views.xml": "Data / Markup / Trivial"
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": "Declarative / Non-Code",
+      "xml/powertoys/MainWindow.xaml.cs": "Large Core Modules (3)"
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": "Data / Markup / Trivial"
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": "Data / Markup / Trivial"
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": "Data / Markup / Trivial"
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": "Data / Markup / Trivial"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "xml"
+}

@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "java/springboot": {
+      "java/springboot/SpringApplication.java": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "bindToSpringApplication",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "java"
+}

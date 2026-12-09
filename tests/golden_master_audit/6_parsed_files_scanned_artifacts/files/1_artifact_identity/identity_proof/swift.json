@@ -1,0 +1,80 @@
+{
+  "groups": {
+    "swift": {
+      "swift/SOURCES.md": "Prose Extension (.md)"
+    },
+    "swift/alamofire": {
+      "swift/alamofire/AFError.swift": "Single Indicator (Ext: .swift)",
+      "swift/alamofire/Alamofire.podspec": "Single Indicator (Ext: .podspec)",
+      "swift/alamofire/Package.swift": "Metadata Anchor (Package.swift)",
+      "swift/alamofire/ParameterEncoder.swift": "Single Indicator (Ext: .swift)",
+      "swift/alamofire/Request.swift": "Single Indicator (Ext: .swift)",
+      "swift/alamofire/Response.swift": "Single Indicator (Ext: .swift)",
+      "swift/alamofire/Session.swift": "Single Indicator (Ext: .swift)"
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": "Single Indicator (Ext: .swift)",
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": "Single Indicator (Ext: .swift)",
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": "Single Indicator (Ext: .swift)",
+      "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": "Single Indicator (Ext: .swift)",
+      "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": "Single Indicator (Ext: .swift)",
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": "Single Indicator (Ext: .swift)",
+      "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": "Single Indicator (Ext: .swift)",
+      "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": "Single Indicator (Ext: .swift)",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": "Single Indicator (Ext: .swift)",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": "Single Indicator (Ext: .swift)",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": "Single Indicator (Ext: .swift)",
+      "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": "Single Indicator (Ext: .swift)"
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/LICENSE.txt": "Prose Extension (.txt)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": "Single Indicator (Ext: .swift)"
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/LICENSE.txt": "Prose Extension (.txt)",
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_nio_core/Sources_NIO_Exports.swift": "Single Indicator (Ext: .swift)",
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": "Single Indicator (Ext: .swift)"
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": "Single Indicator (Ext: .swift)",
+      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": "Single Indicator (Ext: .swift)",
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": "Single Indicator (Ext: .swift)",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": "Single Indicator (Ext: .swift)",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "Single Indicator (Ext: .swift)",
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "Single Indicator (Ext: .swift)",
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": "Single Indicator (Ext: .swift)",
+      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": "Single Indicator (Ext: .swift)",
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": "Single Indicator (Ext: .swift)",
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": "Single Indicator (Ext: .swift)",
+      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": "Single Indicator (Ext: .swift)",
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": "Single Indicator (Ext: .swift)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "swift"
+}

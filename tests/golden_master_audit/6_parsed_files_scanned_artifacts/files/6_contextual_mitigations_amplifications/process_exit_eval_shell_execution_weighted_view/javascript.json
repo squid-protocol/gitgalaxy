@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "javascript/react": {
+      "javascript/react/build.js": 2
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": 1
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Process Exit, Eval & Shell Execution (Weighted View)"
+  ],
+  "shard": "javascript"
+}

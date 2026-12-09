@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "r/dplyr_package": {
+      "r/dplyr_package/across.R": "5 instances",
+      "r/dplyr_package/arrange.R": "1 instances",
+      "r/dplyr_package/bind-cols.R": "1 instances",
+      "r/dplyr_package/bind-rows.R": "2 instances",
+      "r/dplyr_package/case-when.R": "5 instances",
+      "r/dplyr_package/colwise-funs.R": "1 instances",
+      "r/dplyr_package/colwise-mutate.R": "4 instances"
+    },
+    "r/rlang_package": {
+      "r/rlang_package/bytes.R": "1 instances",
+      "r/rlang_package/call.R": "3 instances",
+      "r/rlang_package/cnd-abort.R": "21 instances",
+      "r/rlang_package/cnd-entrace.R": "1 instances",
+      "r/rlang_package/cnd-handlers.R": "1 instances",
+      "r/rlang_package/cnd-last.R": "7 instances",
+      "r/rlang_package/cnd-message.R": "2 instances",
+      "r/rlang_package/cnd-signal.R": "4 instances",
+      "r/rlang_package/cnd.R": "6 instances",
+      "r/rlang_package/deparse.R": "20 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "r"
+}

@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": "Prose Extension (.md)"
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": "Single Indicator (Ext: .json)"
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": "Single Indicator (Ext: .json)",
+      "json/kafka/message/SaslAuthenticateRequest.json": "Single Indicator (Ext: .json)",
+      "json/kafka/message/VoteRequest.json": "Single Indicator (Ext: .json)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "json"
+}

@@ -1,0 +1,879 @@
+{
+  "groups": {
+    "apex/apex-recipes": {
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": {
+        "testGetFieldValue@64": [
+          "startTest",
+          "isTrue",
+          "getFieldValue",
+          "equalsIgnoreCase",
+          "stopTest"
+        ],
+        "testUpdateAccountNameNegativeInvalidName@22": [
+          "createSObject",
+          "Account",
+          "startTest",
+          "updateAccountName",
+          "fail",
+          "isTrue",
+          "getMessage",
+          "containsIgnoreCase",
+          "stopTest"
+        ],
+        "testUpdateAccountNameNegativeMinAccessProfile@40": [
+          "createSObject",
+          "Account",
+          "createMinAccessUser",
+          "startTest",
+          "runAs",
+          "updateAccountName",
+          "fail",
+          "isTrue",
+          "getMessage",
+          "containsIgnoreCase",
+          "stopTest"
+        ],
+        "testUpdateAccountNamePositive@3": [
+          "createSObject",
+          "Account",
+          "startTest",
+          "updateAccountName",
+          "stopTest",
+          "areEqual"
+        ]
+      },
+      "apex/apex-recipes/QueueableRecipes.cls": {
+        "execute@27": [
+          "debug",
+          "getMessage"
+        ]
+      },
+      "apex/apex-recipes/SOQLRecipes.cls": {
+        "getAccountRecordsInState@160": [],
+        "getChunksOfLargeNumbersOfRecords@62": [
+          "size"
+        ],
+        "getDetailsFromBothParentRecords@233": [],
+        "getFirstXRecords@142": [],
+        "getLargeNumberOfRecords@35": [],
+        "getParentRecordDetailsFromChildRecord@215": [],
+        "getRecords@17": [],
+        "getRecordsByFieldValue@85": [],
+        "getRecordsByMultipleFieldValues@102": [
+          "AND"
+        ],
+        "getRecordsWithRelatedRecords@198": [],
+        "getSecond10AccountRecords@178": [],
+        "getSpecificNumberOfRecords@122": [],
+        "getSumOfOpportunityRecords@253": [
+          "SUM",
+          "get"
+        ]
+      },
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": {
+        "testComplexFilterOmnibusPositive@223": [
+          "createSObject",
+          "Account",
+          "startTest",
+          "getRecordsByMultipleFieldValues",
+          "stopTest",
+          "areEqual",
+          "size"
+        ],
+        "testComplexFilterOmnibusPositiveNoResults@254": [
+          "createSObjectList",
+          "Account",
+          "startTest",
+          "getRecordsByMultipleFieldValues",
+          "stopTest",
+          "areEqual",
+          "size"
+        ],
+        "testCountOfLargeDataVolumesPositive@84": [
+          "bypass",
+          "createSObjectList",
+          "Account",
+          "areEqual",
+          "COUNT",
+          "startTest",
+          "getLargeNumberOfRecords",
+          "stopTest"
+        ],
+        "testDynamicLimitClausePositive@310": [
+          "genXnumberOfAccounts",
+          "startTest",
+          "getFirstXRecords",
+          "stopTest",
+          "areEqual",
+          "size"
+        ],
+        "testGetAccountFilterByStatePositive@324": [
+          "genXnumberOfAccounts",
+          "bypass",
+          "startTest",
+          "getAccountRecordsInState",
+          "stopTest",
+          "areEqual",
+          "size",
+          "areNotEqual"
+        ],
+        "testGetAccountInfoWhenQueryingContactPositive@441": [
+          "genXnumberOfAccounts",
+          "bypass",
+          "Contact",
+          "startTest",
+          "getParentRecordDetailsFromChildRecord",
+          "stopTest",
+          "areEqual",
+          "size",
+          "isNotNull"
+        ],
+        "testGetAccountsAndContactsPositive@398": [
+          "genXnumberOfAccounts",
+          "add",
+          "genContactForAccount",
+          "startTest",
+          "getRecordsWithRelatedRecords",
+          "stopTest",
+          "areEqual",
+          "size",
+          "getSObjects",
+          "isNotNull",
+          "isTrue",
+          "keySet",
+          "contains"
+        ],
+        "testGetChunksOfLargeNumbersOfRecords@109": [
+          "bypass",
+          "createSObjectList",
+          "Account",
+          "areEqual",
+          "COUNT",
+          "startTest",
+          "getChunksOfLargeNumbersOfRecords",
+          "stopTest"
+        ],
+        "testGetRecords11Through15Positive@382": [
+          "genXnumberOfAccounts",
+          "startTest",
+          "getSecond10AccountRecords",
+          "stopTest",
+          "areEqual",
+          "size"
+        ],
+        "testGetRecords11Through20Positive@351": [
+          "genXnumberOfAccounts",
+          "startTest",
+          "getSecond10AccountRecords",
+          "stopTest",
+          "areEqual",
+          "size",
+          "areNotEqual"
+        ],
+        "testLimitClauseLessThan10AccountsPositive@291": [
+          "genXnumberOfAccounts",
+          "startTest",
+          "getSpecificNumberOfRecords",
+          "stopTest",
+          "areEqual",
+          "size"
+        ],
+        "testLimitClauseMoreThan10AccountsPositive@267": [
+          "genXnumberOfAccounts",
+          "startTest",
+          "getSpecificNumberOfRecords",
+          "stopTest",
+          "areEqual",
+          "size"
+        ],
+        "testPermSetGrantsAccessToAccountNamePositve@3": [
+          "createTestUser",
+          "PermissionSetAssignment",
+          "runAs",
+          "createAccount",
+          "startTest",
+          "getRecords",
+          "stopTest",
+          "areEqual",
+          "size"
+        ],
+        "testProfileDeniesAccountAccessNegative@34": [
+          "createAccount",
+          "createMinAccessUser",
+          "runAs",
+          "startTest",
+          "getRecords",
+          "getMessage",
+          "containsIgnoreCase",
+          "stopTest",
+          "isTrue"
+        ],
+        "testQueryWithFilterNegativeNoPermsToAccountNegative@165": [
+          "createAccount",
+          "areEqual",
+          "COUNT",
+          "createMinAccessUser",
+          "startTest",
+          "runAs",
+          "getRecordsByFieldValue",
+          "getMessage",
+          "containsIgnoreCase",
+          "stopTest",
+          "isTrue",
+          "size"
+        ],
+        "testQueryWithFilterPositive@205": [
+          "createAccount",
+          "areEqual",
+          "COUNT",
+          "startTest",
+          "getRecordsByFieldValue",
+          "stopTest",
+          "size"
+        ],
+        "testQueryWithFilterWithNoMatchingAcctsPositive@147": [
+          "createAccount",
+          "areEqual",
+          "COUNT",
+          "startTest",
+          "getRecordsByFieldValue",
+          "stopTest",
+          "size"
+        ],
+        "testSimplegetRecordsPositive@61": [
+          "createAccount",
+          "areEqual",
+          "COUNT",
+          "startTest",
+          "getRecords",
+          "stopTest",
+          "size",
+          "isTrue",
+          "contains"
+        ],
+        "testgetDetailsFromBothParentRecordsPositive@468": [
+          "Junction_Demo_1__c",
+          "Junction_Demo_2__c",
+          "Junction__c",
+          "startTest",
+          "getDetailsFromBothParentRecords",
+          "stopTest",
+          "isNotNull"
+        ],
+        "testgetSumOfOpportunityRecordsPositive@497": [
+          "genAccountWithOptions",
+          "add",
+          "Opportunity",
+          "today",
+          "addDays",
+          "startTest",
+          "getSumOfOpportunityRecords",
+          "stopTest",
+          "areEqual"
+        ]
+      }
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": {
+        "DomainFactory@301": [],
+        "DomainFactory@312": [],
+        "DomainFactory@329": [
+          "getConstructorTypeByObject"
+        ],
+        "SelectorFactory@189": [],
+        "SelectorFactory@198": [],
+        "ServiceFactory@134": [],
+        "ServiceFactory@144": [],
+        "UnitOfWorkFactory@45": [],
+        "UnitOfWorkFactory@52": [
+          "clone"
+        ],
+        "getConstructorTypeByObject@441": [
+          "keySet",
+          "put",
+          "get"
+        ],
+        "newInstance@107": [
+          "fflib_SObjectUnitOfWork"
+        ],
+        "newInstance@158": [
+          "newInstance",
+          "containsKey",
+          "get",
+          "DeveloperException",
+          "getName"
+        ],
+        "newInstance@210": [
+          "newInstance",
+          "containsKey",
+          "get",
+          "DeveloperException"
+        ],
+        "newInstance@345": [
+          "selectById"
+        ],
+        "newInstance@359": [
+          "getSObjectType",
+          "DeveloperException"
+        ],
+        "newInstance@368": [
+          "newInstance",
+          "containsKey",
+          "get",
+          "DeveloperException",
+          "construct"
+        ],
+        "newInstance@411": [
+          "DeveloperException"
+        ],
+        "newInstance@62": [
+          "fflib_SObjectUnitOfWork"
+        ],
+        "newInstance@75": [
+          "fflib_SObjectUnitOfWork"
+        ],
+        "newInstance@91": [
+          "fflib_SObjectUnitOfWork"
+        ],
+        "return@385": [
+          "construct"
+        ],
+        "selectById@233": [
+          "size",
+          "DeveloperException",
+          "getSObjectType",
+          "getSobjectType",
+          "newInstance",
+          "selectSObjectsById"
+        ],
+        "selectByRelationship@261": [
+          "get",
+          "add",
+          "selectById"
+        ],
+        "setMock@115": [],
+        "setMock@171": [
+          "put"
+        ],
+        "setMock@273": [
+          "debug",
+          "sObjectType"
+        ],
+        "setMock@280": [
+          "put"
+        ],
+        "setMock@422": [
+          "debug",
+          "sObjectType"
+        ],
+        "setMock@429": [
+          "put"
+        ],
+        "setMock@435": [
+          "put",
+          "getType"
+        ]
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": {
+        "contains@48": [
+          "contains",
+          "getObjects"
+        ],
+        "containsAll@53": [],
+        "containsAll@60": [
+          "getObjects",
+          "contains"
+        ],
+        "containsNot@71": [
+          "contains"
+        ],
+        "containsNot@76": [],
+        "containsNot@83": [
+          "getObjects",
+          "contains"
+        ],
+        "fflib_Objects@33": [
+          "clone"
+        ],
+        "getObjects@43": [],
+        "getType@38": [],
+        "isEmpty@94": [
+          "isEmpty",
+          "getObjects"
+        ],
+        "isNotEmpty@99": [
+          "isEmpty"
+        ],
+        "setObjects@109": [],
+        "size@104": [
+          "size",
+          "getObjects"
+        ]
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": {
+        "FieldsMap@323": [
+          "super"
+        ],
+        "GlobalDescribeMap@343": [
+          "super"
+        ],
+        "NamespacedAttributeMap@251": [
+          "getName",
+          "substringBefore",
+          "removeEnd",
+          "toLowerCase"
+        ],
+        "NamespacedAttributeMap@257": [
+          "this"
+        ],
+        "containsKey@281": [],
+        "containsKey@284": [
+          "containsKey",
+          "toLowerCase"
+        ],
+        "fflib_SObjectDescribe@77": [
+          "InvalidDescribeException",
+          "put",
+          "valueOf",
+          "toLowerCase"
+        ],
+        "flushCache@232": [],
+        "get@328": [],
+        "get@331": [
+          "getObject"
+        ],
+        "get@348": [],
+        "get@351": [
+          "getObject"
+        ],
+        "getDescribe@140": [],
+        "getDescribe@188": [
+          "isBlank",
+          "get",
+          "toLowerCase",
+          "fflib_SObjectDescribe"
+        ],
+        "getDescribe@201": [
+          "get",
+          "valueOf",
+          "toLowerCase",
+          "fflib_SObjectDescribe"
+        ],
+        "getDescribe@209": [
+          "get",
+          "getName",
+          "toLowerCase",
+          "fflib_SObjectDescribe",
+          "getSObjectType"
+        ],
+        "getDescribe@217": [
+          "getSObjectType"
+        ],
+        "getField@102": [
+          "endsWithIgnoreCase",
+          "removeEndIgnoreCase",
+          "get"
+        ],
+        "getField@94": [],
+        "getFieldSetsMap@153": [],
+        "getFields@150": [],
+        "getFieldsMap@147": [],
+        "getGlobalDescribe@227": [],
+        "getNameField@124": [
+          "values",
+          "getDescribe",
+          "isNameField"
+        ],
+        "getObject@263": [],
+        "getObject@269": [
+          "toLowerCase",
+          "containsKey",
+          "get"
+        ],
+        "getRawGlobalDescribe@224": [],
+        "getSObjectType@88": [],
+        "keySet@300": [],
+        "keySet@303": [
+          "keySet",
+          "add",
+          "removeStartIgnoreCase"
+        ],
+        "return@335": [
+          "values"
+        ],
+        "return@355": [
+          "values"
+        ],
+        "size@293": [
+          "size"
+        ],
+        "values@334": [
+          "values"
+        ],
+        "values@354": [
+          "values"
+        ]
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": {
+        "addQueryFactorySubselect@443": [],
+        "addQueryFactorySubselect@451": [
+          "subselectQuery",
+          "getSObjectType2",
+          "configureQueryFactory"
+        ],
+        "addQueryFactorySubselect@466": [],
+        "addQueryFactorySubselect@474": [
+          "subselectQuery",
+          "configureQueryFactory"
+        ],
+        "assertIsAccessible@357": [
+          "getSObjectType",
+          "getDescribe",
+          "isAccessible",
+          "DomainException",
+          "getName"
+        ],
+        "buildQuerySObjectById@483": [
+          "newQueryFactory",
+          "setCondition",
+          "toSOQL"
+        ],
+        "configureQueryFactory@491": [
+          "assertIsAccessible",
+          "DomainException",
+          "getSObjectType",
+          "getDescribe",
+          "getName",
+          "setEnforceFLS",
+          "selectFields",
+          "getSObjectFieldList",
+          "getSObjectFieldSetList",
+          "selectFieldSet",
+          "isMultiCurrencyOrganization",
+          "selectField",
+          "getOrderBy",
+          "split",
+          "trim",
+          "size",
+          "equalsIgnoreCase",
+          "addOrdering",
+          "containsIgnoreCase",
+          "setSortSelectFields"
+        ],
+        "configureQueryFactoryFields@428": [
+          "getSObjectFieldList",
+          "selectField",
+          "getDescribe",
+          "getName",
+          "getSObjectType",
+          "isMultiCurrencyOrganization"
+        ],
+        "enforceFLS@202": [],
+        "fflib_SObjectSelector@107": [],
+        "fflib_SObjectSelector@114": [
+          "this"
+        ],
+        "fflib_SObjectSelector@119": [
+          "this"
+        ],
+        "fflib_SObjectSelector@130": [
+          "this"
+        ],
+        "fflib_SObjectSelector@144": [
+          "this"
+        ],
+        "fflib_SObjectSelector@149": [],
+        "getDataAccess@269": [],
+        "getFieldListBuilder@279": [
+          "CommaDelimitedListBuilder",
+          "newQueryFactory",
+          "getSelectedFields"
+        ],
+        "getFieldListString@302": [
+          "getFieldListBuilder",
+          "getStringValue"
+        ],
+        "getOrderBy@171": [
+          "getNameField",
+          "getDescribe",
+          "isEncrypted",
+          "getName",
+          "getField"
+        ],
+        "getRelatedFieldListString@313": [
+          "getFieldListBuilder",
+          "getStringValue"
+        ],
+        "getSObjectFieldSetList@162": [],
+        "getSObjectName@321": [
+          "getDescribe",
+          "getName"
+        ],
+        "getSObjectType2@368": [
+          "getSObjectType"
+        ],
+        "ignoreCRUD@221": [],
+        "includeFieldSetFields@211": [],
+        "isEnforcingCRUD@264": [],
+        "isEnforcingFLS@256": [],
+        "isIncludeFieldSetFields@248": [],
+        "newQueryFactory@385": [],
+        "newQueryFactory@393": [],
+        "newQueryFactory@402": [],
+        "newQueryFactory@412": [
+          "configureQueryFactory",
+          "fflib_QueryFactory",
+          "getSObjectType2"
+        ],
+        "queryLocatorById@347": [
+          "getQueryLocator",
+          "buildQuerySObjectById"
+        ],
+        "sObjectType@377": [
+          "getSObjectType"
+        ],
+        "selectSObjectsById@334": [
+          "query",
+          "buildQuerySObjectById"
+        ],
+        "setDataAccess@233": [
+          "ignoreCRUD"
+        ],
+        "setFieldListBuilder@292": [],
+        "unsortedSelectFields@227": []
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": {
+        "ErrorFactory@392": [],
+        "FieldError@443": [],
+        "ObjectError@453": [],
+        "addError@82": [
+          "addError",
+          "getRecords",
+          "error"
+        ],
+        "addError@96": [
+          "addError",
+          "getRecords",
+          "error"
+        ],
+        "clearAll@430": [
+          "clear"
+        ],
+        "clearField@109": [
+          "clearFields"
+        ],
+        "clearFields@119": [
+          "getRecords",
+          "put"
+        ],
+        "error@139": [
+          "error"
+        ],
+        "error@153": [
+          "error"
+        ],
+        "error@394": [],
+        "error@399": [
+          "ObjectError",
+          "add"
+        ],
+        "error@409": [],
+        "error@414": [
+          "FieldError",
+          "add"
+        ],
+        "fflib_SObjects@46": [
+          "super"
+        ],
+        "fflib_SObjects@51": [
+          "super",
+          "getDescribe"
+        ],
+        "getAll@425": [
+          "clone"
+        ],
+        "getFieldValues@195": [
+          "getRecords",
+          "add",
+          "get"
+        ],
+        "getIdFieldValues@163": [
+          "getRecords",
+          "add",
+          "get"
+        ],
+        "getRecordIds@62": [
+          "getRecords",
+          "keySet"
+        ],
+        "getRecords@57": [
+          "getObjects"
+        ],
+        "getRecordsByFieldValue@212": [],
+        "getRecordsByFieldValues@214": [],
+        "getRecordsByFieldValues@223": [
+          "getRecords",
+          "contains",
+          "get",
+          "add"
+        ],
+        "getRecordsWithAllBlankFieldValues@274": [
+          "getRecords",
+          "isNotBlank",
+          "get",
+          "add"
+        ],
+        "getRecordsWithAllNotBlankFieldValues@332": [
+          "getRecords",
+          "isBlank",
+          "get",
+          "add"
+        ],
+        "getRecordsWithBlankFieldValues@241": [],
+        "getRecordsWithBlankFieldValues@243": [],
+        "getRecordsWithBlankFieldValues@253": [
+          "getRecords",
+          "isNotBlank",
+          "get",
+          "add"
+        ],
+        "getRecordsWithNotBlankFieldValues@298": [],
+        "getRecordsWithNotBlankFieldValues@300": [],
+        "getRecordsWithNotBlankFieldValues@310": [
+          "getRecords",
+          "isNotBlank",
+          "get",
+          "add"
+        ],
+        "getSObjectType@72": [
+          "getSObjectType"
+        ],
+        "getStringFieldValues@179": [
+          "getRecords",
+          "add",
+          "get"
+        ],
+        "getType@67": [
+          "getSObjectType"
+        ],
+        "setFieldValue@357": [
+          "getRecords",
+          "put"
+        ],
+        "setFieldValueByMap@370": [
+          "getRecords",
+          "get",
+          "containsKey",
+          "put"
+        ]
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": {
+        "CommaDelimitedListBuilder@86": [],
+        "CommaDelimitedListBuilder@88": [
+          "super"
+        ],
+        "FieldListBuilder@120": [
+          "this"
+        ],
+        "FieldListBuilder@125": [
+          "add",
+          "valueOf",
+          "getFields",
+          "getFieldPath"
+        ],
+        "MultiCurrencyFieldListBuilder@143": [
+          "this"
+        ],
+        "MultiCurrencyFieldListBuilder@148": [
+          "super",
+          "isMultiCurrencyOrganization",
+          "add"
+        ],
+        "add@52": [
+          "addAll"
+        ],
+        "add@60": [
+          "add"
+        ],
+        "fflib_StringBuilder@39": [],
+        "fflib_StringBuilder@44": [
+          "add"
+        ],
+        "getStringValue@103": [
+          "setItemPrefix",
+          "toString"
+        ],
+        "getStringValue@73": [],
+        "setDelimiter@98": [],
+        "setItemPrefix@93": [],
+        "toString@109": [
+          "join"
+        ],
+        "toString@65": [
+          "join"
+        ],
+        "toString@75": []
+      },
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": {
+        "DataTransferObject@193": [],
+        "Domain@178": [
+          "super"
+        ],
+        "generateDataTransferObjects@166": [],
+        "generateDomain@161": [
+          "Domain",
+          "generateDataTransferObjects"
+        ],
+        "getType@183": [],
+        "itShouldContainAllTheObjects@127": [
+          "generateDomain",
+          "assert",
+          "containsAll"
+        ],
+        "itShouldContainTheObject@53": [
+          "Domain",
+          "assert",
+          "contains"
+        ],
+        "itShouldGetTheObjectType@154": [
+          "fflib_Objects",
+          "assertEquals",
+          "getType"
+        ],
+        "itShouldHaveAnEmptyDomain@112": [
+          "Domain",
+          "assert",
+          "isEmpty"
+        ],
+        "itShouldNotBeAnEmptyDomain@119": [
+          "generateDomain",
+          "assert",
+          "isNotEmpty",
+          "assertEquals",
+          "size"
+        ],
+        "itShouldNotContainTheObject@71": [
+          "generateDomain",
+          "assert",
+          "containsNot"
+        ],
+        "itShouldNotContainTheObjects@82": [
+          "Domain",
+          "assert",
+          "containsNot"
+        ],
+        "itShouldReturnTheCorrectType@35": [
+          "Domain",
+          "assertEquals",
+          "getType"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "apex"
+}

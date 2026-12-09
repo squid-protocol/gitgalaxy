@@ -1,0 +1,74 @@
+{
+  "groups": {
+    "rexx": {
+      "rexx/PROVENANCE.md": "Static: Literature & Documentation",
+      "rexx/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": "file_cluster_9",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": "file_cluster_6",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": "file_cluster_15",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "file_cluster_1",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": "file_cluster_2",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": "file_cluster_3"
+    },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_cust1.rexx": "file_cluster_2",
+      "rexx/genapp_rexx/base_exec_mac1.rexx": "file_cluster_2"
+    },
+    "rexx/hercules_390_hyperion": {
+      "rexx/hercules_390_hyperion/COPYRIGHT": "Static: Literature & Documentation",
+      "rexx/hercules_390_hyperion/sample.rexx": "file_cluster_2"
+    },
+    "rexx/hercules_hyperion": {
+      "rexx/hercules_hyperion/COPYRIGHT": "Static: Literature & Documentation",
+      "rexx/hercules_hyperion/cmpsc.rexx": "file_cluster_11",
+      "rexx/hercules_hyperion/hbasic1.rexx": "file_cluster_2",
+      "rexx/hercules_hyperion/hcommand.rexx": "file_cluster_7",
+      "rexx/hercules_hyperion/hexecio.rexx": "file_cluster_2",
+      "rexx/hercules_hyperion/hlinein.rexx": "file_cluster_2",
+      "rexx/hercules_hyperion/hrecurs.rexx": "file_cluster_2"
+    },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/LICENSE.md": "Static: Literature & Documentation",
+      "rexx/ibm_z_zos/bpxget.rexx": "file_cluster_15",
+      "rexx/ibm_z_zos/bpxput.rexx": "file_cluster_15",
+      "rexx/ibm_z_zos/bpxwtabs.rexx": "file_cluster_9",
+      "rexx/ibm_z_zos/colonies.rexx": "file_cluster_15",
+      "rexx/ibm_z_zos/devinfo.rexx": "file_cluster_3",
+      "rexx/ibm_z_zos/domchk.rexx": "file_cluster_9",
+      "rexx/ibm_z_zos/ftpget.rexx": "file_cluster_11",
+      "rexx/ibm_z_zos/i.rexx": "file_cluster_12",
+      "rexx/ibm_z_zos/jobwait.rexx": "file_cluster_2",
+      "rexx/ibm_z_zos/rangelks.rexx": "file_cluster_15",
+      "rexx/ibm_z_zos/rangelks2.rexx": "file_cluster_6",
+      "rexx/ibm_z_zos/which.rexx": "file_cluster_9",
+      "rexx/ibm_z_zos/wjsacl.rexx": "file_cluster_12",
+      "rexx/ibm_z_zos/wjscrck.rexx": "file_cluster_15",
+      "rexx/ibm_z_zos/wjsdvino.rexx": "file_cluster_11",
+      "rexx/ibm_z_zos/wjssh.rexx": "file_cluster_9",
+      "rexx/ibm_z_zos/wjssmfr.rexx": "file_cluster_6",
+      "rexx/ibm_z_zos/wjsst92.rexx": "file_cluster_2"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "rexx"
+}

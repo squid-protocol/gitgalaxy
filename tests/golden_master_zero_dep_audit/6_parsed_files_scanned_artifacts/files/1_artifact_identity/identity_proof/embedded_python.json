@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": "Prose Extension (.md)"
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": "Single Indicator (Internal Signature)",
+      "embedded_python/meow_turtle/app.py": "Single Indicator (Internal Signature)",
+      "embedded_python/meow_turtle/bldc_driver.py": "Single Indicator (Internal Signature)",
+      "embedded_python/meow_turtle/boot.py": "Metadata Anchor (boot.py)",
+      "embedded_python/meow_turtle/diagnostics.py": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "embedded_python/meow_turtle/logging.py": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "embedded_python/meow_turtle/meowprotocol.py": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "embedded_python/meow_turtle/mpu6050.py": "Single Indicator (Internal Signature)",
+      "embedded_python/meow_turtle/ota.py": "Single Indicator (Internal Signature)",
+      "embedded_python/meow_turtle/pio_programs.py": "Single Indicator (Internal Signature)",
+      "embedded_python/meow_turtle/sensors.py": "Single Indicator (Internal Signature)",
+      "embedded_python/meow_turtle/tester.py": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "embedded_python/meow_turtle/tsl2591.py": "Single Indicator (Internal Signature)",
+      "embedded_python/meow_turtle/vibration_driver.py": "Single Indicator (Internal Signature)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "embedded_python"
+}

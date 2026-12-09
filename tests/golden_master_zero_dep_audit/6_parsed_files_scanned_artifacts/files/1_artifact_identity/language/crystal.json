@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "crystal": {
+      "crystal/SOURCES.md": "Markdown"
+    },
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": "Crystal",
+      "crystal/crystal_stdlib_http/client_response.cr": "Crystal",
+      "crystal/crystal_stdlib_http/common.cr": "Crystal",
+      "crystal/crystal_stdlib_http/content.cr": "Crystal",
+      "crystal/crystal_stdlib_http/cookie.cr": "Crystal",
+      "crystal/crystal_stdlib_http/cookies.cr": "Crystal",
+      "crystal/crystal_stdlib_http/formdata.cr": "Crystal",
+      "crystal/crystal_stdlib_http/formdata_builder.cr": "Crystal",
+      "crystal/crystal_stdlib_http/formdata_parser.cr": "Crystal",
+      "crystal/crystal_stdlib_http/formdata_part.cr": "Crystal",
+      "crystal/crystal_stdlib_http/headers.cr": "Crystal",
+      "crystal/crystal_stdlib_http/log.cr": "Crystal",
+      "crystal/crystal_stdlib_http/params.cr": "Crystal",
+      "crystal/crystal_stdlib_http/request.cr": "Crystal",
+      "crystal/crystal_stdlib_http/server.cr": "Crystal",
+      "crystal/crystal_stdlib_http/server_context.cr": "Crystal",
+      "crystal/crystal_stdlib_http/server_handler.cr": "Crystal",
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": "Crystal"
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal.cr": "Crystal",
+      "crystal/kemal_framework/kemal_base_log_handler.cr": "Crystal",
+      "crystal/kemal_framework/kemal_cli.cr": "Crystal",
+      "crystal/kemal_framework/kemal_config.cr": "Crystal",
+      "crystal/kemal_framework/kemal_dsl.cr": "Crystal",
+      "crystal/kemal_framework/kemal_event_stream.cr": "Crystal",
+      "crystal/kemal_framework/kemal_exception_handler.cr": "Crystal",
+      "crystal/kemal_framework/kemal_ext_context.cr": "Crystal",
+      "crystal/kemal_framework/kemal_ext_response.cr": "Crystal",
+      "crystal/kemal_framework/kemal_file_upload.cr": "Crystal",
+      "crystal/kemal_framework/kemal_filter_handler.cr": "Crystal",
+      "crystal/kemal_framework/kemal_handler.cr": "Crystal"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "crystal"
+}

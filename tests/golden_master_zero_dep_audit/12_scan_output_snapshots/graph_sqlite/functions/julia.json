@@ -1,0 +1,39 @@
+{
+  "items": {
+    "julia/dataframes_jl/abstractdataframe_io.jl": "9556316654a1",
+    "julia/dataframes_jl/abstractdataframe_iteration.jl": "4c81557a506a",
+    "julia/dataframes_jl/abstractdataframe_prettytables.jl": "995ec5067189",
+    "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": "856fd088542c",
+    "julia/dataframes_jl/abstractdataframe_reshape.jl": "941c751bb098",
+    "julia/dataframes_jl/abstractdataframe_selectionfast.jl": "414d4847bc7e",
+    "julia/dataframes_jl/abstractdataframe_show.jl": "5b276f154b6d",
+    "julia/dataframes_jl/abstractdataframe_sort.jl": "01e84c0c1852",
+    "julia/dataframes_jl/abstractdataframe_subset.jl": "93cf6c285b44",
+    "julia/dataframes_jl/abstractdataframe_unique.jl": "f91b1832ada7",
+    "julia/dataframes_jl/dataframe_dataframe.jl": "0223324654c6",
+    "julia/dataframes_jl/dataframe_insertion.jl": "0c2bf8a2602d",
+    "julia/dataframes_jl/dataframerow_dataframerow.jl": "447419d09f54",
+    "julia/dataframes_jl/dataframerow_show.jl": "a8aed14f4f80",
+    "julia/dataframes_jl/deprecated.jl": "b7a2e6d0dcac",
+    "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "1fd8a78d6967",
+    "julia/dataframes_jl/groupeddataframe_complextransforms.jl": "d28579885d06",
+    "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "f275ad002480",
+    "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "962ff06f5e04",
+    "julia/dataframes_jl/groupeddataframe_show.jl": "c9e4ae6be6d0",
+    "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "e4eb64734e1b",
+    "julia/dataframes_jl/groupeddataframe_utils.jl": "ebcf56d70673",
+    "julia/dataframes_jl/join_core.jl": "1cfd6519d859",
+    "julia/dataframes_jl/join_inplace.jl": "e22fbcd33a97",
+    "julia/dataframes_jl/other_broadcasting.jl": "4c14de16455d",
+    "julia/dataframes_jl/other_index.jl": "a5b34da3b92e",
+    "julia/dataframes_jl/other_metadata.jl": "c528885b1801",
+    "julia/dataframes_jl/other_names.jl": "d416506d2dff",
+    "julia/dataframes_jl/other_precompile.jl": "91536c7cabdb"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "julia"
+}

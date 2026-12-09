@@ -1,0 +1,619 @@
+{
+  "groups": {
+    "bms": {
+      "bms/SOURCES.md": []
+    },
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 514,
+          "Function Name": "COPAU0A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 489,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 294,
+          "Function Name": "COPAU1A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 269,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 338,
+          "Function Name": "CTRTLIA",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 314,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 137,
+          "Function Name": "CTRTUPA",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 113,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COACTUP.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 509,
+          "Function Name": "CACTUPA",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 485,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COACTVW.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 375,
+          "Function Name": "CACTVWA",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 351,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COADM01.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 164,
+          "Function Name": "COADM1A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 139,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COBIL00.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 137,
+          "Function Name": "COBIL0A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 112,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 341,
+          "Function Name": "CCRDLIA",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 317,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 154,
+          "Function Name": "CCRDSLA",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 130,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 169,
+          "Function Name": "CCRDUPA",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 145,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COMEN01.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 164,
+          "Function Name": "COMEN1A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 139,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_CORPT00.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 228,
+          "Function Name": "CORPT0A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 203,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COSGN00.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 207,
+          "Function Name": "COSGN0A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 182,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COTRN00.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 461,
+          "Function Name": "COTRN0A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 436,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COTRN01.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 270,
+          "Function Name": "COTRN1A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 245,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COTRN02.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 304,
+          "Function Name": "COTRN2A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 279,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COUSR00.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 460,
+          "Function Name": "COUSR0A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 435,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COUSR01.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 161,
+          "Function Name": "COUSR1A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 136,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COUSR02.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 166,
+          "Function Name": "COUSR2A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 141,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/carddemo_bms/app_bms_COUSR03.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 150,
+          "Function Name": "COUSR3A",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 125,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ]
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 59,
+          "Function Name": "BNK1ACC",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 34,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.1
+        }
+      ],
+      "bms/cbsa/BNK1CAM.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 116,
+          "Function Name": "BNK1CA",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 93,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 24,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/cbsa/BNK1CCM.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 127,
+          "Function Name": "BNK1CC",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 102,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/cbsa/BNK1CDM.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 69,
+          "Function Name": "BNK1CD",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 45,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/cbsa/BNK1DAM.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 119,
+          "Function Name": "BNK1DA",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 95,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/cbsa/BNK1DCM.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 109,
+          "Function Name": "BNK1DC",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 85,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 25,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/cbsa/BNK1MAI.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 64,
+          "Function Name": "BNK1ME",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 41,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 24,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/cbsa/BNK1TFM.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 90,
+          "Function Name": "BNK1TF",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 65,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 26,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/cbsa/BNK1UAM.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 123,
+          "Function Name": "BNK1UA",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 100,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 24,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/cbsa/PROVENANCE.md": []
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 112,
+          "Function Name": "EPSMLIS",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 108,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 5,
+          "Structural Impact": 3.4
+        }
+      ],
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 42,
+          "Function Name": "EPMENU",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 37,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 6,
+          "Structural Impact": 3.3
+        }
+      ]
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 688,
+          "Function Name": "SSMAPP5",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 83,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 606,
+          "Structural Impact": 3.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 106,
+          "Function Name": "SSMAPC1",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 94,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 13,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 231,
+          "Function Name": "SSMAPP1",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 120,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 112,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 340,
+          "Function Name": "SSMAPP2",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 104,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 237,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 443,
+          "Function Name": "SSMAPP3",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 98,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 346,
+          "Structural Impact": 2.4
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 600,
+          "Function Name": "SSMAPP4",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 152,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 449,
+          "Structural Impact": 2.4
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "bms"
+}

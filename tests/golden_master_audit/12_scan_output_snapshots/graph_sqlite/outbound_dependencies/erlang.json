@@ -1,0 +1,28 @@
+{
+  "items": {
+    "erlang/cowboy_http_server/cowboy_app.erl": "b46095701ac4",
+    "erlang/cowboy_http_server/cowboy_clear.erl": "53cb1e4dcc67",
+    "erlang/cowboy_http_server/cowboy_clock.erl": "48bffd81a4e0",
+    "erlang/cowboy_http_server/cowboy_compress_h.erl": "bd50289b2fb0",
+    "erlang/cowboy_http_server/cowboy_decompress_h.erl": "bd50289b2fb0",
+    "erlang/cowboy_http_server/cowboy_handler.erl": "32f72ea50047",
+    "erlang/cowboy_http_server/cowboy_loop.erl": "088e37580e9f",
+    "erlang/cowboy_http_server/cowboy_metrics_h.erl": "bd50289b2fb0",
+    "erlang/cowboy_http_server/cowboy_quicer.erl": "a97e7d4e8d99",
+    "erlang/cowboy_http_server/cowboy_req.erl": "d78417a6706a",
+    "erlang/cowboy_http_server/cowboy_router.erl": "32f72ea50047",
+    "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": "6545a4577177",
+    "erlang/ranch_socket_pool/ranch_app.erl": "b46095701ac4",
+    "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": "6545a4577177",
+    "erlang/ranch_socket_pool/ranch_embedded_sup.erl": "6545a4577177",
+    "erlang/ranch_socket_pool/ranch_listener_sup.erl": "6545a4577177",
+    "erlang/ranch_socket_pool/ranch_proxy_header.erl": "d78417a6706a",
+    "erlang/ranch_socket_pool/ranch_server.erl": "48bffd81a4e0"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "erlang"
+}

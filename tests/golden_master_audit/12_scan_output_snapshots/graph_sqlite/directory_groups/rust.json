@@ -1,0 +1,19 @@
+{
+  "items": {
+    "rust": "76ec2d8a25ab",
+    "rust/bevy": "19631a403cf8",
+    "rust/bevy_asset_examples": "999ec66487bf",
+    "rust/holylang": "47c0f235a0be",
+    "rust/serde": "fbfd705a7cbd",
+    "rust/syn": "c85796b085d9",
+    "rust/tokio": "b1d0c7fdf775",
+    "rust/tokio_util_rand": "23b70f1bf3a9",
+    "rust/wasmtime": "a339b4fb4e0a"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "rust"
+}

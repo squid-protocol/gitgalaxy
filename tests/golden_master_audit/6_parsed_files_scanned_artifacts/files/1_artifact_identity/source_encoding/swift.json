@@ -1,0 +1,80 @@
+{
+  "groups": {
+    "swift": {
+      "swift/SOURCES.md": "utf-8"
+    },
+    "swift/alamofire": {
+      "swift/alamofire/AFError.swift": "utf-8",
+      "swift/alamofire/Alamofire.podspec": "utf-8",
+      "swift/alamofire/Package.swift": "utf-8",
+      "swift/alamofire/ParameterEncoder.swift": "utf-8",
+      "swift/alamofire/Request.swift": "utf-8",
+      "swift/alamofire/Response.swift": "utf-8",
+      "swift/alamofire/Session.swift": "utf-8"
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": "utf-8",
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": "utf-8",
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": "utf-8",
+      "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": "utf-8",
+      "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": "utf-8",
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": "utf-8",
+      "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": "utf-8",
+      "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": "utf-8",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": "utf-8",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": "utf-8",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": "utf-8",
+      "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": "utf-8"
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/LICENSE.txt": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": "utf-8",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": "utf-8"
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/LICENSE.txt": "utf-8",
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": "utf-8",
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": "utf-8",
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": "utf-8",
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": "utf-8",
+      "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": "utf-8",
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": "utf-8",
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": "utf-8",
+      "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": "utf-8",
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": "utf-8",
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": "utf-8",
+      "swift/swift_nio_core/Sources_NIO_Exports.swift": "utf-8",
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": "utf-8"
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": "utf-8",
+      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": "utf-8",
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": "utf-8",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": "utf-8",
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": "utf-8",
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": "utf-8",
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": "utf-8",
+      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": "utf-8",
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": "utf-8",
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": "utf-8",
+      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": "utf-8",
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "swift"
+}

@@ -1,0 +1,332 @@
+{
+  "items": {
+    "assembly": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "assembly/blst_generated_asm": {
+      "avg_exposures": {
+        "api_exposure": 4.5,
+        "churn": 0.0,
+        "cognitive_load": 5.36,
+        "concurrency": 34.89,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 53.94,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 2.72,
+        "verification": 62.09
+      },
+      "file_count": 13,
+      "total_mass": 1723.28
+    },
+    "assembly/bootos": {
+      "avg_exposures": {
+        "api_exposure": 3.04,
+        "churn": 0.0,
+        "cognitive_load": 7.47,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 35.56,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 26.73,
+        "tech_debt": 24.96,
+        "verification": 28.25
+      },
+      "file_count": 3,
+      "total_mass": 175.6
+    },
+    "assembly/cosmopolitan": {
+      "avg_exposures": {
+        "api_exposure": 2.58,
+        "churn": 0.0,
+        "cognitive_load": 18.48,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 76.28,
+        "safety_score": 42.82,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 28.08,
+        "tech_debt": 22.01,
+        "verification": 33.39
+      },
+      "file_count": 5,
+      "total_mass": 1540.52
+    },
+    "assembly/cosmopolitan_runtime": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 3.15,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 16.67,
+        "safety_score": 14.86,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 16.03,
+        "tech_debt": 5.03,
+        "verification": 2.31
+      },
+      "file_count": 15,
+      "total_mass": 200.8
+    },
+    "assembly/cosmopolitan_syscalls": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 14,
+      "total_mass": 147.28
+    },
+    "assembly/cpm65_6502": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 3.32,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 95.0,
+        "safety_score": 30.89,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 16.03,
+        "tech_debt": 11.33,
+        "verification": 6.2
+      },
+      "file_count": 20,
+      "total_mass": 531.24
+    },
+    "assembly/freebsd_kernel_arch": {
+      "avg_exposures": {
+        "api_exposure": 2.02,
+        "churn": 0.0,
+        "cognitive_load": 4.53,
+        "concurrency": 3.1,
+        "dead_code": 0.0,
+        "documentation": 82.35,
+        "safety_score": 25.42,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.06,
+        "state_flux": 1.21,
+        "tech_debt": 21.26,
+        "verification": 25.05
+      },
+      "file_count": 17,
+      "total_mass": 898.22
+    },
+    "assembly/freebsd_libc_string": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 6.34,
+        "concurrency": 0.0,
+        "dead_code": 0.26,
+        "documentation": 0.0,
+        "safety_score": 20.87,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 48.0,
+        "state_flux": 15.1,
+        "tech_debt": 1.04,
+        "verification": 2.21
+      },
+      "file_count": 25,
+      "total_mass": 500.26
+    },
+    "assembly/hellosilicon": {
+      "avg_exposures": {
+        "api_exposure": 3.02,
+        "churn": 0.0,
+        "cognitive_load": 0.97,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 75.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 52.94,
+        "verification": 2.36
+      },
+      "file_count": 4,
+      "total_mass": 46.86
+    },
+    "assembly/hellosilicon_aarch64": {
+      "avg_exposures": {
+        "api_exposure": 3.12,
+        "churn": 0.0,
+        "cognitive_load": 1.66,
+        "concurrency": 0.0,
+        "dead_code": 7.28,
+        "documentation": 90.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 49.36,
+        "verification": 2.38
+      },
+      "file_count": 20,
+      "total_mass": 246.42
+    },
+    "assembly/linux_1_0_kernel": {
+      "avg_exposures": {
+        "api_exposure": 3.33,
+        "churn": 0.0,
+        "cognitive_load": 5.45,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 89.47,
+        "safety_score": 10.86,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.37,
+        "state_flux": 4.84,
+        "tech_debt": 32.91,
+        "verification": 39.04
+      },
+      "file_count": 19,
+      "total_mass": 1330.34
+    },
+    "assembly/nasm_testsuite": {
+      "avg_exposures": {
+        "api_exposure": 1.9,
+        "churn": 0.0,
+        "cognitive_load": 1.44,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 27.78,
+        "safety_score": 11.9,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 14.6,
+        "tech_debt": 13.82,
+        "verification": 2.31
+      },
+      "file_count": 18,
+      "total_mass": 364.76
+    },
+    "assembly/os_tutorial_x86": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 1.7,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 59.09,
+        "safety_score": 2.37,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 29.01,
+        "verification": 2.33
+      },
+      "file_count": 22,
+      "total_mass": 279.58
+    },
+    "assembly/rpi_smartstart_baremetal": {
+      "avg_exposures": {
+        "api_exposure": 9.41,
+        "churn": 0.0,
+        "cognitive_load": 5.98,
+        "concurrency": 0.0,
+        "dead_code": 0.53,
+        "documentation": 100.0,
+        "safety_score": 25.26,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 76.36,
+        "verification": 80.0
+      },
+      "file_count": 10,
+      "total_mass": 1729.42
+    },
+    "assembly/x86_bare_metal": {
+      "avg_exposures": {
+        "api_exposure": 0.15,
+        "churn": 0.0,
+        "cognitive_load": 2.5,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 60.87,
+        "safety_score": 46.31,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.83,
+        "state_flux": 10.88,
+        "tech_debt": 38.38,
+        "verification": 2.25
+      },
+      "file_count": 23,
+      "total_mass": 238.78
+    },
+    "assembly/xv6_x86_kernel": {
+      "avg_exposures": {
+        "api_exposure": 4.12,
+        "churn": 0.0,
+        "cognitive_load": 0.79,
+        "concurrency": 0.0,
+        "dead_code": 4.95,
+        "documentation": 100.0,
+        "safety_score": 22.85,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 53.76,
+        "verification": 2.35
+      },
+      "file_count": 7,
+      "total_mass": 49.52
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "assembly"
+}

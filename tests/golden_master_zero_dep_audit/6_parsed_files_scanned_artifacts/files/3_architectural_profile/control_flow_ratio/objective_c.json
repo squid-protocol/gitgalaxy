@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "objective-c": {
+      "objective-c/SOURCES.md": "0.0%"
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "11.9%",
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "13.8%",
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": "16.3%",
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "14.4%",
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": "16.2%",
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": "13.2%",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": "6.1%",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": "11.0%",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "14.1%",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": "8.6%",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": "17.1%",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": "14.8%",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": "15.0%",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": "7.4%",
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": "13.2%"
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/LICENSE.txt": "0.0%",
+      "objective-c/godot_ios/device_metrics.mm": "0.0%",
+      "objective-c/godot_ios/display_layer_ios.mm": "8.8%",
+      "objective-c/godot_ios/display_server_ios.mm": "15.1%",
+      "objective-c/godot_ios/godot_view_ios.mm": "19.6%",
+      "objective-c/godot_ios/main_ios.mm": "6.1%",
+      "objective-c/godot_ios/os_ios.mm": "0.0%"
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": "0.0%",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "16.1%",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": "0.0%",
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": "39.7%",
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "11.1%",
+      "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": "0.0%",
+      "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": "4.5%",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "12.2%",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": "0.0%",
+      "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": "13.8%"
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": "18.2%",
+      "objective-c/worldwideweb/HText.c": "21.1%",
+      "objective-c/worldwideweb/HyperManager.m": "15.7%",
+      "objective-c/worldwideweb/HyperText.h": "0.0%",
+      "objective-c/worldwideweb/HyperText.m": "19.7%",
+      "objective-c/worldwideweb/TcpAccess.m": "14.6%"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Control Flow Ratio"
+  ],
+  "shard": "objective-c"
+}

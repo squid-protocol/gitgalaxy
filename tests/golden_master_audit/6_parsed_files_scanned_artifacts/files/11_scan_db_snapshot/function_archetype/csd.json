@@ -1,0 +1,70 @@
+{
+  "groups": {
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": {
+        "CA00@327": "State Mutators",
+        "CAUP@306": "State Mutators",
+        "CAVW@317": "State Mutators",
+        "CB00@337": "State Mutators",
+        "CC00@378": "State Mutators",
+        "CCDL@347": "State Mutators",
+        "CCLI@357": "State Mutators",
+        "CCUP@367": "State Mutators",
+        "CDV1@388": "State Mutators",
+        "CM00@399": "State Mutators",
+        "CR00@409": "State Mutators",
+        "CT00@419": "State Mutators",
+        "CT01@429": "State Mutators",
+        "CT02@439": "State Mutators",
+        "CU00@449": "State Mutators",
+        "CU01@459": "State Mutators",
+        "CU02@469": "State Mutators",
+        "CU03@479": "State Mutators"
+      },
+      "csd/carddemo/CRDDEMO2.csd": {
+        "CP00@59": "State Mutators",
+        "CPVD@39": "State Mutators",
+        "CPVS@49": "State Mutators"
+      },
+      "csd/carddemo/CRDDEMOD.csd": {
+        "CTLI@25": "State Mutators",
+        "CTTU@35": "State Mutators"
+      },
+      "csd/carddemo/CRDDEMOM.csd": {
+        "CDRA@17": "State Mutators",
+        "CDRD@27": "State Mutators"
+      }
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": {
+        "OCAC@315": "State Mutators",
+        "OCCA@325": "State Mutators",
+        "OCCS@335": "State Mutators",
+        "OCR1@265": "State Mutators",
+        "OCR2@275": "State Mutators",
+        "OCR3@285": "State Mutators",
+        "OCR4@295": "State Mutators",
+        "OCR5@305": "State Mutators",
+        "OCRA@345": "State Mutators",
+        "ODAC@355": "State Mutators",
+        "ODCS@365": "State Mutators",
+        "OMEN@375": "State Mutators",
+        "OTFN@385": "State Mutators",
+        "OUAC@395": "State Mutators"
+      }
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/ZSMSCSD.csd": {
+        "BAL@19": "State Mutators",
+        "HIST@18": "State Mutators",
+        "MSGS@17": "State Mutators"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "csd"
+}

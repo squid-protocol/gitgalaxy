@@ -1,0 +1,635 @@
+{
+  "groups": {
+    "shell": {
+      "shell/SOURCES.md": {}
+    },
+    "shell/ansible": {
+      "shell/ansible/COPYING": {},
+      "shell/ansible/aggregate-coverage.sh": {},
+      "shell/ansible/alpine.sh": {},
+      "shell/ansible/ansible-console__runme.sh": {},
+      "shell/ansible/ansible-doc__runme.sh": {},
+      "shell/ansible/ansible-galaxy__runme.sh": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "State Mutators": 1
+      },
+      "shell/ansible/ansible-inventory__runme.sh": {},
+      "shell/ansible/ansible-playbook-callbacks__runme.sh": {},
+      "shell/ansible/ansible-pull__runme.sh": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 3
+      },
+      "shell/ansible/ansible-test-collection-script-dependencies__runme.sh": {},
+      "shell/ansible/ansible-test-config-invalid__runme.sh": {},
+      "shell/ansible/ansible-test-config__runme.sh": {},
+      "shell/ansible/ansible-test-container__runme.sh": {},
+      "shell/ansible/ansible-test-coverage-windows__runme.sh": {},
+      "shell/ansible/ansible-test-coverage__runme.sh": {},
+      "shell/ansible/ansible-test-debugging-env__runme.sh": {},
+      "shell/ansible/hello__runme.sh": {},
+      "shell/ansible/module_common_regex_regression.sh": {},
+      "shell/ansible/runme.sh": {},
+      "shell/ansible/test__runme.sh": {},
+      "shell/ansible/windows.sh": {}
+    },
+    "shell/brew": {
+      "shell/brew/Dockerfile": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 3
+      },
+      "shell/brew/LICENSE.txt": {},
+      "shell/brew/brew": {
+        "Compute Cores": 2,
+        "Parameter Forwarders": 1
+      },
+      "shell/brew/brew.rb": {
+        "Callbacks & Closures": 6,
+        "Compute Cores": 15,
+        "Defensive Guards": 3,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 12,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 10
+      },
+      "shell/brew/cask.rb": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Defensive Guards": 4,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 4
+      },
+      "shell/brew/download_strategy.rb": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 16,
+        "Defensive Guards": 38,
+        "I/O & Config Routines": 9,
+        "Interface Declarations": 50,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 25
+      },
+      "shell/brew/formula.rb": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 1,
+        "Defensive Guards": 6,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 3
+      },
+      "shell/brew/formula_installer.rb": {
+        "Compute Cores": 1
+      },
+      "shell/brew/sandbox.rb": {}
+    },
+    "shell/curl": {
+      "shell/curl/COPYING": {},
+      "shell/curl/appveyor.sh": {},
+      "shell/curl/cmakelint.sh": {},
+      "shell/curl/cmp-pkg-config.sh": {
+        "Compute Cores": 1
+      },
+      "shell/curl/codespell.sh": {},
+      "shell/curl/contributors.sh": {},
+      "shell/curl/contrithanks.sh": {},
+      "shell/curl/coverage.sh": {},
+      "shell/curl/distfiles.sh": {},
+      "shell/curl/ech_tests.sh": {
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 3,
+        "State Mutators": 1
+      },
+      "shell/curl/firefox-db2pem.sh": {},
+      "shell/curl/gnv_curl_configure.sh": {},
+      "shell/curl/initscript.sh": {
+        "Compute Cores": 3,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 1
+      },
+      "shell/curl/make-docs.sh": {},
+      "shell/curl/make-include.sh": {
+        "State Mutators": 1
+      },
+      "shell/curl/make-lib.sh": {},
+      "shell/curl/make-src.sh": {},
+      "shell/curl/make-tests.sh": {
+        "Many-Argument Workhorses": 1
+      },
+      "shell/curl/make_gnv_curl_install.sh": {},
+      "shell/curl/shellcheck-ci.sh": {},
+      "shell/curl/shellcheck.sh": {},
+      "shell/curl/test.sh": {
+        "Defensive Guards": 1
+      },
+      "shell/curl/typos.sh": {}
+    },
+    "shell/darwin-xnu": {
+      "shell/darwin-xnu/MPMMtest_run.sh": {
+        "I/O & Config Routines": 1
+      },
+      "shell/darwin-xnu/generate_combined_symbolsets_plist.sh": {},
+      "shell/darwin-xnu/generate_linker_aliases.sh": {},
+      "shell/darwin-xnu/generate_linker_exports.sh": {},
+      "shell/darwin-xnu/generate_symbolset_plist.sh": {},
+      "shell/darwin-xnu/ios_trace_ipc.sh": {},
+      "shell/darwin-xnu/iosspeedtracer.sh": {},
+      "shell/darwin-xnu/list_supported.sh": {},
+      "shell/darwin-xnu/mach_install_mig.sh": {},
+      "shell/darwin-xnu/make_posix_availability.sh": {
+        "Interface Declarations": 1
+      },
+      "shell/darwin-xnu/make_symbol_aliasing.sh": {
+        "Interface Declarations": 1
+      },
+      "shell/darwin-xnu/makesyscalls.sh": {},
+      "shell/darwin-xnu/persona_test_run_src.sh": {
+        "Compute Cores": 3,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 3
+      },
+      "shell/darwin-xnu/remote_build.sh": {
+        "Parameter Forwarders": 1
+      },
+      "shell/darwin-xnu/setup.sh": {},
+      "shell/darwin-xnu/test.sh": {
+        "Parameter Forwarders": 1
+      },
+      "shell/darwin-xnu/validate_blacklist.sh": {},
+      "shell/darwin-xnu/vnode_if.sh": {},
+      "shell/darwin-xnu/xcrun_cache.sh": {
+        "Parameter Forwarders": 1
+      }
+    },
+    "shell/freebsd-src": {
+      "shell/freebsd-src/COPYRIGHT": {},
+      "shell/freebsd-src/chflags_test.sh": {
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 1
+      },
+      "shell/freebsd-src/chmod_test.sh": {
+        "I/O & Config Routines": 14,
+        "Parameter Forwarders": 1
+      },
+      "shell/freebsd-src/ckscripts.sh": {},
+      "shell/freebsd-src/cp_test.sh": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 84,
+        "State Mutators": 3
+      },
+      "shell/freebsd-src/ctfconvert_test.sh": {
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 1
+      },
+      "shell/freebsd-src/dd2_test.sh": {
+        "I/O & Config Routines": 9
+      },
+      "shell/freebsd-src/dtest.sh": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 2
+      },
+      "shell/freebsd-src/echo_test.sh": {
+        "I/O & Config Routines": 5
+      },
+      "shell/freebsd-src/ed_test.sh": {
+        "I/O & Config Routines": 181,
+        "State Mutators": 1
+      },
+      "shell/freebsd-src/format_string_test.sh": {
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 4
+      },
+      "shell/freebsd-src/functional_test.sh": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 1
+      },
+      "shell/freebsd-src/hostname_test.sh": {
+        "I/O & Config Routines": 6
+      },
+      "shell/freebsd-src/legacy_test.sh": {
+        "Compute Cores": 1
+      },
+      "shell/freebsd-src/ln_test.sh": {
+        "I/O & Config Routines": 31,
+        "Interface Declarations": 4,
+        "State Mutators": 2
+      },
+      "shell/freebsd-src/ls_tests.sh": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 70,
+        "Interface Declarations": 8,
+        "Many-Argument Workhorses": 1
+      },
+      "shell/freebsd-src/mkdir_test.sh": {
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 2
+      },
+      "shell/freebsd-src/mkerrno.sh": {},
+      "shell/freebsd-src/mv_test.sh": {
+        "I/O & Config Routines": 48,
+        "Interface Declarations": 18,
+        "Parameter Forwarders": 3,
+        "State Mutators": 4
+      },
+      "shell/freebsd-src/pgrep-_f_test.sh": {},
+      "shell/freebsd-src/pkg-install.sh": {},
+      "shell/freebsd-src/pkg_config_test.sh": {
+        "I/O & Config Routines": 5,
+        "State Mutators": 2
+      },
+      "shell/freebsd-src/pwait_test.sh": {
+        "I/O & Config Routines": 21
+      },
+      "shell/freebsd-src/pwd_test.sh": {
+        "I/O & Config Routines": 7
+      },
+      "shell/freebsd-src/rm_test.sh": {
+        "I/O & Config Routines": 3
+      },
+      "shell/freebsd-src/rmdir_test.sh": {
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 1
+      },
+      "shell/freebsd-src/runulp.sh": {
+        "Compute Cores": 1,
+        "State Mutators": 1
+      },
+      "shell/freebsd-src/timeout_test.sh": {
+        "I/O & Config Routines": 19
+      },
+      "shell/freebsd-src/ztest.sh": {
+        "I/O & Config Routines": 4
+      }
+    },
+    "shell/freebsd_sysbuild": {
+      "shell/freebsd_sysbuild/COPYRIGHT": {},
+      "shell/freebsd_sysbuild/sysbuild.sh": {
+        "I/O & Config Routines": 1,
+        "State Mutators": 1
+      }
+    },
+    "shell/haiku": {
+      "shell/haiku/HardwareChecker.sh": {
+        "I/O & Config Routines": 12,
+        "State Mutators": 1
+      },
+      "shell/haiku/License.md": {},
+      "shell/haiku/ValidatePeopleEmails.sh": {},
+      "shell/haiku/bootstrap.sh": {},
+      "shell/haiku/build-toolchain.sh": {},
+      "shell/haiku/catmerge.sh": {},
+      "shell/haiku/colorgrep.sh": {},
+      "shell/haiku/convert.sh": {},
+      "shell/haiku/create_project_file.sh": {},
+      "shell/haiku/default_deskbar_items.sh": {},
+      "shell/haiku/gen-bepo.sh": {},
+      "shell/haiku/generate_CountryFlags.sh": {},
+      "shell/haiku/generate_ids_from_drivers.sh": {
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2
+      },
+      "shell/haiku/install-wifi-firmwares.sh": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 13
+      },
+      "shell/haiku/install.sh": {},
+      "shell/haiku/leak_analyser.sh": {
+        "Compute Cores": 1
+      },
+      "shell/haiku/makezip.sh": {},
+      "shell/haiku/mk_floppy_prg_atari.sh": {},
+      "shell/haiku/mksysroot.sh": {},
+      "shell/haiku/mktable.sh": {
+        "Compute Cores": 1
+      },
+      "shell/haiku/sysprep-gce.sh": {},
+      "shell/haiku/usb__install.sh": {},
+      "shell/haiku/usb_vision__install.sh": {}
+    },
+    "shell/illumos-gate": {
+      "shell/illumos-gate/Run.sh": {},
+      "shell/illumos-gate/acct.sh": {},
+      "shell/illumos-gate/adbgen.sh": {},
+      "shell/illumos-gate/amt.sh": {},
+      "shell/illumos-gate/arch.sh": {},
+      "shell/illumos-gate/audio_clean.sh": {
+        "Compute Cores": 1,
+        "Interface Declarations": 1
+      },
+      "shell/illumos-gate/audit_warn.sh": {
+        "I/O & Config Routines": 1
+      },
+      "shell/illumos-gate/batch.sh": {},
+      "shell/illumos-gate/clear.sh": {},
+      "shell/illumos-gate/devlink.tab.sh": {},
+      "shell/illumos-gate/dfshares.sh": {},
+      "shell/illumos-gate/diff3.sh": {
+        "Interface Declarations": 1
+      },
+      "shell/illumos-gate/diffmk.sh": {},
+      "shell/illumos-gate/dircmp.sh": {
+        "I/O & Config Routines": 1
+      },
+      "shell/illumos-gate/dmesg.sh": {},
+      "shell/illumos-gate/exportfs.sh": {
+        "Compute Cores": 1,
+        "Interface Declarations": 1
+      },
+      "shell/illumos-gate/ikecert.sh": {},
+      "shell/illumos-gate/illumos_13434_chunked_heredoc.sh": {
+        "State Mutators": 1
+      },
+      "shell/illumos-gate/inetd-upgrade.sh": {},
+      "shell/illumos-gate/mkerror.sh": {},
+      "shell/illumos-gate/newvers.sh": {},
+      "shell/illumos-gate/nfsfind.sh": {},
+      "shell/illumos-gate/process_msg_template.sh": {},
+      "shell/illumos-gate/shareall.sh": {},
+      "shell/illumos-gate/unshareall.sh": {}
+    },
+    "shell/kubernetes": {
+      "shell/kubernetes/_update-generated-proto-bindings-dockerized.sh": {},
+      "shell/kubernetes/benchmark-dockerized.sh": {
+        "Compute Cores": 1
+      },
+      "shell/kubernetes/build-image.sh": {
+        "Interface Declarations": 1
+      },
+      "shell/kubernetes/build.sh": {},
+      "shell/kubernetes/cluster__common.sh": {
+        "Compute Cores": 2,
+        "Defensive Guards": 7,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 1,
+        "State Mutators": 3
+      },
+      "shell/kubernetes/common.sh": {
+        "Compute Cores": 4,
+        "Defensive Guards": 4,
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 5,
+        "Parameter Forwarders": 1,
+        "State Mutators": 1
+      },
+      "shell/kubernetes/config-common.sh": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 4
+      },
+      "shell/kubernetes/config-default.sh": {},
+      "shell/kubernetes/configure-helper.sh": {
+        "Compute Cores": 9,
+        "Defensive Guards": 39,
+        "I/O & Config Routines": 26,
+        "Interface Declarations": 11,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 11
+      },
+      "shell/kubernetes/e2e-cluster-size.sh": {},
+      "shell/kubernetes/etcd.sh": {
+        "Defensive Guards": 3,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 1
+      },
+      "shell/kubernetes/gen-swagger-docs.sh": {},
+      "shell/kubernetes/gencerts.sh": {},
+      "shell/kubernetes/generate.sh": {},
+      "shell/kubernetes/iks__config-default.sh": {},
+      "shell/kubernetes/kube-addons-main.sh": {},
+      "shell/kubernetes/log-dump.sh": {
+        "Compute Cores": 6,
+        "Defensive Guards": 2,
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2
+      },
+      "shell/kubernetes/node-helper.sh": {
+        "I/O & Config Routines": 2,
+        "Parameter Forwarders": 1
+      },
+      "shell/kubernetes/pre-existing__config-default.sh": {},
+      "shell/kubernetes/pre-existing__util.sh": {
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1
+      },
+      "shell/kubernetes/release.sh": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 10,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2
+      },
+      "shell/kubernetes/skeleton__util.sh": {
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 11
+      },
+      "shell/kubernetes/stage-upload.sh": {
+        "Interface Declarations": 1
+      },
+      "shell/kubernetes/testcerts__gencerts.sh": {},
+      "shell/kubernetes/testdata__generate.sh": {},
+      "shell/kubernetes/update-codegen.sh": {},
+      "shell/kubernetes/util.sh": {}
+    },
+    "shell/linux": {
+      "shell/linux/COPYING": {},
+      "shell/linux/autoload.sh": {},
+      "shell/linux/boot__install.sh": {},
+      "shell/linux/check-fpatchable-function-entry.sh": {},
+      "shell/linux/config3270.sh": {},
+      "shell/linux/deflate_xip_data.sh": {
+        "Parameter Forwarders": 1
+      },
+      "shell/linux/gen_compat_vdso_offsets.sh": {},
+      "shell/linux/gen_vdso32_offsets.sh": {},
+      "shell/linux/gen_vdso_offsets.sh": {},
+      "shell/linux/generic-board-config.sh": {},
+      "shell/linux/install.sh": {},
+      "shell/linux/kasan-offsets.sh": {
+        "State Mutators": 1
+      },
+      "shell/linux/m68k__install.sh": {},
+      "shell/linux/multisound.sh": {},
+      "shell/linux/parisc__install.sh": {},
+      "shell/linux/prom_init_check.sh": {
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1
+      },
+      "shell/linux/relocs_check.sh": {},
+      "shell/linux/so2s.sh": {},
+      "shell/linux/syscallnr.sh": {},
+      "shell/linux/syscalls__syscallnr.sh": {},
+      "shell/linux/vdso32__gen_vdso_offsets.sh": {},
+      "shell/linux/vdso64__gen_vdso_offsets.sh": {},
+      "shell/linux/vdso__gen_vdso_offsets.sh": {}
+    },
+    "shell/moby": {
+      "shell/moby/check-config.sh": {
+        "Compute Cores": 4,
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 2,
+        "State Mutators": 7
+      },
+      "shell/moby/cli.sh": {},
+      "shell/moby/dev.sh": {},
+      "shell/moby/dockerd-rootless-setuptool.sh": {
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2,
+        "State Mutators": 6
+      },
+      "shell/moby/dockerd-rootless.sh": {
+        "Defensive Guards": 1
+      },
+      "shell/moby/dockerize-disk.sh": {
+        "I/O & Config Routines": 2
+      },
+      "shell/moby/download-frozen-image-v2.sh": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 2
+      },
+      "shell/moby/e2e-run.sh": {
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 1
+      },
+      "shell/moby/generate-swagger-api.sh": {
+        "Parameter Forwarders": 1
+      },
+      "shell/moby/generate-test-certs.sh": {},
+      "shell/moby/generate-test-rogue-certs.sh": {},
+      "shell/moby/install.sh": {},
+      "shell/moby/run.sh": {},
+      "shell/moby/support.sh": {
+        "Compute Cores": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 1
+      },
+      "shell/moby/validate-swagger-gen.sh": {},
+      "shell/moby/validate-swagger.sh": {}
+    },
+    "shell/reactos": {
+      "shell/reactos/COPYING": {},
+      "shell/reactos/CreateCabFile.sh": {},
+      "shell/reactos/autogen.sh": {},
+      "shell/reactos/check_code_format.sh": {},
+      "shell/reactos/codespell_changed_files.sh": {
+        "Defensive Guards": 1
+      },
+      "shell/reactos/codespell_check.sh": {},
+      "shell/reactos/configure.sh": {
+        "Interface Declarations": 1
+      },
+      "shell/reactos/do_code_format.sh": {
+        "I/O & Config Routines": 2
+      },
+      "shell/reactos/dos2unix.sh": {},
+      "shell/reactos/generate.sh": {},
+      "shell/reactos/indent-all.sh": {},
+      "shell/reactos/make-docu.sh": {},
+      "shell/reactos/mksrctar.sh": {},
+      "shell/reactos/output_to_pcap.sh": {},
+      "shell/reactos/remaster.sh": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1
+      }
+    },
+    "shell/serenity": {
+      "shell/serenity/BuildFuzzers.sh": {
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 1
+      },
+      "shell/serenity/ClassiCube__package.sh": {
+        "Interface Declarations": 1
+      },
+      "shell/serenity/FAudio__package.sh": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1
+      },
+      "shell/serenity/ObjFW__package.sh": {},
+      "shell/serenity/OpenJDK__package.sh": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1
+      },
+      "shell/serenity/RISCVEmu__package.sh": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "shell/serenity/RetroArch__package.sh": {
+        "I/O & Config Routines": 1
+      },
+      "shell/serenity/SDL2-GNUBoy__package.sh": {},
+      "shell/serenity/SDL2__package.sh": {
+        "Interface Declarations": 3
+      },
+      "shell/serenity/SDL2_gfx__package.sh": {},
+      "shell/serenity/SDL2_image__package.sh": {
+        "I/O & Config Routines": 2
+      },
+      "shell/serenity/SDL2_mixer__package.sh": {
+        "I/O & Config Routines": 3
+      },
+      "shell/serenity/SDL2_net__package.sh": {},
+      "shell/serenity/SDL2_sound__package.sh": {
+        "I/O & Config Routines": 2
+      },
+      "shell/serenity/SDL2_ttf__package.sh": {
+        "I/O & Config Routines": 1
+      },
+      "shell/serenity/SDLPoP__package.sh": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "shell/serenity/SDL_mixer__package.sh": {},
+      "shell/serenity/analyze-qemu-coverage.sh": {},
+      "shell/serenity/builtin.sh": {
+        "Compute Cores": 2,
+        "State Mutators": 2
+      },
+      "shell/serenity/embedmap.sh": {},
+      "shell/serenity/generate_manpages.sh": {
+        "I/O & Config Routines": 2
+      },
+      "shell/serenity/install.sh": {
+        "Interface Declarations": 1
+      },
+      "shell/serenity/package.sh": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1
+      },
+      "shell/serenity/run-tests-and-shutdown.sh": {}
+    },
+    "shell/sqlite": {
+      "shell/sqlite/LICENSE.md": {},
+      "shell/sqlite/build-shell.sh": {},
+      "shell/sqlite/cktclsh.sh": {},
+      "shell/sqlite/fts3cov.sh": {},
+      "shell/sqlite/json-speed-check.sh": {},
+      "shell/sqlite/mkautoconfamal.sh": {},
+      "shell/sqlite/mkdist.sh": {
+        "Parameter Forwarders": 2,
+        "State Mutators": 1
+      },
+      "shell/sqlite/run-wordcount.sh": {},
+      "shell/sqlite/split-speedtest1-script.sh": {},
+      "shell/sqlite/symbols-mingw.sh": {},
+      "shell/sqlite/symbols.sh": {},
+      "shell/sqlite/tclConfigShToMake.sh": {},
+      "shell/sqlite/time-wordcount.sh": {},
+      "shell/sqlite/warnings-clang.sh": {}
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "shell"
+}

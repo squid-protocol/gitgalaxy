@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": 0
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
+      "cpp/NVDA/__init__.py": 2236,
+      "cpp/NVDA/braille.py": 2617,
+      "cpp/NVDA/contributors.txt": 0,
+      "cpp/NVDA/copying.txt": 0,
+      "cpp/NVDA/core.py": 826,
+      "cpp/NVDA/ensureuv.ps1": 105,
+      "cpp/NVDA/espeak.py": 269,
+      "cpp/NVDA/inProcess.cpp": 153,
+      "cpp/NVDA/nvdaControllerInternal.cpp": 61,
+      "cpp/NVDA/readme.md": 0,
+      "cpp/NVDA/storage.cpp": 1115
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": 0,
+      "cpp/godot/DONORS.md": 0,
+      "cpp/godot/LICENSE.txt": 0,
+      "cpp/godot/editor_node.cpp": 7665,
+      "cpp/godot/editor_node.h": 791,
+      "cpp/godot/gdscript_vm.cpp": 3258,
+      "cpp/godot/main.cpp": 4227,
+      "cpp/godot/main.h": 61,
+      "cpp/godot/node.cpp": 3324,
+      "cpp/godot/node.h": 670,
+      "cpp/godot/object.cpp": 1999,
+      "cpp/godot/object.h": 902,
+      "cpp/godot/rendering_server_default.cpp": 351,
+      "cpp/godot/rendering_server_default.h": 873,
+      "cpp/godot/variant.cpp": 3071,
+      "cpp/godot/variant.h": 779
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": 3850,
+      "cpp/mlir/glob_lit_test.bzl": 94,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 27,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 417,
+      "cpp/mlir/stablehlo.cc": 7,
+      "cpp/mlir/tf_mlir_opt_main.cc": 49,
+      "cpp/mlir/tf_tfl_translate.cc": 227
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": 999,
+      "cpp/powertoys/FancyZones.h": 21,
+      "cpp/powertoys/ImageResizerExt.cpp": 45,
+      "cpp/powertoys/centralized_kb_hook.cpp": 235,
+      "cpp/powertoys/logger.cpp": 102,
+      "cpp/powertoys/main.cpp": 534,
+      "cpp/powertoys/powertoy_module.h": 49
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 43,
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 144
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Coding LOC"
+  ],
+  "shard": "cpp"
+}

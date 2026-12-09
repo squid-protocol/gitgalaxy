@@ -1,0 +1,80 @@
+{
+  "groups": {
+    "perl/ack3_tests": {
+      "perl/ack3_tests/file-permission.t": [
+        "import:hlasm/che4z_hlasm/output.hlasm",
+        "import:lua/redis/strict.lua",
+        "import:rust/tokio/lib.rs"
+      ]
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": [
+        "import:lua/redis/strict.lua"
+      ],
+      "perl/bugzilla/Bug.pm": [
+        "import:lua/redis/strict.lua"
+      ],
+      "perl/bugzilla/CGI.pm": [
+        "import:lua/redis/strict.lua"
+      ],
+      "perl/bugzilla/Requirements.pm": [
+        "import:lua/redis/strict.lua"
+      ]
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": [
+        "fcall:perl/exiftool/RandomAccess.pm",
+        "import:livecode/livecode/binary.lcb",
+        "import:lua/redis/strict.lua"
+      ],
+      "perl/exiftool/RandomAccess.pm": [
+        "import:lua/redis/strict.lua"
+      ],
+      "perl/exiftool/exiftool": [
+        "fcall:perl/exiftool/RandomAccess.pm",
+        "import:lua/redis/strict.lua"
+      ]
+    },
+    "perl/mojo": {
+      "perl/mojo/Makefile.PL": [
+        "import:lua/redis/strict.lua"
+      ]
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": [
+        "import:lua/redis/strict.lua"
+      ],
+      "perl/spamassassin/Bayes.pm": [
+        "import:lua/redis/strict.lua"
+      ],
+      "perl/spamassassin/HTML.pm": [
+        "import:lua/redis/strict.lua"
+      ],
+      "perl/spamassassin/Makefile.PL": [
+        "import:lua/redis/strict.lua",
+        "import:rust/tokio/lib.rs"
+      ],
+      "perl/spamassassin/Message.pm": [
+        "import:lua/redis/strict.lua"
+      ],
+      "perl/spamassassin/Parser.pm": [
+        "import:livecode/livecode/file.lcb",
+        "import:lua/redis/strict.lua"
+      ],
+      "perl/spamassassin/PerMsgStatus.pm": [
+        "import:lua/redis/strict.lua"
+      ],
+      "perl/spamassassin/SpamAssassin.pm": [
+        "fcall:perl/spamassassin/Bayes.pm",
+        "fcall:perl/spamassassin/Message.pm",
+        "import:lua/redis/strict.lua"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "perl"
+}

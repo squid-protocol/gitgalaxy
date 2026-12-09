@@ -1,0 +1,690 @@
+{
+  "groups": {
+    "assembly": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "assembly/SOURCES.md"
+      ]
+    },
+    "assembly/blst_generated_asm": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.5%",
+        "Cognitive Load Exposure": "5.36%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "34.89%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "53.94%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "2.72%",
+        "Testing Exposure": "62.09%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1723.28,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "76.9%",
+        "file_cluster_2": "23.1%"
+      },
+      "File Count": 13,
+      "Files": [
+        "assembly/blst_generated_asm/add_mod_256-x86_64.s",
+        "assembly/blst_generated_asm/add_mod_384-x86_64.s",
+        "assembly/blst_generated_asm/add_mod_384x384-x86_64.s",
+        "assembly/blst_generated_asm/ct_inverse_mod_256-x86_64.s",
+        "assembly/blst_generated_asm/ct_is_square_mod_384-x86_64.s",
+        "assembly/blst_generated_asm/ctq_inverse_mod_384-x86_64.s",
+        "assembly/blst_generated_asm/ctx_inverse_mod_384-x86_64.s",
+        "assembly/blst_generated_asm/div3w-x86_64.s",
+        "assembly/blst_generated_asm/mulq_mont_256-x86_64.s",
+        "assembly/blst_generated_asm/mulx_mont_256-x86_64.s",
+        "assembly/blst_generated_asm/mulx_mont_384-x86_64.s",
+        "assembly/blst_generated_asm/sha256-portable-x86_64.s",
+        "assembly/blst_generated_asm/sha256-x86_64.s"
+      ]
+    },
+    "assembly/bootos": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.04%",
+        "Cognitive Load Exposure": "7.47%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "35.56%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "26.73%",
+        "Tech Debt Exposure": "24.96%",
+        "Testing Exposure": "28.25%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 175.6,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "66.7%",
+        "file_cluster_2": "33.3%"
+      },
+      "File Count": 3,
+      "Files": [
+        "assembly/bootos/Makefile",
+        "assembly/bootos/counter.asm",
+        "assembly/bootos/os.asm"
+      ]
+    },
+    "assembly/cosmopolitan": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.58%",
+        "Cognitive Load Exposure": "18.48%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "76.28%",
+        "Error & Exception Exposure": "42.82%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "28.08%",
+        "Tech Debt Exposure": "22.01%",
+        "Testing Exposure": "33.39%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1540.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Unclassified": "20.0%",
+        "file_cluster_14": "20.0%",
+        "file_cluster_15": "40.0%",
+        "file_cluster_4": "20.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "assembly/cosmopolitan/BUILD.mk",
+        "assembly/cosmopolitan/ape.S",
+        "assembly/cosmopolitan/loader.c",
+        "assembly/cosmopolitan/notice.inc",
+        "assembly/cosmopolitan/start.S"
+      ]
+    },
+    "assembly/cosmopolitan_runtime": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "3.15%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "16.67%",
+        "Error & Exception Exposure": "14.86%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "16.03%",
+        "Tech Debt Exposure": "5.03%",
+        "Testing Exposure": "2.31%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 200.8,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "6.7%",
+        "file_cluster_15": "13.3%",
+        "file_cluster_2": "73.3%",
+        "file_cluster_7": "6.7%"
+      },
+      "File Count": 15,
+      "Files": [
+        "assembly/cosmopolitan_runtime/argc.S",
+        "assembly/cosmopolitan_runtime/argv.S",
+        "assembly/cosmopolitan_runtime/auxv.S",
+        "assembly/cosmopolitan_runtime/checkstackalign.S",
+        "assembly/cosmopolitan_runtime/environ.S",
+        "assembly/cosmopolitan_runtime/identity.S",
+        "assembly/cosmopolitan_runtime/kcp437.S",
+        "assembly/cosmopolitan_runtime/kcpuids.S",
+        "assembly/cosmopolitan_runtime/khalfcache3.S",
+        "assembly/cosmopolitan_runtime/ksha256.S",
+        "assembly/cosmopolitan_runtime/ksha512.S",
+        "assembly/cosmopolitan_runtime/ktensindex.S",
+        "assembly/cosmopolitan_runtime/longjmp.S",
+        "assembly/cosmopolitan_runtime/mcount.S",
+        "assembly/cosmopolitan_runtime/mul4x4adx.S"
+      ]
+    },
+    "assembly/cosmopolitan_syscalls": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 147.28,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 14,
+      "Files": [
+        "assembly/cosmopolitan_syscalls/calls___bsd_setegid.S",
+        "assembly/cosmopolitan_syscalls/calls___bsd_seteuid.S",
+        "assembly/cosmopolitan_syscalls/calls___sys_accept.S",
+        "assembly/cosmopolitan_syscalls/calls___sys_accept4.S",
+        "assembly/cosmopolitan_syscalls/calls_get_mempolicy.S",
+        "assembly/cosmopolitan_syscalls/calls_set_mempolicy.S",
+        "assembly/cosmopolitan_syscalls/calls_sys_acct.S",
+        "assembly/cosmopolitan_syscalls/calls_sys_add_key.S",
+        "assembly/cosmopolitan_syscalls/calls_sys_adjtime.S",
+        "assembly/cosmopolitan_syscalls/calls_sys_adjtimex.S",
+        "assembly/cosmopolitan_syscalls/calls_sys_aio_cancel.S",
+        "assembly/cosmopolitan_syscalls/calls_sys_aio_error.S",
+        "assembly/cosmopolitan_syscalls/calls_sys_aio_fsync.S",
+        "assembly/cosmopolitan_syscalls/calls_sys_aio_mlock.S"
+      ]
+    },
+    "assembly/cpm65_6502": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "3.32%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "95.0%",
+        "Error & Exception Exposure": "30.89%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "16.03%",
+        "Tech Debt Exposure": "11.33%",
+        "Testing Exposure": "6.2%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 531.24,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "35.0%",
+        "file_cluster_2": "65.0%"
+      },
+      "File Count": 20,
+      "Files": [
+        "assembly/cpm65_6502/apps_adm3adrv.S",
+        "assembly/cpm65_6502/apps_adm3atst.asm",
+        "assembly/cpm65_6502/apps_bedit.asm",
+        "assembly/cpm65_6502/apps_capsdrv.asm",
+        "assembly/cpm65_6502/apps_cls.asm",
+        "assembly/cpm65_6502/apps_cpuinfo.asm",
+        "assembly/cpm65_6502/apps_devices.asm",
+        "assembly/cpm65_6502/apps_dinfo.asm",
+        "assembly/cpm65_6502/apps_dump.asm",
+        "assembly/cpm65_6502/apps_kbdtest.asm",
+        "assembly/cpm65_6502/apps_ls.asm",
+        "assembly/cpm65_6502/apps_more.asm",
+        "assembly/cpm65_6502/apps_scrntest.asm",
+        "assembly/cpm65_6502/apps_scrvt100.S",
+        "assembly/cpm65_6502/apps_vt52drv.asm",
+        "assembly/cpm65_6502/apps_vt52test.asm",
+        "assembly/cpm65_6502/apps_xrecv.asm",
+        "assembly/cpm65_6502/apps_xsend.asm",
+        "assembly/cpm65_6502/cpmfs_hello.asm",
+        "assembly/cpm65_6502/lib_bdos.S"
+      ]
+    },
+    "assembly/freebsd_kernel_arch": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.02%",
+        "Cognitive Load Exposure": "4.53%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "3.1%",
+        "Documentation Exposure": "82.35%",
+        "Error & Exception Exposure": "25.42%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "47.06%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "1.21%",
+        "Tech Debt Exposure": "21.26%",
+        "Testing Exposure": "25.05%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 898.22,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "5.9%",
+        "file_cluster_1": "11.8%",
+        "file_cluster_11": "11.8%",
+        "file_cluster_12": "5.9%",
+        "file_cluster_15": "52.9%",
+        "file_cluster_17": "5.9%",
+        "file_cluster_4": "5.9%"
+      },
+      "File Count": 17,
+      "Files": [
+        "assembly/freebsd_kernel_arch/COPYRIGHT",
+        "assembly/freebsd_kernel_arch/amd64_acpica_acpi_wakecode.S",
+        "assembly/freebsd_kernel_arch/amd64_amd64_apic_vector.S",
+        "assembly/freebsd_kernel_arch/amd64_amd64_atpic_vector.S",
+        "assembly/freebsd_kernel_arch/amd64_amd64_cpu_switch.S",
+        "assembly/freebsd_kernel_arch/amd64_amd64_efirt_support.S",
+        "assembly/freebsd_kernel_arch/amd64_amd64_exception.S",
+        "assembly/freebsd_kernel_arch/amd64_amd64_kexec_tramp.S",
+        "assembly/freebsd_kernel_arch/amd64_amd64_locore.S",
+        "assembly/freebsd_kernel_arch/amd64_amd64_mpboot.S",
+        "assembly/freebsd_kernel_arch/amd64_amd64_sigtramp.S",
+        "assembly/freebsd_kernel_arch/amd64_amd64_support.S",
+        "assembly/freebsd_kernel_arch/amd64_amd64_xen-locore.S",
+        "assembly/freebsd_kernel_arch/amd64_ia32_ia32_exception.S",
+        "assembly/freebsd_kernel_arch/amd64_ia32_ia32_sigtramp.S",
+        "assembly/freebsd_kernel_arch/amd64_linux32_linux32_support.S",
+        "assembly/freebsd_kernel_arch/amd64_linux_linux_support.S"
+      ]
+    },
+    "assembly/freebsd_libc_string": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "6.34%",
+        "Commented Logic Exposure": "0.26%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "20.87%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "48.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "15.1%",
+        "Tech Debt Exposure": "1.04%",
+        "Testing Exposure": "2.21%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 500.26,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "4.0%",
+        "Unclassified": "8.0%",
+        "file_cluster_17": "4.0%",
+        "file_cluster_2": "84.0%"
+      },
+      "File Count": 25,
+      "Files": [
+        "assembly/freebsd_libc_string/COPYRIGHT",
+        "assembly/freebsd_libc_string/gen__setjmp.S",
+        "assembly/freebsd_libc_string/gen_fabs.S",
+        "assembly/freebsd_libc_string/gen_setjmp.S",
+        "assembly/freebsd_libc_string/gen_sigsetjmp.S",
+        "assembly/freebsd_libc_string/stdlib_div.S",
+        "assembly/freebsd_libc_string/stdlib_ldiv.S",
+        "assembly/freebsd_libc_string/stdlib_lldiv.S",
+        "assembly/freebsd_libc_string/string_bcmp.S",
+        "assembly/freebsd_libc_string/string_memccpy.S",
+        "assembly/freebsd_libc_string/string_memchr.S",
+        "assembly/freebsd_libc_string/string_memcmp.S",
+        "assembly/freebsd_libc_string/string_memcpy.S",
+        "assembly/freebsd_libc_string/string_memmove.S",
+        "assembly/freebsd_libc_string/string_memrchr.S",
+        "assembly/freebsd_libc_string/string_memset.S",
+        "assembly/freebsd_libc_string/string_stpcpy.S",
+        "assembly/freebsd_libc_string/string_stpncpy.S",
+        "assembly/freebsd_libc_string/string_strcat.S",
+        "assembly/freebsd_libc_string/string_strchrnul.S",
+        "assembly/freebsd_libc_string/string_strcmp.S",
+        "assembly/freebsd_libc_string/string_strcspn.S",
+        "assembly/freebsd_libc_string/string_strlcpy.S",
+        "assembly/freebsd_libc_string/string_strlen.S",
+        "assembly/freebsd_libc_string/string_strncmp.S"
+      ]
+    },
+    "assembly/hellosilicon": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.02%",
+        "Cognitive Load Exposure": "0.97%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "75.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "52.94%",
+        "Testing Exposure": "2.36%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 46.86,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "50.0%",
+        "file_cluster_15": "25.0%",
+        "file_cluster_17": "25.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "assembly/hellosilicon/fileio.S",
+        "assembly/hellosilicon/mainpie.s",
+        "assembly/hellosilicon/makefile",
+        "assembly/hellosilicon/matrixmultneon.s"
+      ]
+    },
+    "assembly/hellosilicon_aarch64": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.12%",
+        "Cognitive Load Exposure": "1.66%",
+        "Commented Logic Exposure": "7.28%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "90.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "49.36%",
+        "Testing Exposure": "2.38%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 246.42,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "10.0%",
+        "file_cluster_15": "80.0%",
+        "file_cluster_17": "10.0%"
+      },
+      "File Count": 20,
+      "Files": [
+        "assembly/hellosilicon_aarch64/Chapter_01_HelloWorld.s",
+        "assembly/hellosilicon_aarch64/Chapter_02_addexamp1.s",
+        "assembly/hellosilicon_aarch64/Chapter_02_addexamp2.s",
+        "assembly/hellosilicon_aarch64/Chapter_02_addexamps.s",
+        "assembly/hellosilicon_aarch64/Chapter_02_codesnippets.s",
+        "assembly/hellosilicon_aarch64/Chapter_02_movexamps.s",
+        "assembly/hellosilicon_aarch64/Chapter_03_HelloWorld.s",
+        "assembly/hellosilicon_aarch64/Chapter_04_case.s",
+        "assembly/hellosilicon_aarch64/Chapter_04_codesnippets.s",
+        "assembly/hellosilicon_aarch64/Chapter_04_printdword.s",
+        "assembly/hellosilicon_aarch64/Chapter_05_codesnippets.s",
+        "assembly/hellosilicon_aarch64/Chapter_05_upper.s",
+        "assembly/hellosilicon_aarch64/Chapter_06_codesnippets.s",
+        "assembly/hellosilicon_aarch64/Chapter_06_main.s",
+        "assembly/hellosilicon_aarch64/Chapter_06_mainmacro.s",
+        "assembly/hellosilicon_aarch64/Chapter_06_upper.s",
+        "assembly/hellosilicon_aarch64/Chapter_06_uppermacro.s",
+        "assembly/hellosilicon_aarch64/Chapter_07_upper.s",
+        "assembly/hellosilicon_aarch64/Chapter_09_addexamp2.s",
+        "assembly/hellosilicon_aarch64/Chapter_09_debug.s"
+      ]
+    },
+    "assembly/linux_1_0_kernel": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.33%",
+        "Cognitive Load Exposure": "5.45%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "89.47%",
+        "Error & Exception Exposure": "10.86%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "47.37%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "4.84%",
+        "Tech Debt Exposure": "32.91%",
+        "Testing Exposure": "39.04%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1330.34,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "5.3%",
+        "file_cluster_11": "15.8%",
+        "file_cluster_15": "73.7%",
+        "file_cluster_2": "5.3%"
+      },
+      "File Count": 19,
+      "Files": [
+        "assembly/linux_1_0_kernel/COPYING",
+        "assembly/linux_1_0_kernel/boot_bootsect.S",
+        "assembly/linux_1_0_kernel/boot_head.S",
+        "assembly/linux_1_0_kernel/boot_setup.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_div_small.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_poly_div.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_poly_mul64.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_polynomial.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_div.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_norm.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_round.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_add.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_div.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_mul.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_sub.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_wm_shrx.S",
+        "assembly/linux_1_0_kernel/drivers_FPU-emu_wm_sqrt.S",
+        "assembly/linux_1_0_kernel/kernel_ksyms.S",
+        "assembly/linux_1_0_kernel/kernel_sys_call.S"
+      ]
+    },
+    "assembly/nasm_testsuite": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.9%",
+        "Cognitive Load Exposure": "1.44%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "27.78%",
+        "Error & Exception Exposure": "11.9%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "14.6%",
+        "Tech Debt Exposure": "13.82%",
+        "Testing Exposure": "2.31%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 364.76,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "11.1%",
+        "file_cluster_15": "5.6%",
+        "file_cluster_17": "11.1%",
+        "file_cluster_2": "72.2%"
+      },
+      "File Count": 18,
+      "Files": [
+        "assembly/nasm_testsuite/a32offs.asm",
+        "assembly/nasm_testsuite/a64.asm",
+        "assembly/nasm_testsuite/absolute.asm",
+        "assembly/nasm_testsuite/addr64x.asm",
+        "assembly/nasm_testsuite/align13.asm",
+        "assembly/nasm_testsuite/align13s.asm",
+        "assembly/nasm_testsuite/alonesym-obj.asm",
+        "assembly/nasm_testsuite/amx.asm",
+        "assembly/nasm_testsuite/andbyte.asm",
+        "assembly/nasm_testsuite/aoutso.asm",
+        "assembly/nasm_testsuite/aouttest.asm",
+        "assembly/nasm_testsuite/apx.asm",
+        "assembly/nasm_testsuite/avx005.asm",
+        "assembly/nasm_testsuite/avx512bf16-64.asm",
+        "assembly/nasm_testsuite/avx512bf16.asm",
+        "assembly/nasm_testsuite/avx512cd.asm",
+        "assembly/nasm_testsuite/avx512er.asm",
+        "assembly/nasm_testsuite/avx512pf.asm"
+      ]
+    },
+    "assembly/os_tutorial_x86": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "1.7%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "59.09%",
+        "Error & Exception Exposure": "2.37%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "29.01%",
+        "Testing Exposure": "2.33%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 279.58,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "40.9%",
+        "file_cluster_15": "4.5%",
+        "file_cluster_2": "50.0%",
+        "file_cluster_7": "4.5%"
+      },
+      "File Count": 22,
+      "Files": [
+        "assembly/os_tutorial_x86/01-bootsector-barebones_boot_sect_simple.asm",
+        "assembly/os_tutorial_x86/02-bootsector-print_boot_sect_hello.asm",
+        "assembly/os_tutorial_x86/03-bootsector-memory_boot_sect_memory.asm",
+        "assembly/os_tutorial_x86/03-bootsector-memory_boot_sect_memory_org.asm",
+        "assembly/os_tutorial_x86/04-bootsector-stack_boot_sect_stack.asm",
+        "assembly/os_tutorial_x86/05-bootsector-functions-strings_boot_sect_main.asm",
+        "assembly/os_tutorial_x86/05-bootsector-functions-strings_boot_sect_print.asm",
+        "assembly/os_tutorial_x86/05-bootsector-functions-strings_boot_sect_print_hex.asm",
+        "assembly/os_tutorial_x86/06-bootsector-segmentation_boot_sect_segmentation.asm",
+        "assembly/os_tutorial_x86/07-bootsector-disk_boot_sect_disk.asm",
+        "assembly/os_tutorial_x86/07-bootsector-disk_boot_sect_main.asm",
+        "assembly/os_tutorial_x86/08-32bit-print_32bit-print.asm",
+        "assembly/os_tutorial_x86/09-32bit-gdt_32bit-gdt.asm",
+        "assembly/os_tutorial_x86/10-32bit-enter_32bit-main.asm",
+        "assembly/os_tutorial_x86/10-32bit-enter_32bit-switch.asm",
+        "assembly/os_tutorial_x86/13-kernel-barebones_bootsect.asm",
+        "assembly/os_tutorial_x86/13-kernel-barebones_kernel_entry.asm",
+        "assembly/os_tutorial_x86/14-checkpoint_boot_32bit_print.asm",
+        "assembly/os_tutorial_x86/14-checkpoint_boot_bootsect.asm",
+        "assembly/os_tutorial_x86/14-checkpoint_boot_disk.asm",
+        "assembly/os_tutorial_x86/14-checkpoint_boot_gdt.asm",
+        "assembly/os_tutorial_x86/14-checkpoint_boot_kernel_entry.asm"
+      ]
+    },
+    "assembly/rpi_smartstart_baremetal": {
+      "Average Risk Exposures": {
+        "API Exposure": "9.41%",
+        "Cognitive Load Exposure": "5.98%",
+        "Commented Logic Exposure": "0.53%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "25.26%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "76.36%",
+        "Testing Exposure": "80.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1729.42,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "100.0%"
+      },
+      "File Count": 10,
+      "Files": [
+        "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart32.S",
+        "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart64.S",
+        "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart32.S",
+        "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart64.S",
+        "assembly/rpi_smartstart_baremetal/Core3Interrupt_SmartStart64.S",
+        "assembly/rpi_smartstart_baremetal/FreeRTOSv10.1.1_loader_RaspberryPi_SmartStart32.S",
+        "assembly/rpi_smartstart_baremetal/FreeRTOSv10.1.1_loader_RaspberryPi_SmartStart64.S",
+        "assembly/rpi_smartstart_baremetal/Multicore_SmartStart32.S",
+        "assembly/rpi_smartstart_baremetal/Multicore_SmartStart64.S",
+        "assembly/rpi_smartstart_baremetal/SimpleSched_SmartStart32.S"
+      ]
+    },
+    "assembly/x86_bare_metal": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.15%",
+        "Cognitive Load Exposure": "2.5%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "60.87%",
+        "Error & Exception Exposure": "46.31%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "47.83%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "10.88%",
+        "Tech Debt Exposure": "38.38%",
+        "Testing Exposure": "2.25%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 238.78,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "4.3%",
+        "file_cluster_11": "8.7%",
+        "file_cluster_12": "4.3%",
+        "file_cluster_15": "34.8%",
+        "file_cluster_2": "47.8%"
+      },
+      "File Count": 23,
+      "Files": [
+        "assembly/x86_bare_metal/LICENSE.adoc",
+        "assembly/x86_bare_metal/apm_shutdown.S",
+        "assembly/x86_bare_metal/apm_shutdown2.S",
+        "assembly/x86_bare_metal/bios_background.S",
+        "assembly/x86_bare_metal/bios_carriage_return.S",
+        "assembly/x86_bare_metal/bios_clear_screen.S",
+        "assembly/x86_bare_metal/bios_color.S",
+        "assembly/x86_bare_metal/bios_cursor_position.S",
+        "assembly/x86_bare_metal/bios_detect_memory.S",
+        "assembly/x86_bare_metal/bios_disk_load.S",
+        "assembly/x86_bare_metal/bios_disk_load2.S",
+        "assembly/x86_bare_metal/bios_hello_world.S",
+        "assembly/x86_bare_metal/bios_initial_state.S",
+        "assembly/x86_bare_metal/bios_keyboard.S",
+        "assembly/x86_bare_metal/bios_keyboard_loop.S",
+        "assembly/x86_bare_metal/bios_newline.S",
+        "assembly/x86_bare_metal/bios_pixel.S",
+        "assembly/x86_bare_metal/bios_pixel_line.S",
+        "assembly/x86_bare_metal/bios_putc.S",
+        "assembly/x86_bare_metal/bios_scroll.S",
+        "assembly/x86_bare_metal/bios_serial.S",
+        "assembly/x86_bare_metal/bios_sleep.S",
+        "assembly/x86_bare_metal/c_hello_world_entry.S"
+      ]
+    },
+    "assembly/xv6_x86_kernel": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.12%",
+        "Cognitive Load Exposure": "0.79%",
+        "Commented Logic Exposure": "4.95%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "22.85%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "53.76%",
+        "Testing Exposure": "2.35%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 49.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "28.6%",
+        "file_cluster_12": "28.6%",
+        "file_cluster_15": "28.6%",
+        "file_cluster_2": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "assembly/xv6_x86_kernel/bootasm.S",
+        "assembly/xv6_x86_kernel/entry.S",
+        "assembly/xv6_x86_kernel/entryother.S",
+        "assembly/xv6_x86_kernel/initcode.S",
+        "assembly/xv6_x86_kernel/swtch.S",
+        "assembly/xv6_x86_kernel/trapasm.S",
+        "assembly/xv6_x86_kernel/usys.S"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "assembly"
+}

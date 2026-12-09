@@ -1,0 +1,427 @@
+{
+  "items": {
+    "python": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "python/airflow": {
+      "avg_exposures": {
+        "api_exposure": 4.3,
+        "churn": 0.0,
+        "cognitive_load": 38.04,
+        "concurrency": 29.38,
+        "dead_code": 0.0,
+        "documentation": 48.43,
+        "safety_score": 51.85,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 37.5,
+        "state_flux": 75.0,
+        "tech_debt": 36.05,
+        "verification": 60.0
+      },
+      "file_count": 4,
+      "total_mass": 3656.52
+    },
+    "python/airflow_ai_providers": {
+      "avg_exposures": {
+        "api_exposure": 6.98,
+        "churn": 0.0,
+        "cognitive_load": 23.35,
+        "concurrency": 3.14,
+        "dead_code": 0.0,
+        "documentation": 48.58,
+        "safety_score": 53.81,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 40.0,
+        "state_flux": 79.91,
+        "tech_debt": 39.86,
+        "verification": 32.95
+      },
+      "file_count": 5,
+      "total_mass": 497.6
+    },
+    "python/airflow_opsgenie_tests": {
+      "avg_exposures": {
+        "api_exposure": 4.7,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 50.0,
+        "safety_score": 24.82,
+        "secrets_risk": 49.99,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 49.71,
+        "tech_debt": 49.62,
+        "verification": 1.16
+      },
+      "file_count": 2,
+      "total_mass": 55.44
+    },
+    "python/cython": {
+      "avg_exposures": {
+        "api_exposure": 31.41,
+        "churn": 0.0,
+        "cognitive_load": 25.65,
+        "concurrency": 0.0,
+        "dead_code": 0.88,
+        "documentation": 64.94,
+        "safety_score": 42.57,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 33.33,
+        "state_flux": 38.5,
+        "tech_debt": 38.89,
+        "verification": 27.48
+      },
+      "file_count": 6,
+      "total_mass": 13003.42
+    },
+    "python/django_db_tests": {
+      "avg_exposures": {
+        "api_exposure": 9.35,
+        "churn": 0.0,
+        "cognitive_load": 16.73,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 90.0,
+        "safety_score": 44.56,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 59.71,
+        "tech_debt": 99.21,
+        "verification": 2.33
+      },
+      "file_count": 2,
+      "total_mass": 66.5
+    },
+    "python/fastapi": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 3,
+      "total_mass": 12.98
+    },
+    "python/fastapi/fastapi": {
+      "avg_exposures": {
+        "api_exposure": 24.64,
+        "churn": 0.0,
+        "cognitive_load": 13.51,
+        "concurrency": 18.7,
+        "dead_code": 0.0,
+        "documentation": 58.68,
+        "safety_score": 58.85,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 42.75,
+        "tech_debt": 6.42,
+        "verification": 15.79
+      },
+      "file_count": 23,
+      "total_mass": 3599.3
+    },
+    "python/fastapi/tests": {
+      "avg_exposures": {
+        "api_exposure": 10.22,
+        "churn": 0.0,
+        "cognitive_load": 3.29,
+        "concurrency": 22.07,
+        "dead_code": 0.03,
+        "documentation": 96.78,
+        "safety_score": 45.42,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 205,
+      "total_mass": 9372.56
+    },
+    "python/homeassistant_anthropic": {
+      "avg_exposures": {
+        "api_exposure": 23.28,
+        "churn": 0.0,
+        "cognitive_load": 20.11,
+        "concurrency": 50.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 25.9,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 49.86,
+        "tech_debt": 0.0,
+        "verification": 1.2
+      },
+      "file_count": 2,
+      "total_mass": 48.7
+    },
+    "python/homeassistant_ble_integrations": {
+      "avg_exposures": {
+        "api_exposure": 11.42,
+        "churn": 0.0,
+        "cognitive_load": 17.81,
+        "concurrency": 50.0,
+        "dead_code": 0.0,
+        "documentation": 18.12,
+        "safety_score": 40.26,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 37.5,
+        "state_flux": 67.0,
+        "tech_debt": 29.88,
+        "verification": 1.17
+      },
+      "file_count": 4,
+      "total_mass": 198.88
+    },
+    "python/langchain_agents": {
+      "avg_exposures": {
+        "api_exposure": 7.19,
+        "churn": 0.0,
+        "cognitive_load": 56.34,
+        "concurrency": 99.97,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 68.02,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 99.98,
+        "tech_debt": 87.55,
+        "verification": 2.44
+      },
+      "file_count": 3,
+      "total_mass": 201.64
+    },
+    "python/micropython_usb_tls": {
+      "avg_exposures": {
+        "api_exposure": 6.12,
+        "churn": 0.0,
+        "cognitive_load": 51.59,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 60.16,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 99.88,
+        "tech_debt": 32.36,
+        "verification": 2.36
+      },
+      "file_count": 3,
+      "total_mass": 79.54
+    },
+    "python/numpy": {
+      "avg_exposures": {
+        "api_exposure": 14.04,
+        "churn": 0.0,
+        "cognitive_load": 38.97,
+        "concurrency": 0.0,
+        "dead_code": 0.81,
+        "documentation": 31.55,
+        "safety_score": 61.98,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 44.74,
+        "state_flux": 73.64,
+        "tech_debt": 13.06,
+        "verification": 42.97
+      },
+      "file_count": 19,
+      "total_mass": 17241.98
+    },
+    "python/opencv_dnn_conversion": {
+      "avg_exposures": {
+        "api_exposure": 5.56,
+        "churn": 0.0,
+        "cognitive_load": 12.35,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 54.28,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 91.68,
+        "tech_debt": 0.0,
+        "verification": 2.34
+      },
+      "file_count": 1,
+      "total_mass": 12.88
+    },
+    "python/pip_vendored_requests": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 36.94,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 31.95,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 50.0,
+        "tech_debt": 0.0,
+        "verification": 1.15
+      },
+      "file_count": 2,
+      "total_mass": 36.34
+    },
+    "python/scikit-learn_examples": {
+      "avg_exposures": {
+        "api_exposure": 1.12,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 39.05,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 33.33,
+        "state_flux": 65.36,
+        "tech_debt": 20.75,
+        "verification": 1.54
+      },
+      "file_count": 3,
+      "total_mass": 45.34
+    },
+    "python/tensorflow_ml_ops": {
+      "avg_exposures": {
+        "api_exposure": 6.83,
+        "churn": 0.0,
+        "cognitive_load": 7.85,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 50.0,
+        "safety_score": 54.26,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 74.76,
+        "tech_debt": 40.88,
+        "verification": 2.4
+      },
+      "file_count": 2,
+      "total_mass": 47.52
+    },
+    "python/tensorflow_model_fixtures": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 2,
+      "total_mass": 1000.0
+    },
+    "python/thealgorithms_machine_learning": {
+      "avg_exposures": {
+        "api_exposure": 2.35,
+        "churn": 0.0,
+        "cognitive_load": 25.69,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 16.28,
+        "safety_score": 53.54,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 33.33,
+        "state_flux": 66.67,
+        "tech_debt": 12.58,
+        "verification": 1.59
+      },
+      "file_count": 3,
+      "total_mass": 135.52
+    },
+    "python/twisted": {
+      "avg_exposures": {
+        "api_exposure": 15.62,
+        "churn": 0.0,
+        "cognitive_load": 42.21,
+        "concurrency": 0.0,
+        "dead_code": 1.23,
+        "documentation": 29.63,
+        "safety_score": 73.69,
+        "secrets_risk": 6.14,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 100.0,
+        "tech_debt": 43.57,
+        "verification": 80.0
+      },
+      "file_count": 4,
+      "total_mass": 4602.28
+    },
+    "python/wtfpython": {
+      "avg_exposures": {
+        "api_exposure": 5.74,
+        "churn": 0.0,
+        "cognitive_load": 17.29,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 27.08,
+        "safety_score": 51.8,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 41.67,
+        "state_flux": 76.12,
+        "tech_debt": 8.48,
+        "verification": 14.88
+      },
+      "file_count": 6,
+      "total_mass": 530.92
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "python"
+}

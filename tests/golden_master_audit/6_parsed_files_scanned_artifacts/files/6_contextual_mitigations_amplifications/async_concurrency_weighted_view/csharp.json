@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "csharp/roslyn": {
+      "csharp/roslyn/CSharpCompilation.cs": 73,
+      "csharp/roslyn/CSharpSyntaxTree.cs": 17,
+      "csharp/roslyn/MethodCompiler.cs": 35
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "csharp"
+}

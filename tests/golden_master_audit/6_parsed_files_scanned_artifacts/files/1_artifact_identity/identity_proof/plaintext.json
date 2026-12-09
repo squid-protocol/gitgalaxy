@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "plaintext": {
+      "plaintext/SOURCES.md": "Prose Extension (.md)"
+    },
+    "plaintext/ansible": {
+      "plaintext/ansible/COPYING": "Metadata Anchor (COPYING)",
+      "plaintext/ansible/requirements.txt": "Single Indicator (Exact Match)"
+    },
+    "plaintext/cpython/Lib/test/tokenizedata": {
+      "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": "Prose Extension (.txt)"
+    },
+    "plaintext/cpython/Tools/unittestgui": {
+      "plaintext/cpython/Tools/unittestgui/README.txt": "Prose Extension (.txt)"
+    },
+    "plaintext/opencv/data": {
+      "plaintext/opencv/data/CMakeLists.txt": "Single Indicator (Exact Match)"
+    },
+    "plaintext/opencv/include": {
+      "plaintext/opencv/include/CMakeLists.txt": "Single Indicator (Exact Match)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "plaintext"
+}

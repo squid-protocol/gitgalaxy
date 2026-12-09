@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "db2_sql": {
+      "db2_sql/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "db2_sql/carddemo_ddl": {
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_AUTHFRDS.ddl": "file_cluster_2",
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_XAUTHFRD.ddl": "file_cluster_2",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYCAT.ddl": "file_cluster_2",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYPE.ddl": "file_cluster_2",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYCAT.ddl": "file_cluster_2",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYPE.ddl": "file_cluster_2"
+    },
+    "db2_sql/db2unit": {
+      "db2_sql/db2unit/00-Prereqs.sql": "file_cluster_2",
+      "db2_sql/db2unit/01-ObjectsAdmin.sql": "file_cluster_2",
+      "db2_sql/db2unit/02-Objects.sql": "file_cluster_2",
+      "db2_sql/db2unit/03-Headers.sql": "file_cluster_2",
+      "db2_sql/db2unit/06-AssertsNoMessage.sql": "file_cluster_2",
+      "db2_sql/db2unit/07-Version.sql": "file_cluster_2",
+      "db2_sql/db2unit/98-Clean.sql": "file_cluster_14",
+      "db2_sql/db2unit/99-CleanAdmin.sql": "file_cluster_2",
+      "db2_sql/db2unit/LICENSE.txt": "Static: Literature & Documentation",
+      "db2_sql/db2unit/PROVENANCE.md": "Static: Literature & Documentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "db2_sql"
+}

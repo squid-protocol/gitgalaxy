@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": "Prose Extension (.md)"
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": "Prose Extension (.md)",
+      "cpp/NVDA/__init__.py": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "cpp/NVDA/braille.py": "Single Indicator (Internal Signature)",
+      "cpp/NVDA/contributors.txt": "Prose Extension (.txt)",
+      "cpp/NVDA/copying.txt": "Prose Extension (.txt)",
+      "cpp/NVDA/core.py": "Single Indicator (Internal Signature)",
+      "cpp/NVDA/ensureuv.ps1": "Single Indicator (Ext: .ps1)",
+      "cpp/NVDA/espeak.py": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "cpp/NVDA/inProcess.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/NVDA/nvdaControllerInternal.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/NVDA/readme.md": "Prose Extension (.md)",
+      "cpp/NVDA/storage.cpp": "Single Indicator (Ext: .cpp)"
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": "Prose Extension (.md)",
+      "cpp/godot/DONORS.md": "Prose Extension (.md)",
+      "cpp/godot/LICENSE.txt": "Prose Extension (.txt)",
+      "cpp/godot/editor_node.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/godot/editor_node.h": "Sibling Anchor (C++)",
+      "cpp/godot/gdscript_vm.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/godot/main.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/godot/main.h": "Sibling Anchor (C++)",
+      "cpp/godot/node.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/godot/node.h": "Sibling Anchor (C++)",
+      "cpp/godot/object.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/godot/object.h": "Sibling Anchor (.c)",
+      "cpp/godot/rendering_server_default.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/godot/rendering_server_default.h": "Sibling Anchor (C++)",
+      "cpp/godot/variant.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/godot/variant.h": "Sibling Anchor (C++)"
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": "Single Indicator (Ext: .cc)",
+      "cpp/mlir/glob_lit_test.bzl": "Single Indicator (Ext: .bzl)",
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": "Single Indicator (Ext: .cc)",
+      "cpp/mlir/mlir_graph_optimization_pass.cc": "Single Indicator (Ext: .cc)",
+      "cpp/mlir/stablehlo.cc": "Single Indicator (Ext: .cc)",
+      "cpp/mlir/tf_mlir_opt_main.cc": "Single Indicator (Ext: .cc)",
+      "cpp/mlir/tf_tfl_translate.cc": "Single Indicator (Ext: .cc)"
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/powertoys/FancyZones.h": "Sibling Anchor (C++)",
+      "cpp/powertoys/ImageResizerExt.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/powertoys/centralized_kb_hook.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/powertoys/logger.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/powertoys/main.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/powertoys/powertoy_module.h": "Ecosystem Consensus Lock (89% Local Dominance)"
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "Single Indicator (Ext: .cpp)",
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "Single Indicator (Ext: .cpp)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "cpp"
+}

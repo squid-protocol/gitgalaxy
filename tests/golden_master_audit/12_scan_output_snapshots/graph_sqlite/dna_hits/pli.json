@@ -1,0 +1,40 @@
+{
+  "items": {
+    "pli/SOURCES.md": "ff111c6ac112",
+    "pli/dsf_cics_admin/LICENSE.md": "ff111c6ac112",
+    "pli/dsf_cics_admin/PROVENANCE.md": "ff111c6ac112",
+    "pli/dsf_cics_admin/R0010301.pli": "6cbd0ef7a8af",
+    "pli/dsf_cics_admin/R0010420.pli": "a3643e287785",
+    "pli/dsf_cics_admin/R0010421.pli": "1bdd90b6ad3b",
+    "pli/dsf_cics_admin/R0010422.pli": "09d8d381fb8b",
+    "pli/dsf_cics_admin/R0010423.pli": "9c7bb887df06",
+    "pli/dsf_cics_admin/R0010424.pli": "5a7b39c9fd4d",
+    "pli/dsf_cics_admin/R0010425.pli": "9cd9b43590d4",
+    "pli/dsf_cics_admin/R0010426.pli": "ee5fd8f25c41",
+    "pli/dsf_cics_admin/R0010427.pli": "4b721617d4f2",
+    "pli/dsf_cics_admin/R001TK62.pli": "6aeafe43e8e5",
+    "pli/dsf_pli_more/LICENSE.md": "ff111c6ac112",
+    "pli/dsf_pli_more/src_A0010301.pli": "c706c4acfd5f",
+    "pli/dsf_pli_more/src_GML_R0011121.pli": "23e5382f12fa",
+    "pli/dsf_pli_more/src_GML_R0014155.pli": "f61bae4cfdef",
+    "pli/dsf_pli_more/src_GML_R0015314.pli": "7fbc609c124a",
+    "pli/dsf_pli_more/src_GML_R0019056.pli": "e06e8b19feb4",
+    "pli/dsf_pli_more/src_GML_R001N522.pli": "19f1a0e777ca",
+    "pli/dsf_pli_more/src_GML_R001U821.pli": "dbc56d851e07",
+    "pli/dsf_pli_more/src_R0011203.pli": "35b8114df67a",
+    "pli/dsf_pli_more/src_R0014153.pli": "f90e6884d52f",
+    "pli/dsf_pli_more/src_R0015308.pli": "0d0d07aaca22",
+    "pli/dsf_pli_more/src_R0019934.pli": "7ff99152e38c",
+    "pli/dsf_pli_more/src_R001N802.pli": "421f7dfec88f",
+    "pli/zopeneditor_sample/PROVENANCE.md": "ff111c6ac112",
+    "pli/zopeneditor_sample/PSAM1.pli": "c0268ac9515f",
+    "pli/zopeneditor_sample/PSAM1LIB.pli": "353e591eb214",
+    "pli/zopeneditor_sample/PSAM2.pli": "653df403f882"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "pli"
+}

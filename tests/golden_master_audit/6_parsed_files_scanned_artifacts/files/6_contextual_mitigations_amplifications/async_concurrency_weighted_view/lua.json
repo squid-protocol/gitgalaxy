@@ -1,0 +1,23 @@
+{
+  "groups": {
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/big.lua": 19,
+      "lua/cosmopolitan/calls.lua": 6,
+      "lua/cosmopolitan/coroutine.lua": 682,
+      "lua/cosmopolitan/cstack.lua": 50,
+      "lua/cosmopolitan/db.lua": 87,
+      "lua/cosmopolitan/errors.lua": 14,
+      "lua/cosmopolitan/files.lua": 6,
+      "lua/cosmopolitan/gc.lua": 50,
+      "lua/cosmopolitan/gengc.lua": 30,
+      "lua/cosmopolitan/locals.lua": 130,
+      "lua/cosmopolitan/nextvar.lua": 9
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "lua"
+}

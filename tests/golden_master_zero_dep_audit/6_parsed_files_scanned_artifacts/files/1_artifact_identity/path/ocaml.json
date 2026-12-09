@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "ocaml": {
+      "ocaml/SOURCES.md": "ocaml/SOURCES.md"
+    },
+    "ocaml/janestreet_base": {
+      "ocaml/janestreet_base/LICENSE.md": "ocaml/janestreet_base/LICENSE.md",
+      "ocaml/janestreet_base/applicative.ml": "ocaml/janestreet_base/applicative.ml",
+      "ocaml/janestreet_base/applicative.mli": "ocaml/janestreet_base/applicative.mli",
+      "ocaml/janestreet_base/applicative_intf.ml": "ocaml/janestreet_base/applicative_intf.ml",
+      "ocaml/janestreet_base/array.ml": "ocaml/janestreet_base/array.ml",
+      "ocaml/janestreet_base/array.mli": "ocaml/janestreet_base/array.mli",
+      "ocaml/janestreet_base/array0.ml": "ocaml/janestreet_base/array0.ml",
+      "ocaml/janestreet_base/array0.mli": "ocaml/janestreet_base/array0.mli",
+      "ocaml/janestreet_base/array_intf.ml": "ocaml/janestreet_base/array_intf.ml",
+      "ocaml/janestreet_base/array_permute.ml": "ocaml/janestreet_base/array_permute.ml",
+      "ocaml/janestreet_base/array_permute.mli": "ocaml/janestreet_base/array_permute.mli",
+      "ocaml/janestreet_base/avltree.ml": "ocaml/janestreet_base/avltree.ml",
+      "ocaml/janestreet_base/avltree.mli": "ocaml/janestreet_base/avltree.mli",
+      "ocaml/janestreet_base/backtrace.ml": "ocaml/janestreet_base/backtrace.ml",
+      "ocaml/janestreet_base/backtrace.mli": "ocaml/janestreet_base/backtrace.mli",
+      "ocaml/janestreet_base/base.ml": "ocaml/janestreet_base/base.ml",
+      "ocaml/janestreet_base/binary_search.ml": "ocaml/janestreet_base/binary_search.ml",
+      "ocaml/janestreet_base/binary_search.mli": "ocaml/janestreet_base/binary_search.mli",
+      "ocaml/janestreet_base/binary_searchable.ml": "ocaml/janestreet_base/binary_searchable.ml",
+      "ocaml/janestreet_base/binary_searchable.mli": "ocaml/janestreet_base/binary_searchable.mli",
+      "ocaml/janestreet_base/binary_searchable_intf.ml": "ocaml/janestreet_base/binary_searchable_intf.ml",
+      "ocaml/janestreet_base/blit.ml": "ocaml/janestreet_base/blit.ml",
+      "ocaml/janestreet_base/blit.mli": "ocaml/janestreet_base/blit.mli",
+      "ocaml/janestreet_base/blit_intf.ml": "ocaml/janestreet_base/blit_intf.ml",
+      "ocaml/janestreet_base/bool.ml": "ocaml/janestreet_base/bool.ml",
+      "ocaml/janestreet_base/bool.mli": "ocaml/janestreet_base/bool.mli",
+      "ocaml/janestreet_base/bool0.ml": "ocaml/janestreet_base/bool0.ml",
+      "ocaml/janestreet_base/bool0.mli": "ocaml/janestreet_base/bool0.mli",
+      "ocaml/janestreet_base/buffer.ml": "ocaml/janestreet_base/buffer.ml",
+      "ocaml/janestreet_base/buffer.mli": "ocaml/janestreet_base/buffer.mli",
+      "ocaml/janestreet_base/buffer_intf.ml": "ocaml/janestreet_base/buffer_intf.ml"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "ocaml"
+}

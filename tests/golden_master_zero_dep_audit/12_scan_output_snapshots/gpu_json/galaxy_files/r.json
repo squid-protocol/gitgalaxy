@@ -1,0 +1,43 @@
+{
+  "items": {
+    "r/SOURCES.md": "a4df1a5671cd",
+    "r/dplyr_package/LICENSE.md": "a742bb51b74d",
+    "r/dplyr_package/across.R": "8ea7a2774082",
+    "r/dplyr_package/all-equal.R": "881126b703db",
+    "r/dplyr_package/arrange.R": "a35b72e3ff03",
+    "r/dplyr_package/bind-cols.R": "da4e09be23c2",
+    "r/dplyr_package/bind-rows.R": "c1f49911b3ea",
+    "r/dplyr_package/by.R": "272fe3ad5dbd",
+    "r/dplyr_package/case-match.R": "e7afbca10152",
+    "r/dplyr_package/case-when.R": "8c9f3078ee03",
+    "r/dplyr_package/coalesce.R": "2c4aed21cd3f",
+    "r/dplyr_package/colwise-arrange.R": "5d9c77251831",
+    "r/dplyr_package/colwise-distinct.R": "b0518e14f918",
+    "r/dplyr_package/colwise-filter.R": "0756f3c40d28",
+    "r/dplyr_package/colwise-funs.R": "fe8ec5d26daf",
+    "r/dplyr_package/colwise-group-by.R": "1d8204479c89",
+    "r/dplyr_package/colwise-mutate.R": "52310186323c",
+    "r/rlang_package/LICENSE.md": "800a06c8926f",
+    "r/rlang_package/aaa-topics.R": "3a220bb9d467",
+    "r/rlang_package/aaa.R": "a2729bf99c32",
+    "r/rlang_package/arg.R": "72c4ce159349",
+    "r/rlang_package/attr.R": "e8ee367d8cf3",
+    "r/rlang_package/bytes.R": "2ce809fccd85",
+    "r/rlang_package/c-lib.R": "d28b1aeeb60d",
+    "r/rlang_package/call.R": "18976b7fdc95",
+    "r/rlang_package/cnd-abort.R": "5df65b496917",
+    "r/rlang_package/cnd-entrace.R": "727f8488e649",
+    "r/rlang_package/cnd-handlers.R": "335c5ac641b7",
+    "r/rlang_package/cnd-last.R": "ad3dd092aa08",
+    "r/rlang_package/cnd-message.R": "441fe1836f1f",
+    "r/rlang_package/cnd-signal.R": "fb4edac1e3a5",
+    "r/rlang_package/cnd.R": "89865bf2a2b7",
+    "r/rlang_package/deparse.R": "14e36c4f9d58"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "r"
+}

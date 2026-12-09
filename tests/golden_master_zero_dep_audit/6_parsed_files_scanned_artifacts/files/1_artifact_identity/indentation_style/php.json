@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": "Neutral / No Indentation"
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": "Spaces",
+      "php/guzzle/CurlFactory.php": "Spaces",
+      "php/guzzle/CurlMultiHandler.php": "Spaces",
+      "php/guzzle/Middleware.php": "Spaces",
+      "php/guzzle/Pool.php": "Spaces",
+      "php/guzzle/RequestException.php": "Spaces",
+      "php/guzzle/StreamHandler.php": "Spaces"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": "Spaces",
+      "php/laravel_core/BladeCompiler.php": "Spaces",
+      "php/laravel_core/Collection.php": "Spaces",
+      "php/laravel_core/Container.php": "Spaces",
+      "php/laravel_core/Facade.php": "Spaces",
+      "php/laravel_core/LICENSE.md": "Neutral / No Indentation",
+      "php/laravel_core/Model.php": "Spaces",
+      "php/laravel_core/Router.php": "Spaces"
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": "Spaces",
+      "php/laravel_validation_rules/LICENSE.md": "Neutral / No Indentation"
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": "Spaces",
+      "php/magento2/AbstractModel.php": "Spaces",
+      "php/magento2/Application.php": "Spaces",
+      "php/magento2/Http.php": "Spaces",
+      "php/magento2/Interceptor.php": "Spaces",
+      "php/magento2/LICENSE.txt": "Neutral / No Indentation",
+      "php/magento2/Mysql.php": "Spaces",
+      "php/magento2/ObjectManager.php": "Spaces"
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": "Spaces",
+      "php/symfony/ContainerBuilder.php": "Spaces",
+      "php/symfony/EventDispatcher.php": "Spaces",
+      "php/symfony/HttpKernel.php": "Spaces",
+      "php/symfony/Parser.php": "Spaces",
+      "php/symfony/Request.php": "Spaces",
+      "php/symfony/Router.php": "Spaces"
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": "Spaces"
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": "Tabs",
+      "php/wordpress/class-wp-query.php": "Tabs",
+      "php/wordpress/formatting.php": "Tabs",
+      "php/wordpress/functions.php": "Mixed (0.4% Spaces / 99.6% Tabs)",
+      "php/wordpress/license.txt": "Neutral / No Indentation",
+      "php/wordpress/plugin.php": "Tabs",
+      "php/wordpress/wp-login.php": "Mixed (12.2% Spaces / 87.8% Tabs)",
+      "php/wordpress/wp-settings.php": "Tabs"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "php"
+}

@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": 0
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": 0,
+      "matlab/eeglab/eeg_eval.m": 4,
+      "matlab/eeglab/eeglab.m": 136,
+      "matlab/eeglab/eegobj.m": 1,
+      "matlab/eeglab/pop_loadset.m": 42,
+      "matlab/eeglab/runica.m": 40,
+      "matlab/eeglab/supergui.m": 35
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": 0,
+      "matlab/fieldtrip_core/ft_analysispipeline.m": 65,
+      "matlab/fieldtrip_core/ft_annotate.m": 0,
+      "matlab/fieldtrip_core/ft_anonymizedata.m": 11,
+      "matlab/fieldtrip_core/ft_appenddata.m": 16,
+      "matlab/fieldtrip_core/ft_appendfreq.m": 7,
+      "matlab/fieldtrip_core/ft_appendlayout.m": 6,
+      "matlab/fieldtrip_core/ft_appendsens.m": 42,
+      "matlab/fieldtrip_core/ft_appendsource.m": 15,
+      "matlab/fieldtrip_core/ft_appendspike.m": 12,
+      "matlab/fieldtrip_core/ft_appendtimelock.m": 9
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": 0,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": 4,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 32,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 13,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 26,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 14,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": 5,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": 4,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 3,
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": 5,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": 1,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 23,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 8
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Defensive Checks (assert/try/guards)"
+  ],
+  "shard": "matlab"
+}

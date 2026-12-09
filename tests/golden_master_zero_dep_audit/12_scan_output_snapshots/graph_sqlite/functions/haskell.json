@@ -1,0 +1,41 @@
+{
+  "items": {
+    "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": "9c7a4028b52a",
+    "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": "9e7aa8e77de0",
+    "haskell/aeson_core/benchmarks_bench_ReadFile.hs": "0fb45b857b27",
+    "haskell/aeson_core/examples_src_Generic.hs": "aec569a91366",
+    "haskell/aeson_core/src_Data_Aeson_Decoding.hs": "84d2ca9878db",
+    "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": "7e93b1e8eafd",
+    "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": "7e93b1e8eafd",
+    "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": "38312334903f",
+    "haskell/aeson_core/tests_PropUtils.hs": "596c9b1d474a",
+    "haskell/aeson_core/tests_Regression_Issue1198.hs": "b7ff2d933363",
+    "haskell/pandoc/App.hs": "fe507a7ff2e4",
+    "haskell/pandoc/Filter.hs": "2939e654e790",
+    "haskell/pandoc/Options.hs": "ffc2b14da614",
+    "haskell/pandoc/Shared.hs": "453fb897f107",
+    "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": "63f46cd68ac2",
+    "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": "9e0109491e8a",
+    "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": "958a959233a1",
+    "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": "baa72c672e37",
+    "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": "41729c2424be",
+    "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": "8a3b63d917fe",
+    "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": "74bf6a35f353",
+    "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": "75a71290adbe",
+    "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": "97d95573f585",
+    "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": "da90e24bf532",
+    "haskell/xmonad_core/Main.hs": "38dfd5d5b937",
+    "haskell/xmonad_core/src_XMonad_Core.hs": "273c80e841f5",
+    "haskell/xmonad_core/src_XMonad_Main.hs": "6a5b62a83f61",
+    "haskell/xmonad_core/src_XMonad_Operations.hs": "d65c98b6f11e",
+    "haskell/xmonad_core/tests_Instances.hs": "4b4820b4ff13",
+    "haskell/xmonad_core/tests_Properties_GreedyView.hs": "542bbe054851",
+    "haskell/xmonad_core/tests_Properties_Stack.hs": "f67796491966"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "haskell"
+}

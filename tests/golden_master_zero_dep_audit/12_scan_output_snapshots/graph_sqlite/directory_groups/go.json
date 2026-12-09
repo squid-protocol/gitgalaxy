@@ -1,0 +1,15 @@
+{
+  "items": {
+    "go": "18cc37cec40e",
+    "go/core": "240b5859b9d2",
+    "go/go_runtime_rand": "dac05e92f70b",
+    "go/kubernetes": "c148884dcf27",
+    "go/kubernetes_kubectl_tls": "46d84c116ceb"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "go"
+}

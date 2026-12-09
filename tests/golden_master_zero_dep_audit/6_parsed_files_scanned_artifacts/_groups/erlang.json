@@ -1,0 +1,114 @@
+{
+  "groups": {
+    "erlang": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "erlang/SOURCES.md"
+      ]
+    },
+    "erlang/cowboy_http_server": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.77%",
+        "Cognitive Load Exposure": "14.52%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "17.0%",
+        "Documentation Exposure": "93.75%",
+        "Error & Exception Exposure": "11.56%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "3.61%",
+        "Tech Debt Exposure": "16.24%",
+        "Testing Exposure": "50.94%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 3081.62,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "62.5%",
+        "file_cluster_12": "6.2%",
+        "file_cluster_15": "18.8%",
+        "file_cluster_4": "12.5%"
+      },
+      "File Count": 16,
+      "Files": [
+        "erlang/cowboy_http_server/cowboy.erl",
+        "erlang/cowboy_http_server/cowboy_app.erl",
+        "erlang/cowboy_http_server/cowboy_children.erl",
+        "erlang/cowboy_http_server/cowboy_clear.erl",
+        "erlang/cowboy_http_server/cowboy_clock.erl",
+        "erlang/cowboy_http_server/cowboy_compress_h.erl",
+        "erlang/cowboy_http_server/cowboy_constraints.erl",
+        "erlang/cowboy_http_server/cowboy_decompress_h.erl",
+        "erlang/cowboy_http_server/cowboy_handler.erl",
+        "erlang/cowboy_http_server/cowboy_http3.erl",
+        "erlang/cowboy_http_server/cowboy_loop.erl",
+        "erlang/cowboy_http_server/cowboy_metrics_h.erl",
+        "erlang/cowboy_http_server/cowboy_middleware.erl",
+        "erlang/cowboy_http_server/cowboy_quicer.erl",
+        "erlang/cowboy_http_server/cowboy_req.erl",
+        "erlang/cowboy_http_server/cowboy_router.erl"
+      ]
+    },
+    "erlang/ranch_socket_pool": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "23.71%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "54.68%",
+        "Documentation Exposure": "91.67%",
+        "Error & Exception Exposure": "15.58%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "13.64%",
+        "Tech Debt Exposure": "0.67%",
+        "Testing Exposure": "34.76%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2197.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "75.0%",
+        "file_cluster_13": "8.3%",
+        "file_cluster_4": "16.7%"
+      },
+      "File Count": 12,
+      "Files": [
+        "erlang/ranch_socket_pool/ranch.erl",
+        "erlang/ranch_socket_pool/ranch_acceptor.erl",
+        "erlang/ranch_socket_pool/ranch_acceptors_sup.erl",
+        "erlang/ranch_socket_pool/ranch_app.erl",
+        "erlang/ranch_socket_pool/ranch_conns_sup.erl",
+        "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl",
+        "erlang/ranch_socket_pool/ranch_crc32c.erl",
+        "erlang/ranch_socket_pool/ranch_embedded_sup.erl",
+        "erlang/ranch_socket_pool/ranch_listener_sup.erl",
+        "erlang/ranch_socket_pool/ranch_protocol.erl",
+        "erlang/ranch_socket_pool/ranch_proxy_header.erl",
+        "erlang/ranch_socket_pool/ranch_server.erl"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "erlang"
+}

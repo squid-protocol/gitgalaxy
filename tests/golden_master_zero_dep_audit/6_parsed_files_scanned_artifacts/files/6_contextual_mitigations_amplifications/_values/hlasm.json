@@ -1,0 +1,40 @@
+{
+  "groups": {
+    "hlasm": {
+      "hlasm/PROVENANCE.md": "None Detected",
+      "hlasm/SOURCES.md": "None Detected"
+    },
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": "None Detected",
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": "None Detected"
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/A.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/AAAAA.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/B.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/BBBBB.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/CCCCC.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/NOTICE.md": "None Detected",
+      "hlasm/che4z_hlasm/code_action_1.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/code_action_2.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/comments.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/factorial.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/forward_dependency.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/infinite.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/output.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/remote.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/remote2.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/tutorial.hlasm": "None Detected",
+      "hlasm/che4z_hlasm/virtual_file.hlasm": "None Detected"
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": "None Detected",
+      "hlasm/zopeneditor_sample/REGISTRS.asm": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "hlasm"
+}

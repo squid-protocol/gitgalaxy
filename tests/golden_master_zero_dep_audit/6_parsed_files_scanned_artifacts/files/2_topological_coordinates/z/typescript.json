@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "typescript": {
+      "typescript/SOURCES.md": 10421.05
+    },
+    "typescript/angular_zonejs_mocha": {
+      "typescript/angular_zonejs_mocha/mocha.ts": -3465.14
+    },
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/asconfig.json": 9424.1,
+      "typescript/assemblyscript/ast.ts": 9947.68,
+      "typescript/assemblyscript/builtins.ts": 10039.39,
+      "typescript/assemblyscript/compiler.ts": 9442.43,
+      "typescript/assemblyscript/package.json": 9266.37,
+      "typescript/assemblyscript/parser.ts": 9186.01
+    },
+    "typescript/effect_ai_anthropic": {
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 12702.11
+    },
+    "typescript/excalibur_math": {
+      "typescript/excalibur_math/LICENSE.md": -11380.97,
+      "typescript/excalibur_math/collision_colliders_separating-axis.ts": -10733.54,
+      "typescript/excalibur_math/math_ray.ts": -10787.09
+    },
+    "typescript/excalidraw_text_wrapping": {
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 4081.94
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": 7826.7,
+      "typescript/fp-ts/HKT.ts": 7971.51,
+      "typescript/fp-ts/TaskEither.ts": 7321.21,
+      "typescript/fp-ts/package.json": 7474.5,
+      "typescript/fp-ts/pipeable.ts": 7475.56
+    },
+    "typescript/nx_util_ai": {
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": -3107.98,
+      "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": -3012.62
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": -11722.96
+    },
+    "typescript/playwright": {
+      "typescript/playwright/NOTICE": -9573.11,
+      "typescript/playwright/README.md": -9644.11,
+      "typescript/playwright/SECURITY.md": -8888.2,
+      "typescript/playwright/SUPPORT.md": -8797.64,
+      "typescript/playwright/api.ts": -9454.6,
+      "typescript/playwright/bidiConnection.ts": -8618.51,
+      "typescript/playwright/connection.ts": -9622.05,
+      "typescript/playwright/crConnection.ts": -9152.04,
+      "typescript/playwright/dispatcher.ts": -8954.31,
+      "typescript/playwright/frames.ts": -9018.25,
+      "typescript/playwright/protocol.ts": -8723.09
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/LICENSE.txt": 12426.99,
+      "typescript/typescript_compiler/binder.ts": 12336.57,
+      "typescript/typescript_compiler/checker.ts": 11820.29,
+      "typescript/typescript_compiler/emitter.ts": 11269.24,
+      "typescript/typescript_compiler/package.json": 11613.82,
+      "typescript/typescript_compiler/parser.ts": 12333.56,
+      "typescript/typescript_compiler/types.ts": 11852.37
+    },
+    "typescript/vscode": {
+      "typescript/vscode/LICENSE.txt": -3754.49,
+      "typescript/vscode/async.ts": -2689.35,
+      "typescript/vscode/codeEditorWidget.ts": -3540.39,
+      "typescript/vscode/eslint.config.js": -2947.31,
+      "typescript/vscode/extHost.api.impl.ts": -3049.35,
+      "typescript/vscode/gulpfile.vscode.ts": -2659.64,
+      "typescript/vscode/instantiationService.ts": -3252.21,
+      "typescript/vscode/ipc.ts": -2521.28,
+      "typescript/vscode/lifecycle.ts": -3121.59,
+      "typescript/vscode/package.json": -2877.33,
+      "typescript/vscode/vscode.d.ts": -3611.9
+    },
+    "typescript/zod": {
+      "typescript/zod/package.json": 13100.67,
+      "typescript/zod/tsconfig.json": 13037.56
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "typescript"
+}

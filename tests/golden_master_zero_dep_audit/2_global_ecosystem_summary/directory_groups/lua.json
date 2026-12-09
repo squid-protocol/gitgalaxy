@@ -1,0 +1,123 @@
+{
+  "items": {
+    "lua": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "lua/cosmopolitan": {
+      "avg_exposures": {
+        "api_exposure": 11.16,
+        "churn": 0.0,
+        "cognitive_load": 41.97,
+        "concurrency": 20.9,
+        "dead_code": 0.88,
+        "documentation": 86.05,
+        "safety_score": 39.49,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 73.48,
+        "tech_debt": 13.47,
+        "verification": 38.49
+      },
+      "file_count": 43,
+      "total_mass": 9384.1
+    },
+    "lua/darwin-xnu": {
+      "avg_exposures": {
+        "api_exposure": 2.02,
+        "churn": 0.0,
+        "cognitive_load": 38.12,
+        "concurrency": 0.0,
+        "dead_code": 1.22,
+        "documentation": 42.86,
+        "safety_score": 59.55,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 85.53,
+        "tech_debt": 0.0,
+        "verification": 35.67
+      },
+      "file_count": 7,
+      "total_mass": 660.6
+    },
+    "lua/freebsd-src": {
+      "avg_exposures": {
+        "api_exposure": 26.12,
+        "churn": 0.0,
+        "cognitive_load": 24.14,
+        "concurrency": 0.0,
+        "dead_code": 0.31,
+        "documentation": 52.94,
+        "safety_score": 54.54,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.06,
+        "state_flux": 63.9,
+        "tech_debt": 2.36,
+        "verification": 29.66
+      },
+      "file_count": 17,
+      "total_mass": 2040.0
+    },
+    "lua/pandoc": {
+      "avg_exposures": {
+        "api_exposure": 2.53,
+        "churn": 0.0,
+        "cognitive_load": 8.71,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 25.93,
+        "safety_score": 30.3,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.3,
+        "state_flux": 31.14,
+        "tech_debt": 26.5,
+        "verification": 5.05
+      },
+      "file_count": 27,
+      "total_mass": 742.56
+    },
+    "lua/redis": {
+      "avg_exposures": {
+        "api_exposure": 3.66,
+        "churn": 0.0,
+        "cognitive_load": 20.73,
+        "concurrency": 6.54,
+        "dead_code": 0.45,
+        "documentation": 45.45,
+        "safety_score": 37.36,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 45.45,
+        "state_flux": 45.54,
+        "tech_debt": 4.22,
+        "verification": 2.2
+      },
+      "file_count": 22,
+      "total_mass": 404.6
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "lua"
+}

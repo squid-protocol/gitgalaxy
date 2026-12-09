@@ -1,0 +1,275 @@
+{
+  "groups": {
+    "xml": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "xml/SOURCES.md"
+      ]
+    },
+    "xml/apex": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.73%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "19.05%",
+        "Error & Exception Exposure": "6.52%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "42.86%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "1.53%",
+        "Tech Debt Exposure": "35.83%",
+        "Testing Exposure": "1.97%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 83.16,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "14.3%",
+        "Unclassified": "42.9%",
+        "file_cluster_0": "28.6%",
+        "file_cluster_13": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "xml/apex/CanTheUser_Tests.cls",
+        "xml/apex/CanTheUser_Tests.cls-meta.xml",
+        "xml/apex/IterationRecipes_Tests.cls",
+        "xml/apex/IterationRecipes_Tests.cls-meta.xml",
+        "xml/apex/LICENSE.md",
+        "xml/apex/ListSortingRecipes_Tests.cls",
+        "xml/apex/ListSortingRecipes_Tests.cls-meta.xml"
+      ]
+    },
+    "xml/jenkins": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "37.5%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.72%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 32.56,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "25.0%",
+        "Unclassified": "75.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "xml/jenkins/LICENSE.txt",
+        "xml/jenkins/XStreamDOMTest.data1.xml",
+        "xml/jenkins/XStreamDOMTest.data2.xml",
+        "xml/jenkins/excludesFilter.xml"
+      ]
+    },
+    "xml/odoo": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 15.44,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "xml/odoo/__manifest__.py"
+      ]
+    },
+    "xml/odoo/views": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 31.56,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Unclassified": "100.0%"
+      },
+      "File Count": 3,
+      "Files": [
+        "xml/odoo/views/menu.xml",
+        "xml/odoo/views/test_orm_views.xml",
+        "xml/odoo/views/views.xml"
+      ]
+    },
+    "xml/powertoys": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.24%",
+        "Cognitive Load Exposure": "18.16%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "30.0%",
+        "Error & Exception Exposure": "32.24%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "50.0%",
+        "Tech Debt Exposure": "10.87%",
+        "Testing Exposure": "2.35%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 72.5,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "xml/powertoys/App.xaml.cs",
+        "xml/powertoys/MainWindow.xaml.cs"
+      ]
+    },
+    "xml/springboot": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 4.04,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "xml/springboot/LICENSE.txt"
+      ]
+    },
+    "xml/springboot/build-info": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 10.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Unclassified": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "xml/springboot/build-info/pom.xml"
+      ]
+    },
+    "xml/springboot/getting-started": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 10.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Unclassified": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "xml/springboot/getting-started/pom.xml"
+      ]
+    },
+    "xml/springboot/resources": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 10.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Unclassified": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "xml/springboot/resources/pom.xml"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "xml"
+}

@@ -1,0 +1,165 @@
+{
+  "groups": {
+    "bms": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "bms/SOURCES.md"
+      ]
+    },
+    "bms/carddemo_bms": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.01%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.31%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 11.01,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 21,
+      "Files": [
+        "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms",
+        "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms",
+        "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms",
+        "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms",
+        "bms/carddemo_bms/app_bms_COACTUP.bms",
+        "bms/carddemo_bms/app_bms_COACTVW.bms",
+        "bms/carddemo_bms/app_bms_COADM01.bms",
+        "bms/carddemo_bms/app_bms_COBIL00.bms",
+        "bms/carddemo_bms/app_bms_COCRDLI.bms",
+        "bms/carddemo_bms/app_bms_COCRDSL.bms",
+        "bms/carddemo_bms/app_bms_COCRDUP.bms",
+        "bms/carddemo_bms/app_bms_COMEN01.bms",
+        "bms/carddemo_bms/app_bms_CORPT00.bms",
+        "bms/carddemo_bms/app_bms_COSGN00.bms",
+        "bms/carddemo_bms/app_bms_COTRN00.bms",
+        "bms/carddemo_bms/app_bms_COTRN01.bms",
+        "bms/carddemo_bms/app_bms_COTRN02.bms",
+        "bms/carddemo_bms/app_bms_COUSR00.bms",
+        "bms/carddemo_bms/app_bms_COUSR01.bms",
+        "bms/carddemo_bms/app_bms_COUSR02.bms",
+        "bms/carddemo_bms/app_bms_COUSR03.bms"
+      ]
+    },
+    "bms/cbsa": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.35%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "83.8%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "45.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.09%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 4.08,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "10.0%",
+        "file_cluster_2": "90.0%"
+      },
+      "File Count": 10,
+      "Files": [
+        "bms/cbsa/BNK1ACC.bms",
+        "bms/cbsa/BNK1CAM.bms",
+        "bms/cbsa/BNK1CCM.bms",
+        "bms/cbsa/BNK1CDM.bms",
+        "bms/cbsa/BNK1DAM.bms",
+        "bms/cbsa/BNK1DCM.bms",
+        "bms/cbsa/BNK1MAI.bms",
+        "bms/cbsa/BNK1TFM.bms",
+        "bms/cbsa/BNK1UAM.bms",
+        "bms/cbsa/PROVENANCE.md"
+      ]
+    },
+    "bms/dbb_mortgage_bms": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.11%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.32%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 0.68,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms",
+        "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms"
+      ]
+    },
+    "bms/genapp": {
+      "Average Risk Exposures": {
+        "API Exposure": "6.36%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "6.86%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.31%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.68,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "bms/genapp/ssmap.bms"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "bms"
+}

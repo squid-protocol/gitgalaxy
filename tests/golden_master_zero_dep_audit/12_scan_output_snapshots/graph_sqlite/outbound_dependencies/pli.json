@@ -1,0 +1,28 @@
+{
+  "items": {
+    "pli/dsf_cics_admin/R0010301.pli": "c9793c10cc71",
+    "pli/dsf_cics_admin/R0010420.pli": "5988f7259386",
+    "pli/dsf_cics_admin/R0010421.pli": "33a3d96fab74",
+    "pli/dsf_cics_admin/R0010422.pli": "1dc0bfd9619d",
+    "pli/dsf_cics_admin/R0010423.pli": "a00ebb586470",
+    "pli/dsf_cics_admin/R0010424.pli": "fabd26070035",
+    "pli/dsf_cics_admin/R0010425.pli": "313633c6d836",
+    "pli/dsf_cics_admin/R0010426.pli": "4525e9848fca",
+    "pli/dsf_cics_admin/R0010427.pli": "b204fddb7717",
+    "pli/dsf_cics_admin/R001TK62.pli": "4691079bf57a",
+    "pli/dsf_pli_more/src_A0010301.pli": "cce6b715fb79",
+    "pli/dsf_pli_more/src_GML_R0015314.pli": "1d1ef4c89c8f",
+    "pli/dsf_pli_more/src_GML_R001N522.pli": "7e615804ad75",
+    "pli/dsf_pli_more/src_R0014153.pli": "0d496056325d",
+    "pli/dsf_pli_more/src_R0015308.pli": "a6964fffe854",
+    "pli/zopeneditor_sample/PSAM1.pli": "46516a33ff1d",
+    "pli/zopeneditor_sample/PSAM1LIB.pli": "ba3376938094",
+    "pli/zopeneditor_sample/PSAM2.pli": "46516a33ff1d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "pli"
+}

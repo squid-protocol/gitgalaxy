@@ -1,0 +1,294 @@
+{
+  "groups": {
+    "ruby/homebrew_ruby": {
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": {
+        "cmd_args@59": "Defensive Guards",
+        "command@42": "Parameter Forwarders",
+        "command_name@32": "Defensive Guards",
+        "dev_cmd?@45": "Defensive Guards",
+        "initialize@69": "Defensive Guards",
+        "parser@51": "Interface Declarations",
+        "ruby_cmd?@48": "Interface Declarations",
+        "run@77": "Interface Declarations",
+        "run@84": "Interface Declarations"
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": {
+        "duplicable?@34": "Interface Declarations",
+        "duplicable?@45": "Interface Declarations",
+        "duplicable?@56": "Interface Declarations",
+        "duplicable?@68": "Interface Declarations"
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": {
+        "find_openjdk_formula@10": "Defensive Guards",
+        "java_home@39": "Defensive Guards",
+        "java_home_env@63": "Parameter Forwarders",
+        "java_home_shell@44": "Parameter Forwarders",
+        "overridable_java_home_env@80": "Parameter Forwarders"
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
+        "audit_formula@14": "I/O & Config Routines",
+        "path_starts_with?@172": "Parameter Forwarders",
+        "path_starts_with_bin?@178": "Parameter Forwarders"
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": {
+        "caveats@294": "Interface Declarations"
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": {
+        "decode64@247": "Parameter Forwarders",
+        "encode64@222": "Parameter Forwarders",
+        "strict_decode64@309": "Parameter Forwarders",
+        "strict_encode64@282": "Parameter Forwarders",
+        "urlsafe_decode64@369": "Compute Cores",
+        "urlsafe_encode64@343": "Parameter Forwarders"
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": {
+        "allow_c_extensions?@11": "Interface Declarations",
+        "c_extensions_loaded?@15": "Interface Declarations",
+        "java_extensions_loaded?@50": "Interface Declarations",
+        "load_error_path@38": "Compute Cores",
+        "load_native_extensions@19": "Defensive Guards",
+        "set_c_extensions_loaded@46": "Interface Declarations",
+        "set_java_extensions_loaded@54": "Interface Declarations",
+        "try_load_c_extension@58": "Defensive Guards"
+      }
+    },
+    "ruby/rails": {
+      "ruby/rails/base.rb": {
+        "_find_action_name@256": "Parameter Forwarders",
+        "_handle_action_missing@236": "Parameter Forwarders",
+        "_valid_action_name?@293": "Parameter Forwarders",
+        "abstract!@58": "Interface Declarations",
+        "action_method?@213": "Parameter Forwarders",
+        "action_methods@164": "Interface Declarations",
+        "action_methods@94": "Interface Declarations",
+        "available_action?@179": "Parameter Forwarders",
+        "clear_action_methods!@107": "Interface Declarations",
+        "config@196": "Interface Declarations",
+        "configure@123": "Interface Declarations",
+        "controller_path@119": "Compute Cores",
+        "controller_path@159": "Interface Declarations",
+        "corrections@25": "Interface Declarations",
+        "eager_load!@133": "Interface Declarations",
+        "inherited@62": "Parameter Forwarders",
+        "initialize@16": "Parameter Forwarders",
+        "instance_variables_to_inspect@203": "Defensive Guards",
+        "internal_methods@78": "I/O & Config Routines",
+        "method_added@128": "Parameter Forwarders",
+        "method_for_action@284": "Compute Cores",
+        "performed?@185": "Interface Declarations",
+        "process@146": "Compute Cores",
+        "process_action@223": "Parameter Forwarders",
+        "supports_path?@192": "Interface Declarations"
+      },
+      "ruby/rails/blob.rb": {
+        "audio?@202": "Defensive Guards",
+        "build_after_unfurling@86": "Many-Argument Workhorses",
+        "combine_signed_id_purposes@126": "Parameter Forwarders",
+        "compose@150": "Many-Argument Workhorses",
+        "compose@265": "Parameter Forwarders",
+        "create_after_unfurling!@92": "Parameter Forwarders",
+        "create_and_upload!@101": "Parameter Forwarders",
+        "create_before_direct_upload!@112": "Parameter Forwarders",
+        "custom_metadata=@192": "Parameter Forwarders",
+        "custom_metadata@188": "Interface Declarations",
+        "delete@315": "Interface Declarations",
+        "download@272": "Parameter Forwarders",
+        "download_chunk@277": "Parameter Forwarders",
+        "extract_content_type@360": "Parameter Forwarders",
+        "filename@184": "Interface Declarations",
+        "find_signed!@82": "Parameter Forwarders",
+        "find_signed@75": "Parameter Forwarders",
+        "generate_unique_secure_token@121": "Parameter Forwarders",
+        "image?@197": "Defensive Guards",
+        "key@176": "Interface Declarations",
+        "mirror_later@308": "Interface Declarations",
+        "open@293": "Compute Cores",
+        "open_local_io@344": "Compute Cores",
+        "purge@323": "Defensive Guards",
+        "purge_later@331": "Interface Declarations",
+        "scope_for_strict_loading@138": "I/O & Config Routines",
+        "service@336": "Defensive Guards",
+        "service_headers_for_direct_upload@232": "Interface Declarations",
+        "service_metadata@368": "I/O & Config Routines",
+        "service_url_for_direct_upload@227": "Parameter Forwarders",
+        "signed_id@168": "Parameter Forwarders",
+        "signed_id_verifier@134": "Interface Declarations",
+        "text?@212": "Defensive Guards",
+        "touch_attachments@378": "Callbacks & Closures",
+        "unfurl@254": "Defensive Guards",
+        "update_service_metadata@390": "Interface Declarations",
+        "upload@249": "Parameter Forwarders",
+        "upload_without_unfurling@261": "Parameter Forwarders",
+        "url@220": "Parameter Forwarders",
+        "video?@207": "Defensive Guards",
+        "web_image?@364": "Interface Declarations"
+      },
+      "ruby/rails/generator.rb": {
+        "add_digests@148": "I/O & Config Routines",
+        "check_fragment_identifiers@250": "Compute Cores",
+        "cleanup_assets@131": "Interface Declarations",
+        "copy_assets@143": "Callbacks & Closures",
+        "create_output_dir_if_needed@96": "Interface Declarations",
+        "dry_run?@65": "Interface Declarations",
+        "epub_filename@79": "I/O & Config Routines",
+        "extract_anchors@233": "Callbacks & Closures",
+        "generate?@177": "Compute Cores",
+        "generate@42": "I/O & Config Routines",
+        "generate_epub@74": "Interface Declarations",
+        "generate_guide@183": "Compute Cores",
+        "generate_guides@105": "Callbacks & Closures",
+        "guides_to_generate@112": "I/O & Config Routines",
+        "initialize@21": "Many-Argument Workhorses",
+        "initialize_dirs@85": "Compute Cores",
+        "initialize_markdown_renderer@100": "Interface Declarations",
+        "output_file_for@165": "Compute Cores",
+        "output_path_for@173": "Parameter Forwarders",
+        "process_scss@136": "Interface Declarations",
+        "register_special_mime_types@69": "Interface Declarations",
+        "select_only@124": "Callbacks & Closures",
+        "warn_about_broken_links@228": "Parameter Forwarders"
+      },
+      "ruby/rails/inbound_emails_controller.rb": {
+        "authenticate@60": "Interface Declarations",
+        "authenticated?@64": "I/O & Config Routines",
+        "authenticated?@91": "Interface Declarations",
+        "create@49": "Interface Declarations",
+        "expected_signature@105": "Interface Declarations",
+        "initialize@87": "Type Conversions",
+        "key@80": "Interface Declarations",
+        "mail@54": "Callbacks & Closures",
+        "recent?@101": "Interface Declarations",
+        "signed?@96": "Interface Declarations"
+      },
+      "ruby/rails/metal.rb": {
+        "action@315": "Callbacks & Closures",
+        "action_encoding_template@140": "Parameter Forwarders",
+        "build@31": "Callbacks & Closures",
+        "build_middleware@44": "Type Conversions",
+        "controller_name@130": "Compute Cores",
+        "controller_name@156": "Interface Declarations",
+        "dispatch@249": "Parameter Forwarders",
+        "dispatch@331": "Callbacks & Closures",
+        "inherited@146": "Callbacks & Closures",
+        "initialize@20": "Parameter Forwarders",
+        "initialize@210": "Interface Declarations",
+        "make_response!@134": "Callbacks & Closures",
+        "middleware@310": "Interface Declarations",
+        "params=@223": "Parameter Forwarders",
+        "params@219": "Interface Declarations",
+        "performed?@245": "Interface Declarations",
+        "reset_session@284": "Interface Declarations",
+        "response=@268": "Parameter Forwarders",
+        "response_body=@234": "Compute Cores",
+        "set_request!@275": "Parameter Forwarders",
+        "set_response!@257": "Compute Cores",
+        "to_a@280": "Interface Declarations",
+        "url_for@230": "Parameter Forwarders",
+        "use@293": "Parameter Forwarders",
+        "valid?@26": "Parameter Forwarders"
+      }
+    },
+    "ruby/rails_http_token_auth": {
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": {
+        "authenticate@24": "Callbacks & Closures",
+        "authenticate_long_credentials@38": "Callbacks & Closures",
+        "authenticate_with_request@30": "Callbacks & Closures",
+        "display@15": "Interface Declarations",
+        "encode_credentials@247": "Parameter Forwarders",
+        "index@11": "Interface Declarations",
+        "malformed_request@235": "Interface Declarations",
+        "mock_authorization_request@243": "Parameter Forwarders",
+        "sample_request@228": "Callbacks & Closures",
+        "sample_request_without_token_key@239": "Parameter Forwarders",
+        "show@19": "Interface Declarations"
+      }
+    },
+    "ruby/selenium_ruby": {
+      "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": {
+        "load_old_version@47": "Parameter Forwarders",
+        "load_older_version@36": "Defensive Guards",
+        "load_version@25": "Interface Declarations"
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": {
+        "body=@90": "Parameter Forwarders",
+        "continue@44": "I/O & Config Routines",
+        "cookies=@86": "Parameter Forwarders",
+        "cookies@82": "Parameter Forwarders",
+        "credentials@70": "Parameter Forwarders",
+        "headers=@78": "Parameter Forwarders",
+        "headers@74": "Parameter Forwarders",
+        "initialize@35": "Parameter Forwarders",
+        "provide_response@57": "I/O & Config Routines"
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": {
+        "add_argument@143": "Parameter Forwarders",
+        "add_emulation@181": "Parameter Forwarders",
+        "add_encoded_extension@129": "Parameter Forwarders",
+        "add_extension@100": "Parameter Forwarders",
+        "add_preference@158": "Parameter Forwarders",
+        "binary_path@222": "Interface Declarations",
+        "camelize?@237": "Parameter Forwarders",
+        "enable_android@197": "Compute Cores",
+        "encode_extension@226": "Callbacks & Closures",
+        "extensions=@115": "Callbacks & Closures",
+        "initialize@70": "Compute Cores",
+        "process_browser_options@206": "Compute Cores",
+        "validate_extension@230": "Compute Cores"
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": {
+        "context=@32": "Parameter Forwarders",
+        "context@36": "Interface Declarations"
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": {
+        "print_page@50": "Type Conversions",
+        "save_print_page@35": "Callbacks & Closures"
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": {
+        "create_key_down@37": "Parameter Forwarders",
+        "create_key_up@41": "Parameter Forwarders",
+        "initialize@32": "Parameter Forwarders"
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": {
+        "encode@133": "Callbacks & Closures",
+        "encode_key@141": "Compute Cores",
+        "self@123": "Compute Cores"
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": {
+        "add_credential@37": "Parameter Forwarders",
+        "credentials@42": "Callbacks & Closures",
+        "initialize@30": "Parameter Forwarders",
+        "remove!@62": "Interface Declarations",
+        "remove_all_credentials@54": "Interface Declarations",
+        "remove_credential@49": "Parameter Forwarders",
+        "user_verified=@58": "Parameter Forwarders",
+        "valid?@67": "Interface Declarations"
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": {
+        "command_list@38": "Interface Declarations",
+        "commands@42": "Parameter Forwarders"
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": {
+        "browser@40": "Interface Declarations",
+        "initialize@34": "Callbacks & Closures"
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": {
+        "call@53": "Many-Argument Workhorses",
+        "close@48": "Interface Declarations",
+        "common_headers@76": "I/O & Config Routines",
+        "create_response@126": "Compute Cores",
+        "encode_string_to_utf8@111": "Defensive Guards",
+        "ensure_utf8_encoding@96": "Callbacks & Closures",
+        "quit_errors@44": "Interface Declarations",
+        "request@92": "Interface Declarations",
+        "server_url@86": "Interface Declarations",
+        "user_agent@37": "Interface Declarations"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "ruby"
+}

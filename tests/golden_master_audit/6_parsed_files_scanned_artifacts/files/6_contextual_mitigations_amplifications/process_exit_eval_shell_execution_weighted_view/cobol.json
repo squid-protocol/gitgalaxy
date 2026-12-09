@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "cobol/cobol-programming-course": {
+      "cobol/cobol-programming-course/CBLDB21.cbl": 0,
+      "cobol/cobol-programming-course/CBLDB22.cbl": 0,
+      "cobol/cobol-programming-course/CBLDB23.cbl": 0
+    },
+    "cobol/gnucobol_internals": {
+      "cobol/gnucobol_internals/fileio.c": 8
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Process Exit, Eval & Shell Execution (Weighted View)"
+  ],
+  "shard": "cobol"
+}

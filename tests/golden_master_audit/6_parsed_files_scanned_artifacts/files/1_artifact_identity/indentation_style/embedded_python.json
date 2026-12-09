@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": "Neutral / No Indentation"
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": "Spaces",
+      "embedded_python/meow_turtle/app.py": "Spaces",
+      "embedded_python/meow_turtle/bldc_driver.py": "Spaces",
+      "embedded_python/meow_turtle/boot.py": "Spaces",
+      "embedded_python/meow_turtle/diagnostics.py": "Spaces",
+      "embedded_python/meow_turtle/logging.py": "Spaces",
+      "embedded_python/meow_turtle/meowprotocol.py": "Spaces",
+      "embedded_python/meow_turtle/mpu6050.py": "Spaces",
+      "embedded_python/meow_turtle/ota.py": "Spaces",
+      "embedded_python/meow_turtle/pio_programs.py": "Spaces",
+      "embedded_python/meow_turtle/sensors.py": "Spaces",
+      "embedded_python/meow_turtle/tester.py": "Spaces",
+      "embedded_python/meow_turtle/tsl2591.py": "Spaces",
+      "embedded_python/meow_turtle/vibration_driver.py": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "embedded_python"
+}

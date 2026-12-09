@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": "Prose Extension (.md)"
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/library.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portactivate.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portbuild.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portbump.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portchecksum.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portclean.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portdeactivate.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portdepends.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portdestroot.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portdistcheck.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portdistfiles.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portextract.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portfetch.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portinstall.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portlint.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portlivecheck.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portload.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_port_api/portmain.tcl": "Single Indicator (Ext: .tcl)"
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_registry/depends.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_registry/entry.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_registry/portimage.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_registry/portuninstall.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_registry/receipt_flat.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_registry/receipt_sqlite.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_registry/registry.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/macports_registry/registry_util.tcl": "Single Indicator (Ext: .tcl)"
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": "Prose Extension (.md)",
+      "tcl/sqlite/README.md": "Prose Extension (.md)",
+      "tcl/sqlite/malloc_common.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/sqlite/speedtest.tcl": "Absolute Consensus (Ext + Trampoline Exec)",
+      "tcl/sqlite/tester.tcl": "Single Indicator (Ext: .tcl)",
+      "tcl/sqlite/testrunner.tcl": "Absolute Consensus (Ext + Trampoline Exec)"
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": "Prose Extension (.md)"
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": "Prose Extension (.md)"
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": "Prose Extension (.md)"
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": "Prose Extension (.md)"
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": "Prose Extension (.md)"
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": "Prose Extension (.md)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "tcl"
+}

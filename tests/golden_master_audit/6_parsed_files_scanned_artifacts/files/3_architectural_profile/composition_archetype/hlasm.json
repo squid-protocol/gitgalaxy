@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hlasm": {
+      "hlasm/PROVENANCE.md": "Data / Markup / Trivial",
+      "hlasm/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": "Large Core Modules",
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": "Interface Declarations Files"
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/A.hlasm": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/AAAAA.hlasm": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/B.hlasm": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/BBBBB.hlasm": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/CCCCC.hlasm": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/NOTICE.md": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/code_action_1.hlasm": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/code_action_2.hlasm": "Declarative / Non-Code",
+      "hlasm/che4z_hlasm/comments.hlasm": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/factorial.hlasm": "Large Core Modules",
+      "hlasm/che4z_hlasm/forward_dependency.hlasm": "Declarative / Non-Code",
+      "hlasm/che4z_hlasm/infinite.hlasm": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/output.hlasm": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/remote.hlasm": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/remote2.hlasm": "Data / Markup / Trivial",
+      "hlasm/che4z_hlasm/tutorial.hlasm": "Declarative / Non-Code",
+      "hlasm/che4z_hlasm/virtual_file.hlasm": "Large Core Modules"
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": "Large Core Modules",
+      "hlasm/zecs/ZECSNC.asm": "Large Core Modules"
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": "Large Core Modules",
+      "hlasm/zopeneditor_sample/REGISTRS.asm": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "hlasm"
+}

@@ -1,0 +1,189 @@
+{
+  "groups": {
+    "sql": {
+      "sql/SOURCES.md": {}
+    },
+    "sql/baseline": {
+      "sql/baseline/schema.php": {
+        "file_cluster_0": 28.716,
+        "file_cluster_1": 73.617,
+        "file_cluster_10": 28.343,
+        "file_cluster_11": 28.003,
+        "file_cluster_12": 28.12,
+        "file_cluster_13": 28.345,
+        "file_cluster_14": 33.99,
+        "file_cluster_15": 27.706,
+        "file_cluster_16": 27.773,
+        "file_cluster_17": 28.331,
+        "file_cluster_2": 27.955,
+        "file_cluster_3": 26.54,
+        "file_cluster_4": 19.671,
+        "file_cluster_5": 29.874,
+        "file_cluster_6": 11.457,
+        "file_cluster_7": 30.12,
+        "file_cluster_8": 7.485,
+        "file_cluster_9": 27.781
+      }
+    },
+    "sql/mediawiki_mysql": {
+      "sql/mediawiki_mysql/COPYING": {},
+      "sql/mediawiki_mysql/blobs.sql": {
+        "file_cluster_0": 9.238,
+        "file_cluster_1": 100.609,
+        "file_cluster_10": 7.473,
+        "file_cluster_11": 7.266,
+        "file_cluster_12": 9.487,
+        "file_cluster_13": 7.074,
+        "file_cluster_14": 20.509,
+        "file_cluster_15": 7.227,
+        "file_cluster_16": 7.928,
+        "file_cluster_17": 6.006,
+        "file_cluster_2": 4.339,
+        "file_cluster_3": 53.425,
+        "file_cluster_4": 12.427,
+        "file_cluster_5": 13.415,
+        "file_cluster_6": 19.862,
+        "file_cluster_7": 12.656,
+        "file_cluster_8": 32.08,
+        "file_cluster_9": 11.359
+      }
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/COPYING": {},
+      "sql/mediawiki_postgresql/tables.sql": {
+        "file_cluster_0": 9.857,
+        "file_cluster_1": 100.665,
+        "file_cluster_10": 8.611,
+        "file_cluster_11": 7.035,
+        "file_cluster_12": 9.485,
+        "file_cluster_13": 8.314,
+        "file_cluster_14": 20.664,
+        "file_cluster_15": 7.157,
+        "file_cluster_16": 8.556,
+        "file_cluster_17": 8.592,
+        "file_cluster_2": 7.824,
+        "file_cluster_3": 53.438,
+        "file_cluster_4": 11.866,
+        "file_cluster_5": 13.661,
+        "file_cluster_6": 19.624,
+        "file_cluster_7": 13.299,
+        "file_cluster_8": 32.022,
+        "file_cluster_9": 11.668
+      }
+    },
+    "sql/spamassassin_mysql": {
+      "sql/spamassassin_mysql/NOTICE": {},
+      "sql/spamassassin_mysql/neural_mysql.sql": {
+        "file_cluster_0": 8.85,
+        "file_cluster_1": 100.573,
+        "file_cluster_10": 6.958,
+        "file_cluster_11": 6.756,
+        "file_cluster_12": 9.109,
+        "file_cluster_13": 6.536,
+        "file_cluster_14": 20.324,
+        "file_cluster_15": 6.693,
+        "file_cluster_16": 7.419,
+        "file_cluster_17": 5.341,
+        "file_cluster_2": 3.27,
+        "file_cluster_3": 53.353,
+        "file_cluster_4": 12.09,
+        "file_cluster_5": 13.148,
+        "file_cluster_6": 19.657,
+        "file_cluster_7": 12.366,
+        "file_cluster_8": 31.956,
+        "file_cluster_9": 11.051
+      }
+    },
+    "sql/sqlite": {
+      "sql/sqlite/000-mandelbrot.sql": {
+        "file_cluster_0": 8.19,
+        "file_cluster_1": 100.557,
+        "file_cluster_10": 6.323,
+        "file_cluster_11": 5.905,
+        "file_cluster_12": 8.703,
+        "file_cluster_13": 5.915,
+        "file_cluster_14": 19.981,
+        "file_cluster_15": 6.021,
+        "file_cluster_16": 6.829,
+        "file_cluster_17": 5.074,
+        "file_cluster_2": 4.848,
+        "file_cluster_3": 53.309,
+        "file_cluster_4": 11.779,
+        "file_cluster_5": 12.673,
+        "file_cluster_6": 19.486,
+        "file_cluster_7": 11.935,
+        "file_cluster_8": 31.866,
+        "file_cluster_9": 10.778
+      },
+      "sql/sqlite/001-sudoku.sql": {
+        "file_cluster_0": 5.592,
+        "file_cluster_1": 100.572,
+        "file_cluster_10": 6.809,
+        "file_cluster_11": 6.62,
+        "file_cluster_12": 8.83,
+        "file_cluster_13": 6.318,
+        "file_cluster_14": 20.104,
+        "file_cluster_15": 6.626,
+        "file_cluster_16": 7.346,
+        "file_cluster_17": 5.968,
+        "file_cluster_2": 5.444,
+        "file_cluster_3": 53.327,
+        "file_cluster_4": 11.867,
+        "file_cluster_5": 11.374,
+        "file_cluster_6": 19.536,
+        "file_cluster_7": 12.303,
+        "file_cluster_8": 31.895,
+        "file_cluster_9": 10.868
+      },
+      "sql/sqlite/LICENSE.md": {},
+      "sql/sqlite/dotcmd01.sql": {
+        "file_cluster_0": 8.701,
+        "file_cluster_1": 100.607,
+        "file_cluster_10": 6.674,
+        "file_cluster_11": 6.506,
+        "file_cluster_12": 8.979,
+        "file_cluster_13": 6.375,
+        "file_cluster_14": 20.322,
+        "file_cluster_15": 6.729,
+        "file_cluster_16": 7.347,
+        "file_cluster_17": 5.848,
+        "file_cluster_2": 5.258,
+        "file_cluster_3": 53.398,
+        "file_cluster_4": 12.124,
+        "file_cluster_5": 12.967,
+        "file_cluster_6": 19.71,
+        "file_cluster_7": 12.376,
+        "file_cluster_8": 32.01,
+        "file_cluster_9": 11.21
+      }
+    },
+    "sql/sqlmap_postgresql": {
+      "sql/sqlmap_postgresql/dns_request.sql": {
+        "file_cluster_0": 13.698,
+        "file_cluster_1": 100.97,
+        "file_cluster_10": 12.634,
+        "file_cluster_11": 12.651,
+        "file_cluster_12": 7.948,
+        "file_cluster_13": 12.526,
+        "file_cluster_14": 9.678,
+        "file_cluster_15": 12.59,
+        "file_cluster_16": 12.806,
+        "file_cluster_17": 12.273,
+        "file_cluster_2": 11.749,
+        "file_cluster_3": 54.079,
+        "file_cluster_4": 14.952,
+        "file_cluster_5": 8.987,
+        "file_cluster_6": 21.372,
+        "file_cluster_7": 4.565,
+        "file_cluster_8": 33.114,
+        "file_cluster_9": 14.827
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Fingerprint"
+  ],
+  "shard": "sql"
+}

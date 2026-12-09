@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": 0.0
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": 0.0,
+      "matlab/eeglab/eeg_eval.m": 1.263,
+      "matlab/eeglab/eeglab.m": 1.384,
+      "matlab/eeglab/eegobj.m": 0.32,
+      "matlab/eeglab/pop_loadset.m": 1.047,
+      "matlab/eeglab/runica.m": 1.054,
+      "matlab/eeglab/supergui.m": 0.999
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": 0.0,
+      "matlab/fieldtrip_core/ft_analysispipeline.m": 1.033,
+      "matlab/fieldtrip_core/ft_annotate.m": 0.46,
+      "matlab/fieldtrip_core/ft_anonymizedata.m": 0.983,
+      "matlab/fieldtrip_core/ft_appenddata.m": 1.109,
+      "matlab/fieldtrip_core/ft_appendfreq.m": 1.134,
+      "matlab/fieldtrip_core/ft_appendlayout.m": 1.001,
+      "matlab/fieldtrip_core/ft_appendsens.m": 1.065,
+      "matlab/fieldtrip_core/ft_appendsource.m": 1.12,
+      "matlab/fieldtrip_core/ft_appendspike.m": 0.98,
+      "matlab/fieldtrip_core/ft_appendtimelock.m": 1.071
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": 0.0,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": 1.089,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 1.126,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 1.044,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 1.246,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 1.086,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": 0.997,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": 1.182,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": 0.88,
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": 0.964,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": 0.5,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 1.25,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 1.121
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Raw Cognitive Density"
+  ],
+  "shard": "matlab"
+}

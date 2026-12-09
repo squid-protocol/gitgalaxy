@@ -1,0 +1,27 @@
+{
+  "items": {
+    "zig/mach/StringTable.zig": "80e0b293fb4f",
+    "zig/mach/graph.zig": "80e0b293fb4f",
+    "zig/mach/testing.zig": "3f7c934ab27f",
+    "zig/tigerbeetle/build.zig": "33140a3d8b0a",
+    "zig/tigerbeetle/config.zig": "22c9837057d6",
+    "zig/tigerbeetle/constants.zig": "b5d85cac26b0",
+    "zig/tigerbeetle/direction.zig": "aaa4b9cee47c",
+    "zig/zig/Compilation.zig": "ed44087d6754",
+    "zig/zig/InternPool.zig": "044dcf73090c",
+    "zig/zig/Sema.zig": "099564c4e5d6",
+    "zig/zig/Type.zig": "846118894cfc",
+    "zig/zig/Zcu.zig": "79335fa9da6b",
+    "zig/zig/main.zig": "5a5ca48acf22",
+    "zig/zls/DocumentScope.zig": "09d7d8397e17",
+    "zig/zls/DocumentStore.zig": "e403d384a419",
+    "zig/zls/analysis.zig": "2277cb0e337f",
+    "zig/zls/ast.zig": "b2f891a7b59d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "zig"
+}

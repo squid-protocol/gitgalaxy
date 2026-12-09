@@ -1,0 +1,137 @@
+{
+  "groups": {
+    "scala": {
+      "scala/SOURCES.md": {}
+    },
+    "scala/cobrix_scala": {
+      "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": {
+        "Generic / Templated Code": 3
+      },
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": {
+        "Compute Cores": 2,
+        "Generic / Templated Code": 5,
+        "Many-Argument Workhorses": 3,
+        "Type Conversions": 5
+      },
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala": {
+        "Compute Cores": 2,
+        "Type Conversions": 1
+      },
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala": {
+        "Many-Argument Workhorses": 2
+      },
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_reader_parameters_VariableLengthParameters.scala": {},
+      "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_parser_decoders_BinaryNumbersSpec.scala": {},
+      "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_reader_FixedLenNestedReaderSpec.scala": {
+        "Generic / Templated Code": 1
+      },
+      "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala": {
+        "Compute Cores": 1
+      },
+      "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": {
+        "Generic / Templated Code": 2,
+        "State Mutators": 1
+      },
+      "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_writer_WriterAst.scala": {},
+      "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_ParametersParsingSpec.scala": {},
+      "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_integration_Test18PathSpecialCharSpec.scala": {}
+    },
+    "scala/gradle_scala": {
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_compilerPlugin_groovy_src_main_scala_org_gradle_sample_Test.scala": {
+        "Generic / Templated Code": 1
+      },
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_customizedLayout_kotlin_src_scala_org_gradle_sample_Named.scala": {},
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_force_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala": {
+        "Annotated & Test Methods": 1,
+        "Interface Declarations": 1
+      },
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_mixedJavaAndScala_groovy_src_main_scala_org_gradle_sample_Person.scala": {
+        "State Mutators": 1
+      },
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_quickstart_kotlin_src_main_scala_org_gradle_sample_Named.scala": {},
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_scala3_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala": {},
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_zincDependency_kotlin_src_main_scala_Hello.scala": {},
+      "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_zinc_kotlin_src_main_scala_org_gradle_sample_Person.scala": {
+        "Interface Declarations": 1
+      },
+      "scala/gradle_scala/platforms_jvm_scala_src_integTest_resources_org_gradle_scala_compile_IncrementalScalaCompileIntegrationTest_recompilesSourceWhenPropertiesChange_src_main_scala_PersonImpl.scala": {
+        "State Mutators": 1
+      },
+      "scala/gradle_scala/testing_performance_src_templates_project-with-source_Production.scala": {}
+    },
+    "scala/kafka": {
+      "scala/kafka/Kafka.scala": {
+        "Compute Cores": 2,
+        "Encapsulated Accessors": 1
+      },
+      "scala/kafka/KafkaApis.scala": {
+        "Callbacks & Closures": 32,
+        "Compute Cores": 22,
+        "Encapsulated Accessors": 9,
+        "Generic / Templated Code": 29,
+        "Many-Argument Workhorses": 14,
+        "Parameter Forwarders": 4,
+        "State Mutators": 17,
+        "Stateful Encapsulated Methods": 9
+      },
+      "scala/kafka/KafkaRaftManager.scala": {
+        "Callbacks & Closures": 1,
+        "Encapsulated Accessors": 5,
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Stateful Encapsulated Methods": 2
+      },
+      "scala/kafka/LogManager.scala": {
+        "Callbacks & Closures": 11,
+        "Compute Cores": 2,
+        "Encapsulated Accessors": 10,
+        "Generic / Templated Code": 13,
+        "I/O & Config Routines": 4,
+        "Many-Argument Workhorses": 8,
+        "State Mutators": 12,
+        "Stateful Encapsulated Methods": 15
+      },
+      "scala/kafka/Partition.scala": {
+        "Callbacks & Closures": 22,
+        "Compute Cores": 9,
+        "Encapsulated Accessors": 8,
+        "Generic / Templated Code": 14,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 10,
+        "State Mutators": 19,
+        "Stateful Encapsulated Methods": 16
+      },
+      "scala/kafka/ReplicaManager.scala": {
+        "Callbacks & Closures": 9,
+        "Compute Cores": 7,
+        "Encapsulated Accessors": 23,
+        "Generic / Templated Code": 21,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 13,
+        "Parameter Forwarders": 2,
+        "State Mutators": 15,
+        "Stateful Encapsulated Methods": 15
+      },
+      "scala/kafka/SocketServer.scala": {
+        "Callbacks & Closures": 9,
+        "Compute Cores": 5,
+        "Encapsulated Accessors": 33,
+        "Generic / Templated Code": 11,
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 2,
+        "State Mutators": 19,
+        "Stateful Encapsulated Methods": 19,
+        "Type Conversions": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "scala"
+}

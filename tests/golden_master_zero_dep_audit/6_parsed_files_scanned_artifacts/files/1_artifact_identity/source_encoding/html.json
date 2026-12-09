@@ -1,0 +1,107 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": "utf-8"
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": "utf-8",
+      "html/angular_adev_templates/app.component.html": "utf-8",
+      "html/angular_adev_templates/navigation.component.html": "utf-8",
+      "html/angular_adev_templates/playground.component.html": "utf-8",
+      "html/angular_adev_templates/update.component.html": "utf-8"
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": "utf-8",
+      "html/baseline/control_standard.html": "utf-8"
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": "utf-8",
+      "html/cesium_sandcastle/HelloWorld.html": "utf-8",
+      "html/cesium_sandcastle/LICENSE.md": "utf-8",
+      "html/cesium_sandcastle/bucket.html": "utf-8",
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "utf-8"
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": "utf-8",
+      "html/cpython_jinja/download.html": "utf-8",
+      "html/cpython_jinja/layout.html": "utf-8",
+      "html/cpython_jinja/search.html": "utf-8"
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": "utf-8",
+      "html/html5_boilerplate/dist_404.html": "utf-8",
+      "html/html5_boilerplate/dist_index.html": "utf-8",
+      "html/html5_boilerplate/src_404.html": "utf-8",
+      "html/html5_boilerplate/src_index.html": "utf-8"
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": "utf-8",
+      "html/jquery_test_fixtures/csp-nonce.html": "utf-8",
+      "html/jquery_test_fixtures/iframe.html": "utf-8",
+      "html/jquery_test_fixtures/name.html": "utf-8",
+      "html/jquery_test_fixtures/qunit-fixture.html": "utf-8",
+      "html/jquery_test_fixtures/table.html": "utf-8",
+      "html/jquery_test_fixtures/trusted-html.html": "utf-8"
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": "utf-8",
+      "html/odoo_mako/mako_footer.html": "utf-8",
+      "html/odoo_mako/mako_header.html": "utf-8",
+      "html/odoo_mako/status_display.html": "utf-8"
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": "utf-8",
+      "html/playwright_dom_fixtures/dynamic-oopif.html": "utf-8",
+      "html/playwright_dom_fixtures/headings.html": "utf-8",
+      "html/playwright_dom_fixtures/historyapi.html": "utf-8",
+      "html/playwright_dom_fixtures/overflow-large.html": "utf-8",
+      "html/playwright_dom_fixtures/window-stop.html": "utf-8"
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": "utf-8",
+      "html/polyglot_emscripten/pyrepl_index.html": "utf-8"
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": "utf-8",
+      "html/polyglot_odoo/database_manager.qweb.html": "utf-8"
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": "utf-8",
+      "html/polyglot_vscode/vscode_builtin.html": "utf-8"
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": "utf-8",
+      "html/revealjs_decks/auto-animate.html": "utf-8",
+      "html/revealjs_decks/barebones.html": "utf-8",
+      "html/revealjs_decks/demo.html": "utf-8",
+      "html/revealjs_decks/math.html": "utf-8"
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": "utf-8",
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": "utf-8",
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": "utf-8",
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": "utf-8",
+      "html/threejs_shader_examples/webgl_custom_attributes.html": "utf-8"
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": "utf-8",
+      "html/vscode_webviews/build_builtin_index.html": "utf-8",
+      "html/vscode_webviews/github_auth_media_index.html": "utf-8",
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "utf-8",
+      "html/vscode_webviews/webview_pre_index.html": "utf-8",
+      "html/vscode_webviews/workbench.html": "utf-8"
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": "utf-8",
+      "html/wordpress_blocks/index.html": "utf-8",
+      "html/wordpress_blocks/page.html": "utf-8",
+      "html/wordpress_blocks/search.html": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "html"
+}

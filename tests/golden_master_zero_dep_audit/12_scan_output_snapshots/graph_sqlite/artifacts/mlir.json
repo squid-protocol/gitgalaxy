@@ -1,0 +1,14 @@
+{
+  "items": {
+    "mlir/SOURCES.md": "4dc0b6b9504f",
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": "19c701fbbacd",
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": "d77a7c30edad",
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": "1e828dc9ee17"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "mlir"
+}

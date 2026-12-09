@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": "Data / Markup / Trivial",
+      "cpp/NVDA/__init__.py": "Encapsulated Accessors Files",
+      "cpp/NVDA/braille.py": "Large Core Modules (3)",
+      "cpp/NVDA/contributors.txt": "Data / Markup / Trivial",
+      "cpp/NVDA/copying.txt": "Data / Markup / Trivial",
+      "cpp/NVDA/core.py": "Large Core Modules (3)",
+      "cpp/NVDA/ensureuv.ps1": "Large Core Modules (2)",
+      "cpp/NVDA/espeak.py": "Encapsulated Accessors Files",
+      "cpp/NVDA/inProcess.cpp": "Compute Cores Files",
+      "cpp/NVDA/nvdaControllerInternal.cpp": "Parameter Forwarders Files",
+      "cpp/NVDA/readme.md": "Data / Markup / Trivial",
+      "cpp/NVDA/storage.cpp": "Large Core Modules (3)"
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": "Data / Markup / Trivial",
+      "cpp/godot/DONORS.md": "Data / Markup / Trivial",
+      "cpp/godot/LICENSE.txt": "Data / Markup / Trivial",
+      "cpp/godot/editor_node.cpp": "Large Core Modules (3)",
+      "cpp/godot/editor_node.h": "Interface Declarations Files",
+      "cpp/godot/gdscript_vm.cpp": "Compute Cores Files",
+      "cpp/godot/main.cpp": "Large Core Modules (3)",
+      "cpp/godot/main.h": "Declarative / Non-Code",
+      "cpp/godot/node.cpp": "Large Core Modules (3)",
+      "cpp/godot/node.h": "Large Core Modules (3)",
+      "cpp/godot/object.cpp": "Large Core Modules (3)",
+      "cpp/godot/object.h": "Large Core Modules (3)",
+      "cpp/godot/rendering_server_default.cpp": "Large Core Modules (3)",
+      "cpp/godot/rendering_server_default.h": "Large Core Modules (2)",
+      "cpp/godot/variant.cpp": "Large Core Modules (3)",
+      "cpp/godot/variant.h": "Large Core Modules (3)"
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": "Large Core Modules (3)",
+      "cpp/mlir/glob_lit_test.bzl": "Many-Argument Workhorses Files",
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": "Large Core Modules (2)",
+      "cpp/mlir/mlir_graph_optimization_pass.cc": "Large Core Modules (3)",
+      "cpp/mlir/stablehlo.cc": "Data / Markup / Trivial",
+      "cpp/mlir/tf_mlir_opt_main.cc": "Many-Argument Workhorses Files",
+      "cpp/mlir/tf_tfl_translate.cc": "Many-Argument Workhorses Files"
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": "Large Core Modules (3)",
+      "cpp/powertoys/FancyZones.h": "Declarative / Non-Code",
+      "cpp/powertoys/ImageResizerExt.cpp": "Large Core Modules (3)",
+      "cpp/powertoys/centralized_kb_hook.cpp": "Large Core Modules (2)",
+      "cpp/powertoys/logger.cpp": "Large Core Modules (3)",
+      "cpp/powertoys/main.cpp": "Large Core Modules (3)",
+      "cpp/powertoys/powertoy_module.h": "Large Core Modules (3)"
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "Parameter Forwarders Files",
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "Large Core Modules (3)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "cpp"
+}

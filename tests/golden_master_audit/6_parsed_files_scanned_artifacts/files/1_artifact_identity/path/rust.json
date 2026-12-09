@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "rust": {
+      "rust/SOURCES.md": "rust/SOURCES.md"
+    },
+    "rust/bevy": {
+      "rust/bevy/LICENSE-APACHE": "rust/bevy/LICENSE-APACHE",
+      "rust/bevy/LICENSE-MIT": "rust/bevy/LICENSE-MIT",
+      "rust/bevy/bevy_ecs_macros.rs": "rust/bevy/bevy_ecs_macros.rs",
+      "rust/bevy/bevy_ecs_query.rs": "rust/bevy/bevy_ecs_query.rs",
+      "rust/bevy/bevy_ecs_table.rs": "rust/bevy/bevy_ecs_table.rs",
+      "rust/bevy/bevy_ecs_world.rs": "rust/bevy/bevy_ecs_world.rs",
+      "rust/bevy/bevy_reflect_path.rs": "rust/bevy/bevy_reflect_path.rs",
+      "rust/bevy/bevy_render_phase.rs": "rust/bevy/bevy_render_phase.rs",
+      "rust/bevy/bevy_schedule_graph.rs": "rust/bevy/bevy_schedule_graph.rs"
+    },
+    "rust/bevy_asset_examples": {
+      "rust/bevy_asset_examples/LICENSE-APACHE": "rust/bevy_asset_examples/LICENSE-APACHE",
+      "rust/bevy_asset_examples/LICENSE-MIT": "rust/bevy_asset_examples/LICENSE-MIT",
+      "rust/bevy_asset_examples/image_node.rs": "rust/bevy_asset_examples/image_node.rs",
+      "rust/bevy_asset_examples/rotation.rs": "rust/bevy_asset_examples/rotation.rs"
+    },
+    "rust/holylang": {
+      "rust/holylang/ast.rs": "rust/holylang/ast.rs",
+      "rust/holylang/compile.rs": "rust/holylang/compile.rs",
+      "rust/holylang/error.rs": "rust/holylang/error.rs",
+      "rust/holylang/main.rs": "rust/holylang/main.rs",
+      "rust/holylang/parser.rs": "rust/holylang/parser.rs",
+      "rust/holylang/semantic.rs": "rust/holylang/semantic.rs",
+      "rust/holylang/transpiler.rs": "rust/holylang/transpiler.rs"
+    },
+    "rust/serde": {
+      "rust/serde/LICENSE-APACHE": "rust/serde/LICENSE-APACHE",
+      "rust/serde/LICENSE-MIT": "rust/serde/LICENSE-MIT",
+      "rust/serde/serde_core_de_impls.rs": "rust/serde/serde_core_de_impls.rs",
+      "rust/serde/serde_core_de_mod.rs": "rust/serde/serde_core_de_mod.rs",
+      "rust/serde/serde_core_macros.rs": "rust/serde/serde_core_macros.rs",
+      "rust/serde/serde_derive_de.rs": "rust/serde/serde_derive_de.rs",
+      "rust/serde/serde_internals_ast.rs": "rust/serde/serde_internals_ast.rs",
+      "rust/serde/serde_internals_attr.rs": "rust/serde/serde_internals_attr.rs",
+      "rust/serde/test_annotations.rs": "rust/serde/test_annotations.rs"
+    },
+    "rust/syn": {
+      "rust/syn/LICENSE-APACHE": "rust/syn/LICENSE-APACHE",
+      "rust/syn/bigint.rs": "rust/syn/bigint.rs",
+      "rust/syn/buffer.rs": "rust/syn/buffer.rs",
+      "rust/syn/classify.rs": "rust/syn/classify.rs",
+      "rust/syn/custom_keyword.rs": "rust/syn/custom_keyword.rs",
+      "rust/syn/custom_punctuation.rs": "rust/syn/custom_punctuation.rs",
+      "rust/syn/data.rs": "rust/syn/data.rs",
+      "rust/syn/derive.rs": "rust/syn/derive.rs"
+    },
+    "rust/tokio": {
+      "rust/tokio/addr_of.rs": "rust/tokio/addr_of.rs",
+      "rust/tokio/block_on.rs": "rust/tokio/block_on.rs",
+      "rust/tokio/blocking.rs": "rust/tokio/blocking.rs",
+      "rust/tokio/builder.rs": "rust/tokio/builder.rs",
+      "rust/tokio/config.rs": "rust/tokio/config.rs",
+      "rust/tokio/fuzz.rs": "rust/tokio/fuzz.rs",
+      "rust/tokio/interval.rs": "rust/tokio/interval.rs",
+      "rust/tokio/lib.rs": "rust/tokio/lib.rs",
+      "rust/tokio/maybe_done.rs": "rust/tokio/maybe_done.rs",
+      "rust/tokio/tests.rs": "rust/tokio/tests.rs",
+      "rust/tokio/tokio_mpsc_bounded.rs": "rust/tokio/tokio_mpsc_bounded.rs",
+      "rust/tokio/tokio_named_pipe.rs": "rust/tokio/tokio_named_pipe.rs",
+      "rust/tokio/tokio_udp.rs": "rust/tokio/tokio_udp.rs"
+    },
+    "rust/tokio_util_rand": {
+      "rust/tokio_util_rand/rand.rs": "rust/tokio_util_rand/rand.rs"
+    },
+    "rust/wasmtime": {
+      "rust/wasmtime/wasmtime_component_macro.rs": "rust/wasmtime/wasmtime_component_macro.rs",
+      "rust/wasmtime/wasmtime_instance.rs": "rust/wasmtime/wasmtime_instance.rs",
+      "rust/wasmtime/wasmtime_ir_instructions.rs": "rust/wasmtime/wasmtime_ir_instructions.rs",
+      "rust/wasmtime/wasmtime_isle_parser.rs": "rust/wasmtime/wasmtime_isle_parser.rs",
+      "rust/wasmtime/wasmtime_pulley_interp.rs": "rust/wasmtime/wasmtime_pulley_interp.rs"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "rust"
+}

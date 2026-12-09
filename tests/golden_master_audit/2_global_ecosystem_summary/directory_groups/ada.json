@@ -1,0 +1,66 @@
+{
+  "items": {
+    "ada": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 2,
+      "total_mass": 2.0
+    },
+    "ada/alire": {
+      "avg_exposures": {
+        "api_exposure": 0.31,
+        "churn": 0.0,
+        "cognitive_load": 14.79,
+        "concurrency": 0.71,
+        "dead_code": 0.21,
+        "documentation": 96.3,
+        "safety_score": 42.21,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 48.15,
+        "state_flux": 24.65,
+        "tech_debt": 31.63,
+        "verification": 71.28
+      },
+      "file_count": 27,
+      "total_mass": 8412.38
+    },
+    "ada/functional": {
+      "avg_exposures": {
+        "api_exposure": 3.19,
+        "churn": 0.0,
+        "cognitive_load": 5.07,
+        "concurrency": 0.0,
+        "dead_code": 5.47,
+        "documentation": 56.52,
+        "safety_score": 6.4,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 5.77,
+        "tech_debt": 32.34,
+        "verification": 15.84
+      },
+      "file_count": 23,
+      "total_mass": 705.78
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "ada"
+}

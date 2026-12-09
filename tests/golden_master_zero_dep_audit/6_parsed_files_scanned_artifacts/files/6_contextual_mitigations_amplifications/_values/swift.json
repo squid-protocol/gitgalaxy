@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "swift": {
+      "swift/SOURCES.md": "None Detected"
+    },
+    "swift/alamofire": {
+      "swift/alamofire/Alamofire.podspec": "None Detected",
+      "swift/alamofire/Package.swift": "None Detected",
+      "swift/alamofire/Response.swift": "None Detected"
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": "None Detected",
+      "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": "None Detected",
+      "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": "None Detected",
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": "None Detected"
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/LICENSE.txt": "None Detected",
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": "None Detected"
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/LICENSE.txt": "None Detected",
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": "None Detected",
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": "None Detected",
+      "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": "None Detected",
+      "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": "None Detected",
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": "None Detected",
+      "swift/swift_nio_core/Sources_NIO_Exports.swift": "None Detected",
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": "None Detected"
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": "None Detected",
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": "None Detected",
+      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": "None Detected",
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": "None Detected",
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": "None Detected",
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "swift"
+}

@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": 0.0
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": 8.145,
+      "nim/nim_stdlib/async.nim": 4.351,
+      "nim/nim_stdlib/asyncfile.nim": 7.95,
+      "nim/nim_stdlib/asyncfutures.nim": 8.107,
+      "nim/nim_stdlib/asynchttpserver.nim": 7.996,
+      "nim/nim_stdlib/asyncmacro.nim": 7.854,
+      "nim/nim_stdlib/asyncnet.nim": 7.369,
+      "nim/nim_stdlib/asyncstreams.nim": 6.862,
+      "nim/nim_stdlib/base64.nim": 7.384,
+      "nim/nim_stdlib/bitops.nim": 9.606,
+      "nim/nim_stdlib/browsers.nim": 6.856,
+      "nim/nim_stdlib/cgi.nim": 6.234,
+      "nim/nim_stdlib/collections_chains.nim": 6.579,
+      "nim/nim_stdlib/collections_critbits.nim": 8.546,
+      "nim/nim_stdlib/collections_deques.nim": 8.722,
+      "nim/nim_stdlib/collections_hashcommon.nim": 7.8,
+      "nim/nim_stdlib/collections_heapqueue.nim": 6.704,
+      "nim/nim_stdlib/collections_intsets.nim": 4.835,
+      "nim/nim_stdlib/collections_lists.nim": 6.831,
+      "nim/nim_stdlib/collections_rtarrays.nim": 9.341,
+      "nim/nim_stdlib/collections_sequtils.nim": 8.803,
+      "nim/nim_stdlib/collections_setimpl.nim": 7.161,
+      "nim/nim_stdlib/collections_sets.nim": 6.499,
+      "nim/nim_stdlib/collections_sharedlist.nim": 6.819,
+      "nim/nim_stdlib/collections_sharedtables.nim": 8.303,
+      "nim/nim_stdlib/collections_tableimpl.nim": 6.435,
+      "nim/nim_stdlib/colors.nim": 5.937,
+      "nim/nim_stdlib/complex.nim": 8.447,
+      "nim/nim_stdlib/concurrency_atomics.nim": 9.226,
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": 8.187,
+      "nim/nim_stdlib/copying.txt": 0.0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "nim"
+}

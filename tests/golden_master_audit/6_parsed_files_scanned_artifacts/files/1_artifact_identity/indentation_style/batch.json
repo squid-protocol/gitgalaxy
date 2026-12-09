@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "batch": {
+      "batch/SOURCES.md": "Neutral / No Indentation"
+    },
+    "batch/cpython/Tools/buildbot": {
+      "batch/cpython/Tools/buildbot/clean.bat": "Neutral / No Indentation"
+    },
+    "batch/cpython/Tools/msi": {
+      "batch/cpython/Tools/msi/build.bat": "Spaces",
+      "batch/cpython/Tools/msi/buildrelease.bat": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "batch"
+}

@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "go/core": {
+      "go/core/main.go": 2,
+      "go/core/server.go": 10,
+      "go/core/syscall_linux.go": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Process Exit, Eval & Shell Execution (Weighted View)"
+  ],
+  "shard": "go"
+}

@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "julia": {
+      "julia/SOURCES.md": 154.96
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": -235.41,
+      "julia/dataframes_jl/LICENSE.md": -261.54,
+      "julia/dataframes_jl/abstractdataframe_io.jl": -171.37,
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": -140.9,
+      "julia/dataframes_jl/abstractdataframe_prettytables.jl": 65.51,
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": -57.49,
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": -115.11,
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": 51.84,
+      "julia/dataframes_jl/abstractdataframe_show.jl": 76.35,
+      "julia/dataframes_jl/abstractdataframe_sort.jl": -63.62,
+      "julia/dataframes_jl/abstractdataframe_subset.jl": -126.75,
+      "julia/dataframes_jl/abstractdataframe_unique.jl": 132.45,
+      "julia/dataframes_jl/dataframe_dataframe.jl": -9.39,
+      "julia/dataframes_jl/dataframe_insertion.jl": -37.26,
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": 76.88,
+      "julia/dataframes_jl/dataframerow_show.jl": -230.54,
+      "julia/dataframes_jl/deprecated.jl": 46.08,
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": -77.0,
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": 132.58,
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": -245.48,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": -16.83,
+      "julia/dataframes_jl/groupeddataframe_show.jl": -46.41,
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": -149.12,
+      "julia/dataframes_jl/groupeddataframe_utils.jl": 86.02,
+      "julia/dataframes_jl/join_core.jl": -116.22,
+      "julia/dataframes_jl/join_inplace.jl": -203.98,
+      "julia/dataframes_jl/other_broadcasting.jl": -167.15,
+      "julia/dataframes_jl/other_index.jl": -25.28,
+      "julia/dataframes_jl/other_metadata.jl": 77.35,
+      "julia/dataframes_jl/other_names.jl": -65.07,
+      "julia/dataframes_jl/other_precompile.jl": 102.27
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "julia"
+}

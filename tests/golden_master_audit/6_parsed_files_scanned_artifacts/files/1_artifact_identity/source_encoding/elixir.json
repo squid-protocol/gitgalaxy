@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": "utf-8"
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": "utf-8",
+      "elixir/elixir_stdlib/agent.ex": "utf-8",
+      "elixir/elixir_stdlib/agent_server.ex": "utf-8",
+      "elixir/elixir_stdlib/application.ex": "utf-8",
+      "elixir/elixir_stdlib/atom.ex": "utf-8",
+      "elixir/elixir_stdlib/base.ex": "utf-8",
+      "elixir/elixir_stdlib/behaviour.ex": "utf-8",
+      "elixir/elixir_stdlib/bitwise.ex": "utf-8",
+      "elixir/elixir_stdlib/calendar.ex": "utf-8",
+      "elixir/elixir_stdlib/calendar_date.ex": "utf-8",
+      "elixir/elixir_stdlib/calendar_date_range.ex": "utf-8",
+      "elixir/elixir_stdlib/calendar_duration.ex": "utf-8",
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": "utf-8",
+      "elixir/elixir_stdlib/calendar_time.ex": "utf-8",
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": "utf-8",
+      "elixir/elixir_stdlib/code_fragment.ex": "utf-8"
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": "utf-8",
+      "elixir/elixir_tests/agent_test.exs": "utf-8",
+      "elixir/elixir_tests/application_test.exs": "utf-8",
+      "elixir/elixir_tests/atom_test.exs": "utf-8"
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": "utf-8",
+      "elixir/phoenix_framework/channel.ex": "utf-8",
+      "elixir/phoenix_framework/channel_server.ex": "utf-8",
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": "utf-8",
+      "elixir/phoenix_framework/code_reloader_proxy.ex": "utf-8",
+      "elixir/phoenix_framework/code_reloader_server.ex": "utf-8",
+      "elixir/phoenix_framework/config.ex": "utf-8",
+      "elixir/phoenix_framework/controller_pipeline.ex": "utf-8",
+      "elixir/phoenix_framework/debug.ex": "utf-8",
+      "elixir/phoenix_framework/digester.ex": "utf-8",
+      "elixir/phoenix_framework/digester_compressor.ex": "utf-8",
+      "elixir/phoenix_framework/digester_gzip.ex": "utf-8",
+      "elixir/phoenix_framework/endpoint.ex": "utf-8",
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "elixir"
+}

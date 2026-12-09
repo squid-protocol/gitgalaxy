@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Core.fs": 17,
+      "fsharp/giraffe_web/Csrf.fs": 16
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "fsharp"
+}

@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": 123.82
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": -142.85,
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": -203.58,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": -278.65,
+      "solidity/openzeppelin/Governor.sol": -165.03,
+      "solidity/openzeppelin/Proxy.sol": -274.98,
+      "solidity/openzeppelin/ReentrancyGuard.sol": -117.78,
+      "solidity/openzeppelin/StorageSlot.sol": -170.09
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": -224.91,
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": -271.99,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": -216.83,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": -261.69,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": -219.48,
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": -270.43,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": -243.2,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": -245.67,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": -265.06,
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": -220.55
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": 21.96,
+      "solidity/solady_utils/src_Milady.sol": 204.04,
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 365.42,
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": 241.01,
+      "solidity/solady_utils/src_utils_Base58.sol": 164.14,
+      "solidity/solady_utils/src_utils_ECDSA.sol": 120.98,
+      "solidity/solady_utils/src_utils_Initializable.sol": 57.29,
+      "solidity/solady_utils/src_utils_LibRLP.sol": 128.33,
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 123.27,
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": 207.17,
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 304.2,
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": 304.22
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "solidity"
+}

@@ -1,0 +1,12 @@
+{
+  "items": {
+    "protobuf/SOURCES.md": "725d4b063957",
+    "protobuf/baseline/control.proto": "65591ae332c8"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "protobuf"
+}

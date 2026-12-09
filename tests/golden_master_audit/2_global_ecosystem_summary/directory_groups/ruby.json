@@ -1,0 +1,104 @@
+{
+  "items": {
+    "ruby": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "ruby/homebrew_ruby": {
+      "avg_exposures": {
+        "api_exposure": 0.18,
+        "churn": 0.0,
+        "cognitive_load": 10.3,
+        "concurrency": 7.28,
+        "dead_code": 0.0,
+        "documentation": 28.72,
+        "safety_score": 31.69,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.15,
+        "state_flux": 30.35,
+        "tech_debt": 37.66,
+        "verification": 1.48
+      },
+      "file_count": 13,
+      "total_mass": 239.58
+    },
+    "ruby/rails": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 35.55,
+        "concurrency": 0.0,
+        "dead_code": 6.49,
+        "documentation": 39.52,
+        "safety_score": 47.93,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 43.75,
+        "state_flux": 66.59,
+        "tech_debt": 42.73,
+        "verification": 40.9
+      },
+      "file_count": 8,
+      "total_mass": 730.2
+    },
+    "ruby/rails_http_token_auth": {
+      "avg_exposures": {
+        "api_exposure": 3.61,
+        "churn": 0.0,
+        "cognitive_load": 18.96,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 50.0,
+        "safety_score": 25.57,
+        "secrets_risk": 50.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 49.87,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 2,
+      "total_mass": 77.42
+    },
+    "ruby/selenium_ruby": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 14.67,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 88.06,
+        "safety_score": 36.1,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 47.67,
+        "tech_debt": 60.3,
+        "verification": 8.84
+      },
+      "file_count": 12,
+      "total_mass": 300.4
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "ruby"
+}

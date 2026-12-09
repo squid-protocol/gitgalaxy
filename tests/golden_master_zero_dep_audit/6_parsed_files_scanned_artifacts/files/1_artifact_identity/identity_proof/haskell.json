@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "haskell": {
+      "haskell/SOURCES.md": "Prose Extension (.md)"
+    },
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": "Single Indicator (Ext: .hs)",
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": "Single Indicator (Ext: .hs)",
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": "Single Indicator (Ext: .hs)",
+      "haskell/aeson_core/examples_src_Generic.hs": "Single Indicator (Ext: .hs)",
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": "Single Indicator (Ext: .hs)",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": "Single Indicator (Ext: .hs)",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": "Single Indicator (Ext: .hs)",
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": "Single Indicator (Ext: .hs)",
+      "haskell/aeson_core/tests_DataFamilies_Instances.hs": "Single Indicator (Ext: .hs)",
+      "haskell/aeson_core/tests_PropUtils.hs": "Single Indicator (Ext: .hs)",
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": "Single Indicator (Ext: .hs)",
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": "Single Indicator (Ext: .hs)"
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/AUTHORS.md": "Prose Extension (.md)",
+      "haskell/pandoc/App.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc/CONTRIBUTING.md": "Prose Extension (.md)",
+      "haskell/pandoc/COPYING.md": "Prose Extension (.md)",
+      "haskell/pandoc/COPYRIGHT": "Metadata Anchor (COPYRIGHT)",
+      "haskell/pandoc/Class.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc/Filter.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc/Options.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc/Pandoc.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc/Parsing.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc/Shared.hs": "Single Indicator (Ext: .hs)"
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/COPYING.md": "Prose Extension (.md)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": "Single Indicator (Ext: .hs)",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": "Single Indicator (Ext: .hs)"
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": "Single Indicator (Ext: .hs)",
+      "haskell/xmonad_core/src_XMonad.hs": "Single Indicator (Ext: .hs)",
+      "haskell/xmonad_core/src_XMonad_Core.hs": "Single Indicator (Ext: .hs)",
+      "haskell/xmonad_core/src_XMonad_Main.hs": "Single Indicator (Ext: .hs)",
+      "haskell/xmonad_core/src_XMonad_Operations.hs": "Single Indicator (Ext: .hs)",
+      "haskell/xmonad_core/tests_Instances.hs": "Single Indicator (Ext: .hs)",
+      "haskell/xmonad_core/tests_Properties_Delete.hs": "Single Indicator (Ext: .hs)",
+      "haskell/xmonad_core/tests_Properties_Floating.hs": "Single Indicator (Ext: .hs)",
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": "Single Indicator (Ext: .hs)",
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": "Single Indicator (Ext: .hs)",
+      "haskell/xmonad_core/tests_Properties_Screen.hs": "Single Indicator (Ext: .hs)",
+      "haskell/xmonad_core/tests_Properties_Stack.hs": "Single Indicator (Ext: .hs)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "haskell"
+}

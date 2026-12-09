@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "go": {
+      "go/SOURCES.md": 0
+    },
+    "go/core": {
+      "go/core/PATENTS": 0,
+      "go/core/main.go": 53,
+      "go/core/mgc.go": 132,
+      "go/core/mutex.go": 0,
+      "go/core/proc.go": 582,
+      "go/core/server.go": 238,
+      "go/core/syscall_linux.go": 139,
+      "go/core/value.go": 168
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": 23
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": 43,
+      "go/kubernetes/generic.go": 36,
+      "go/kubernetes/kubelet.go": 10,
+      "go/kubernetes/options.go": 0,
+      "go/kubernetes/proxier.go": 88,
+      "go/kubernetes/replica_set.go": 40,
+      "go/kubernetes/scheduler.go": 46
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 3
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "State Mutation"
+  ],
+  "shard": "go"
+}

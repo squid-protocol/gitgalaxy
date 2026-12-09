@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "julia": {
+      "julia/SOURCES.md": "Unknown Architect"
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": "Unknown Architect",
+      "julia/dataframes_jl/LICENSE.md": "Unknown Architect",
+      "julia/dataframes_jl/abstractdataframe_io.jl": "Unknown Architect",
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": "Unknown Architect",
+      "julia/dataframes_jl/abstractdataframe_prettytables.jl": "Unknown Architect",
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": "Unknown Architect",
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": "Unknown Architect",
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": "Unknown Architect",
+      "julia/dataframes_jl/abstractdataframe_show.jl": "Unknown Architect",
+      "julia/dataframes_jl/abstractdataframe_sort.jl": "Unknown Architect",
+      "julia/dataframes_jl/abstractdataframe_subset.jl": "Unknown Architect",
+      "julia/dataframes_jl/abstractdataframe_unique.jl": "Unknown Architect",
+      "julia/dataframes_jl/dataframe_dataframe.jl": "Unknown Architect",
+      "julia/dataframes_jl/dataframe_insertion.jl": "Unknown Architect",
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": "Unknown Architect",
+      "julia/dataframes_jl/dataframerow_show.jl": "Unknown Architect",
+      "julia/dataframes_jl/deprecated.jl": "Unknown Architect",
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "Unknown Architect",
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": "Unknown Architect",
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "Unknown Architect",
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "Unknown Architect",
+      "julia/dataframes_jl/groupeddataframe_show.jl": "Unknown Architect",
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "Unknown Architect",
+      "julia/dataframes_jl/groupeddataframe_utils.jl": "Unknown Architect",
+      "julia/dataframes_jl/join_core.jl": "Unknown Architect",
+      "julia/dataframes_jl/join_inplace.jl": "Unknown Architect",
+      "julia/dataframes_jl/other_broadcasting.jl": "Unknown Architect",
+      "julia/dataframes_jl/other_index.jl": "Unknown Architect",
+      "julia/dataframes_jl/other_metadata.jl": "Unknown Architect",
+      "julia/dataframes_jl/other_names.jl": "Unknown Architect",
+      "julia/dataframes_jl/other_precompile.jl": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "julia"
+}

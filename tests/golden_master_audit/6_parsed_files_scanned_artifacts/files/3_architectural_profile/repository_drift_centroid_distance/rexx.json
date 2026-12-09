@@ -1,0 +1,74 @@
+{
+  "groups": {
+    "rexx": {
+      "rexx/PROVENANCE.md": 0.0,
+      "rexx/SOURCES.md": 0.0
+    },
+    "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": 6.423,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": 2.634,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": 5.555,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": 6.598,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": 3.036,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": 2.684,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": 3.053,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": 3.867,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": 6.574,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": 3.235,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": 4.196,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": 4.189,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": 4.564,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": 2.99,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": 3.625,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": 3.419,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": 3.501,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": 5.358,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": 3.075,
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": 9.651
+    },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_cust1.rexx": 4.4,
+      "rexx/genapp_rexx/base_exec_mac1.rexx": 2.74
+    },
+    "rexx/hercules_390_hyperion": {
+      "rexx/hercules_390_hyperion/COPYRIGHT": 0.0,
+      "rexx/hercules_390_hyperion/sample.rexx": 5.541
+    },
+    "rexx/hercules_hyperion": {
+      "rexx/hercules_hyperion/COPYRIGHT": 0.0,
+      "rexx/hercules_hyperion/cmpsc.rexx": 6.773,
+      "rexx/hercules_hyperion/hbasic1.rexx": 5.185,
+      "rexx/hercules_hyperion/hcommand.rexx": 7.387,
+      "rexx/hercules_hyperion/hexecio.rexx": 5.729,
+      "rexx/hercules_hyperion/hlinein.rexx": 5.401,
+      "rexx/hercules_hyperion/hrecurs.rexx": 4.336
+    },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/LICENSE.md": 0.0,
+      "rexx/ibm_z_zos/bpxget.rexx": 7.594,
+      "rexx/ibm_z_zos/bpxput.rexx": 7.623,
+      "rexx/ibm_z_zos/bpxwtabs.rexx": 6.346,
+      "rexx/ibm_z_zos/colonies.rexx": 6.474,
+      "rexx/ibm_z_zos/devinfo.rexx": 9.839,
+      "rexx/ibm_z_zos/domchk.rexx": 6.63,
+      "rexx/ibm_z_zos/ftpget.rexx": 7.059,
+      "rexx/ibm_z_zos/i.rexx": 7.203,
+      "rexx/ibm_z_zos/jobwait.rexx": 5.479,
+      "rexx/ibm_z_zos/rangelks.rexx": 7.828,
+      "rexx/ibm_z_zos/rangelks2.rexx": 7.93,
+      "rexx/ibm_z_zos/which.rexx": 5.531,
+      "rexx/ibm_z_zos/wjsacl.rexx": 8.61,
+      "rexx/ibm_z_zos/wjscrck.rexx": 6.653,
+      "rexx/ibm_z_zos/wjsdvino.rexx": 5.781,
+      "rexx/ibm_z_zos/wjssh.rexx": 6.018,
+      "rexx/ibm_z_zos/wjssmfr.rexx": 7.077,
+      "rexx/ibm_z_zos/wjsst92.rexx": 2.503
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "rexx"
+}

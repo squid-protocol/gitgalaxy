@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": "Large Core Modules (2)",
+      "nim/nim_stdlib/async.nim": "Data / Markup / Trivial",
+      "nim/nim_stdlib/asyncfile.nim": "Compute Cores Files",
+      "nim/nim_stdlib/asyncfutures.nim": "Large Core Modules (3)",
+      "nim/nim_stdlib/asynchttpserver.nim": "Encapsulated Accessors Files",
+      "nim/nim_stdlib/asyncmacro.nim": "Encapsulated Accessors Files",
+      "nim/nim_stdlib/asyncnet.nim": "Large Core Modules (3)",
+      "nim/nim_stdlib/asyncstreams.nim": "Generic / Templated Code Files",
+      "nim/nim_stdlib/base64.nim": "Encapsulated Accessors Files",
+      "nim/nim_stdlib/bitops.nim": "Encapsulated Accessors Files",
+      "nim/nim_stdlib/browsers.nim": "Large Core Modules (2)",
+      "nim/nim_stdlib/cgi.nim": "Interface Declarations Files",
+      "nim/nim_stdlib/collections_chains.nim": "Compute Cores Files",
+      "nim/nim_stdlib/collections_critbits.nim": "Large Core Modules (2)",
+      "nim/nim_stdlib/collections_deques.nim": "Large Core Modules (2)",
+      "nim/nim_stdlib/collections_hashcommon.nim": "Encapsulated Accessors Files",
+      "nim/nim_stdlib/collections_heapqueue.nim": "Large Core Modules (2)",
+      "nim/nim_stdlib/collections_intsets.nim": "Data / Markup / Trivial",
+      "nim/nim_stdlib/collections_lists.nim": "Large Core Modules (2)",
+      "nim/nim_stdlib/collections_rtarrays.nim": "Large Core Modules (3)",
+      "nim/nim_stdlib/collections_sequtils.nim": "Large Core Modules (2)",
+      "nim/nim_stdlib/collections_setimpl.nim": "Encapsulated Accessors Files",
+      "nim/nim_stdlib/collections_sets.nim": "Large Core Modules (2)",
+      "nim/nim_stdlib/collections_sharedlist.nim": "Generic / Templated Code Files",
+      "nim/nim_stdlib/collections_sharedtables.nim": "Large Core Modules (3)",
+      "nim/nim_stdlib/collections_tableimpl.nim": "Encapsulated Accessors Files",
+      "nim/nim_stdlib/colors.nim": "Encapsulated Accessors Files",
+      "nim/nim_stdlib/complex.nim": "Generic / Templated Code Files",
+      "nim/nim_stdlib/concurrency_atomics.nim": "Encapsulated Accessors Files",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "Encapsulated Accessors Files",
+      "nim/nim_stdlib/copying.txt": "Data / Markup / Trivial"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "nim"
+}

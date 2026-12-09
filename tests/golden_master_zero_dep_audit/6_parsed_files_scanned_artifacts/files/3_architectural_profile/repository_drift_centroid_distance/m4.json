@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "m4": {
+      "m4/SOURCES.md": 0.0
+    },
+    "m4/curl": {
+      "m4/curl/COPYING": 0.0,
+      "m4/curl/configure.ac": 4.258
+    },
+    "m4/curl/m4": {
+      "m4/curl/m4/curl-confopts.m4": 5.308,
+      "m4/curl/m4/curl-mbedtls.m4": 5.239,
+      "m4/curl/m4/curl-sysconfig.m4": 5.387,
+      "m4/curl/m4/xc-am-iface.m4": 4.966,
+      "m4/curl/m4/zz40-xc-ovr.m4": 5.795
+    },
+    "m4/gnucobol": {
+      "m4/gnucobol/COPYING": 0.0,
+      "m4/gnucobol/configure.ac": 6.292
+    },
+    "m4/gnupg_m4": {
+      "m4/gnupg_m4/COPYING": 0.0,
+      "m4/gnupg_m4/gpg-error.m4": 5.918,
+      "m4/gnupg_m4/ksba.m4": 6.039,
+      "m4/gnupg_m4/ldap.m4": 5.726,
+      "m4/gnupg_m4/libassuan.m4": 5.942,
+      "m4/gnupg_m4/libgcrypt.m4": 6.048,
+      "m4/gnupg_m4/npth.m4": 6.132,
+      "m4/gnupg_m4/ntbtls.m4": 5.881,
+      "m4/gnupg_m4/readline.m4": 5.059,
+      "m4/gnupg_m4/socklen.m4": 4.909
+    },
+    "m4/libffi_racket": {
+      "m4/libffi_racket/acinclude.m4": 7.455,
+      "m4/libffi_racket/configure.ac": 5.967
+    },
+    "m4/nasm_autoconf_macros": {
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4": 6.657,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_arg_bool.m4": 6.974,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_attribute_syntax.m4": 5.352,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_c_typeof.m4": 5.361,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_cross_compile.m4": 5.635,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_csym.m4": 5.812,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_endian.m4": 5.432,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_flags.m4": 6.764,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4": 6.436,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_func_attribute.m4": 9.438,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4": 6.746,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_flagvar.m4": 6.392,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_foreach.m4": 6.76,
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_libext.m4": 5.473,
+      "m4/nasm_autoconf_macros/configure.ac": 5.629
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "m4"
+}

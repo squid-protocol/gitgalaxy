@@ -1,0 +1,15 @@
+{
+  "items": {
+    "xml/apex/CanTheUser_Tests.cls": "27d7f9945525",
+    "xml/apex/IterationRecipes_Tests.cls": "7c89e115b3a8",
+    "xml/apex/ListSortingRecipes_Tests.cls": "3e20a5780a60",
+    "xml/odoo/__manifest__.py": "dc3072de19e5",
+    "xml/powertoys/MainWindow.xaml.cs": "d186bc1a9d4f"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "xml"
+}

@@ -1,0 +1,25 @@
+{
+  "groups": {
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 12,
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 13,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 36,
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 13,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 43,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 13,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 45,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 43,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 12,
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 12
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 27
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "objective-c"
+}

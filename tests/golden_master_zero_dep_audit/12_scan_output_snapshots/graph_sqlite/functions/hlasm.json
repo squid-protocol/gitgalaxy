@@ -1,0 +1,19 @@
+{
+  "items": {
+    "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": "a107d4857256",
+    "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": "b294c54c457a",
+    "hlasm/che4z_hlasm/AAAAA.hlasm": "c3ad99b0c7ac",
+    "hlasm/che4z_hlasm/factorial.hlasm": "049000150829",
+    "hlasm/che4z_hlasm/infinite.hlasm": "a0cd39d81865",
+    "hlasm/che4z_hlasm/virtual_file.hlasm": "c320803bf9c8",
+    "hlasm/zecs/ZECS002.asm": "d5a4051e310f",
+    "hlasm/zecs/ZECSNC.asm": "e4f3561b884e",
+    "hlasm/zopeneditor_sample/ASAM1.asm": "83e0d6326a7a"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "hlasm"
+}

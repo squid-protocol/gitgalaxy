@@ -1,0 +1,42 @@
+{
+  "items": {
+    "dart/SOURCES.md": "b06df002cafd",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_analysis_rule_analysis_rule.dart": "d6b5942916ce",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_diagnostic_diagnostic.dart": "ae1fa558d7a4",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_context_builder.dart": "c30b30036c66",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": "bcfa6ca02e61",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": "557e7e1b15a6",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": "3f1db83c1b64",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": "fcc88e5263e9",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": "a49415bb48aa",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": "2b3dcda67317",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": "f4d1547d01c7",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": "7994ba57f27d",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart": "6cc5e96916c2",
+    "dart/dart_sdk_language_tests/tests_language_abstract_beats_arguments_test.dart": "b6e802862755",
+    "dart/dart_sdk_language_tests/tests_language_class_modifiers_interface_interface_class_part_test.dart": "53e5fda6600b",
+    "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": "9bbbcc623fca",
+    "dart/dart_sdk_language_tests/tests_language_extension_methods_static_extension_import_test.dart": "1153e140ad70",
+    "dart/dart_sdk_language_tests/tests_language_identifier_built_in_identifier_test.dart": "76cc48daf994",
+    "dart/dart_sdk_language_tests/tests_language_invalid_returns_sync_invalid_return_00_test.dart": "6c0212448724",
+    "dart/dart_sdk_language_tests/tests_language_mixin_legacy_illegal_constructor_test.dart": "db65f33b0876",
+    "dart/dart_sdk_language_tests/tests_language_nonfunction_type_aliases_generic_usage_null_test.dart": "aa9dbd8ef7d8",
+    "dart/dart_sdk_language_tests/tests_language_patterns_exhaustiveness_null_type_test.dart": "926b1b417ef3",
+    "dart/dart_sdk_language_tests/tests_language_regress_regress18713_legacy_test.dart": "661b25ecea71",
+    "dart/dart_sdk_language_tests/tests_language_setter_override_test.dart": "7e8875bcde86",
+    "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": "cfac472fd8c4",
+    "dart/flutter/editable_text.dart": "a6b7d3ad952c",
+    "dart/flutter/events.dart": "53981d4e2796",
+    "dart/flutter/framework.dart": "a8be3291ae28",
+    "dart/flutter/navigator.dart": "b82f96418f2c",
+    "dart/flutter/object.dart": "abe1b33a2cc8",
+    "dart/flutter/semantics.dart": "562087f09590",
+    "dart/flutter/theme_data.dart": "112fe15752c8"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "dart"
+}

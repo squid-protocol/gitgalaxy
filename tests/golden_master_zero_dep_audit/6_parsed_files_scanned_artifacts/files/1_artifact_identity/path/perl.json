@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "perl": {
+      "perl/SOURCES.md": "perl/SOURCES.md"
+    },
+    "perl/ack3_tests": {
+      "perl/ack3_tests/LICENSE.md": "perl/ack3_tests/LICENSE.md",
+      "perl/ack3_tests/file-permission.t": "perl/ack3_tests/file-permission.t"
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": "perl/bugzilla/Auth.pm",
+      "perl/bugzilla/Bug.pm": "perl/bugzilla/Bug.pm",
+      "perl/bugzilla/CGI.pm": "perl/bugzilla/CGI.pm",
+      "perl/bugzilla/DB.pm": "perl/bugzilla/DB.pm",
+      "perl/bugzilla/Requirements.pm": "perl/bugzilla/Requirements.pm"
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": "perl/exiftool/ExifTool.pm",
+      "perl/exiftool/META.json": "perl/exiftool/META.json",
+      "perl/exiftool/Makefile.PL": "perl/exiftool/Makefile.PL",
+      "perl/exiftool/README": "perl/exiftool/README",
+      "perl/exiftool/RandomAccess.pm": "perl/exiftool/RandomAccess.pm",
+      "perl/exiftool/exiftool": "perl/exiftool/exiftool"
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": "perl/mojo/IOLoop.pm",
+      "perl/mojo/Makefile.PL": "perl/mojo/Makefile.PL",
+      "perl/mojo/Promise.pm": "perl/mojo/Promise.pm",
+      "perl/mojo/Template.pm": "perl/mojo/Template.pm",
+      "perl/mojo/WebSocket.pm": "perl/mojo/WebSocket.pm"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": "perl/spamassassin/AsyncLoop.pm",
+      "perl/spamassassin/Bayes.pm": "perl/spamassassin/Bayes.pm",
+      "perl/spamassassin/HTML.pm": "perl/spamassassin/HTML.pm",
+      "perl/spamassassin/Makefile.PL": "perl/spamassassin/Makefile.PL",
+      "perl/spamassassin/Message.pm": "perl/spamassassin/Message.pm",
+      "perl/spamassassin/Parser.pm": "perl/spamassassin/Parser.pm",
+      "perl/spamassassin/PerMsgStatus.pm": "perl/spamassassin/PerMsgStatus.pm",
+      "perl/spamassassin/SpamAssassin.pm": "perl/spamassassin/SpamAssassin.pm"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "perl"
+}

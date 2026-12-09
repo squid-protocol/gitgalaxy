@@ -1,0 +1,2416 @@
+{
+  "groups": {
+    "assembly/blst_generated_asm": {
+      "assembly/blst_generated_asm/add_mod_256-x86_64.s": {
+        "__lshift_mod_256@132": [],
+        "add_mod_256@7": [],
+        "add_n_check_mod_256@523": [],
+        "check_mod_256@477": [],
+        "cneg_mod_256@325": [],
+        "lshift_mod_256@174": [
+          "__lshift_mod_256"
+        ],
+        "mul_by_3_mod_256@80": [
+          "__lshift_mod_256"
+        ],
+        "rshift_mod_256@234": [],
+        "sub_mod_256@406": [],
+        "sub_n_check_mod_256@601": []
+      },
+      "assembly/blst_generated_asm/add_mod_384-x86_64.s": {
+        "__add_mod_384@65": [],
+        "__add_mod_384_a_is_loaded@79": [],
+        "__lshift_mod_384@533": [],
+        "__rshift_mod_384@280": [],
+        "__sub_mod_384@1114": [],
+        "add_mod_384@7": [
+          "__add_mod_384"
+        ],
+        "add_mod_384x@131": [
+          "__add_mod_384"
+        ],
+        "cneg_mod_384@943": [],
+        "div_by_2_mod_384@347": [
+          "__rshift_mod_384"
+        ],
+        "lshift_mod_384@426": [],
+        "mul_by_1_plus_i_mod_384x@1247": [],
+        "mul_by_3_mod_384@583": [
+          "__lshift_mod_384",
+          "__add_mod_384_a_is_loaded"
+        ],
+        "mul_by_3_mod_384x@741": [
+          "__lshift_mod_384",
+          "__add_mod_384_a_is_loaded"
+        ],
+        "mul_by_8_mod_384@660": [
+          "__lshift_mod_384"
+        ],
+        "mul_by_8_mod_384x@840": [
+          "__lshift_mod_384"
+        ],
+        "rshift_mod_384@202": [
+          "__rshift_mod_384"
+        ],
+        "sgn0_pty_mod_384@1404": [],
+        "sgn0_pty_mod_384x@1460": [],
+        "sub_mod_384@1056": [
+          "__sub_mod_384"
+        ],
+        "sub_mod_384x@1178": [
+          "__sub_mod_384"
+        ],
+        "vec_is_equal_16x@2162": [],
+        "vec_is_zero_16x@2120": [],
+        "vec_prefetch@2065": [],
+        "vec_select_144@1843": [],
+        "vec_select_192@1741": [],
+        "vec_select_288@1927": [],
+        "vec_select_32@1585": [],
+        "vec_select_48@1627": [],
+        "vec_select_96@1675": []
+      },
+      "assembly/blst_generated_asm/add_mod_384x384-x86_64.s": {
+        "add_mod_384x384@7": [],
+        "sub_mod_384x384@128": []
+      },
+      "assembly/blst_generated_asm/ct_inverse_mod_256-x86_64.s": {
+        "__ab_approximation_31_256@1067": [],
+        "__inner_loop_31_256@1131": [],
+        "__inner_loop_62_256@1190": [],
+        "__smulq_256_n_shift_by_31@928": [],
+        "__smulq_256x63@810": [],
+        "__smulq_512x63@651": [],
+        "ct_inverse_mod_256@7": [
+          "__ab_approximation_31_256",
+          "__smulq_256_n_shift_by_31",
+          "__smulq_256x63",
+          "__smulq_512x63",
+          "__inner_loop_62_256"
+        ]
+      },
+      "assembly/blst_generated_asm/ct_is_square_mod_384-x86_64.s": {
+        "__ab_approximation_30@323": [],
+        "__inner_loop_30@398": [],
+        "__inner_loop_48@470": [],
+        "__smulq_384_n_shift_by_30@140": [],
+        "ct_is_square_mod_384@7": [
+          "__ab_approximation_30",
+          "__smulq_384_n_shift_by_30",
+          "__inner_loop_48"
+        ]
+      },
+      "assembly/blst_generated_asm/ctq_inverse_mod_384-x86_64.s": {
+        "__ab_approximation_62@1182": [],
+        "__inner_loop_62@1249": [],
+        "__smulq_384_n_shift_by_62@990": [],
+        "__smulq_384x63@823": [],
+        "__smulq_768x63@595": [],
+        "ct_inverse_mod_384@8": [
+          "__ab_approximation_62",
+          "__smulq_384_n_shift_by_62",
+          "__smulq_384x63",
+          "__smulq_768x63",
+          "__inner_loop_62"
+        ]
+      },
+      "assembly/blst_generated_asm/ctx_inverse_mod_384-x86_64.s": {
+        "__ab_approximation_31@1518": [],
+        "__inner_loop_31@1599": [],
+        "__smulx_191_n_shift_by_31@1416": [],
+        "__smulx_384_n_shift_by_31@1256": [],
+        "__smulx_384x63@1121": [],
+        "__smulx_768x63@939": [],
+        "__tail_loop_55@1658": [],
+        "ct_inverse_mod_384$1@12": [
+          "__ab_approximation_31",
+          "__smulx_384_n_shift_by_31",
+          "__smulx_384x63",
+          "__smulx_768x63",
+          "__smulx_191_n_shift_by_31",
+          "__tail_loop_55"
+        ],
+        "ctx_inverse_mod_384@7": []
+      },
+      "assembly/blst_generated_asm/div3w-x86_64.s": {
+        "div_3_limbs@7": [],
+        "quot_rem_128@63": [],
+        "quot_rem_64@127": []
+      },
+      "assembly/blst_generated_asm/mulq_mont_256-x86_64.s": {
+        "__mulq_by_1_mont_256@627": [],
+        "__mulq_mont_sparse_256@158": [],
+        "from_mont_256@450": [
+          "__mulq_by_1_mont_256"
+        ],
+        "mul_mont_sparse_256@8": [
+          "__mulq_mont_sparse_256"
+        ],
+        "redc_mont_256@537": [
+          "__mulq_by_1_mont_256"
+        ],
+        "sqr_mont_sparse_256@84": [
+          "__mulq_mont_sparse_256"
+        ]
+      },
+      "assembly/blst_generated_asm/mulx_mont_256-x86_64.s": {
+        "__mulx_by_1_mont_256@533": [],
+        "__mulx_mont_sparse_256@153": [],
+        "from_mont_256$1@367": [
+          "__mulx_by_1_mont_256"
+        ],
+        "fromx_mont_256@362": [],
+        "mul_mont_sparse_256$1@12": [
+          "__mulx_mont_sparse_256"
+        ],
+        "mulx_mont_sparse_256@7": [],
+        "redc_mont_256$1@451": [
+          "__mulx_by_1_mont_256"
+        ],
+        "redcx_mont_256@446": [],
+        "sqr_mont_sparse_256$1@86": [
+          "__mulx_mont_sparse_256"
+        ],
+        "sqrx_mont_sparse_256@81": []
+      },
+      "assembly/blst_generated_asm/mulx_mont_384-x86_64.s": {
+        "__addx_mod_384@88": [],
+        "__mulx_384@862": [],
+        "__mulx_by_1_mont_384@1422": [],
+        "__mulx_mont_383_nonred@2665": [],
+        "__mulx_mont_384@1984": [],
+        "__redx_tail_mont_384@1621": [],
+        "__sqrx_384@1108": [],
+        "__subx_mod_384@151": [],
+        "__subx_mod_384_a_is_loaded@165": [],
+        "__subx_mod_384x384@11": [],
+        "from_mont_384$1@1335": [
+          "__mulx_by_1_mont_384"
+        ],
+        "fromx_mont_384@1330": [],
+        "mul_382x$1@505": [
+          "__mulx_384",
+          "__subx_mod_384x384"
+        ],
+        "mul_384$1@806": [
+          "__mulx_384"
+        ],
+        "mul_mont_384$1@1914": [
+          "__mulx_mont_384"
+        ],
+        "mul_mont_384x$1@220": [
+          "__mulx_384",
+          "__addx_mod_384",
+          "__subx_mod_384x384",
+          "__mulx_by_1_mont_384",
+          "__redx_tail_mont_384"
+        ],
+        "mulx_382x@500": [],
+        "mulx_384@801": [],
+        "mulx_mont_384@1909": [],
+        "mulx_mont_384x@215": [],
+        "redc_mont_384$1@1266": [
+          "__mulx_by_1_mont_384",
+          "__redx_tail_mont_384"
+        ],
+        "redcx_mont_384@1261": [],
+        "sgn0_pty_mont_384$1@1685": [
+          "__mulx_by_1_mont_384"
+        ],
+        "sgn0_pty_mont_384x$1@1775": [
+          "__mulx_by_1_mont_384"
+        ],
+        "sgn0x_pty_mont_384@1680": [],
+        "sgn0x_pty_mont_384x@1770": [],
+        "sqr_382x$1@658": [
+          "__subx_mod_384_a_is_loaded",
+          "__mulx_384"
+        ],
+        "sqr_384$1@1052": [
+          "__sqrx_384"
+        ],
+        "sqr_mont_382x$1@3043": [
+          "__mulx_mont_383_nonred"
+        ],
+        "sqr_mont_384$1@2401": [
+          "__mulx_mont_384"
+        ],
+        "sqr_mont_384x$1@358": [
+          "__addx_mod_384",
+          "__subx_mod_384",
+          "__mulx_mont_384"
+        ],
+        "sqr_n_mul_mont_383$1@2577": [
+          "__mulx_mont_383_nonred",
+          "__mulx_mont_384"
+        ],
+        "sqr_n_mul_mont_384$1@2480": [
+          "__mulx_mont_384"
+        ],
+        "sqrx_382x@653": [],
+        "sqrx_384@1047": [],
+        "sqrx_mont_382x@3038": [],
+        "sqrx_mont_384@2396": [],
+        "sqrx_mont_384x@353": [],
+        "sqrx_n_mul_mont_383@2572": [],
+        "sqrx_n_mul_mont_384@2475": []
+      },
+      "assembly/blst_generated_asm/sha256-portable-x86_64.s": {
+        "blst_sha256_bcopy@1733": [],
+        "blst_sha256_block_data_order@7": [],
+        "blst_sha256_emit@1693": [],
+        "blst_sha256_hcopy@1760": []
+      },
+      "assembly/blst_generated_asm/sha256-x86_64.s": {
+        "blst_sha256_bcopy@1453": [],
+        "blst_sha256_block_data_order@269": [],
+        "blst_sha256_block_data_order_shaext@33": [],
+        "blst_sha256_emit@1410": [],
+        "blst_sha256_hcopy@1483": []
+      }
+    },
+    "assembly/bootos": {
+      "assembly/bootos/Makefile": {
+        "all@6": [],
+        "clean@12": [],
+        "os.img@8": [],
+        "runqemu@16": []
+      },
+      "assembly/bootos/counter.asm": {
+        ".1@52": [],
+        ".2@67": [],
+        "start@22": []
+      },
+      "assembly/bootos/os.asm": {
+        ".empty@366": [
+          "write_dir",
+          "get_location"
+        ],
+        ".find@360": [
+          "next_entry"
+        ],
+        ".load_vec@197": [],
+        ".loop@306": [],
+        "del_command@269": [],
+        "delete_file@383": [
+          "find_file",
+          "write_zero_dir"
+        ],
+        "dir_command@282": [
+          "read_dir"
+        ],
+        "disk@487": [],
+        "disk_dir@475": [],
+        "enter_command@570": [],
+        "exec_from_disk@250": [],
+        "filename_length@303": [],
+        "find_file@398": [
+          "read_dir",
+          "filename_length"
+        ],
+        "format_command@449": [
+          "write_zero_dir"
+        ],
+        "get_location@436": [],
+        "input_key@530": [],
+        "input_line@510": [],
+        "load_file@326": [
+          "find_file"
+        ],
+        "next_entry@416": [],
+        "os10@522": [],
+        "os11@235": [
+          "word"
+        ],
+        "os14@245": [],
+        "os15@610": [],
+        "os17@290": [
+          "next_entry"
+        ],
+        "os18@285": [
+          "output_string"
+        ],
+        "os19@578": [
+          "xdigit"
+        ],
+        "os1@514": [],
+        "os20@587": [
+          "input_line"
+        ],
+        "os22@270": [],
+        "os23@572": [
+          "input_line"
+        ],
+        "os2@518": [],
+        "os3@543": [],
+        "os6@403": [
+          "next_entry"
+        ],
+        "os7@261": [],
+        "output_char@537": [],
+        "output_string@558": [],
+        "print_then_restart@207": [
+          "output_string"
+        ],
+        "read_dir@460": [],
+        "restart@214": [
+          "input_line"
+        ],
+        "ret_cf@337": [],
+        "save_file@352": [
+          "filename_length"
+        ],
+        "shared_file@331": [
+          "disk"
+        ],
+        "start@178": [],
+        "ver_command@205": [],
+        "write_dir@473": [],
+        "write_zero_dir@466": [],
+        "xdigit@599": []
+      }
+    },
+    "assembly/cosmopolitan": {
+      "assembly/cosmopolitan/BUILD.mk": {
+        "o/ape/idata.inc@154": []
+      },
+      "assembly/cosmopolitan/ape.S": {
+        "__bss_end@1864": [],
+        "__bss_start@1858": [],
+        "__data_end@1852": [],
+        "__data_start@1846": [],
+        "a20@1458": [],
+        "ape_disk@526": [],
+        "ape_grub_entry@1701": [],
+        "ape_idata_iat@1169": [],
+        "ape_idata_idt@1152": [],
+        "ape_idata_ro@1839": [],
+        "ape_loader_end@713": [],
+        "ape_pad_data@1833": [],
+        "ape_pad_head@1818": [],
+        "ape_pad_privileged@1828": [],
+        "ape_pad_text@1823": [],
+        "ape_pe@1047": [],
+        "cpyhi@1516": [
+          "unreal"
+        ],
+        "dsknfo@346": [],
+        "e820@1413": [],
+        "golong@1626": [],
+        "kernel@1743": [
+          "__reclaim_boot_pages"
+        ],
+        "lcheck@1376": [
+          "rldie"
+        ],
+        "lhinit@1297": [],
+        "loadhi@1555": [
+          "pcread",
+          "unreal"
+        ],
+        "long@1645": [
+          "__map_phdrs"
+        ],
+        "longmodeloader@1365": [
+          "lcheck",
+          "a20",
+          "e820",
+          "cpyhi",
+          "loadhi",
+          "pinit",
+          "golong"
+        ],
+        "pc@251": [
+          "dsknfo",
+          "pcread"
+        ],
+        "pcread@412": [],
+        "pinit@1593": [],
+        "realmodeloader@1283": [
+          "lhinit",
+          "rlinit",
+          "sinit4",
+          "longmodeloader"
+        ],
+        "rldie@463": [
+          "rvputs"
+        ],
+        "rlinit@1311": [],
+        "rvputs@447": [],
+        "sinit4@475": [
+          "sinit"
+        ],
+        "sinit@497": [],
+        "stub@216": [],
+        "unreal@1534": []
+      },
+      "assembly/cosmopolitan/loader.c": {
+        "Access@441": [
+          "IsLinux",
+          "IsAarch64",
+          "SystemCall",
+          "CallSystem"
+        ],
+        "AccessCommand@586": [
+          "MemMove",
+          "Access"
+        ],
+        "Bzero@267": [
+          "__builtin_memcpy"
+        ],
+        "CallSystem@366": [
+          "IsXnu",
+          "SystemCall"
+        ],
+        "Close@391": [
+          "IsLinux",
+          "IsAarch64",
+          "CallSystem"
+        ],
+        "Commandv@615": [
+          "StrLen",
+          "MemChr",
+          "SearchPath"
+        ],
+        "Exit@376": [
+          "IsLinux",
+          "IsAarch64",
+          "CallSystem",
+          "__builtin_unreachable"
+        ],
+        "GetEnv@321": [],
+        "Itoa@360": [
+          "Utoa"
+        ],
+        "MemChr@282": [],
+        "MemMove@291": [
+          "__builtin_memcpy"
+        ],
+        "Mmap@480": [
+          "IsLinux",
+          "IsAarch64",
+          "IsXnu",
+          "IsFreebsd",
+          "IsOpenbsd",
+          "IsNetbsd",
+          "__builtin_unreachable",
+          "SystemCall"
+        ],
+        "Mprotect@466": [
+          "IsLinux",
+          "IsAarch64",
+          "CallSystem"
+        ],
+        "Msyscall@449": [
+          "IsOpenbsd",
+          "SystemCall"
+        ],
+        "Open@457": [
+          "IsLinux",
+          "IsAarch64",
+          "SystemCall",
+          "CallSystem"
+        ],
+        "Perror@571": [
+          "Itoa",
+          "Print"
+        ],
+        "Pexit@580": [
+          "Perror",
+          "Exit"
+        ],
+        "Pread@405": [
+          "IsLinux",
+          "IsAarch64",
+          "IsXnu",
+          "IsFreebsd",
+          "IsOpenbsd",
+          "IsNetbsd",
+          "__builtin_unreachable",
+          "SystemCall"
+        ],
+        "Print@503": [
+          "__builtin_va_start",
+          "__builtin_va_arg",
+          "__builtin_va_end",
+          "Write"
+        ],
+        "Printf@520": [
+          "__builtin_va_start",
+          "__builtin_va_end",
+          "Write",
+          "__builtin_va_arg"
+        ],
+        "SearchPath@596": [
+          "AccessCommand"
+        ],
+        "ShowUsage@932": [
+          "Print",
+          "Exit"
+        ],
+        "Spawn@633": [
+          "Pexit",
+          "MAX",
+          "MIN",
+          "Mmap",
+          "Bzero",
+          "Mprotect",
+          "Close",
+          "Msyscall",
+          "Launch",
+          "IsFreebsd"
+        ],
+        "StrCmp@239": [],
+        "StrLen@232": [],
+        "TryElf@805": [
+          "Pexit",
+          "READ32",
+          "Pread",
+          "MemMove",
+          "Spawn"
+        ],
+        "Utoa@341": [],
+        "Write@427": [
+          "IsLinux",
+          "IsAarch64",
+          "CallSystem"
+        ]
+      },
+      "assembly/cosmopolitan/start.S": {
+        "ElfEntrypoint@35": [
+          "ApeLoader"
+        ],
+        "XnuEntrypoint@33": [],
+        "_start@25": []
+      }
+    },
+    "assembly/cosmopolitan_runtime": {
+      "assembly/cosmopolitan_runtime/checkstackalign.S": {
+        "CheckStackIsAligned@24": []
+      },
+      "assembly/cosmopolitan_runtime/identity.S": {
+        "identity@23": []
+      },
+      "assembly/cosmopolitan_runtime/longjmp.S": {
+        "_longjmp@30": [],
+        "longjmp@28": []
+      },
+      "assembly/cosmopolitan_runtime/mcount.S": {
+        "mcount@23": []
+      },
+      "assembly/cosmopolitan_runtime/mul4x4adx.S": {
+        "Mul4x4Adx@36": []
+      }
+    },
+    "assembly/cpm65_6502": {
+      "assembly/cpm65_6502/apps_adm3adrv.S": {
+        "advance_position@100": [],
+        "do_rubout@121": [],
+        "home_cursor@194": [],
+        "reserve_tpa_end@339": [],
+        "state0@88": [],
+        "state1@77": [],
+        "state2@69": [],
+        "state3@60": [],
+        "zendproc@307": []
+      },
+      "assembly/cpm65_6502/apps_adm3atst.asm": {
+        "BIOS@19": []
+      },
+      "assembly/cpm65_6502/apps_bedit.asm": {
+        "BIOS@1504": [],
+        "io_error@1494": [],
+        "justprint@680": [],
+        "parse_quoted_string@274": [],
+        "skip@1361": [],
+        "skip@682": [],
+        "syntax_error@237": [],
+        "syntax_error@335": [],
+        "write_char@1472": []
+      },
+      "assembly/cpm65_6502/apps_capsdrv.asm": {
+        "BIOS@97": []
+      },
+      "assembly/cpm65_6502/apps_cls.asm": {
+        "BIOS@30": [],
+        "SCREEN@32": []
+      },
+      "assembly/cpm65_6502/apps_cpuinfo.asm": {
+        "start@10": [],
+        "txtcpus@41": []
+      },
+      "assembly/cpm65_6502/apps_devices.asm": {
+        "BIOS@90": [],
+        "print@102": []
+      },
+      "assembly/cpm65_6502/apps_dinfo.asm": {
+        "justprint@332": [],
+        "keepcur@34": [],
+        "skip@335": [],
+        "start@23": [],
+        "stop@217": [],
+        "success@51": []
+      },
+      "assembly/cpm65_6502/apps_dump.asm": {
+        "print@169": []
+      },
+      "assembly/cpm65_6502/apps_kbdtest.asm": {
+        "BIOS@139": [],
+        "SCREEN@142": [],
+        "print_hex4_number@87": []
+      },
+      "assembly/cpm65_6502/apps_ls.asm": {
+        "check_nfiles@363": [],
+        "done@369": [],
+        "fill@49": [],
+        "found_name@157": [],
+        "further_checks@471": [],
+        "higher@474": [],
+        "inc_pfile@115": [],
+        "jloop@443": [],
+        "just_one_file@522": [],
+        "justprint@583": [],
+        "lower@495": [],
+        "mul128@286": [],
+        "no_adjust2@330": [],
+        "no_adjust@320": [],
+        "no_archived@247": [],
+        "no_executable@268": [],
+        "no_files@521": [],
+        "no_fill_wildcards@54": [],
+        "no_rofile@227": [],
+        "no_sysfile@237": [],
+        "print_next@199": [],
+        "ready@516": [],
+        "same@494": [],
+        "skip@586": [],
+        "start@41": [],
+        "test@324": [],
+        "test_ff@182": [],
+        "test_nfiles@126": []
+      },
+      "assembly/cpm65_6502/apps_more.asm": {
+        "BIOS@214": [],
+        "SCREEN@217": [],
+        "more_done@203": [],
+        "more_exit@209": [],
+        "more_newline@139": [],
+        "more_nextpage@189": []
+      },
+      "assembly/cpm65_6502/apps_scrntest.asm": {
+        "BIOS@289": [],
+        "SCREEN@292": [],
+        "case_done@110": [],
+        "help@62": [],
+        "justprint@415": [],
+        "mainloop@89": [],
+        "print_hex4_number@348": [],
+        "skip@417": []
+      },
+      "assembly/cpm65_6502/apps_scrvt100.S": {
+        "drv_screen_jump_hi@56": [],
+        "drv_screen_jump_lo@41": [],
+        "drv_zp_begin@21": [],
+        "drv_zp_end@26": [],
+        "reserve_tpa_end@372": [],
+        "zendproc@315": []
+      },
+      "assembly/cpm65_6502/apps_vt52drv.asm": {
+        "BIOS@451": [],
+        "SCREEN@354": [],
+        "mescdone@130": [],
+        "par_done@341": []
+      },
+      "assembly/cpm65_6502/apps_vt52test.asm": {
+        "case_done@44": [],
+        "help@23": [],
+        "mainloop@30": []
+      },
+      "assembly/cpm65_6502/apps_xrecv.asm": {
+        "BIOS@385": [],
+        "abort_transmission@164": [],
+        "create_file_from_fcb@244": [],
+        "end_of_tranmission@153": [],
+        "found_serial@69": [],
+        "getblock2@133": [],
+        "getblock@131": [],
+        "getblockchar2@213": [],
+        "getblockchar@209": [],
+        "getserial@269": [],
+        "got_blkcnt@179": [],
+        "got_block@198": [],
+        "got_header@173": [],
+        "got_invblkcnt@186": [],
+        "h4@363": [],
+        "mainloop@109": [],
+        "no_char@145": [],
+        "print_fcb@279": [],
+        "putserial@273": [],
+        "receive_file@125": [],
+        "serial_close@265": [],
+        "serial_open@261": [],
+        "start@43": [],
+        "write_buffer@230": []
+      },
+      "assembly/cpm65_6502/apps_xsend.asm": {
+        "BIOS@357": [],
+        "abort_transmission@196": [],
+        "ack_send@146": [],
+        "check_ack@136": [],
+        "check_serial@125": [],
+        "end_of_transmission@188": [],
+        "fill_buffer@204": [],
+        "found_serial@54": [],
+        "getserial@241": [],
+        "h4@335": [],
+        "mainloop@94": [],
+        "open_file_from_fcb@216": [],
+        "print_fcb@251": [],
+        "putserial@245": [],
+        "send_block@153": [],
+        "send_block_loop@168": [],
+        "send_file@109": [],
+        "send_loop@114": [],
+        "serial_close@237": [],
+        "serial_open@233": [],
+        "start@28": []
+      },
+      "assembly/cpm65_6502/cpmfs_hello.asm": {
+        "start@1": []
+      }
+    },
+    "assembly/freebsd_kernel_arch": {
+      "assembly/freebsd_kernel_arch/amd64_acpica_acpi_wakecode.S": {
+        "bootgdtend@273": [],
+        "dummy@292": [],
+        "wakeup_32@144": [],
+        "wakeup_64@226": [],
+        "wakeup_start@56": []
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_apic_vector.S": {
+        "as_lapic_eoi@55": []
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_cpu_switch.S": {
+        "ctx_switch_fpusave_done@128": [],
+        "ctx_switch_xsave32@291": [],
+        "ctx_switch_xsave@123": [],
+        "ctx_switch_xsave_done@126": [],
+        "do_kthread@179": [],
+        "do_ldt@282": [],
+        "do_tss@267": [],
+        "done_load_dr@202": [
+          "fpu_activate_sw"
+        ],
+        "done_store_dr@106": [],
+        "done_tss@189": [],
+        "ld_ldt@159": [],
+        "load_dr@247": [],
+        "store_dr@230": [],
+        "sw1@136": [],
+        "sw1cont@142": [],
+        "sw1wait@492": []
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_efirt_support.S": {
+        "efi_rt_arch_call_tail@93": []
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_exception.S": {
+        "alltraps_k@228": [],
+        "alltraps_noen_k@306": [],
+        "alltraps_noen_save_segs@309": [
+          "handle_ibrs_entry",
+          "dblfault_handler"
+        ],
+        "alltraps_noen_u@298": [],
+        "alltraps_pushregs_no_rax@239": [],
+        "alltraps_save_segs@234": [],
+        "alltraps_u@216": [
+          "handle_ibrs_entry"
+        ],
+        "calltrap@282": [
+          "trap_check"
+        ],
+        "dbg_fromuserspace@700": [
+          "handle_ibrs_entry"
+        ],
+        "do_segs@1158": [],
+        "doreti@1111": [],
+        "doreti_ast@1118": [
+          "ast"
+        ],
+        "doreti_exit@1140": [],
+        "doreti_iret@1241": [],
+        "doreti_iret_fault@1261": [
+          "handle_ibrs_entry"
+        ],
+        "ds_load_fault@1292": [
+          "trap"
+        ],
+        "es_load_fault@1305": [
+          "trap"
+        ],
+        "fast_syscall_common@527": [
+          "handle_ibrs_entry",
+          "amd64_syscall",
+          "handle_ibrs_exit",
+          "ast",
+          "trap"
+        ],
+        "fs_load_fault@1318": [
+          "trap"
+        ],
+        "fsbase_load_fault@1345": [
+          "trap"
+        ],
+        "gs_load_fault@1331": [
+          "trap"
+        ],
+        "gsbase_load_fault@1360": [
+          "trap"
+        ],
+        "ld_ds@1201": [],
+        "ld_es@1198": [],
+        "ld_fs@1162": [],
+        "ld_fsbase@1168": [],
+        "ld_gs@1180": [],
+        "ld_gsbase@1195": [],
+        "ld_regs@1203": [
+          "handle_ibrs_exit_rs"
+        ],
+        "mchk_calltrap@1031": [
+          "mca_intr",
+          "fork_exit"
+        ],
+        "mchk_fromuserspace@1021": [
+          "handle_ibrs_entry"
+        ],
+        "nmi_calltrap@842": [
+          "trap"
+        ],
+        "nmi_fromuserspace@817": [
+          "handle_ibrs_entry"
+        ],
+        "nocallchain@915": [
+          "flush_l1d_sw",
+          "handle_ibrs_entry"
+        ],
+        "outofnmi@896": [],
+        "page_cr2@405": [],
+        "page_k@382": [],
+        "page_u@394": [
+          "handle_ibrs_entry"
+        ],
+        "page_u_swapgs@391": [],
+        "prot_addrf@467": [
+          "handle_ibrs_entry"
+        ],
+        "set_segs@1244": []
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_kexec_tramp.S": {
+        "copy_segment@53": [],
+        "done@66": [],
+        "fail@69": [],
+        "kexec_stack@88": []
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_locore.S": {
+        "bootstack@196": [],
+        "l1@134": [],
+        "l2@168": []
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_mpboot.S": {
+        "entry_64@259": [],
+        "gdtend@218": [],
+        "mptramp_end@244": [],
+        "mptramp_start@36": [],
+        "protmode@87": [],
+        "tramp_64@175": []
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_support.S": {
+        "copy_fault@912": [],
+        "copyinstr_toolong@1448": [],
+        "copyinstr_toolong_smap@1446": [],
+        "cpystrflt@1429": [],
+        "cpystrflt_x@1434": [],
+        "fusufault@1343": [],
+        "msr_onfault@1562": [],
+        "wrmsr_early_faulted@1575": [
+          "rsb_seq_",
+          "flush_l1d_sw"
+        ]
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_xen-locore.S": {
+        "gdt32end@208": [],
+        "gdtend@194": [],
+        "longmode@151": [],
+        "pgbuild@98": [],
+        "pgbuild_done@124": [],
+        "reload_cs@81": [],
+        "start_kernel@158": [
+          "hammer_time_xen",
+          "mi_startup"
+        ]
+      },
+      "assembly/freebsd_kernel_arch/amd64_ia32_ia32_exception.S": {
+        "int0x80_syscall_common@47": [
+          "handle_ibrs_entry",
+          "ia32_syscall"
+        ]
+      },
+      "assembly/freebsd_kernel_arch/amd64_ia32_ia32_sigtramp.S": {
+        "__vdso_freebsd4_ia32_sigcode@87": [],
+        "__vdso_ia32_osigcode@104": [],
+        "__vdso_ia32_sigcode@44": [],
+        "__vdso_lcall_tramp@133": []
+      },
+      "assembly/freebsd_kernel_arch/amd64_linux32_linux32_support.S": {
+        "futex_fault@35": []
+      },
+      "assembly/freebsd_kernel_arch/amd64_linux_linux_support.S": {
+        "futex_fault@35": []
+      }
+    },
+    "assembly/hellosilicon": {
+      "assembly/hellosilicon/mainpie.s": {
+        "DownloadCreditCardNumbers@13": [],
+        "_start@36": [],
+        "aftertoupper@31": [],
+        "calltoupper@23": []
+      },
+      "assembly/hellosilicon/makefile": {
+        "%.o@19": [],
+        "all@12": [],
+        "clean@30": [],
+        "codesnippets@21": [],
+        "mainmacro.o@16": [],
+        "upper@24": [],
+        "uppermacro@27": []
+      },
+      "assembly/hellosilicon/matrixmultneon.s": {
+        "main@20": [],
+        "printloop@56": []
+      }
+    },
+    "assembly/hellosilicon_aarch64": {
+      "assembly/hellosilicon_aarch64/Chapter_01_HelloWorld.s": {
+        "_start@14": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_02_addexamp1.s": {
+        "_start@8": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_02_addexamp2.s": {
+        "_start@9": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_02_addexamps.s": {
+        "_start@8": [
+          "Linux",
+          "linux"
+        ]
+      },
+      "assembly/hellosilicon_aarch64/Chapter_02_codesnippets.s": {
+        "_start@12": [],
+        "l1@13": [],
+        "l2@17": [],
+        "l3@21": [],
+        "l4@26": [],
+        "l5@31": [],
+        "l6@39": [],
+        "l8@58": [],
+        "l9@60": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_02_movexamps.s": {
+        "_start@8": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_03_HelloWorld.s": {
+        "_start@14": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_04_case.s": {
+        "_start@30": [],
+        "break@70": [],
+        "cend@89": [],
+        "cloop@83": [],
+        "default@56": [],
+        "endit@105": [],
+        "select1@59": [],
+        "select2@62": [],
+        "select3@65": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_04_codesnippets.s": {
+        "_start@12": [],
+        "elseclause@54": [],
+        "endif@58": [],
+        "l1@15": [],
+        "l2@18": [],
+        "l4@33": [],
+        "l5@41": [],
+        "l6@48": [],
+        "l8@67": [],
+        "l9@69": [],
+        "loop2@34": [],
+        "loop3@42": [],
+        "loop@26": [],
+        "loopdone@46": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_04_printdword.s": {
+        "_start@16": [],
+        "cont@37": [],
+        "letter@35": [],
+        "loop@28": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_05_codesnippets.s": {
+        "_l9@51": [],
+        "_start@36": [],
+        "l10@54": [],
+        "l11@63": [],
+        "l12@68": [],
+        "l13@72": [],
+        "l14@79": [],
+        "l15@83": [],
+        "l16@87": [],
+        "l4@22": [],
+        "l6@37": [],
+        "l7@41": [],
+        "l8@43": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_05_upper.s": {
+        "_start@15": [],
+        "cont@29": [],
+        "loop@20": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_06_codesnippets.s": {
+        "Myfunction@110": [],
+        "SUMFN@76": [],
+        "_start@12": [],
+        "l10@118": [],
+        "l1@13": [],
+        "l2@18": [],
+        "l3@28": [],
+        "l4@44": [],
+        "l5@46": [],
+        "l6@50": [],
+        "l7@52": [],
+        "l8@55": [],
+        "l9@61": [],
+        "myfunc@25": [],
+        "myfuncb2@41": [],
+        "myfuncb@35": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_06_main.s": {
+        "_start@14": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_06_mainmacro.s": {
+        "_start@17": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_06_upper.s": {
+        "cont@25": [],
+        "loop@16": [],
+        "toupper@14": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_07_upper.s": {
+        "cont@26": [],
+        "loop@17": [],
+        "toupper@14": []
+      },
+      "assembly/hellosilicon_aarch64/Chapter_09_addexamp2.s": {
+        "main@13": []
+      }
+    },
+    "assembly/linux_1_0_kernel": {
+      "assembly/linux_1_0_kernel/boot_bootsect.S": {
+        "_main@55": [],
+        "bad_rt@331": [
+          "print_all"
+        ],
+        "die@258": [],
+        "go@71": [],
+        "good_digit@410": [],
+        "got_sectors@190": [
+          "read_it",
+          "kill_motor",
+          "print_nl"
+        ],
+        "kill_motor@421": [],
+        "load_setup@136": [
+          "print_nl",
+          "print_hex"
+        ],
+        "no_reg@378": [
+          "print_hex"
+        ],
+        "ok1_read@266": [],
+        "ok2_read@278": [
+          "read_track"
+        ],
+        "ok3_read@292": [],
+        "ok4_read@289": [],
+        "ok_load_setup@156": [
+          "to"
+        ],
+        "print_all@357": [],
+        "print_digit@400": [],
+        "print_hex@397": [],
+        "print_loop@361": [
+          "print_nl"
+        ],
+        "print_nl@385": [],
+        "read_it@255": [],
+        "read_track@303": [],
+        "root_defined@235": [],
+        "rp_read@260": []
+      },
+      "assembly/linux_1_0_kernel/boot_head.S": {
+        "L6@164": [],
+        "_empty_bad_page@269": [],
+        "_empty_bad_page_table@272": [],
+        "_empty_zero_page@275": [],
+        "_pg0@266": [],
+        "_swapper_pg_dir@260": [],
+        "check_x87@171": [],
+        "ignore_int@298": [
+          "_printk"
+        ],
+        "is386@139": [
+          "check_x87",
+          "setup_paging",
+          "_start_kernel"
+        ],
+        "is486@132": [],
+        "isnew@120": [],
+        "rp_sidt@205": [],
+        "setup_idt@197": [],
+        "setup_paging@226": [],
+        "startup_32@31": [
+          "setup_idt"
+        ]
+      },
+      "assembly/linux_1_0_kernel/boot_setup.S": {
+        "again@292": [
+          "gettime"
+        ],
+        "askmod@648": [
+          "prtstr"
+        ],
+        "beep@775": [],
+        "begbss@39": [],
+        "begdata@37": [],
+        "begtext@35": [],
+        "chsvga@339": [
+          "prtstr",
+          "flush"
+        ],
+        "clrb2@579": [],
+        "defvga@364": [],
+        "digit@754": [
+          "prtstr"
+        ],
+        "do_move@160": [],
+        "dprnt@725": [],
+        "empty@310": [],
+        "empty_8042@260": [
+          "delay"
+        ],
+        "end_move@176": [
+          "empty_8042",
+          "delay"
+        ],
+        "endbss@869": [],
+        "enddata@867": [],
+        "endtext@865": [],
+        "ev2tri@583": [],
+        "even7@606": [],
+        "fin@720": [],
+        "flush@304": [],
+        "flush_instr@252": [],
+        "getkey@275": [],
+        "getkt@284": [
+          "gettime"
+        ],
+        "gettime@315": [],
+        "gotmode@697": [],
+        "is9GXE@404": [],
+        "isVRAM@414": [],
+        "is_disk1@137": [],
+        "isahed@442": [],
+        "istrid@520": [],
+        "l1@530": [],
+        "l2@537": [],
+        "lminute@290": [],
+        "lt100@734": [
+          "prnt1"
+        ],
+        "modepr@750": [],
+        "nf1280@417": [],
+        "no_disk1@128": [],
+        "no_output@268": [],
+        "no_psmouse@148": [],
+        "noahed@445": [],
+        "noati@433": [],
+        "nocant@461": [
+          "rst3d4"
+        ],
+        "nocirr@506": [
+          "rst3d4"
+        ],
+        "noevrx@522": [],
+        "nogen@543": [],
+        "nokey@357": [
+          "getkt",
+          "beep"
+        ],
+        "nonum@680": [
+          "getkey"
+        ],
+        "nonumb@679": [
+          "beep"
+        ],
+        "nooak@553": [],
+        "nopara@563": [],
+        "notrid@586": [],
+        "notsen@600": [],
+        "novga@81": [],
+        "novid7@633": [],
+        "number@694": [],
+        "of1280@407": [],
+        "prnt1@765": [],
+        "prtstr@715": [
+          "prnt1"
+        ],
+        "rst3d4@499": [],
+        "selmod@635": [
+          "prtstr"
+        ],
+        "setb2@578": [],
+        "skip10@736": [
+          "prnt1"
+        ],
+        "start@43": [
+          "chsvga"
+        ],
+        "svga@397": [],
+        "tbl@654": [
+          "modepr",
+          "dprnt",
+          "prnt1",
+          "prtstr"
+        ],
+        "vga28@385": [],
+        "vga50@368": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_div_small.S": {
+        "_div_small@24": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_poly_div.S": {
+        "_poly_div16@73": [],
+        "_poly_div2@24": [],
+        "_poly_div4@46": [],
+        "poly_div16_exit@93": [],
+        "poly_div2_exit@39": [],
+        "poly_div4_exit@66": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_poly_mul64.S": {
+        "L_no_round@63": [],
+        "_mul64@20": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_polynomial.S": {
+        "L_accum_done@120": [],
+        "L_accum_loop@66": [],
+        "L_no_poly_round@113": [],
+        "L_poly_done@130": [],
+        "_polynomial@40": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_div.S": {
+        "LDiv_exit@216": [],
+        "LDiv_negative_result@212": [],
+        "LDiv_set_result_sign@203": [],
+        "L_arg1_NaN@90": [],
+        "L_arg1_not_inf@136": [
+          "_divide_by_zero"
+        ],
+        "L_arg2_NaN@91": [
+          "_real_2op_NaN"
+        ],
+        "L_arg2_not_inf@175": [
+          "_denormal_operand"
+        ],
+        "L_arg2_not_zero@157": [
+          "_denormal_operand"
+        ],
+        "L_copy_arg1@193": [],
+        "L_div_special@82": [],
+        "L_inf_inf@100": [
+          "_arith_invalid"
+        ],
+        "L_inf_valid@124": [
+          "_denormal_operand"
+        ],
+        "L_no_NaN_arg@105": [],
+        "L_return_zero@230": [],
+        "L_unknown_tags@239": [
+          "EXCEPTION"
+        ],
+        "L_zero_zero@99": [],
+        "_reg_div@25": [
+          "_denormal_operand"
+        ],
+        "xL_arg1_not_denormal@54": [
+          "_denormal_operand"
+        ],
+        "xL_arg2_not_denormal@62": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_norm.S": {
+        "L_done@69": [],
+        "L_exit@76": [],
+        "L_nuo_shift_1@138": [],
+        "L_ok@40": [],
+        "L_ok_nuo@120": [],
+        "L_overflow@93": [
+          "_arith_overflow"
+        ],
+        "L_shift_1@58": [],
+        "L_underflow@87": [
+          "_arith_underflow"
+        ],
+        "L_zero@82": [],
+        "_normalize@25": [
+          "_exception"
+        ],
+        "_normalize_nuo@105": [
+          "_exception"
+        ]
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_round.S": {
+        "LCheck_24_round_up@204": [],
+        "LCheck_53_round_up@284": [],
+        "LCheck_Round_Overflow@379": [],
+        "LCheck_truncate_24@240": [],
+        "LCheck_truncate_53@316": [],
+        "LCheck_truncate_64@388": [],
+        "LDo_24_round_up@233": [],
+        "LDo_53_round_up@309": [],
+        "LDo_64_round_up@374": [],
+        "LDo_truncate_24@247": [],
+        "LDown_24@200": [],
+        "LDown_53@280": [],
+        "LDown_64@356": [],
+        "LGreater_Half_24@232": [],
+        "LGreater_Half_53@308": [],
+        "LNormalise_shift_done@594": [
+          "_exception"
+        ],
+        "LNormalise_shift_up_to_31@586": [],
+        "LRe_normalise@395": [],
+        "LRound_To_24@175": [],
+        "LRound_To_53@255": [],
+        "LRound_To_64@329": [],
+        "LRound_nearest_24@212": [],
+        "LRound_nearest_53@291": [],
+        "LRound_nearest_64@364": [],
+        "LTruncate_53@322": [],
+        "LTruncate_64@392": [],
+        "LUp_24@194": [],
+        "LUp_53@274": [],
+        "LUp_64@348": [],
+        "L_bugged_denorm@663": [
+          "EXCEPTION"
+        ],
+        "L_bugged_denorm_486@657": [
+          "EXCEPTION"
+        ],
+        "L_bugged_round24@670": [
+          "EXCEPTION"
+        ],
+        "L_bugged_round53@676": [
+          "EXCEPTION"
+        ],
+        "L_bugged_round64@682": [
+          "EXCEPTION"
+        ],
+        "L_entry_bugged@694": [
+          "EXCEPTION"
+        ],
+        "L_exception_exit@698": [],
+        "L_norm_bugged@688": [
+          "EXCEPTION"
+        ],
+        "L_overflow@629": [
+          "_arith_overflow"
+        ],
+        "L_underflow_to_zero@611": [
+          "_set_precision_flag_down",
+          "_exception"
+        ],
+        "_round_reg@111": [],
+        "fpu_Arith_exit@424": [],
+        "fpu_reg_round@125": [],
+        "fpu_reg_round_exit@419": [],
+        "fpu_reg_round_sqrt@128": [],
+        "xDenorm_done@145": [],
+        "xDenorm_shift_more_than_32@493": [],
+        "xDenorm_shift_more_than_63@514": [],
+        "xDenorm_shift_more_than_64@533": [],
+        "xDo_unmasked_underflow@644": [
+          "EXCEPTION"
+        ],
+        "xL_Normalised@399": [],
+        "xL_Store_significand@410": [],
+        "xL_no_precision_loss@406": [],
+        "xL_precision_lost_down@446": [
+          "_set_precision_flag_down"
+        ],
+        "xL_precision_lost_up@436": [
+          "_set_precision_flag_up"
+        ],
+        "xMake_denorm@458": [],
+        "xNormalise_result@549": [],
+        "xSignal_underflow@636": [],
+        "xUnmasked_underflow@543": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_add.S": {
+        "L_accum_loaded@80": [],
+        "L_arg1_larger@75": [],
+        "L_bugged@176": [
+          "EXCEPTION"
+        ],
+        "L_exactly_32@128": [],
+        "L_exit@184": [],
+        "L_more_31_no_low@123": [],
+        "L_more_63_no_low@148": [],
+        "L_more_than_31@109": [],
+        "L_more_than_63@134": [],
+        "L_more_than_64@145": [],
+        "L_no_bit_lost@166": [],
+        "L_round_the_result@169": [],
+        "L_shift_done@152": [],
+        "_reg_u_add@34": [
+          "_denormal_operand"
+        ],
+        "xOp1_not_denorm@52": [
+          "_denormal_operand"
+        ],
+        "xOp2_not_denorm@60": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_div.S": {
+        "LDo_2nd_32_bits@275": [],
+        "LDo_2nd_div@301": [],
+        "LDo_3rd_32_bits@365": [],
+        "LFirst_div_done@238": [],
+        "LFirst_div_not_1@234": [],
+        "LGreater_than_1@211": [],
+        "LLess_than_1@220": [],
+        "LPrevent_2nd_overflow@287": [],
+        "LPrevent_3rd_overflow@377": [],
+        "LRound_large@423": [],
+        "LRound_not_small@417": [],
+        "LRound_ovfl@426": [],
+        "LRound_precision@441": [],
+        "LRound_prep@392": [],
+        "LSecond_div_done@312": [],
+        "LSecond_div_not_1@309": [],
+        "L_Full_Division@186": [],
+        "L_bugged@452": [
+          "EXCEPTION"
+        ],
+        "L_bugged_1@458": [
+          "EXCEPTION"
+        ],
+        "L_bugged_2@464": [
+          "EXCEPTION"
+        ],
+        "L_exit@470": [],
+        "L_no_adjust@137": [],
+        "L_no_overflow@164": [],
+        "_divide_kernel@114": [],
+        "_reg_u_div@78": [
+          "_denormal_operand"
+        ],
+        "xOp1_not_denorm@102": [
+          "_denormal_operand"
+        ],
+        "xOp2_not_denorm@111": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_mul.S": {
+        "LResult_Normalised@136": [],
+        "L_bugged@150": [
+          "EXCEPTION"
+        ],
+        "L_exit@156": [],
+        "L_extent_zero@144": [],
+        "_reg_u_mul@50": [
+          "_denormal_operand"
+        ],
+        "xOp1_not_denorm@80": [
+          "_denormal_operand"
+        ],
+        "xOp2_not_denorm@89": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_sub.S": {
+        "L_bugged@277": [
+          "EXCEPTION"
+        ],
+        "L_bugged_1@253": [
+          "EXCEPTION"
+        ],
+        "L_bugged_2@259": [
+          "EXCEPTION"
+        ],
+        "L_bugged_3@265": [
+          "EXCEPTION"
+        ],
+        "L_bugged_4@271": [
+          "EXCEPTION"
+        ],
+        "L_error_exit@285": [],
+        "L_exactly_32@127": [],
+        "L_exit@287": [],
+        "L_more_31_no_low@122": [],
+        "L_more_63_no_low@167": [],
+        "L_more_than_31@108": [],
+        "L_more_than_63@133": [],
+        "L_more_than_64@145": [],
+        "L_more_than_65@164": [],
+        "L_must_be_zero@219": [],
+        "L_round@248": [],
+        "L_shift_1@239": [],
+        "L_shift_32@232": [],
+        "L_shift_65_nc@157": [],
+        "L_shift_done@171": [],
+        "L_shift_r@98": [],
+        "L_subtr@172": [],
+        "_reg_u_sub@35": [
+          "_denormal_operand"
+        ],
+        "xOp1_not_denorm@53": [
+          "_denormal_operand"
+        ],
+        "xOp2_not_denorm@61": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_wm_shrx.S": {
+        "L_more_than_31@62": [],
+        "L_more_than_63@77": [],
+        "L_more_than_95@91": [],
+        "Ls_less_than_32@154": [],
+        "Ls_more_than_63@171": [],
+        "Ls_more_than_95@196": [],
+        "_shrx@38": [],
+        "_shrxs@117": []
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_wm_sqrt.S": {
+        "_wm_sqrt@80": [],
+        "sqrt_arg_ge_2@105": [],
+        "sqrt_get_more_precision@419": [
+          "EXCEPTION"
+        ],
+        "sqrt_more_prec_large@471": [],
+        "sqrt_more_prec_ok@451": [],
+        "sqrt_more_prec_small@466": [],
+        "sqrt_near_exact@363": [
+          "EXCEPTION"
+        ],
+        "sqrt_near_exact_large@411": [],
+        "sqrt_near_exact_ok@391": [],
+        "sqrt_near_exact_small@406": [],
+        "sqrt_near_exact_x@358": [],
+        "sqrt_prelim_no_adjust@124": [],
+        "sqrt_round_result@347": [],
+        "sqrt_stage_2_done@232": [],
+        "sqrt_stage_2_error@227": [
+          "EXCEPTION"
+        ],
+        "sqrt_stage_2_finish@202": [],
+        "sqrt_stage_2_positive@190": [],
+        "sqrt_stage_3_error@280": [
+          "EXCEPTION"
+        ],
+        "sqrt_stage_3_finished@328": [],
+        "sqrt_stage_3_no_error@284": [],
+        "sqrt_stage_3_positive@305": []
+      },
+      "assembly/linux_1_0_kernel/kernel_sys_call.S": {
+        "_alignment_check@383": [],
+        "_bounds@334": [],
+        "_coprocessor_error@291": [],
+        "_coprocessor_segment_overrun@346": [],
+        "_debug@310": [],
+        "_device_not_available@297": [
+          "_math_emulate"
+        ],
+        "_divide_error@250": [],
+        "_double_fault@358": [],
+        "_general_protection@378": [],
+        "_int3@322": [],
+        "_invalid_TSS@363": [],
+        "_invalid_op@340": [],
+        "_lcall7@132": [
+          "_iABI_emulate"
+        ],
+        "_nmi@316": [],
+        "_overflow@328": [],
+        "_page_fault@388": [],
+        "_reserved@352": [],
+        "_segment_not_present@368": [],
+        "_stack_segment@373": [],
+        "_system_call@162": [
+          "_sys_call_table",
+          "_syscall_trace"
+        ],
+        "error_code@254": [],
+        "handle_bottom_half@149": [
+          "_do_bottom_half"
+        ],
+        "reschedule@158": [],
+        "ret_from_sys_call@197": [],
+        "signal_return@228": [
+          "_do_signal"
+        ],
+        "v86_signal_return@239": [
+          "_save_v86_state",
+          "_do_signal"
+        ]
+      }
+    },
+    "assembly/nasm_testsuite": {
+      "assembly/nasm_testsuite/a32offs.asm": {
+        "bar@5": [],
+        "baz@8": [],
+        "foo@4": [],
+        "qux@9": []
+      },
+      "assembly/nasm_testsuite/a64.asm": {
+        "start@2": []
+      },
+      "assembly/nasm_testsuite/absolute.asm": {
+        "init_bar@21": [],
+        "init_foo@5": []
+      },
+      "assembly/nasm_testsuite/aoutso.asm": {
+        ".getgot@56": [
+          "_printf"
+        ],
+        "_lrotate@42": []
+      },
+      "assembly/nasm_testsuite/aouttest.asm": {
+        "_lrotate@42": [
+          "_printf"
+        ]
+      }
+    },
+    "assembly/os_tutorial_x86": {
+      "assembly/os_tutorial_x86/01-bootsector-barebones_boot_sect_simple.asm": {
+        "loop@2": []
+      },
+      "assembly/os_tutorial_x86/05-bootsector-functions-strings_boot_sect_print.asm": {
+        "done@21": [],
+        "print@1": [],
+        "print_nl@27": [],
+        "start@8": []
+      },
+      "assembly/os_tutorial_x86/05-bootsector-functions-strings_boot_sect_print_hex.asm": {
+        "end@36": [
+          "print"
+        ],
+        "hex_loop@12": [],
+        "print_hex@3": [],
+        "step2@24": []
+      },
+      "assembly/os_tutorial_x86/07-bootsector-disk_boot_sect_disk.asm": {
+        "disk_error@30": [
+          "print",
+          "print_nl",
+          "print_hex"
+        ],
+        "disk_load@2": [],
+        "disk_loop@42": [],
+        "sectors_error@38": [
+          "print"
+        ]
+      },
+      "assembly/os_tutorial_x86/08-32bit-print_32bit-print.asm": {
+        "print_string_pm@7": [],
+        "print_string_pm_done@24": [],
+        "print_string_pm_loop@11": []
+      },
+      "assembly/os_tutorial_x86/09-32bit-gdt_32bit-gdt.asm": {
+        "gdt_end@26": []
+      },
+      "assembly/os_tutorial_x86/10-32bit-enter_32bit-main.asm": {
+        "BEGIN_PM@17": [
+          "print_string_pm"
+        ]
+      },
+      "assembly/os_tutorial_x86/10-32bit-enter_32bit-switch.asm": {
+        "init_pm@11": [
+          "BEGIN_PM"
+        ],
+        "switch_to_pm@2": []
+      },
+      "assembly/os_tutorial_x86/13-kernel-barebones_bootsect.asm": {
+        "BEGIN_PM@36": [
+          "print_string_pm",
+          "KERNEL_OFFSET"
+        ],
+        "load_kernel@24": [
+          "print",
+          "print_nl",
+          "disk_load"
+        ]
+      },
+      "assembly/os_tutorial_x86/14-checkpoint_boot_32bit_print.asm": {
+        "print_string_pm@7": [],
+        "print_string_pm_done@24": [],
+        "print_string_pm_loop@11": []
+      },
+      "assembly/os_tutorial_x86/14-checkpoint_boot_bootsect.asm": {
+        "BEGIN_PM@37": [
+          "print_string_pm",
+          "KERNEL_OFFSET"
+        ],
+        "load_kernel@25": [
+          "print",
+          "print_nl",
+          "disk_load"
+        ]
+      },
+      "assembly/os_tutorial_x86/14-checkpoint_boot_disk.asm": {
+        "disk_error@30": [
+          "print",
+          "print_nl",
+          "print_hex"
+        ],
+        "disk_load@2": [],
+        "disk_loop@42": [],
+        "sectors_error@38": [
+          "print"
+        ]
+      },
+      "assembly/os_tutorial_x86/14-checkpoint_boot_gdt.asm": {
+        "gdt_end@26": []
+      }
+    },
+    "assembly/rpi_smartstart_baremetal": {
+      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart32.S": {
+        ".Is_a_Pi1@230": [],
+        ".NoMultiCoreSetup@299": [],
+        ".NotInHypMode@57": [],
+        ".WaitCore1ACK@279": [],
+        ".WaitCore2ACK@287": [],
+        ".WaitCore3ACK@295": [],
+        ".clear_bss@254": [],
+        ".clear_bss_exit@260": [],
+        ".cpu0_exit_multicore_park@169": [],
+        ".free_to_enable_fpu1@127": [],
+        "ARMaddrToGPUaddr@590": [],
+        "CoreExecute@651": [],
+        "CoreExecuteFail@661": [],
+        "DisableInterrupts@573": [],
+        "EL0_Timer_Frequency@737": [],
+        "EL0_Timer_Irq_Setup@762": [],
+        "EL0_Timer_Set@750": [],
+        "EnableInterrupts@559": [],
+        "GET32@722": [],
+        "GPUaddrToARMaddr@608": [],
+        "PUT32@705": [],
+        "RPi_ARM_TO_GPU_Alias@970": [],
+        "RPi_BootAddr@973": [],
+        "RPi_CPUBootMode@979": [],
+        "RPi_CPUCurrentMode@988": [],
+        "RPi_CompileMode@985": [],
+        "RPi_CoresReady@976": [],
+        "RPi_CpuId@982": [],
+        "RPi_FiqFuncAddr@958": [],
+        "RPi_IO_Base_Addr@967": [],
+        "RPi_SmartStartVer@991": [],
+        "RPi_coreCB_PTR@994": [],
+        "SecondarySpin@337": [],
+        "SecondarySpinLoop@343": [],
+        "Unknown_Block@117": [],
+        "Unknown_Block@150": [],
+        "Unknown_Block@159": [],
+        "Unknown_Block@171": [],
+        "Unknown_Block@179": [],
+        "Unknown_Block@186": [],
+        "Unknown_Block@193": [],
+        "Unknown_Block@199": [],
+        "Unknown_Block@240": [],
+        "Unknown_Block@249": [],
+        "Unknown_Block@263": [],
+        "Unknown_Block@301": [],
+        "Unknown_Block@33": [],
+        "Unknown_Block@40": [],
+        "Unknown_Block@60": [],
+        "Unknown_Block@786": [],
+        "_isr_Table@314": [],
+        "_start@31": [],
+        "atags@359": [],
+        "core2_stack_setup@82": [],
+        "core3_stack_setup@88": [],
+        "enable_mmu_tables@870": [],
+        "fiq_handler_stub@518": [],
+        "getCoreID@627": [],
+        "hang@304": [],
+        "irq_handler_stub@505": [],
+        "isARM6@634": [],
+        "machid@358": [],
+        "mbox@357": [],
+        "no_fiqset@535": [],
+        "semaphore_give@944": [],
+        "semaphore_take@922": [],
+        "setFiqFuncAddress@681": [],
+        "set_svc_stack@92": [],
+        "swi_handler_stub@483": [],
+        "taskInitialiseStack@817": [],
+        "xStartFirstTask@792": []
+      },
+      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart64.S": {
+        ".WaitCore1ACK@208": [],
+        ".WaitCore2ACK@218": [],
+        ".WaitCore3ACK@228": [],
+        "ARMaddrToGPUaddr@739": [],
+        "CoreExecute@626": [],
+        "CoreExecuteFail@639": [],
+        "DisableFIQ@573": [],
+        "DisableInterrupts@549": [],
+        "EL0_Timer_Frequency@687": [],
+        "EL0_Timer_Irq_Setup@713": [],
+        "EL0_Timer_Set@699": [],
+        "EnableFIQ@561": [],
+        "EnableInterrupts@537": [],
+        "GET32@668": [],
+        "GPUaddrToARMaddr@753": [],
+        "PUT32@656": [],
+        "RPi_ARM_TO_GPU_Alias@1011": [],
+        "RPi_BootAddr@1014": [],
+        "RPi_CPUBootMode@1020": [],
+        "RPi_CompileMode@1026": [],
+        "RPi_CoresReady@1017": [],
+        "RPi_CpuId@1023": [],
+        "RPi_FiqFuncAddr@999": [],
+        "RPi_IO_Base_Addr@1008": [],
+        "RPi_SmartStartVer@1029": [],
+        "RPi_coreCB_PTR@1033": [],
+        "StartSecondarySpin@248": [],
+        "VectorTable@503": [],
+        "_start@51": [],
+        "cpu0_exit_multicore_park@184": [],
+        "enable_mmu_tables@928": [],
+        "exit_el1@164": [],
+        "fiq_handler_stub@449": [],
+        "getCoreID@613": [],
+        "getDAIF@585": [],
+        "getSP@786": [],
+        "hang@241": [],
+        "irq_handler_stub@421": [],
+        "multicore_start@85": [],
+        "no_fiqset@471": [],
+        "semaphore_give@988": [],
+        "semaphore_take@968": [],
+        "setDAIF@597": [],
+        "setFiqFuncAddress@770": [],
+        "set_stacks@105": [],
+        "swi_handler_stub@398": [],
+        "taskInitialiseStack@813": [],
+        "xStartFirstTask@802": []
+      },
+      "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart32.S": {
+        ".Is_a_Pi1@272": [],
+        ".NoMultiCoreSetup@341": [],
+        ".NotInHypMode@99": [],
+        ".WaitCore1ACK@321": [],
+        ".WaitCore2ACK@329": [],
+        ".WaitCore3ACK@337": [],
+        ".clear_bss@296": [],
+        ".clear_bss_exit@302": [],
+        ".cpu0_exit_multicore_park@211": [],
+        ".free_to_enable_fpu1@169": [],
+        "ARMaddrToGPUaddr@515": [],
+        "CoreExecute@556": [],
+        "CoreExecuteFail@566": [],
+        "DisableInterrupts@498": [],
+        "EnableInterrupts@484": [],
+        "GPUaddrToARMaddr@533": [],
+        "RPi_ARM_TO_GPU_Alias@640": [],
+        "RPi_BootAddr@643": [],
+        "RPi_CPUBootMode@649": [],
+        "RPi_CPUCurrentMode@658": [],
+        "RPi_CompileMode@655": [],
+        "RPi_CoresReady@646": [],
+        "RPi_CpuId@652": [],
+        "RPi_FiqFuncAddr@628": [],
+        "RPi_IO_Base_Addr@637": [],
+        "RPi_IrqFuncAddr@625": [],
+        "RPi_SmartStartVer@661": [],
+        "SecondarySpin@377": [],
+        "SecondarySpinLoop@383": [],
+        "Unknown_Block@102": [],
+        "Unknown_Block@159": [],
+        "Unknown_Block@192": [],
+        "Unknown_Block@201": [],
+        "Unknown_Block@213": [],
+        "Unknown_Block@221": [],
+        "Unknown_Block@228": [],
+        "Unknown_Block@235": [],
+        "Unknown_Block@241": [],
+        "Unknown_Block@282": [],
+        "Unknown_Block@291": [],
+        "Unknown_Block@305": [],
+        "Unknown_Block@343": [],
+        "Unknown_Block@75": [],
+        "Unknown_Block@82": [],
+        "_isr_Table@354": [],
+        "_start@73": [],
+        "atags@399": [],
+        "core2_stack_setup@124": [],
+        "core3_stack_setup@130": [],
+        "fiq_handler_stub@445": [],
+        "hang@346": [],
+        "irq_handler_stub@412": [],
+        "machid@398": [],
+        "mbox@397": [],
+        "no_fiqset@462": [],
+        "no_irqset@429": [],
+        "setFiqFuncAddress@608": [],
+        "setIrqFuncAddress@587": [],
+        "set_svc_stack@134": []
+      },
+      "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart64.S": {
+        ".WaitCore1ACK@203": [],
+        ".WaitCore2ACK@213": [],
+        ".WaitCore3ACK@223": [],
+        "ARMaddrToGPUaddr@486": [],
+        "CoreExecute@421": [],
+        "CoreExecuteFail@436": [],
+        "DisableInterrupts@404": [],
+        "EnableInterrupts@392": [],
+        "GET32@465": [],
+        "GPUaddrToARMaddr@505": [],
+        "PUT32@453": [],
+        "RPi_ARM_TO_GPU_Alias@578": [],
+        "RPi_BootAddr@581": [],
+        "RPi_CPUBootMode@587": [],
+        "RPi_CompileMode@593": [],
+        "RPi_CoresReady@584": [],
+        "RPi_CpuId@590": [],
+        "RPi_FiqFuncAddr@566": [],
+        "RPi_IO_Base_Addr@575": [],
+        "RPi_IrqFuncAddr@564": [],
+        "RPi_SmartStartVer@596": [],
+        "StartSecondarySpin@243": [],
+        "VectorTable@358": [],
+        "_start@46": [],
+        "cpu0_exit_multicore_park@179": [],
+        "exit_el1@159": [],
+        "fiq_handler_stub@315": [],
+        "hang@236": [],
+        "irq_handler_stub@271": [],
+        "multicore_start@80": [],
+        "no_fiqset@332": [],
+        "no_irqset@290": [],
+        "setFiqFuncAddress@548": [],
+        "setIrqFuncAddress@527": [],
+        "set_stacks@100": []
+      },
+      "assembly/rpi_smartstart_baremetal/Core3Interrupt_SmartStart64.S": {
+        ".WaitCore1ACK@209": [],
+        ".WaitCore2ACK@219": [],
+        ".WaitCore3ACK@229": [],
+        "ARMaddrToGPUaddr@494": [],
+        "CoreExecute@430": [],
+        "CoreExecuteFail@445": [],
+        "DisableInterrupts@414": [],
+        "EnableInterrupts@402": [],
+        "GET32@473": [],
+        "GPUaddrToARMaddr@513": [],
+        "PUT32@461": [],
+        "RPi_ARM_TO_GPU_Alias@586": [],
+        "RPi_BootAddr@589": [],
+        "RPi_CPUBootMode@595": [],
+        "RPi_CompileMode@601": [],
+        "RPi_CoresReady@592": [],
+        "RPi_CpuId@598": [],
+        "RPi_FiqFuncAddr@574": [],
+        "RPi_IO_Base_Addr@583": [],
+        "RPi_IrqFuncAddr@572": [],
+        "RPi_SmartStartVer@604": [],
+        "StartSecondarySpin@250": [],
+        "VectorTable@368": [],
+        "_start@46": [],
+        "cpu0_exit_multicore_park@184": [],
+        "exit_el1@164": [],
+        "fiq_handler_stub@325": [],
+        "hang@242": [],
+        "irq_handler_stub@281": [],
+        "multicore_start@93": [],
+        "no_fiqset@342": [],
+        "no_irqset@300": [],
+        "secondary_spin@256": [],
+        "setFiqFuncAddress@556": [],
+        "setIrqFuncAddress@535": [],
+        "set_stacks@113": []
+      },
+      "assembly/rpi_smartstart_baremetal/FreeRTOSv10.1.1_loader_RaspberryPi_SmartStart32.S": {
+        ".Is_a_Pi1@272": [],
+        ".NoMultiCoreSetup@341": [],
+        ".NotInHypMode@102": [],
+        ".WaitCore1ACK@321": [],
+        ".WaitCore2ACK@329": [],
+        ".WaitCore3ACK@337": [],
+        ".clear_bss@296": [],
+        ".clear_bss_exit@302": [],
+        ".cpu0_exit_multicore_park@214": [],
+        ".free_to_enable_fpu1@172": [],
+        "ARMaddrToGPUaddr@637": [],
+        "CoreExecute@688": [],
+        "CoreExecuteFail@698": [],
+        "DisableFIQ@603": [],
+        "DisableInterrupts@585": [],
+        "EnableFIQ@594": [],
+        "EnableInterrupts@576": [],
+        "GET32@746": [],
+        "GPUaddrToARMaddr@651": [],
+        "PUT32@734": [],
+        "RPi_ARM_TO_GPU_Alias@786": [],
+        "RPi_BootAddr@789": [],
+        "RPi_CPUBootMode@795": [],
+        "RPi_CPUCurrentMode@804": [],
+        "RPi_CompileMode@801": [],
+        "RPi_CoresReady@792": [],
+        "RPi_CpuId@798": [],
+        "RPi_FiqFuncAddr@774": [],
+        "RPi_IO_Base_Addr@783": [],
+        "RPi_SmartStartVer@807": [],
+        "SecondarySpin@379": [],
+        "SecondarySpinLoop@385": [],
+        "Unknown_Block@105": [],
+        "Unknown_Block@162": [],
+        "Unknown_Block@195": [],
+        "Unknown_Block@204": [],
+        "Unknown_Block@216": [],
+        "Unknown_Block@224": [],
+        "Unknown_Block@231": [],
+        "Unknown_Block@238": [],
+        "Unknown_Block@244": [],
+        "Unknown_Block@282": [],
+        "Unknown_Block@291": [],
+        "Unknown_Block@305": [],
+        "Unknown_Block@343": [],
+        "Unknown_Block@78": [],
+        "Unknown_Block@85": [],
+        "_isr_Table@356": [],
+        "_start@76": [],
+        "atags@401": [],
+        "core2_stack_setup@127": [],
+        "core3_stack_setup@133": [],
+        "fiq_handler_stub@542": [],
+        "getCoreID@669": [],
+        "getDAIF@612": [],
+        "hang@346": [],
+        "irq_handler_stub@483": [],
+        "isARM6@676": [],
+        "machid@400": [],
+        "mbox@399": [],
+        "no_fiqset@559": [],
+        "restore_context@761": [],
+        "setDAIF@622": [],
+        "setFiqFuncAddress@714": [],
+        "set_svc_stack@137": [],
+        "swi_handler_stub@512": []
+      },
+      "assembly/rpi_smartstart_baremetal/FreeRTOSv10.1.1_loader_RaspberryPi_SmartStart64.S": {
+        ".WaitCore1ACK@206": [],
+        ".WaitCore2ACK@216": [],
+        ".WaitCore3ACK@226": [],
+        "ARMaddrToGPUaddr@691": [],
+        "CoreExecute@629": [],
+        "CoreExecuteFail@644": [],
+        "DisableFIQ@576": [],
+        "DisableInterrupts@552": [],
+        "EnableFIQ@564": [],
+        "EnableInterrupts@540": [],
+        "GET32@674": [],
+        "GPUaddrToARMaddr@705": [],
+        "PUT32@662": [],
+        "RPi_ARM_TO_GPU_Alias@775": [],
+        "RPi_BootAddr@778": [],
+        "RPi_CPUBootMode@784": [],
+        "RPi_CompileMode@790": [],
+        "RPi_CoresReady@781": [],
+        "RPi_CpuId@787": [],
+        "RPi_FiqFuncAddr@763": [],
+        "RPi_IO_Base_Addr@772": [],
+        "RPi_SmartStartVer@793": [],
+        "StartSecondarySpin@246": [],
+        "VectorTable@506": [],
+        "_start@49": [],
+        "cpu0_exit_multicore_park@182": [],
+        "exit_el1@162": [],
+        "fiq_handler_stub@454": [],
+        "getCoreID@616": [],
+        "getDAIF@588": [],
+        "getSP@738": [],
+        "hang@239": [],
+        "irq_handler_stub@423": [],
+        "multicore_start@83": [],
+        "no_fiqset@476": [],
+        "restore_context@749": [],
+        "setDAIF@600": [],
+        "setFiqFuncAddress@722": [],
+        "set_stacks@103": [],
+        "swi_handler_stub@402": []
+      },
+      "assembly/rpi_smartstart_baremetal/Multicore_SmartStart32.S": {
+        ".At2ndAddress@291": [],
+        ".NoMultiCoreSetup@356": [],
+        ".NoTimerIrq@546": [],
+        ".NotInHypMode@115": [],
+        ".WaitCore1ACK@339": [],
+        ".WaitCore2ACK@346": [],
+        ".WaitCore3ACK@352": [],
+        ".autodetect_done@299": [],
+        ".clear_bss@316": [],
+        ".clear_bss_exit@322": [],
+        ".cpu0_exit_multicore_park@209": [],
+        ".free_to_enable_fpu1@169": [],
+        ".not_at_address_1@276": [],
+        ".pi_detect_fail@285": [],
+        "ARMaddrToGPUaddr@483": [],
+        "CoreExecute@430": [],
+        "CoreExecuteFail@442": [],
+        "DisableInterrupts@424": [],
+        "EnableInterrupts@419": [],
+        "GPUaddrToARMaddr@505": [],
+        "RPi_BootAddr@595": [],
+        "RPi_BusAlias@75": [],
+        "RPi_CPUBootMode@601": [],
+        "RPi_CPUCurrentMode@80": [],
+        "RPi_CompileMode@607": [],
+        "RPi_CoresReady@598": [],
+        "RPi_CpuId@604": [],
+        "RPi_Heap@83": [],
+        "RPi_IO_Base_Addr@592": [],
+        "RPi_TimerIrqAddr@612": [],
+        "SecondarySpin@390": [],
+        "SecondarySpinLoop@397": [],
+        "_irq_handler_stub@517": [],
+        "_isr_Table@366": [],
+        "_sbrk@571": [],
+        "_start@90": [],
+        "atags@414": [],
+        "hang@361": [],
+        "machid@413": [],
+        "mbox@412": [],
+        "multicore_start@100": [],
+        "no_irqset@555": [],
+        "setTimerIrqAddress@456": [],
+        "set_svc_stack@142": []
+      },
+      "assembly/rpi_smartstart_baremetal/Multicore_SmartStart64.S": {
+        ".TimerIrqNotPending@388": [],
+        ".WaitCore1ACK@189": [],
+        ".WaitCore2ACK@199": [],
+        ".WaitCore3ACK@209": [],
+        "ARMaddrToGPUaddr@318": [],
+        "CoreExecute@263": [],
+        "CoreExecuteFail@278": [],
+        "DisableInterrupts@258": [],
+        "EnableInterrupts@253": [],
+        "GPUaddrToARMaddr@337": [],
+        "RPi_BootAddr@464": [],
+        "RPi_CPUBootMode@470": [],
+        "RPi_CompileMode@476": [],
+        "RPi_CoresReady@467": [],
+        "RPi_CpuId@473": [],
+        "RPi_IO_Base_Addr@461": [],
+        "RPi_TimerIrqAddr@481": [],
+        "StartSecondarySpin@233": [],
+        "VectorTable@429": [],
+        "_start@40": [],
+        "cpu0_exit_multicore_park@159": [],
+        "exit_el1@146": [],
+        "hang@222": [],
+        "irq_handler@349": [],
+        "multicore_start@77": [],
+        "no_irqset@396": [],
+        "secondary_spin@239": [],
+        "setTimerIrqAddress@293": [],
+        "set_stacks@97": []
+      },
+      "assembly/rpi_smartstart_baremetal/SimpleSched_SmartStart32.S": {
+        ".At2ndAddress@240": [],
+        ".NoMultiCoreSetup@309": [],
+        ".NoTimerIrq@400": [],
+        ".NotInHypMode@58": [],
+        ".WaitCore1ACK@289": [],
+        ".WaitCore2ACK@297": [],
+        ".WaitCore3ACK@305": [],
+        ".autodetect_done@248": [],
+        ".clear_bss@265": [],
+        ".clear_bss_exit@271": [],
+        ".cpu0_exit_multicore_park@156": [],
+        ".free_to_enable_fpu1@116": [],
+        ".not_at_address_1@225": [],
+        ".pi_detect_fail@234": [],
+        "ARMaddrToGPUaddr@503": [],
+        "CoreExecute@572": [],
+        "CoreExecuteFail@582": [],
+        "DisableInterrupts@486": [],
+        "EnableInterrupts@472": [],
+        "GET32@551": [],
+        "GPUaddrToARMaddr@521": [],
+        "PUT32@539": [],
+        "RPi_BootAddr@439": [],
+        "RPi_BusAlias@425": [],
+        "RPi_CPUBootMode@445": [],
+        "RPi_CPUCurrentMode@454": [],
+        "RPi_CompileMode@451": [],
+        "RPi_CoresReady@442": [],
+        "RPi_CpuId@448": [],
+        "RPi_IO_Base_Addr@436": [],
+        "RPi_TimerIrqAddr@427": [],
+        "SecondarySpin@345": [],
+        "SecondarySpinLoop@351": [],
+        "Unknown_Block@106": [],
+        "Unknown_Block@137": [],
+        "Unknown_Block@146": [],
+        "Unknown_Block@158": [],
+        "Unknown_Block@166": [],
+        "Unknown_Block@173": [],
+        "Unknown_Block@180": [],
+        "Unknown_Block@186": [],
+        "Unknown_Block@204": [],
+        "Unknown_Block@213": [],
+        "Unknown_Block@251": [],
+        "Unknown_Block@260": [],
+        "Unknown_Block@273": [],
+        "Unknown_Block@311": [],
+        "Unknown_Block@35": [],
+        "Unknown_Block@60": [],
+        "_irq_handler_stub@376": [],
+        "_isr_Table@322": [],
+        "_start@33": [],
+        "atags@368": [],
+        "core2_stack_setup@80": [],
+        "core3_stack_setup@85": [],
+        "hang@314": [],
+        "machid@367": [],
+        "mbox@366": [],
+        "multicore_start@43": [],
+        "no_irqset@409": [],
+        "setTimerIrqAddress@603": [],
+        "set_svc_stack@89": []
+      }
+    },
+    "assembly/x86_bare_metal": {
+      "assembly/x86_bare_metal/apm_shutdown2.S": {
+        ".disconnect_error@27": [],
+        ".no_error@31": [],
+        "APM_error@63": []
+      },
+      "assembly/x86_bare_metal/bios_carriage_return.S": {
+        "BEGIN@4": []
+      },
+      "assembly/x86_bare_metal/bios_detect_memory.S": {
+        "BEGIN@4": [
+          "do_e820"
+        ],
+        "do_e820.e820f@66": [],
+        "do_e820.e820lp@44": [],
+        "do_e820.failed@70": [],
+        "do_e820.jmpin@51": [],
+        "do_e820.notext@57": [],
+        "do_e820.skipent@63": [],
+        "do_e820@29": [],
+        "output@74": []
+      },
+      "assembly/x86_bare_metal/bios_disk_load.S": {
+        "BEGIN@4": [],
+        "stage2@50": []
+      },
+      "assembly/x86_bare_metal/bios_disk_load2.S": {
+        "BEGIN@4": [],
+        "STAGE2@6": [],
+        "sector3@10": []
+      },
+      "assembly/x86_bare_metal/bios_hello_world.S": {
+        "BEGIN@5": [],
+        "halt@14": [],
+        "loop@8": []
+      },
+      "assembly/x86_bare_metal/bios_initial_state.S": {
+        "STAGE2@55": [],
+        "after_data@40": []
+      },
+      "assembly/x86_bare_metal/bios_keyboard_loop.S": {
+        "start@5": []
+      },
+      "assembly/x86_bare_metal/bios_newline.S": {
+        "BEGIN@4": []
+      },
+      "assembly/x86_bare_metal/bios_pixel.S": {
+        "BEGIN@4": [],
+        "end@28": [],
+        "start@8": []
+      },
+      "assembly/x86_bare_metal/bios_pixel_line.S": {
+        "BEGIN@4": [],
+        "end@18": [],
+        "start@9": []
+      },
+      "assembly/x86_bare_metal/bios_serial.S": {
+        "BEGIN@5": [],
+        "halt@23": [],
+        "loop@15": []
+      },
+      "assembly/x86_bare_metal/bios_sleep.S": {
+        "BEGIN@4": [],
+        "infinite@10": [],
+        "one_sec@13": []
+      },
+      "assembly/x86_bare_metal/c_hello_world_entry.S": {
+        ".setcs@6": [
+          "main"
+        ],
+        "mystart@4": []
+      }
+    },
+    "assembly/xv6_x86_kernel": {
+      "assembly/xv6_x86_kernel/bootasm.S": {
+        "gdt@80": [],
+        "seta20.1@23": [],
+        "seta20.2@31": [],
+        "spin@75": [],
+        "start32@54": [
+          "bootmain"
+        ],
+        "start@12": []
+      },
+      "assembly/xv6_x86_kernel/entry.S": {
+        "entry@45": []
+      },
+      "assembly/xv6_x86_kernel/entryother.S": {
+        "gdt@84": [],
+        "spin@80": [],
+        "start32@48": [],
+        "start@24": []
+      },
+      "assembly/xv6_x86_kernel/initcode.S": {
+        "exit@18": [],
+        "start@10": []
+      },
+      "assembly/xv6_x86_kernel/swtch.S": {
+        "swtch@10": []
+      },
+      "assembly/xv6_x86_kernel/trapasm.S": {
+        "alltraps@5": [
+          "trap"
+        ],
+        "trapret@25": []
+      },
+      "assembly/xv6_x86_kernel/usys.S": {
+        "name@6": []
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "assembly"
+}

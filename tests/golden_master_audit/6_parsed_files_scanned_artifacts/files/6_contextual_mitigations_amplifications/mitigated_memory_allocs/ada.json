@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "ada/alire": {
+      "ada/alire/alire-directories.adb": "1 instances",
+      "ada/alire/alire-roots.adb": "1 instances",
+      "ada/alire/alire-roots.ads": "3 instances"
+    },
+    "ada/functional": {
+      "ada/functional/functional-scoped.ads": "2 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "ada"
+}

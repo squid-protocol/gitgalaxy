@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": []
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": [],
+      "matlab/eeglab/eeg_eval.m": [],
+      "matlab/eeglab/eeglab.m": [],
+      "matlab/eeglab/eegobj.m": [],
+      "matlab/eeglab/pop_loadset.m": [],
+      "matlab/eeglab/runica.m": [],
+      "matlab/eeglab/supergui.m": []
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": [],
+      "matlab/fieldtrip_core/ft_analysispipeline.m": [],
+      "matlab/fieldtrip_core/ft_annotate.m": [],
+      "matlab/fieldtrip_core/ft_anonymizedata.m": [],
+      "matlab/fieldtrip_core/ft_appenddata.m": [],
+      "matlab/fieldtrip_core/ft_appendfreq.m": [],
+      "matlab/fieldtrip_core/ft_appendlayout.m": [],
+      "matlab/fieldtrip_core/ft_appendsens.m": [],
+      "matlab/fieldtrip_core/ft_appendsource.m": [],
+      "matlab/fieldtrip_core/ft_appendspike.m": [],
+      "matlab/fieldtrip_core/ft_appendtimelock.m": []
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": [],
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": [],
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": [],
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": [],
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": [],
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": [],
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": [],
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": [],
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": [],
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": [],
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": [],
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": [],
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "matlab"
+}

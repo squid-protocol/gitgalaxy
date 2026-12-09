@@ -1,0 +1,74 @@
+{
+  "groups": {
+    "rexx": {
+      "rexx/PROVENANCE.md": "utf-8",
+      "rexx/SOURCES.md": "utf-8"
+    },
+    "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": "utf-8",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": "utf-8"
+    },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_cust1.rexx": "utf-8",
+      "rexx/genapp_rexx/base_exec_mac1.rexx": "utf-8"
+    },
+    "rexx/hercules_390_hyperion": {
+      "rexx/hercules_390_hyperion/COPYRIGHT": "utf-8",
+      "rexx/hercules_390_hyperion/sample.rexx": "utf-8"
+    },
+    "rexx/hercules_hyperion": {
+      "rexx/hercules_hyperion/COPYRIGHT": "utf-8",
+      "rexx/hercules_hyperion/cmpsc.rexx": "utf-8",
+      "rexx/hercules_hyperion/hbasic1.rexx": "utf-8",
+      "rexx/hercules_hyperion/hcommand.rexx": "utf-8",
+      "rexx/hercules_hyperion/hexecio.rexx": "utf-8",
+      "rexx/hercules_hyperion/hlinein.rexx": "utf-8",
+      "rexx/hercules_hyperion/hrecurs.rexx": "utf-8"
+    },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/LICENSE.md": "utf-8",
+      "rexx/ibm_z_zos/bpxget.rexx": "utf-8",
+      "rexx/ibm_z_zos/bpxput.rexx": "utf-8",
+      "rexx/ibm_z_zos/bpxwtabs.rexx": "utf-8",
+      "rexx/ibm_z_zos/colonies.rexx": "utf-8",
+      "rexx/ibm_z_zos/devinfo.rexx": "utf-8",
+      "rexx/ibm_z_zos/domchk.rexx": "utf-8",
+      "rexx/ibm_z_zos/ftpget.rexx": "utf-8",
+      "rexx/ibm_z_zos/i.rexx": "utf-8",
+      "rexx/ibm_z_zos/jobwait.rexx": "utf-8",
+      "rexx/ibm_z_zos/rangelks.rexx": "utf-8",
+      "rexx/ibm_z_zos/rangelks2.rexx": "utf-8",
+      "rexx/ibm_z_zos/which.rexx": "utf-8",
+      "rexx/ibm_z_zos/wjsacl.rexx": "utf-8",
+      "rexx/ibm_z_zos/wjscrck.rexx": "utf-8",
+      "rexx/ibm_z_zos/wjsdvino.rexx": "utf-8",
+      "rexx/ibm_z_zos/wjssh.rexx": "utf-8",
+      "rexx/ibm_z_zos/wjssmfr.rexx": "utf-8",
+      "rexx/ibm_z_zos/wjsst92.rexx": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "rexx"
+}

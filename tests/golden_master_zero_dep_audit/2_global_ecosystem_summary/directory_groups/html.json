@@ -1,0 +1,313 @@
+{
+  "items": {
+    "html": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "html/angular_adev_templates": {
+      "avg_exposures": {
+        "api_exposure": 2.6,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 5,
+      "total_mass": 0.12
+    },
+    "html/baseline": {
+      "avg_exposures": {
+        "api_exposure": 4.56,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 2,
+      "total_mass": 0.05
+    },
+    "html/cesium_sandcastle": {
+      "avg_exposures": {
+        "api_exposure": 5.17,
+        "churn": 0.0,
+        "cognitive_load": 3.92,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 10.0,
+        "safety_score": 20.82,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 40.0,
+        "state_flux": 15.5,
+        "tech_debt": 0.0,
+        "verification": 1.84
+      },
+      "file_count": 5,
+      "total_mass": 22.64
+    },
+    "html/cpython_jinja": {
+      "avg_exposures": {
+        "api_exposure": 8.27,
+        "churn": 0.0,
+        "cognitive_load": 6.27,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 25.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 37.5,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.73
+      },
+      "file_count": 4,
+      "total_mass": 5.65
+    },
+    "html/html5_boilerplate": {
+      "avg_exposures": {
+        "api_exposure": 5.8,
+        "churn": 0.0,
+        "cognitive_load": 1.64,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 40.0,
+        "safety_score": 20.8,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 40.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.85
+      },
+      "file_count": 5,
+      "total_mass": 1.08
+    },
+    "html/jquery_test_fixtures": {
+      "avg_exposures": {
+        "api_exposure": 4.83,
+        "churn": 0.0,
+        "cognitive_load": 6.57,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 14.29,
+        "safety_score": 15.98,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 42.86,
+        "state_flux": 14.28,
+        "tech_debt": 0.0,
+        "verification": 1.98
+      },
+      "file_count": 7,
+      "total_mass": 1.39
+    },
+    "html/odoo_mako": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 37.5,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.72
+      },
+      "file_count": 4,
+      "total_mass": 17.24
+    },
+    "html/playwright_dom_fixtures": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 6.86,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 16.67,
+        "safety_score": 26.89,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 30.96,
+        "tech_debt": 0.0,
+        "verification": 2.31
+      },
+      "file_count": 6,
+      "total_mass": 0.12
+    },
+    "html/polyglot_emscripten": {
+      "avg_exposures": {
+        "api_exposure": 1.76,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.15
+      },
+      "file_count": 2,
+      "total_mass": 5.58
+    },
+    "html/polyglot_odoo": {
+      "avg_exposures": {
+        "api_exposure": 6.74,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 21.18,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.15
+      },
+      "file_count": 2,
+      "total_mass": 17.5
+    },
+    "html/polyglot_vscode": {
+      "avg_exposures": {
+        "api_exposure": 2.79,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.15
+      },
+      "file_count": 2,
+      "total_mass": 1.03
+    },
+    "html/revealjs_decks": {
+      "avg_exposures": {
+        "api_exposure": 5.67,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 20.19,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 3.09,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 5,
+      "total_mass": 0.93
+    },
+    "html/threejs_shader_examples": {
+      "avg_exposures": {
+        "api_exposure": 7.09,
+        "churn": 0.0,
+        "cognitive_load": 43.16,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 66.6,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 100.0,
+        "tech_debt": 0.0,
+        "verification": 2.34
+      },
+      "file_count": 5,
+      "total_mass": 0.32
+    },
+    "html/vscode_webviews": {
+      "avg_exposures": {
+        "api_exposure": 4.35,
+        "churn": 0.0,
+        "cognitive_load": 22.78,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 16.67,
+        "safety_score": 27.05,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 41.67,
+        "state_flux": 36.0,
+        "tech_debt": 0.0,
+        "verification": 14.87
+      },
+      "file_count": 6,
+      "total_mass": 1.48
+    },
+    "html/wordpress_blocks": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 37.5,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.72
+      },
+      "file_count": 4,
+      "total_mass": 7.73
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "html"
+}

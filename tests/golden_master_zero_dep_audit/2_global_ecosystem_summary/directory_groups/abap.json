@@ -1,0 +1,104 @@
+{
+  "items": {
+    "abap": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "abap/abap2xlsx": {
+      "avg_exposures": {
+        "api_exposure": 0.94,
+        "churn": 0.0,
+        "cognitive_load": 27.74,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 82.35,
+        "safety_score": 43.92,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 61.53,
+        "tech_debt": 6.54,
+        "verification": 15.78
+      },
+      "file_count": 17,
+      "total_mass": 1526.16
+    },
+    "abap/abapGit": {
+      "avg_exposures": {
+        "api_exposure": 0.57,
+        "churn": 0.0,
+        "cognitive_load": 31.49,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 75.0,
+        "safety_score": 44.48,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 71.28,
+        "tech_debt": 14.39,
+        "verification": 41.17
+      },
+      "file_count": 8,
+      "total_mass": 1771.44
+    },
+    "abap/abapgit_objects_core": {
+      "avg_exposures": {
+        "api_exposure": 1.1,
+        "churn": 0.0,
+        "cognitive_load": 18.86,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 80.0,
+        "safety_score": 44.95,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 61.59,
+        "tech_debt": 22.79,
+        "verification": 33.39
+      },
+      "file_count": 10,
+      "total_mass": 1031.06
+    },
+    "abap/abapgit_ui_pages": {
+      "avg_exposures": {
+        "api_exposure": 0.9,
+        "churn": 0.0,
+        "cognitive_load": 37.44,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 60.32,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 90.64,
+        "tech_debt": 30.95,
+        "verification": 56.71
+      },
+      "file_count": 10,
+      "total_mass": 1939.8
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "abap"
+}

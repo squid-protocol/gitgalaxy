@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "sql/baseline": {
+      "sql/baseline/schema.php": {
+        "install_network@980": 1,
+        "populate_network@1008": 4,
+        "populate_network_meta@1234": 3,
+        "populate_options@362": 5,
+        "populate_roles@722": 8,
+        "populate_roles_160@753": 0,
+        "populate_roles_210@845": 0,
+        "populate_roles_230@893": 0,
+        "populate_roles_250@906": 0,
+        "populate_roles_260@919": 0,
+        "populate_roles_270@933": 0,
+        "populate_roles_280@947": 0,
+        "populate_roles_300@960": 0,
+        "populate_site_meta@1388": 2,
+        "wp_get_db_schema@36": 0
+      }
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/tables.sql": {
+        "ts2_page_text@32": 0,
+        "ts2_page_text@44": 1,
+        "ts2_page_title@15": 0,
+        "ts2_page_title@27": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Fan Out"
+  ],
+  "shard": "sql"
+}

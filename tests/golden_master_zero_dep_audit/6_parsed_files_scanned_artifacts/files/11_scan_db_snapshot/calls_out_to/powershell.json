@@ -1,0 +1,3789 @@
+{
+  "groups": {
+    "powershell/PowerToys": {
+      "powershell/PowerToys/Build-Awake.ps1": {
+        "Find-MSBuild@234": [
+          "Test-Path",
+          "Join-Path"
+        ],
+        "Get-ElapsedTime@108": [
+          "Get-Date",
+          "Round",
+          "Floor"
+        ],
+        "Invoke-BuildWithSpinner@263": [
+          "Get-Date",
+          "Write-Task",
+          "Write-Host",
+          "New-Object",
+          "new",
+          "IsNullOrEmpty",
+          "AppendLine",
+          "Register-ObjectEvent",
+          "Start",
+          "Out-Null",
+          "BeginOutputReadLine",
+          "BeginErrorReadLine",
+          "Start-Sleep",
+          "WaitForExit",
+          "Unregister-Event",
+          "Remove-Job",
+          "ToString",
+          "Round",
+          "Write-TaskStatus",
+          "Split-Path",
+          "Write-BuildTree"
+        ],
+        "Write-BuildTree@153": [
+          "Write-Host"
+        ],
+        "Write-ErrorBox@211": [
+          "Write-Host"
+        ],
+        "Write-Header@117": [
+          "Write-Host"
+        ],
+        "Write-Phase@124": [
+          "Write-Host"
+        ],
+        "Write-SuccessBox@164": [
+          "Write-Host",
+          "Substring"
+        ],
+        "Write-Task@131": [
+          "Write-Host"
+        ],
+        "Write-TaskStatus@138": [
+          "Write-Host"
+        ]
+      },
+      "powershell/PowerToys/BuildSparsePackage.ps1": {
+        "Find-WindowsSDKTool@45": [
+          "Get-ChildItem",
+          "Sort-Object",
+          "Select-Object",
+          "Write-BuildLog"
+        ],
+        "Stop-FileProcesses@99": [
+          "Write-Verbose"
+        ],
+        "Test-CertificateValidity@75": [
+          "Test-Path",
+          "Get-Content",
+          "Trim",
+          "Get-Item",
+          "Get-Date"
+        ],
+        "Write-BuildLog@90": [
+          "ContainsKey",
+          "Write-Host",
+          "Get-Date"
+        ]
+      },
+      "powershell/PowerToys/Capture-MonitorLayout.ps1": {
+        "Capture-MonitorLayout@174": [
+          "Write-Host",
+          "Get-MonitorDPI",
+          "Round",
+          "Get-Date",
+          "ConvertTo-Json",
+          "Set-Content"
+        ],
+        "Get-MonitorDPI@69": [
+          "Add-Type",
+          "New-Object",
+          "MonitorFromPoint",
+          "GetDpiForMonitor",
+          "Write-Verbose",
+          "GetDC",
+          "GetDeviceCaps",
+          "ReleaseDC",
+          "Write-Warning"
+        ]
+      },
+      "powershell/PowerToys/Check preview handler registration.ps1": {
+        "PublicStaticVoidMain@8": [
+          "WriteMyProgress",
+          "New-Object",
+          "Get-ItemPropertyValue",
+          "ResolveHandlerGUIDtoName",
+          "Add",
+          "Clear-Variable",
+          "Format-Table"
+        ],
+        "ResolveHandlerGUIDtoName@31": [],
+        "WriteMyProgress@39": [
+          "Write-Progress"
+        ]
+      },
+      "powershell/PowerToys/Invoke-WinMdQuery.ps1": {
+        "Get-CachedProjects@89": [
+          "Join-Path",
+          "Test-Path",
+          "Get-ChildItem",
+          "ForEach-Object"
+        ],
+        "Get-EnumValues@450": [
+          "Write-Error",
+          "LastIndexOf",
+          "Substring",
+          "Replace",
+          "Resolve-ProjectManifest",
+          "Get-PackageCacheDirs",
+          "Join-Path",
+          "Test-Path",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "Where-Object",
+          "Write-Output",
+          "ForEach-Object"
+        ],
+        "Get-MatchScore@405": [
+          "Trim",
+          "ToCharArray",
+          "Where-Object",
+          "IsUpper",
+          "Test-FuzzySubsequence"
+        ],
+        "Get-MembersOfType@269": [
+          "Write-Error",
+          "LastIndexOf",
+          "Substring",
+          "Replace",
+          "Resolve-ProjectManifest",
+          "Get-PackageCacheDirs",
+          "Join-Path",
+          "Test-Path",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "Where-Object",
+          "Write-Output"
+        ],
+        "Get-Namespaces@214": [
+          "Resolve-ProjectManifest",
+          "Get-PackageCacheDirs",
+          "Join-Path",
+          "Test-Path",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "Sort-Object",
+          "Where-Object",
+          "ForEach-Object",
+          "Write-Output"
+        ],
+        "Get-PackageCacheDirs@139": [
+          "Join-Path",
+          "Test-Path"
+        ],
+        "Get-TypesInNamespace@236": [
+          "Write-Error",
+          "Resolve-ProjectManifest",
+          "Get-PackageCacheDirs",
+          "Replace",
+          "Join-Path",
+          "Test-Path",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "ContainsKey",
+          "Write-Output"
+        ],
+        "Resolve-ProjectManifest@95": [
+          "Join-Path",
+          "Test-Path",
+          "Write-Error",
+          "Get-ChildItem",
+          "ConvertFrom-Json",
+          "ForEach-Object",
+          "Get-CachedProjects"
+        ],
+        "Search-WinMd@314": [
+          "Write-Error",
+          "Resolve-ProjectManifest",
+          "Get-PackageCacheDirs",
+          "Join-Path",
+          "Test-Path",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "Replace",
+          "Get-MatchScore",
+          "Max",
+          "ContainsKey",
+          "Write-Output",
+          "GetEnumerator",
+          "Sort-Object",
+          "Select-Object",
+          "ForEach-Object"
+        ],
+        "Show-Packages@169": [
+          "Resolve-ProjectManifest",
+          "Write-Output",
+          "Join-Path",
+          "Test-Path",
+          "Get-Content",
+          "ConvertFrom-Json"
+        ],
+        "Show-Projects@153": [
+          "Get-CachedProjects",
+          "Write-Output",
+          "Get-Content",
+          "Join-Path",
+          "ConvertFrom-Json"
+        ],
+        "Show-Stats@185": [
+          "Resolve-ProjectManifest",
+          "Join-Path",
+          "Test-Path",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "Write-Output"
+        ],
+        "Test-FuzzySubsequence@435": [
+          "ToLowerInvariant",
+          "ToCharArray",
+          "IndexOf"
+        ]
+      },
+      "powershell/PowerToys/Update-WinMdCache.ps1": {
+        "Get-WinAppSdkVersionFromDirectoryPackagesProps@48": [
+          "Join-Path",
+          "Test-Path",
+          "Get-Content",
+          "SelectNodes",
+          "Where-Object",
+          "Select-Object",
+          "Write-Verbose"
+        ],
+        "Get-WinAppSdkVersionFromPackagesConfig@69": [
+          "Join-Path",
+          "Test-Path",
+          "Get-Content",
+          "SelectNodes",
+          "Where-Object",
+          "Select-Object",
+          "Write-Verbose"
+        ]
+      },
+      "powershell/PowerToys/UpdateVersions.ps1": {
+        "Add-NuGetSourceAndMapping@77": [
+          "AppendChild",
+          "CreateElement",
+          "SelectSingleNode",
+          "SetAttribute",
+          "SelectNodes",
+          "RemoveChild",
+          "InsertBefore",
+          "HasAttribute",
+          "RemoveAll"
+        ],
+        "Download-ArtifactFromPipeline@144": [
+          "Write-Host",
+          "New-Item",
+          "az",
+          "Write-Warning"
+        ],
+        "Get-NuspecDependencies@186": [
+          "Join-Path",
+          "Get-Random",
+          "Copy-Item",
+          "Expand-Archive",
+          "Remove-Item",
+          "Get-ChildItem",
+          "Select-Object",
+          "Write-Warning",
+          "Get-Content",
+          "Write-Host"
+        ],
+        "Read-FileWithEncoding@48": [
+          "New-Object",
+          "StreamReader",
+          "ReadToEnd",
+          "Close"
+        ],
+        "Resolve-ArtifactBasedDependencies@261": [
+          "Write-Host",
+          "New-Item",
+          "Get-ChildItem",
+          "Where-Object",
+          "Select-Object",
+          "Write-Warning",
+          "Get-NuspecDependencies",
+          "Copy-Item",
+          "Join-Path",
+          "Get-Random",
+          "Set-Content",
+          "ContainsKey",
+          "nuget",
+          "Out-Null",
+          "Remove-Item",
+          "Read-FileWithEncoding",
+          "Add-NuGetSourceAndMapping",
+          "Save"
+        ],
+        "Resolve-WinAppSdkSplitDependencies@403": [
+          "Write-Host",
+          "Join-Path",
+          "New-Item",
+          "Get-Random",
+          "Set-Content",
+          "Test-Path",
+          "Get-Content",
+          "nuget",
+          "Out-Null",
+          "Get-ChildItem",
+          "Read-FileWithEncoding",
+          "Add-NuGetSourceAndMapping",
+          "Save",
+          "Write-Warning",
+          "Remove-Item"
+        ],
+        "Write-FileWithEncoding@64": [
+          "New-Object",
+          "StreamWriter",
+          "Write",
+          "Close"
+        ]
+      },
+      "powershell/PowerToys/apply-labels.ps1": {
+        "Write-Err@42": [
+          "Write-Host"
+        ],
+        "Write-Info@40": [
+          "Write-Host"
+        ],
+        "Write-OK@43": [
+          "Write-Host"
+        ],
+        "Write-Warn@41": [
+          "Write-Host"
+        ]
+      },
+      "powershell/PowerToys/collect-or-apply-milestones.ps1": {
+        "Write-Err@82": [
+          "Write-Host"
+        ],
+        "Write-Info@80": [
+          "Write-Host"
+        ],
+        "Write-Warn@81": [
+          "Write-Host"
+        ]
+      },
+      "powershell/PowerToys/format_sources.ps1": {
+        "Get-Dirty-Files-From-Git@22": [
+          "git",
+          "New-Object",
+          "Split",
+          "where",
+          "Test-Path",
+          "Contains",
+          "Get-Item",
+          "Add"
+        ]
+      },
+      "powershell/PowerToys/generateAllFileComponents.ps1": {
+        "Generate-FileComponents@72": [
+          "Get-Content",
+          "ForEach-Object",
+          "SuppressMessageAttribute",
+          "New-Guid",
+          "ToString",
+          "ToUpper",
+          "Set-Content"
+        ],
+        "Generate-FileList@7": [
+          "Get-Content",
+          "Split",
+          "Get-ChildItem",
+          "ConvertFrom-Json",
+          "Where-Object",
+          "ForEach-Object",
+          "Set-Content"
+        ]
+      }
+    },
+    "powershell/core": {
+      "powershell/core/GHWorkflowHelper.psm1": {
+        "Get-GWTempPath@19": [
+          "GetTempPath",
+          "Write-Verbose"
+        ],
+        "Set-GWVariable@4": [
+          "Write-Verbose",
+          "Out-File"
+        ]
+      },
+      "powershell/core/Install-PowerShellRemoting.ps1": {
+        "Install-PluginEndpoint@113": [
+          "IsNullOrEmpty",
+          "ToString",
+          "Write-Verbose",
+          "IndexOf",
+          "Substring",
+          "Get-PSSessionConfiguration",
+          "Write-Error",
+          "ShouldProcess",
+          "Join-Path",
+          "GetFolderPath",
+          "Test-Path",
+          "New-Item",
+          "Resolve-Path",
+          "Copy-Item",
+          "New-PluginConfigFile",
+          "Register-WinRmPlugin",
+          "Write-Host"
+        ],
+        "New-PluginConfigFile@89": [
+          "Set-Content",
+          "Add-Content",
+          "Write-Verbose"
+        ],
+        "Register-WinRmPlugin@36": [
+          "New-Item",
+          "New-ItemProperty"
+        ]
+      },
+      "powershell/core/InstallPSCorePolicyDefinitions.ps1": {
+        "Test-Elevated@22": [
+          "GetCurrent"
+        ]
+      },
+      "powershell/core/Parse-MarkdownLink.ps1": {
+        "Get-LinksFromMarkdownAst@35": [
+          "ToString",
+          "Add"
+        ],
+        "Parse-ChangelogFiles@134": [
+          "Test-Path",
+          "Write-Error",
+          "Get-ChildItem",
+          "Write-Warning",
+          "new",
+          "Write-Verbose",
+          "Get-Content",
+          "Parse",
+          "Get-LinksFromMarkdownAst",
+          "Where-Object"
+        ]
+      },
+      "powershell/core/PowerShell__build.psm1": {
+        "Add-PSEnvironmentPath@2716": [
+          "Write-Verbose",
+          "Add-Content"
+        ],
+        "Clear-NativeDependencies@3967": [
+          "Write-Verbose",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "targetRuntime",
+          "ForEach-Object",
+          "runtimePackNetCore",
+          "Remove",
+          "Test-Path",
+          "Remove-Item",
+          "runtimePackWinDesktop",
+          "ConvertTo-Json",
+          "Set-Content"
+        ],
+        "Clear-PSRepo@2981": [
+          "Get-ChildItem",
+          "ForEach-Object",
+          "Write-Verbose",
+          "git"
+        ],
+        "Clear-PipelineNugetAuthentication@3874": [
+          "Clear"
+        ],
+        "Compress-TestContent@993": [
+          "Publish-PSTestTools",
+          "Join-Path",
+          "Add-Type",
+          "GetUnresolvedProviderPathFromPSPath",
+          "CreateFromDirectory"
+        ],
+        "Convert-TxtResourceToXml@2844": [
+          "ForEach-Object",
+          "Get-ChildItem",
+          "Join-Path",
+          "Split-Path",
+          "ConvertFrom-StringData",
+          "Get-Content",
+          "GetEnumerator",
+          "Out-String",
+          "Set-Content"
+        ],
+        "ConvertFrom-PesterLog@3094": [
+          "config-file",
+          "test-framework",
+          "run-date",
+          "run-time",
+          "exception-type",
+          "stack-trace",
+          "Resolve-Path",
+          "Write-Progress",
+          "Get-Content",
+          "convert-pesterlog",
+          "convert-xunitlog",
+          "Write-Error"
+        ],
+        "Copy-PSGalleryModules@2993": [
+          "EndsWith",
+          "Find-DotNet",
+          "Restore-PSPackage",
+          "Split-Path",
+          "dotnet",
+          "Get-Content",
+          "Write-Log",
+          "ToLower",
+          "Remove-Item",
+          "New-Item",
+          "Copy-Item"
+        ],
+        "Find-AzCopy@3953": [
+          "Get-ChildItem",
+          "Select-Object",
+          "Get-Command"
+        ],
+        "Find-Dotnet@2773": [
+          "Write-Verbose",
+          "precheck",
+          "Push-Location",
+          "Find-RequiredSDK",
+          "Pop-Location",
+          "Write-Warning",
+          "Add-PSEnvironmentPath",
+          "Set-PSEnvironmentVariable",
+          "Join-Path",
+          "Test-Path"
+        ],
+        "Find-RequiredSDK@2582": [
+          "Start-NativeExecution",
+          "dotnet",
+          "ForEach-Object",
+          "Sort-Object",
+          "Select-Object"
+        ],
+        "Get-EnvironmentInformation@124": [
+          "New-Object",
+          "WindowsPrincipal",
+          "GetCurrent",
+          "IsInRole",
+          "Get-Command",
+          "uname",
+          "Get-Content",
+          "ConvertFrom-StringData",
+          "Select-Object",
+          "Test-Path",
+          "Remove-Item",
+          "Get-ChildItem",
+          "Write-Warning"
+        ],
+        "Get-ExperimentalFeatureTests@1369": [
+          "Join-Path",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "ForEach-Object",
+          "Get-Member"
+        ],
+        "Get-PSCommitId@110": [
+          "Write-Warning",
+          "Start-NativeExecution",
+          "git"
+        ],
+        "Get-PSLatestTag@79": [
+          "Write-Warning",
+          "Start-NativeExecution",
+          "git"
+        ],
+        "Get-PSOptions@1154": [],
+        "Get-PSOutput@1178": [
+          "New-PSOptions"
+        ],
+        "Get-PSVersion@93": [
+          "Get-PSLatestTag",
+          "Get-PSCommitId"
+        ],
+        "Get-PesterFailureFileInfo@1867": [
+          "IsNullOrWhiteSpace",
+          "Trim"
+        ],
+        "Get-PesterTag@1191": [
+          "Get-ChildItem",
+          "Where-Object",
+          "ForEach-Object",
+          "ParseFile",
+          "FindAll",
+          "Add"
+        ],
+        "Get-RedHatPackageManager@2303": [
+          "Get-Command"
+        ],
+        "Get-UniquePackageFolderName@3681": [
+          "Join-Path",
+          "Test-Path",
+          "Get-Random"
+        ],
+        "GetTests@3144": [],
+        "Install-AzCopy@3939": [
+          "Test-Path",
+          "Write-Verbose",
+          "Invoke-WebRequest",
+          "Select-Object",
+          "Expand-archive"
+        ],
+        "Install-Dotnet@2152": [
+          "Write-LogGroupStart",
+          "Write-Verbose",
+          "Get-Command",
+          "Start-NativeExecution",
+          "Invoke-Expression",
+          "Write-Warning",
+          "Get-ChildItem",
+          "bash",
+          "Remove-Item",
+          "Invoke-WebRequest",
+          "Out-String",
+          "Join-Path",
+          "Convert-Path",
+          "Write-LogGroupEnd"
+        ],
+        "Merge-TestLogs@3052": [
+          "ConvertFrom-PesterLog",
+          "Get-Content",
+          "new",
+          "Append",
+          "ToString",
+          "Out-Null",
+          "Save"
+        ],
+        "New-NugetConfigFile@3793": [
+          "Replace",
+          "ContainsKey",
+          "Add",
+          "Set-Content",
+          "Join-Path",
+          "push-location",
+          "git",
+          "pop-location"
+        ],
+        "New-NugetPackageSource@3783": [],
+        "New-PSOptions@1007": [
+          "Find-Dotnet",
+          "Write-Verbose",
+          "dotnet",
+          "Select-String",
+          "Select-Object",
+          "ForEach-Object",
+          "Combine",
+          "Join-Path",
+          "GetPathRoot"
+        ],
+        "New-PSOptionsObject@3510": [],
+        "New-TestPackage@3706": [
+          "Test-Path",
+          "New-Item",
+          "Write-Verbose",
+          "Get-UniquePackageFolderName",
+          "Join-Path",
+          "Publish-PSTestTools",
+          "Copy-Item",
+          "Get-ChildItem",
+          "ForEach-Object",
+          "Replace",
+          "TrimStart",
+          "Add-Type",
+          "Remove-Item",
+          "CreateFromDirectory"
+        ],
+        "Publish-CustomConnectionTestModule@1256": [
+          "Write-LogGroupStart",
+          "Find-DotNet",
+          "Push-Location",
+          "Test-Path",
+          "Copy-Item",
+          "Pop-Location",
+          "Write-LogGroupEnd"
+        ],
+        "Publish-PSTestTools@1287": [
+          "Write-LogGroupStart",
+          "Find-Dotnet",
+          "Get-PSOptions",
+          "Push-Location",
+          "Join-Path",
+          "Test-Path",
+          "Remove-Item",
+          "dotnet",
+          "Write-Verbose",
+          "Get-ChildItem",
+          "Contains",
+          "Pop-Location",
+          "Copy-PSGalleryModules",
+          "Publish-CustomConnectionTestModule",
+          "Write-LogGroupEnd"
+        ],
+        "Publish-TestResults@1745": [
+          "Split-Path",
+          "GetTempPath",
+          "Join-Path",
+          "Get-Content",
+          "ForEach-Object",
+          "Out-File",
+          "SelectNodes",
+          "Write-Host",
+          "Resolve-Path",
+          "Test-Path",
+          "New-Item",
+          "Copy-Item"
+        ],
+        "Restore-PSModuleToBuild@968": [
+          "Write-Log",
+          "Join-Path",
+          "Copy-PSGalleryModules",
+          "Get-ChildItem",
+          "ForEach-Object",
+          "Remove-Item"
+        ],
+        "Restore-PSOptions@3479": [
+          "Join-Path",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "Remove-Item",
+          "New-PSOptionsObject",
+          "Set-PSOptions"
+        ],
+        "Restore-PSPackage@854": [
+          "Get-PSOptions",
+          "Test-Path",
+          "ForEach-Object",
+          "Write-Log",
+          "Start-NativeExecution",
+          "dotnet",
+          "New-Item",
+          "Split-Path",
+          "Resolve-Path",
+          "Write-Host",
+          "Copy-Item"
+        ],
+        "Restore-PSPester@984": [
+          "Combine",
+          "Split-Path",
+          "Get-PSOptions",
+          "Save-Module"
+        ],
+        "Save-PSOptions@3462": [
+          "Split-Path",
+          "Test-Path",
+          "Join-Path",
+          "Get-PSOptions",
+          "ConvertTo-Json",
+          "Out-File"
+        ],
+        "Set-CorrectLocale@3891": [
+          "Write-LogGroupStart",
+          "Write-LogGroupEnd",
+          "Get-EnvironmentInformation",
+          "Write-Verbose",
+          "Write-Locale",
+          "Write-Log",
+          "sudo"
+        ],
+        "Set-PSEnvironmentVariable@2746": [
+          "Set-Item",
+          "Write-Verbose",
+          "Add-Content"
+        ],
+        "Set-PSOptions@1169": [],
+        "Set-PipelineNugetAuthentication@3878": [
+          "convertto-json",
+          "Set-PipelineVariable"
+        ],
+        "Set-PipelineVariable@4053": [
+          "Write-Verbose",
+          "Write-Host",
+          "Set-Item"
+        ],
+        "Show-PSPesterError@1825": [
+          "Write-Log"
+        ],
+        "Start-DevPowerShell@2606": [
+          "Split-Path",
+          "New-PSOptions",
+          "Write-Warning",
+          "Join-Path",
+          "Start-Process",
+          "Remove-Item"
+        ],
+        "Start-PSBootstrap@2315": [
+          "Write-Log",
+          "Push-Location",
+          "Write-LogGroupStart",
+          "Write-Error",
+          "Write-LogGroupEnd",
+          "Start-NativeExecution",
+          "Invoke-Expression",
+          "Get-RedHatPackageManager",
+          "Create",
+          "Write-Verbose",
+          "Get-Command",
+          "Write-Warning",
+          "Get-Content",
+          "Find-Dotnet",
+          "precheck",
+          "Find-RequiredSDK",
+          "Add",
+          "Install-Dotnet",
+          "Combine",
+          "Import-Module",
+          "Install-Wix",
+          "dotnet",
+          "Pop-Location"
+        ],
+        "Start-PSBuild@283": [
+          "Write-Warning",
+          "Switch-PSNugetConfig",
+          "Write-Verbose",
+          "Where-Object",
+          "Resolve-Path",
+          "Write-LogGroupStart",
+          "Push-Location",
+          "git",
+          "Write-LogGroupEnd",
+          "Pop-Location",
+          "Find-Dotnet",
+          "precheck",
+          "Find-RequiredSDK",
+          "New-PSOptions",
+          "Stop-DevPowerShell",
+          "Split-Path",
+          "Restore-PSPackage",
+          "Test-Path",
+          "Write-Log",
+          "Start-ResGen",
+          "Start-TypeGen",
+          "Start-NativeExecution",
+          "dotnet",
+          "Join-Path",
+          "Select-Object",
+          "Get-Content",
+          "ForEach-Object",
+          "TrimEnd",
+          "Remove-Item",
+          "New-Item",
+          "Copy-Item",
+          "Restore-PSModuleToBuild",
+          "Add",
+          "Test-IsPreview",
+          "Test-IsReleaseCandidate",
+          "Test-ShouldGenerateExperimentalFeatures",
+          "Get-ExperimentalFeature",
+          "ConvertTo-Json",
+          "ConvertFrom-Json",
+          "Set-Content",
+          "Restore-PSPester",
+          "Clear-NativeDependencies",
+          "GetUnresolvedProviderPathFromPSPath",
+          "Save-PSOptions"
+        ],
+        "Start-PSPester@1381": [
+          "Where-Object",
+          "Split-Path",
+          "Get-PSOptions",
+          "Join-Path",
+          "Combine",
+          "Switch-PSNugetConfig",
+          "Get-Module",
+          "Restore-PSPester",
+          "ContainsKey",
+          "Write-Verbose",
+          "Publish-PSTestTools",
+          "ForEach-Object",
+          "Write-Host",
+          "Publish-CustomConnectionTestModule",
+          "GetTempFileName",
+          "GetRandomFileName",
+          "ExcludeTag",
+          "Tag",
+          "IsNullOrEmpty",
+          "ChangeExtension",
+          "Set-Content",
+          "Start-UnelevatedProcess",
+          "Get-Content",
+          "Select-Object",
+          "Write-Terse",
+          "Measure-Object",
+          "Start-Sleep",
+          "sudo",
+          "Start-NativeExecution",
+          "Import-Clixml",
+          "Remove-Item",
+          "Publish-TestResults",
+          "Test-PSPesterResults"
+        ],
+        "Start-PSxUnit@2061": [
+          "Find-Dotnet",
+          "Split-Path",
+          "Get-PSOutput",
+          "Test-Path",
+          "Push-Location",
+          "Get-PSOptions",
+          "New-Item",
+          "Copy-Item",
+          "Remove-Item",
+          "dotnet",
+          "Publish-TestResults",
+          "Pop-Location"
+        ],
+        "Start-ResGen@2700": [
+          "Find-Dotnet",
+          "Push-Location",
+          "Start-NativeExecution",
+          "dotnet",
+          "Write-Verbose",
+          "Pop-Location"
+        ],
+        "Start-TypeGen@2672": [
+          "Find-Dotnet",
+          "Push-Location",
+          "Start-NativeExecution",
+          "dotnet",
+          "Pop-Location"
+        ],
+        "Start-UnelevatedProcess@1805": [],
+        "Stop-DevPowerShell@376": [
+          "Get-Process",
+          "Where-Object",
+          "Resolve-Path",
+          "Stop-Process"
+        ],
+        "Switch-PSNugetConfig@765": [
+          "Clear-PipelineNugetAuthentication",
+          "New-NugetConfigFile",
+          "Set-PipelineNugetAuthentication"
+        ],
+        "Sync-PSTags@36": [
+          "Start-NativeExecution",
+          "git",
+          "EndsWith",
+          "Substring",
+          "Write-Error"
+        ],
+        "Test-IsPreview@239": [],
+        "Test-IsReleaseCandidate@265": [],
+        "Test-PSPesterResults@1985": [
+          "Test-Path",
+          "Get-Content",
+          "Write-LogGroupStart",
+          "SelectNodes",
+          "Show-PSPesterError",
+          "Write-LogGroupEnd",
+          "Get-Member",
+          "Write-Verbose",
+          "Out-String",
+          "Where-Object",
+          "ForEach-Object"
+        ],
+        "Test-ShouldGenerateExperimentalFeatures@815": [
+          "ToString",
+          "Write-Verbose"
+        ],
+        "Test-XUnitTestResults@1930": [
+          "Test-Path",
+          "Get-Content",
+          "Where-Object",
+          "Write-Log"
+        ],
+        "ToString@3134": [
+          "new",
+          "AppendLine",
+          "Append"
+        ],
+        "ToString@3174": [
+          "new",
+          "AppendFormat",
+          "escape",
+          "AppendLine"
+        ],
+        "ToString@3219": [
+          "new",
+          "AppendLine",
+          "AppendFormat",
+          "escape",
+          "Append"
+        ],
+        "ToString@3244": [
+          "new",
+          "AppendLine",
+          "escape"
+        ],
+        "ToString@3256": [
+          "escape"
+        ],
+        "ToString@3270": [
+          "new",
+          "AppendLine",
+          "Append"
+        ],
+        "ToString@3305": [
+          "new",
+          "appendformat",
+          "escape",
+          "AppendLine",
+          "append",
+          "Append"
+        ],
+        "Update-DotNetSdkVersion@4034": [
+          "get-content",
+          "convertfrom-json",
+          "Write-Verbose",
+          "Invoke-RestMethod",
+          "convertto-json",
+          "out-file",
+          "ConvertTo-Json",
+          "Out-File"
+        ],
+        "Use-MSBuild@2869": [
+          "Get-Command",
+          "Test-Path",
+          "Set-Alias"
+        ],
+        "Write-Locale@3928": [
+          "Write-Verbose",
+          "locale",
+          "Write-LogGroup"
+        ],
+        "Write-Log@2887": [
+          "Write-Host",
+          "ResetColor"
+        ],
+        "Write-LogGroup@2915": [
+          "Write-LogGroupStart",
+          "Write-Log",
+          "Write-LogGroupEnd"
+        ],
+        "Write-LogGroupEnd@2952": [
+          "Write-Host"
+        ],
+        "Write-LogGroupStart@2937": [
+          "Write-Host"
+        ],
+        "Write-Terse@1548": [
+          "Trim",
+          "StartsWith",
+          "Write-Host"
+        ],
+        "assemblies@3124": [
+          "new"
+        ],
+        "cdata@3255": [],
+        "collection@3216": [
+          "new"
+        ],
+        "convert-pesterlog@3321": [
+          "new",
+          "SelectNodes",
+          "Group-Object",
+          "Where-Object",
+          "ForEach-Object",
+          "Select-Object",
+          "Add",
+          "add"
+        ],
+        "convert-xunitlog@3387": [
+          "new",
+          "Add",
+          "add"
+        ],
+        "failure@3265": [
+          "new"
+        ],
+        "op_Addition@3128": [
+          "new",
+          "AddRange"
+        ],
+        "precheck@2967": [
+          "Get-Command",
+          "IsNullOrEmpty",
+          "Write-Warning"
+        ],
+        "testAssembly@3163": [
+          "new"
+        ]
+      },
+      "powershell/core/RegisterManifest.ps1": {
+        "Start-NativeExecution@30": [],
+        "Test-Elevated@50": [
+          "GetCurrent"
+        ]
+      },
+      "powershell/core/Run-AttackSurfaceAnalyzer.ps1": {
+        "Install-DockerDesktop@231": [
+          "Test-WingetAvailable",
+          "Write-Log",
+          "ShouldProcess",
+          "winget"
+        ],
+        "Start-DockerDesktopApp@169": [
+          "Test-DockerDesktopInstalled",
+          "Write-Log",
+          "Test-DockerDesktopRunning",
+          "ShouldProcess",
+          "Start-Process",
+          "Start-Sleep",
+          "Test-DockerAvailable"
+        ],
+        "Test-DockerAvailable@138": [
+          "docker"
+        ],
+        "Test-DockerDesktopInstalled@148": [
+          "Test-Path"
+        ],
+        "Test-DockerDesktopRunning@164": [
+          "Get-Process"
+        ],
+        "Test-MsiSignature@80": [
+          "Write-Log",
+          "Get-AuthenticodeSignature",
+          "Get-Date"
+        ],
+        "Test-WingetAvailable@221": [
+          "Get-Command"
+        ],
+        "Write-Log@68": [
+          "Get-Date",
+          "Write-Host"
+        ]
+      },
+      "powershell/core/Run.ps1": {
+        "Get-MappedRepositoryIds@5": [
+          "Write-Verbose",
+          "new",
+          "GetExtension",
+          "out-string",
+          "Where-Object",
+          "AddRange",
+          "ToArray"
+        ],
+        "Get-PackageObjects@85": [
+          "Select-Object",
+          "Replace",
+          "EndsWith",
+          "Test-Path",
+          "Write-Verbose"
+        ],
+        "Publish-PackageToPMC@148": [
+          "new",
+          "Write-Verbose",
+          "GetExtension",
+          "pmc",
+          "ConvertFrom-Json",
+          "Select-Object",
+          "Add",
+          "select-object"
+        ]
+      },
+      "powershell/core/SSHRemoting.Basic.Tests.ps1": {
+        "RestartSSHDService@11": [
+          "Write-Verbose",
+          "Restart-Service",
+          "Get-Service",
+          "Out-String",
+          "sudo"
+        ],
+        "TryCreateRunspace@254": [
+          "Write-Verbose",
+          "new",
+          "CreateRunspace",
+          "Open",
+          "RestartSSHDService",
+          "Write-Output"
+        ],
+        "TryNewPSSession@28": [
+          "Write-Verbose",
+          "New-PSSession",
+          "RestartSSHDService",
+          "new",
+          "Write-Output"
+        ],
+        "TryNewPSSessionHash@71": [
+          "Write-Verbose",
+          "Add",
+          "New-PSSession",
+          "RestartSSHDService",
+          "new",
+          "Write-Output"
+        ],
+        "VerifyRunspace@302": [
+          "Write-Verbose",
+          "Should",
+          "Create",
+          "AddScript",
+          "Invoke",
+          "Clear",
+          "whoami",
+          "Dispose"
+        ],
+        "VerifySession@114": [
+          "Write-Verbose",
+          "Should",
+          "Invoke-Command",
+          "whoami"
+        ]
+      },
+      "powershell/core/analyze-pr-test-failures.ps1": {
+        "Write-Result@86": [
+          "Write-Host"
+        ],
+        "Write-Step@81": [
+          "Write-Host"
+        ]
+      },
+      "powershell/core/build.psm1": {
+        "Add-PSEnvironmentPath@2716": [
+          "Write-Verbose",
+          "Add-Content"
+        ],
+        "Clear-NativeDependencies@3967": [
+          "Write-Verbose",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "targetRuntime",
+          "ForEach-Object",
+          "runtimePackNetCore",
+          "Remove",
+          "Test-Path",
+          "Remove-Item",
+          "runtimePackWinDesktop",
+          "ConvertTo-Json",
+          "Set-Content"
+        ],
+        "Clear-PSRepo@2981": [
+          "Get-ChildItem",
+          "ForEach-Object",
+          "Write-Verbose",
+          "git"
+        ],
+        "Clear-PipelineNugetAuthentication@3874": [
+          "Clear"
+        ],
+        "Compress-TestContent@993": [
+          "Publish-PSTestTools",
+          "Join-Path",
+          "Add-Type",
+          "GetUnresolvedProviderPathFromPSPath",
+          "CreateFromDirectory"
+        ],
+        "Convert-TxtResourceToXml@2844": [
+          "ForEach-Object",
+          "Get-ChildItem",
+          "Join-Path",
+          "Split-Path",
+          "ConvertFrom-StringData",
+          "Get-Content",
+          "GetEnumerator",
+          "Out-String",
+          "Set-Content"
+        ],
+        "ConvertFrom-PesterLog@3094": [
+          "config-file",
+          "test-framework",
+          "run-date",
+          "run-time",
+          "exception-type",
+          "stack-trace",
+          "Resolve-Path",
+          "Write-Progress",
+          "Get-Content",
+          "convert-pesterlog",
+          "convert-xunitlog",
+          "Write-Error"
+        ],
+        "Copy-PSGalleryModules@2993": [
+          "EndsWith",
+          "Find-DotNet",
+          "Restore-PSPackage",
+          "Split-Path",
+          "dotnet",
+          "Get-Content",
+          "Write-Log",
+          "ToLower",
+          "Remove-Item",
+          "New-Item",
+          "Copy-Item"
+        ],
+        "Find-AzCopy@3953": [
+          "Get-ChildItem",
+          "Select-Object",
+          "Get-Command"
+        ],
+        "Find-Dotnet@2773": [
+          "Write-Verbose",
+          "precheck",
+          "Push-Location",
+          "Find-RequiredSDK",
+          "Pop-Location",
+          "Write-Warning",
+          "Add-PSEnvironmentPath",
+          "Set-PSEnvironmentVariable",
+          "Join-Path",
+          "Test-Path"
+        ],
+        "Find-RequiredSDK@2582": [
+          "Start-NativeExecution",
+          "dotnet",
+          "ForEach-Object",
+          "Sort-Object",
+          "Select-Object"
+        ],
+        "Get-EnvironmentInformation@124": [
+          "New-Object",
+          "WindowsPrincipal",
+          "GetCurrent",
+          "IsInRole",
+          "Get-Command",
+          "uname",
+          "Get-Content",
+          "ConvertFrom-StringData",
+          "Select-Object",
+          "Test-Path",
+          "Remove-Item",
+          "Get-ChildItem",
+          "Write-Warning"
+        ],
+        "Get-ExperimentalFeatureTests@1369": [
+          "Join-Path",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "ForEach-Object",
+          "Get-Member"
+        ],
+        "Get-PSCommitId@110": [
+          "Write-Warning",
+          "Start-NativeExecution",
+          "git"
+        ],
+        "Get-PSLatestTag@79": [
+          "Write-Warning",
+          "Start-NativeExecution",
+          "git"
+        ],
+        "Get-PSOptions@1154": [],
+        "Get-PSOutput@1178": [
+          "New-PSOptions"
+        ],
+        "Get-PSVersion@93": [
+          "Get-PSLatestTag",
+          "Get-PSCommitId"
+        ],
+        "Get-PesterFailureFileInfo@1867": [
+          "IsNullOrWhiteSpace",
+          "Trim"
+        ],
+        "Get-PesterTag@1191": [
+          "Get-ChildItem",
+          "Where-Object",
+          "ForEach-Object",
+          "ParseFile",
+          "FindAll",
+          "Add"
+        ],
+        "Get-RedHatPackageManager@2303": [
+          "Get-Command"
+        ],
+        "Get-UniquePackageFolderName@3681": [
+          "Join-Path",
+          "Test-Path",
+          "Get-Random"
+        ],
+        "GetTests@3144": [],
+        "Install-AzCopy@3939": [
+          "Test-Path",
+          "Write-Verbose",
+          "Invoke-WebRequest",
+          "Select-Object",
+          "Expand-archive"
+        ],
+        "Install-Dotnet@2152": [
+          "Write-LogGroupStart",
+          "Write-Verbose",
+          "Get-Command",
+          "Start-NativeExecution",
+          "Invoke-Expression",
+          "Write-Warning",
+          "Get-ChildItem",
+          "bash",
+          "Remove-Item",
+          "Invoke-WebRequest",
+          "Out-String",
+          "Join-Path",
+          "Convert-Path",
+          "Write-LogGroupEnd"
+        ],
+        "Merge-TestLogs@3052": [
+          "ConvertFrom-PesterLog",
+          "Get-Content",
+          "new",
+          "Append",
+          "ToString",
+          "Out-Null",
+          "Save"
+        ],
+        "New-NugetConfigFile@3793": [
+          "Replace",
+          "ContainsKey",
+          "Add",
+          "Set-Content",
+          "Join-Path",
+          "push-location",
+          "git",
+          "pop-location"
+        ],
+        "New-NugetPackageSource@3783": [],
+        "New-PSOptions@1007": [
+          "Find-Dotnet",
+          "Write-Verbose",
+          "dotnet",
+          "Select-String",
+          "Select-Object",
+          "ForEach-Object",
+          "Combine",
+          "Join-Path",
+          "GetPathRoot"
+        ],
+        "New-PSOptionsObject@3510": [],
+        "New-TestPackage@3706": [
+          "Test-Path",
+          "New-Item",
+          "Write-Verbose",
+          "Get-UniquePackageFolderName",
+          "Join-Path",
+          "Publish-PSTestTools",
+          "Copy-Item",
+          "Get-ChildItem",
+          "ForEach-Object",
+          "Replace",
+          "TrimStart",
+          "Add-Type",
+          "Remove-Item",
+          "CreateFromDirectory"
+        ],
+        "Publish-CustomConnectionTestModule@1256": [
+          "Write-LogGroupStart",
+          "Find-DotNet",
+          "Push-Location",
+          "Test-Path",
+          "Copy-Item",
+          "Pop-Location",
+          "Write-LogGroupEnd"
+        ],
+        "Publish-PSTestTools@1287": [
+          "Write-LogGroupStart",
+          "Find-Dotnet",
+          "Get-PSOptions",
+          "Push-Location",
+          "Join-Path",
+          "Test-Path",
+          "Remove-Item",
+          "dotnet",
+          "Write-Verbose",
+          "Get-ChildItem",
+          "Contains",
+          "Pop-Location",
+          "Copy-PSGalleryModules",
+          "Publish-CustomConnectionTestModule",
+          "Write-LogGroupEnd"
+        ],
+        "Publish-TestResults@1745": [
+          "Split-Path",
+          "GetTempPath",
+          "Join-Path",
+          "Get-Content",
+          "ForEach-Object",
+          "Out-File",
+          "SelectNodes",
+          "Write-Host",
+          "Resolve-Path",
+          "Test-Path",
+          "New-Item",
+          "Copy-Item"
+        ],
+        "Restore-PSModuleToBuild@968": [
+          "Write-Log",
+          "Join-Path",
+          "Copy-PSGalleryModules",
+          "Get-ChildItem",
+          "ForEach-Object",
+          "Remove-Item"
+        ],
+        "Restore-PSOptions@3479": [
+          "Join-Path",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "Remove-Item",
+          "New-PSOptionsObject",
+          "Set-PSOptions"
+        ],
+        "Restore-PSPackage@854": [
+          "Get-PSOptions",
+          "Test-Path",
+          "ForEach-Object",
+          "Write-Log",
+          "Start-NativeExecution",
+          "dotnet",
+          "New-Item",
+          "Split-Path",
+          "Resolve-Path",
+          "Write-Host",
+          "Copy-Item"
+        ],
+        "Restore-PSPester@984": [
+          "Combine",
+          "Split-Path",
+          "Get-PSOptions",
+          "Save-Module"
+        ],
+        "Save-PSOptions@3462": [
+          "Split-Path",
+          "Test-Path",
+          "Join-Path",
+          "Get-PSOptions",
+          "ConvertTo-Json",
+          "Out-File"
+        ],
+        "Set-CorrectLocale@3891": [
+          "Write-LogGroupStart",
+          "Write-LogGroupEnd",
+          "Get-EnvironmentInformation",
+          "Write-Verbose",
+          "Write-Locale",
+          "Write-Log",
+          "sudo"
+        ],
+        "Set-PSEnvironmentVariable@2746": [
+          "Set-Item",
+          "Write-Verbose",
+          "Add-Content"
+        ],
+        "Set-PSOptions@1169": [],
+        "Set-PipelineNugetAuthentication@3878": [
+          "convertto-json",
+          "Set-PipelineVariable"
+        ],
+        "Set-PipelineVariable@4053": [
+          "Write-Verbose",
+          "Write-Host",
+          "Set-Item"
+        ],
+        "Show-PSPesterError@1825": [
+          "Write-Log"
+        ],
+        "Start-DevPowerShell@2606": [
+          "Split-Path",
+          "New-PSOptions",
+          "Write-Warning",
+          "Join-Path",
+          "Start-Process",
+          "Remove-Item"
+        ],
+        "Start-PSBootstrap@2315": [
+          "Write-Log",
+          "Push-Location",
+          "Write-LogGroupStart",
+          "Write-Error",
+          "Write-LogGroupEnd",
+          "Start-NativeExecution",
+          "Invoke-Expression",
+          "Get-RedHatPackageManager",
+          "Create",
+          "Write-Verbose",
+          "Get-Command",
+          "Write-Warning",
+          "Get-Content",
+          "Find-Dotnet",
+          "precheck",
+          "Find-RequiredSDK",
+          "Add",
+          "Install-Dotnet",
+          "Combine",
+          "Import-Module",
+          "Install-Wix",
+          "dotnet",
+          "Pop-Location"
+        ],
+        "Start-PSBuild@283": [
+          "Write-Warning",
+          "Switch-PSNugetConfig",
+          "Write-Verbose",
+          "Where-Object",
+          "Resolve-Path",
+          "Write-LogGroupStart",
+          "Push-Location",
+          "git",
+          "Write-LogGroupEnd",
+          "Pop-Location",
+          "Find-Dotnet",
+          "precheck",
+          "Find-RequiredSDK",
+          "New-PSOptions",
+          "Stop-DevPowerShell",
+          "Split-Path",
+          "Restore-PSPackage",
+          "Test-Path",
+          "Write-Log",
+          "Start-ResGen",
+          "Start-TypeGen",
+          "Start-NativeExecution",
+          "dotnet",
+          "Join-Path",
+          "Select-Object",
+          "Get-Content",
+          "ForEach-Object",
+          "TrimEnd",
+          "Remove-Item",
+          "New-Item",
+          "Copy-Item",
+          "Restore-PSModuleToBuild",
+          "Add",
+          "Test-IsPreview",
+          "Test-IsReleaseCandidate",
+          "Test-ShouldGenerateExperimentalFeatures",
+          "Get-ExperimentalFeature",
+          "ConvertTo-Json",
+          "ConvertFrom-Json",
+          "Set-Content",
+          "Restore-PSPester",
+          "Clear-NativeDependencies",
+          "GetUnresolvedProviderPathFromPSPath",
+          "Save-PSOptions"
+        ],
+        "Start-PSPester@1381": [
+          "Where-Object",
+          "Split-Path",
+          "Get-PSOptions",
+          "Join-Path",
+          "Combine",
+          "Switch-PSNugetConfig",
+          "Get-Module",
+          "Restore-PSPester",
+          "ContainsKey",
+          "Write-Verbose",
+          "Publish-PSTestTools",
+          "ForEach-Object",
+          "Write-Host",
+          "Publish-CustomConnectionTestModule",
+          "GetTempFileName",
+          "GetRandomFileName",
+          "ExcludeTag",
+          "Tag",
+          "IsNullOrEmpty",
+          "ChangeExtension",
+          "Set-Content",
+          "Start-UnelevatedProcess",
+          "Get-Content",
+          "Select-Object",
+          "Write-Terse",
+          "Measure-Object",
+          "Start-Sleep",
+          "sudo",
+          "Start-NativeExecution",
+          "Import-Clixml",
+          "Remove-Item",
+          "Publish-TestResults",
+          "Test-PSPesterResults"
+        ],
+        "Start-PSxUnit@2061": [
+          "Find-Dotnet",
+          "Split-Path",
+          "Get-PSOutput",
+          "Test-Path",
+          "Push-Location",
+          "Get-PSOptions",
+          "New-Item",
+          "Copy-Item",
+          "Remove-Item",
+          "dotnet",
+          "Publish-TestResults",
+          "Pop-Location"
+        ],
+        "Start-ResGen@2700": [
+          "Find-Dotnet",
+          "Push-Location",
+          "Start-NativeExecution",
+          "dotnet",
+          "Write-Verbose",
+          "Pop-Location"
+        ],
+        "Start-TypeGen@2672": [
+          "Find-Dotnet",
+          "Push-Location",
+          "Start-NativeExecution",
+          "dotnet",
+          "Pop-Location"
+        ],
+        "Start-UnelevatedProcess@1805": [],
+        "Stop-DevPowerShell@376": [
+          "Get-Process",
+          "Where-Object",
+          "Resolve-Path",
+          "Stop-Process"
+        ],
+        "Switch-PSNugetConfig@765": [
+          "Clear-PipelineNugetAuthentication",
+          "New-NugetConfigFile",
+          "Set-PipelineNugetAuthentication"
+        ],
+        "Sync-PSTags@36": [
+          "Start-NativeExecution",
+          "git",
+          "EndsWith",
+          "Substring",
+          "Write-Error"
+        ],
+        "Test-IsPreview@239": [],
+        "Test-IsReleaseCandidate@265": [],
+        "Test-PSPesterResults@1985": [
+          "Test-Path",
+          "Get-Content",
+          "Write-LogGroupStart",
+          "SelectNodes",
+          "Show-PSPesterError",
+          "Write-LogGroupEnd",
+          "Get-Member",
+          "Write-Verbose",
+          "Out-String",
+          "Where-Object",
+          "ForEach-Object"
+        ],
+        "Test-ShouldGenerateExperimentalFeatures@815": [
+          "ToString",
+          "Write-Verbose"
+        ],
+        "Test-XUnitTestResults@1930": [
+          "Test-Path",
+          "Get-Content",
+          "Where-Object",
+          "Write-Log"
+        ],
+        "ToString@3134": [
+          "new",
+          "AppendLine",
+          "Append"
+        ],
+        "ToString@3174": [
+          "new",
+          "AppendFormat",
+          "escape",
+          "AppendLine"
+        ],
+        "ToString@3219": [
+          "new",
+          "AppendLine",
+          "AppendFormat",
+          "escape",
+          "Append"
+        ],
+        "ToString@3244": [
+          "new",
+          "AppendLine",
+          "escape"
+        ],
+        "ToString@3256": [
+          "escape"
+        ],
+        "ToString@3270": [
+          "new",
+          "AppendLine",
+          "Append"
+        ],
+        "ToString@3305": [
+          "new",
+          "appendformat",
+          "escape",
+          "AppendLine",
+          "append",
+          "Append"
+        ],
+        "Update-DotNetSdkVersion@4034": [
+          "get-content",
+          "convertfrom-json",
+          "Write-Verbose",
+          "Invoke-RestMethod",
+          "convertto-json",
+          "out-file",
+          "ConvertTo-Json",
+          "Out-File"
+        ],
+        "Use-MSBuild@2869": [
+          "Get-Command",
+          "Test-Path",
+          "Set-Alias"
+        ],
+        "Write-Locale@3928": [
+          "Write-Verbose",
+          "locale",
+          "Write-LogGroup"
+        ],
+        "Write-Log@2887": [
+          "Write-Host",
+          "ResetColor"
+        ],
+        "Write-LogGroup@2915": [
+          "Write-LogGroupStart",
+          "Write-Log",
+          "Write-LogGroupEnd"
+        ],
+        "Write-LogGroupEnd@2952": [
+          "Write-Host"
+        ],
+        "Write-LogGroupStart@2937": [
+          "Write-Host"
+        ],
+        "Write-Terse@1548": [
+          "Trim",
+          "StartsWith",
+          "Write-Host"
+        ],
+        "assemblies@3124": [
+          "new"
+        ],
+        "cdata@3255": [],
+        "collection@3216": [
+          "new"
+        ],
+        "convert-pesterlog@3321": [
+          "new",
+          "SelectNodes",
+          "Group-Object",
+          "Where-Object",
+          "ForEach-Object",
+          "Select-Object",
+          "Add",
+          "add"
+        ],
+        "convert-xunitlog@3387": [
+          "new",
+          "Add",
+          "add"
+        ],
+        "failure@3265": [
+          "new"
+        ],
+        "op_Addition@3128": [
+          "new",
+          "AddRange"
+        ],
+        "precheck@2967": [
+          "Get-Command",
+          "IsNullOrEmpty",
+          "Write-Warning"
+        ],
+        "testAssembly@3163": [
+          "new"
+        ]
+      },
+      "powershell/core/ci.psm1": {
+        "Compress-CoverageArtifacts@519": [
+          "New-Object",
+          "Add-Type",
+          "GetUnresolvedProviderPathFromPSPath",
+          "Join-Path",
+          "CreateFromDirectory",
+          "Add",
+          "Write-Verbose"
+        ],
+        "Get-ReleaseTag@540": [
+          "Join-Path",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "split"
+        ],
+        "Install-CIPester@232": [
+          "Write-Verbose",
+          "Get-Module",
+          "Where-Object",
+          "Sort-Object",
+          "Select-Object",
+          "Write-Host",
+          "Install-Module",
+          "Write-Error"
+        ],
+        "Invoke-BootstrapStage@739": [
+          "Test-DailyBuild",
+          "Write-Log",
+          "Sync-PSTags",
+          "Start-PSBootstrap"
+        ],
+        "Invoke-CIBuild@102": [
+          "Get-ReleaseTag",
+          "Get-PesterTag",
+          "Test-DailyBuild",
+          "Start-PSBuild",
+          "Save-PSOptions",
+          "Get-PSOptions",
+          "Split-Path",
+          "Join-Path",
+          "Compress-Archive",
+          "Push-Artifact"
+        ],
+        "Invoke-CIFinish@554": [
+          "Switch-PSNugetConfig",
+          "New-Object",
+          "Get-ReleaseTag",
+          "Split",
+          "replace",
+          "Test-DailyBuild",
+          "get-date",
+          "Start-PSBuild",
+          "Get-PSOptions",
+          "Join-Path",
+          "Split-Path",
+          "Write-Verbose",
+          "Remove-Item",
+          "split",
+          "Write-Host",
+          "Restore-PSOptions",
+          "Import-Module",
+          "Install-Wix",
+          "Start-PSPackage",
+          "Test-Path",
+          "Write-Log",
+          "Write-Warning",
+          "Add",
+          "Where-Object",
+          "EndsWith",
+          "New-ExePackage",
+          "Install-CIPester",
+          "Invoke-Pester",
+          "Publish-TestResults",
+          "Get-Error",
+          "ForEach-Object",
+          "Push-Artifact"
+        ],
+        "Invoke-CIFull@85": [
+          "Clear-PSRepo",
+          "Invoke-CIInstall",
+          "Invoke-CIBuild",
+          "Invoke-CITest",
+          "Invoke-CIFinish"
+        ],
+        "Invoke-CIInstall@140": [
+          "Switch-PSNugetConfig",
+          "Sync-PSTags",
+          "Test-DailyBuild",
+          "Write-Host",
+          "Get-Date",
+          "ToString",
+          "Write-Verbose",
+          "new",
+          "Get-Random",
+          "ForEach-Object",
+          "next",
+          "New-LocalUser",
+          "Add-UserToGroup",
+          "ConvertTo-SecureString",
+          "Export-Clixml",
+          "Write-Log",
+          "Get-ItemPropertyValue",
+          "Set-ItemProperty",
+          "Set-BuildVariable"
+        ],
+        "Invoke-CITest@271": [
+          "Write-Verbose",
+          "Set-CorrectLocale",
+          "Write-Host",
+          "Split-Path",
+          "Get-PSOutput",
+          "Get-PSOptions",
+          "Test-Path",
+          "Get-ExperimentalFeatureTests",
+          "Get-EnvironmentInformation",
+          "Start-PSPester",
+          "Test-PSPesterResults",
+          "GetEnumerator",
+          "Remove",
+          "Set-BuildVariable"
+        ],
+        "Invoke-CIxUnit@201": [
+          "Split-Path",
+          "Get-PSOutput",
+          "Get-PSOptions",
+          "Test-Path",
+          "Join-Path",
+          "Start-PSxUnit",
+          "Push-Artifact",
+          "Test-XUnitTestResults"
+        ],
+        "Invoke-InitializeContainerStage@962": [
+          "Write-Verbose",
+          "get-date",
+          "ConvertFrom-Json",
+          "Where-Object",
+          "Select-Object",
+          "Sort-Object",
+          "Get-Random",
+          "Set-BuildVariable",
+          "Write-Host",
+          "ToString"
+        ],
+        "Invoke-LinuxTestsCore@749": [
+          "Split-Path",
+          "Get-PSOutput",
+          "Get-PSOptions",
+          "Get-ExperimentalFeatureTests",
+          "Start-PSPester",
+          "GetEnumerator",
+          "Remove",
+          "Clone",
+          "Where-Object",
+          "ForEach-Object",
+          "Test-PSPesterResults",
+          "Write-Warning",
+          "Write-Verbose"
+        ],
+        "New-CodeCoverageAndTestPackage@443": [
+          "Test-DailyBuild",
+          "Start-PSBuild",
+          "Split-Path",
+          "Get-PSOutput",
+          "Compress-CoverageArtifacts",
+          "Join-Path",
+          "Get-Location",
+          "Test-Path",
+          "New-Item",
+          "Write-Host",
+          "ForEach-Object",
+          "Copy-Item",
+          "Push-Artifact",
+          "New-TestPackage",
+          "Write-Verbose"
+        ],
+        "New-LinuxPackage@897": [
+          "Test-DailyBuild",
+          "Get-ReleaseTag",
+          "Start-PSPackage",
+          "Test-Path",
+          "Write-Log",
+          "Write-Error",
+          "Get-Item",
+          "New-Item",
+          "Out-Null",
+          "Copy-Item",
+          "Start-PSBuild"
+        ],
+        "Push-Artifact@482": [
+          "GetFileName",
+          "Write-Host",
+          "Join-Path",
+          "Test-Path",
+          "New-Item",
+          "Copy-Item",
+          "Write-Warning"
+        ],
+        "Set-BuildVariable@53": [
+          "Write-Verbose",
+          "Write-Host",
+          "Set-Item"
+        ],
+        "Set-Path@701": [
+          "GetEnvironmentVariable",
+          "Write-Verbose",
+          "SetEnvironmentVariable"
+        ],
+        "Show-Environment@731": [
+          "Write-LogGroupStart",
+          "Get-ChildItem",
+          "Out-String",
+          "Write-Verbose",
+          "Write-LogGroupEnd"
+        ],
+        "Test-DailyBuild@42": [],
+        "Test-MergeConflictMarker@1020": [
+          "Write-Host",
+          "Out-File",
+          "Write-NoFilesOutput",
+          "Where-Object",
+          "ForEach-Object",
+          "IsPathRooted",
+          "Join-Path",
+          "Test-Path",
+          "Write-Verbose",
+          "Get-Item",
+          "StartsWith",
+          "Substring",
+          "TrimStart",
+          "Select-String"
+        ],
+        "Write-NoFilesOutput@1059": [
+          "Out-File"
+        ]
+      },
+      "powershell/core/install-powershell.ps1": {
+        "Add-PathTToSettings@199": [
+          "OpenSubKey",
+          "New-Object",
+          "GetValue",
+          "GetValueKind",
+          "Concat",
+          "TrimEnd",
+          "Contains",
+          "SetValue"
+        ],
+        "Expand-ArchiveInternal@96": [
+          "Get-Command",
+          "Expand-Archive",
+          "Add-Type",
+          "GetUnresolvedProviderPathFromPSPath",
+          "ExtractToDirectory"
+        ],
+        "Remove-Destination@116": [
+          "Test-Path",
+          "Write-Verbose",
+          "Remove-Item",
+          "Get-ChildItem",
+          "ForEach-Object",
+          "Move-Item"
+        ],
+        "Test-PathNotInSettings@152": [
+          "IsNullOrWhiteSpace",
+          "ExpandEnvironmentVariables",
+          "TrimEnd",
+          "Exists",
+          "GetEnvironmentVariable",
+          "ForEach-Object"
+        ]
+      },
+      "powershell/core/packaging.psm1": {
+        "CleanupGeneratedSourceCode@3372": [
+          "OpenText",
+          "CreateText",
+          "ReadLine",
+          "Contains",
+          "Replace",
+          "Select-String",
+          "WriteLine",
+          "Close",
+          "Move-Item",
+          "Write-Log"
+        ],
+        "Clear-MacOSLauncher@2438": [
+          "Remove-Item"
+        ],
+        "Compress-ExePackageEngine@4107": [
+          "insignia",
+          "Get-WixPath",
+          "Resolve-Path",
+          "Start-NativeExecution"
+        ],
+        "ConvertTo-PEArchitecture@5508": [],
+        "ConvertTo-PEOperatingSystem@5526": [],
+        "CopyReferenceAssemblies@3085": [
+          "GetFileNameWithoutExtension",
+          "Join-Path",
+          "Test-Path",
+          "ChangeExtension",
+          "Copy-Item",
+          "Write-Log"
+        ],
+        "CreateNugetPlatformFolder@2661": [
+          "New-Item",
+          "Join-Path",
+          "Test-Path",
+          "Copy-Item",
+          "Write-Log"
+        ],
+        "EnsureArchitecture@5647": [
+          "Match"
+        ],
+        "Expand-ExePackageEngine@4072": [
+          "insignia",
+          "Get-WixPath",
+          "Resolve-Path",
+          "GetFullPath",
+          "Start-NativeExecution"
+        ],
+        "Expand-PSSignedBuild@995": [
+          "Split-Path",
+          "Join-Path",
+          "New-Item",
+          "Expand-Archive",
+          "Remove-Item",
+          "Restore-PSModuleToBuild",
+          "Restore-PSOptions",
+          "Get-PSOptions",
+          "Test-Path",
+          "Set-PSOptions"
+        ],
+        "Export-LinuxFilePermission@5322": [
+          "Test-Path",
+          "Remove-Item",
+          "Write-Verbose",
+          "ToString",
+          "substring",
+          "GetRelativePath",
+          "Add",
+          "ConvertTo-Json",
+          "Out-File"
+        ],
+        "GenerateBuildArguments@3522": [],
+        "Get-ComponentGroupNode@4408": [
+          "HasNamespace",
+          "Get-XmlNodeByXPath"
+        ],
+        "Get-DirectoryNode@4431": [
+          "HasNamespace",
+          "new",
+          "Push",
+          "Pop",
+          "Get-XmlNodeByXPath",
+          "New-XmlElement",
+          "New-XmlAttribute",
+          "New-WixId"
+        ],
+        "Get-IcuLatestRelease@5814": [
+          "Invoke-WebRequest",
+          "Where-Object"
+        ],
+        "Get-LinuxPackageSemanticVersion@3689": [
+          "Write-Verbose",
+          "Split"
+        ],
+        "Get-MacOSPackageIdentifierInfo@2325": [
+          "Test-IsPreview"
+        ],
+        "Get-NugetSemanticVersion@3716": [
+          "Split",
+          "Write-Verbose"
+        ],
+        "Get-PEInfo@5436": [
+          "get-item",
+          "new",
+          "Write-Warning",
+          "WriteError",
+          "Dispose",
+          "GetValues"
+        ],
+        "Get-PackageDependencies@2115": [
+          "New-Object",
+          "Add",
+          "ContainsKey",
+          "Get-IcuLatestRelease"
+        ],
+        "Get-PackageSemanticVersion@3655": [
+          "Write-Verbose",
+          "Split",
+          "Replace"
+        ],
+        "Get-PackageVersionAsMajorMinorBuildRevision@4544": [
+          "Write-Verbose",
+          "Split",
+          "matches",
+          "Matches",
+          "Substring"
+        ],
+        "Get-ProjectPackageInformation@3135": [
+          "Get-Content"
+        ],
+        "Get-PwshExecutablePath@2411": [],
+        "Get-WindowsNames@3977": [
+          "Write-Verbose",
+          "Get-PackageSemanticVersion",
+          "Get-PackageVersionAsMajorMinorBuildRevision"
+        ],
+        "Get-WindowsVersion@4512": [
+          "Get-PackageVersionAsMajorMinorBuildRevision",
+          "Contains",
+          "new",
+          "ToString",
+          "Write-Verbose"
+        ],
+        "Get-WixPath@3773": [
+          "Write-Verbose",
+          "Test-Path",
+          "Get-ChildItem",
+          "Sort-Object",
+          "Select-Object",
+          "Join-Path"
+        ],
+        "GetPattern@5619": [
+          "replace"
+        ],
+        "Invoke-AzDevOpsLinuxPackageBuild@5119": [
+          "env",
+          "Write-Verbose",
+          "Add",
+          "Start-PSBuild",
+          "Get-ChildItem",
+          "Export-LinuxFilePermission",
+          "buildFolder",
+          "Remove-Item",
+          "Get-PSOptions",
+          "Join-Path",
+          "Test-Path",
+          "Get-Error"
+        ],
+        "Invoke-AzDevOpsLinuxPackageCreation@5000": [
+          "env",
+          "Write-Verbose",
+          "Restore-PSOptions",
+          "Set-LinuxFilePermission",
+          "Start-PSPackage",
+          "Get-Error"
+        ],
+        "New-AfterScripts@2226": [
+          "Write-Verbose",
+          "Join-Path",
+          "GetRandomFileName",
+          "Out-File"
+        ],
+        "New-CGManifest@2700": [
+          "Write-Verbose",
+          "ConvertTo-Json",
+          "Out-File"
+        ],
+        "New-ExePackage@4014": [
+          "Get-Location",
+          "Get-WindowsNames",
+          "Test-IsPreview",
+          "Write-Verbose",
+          "Join-Path",
+          "Get-WindowsVersion",
+          "Start-MsiBuild"
+        ],
+        "New-FileDependencies@2734": [
+          "new",
+          "Add",
+          "Create",
+          "Get-ProjectPackageInformation",
+          "Write-Output"
+        ],
+        "New-GlobalToolNupkgFromSource@4953": [
+          "Test-Path",
+          "Write-Log",
+          "New-NugetPackage",
+          "Remove-Item",
+          "ContainsKey",
+          "Write-Verbose"
+        ],
+        "New-GlobalToolNupkgSource@4727": [
+          "Write-Log",
+          "ReduceFxDependentPackage",
+          "Join-Path",
+          "New-TempFolder",
+          "Copy-Item",
+          "New-Item",
+          "Split-Path",
+          "Remove-Item",
+          "Out-File",
+          "Write-Verbose",
+          "Write-Host",
+          "Resolve-Path",
+          "Test-Path"
+        ],
+        "New-ILNugetPackageFromSource@3023": [
+          "ShouldProcess",
+          "GetFileNameWithoutExtension",
+          "New-FileDependencies",
+          "Join-Path",
+          "Write-Verbose",
+          "Test-Path",
+          "Remove-Item",
+          "New-NuSpec",
+          "Copy-Item",
+          "New-NugetPackage"
+        ],
+        "New-ILNugetPackageSource@2861": [
+          "ShouldProcess",
+          "Test-Path",
+          "New-Item",
+          "GetFileNameWithoutExtension",
+          "Join-Path",
+          "Write-Verbose",
+          "CopyReferenceAssemblies",
+          "CreateNugetPlatformFolder",
+          "Copy-Item",
+          "Write-Log",
+          "ContainsKey",
+          "New-FileDependencies",
+          "New-CGManifest"
+        ],
+        "New-LinkInfo@1440": [
+          "Join-Path",
+          "GetRandomFileName",
+          "New-Item",
+          "Write-Log",
+          "ShouldProcess"
+        ],
+        "New-MSIPackage@3827": [
+          "Get-Location",
+          "Get-WixPath",
+          "Get-WindowsNames",
+          "Write-Verbose",
+          "Test-IsPreview",
+          "New-StagingFolder",
+          "Join-Path",
+          "New-Item",
+          "Copy-Item",
+          "Remove-Item",
+          "Test-Path",
+          "Write-Error",
+          "Write-Log",
+          "New-MsiArgsArray",
+          "Test-Bom",
+          "Start-NativeExecution",
+          "Send-AzdoFile",
+          "Start-MsiBuild"
+        ],
+        "New-MSIXPackage@4219": [
+          "Get-Location",
+          "Get-Command",
+          "Join-Path",
+          "Test-Path",
+          "Get-ChildItem",
+          "Select-Object",
+          "Get-Item",
+          "Get-PackageSemanticVersion",
+          "Contains",
+          "Write-Verbose",
+          "Get-WindowsVersion",
+          "Test-IsPreview",
+          "Get-Content",
+          "Clone",
+          "AppendChild",
+          "Out-Null",
+          "Save",
+          "New-Item",
+          "ForEach-Object",
+          "Copy-Item",
+          "ShouldProcess",
+          "Start-NativeExecution",
+          "Push-Location",
+          "Pop-Location"
+        ],
+        "New-MacOSLauncher@2351": [
+          "Get-MacOSPackageIdentifierInfo",
+          "New-Item",
+          "Out-Null",
+          "Get-Item",
+          "Copy-Item",
+          "Out-File",
+          "Get-PwshExecutablePath",
+          "Start-NativeExecution",
+          "chmod",
+          "Resolve-Path"
+        ],
+        "New-MacOSPackage@1960": [
+          "Get-Location",
+          "Write-Log",
+          "New-TempFolder",
+          "Join-Path",
+          "New-Item",
+          "Out-Null",
+          "Copy-Item",
+          "Start-NativeExecution",
+          "chmod",
+          "Write-Verbose",
+          "Split-Path",
+          "Test-Path",
+          "Remove-Item",
+          "Get-Item",
+          "Write-Warning",
+          "Get-MacOSPackageIdentifierInfo",
+          "ShouldProcess",
+          "pkgbuild",
+          "New-MacOsDistributionPackage"
+        ],
+        "New-MacOsDistributionPackage@1469": [
+          "Join-Path",
+          "GetTempPath",
+          "GetRandomFileName",
+          "New-Item",
+          "Test-Path",
+          "Copy-Item",
+          "Split-Path",
+          "Out-File",
+          "Write-Warning",
+          "Remove-Item",
+          "ShouldProcess",
+          "Write-Log",
+          "Push-Location",
+          "Start-NativeExecution",
+          "productbuild",
+          "Pop-Location",
+          "Get-Item"
+        ],
+        "New-ManGzip@2269": [
+          "Write-Log",
+          "Copy-Item",
+          "Start-NativeExecution",
+          "gzip",
+          "Join-Path",
+          "Split-Path"
+        ],
+        "New-MsiArgsArray@4139": [],
+        "New-NativeDeb@1749": [
+          "Write-Log",
+          "Join-Path",
+          "Get-Random",
+          "New-Item",
+          "Out-Null",
+          "Get-ChildItem",
+          "ForEach-Object",
+          "Get-Item",
+          "Ceiling",
+          "Out-File",
+          "Write-Verbose",
+          "Write-LogGroup",
+          "Test-Path",
+          "Copy-Item",
+          "Start-NativeExecution",
+          "chmod",
+          "TrimStart",
+          "Split-Path",
+          "cp",
+          "Write-Warning",
+          "Where-Object",
+          "Substring",
+          "Get-FileHash",
+          "ToLower",
+          "dpkg-deb",
+          "Remove-Item"
+        ],
+        "New-NuSpec@3179": [
+          "AppendChild",
+          "CreateElement",
+          "SetAttribute",
+          "Save"
+        ],
+        "New-NugetPackage@3559": [
+          "Get-Command",
+          "Push-Location",
+          "Start-NativeExecution",
+          "nuget",
+          "Test-Path",
+          "New-Item",
+          "Copy-Item",
+          "Pop-Location"
+        ],
+        "New-PSBuildZip@871": [
+          "Split-Path",
+          "Join-Path",
+          "Compress-Archive",
+          "Write-Log",
+          "Write-Host"
+        ],
+        "New-PSSignedBuildZip@847": [
+          "Update-PSSignedBuildFolder",
+          "Test-Path",
+          "Remove-Item",
+          "New-PSBuildZip"
+        ],
+        "New-PdbZipPackage@2588": [
+          "Get-Location",
+          "Get-PackageSemanticVersion",
+          "Write-Verbose",
+          "Join-Path",
+          "Test-Path",
+          "Remove-Item",
+          "Get-Command",
+          "ShouldProcess",
+          "New-StagingFolder",
+          "Compress-Archive",
+          "Write-Log",
+          "Write-Error"
+        ],
+        "New-ReferenceAssembly@3249": [
+          "Get-ChildItem",
+          "Test-Path",
+          "Write-Log",
+          "New-TempFolder",
+          "Find-DotNet",
+          "New-Item",
+          "Join-Path",
+          "Start-NativeExecution",
+          "Out-File",
+          "CleanupGeneratedSourceCode",
+          "Push-Location",
+          "Copy-Item",
+          "Send-AzdoFile",
+          "GenerateBuildArguments",
+          "dotnet",
+          "Pop-Location",
+          "Remove-Item"
+        ],
+        "New-RpmSpec@1590": [
+          "Split-Path",
+          "Get-Content",
+          "Get-Date"
+        ],
+        "New-StagingFolder@2450": [
+          "Remove-Item",
+          "Copy-Item",
+          "Join-Path",
+          "Get-PEInfo",
+          "Write-Verbose",
+          "Get-ChildItem",
+          "Where-Object",
+          "Write-Warning",
+          "ForEach-Object"
+        ],
+        "New-SubFolder@3626": [
+          "Join-Path",
+          "Test-Path",
+          "Remove-Item",
+          "New-Item"
+        ],
+        "New-TarballPackage@750": [
+          "Get-Location",
+          "Join-Path",
+          "Write-Verbose",
+          "Test-Path",
+          "ShouldProcess",
+          "Remove-Item",
+          "New-StagingFolder",
+          "Get-Command",
+          "ContainsKey",
+          "Push-Location",
+          "tar",
+          "Pop-Location",
+          "Write-Log",
+          "Get-Item"
+        ],
+        "New-TempFolder@834": [
+          "GetTempPath",
+          "Join-Path",
+          "GetRandomFileName",
+          "Test-Path",
+          "New-Item"
+        ],
+        "New-UnixPackage@1041": [
+          "Get-Location",
+          "New-Object",
+          "Add",
+          "Get-LinuxPackageSemanticVersion",
+          "ContainsKey",
+          "Test-IsPreview",
+          "Test-Dependencies",
+          "Match",
+          "ShouldProcess",
+          "New-StagingFolder",
+          "Get-PwshExecutablePath",
+          "New-LinkInfo",
+          "New-AfterScripts",
+          "New-ManGzip",
+          "Write-Log",
+          "Start-NativeExecution",
+          "find",
+          "xargs",
+          "chmod",
+          "New-MacOSLauncher",
+          "Get-PackageDependencies",
+          "Join-Path",
+          "New-Item",
+          "Out-Null",
+          "New-RpmSpec",
+          "Out-File",
+          "Write-Verbose",
+          "Write-Host",
+          "bash",
+          "Get-ChildItem",
+          "Sort-Object",
+          "Select-Object",
+          "Copy-Item",
+          "Get-Error",
+          "New-NativeDeb",
+          "New-MacOSPackage",
+          "Clear-MacOSLauncher",
+          "Test-Path",
+          "Remove-Item",
+          "Get-Item"
+        ],
+        "New-WixId@4500": [
+          "New-Guid",
+          "ToUpperInvariant"
+        ],
+        "New-ZipPackage@2513": [
+          "Get-Location",
+          "new",
+          "Get-PackageSemanticVersion",
+          "Write-Verbose",
+          "Join-Path",
+          "Test-Path",
+          "Remove-Item",
+          "Get-Command",
+          "ShouldProcess",
+          "New-StagingFolder",
+          "Compress-Archive",
+          "Write-Log",
+          "Write-Error"
+        ],
+        "Publish-NugetToMyGet@3603": [
+          "Get-Command",
+          "Get-ChildItem",
+          "ForEach-Object",
+          "Write-Log",
+          "Start-NativeExecution",
+          "nuget"
+        ],
+        "ReduceFxDependentPackage@4599": [
+          "Test-Path",
+          "Get-ChildItem",
+          "Where-Object",
+          "ForEach-Object",
+          "Remove-Item",
+          "Write-Log",
+          "Out-String"
+        ],
+        "Remove-ComponentRefNode@4381": [
+          "Get-XmlNodeByXPath",
+          "Remove-XmlElement",
+          "Write-Warning"
+        ],
+        "Send-AzdoFile@5546": [
+          "Join-Path",
+          "Test-Path",
+          "New-Item",
+          "chmod",
+          "Split-Path",
+          "GetRandomFileName",
+          "Out-File",
+          "Copy-Item",
+          "Write-Verbose",
+          "Write-Host",
+          "Write-Warning"
+        ],
+        "Set-LinuxFilePermission@5270": [
+          "Test-Path",
+          "Push-Location",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "Write-Verbose",
+          "GetEnumerator",
+          "ForEach-Object",
+          "Join-Path",
+          "chmod",
+          "Pop-Location"
+        ],
+        "SetPattern@5633": [
+          "Replace"
+        ],
+        "Start-MsiBuild@4153": [
+          "Get-WixPath",
+          "New-MsiArgsArray",
+          "GetFileNameWithoutExtension",
+          "Join-Path",
+          "Remove-Item",
+          "Resolve-Path",
+          "Write-Verbose",
+          "Write-Log",
+          "Start-NativeExecution"
+        ],
+        "Start-PSPackage@38": [
+          "New-Object",
+          "Add",
+          "ContainsKey",
+          "Write-Log",
+          "New-PSOptions",
+          "ForEach-Object",
+          "Get-PSOptions",
+          "Write-Warning",
+          "git",
+          "Split-Path",
+          "Write-Verbose",
+          "Copy-Item",
+          "Join-Path",
+          "Test-Path",
+          "New-Item",
+          "New-TempFolder",
+          "Get-ChildItem",
+          "Get-Content",
+          "Where-Object",
+          "endswith",
+          "Save-PSOptions",
+          "Compress-Archive",
+          "Remove-Item",
+          "ConvertTo-PEOperatingSystem",
+          "ConvertTo-PEArchitecture",
+          "ShouldProcess",
+          "New-ZipPackage",
+          "New-PdbZipPackage",
+          "New-TarballPackage",
+          "New-MSIPackage",
+          "Split",
+          "New-MSIXPackage",
+          "New-UnixPackage"
+        ],
+        "Start-PrepForGlobalToolNupkg@4676": [
+          "Write-Log",
+          "Join-Path",
+          "Test-Path",
+          "Remove-Item",
+          "Get-ChildItem"
+        ],
+        "Test-Bom@5657": [
+          "Write-Log",
+          "Resolve-Path",
+          "Join-Path",
+          "Write-Verbose",
+          "Get-Content",
+          "ConvertFrom-Json",
+          "new",
+          "Get-ChildItem",
+          "ForEach-Object",
+          "Write-Progress",
+          "GetPattern",
+          "Replace",
+          "Substring",
+          "Test-IsProductFile",
+          "SetPattern",
+          "Escape",
+          "ContainsWildcardCharacters",
+          "Remove",
+          "Write-Warning",
+          "GetTempPath",
+          "GetRandomFileName",
+          "Sort-Object",
+          "ConvertTo-Json",
+          "Out-File",
+          "Where-Object",
+          "Send-AzdoFile",
+          "Copy-Item"
+        ],
+        "Test-Dependencies@2200": [
+          "precheck"
+        ],
+        "Test-IsProductFile@5776": [],
+        "Test-PackageManifest@5373": [
+          "Join-Path",
+          "Get-Content",
+          "convertfrom-json",
+          "Write-Verbose",
+          "ForEach-Object",
+          "Where-Object",
+          "Get-FileHash",
+          "Write-Output",
+          "Get-ChildItem",
+          "Select-Object",
+          "foreach-object",
+          "get-filehash"
+        ],
+        "Update-PSSignedBuildFolder@898": [
+          "Get-Item",
+          "Write-Verbose",
+          "Join-Path",
+          "Get-ChildItem",
+          "Replace",
+          "ToLowerInvariant",
+          "Write-Log",
+          "Test-Path",
+          "Split-Path",
+          "Select-Object",
+          "Write-Error",
+          "Get-AuthenticodeSignature",
+          "Write-Host",
+          "Write-Warning",
+          "Copy-Item",
+          "Remove-Item"
+        ]
+      },
+      "powershell/core/powershell-native__Install-PowerShellRemoting.ps1": {
+        "Install-PluginEndpoint@113": [
+          "IsNullOrEmpty",
+          "ToString",
+          "Write-Verbose",
+          "IndexOf",
+          "Substring",
+          "Get-PSSessionConfiguration",
+          "Write-Error",
+          "ShouldProcess",
+          "Join-Path",
+          "GetFolderPath",
+          "Test-Path",
+          "New-Item",
+          "Resolve-Path",
+          "Copy-Item",
+          "New-PluginConfigFile",
+          "Register-WinRmPlugin",
+          "Write-Host"
+        ],
+        "New-PluginConfigFile@89": [
+          "Set-Content",
+          "Add-Content",
+          "Write-Verbose"
+        ],
+        "Register-WinRmPlugin@36": [
+          "New-Item",
+          "New-ItemProperty"
+        ]
+      },
+      "powershell/core/pwsh.profile.resource.ps1": {
+        "ExportOperation@84": [
+          "New-PwshResource",
+          "Add-Member",
+          "ConvertTo-Json"
+        ],
+        "GetOperation@97": [
+          "GetProfilePath",
+          "ToString",
+          "New-PwshResource",
+          "Test-Path",
+          "Get-Content",
+          "ToJson"
+        ],
+        "GetProfilePath@69": [],
+        "New-PwshResource@21": [
+          "GetProfilePath",
+          "Add-Member",
+          "ConvertTo-Json",
+          "Test-Path",
+          "Get-Content"
+        ],
+        "SetOperation@134": [
+          "GetOperation",
+          "New-Item",
+          "Set-Content",
+          "Remove-Item"
+        ]
+      }
+    },
+    "powershell/nvda": {
+      "powershell/nvda/createUpdatableAddons.ps1": {
+        "Update-JsonMetadata@18": [
+          "Test-Path",
+          "Get-Content",
+          "Set-Content",
+          "Write-Host"
+        ],
+        "Update-Manifest@29": [
+          "Test-Path",
+          "Get-Content",
+          "Set-Content",
+          "Write-Host"
+        ]
+      },
+      "powershell/nvda/ensureuv.ps1": {
+        "Install-Uv@16": [
+          "Get-Command",
+          "Write-Host",
+          "ToLower",
+          "Read-Host",
+          "Write-Warning",
+          "winget",
+          "Write-Error",
+          "Invoke-RestMethod",
+          "Invoke-Expression",
+          "Join-Path"
+        ],
+        "Invoke-Uv@11": [
+          "uv"
+        ]
+      }
+    },
+    "powershell/roslyn": {
+      "powershell/roslyn/CommonLibrary.psm1": {
+        "DownloadAndExtract@26": [
+          "CommonLibrary",
+          "Write-Error",
+          "Test-Path",
+          "Remove-Item"
+        ],
+        "Expand-Zip@345": [
+          "Write-Verbose",
+          "Test-Path",
+          "Write-Host",
+          "Remove-Item",
+          "Write-Error",
+          "Join-Path",
+          "Split-Path",
+          "New-Item",
+          "Out-Null",
+          "Add-Type",
+          "ExtractToDirectory",
+          "Move-Item"
+        ],
+        "Get-File@120": [
+          "Test-Path",
+          "Remove-Item",
+          "Write-Host",
+          "Split-Path",
+          "New-Item",
+          "Out-Null",
+          "Write-Verbose",
+          "Copy-Item",
+          "Move-Item",
+          "Invoke-WebRequest",
+          "Write-Warning",
+          "Start-Sleep",
+          "Write-Error"
+        ],
+        "Get-MachineArchitecture@266": [],
+        "Get-NativeInstallDirectory@315": [
+          "Join-Path"
+        ],
+        "Get-TempDirectory@291": [
+          "Get-NativeInstallDirectory"
+        ],
+        "Get-TempPathFilename@295": [
+          "CommonLibrary",
+          "Split-Path",
+          "Join-Path"
+        ],
+        "New-ScriptShim@209": [
+          "Write-Verbose",
+          "Test-Path",
+          "Write-Error",
+          "DownloadAndExtract",
+          "Join-Path",
+          "Write-Host",
+          "Remove-Item"
+        ]
+      },
+      "powershell/roslyn/Get-CIStatus.ps1": {
+        "Clear-ExpiredCache@175": [
+          "Get-Date",
+          "AddSeconds",
+          "Get-ChildItem",
+          "Where-Object",
+          "ForEach-Object",
+          "Write-Verbose",
+          "Remove-Item"
+        ],
+        "Extract-BuildErrors@801": [
+          "Max",
+          "Trim",
+          "Select-Object"
+        ],
+        "Extract-HelixLogUrls@884": [
+          "Matches",
+          "ContainsKey"
+        ],
+        "Extract-HelixUrls@763": [
+          "Matches",
+          "Write-Verbose",
+          "Select-Object"
+        ],
+        "Extract-TestFailures@781": [
+          "Matches",
+          "Write-Verbose"
+        ],
+        "Extract-TestRunUrls@1222": [
+          "Matches",
+          "Write-Verbose"
+        ],
+        "Find-WorkItemsWithBinlogs@1404": [
+          "Scans",
+          "Not",
+          "This",
+          "Get-HelixWorkItems",
+          "Write-Warning",
+          "Write-Host",
+          "Select-Object",
+          "Get-HelixWorkItemDetails",
+          "Where-Object",
+          "ForEach-Object"
+        ],
+        "Format-TestFailure@1463": [],
+        "Get-AzDOBuildIdFromPR@341": [
+          "Get-Command",
+          "Test-RepositoryFormat",
+          "Out-Null",
+          "Write-Host",
+          "Write-Verbose",
+          "gh",
+          "Select-String",
+          "Trim",
+          "ContainsKey",
+          "Select-Object",
+          "Match",
+          "ToString",
+          "TryParse",
+          "ForEach-Object",
+          "Sort-Object"
+        ],
+        "Get-AzDOBuildStatus@632": [
+          "Get-CachedResponse",
+          "ConvertFrom-Json",
+          "Write-Verbose",
+          "Invoke-CachedRestMethod",
+          "ConvertTo-Json",
+          "Set-CachedResponse"
+        ],
+        "Get-AzDOTestResults@1191": [
+          "Get-Command",
+          "Write-Verbose",
+          "az",
+          "ConvertFrom-Json"
+        ],
+        "Get-AzDOTimeline@676": [
+          "Write-Host",
+          "Invoke-CachedRestMethod",
+          "Write-Warning"
+        ],
+        "Get-BuildAnalysisKnownIssues@423": [
+          "Get-Command",
+          "Write-Verbose",
+          "gh",
+          "ConvertFrom-Json",
+          "Matches",
+          "Where-Object",
+          "Write-Host"
+        ],
+        "Get-BuildLog@744": [
+          "Invoke-CachedRestMethod",
+          "Write-Warning"
+        ],
+        "Get-CachedResponse@213": [
+          "Get-UrlHash",
+          "Join-Path",
+          "Test-Path",
+          "Get-Item",
+          "Get-Date",
+          "Write-Verbose"
+        ],
+        "Get-CanceledJobs@713": [
+          "Where-Object"
+        ],
+        "Get-FailedJobs@699": [
+          "Where-Object"
+        ],
+        "Get-HelixConsoleLog@1391": [
+          "Invoke-CachedRestMethod",
+          "Write-Warning"
+        ],
+        "Get-HelixJobDetails@1305": [
+          "Invoke-CachedRestMethod",
+          "Write-Warning"
+        ],
+        "Get-HelixJobInfo@727": [
+          "Where-Object"
+        ],
+        "Get-HelixWorkItemDetails@1360": [
+          "EscapeDataString",
+          "Invoke-CachedRestMethod",
+          "Get-HelixWorkItemFiles",
+          "ForEach-Object",
+          "Write-Warning"
+        ],
+        "Get-HelixWorkItemFiles@1335": [
+          "Fetches",
+          "Workaround",
+          "The",
+          "and",
+          "blob",
+          "EscapeDataString",
+          "Invoke-CachedRestMethod",
+          "Write-Warning"
+        ],
+        "Get-HelixWorkItems@1320": [
+          "Invoke-CachedRestMethod",
+          "Write-Warning"
+        ],
+        "Get-LocalTestFailures@1243": [
+          "Where-Object",
+          "Select-Object",
+          "Get-BuildLog",
+          "Extract-TestRunUrls"
+        ],
+        "Get-PRChangedFiles@498": [
+          "Get-Command",
+          "Write-Verbose",
+          "gh",
+          "Write-Host",
+          "Where-Object"
+        ],
+        "Get-PRCorrelation@543": [
+          "ForEach-Object",
+          "GetFileNameWithoutExtension",
+          "GetFileName",
+          "Escape",
+          "Select-Object"
+        ],
+        "Get-SafeSearchTerm@327": [
+          "Trim"
+        ],
+        "Get-TempDirectory@127": [
+          "Join-Path",
+          "Test-Path",
+          "New-Item",
+          "Out-Null"
+        ],
+        "Get-UrlHash@199": [
+          "Create",
+          "ToString",
+          "ComputeHash",
+          "GetBytes",
+          "Replace",
+          "Dispose"
+        ],
+        "Invoke-CachedRestMethod@267": [
+          "Get-CachedResponse",
+          "ConvertFrom-Json",
+          "Write-Verbose",
+          "Invoke-RestMethod",
+          "ConvertTo-Json",
+          "Set-CachedResponse"
+        ],
+        "Search-KnownIssues@999": [
+          "Get-Command",
+          "Write-Verbose",
+          "Select-Object",
+          "Get-SafeSearchTerm",
+          "gh",
+          "Escape",
+          "ContainsKey"
+        ],
+        "Search-MihuBotIssues@917": [
+          "NewGuid",
+          "ToString",
+          "ConvertTo-Json",
+          "Write-Verbose",
+          "Invoke-RestMethod",
+          "ConvertFrom-Json",
+          "ContainsKey",
+          "Select-Object"
+        ],
+        "Set-CachedResponse@240": [
+          "Get-UrlHash",
+          "Join-Path",
+          "NewGuid",
+          "ToString",
+          "Set-Content",
+          "Move-Item",
+          "Write-Verbose",
+          "Test-Path",
+          "Remove-Item"
+        ],
+        "Show-KnownIssues@1118": [
+          "Search-KnownIssues",
+          "Write-Host",
+          "Select-Object",
+          "Search-MihuBotIssues",
+          "ForEach-Object",
+          "Where-Object"
+        ],
+        "Show-PRCorrelationSummary@584": [
+          "Get-PRCorrelation",
+          "Write-Host"
+        ],
+        "Show-TestRunResults@1553": [
+          "Write-Host",
+          "Get-AzDOTestResults",
+          "Select-Object"
+        ],
+        "Test-RepositoryFormat@316": []
+      },
+      "powershell/roslyn/Get-CodeflowStatus.ps1": {
+        "Get-CodeflowPRHealth@109": [
+          "gh",
+          "ConvertFrom-Json",
+          "Where-Object",
+          "Select-Object",
+          "Trim",
+          "Parse"
+        ],
+        "Get-ShortSha@89": [
+          "Substring",
+          "Min"
+        ],
+        "Get-VMRBuildFreshness@201": [
+          "Add-Type",
+          "new",
+          "FromSeconds",
+          "GetAsync",
+          "ToString",
+          "Dispose",
+          "SendAsync"
+        ],
+        "Invoke-GitHubApi@64": [
+          "gh",
+          "Write-Warning",
+          "ConvertFrom-Json"
+        ],
+        "Write-Section@95": [
+          "Write-Host"
+        ],
+        "Write-Status@101": [
+          "Write-Host"
+        ]
+      },
+      "powershell/roslyn/SetupNugetSources.ps1": {
+        "AddCredential@66": [
+          "Write-Host",
+          "SelectSingleNode",
+          "CreateElement",
+          "AppendChild",
+          "Out-Null",
+          "SetAttribute"
+        ],
+        "AddOrEnablePackageSource@39": [
+          "EnableInternalPackageSource",
+          "AddPackageSource"
+        ],
+        "AddPackageSource@46": [
+          "SelectSingleNode",
+          "Write-Host",
+          "CreateElement",
+          "SetAttribute",
+          "AppendChild",
+          "Out-Null",
+          "AddCredential"
+        ],
+        "EnableInternalPackageSource@115": [
+          "SelectSingleNode",
+          "Write-Host",
+          "RemoveChild",
+          "AddCredential"
+        ],
+        "EnableMaestroInternalPackageSources@107": [
+          "SelectNodes",
+          "EnableInternalPackageSource"
+        ]
+      },
+      "powershell/roslyn/Test.ps1": {
+        "Get-Outcome@34": [
+          "Select-Xml"
+        ],
+        "Verify-Failed@55": [],
+        "Verify-HasLogs@74": [
+          "Get-ChildItem",
+          "sort",
+          "select",
+          "Write-Host"
+        ],
+        "Verify-NoLogs@63": [
+          "Get-ChildItem",
+          "sort",
+          "select",
+          "Write-Host"
+        ],
+        "Verify-Outcome@40": [
+          "Get-Outcome",
+          "Write-Host"
+        ],
+        "Verify-Passed@51": [],
+        "Verify-Skipped@59": []
+      },
+      "powershell/roslyn/build-utils-win.ps1": {
+        "Capture-Screenshot@9": [
+          "New-Object",
+          "FromImage",
+          "CopyFromScreen",
+          "Dispose",
+          "Save"
+        ]
+      },
+      "powershell/roslyn/build-utils.ps1": {
+        "EnablePreviewSdks@273": [
+          "LocateVisualStudio",
+          "Write-Host",
+          "Split",
+          "Join-Path",
+          "env",
+          "Create-Directory",
+          "Set-Content"
+        ],
+        "Ensure-DotnetSdk@159": [
+          "InitializeDotNetCli",
+          "Join-Path",
+          "Test-Path"
+        ],
+        "Exec-Command@140": [
+          "Exec-CommandCore"
+        ],
+        "Exec-CommandCore@72": [
+          "Write-Host",
+          "Exec-Process",
+          "New-Object",
+          "Get-Location",
+          "Start",
+          "Out-Null",
+          "ReadLine",
+          "Write-Output",
+          "WaitForExit",
+          "Kill"
+        ],
+        "Exec-DotNet@149": [
+          "Ensure-DotNetSdk",
+          "Exec-CommandCore"
+        ],
+        "Get-PackageDir@243": [
+          "Get-PackageVersion",
+          "Get-PackagesDir",
+          "Join-Path",
+          "ToLowerInvariant"
+        ],
+        "Get-PackageVersion@222": [
+          "Join-Path"
+        ],
+        "Get-PackagesDir@228": [
+          "Join-Path",
+          "Create-Directory"
+        ],
+        "Get-ProjectFile@181": [
+          "Push-Location",
+          "Set-Location",
+          "Get-ChildItem",
+          "Get-Location",
+          "Pop-Location"
+        ],
+        "Get-VersionCore@207": [
+          "Replace",
+          "Get-Content",
+          "SelectSingleNode"
+        ],
+        "GetBranchPublishData@37": [
+          "GetPublishData"
+        ],
+        "GetFeedPublishData@47": [
+          "GetPublishData"
+        ],
+        "GetPackagesPublishData@52": [
+          "GetPublishData"
+        ],
+        "GetProjectOutputBinary@17": [
+          "GetFileNameWithoutExtension"
+        ],
+        "GetPublishData@24": [
+          "Test-Path",
+          "Join-Path",
+          "Write-Host",
+          "Get-Content",
+          "ConvertFrom-Json"
+        ],
+        "GetReleasePublishData@62": [
+          "GetPublishData",
+          "Get-Member"
+        ],
+        "Subst-TempDir@254": [
+          "Exec-Command"
+        ],
+        "Test-LastExitCode@174": [],
+        "Unsubst-TempDir@263": [
+          "Exec-Command"
+        ]
+      },
+      "powershell/roslyn/build.ps1": {
+        "BuildSolution@240": [
+          "Write-Host",
+          "Join-Path",
+          "Test-Path",
+          "Write-LogIssue",
+          "InitializeToolset",
+          "GetIbcDropName",
+          "MSBuild",
+          "env"
+        ],
+        "CopyToArtifactLogs@560": [
+          "Test-Path",
+          "Write-Host",
+          "Copy-Item"
+        ],
+        "Deploy-VsixViaTool@571": [
+          "NewGuid",
+          "ToString",
+          "LocateVisualStudio",
+          "TrimEnd",
+          "Split",
+          "Write-Host",
+          "tUninstalling",
+          "Remove-Item",
+          "Join-Path",
+          "Exec-Command",
+          "ToBool",
+          "reg",
+          "CopyToArtifactLogs"
+        ],
+        "Ensure-ProcDump@679": [
+          "Test-Path",
+          "Join-Path",
+          "Remove-Item",
+          "Create-Directory",
+          "Invoke-WebRequest",
+          "Out-Null",
+          "Unzip"
+        ],
+        "GetCompilerTestAssembliesIncludePaths@355": [],
+        "GetIbcDropName@323": [
+          "SuppressMessageAttribute",
+          "RestoreInternalTooling",
+          "Join-Path",
+          "Get-PackageDir",
+          "Import-Module",
+          "GetIbcSourceBranchName",
+          "Write-Host",
+          "ConvertTo-SecureString",
+          "Find-OptimizationInputsStoreForBranch"
+        ],
+        "GetIbcSourceBranchName@310": [
+          "Test-Path",
+          "calculate"
+        ],
+        "List-Processes@746": [
+          "Write-Host",
+          "Get-Process",
+          "Out-Host",
+          "where",
+          "select"
+        ],
+        "OfficialBuildOnly@142": [
+          "Get-Variable",
+          "Write-Host"
+        ],
+        "Print-Usage@79": [
+          "Write-Host"
+        ],
+        "Process-Arguments@141": [
+          "Write-Host",
+          "Contains",
+          "Print-Usage",
+          "OfficialBuildOnly",
+          "Parse",
+          "StartsWith"
+        ],
+        "RestoreInternalTooling@232": [
+          "Join-Path",
+          "MSBuild"
+        ],
+        "Setup-IntegrationTestRun@701": [
+          "Join-Path",
+          "Capture-Screenshot",
+          "Write-Host",
+          "quser",
+          "select",
+          "tsdiscon",
+          "Start-Sleep",
+          "query",
+          "tscon"
+        ],
+        "TestUsingRunTests@377": [
+          "InitializeDotNetCli",
+          "Deploy-VsixViaTool",
+          "New-Object",
+          "MinimizeAll",
+          "GetProjectOutputBinary",
+          "Test-Path",
+          "Write-Host",
+          "ExitWithExitCode",
+          "Join-Path",
+          "GetCompilerTestAssembliesIncludePaths",
+          "Ensure-ProcDump",
+          "Exec-Command",
+          "Get-Process",
+          "Stop-Process",
+          "Remove-Item",
+          "Copy-Item",
+          "env",
+          "CopyToArtifactLogs"
+        ],
+        "calculate@315": [
+          "GetBranchPublishData"
+        ]
+      },
+      "powershell/roslyn/cleanup_perf.ps1": {
+        "KillAndIgnore@13": [
+          "taskkill",
+          "Out-Null"
+        ]
+      },
+      "powershell/roslyn/common__build.ps1": {
+        "Build@99": [
+          "InitializeToolset",
+          "InitializeCustomToolset",
+          "Join-Path",
+          "Split",
+          "Resolve-Path",
+          "MSBuild"
+        ],
+        "InitializeCustomToolset@87": [
+          "Join-Path",
+          "Test-Path"
+        ],
+        "Print-Usage@42": [
+          "Write-Host"
+        ]
+      },
+      "powershell/roslyn/execute-all-sdl-tools.ps1": {
+        "Configure-ToolsList@98": [
+          "Exec-BlockVerbosely",
+          "Join-Path",
+          "Exit-IfNZEC"
+        ]
+      },
+      "powershell/roslyn/mark-shipped.ps1": {
+        "MarkShipped@7": [
+          "Join-Path",
+          "Get-Content",
+          "Write-Host",
+          "StartsWith",
+          "Substring",
+          "Sort-Object",
+          "Contains",
+          "Out-File"
+        ]
+      }
+    },
+    "powershell/runtime": {
+      "powershell/runtime/CommonLibrary.psm1": {
+        "DownloadAndExtract@26": [
+          "CommonLibrary",
+          "Write-Error",
+          "Test-Path",
+          "Remove-Item"
+        ],
+        "Expand-Zip@345": [
+          "Write-Verbose",
+          "Test-Path",
+          "Write-Host",
+          "Remove-Item",
+          "Write-Error",
+          "Join-Path",
+          "Split-Path",
+          "New-Item",
+          "Out-Null",
+          "Add-Type",
+          "ExtractToDirectory",
+          "Move-Item"
+        ],
+        "Get-File@120": [
+          "Test-Path",
+          "Remove-Item",
+          "Write-Host",
+          "Split-Path",
+          "New-Item",
+          "Out-Null",
+          "Write-Verbose",
+          "Copy-Item",
+          "Move-Item",
+          "Invoke-WebRequest",
+          "Write-Warning",
+          "Start-Sleep",
+          "Write-Error"
+        ],
+        "Get-MachineArchitecture@266": [],
+        "Get-NativeInstallDirectory@315": [
+          "Join-Path"
+        ],
+        "Get-TempDirectory@291": [
+          "Get-NativeInstallDirectory"
+        ],
+        "Get-TempPathFilename@295": [
+          "CommonLibrary",
+          "Split-Path",
+          "Join-Path"
+        ],
+        "New-ScriptShim@209": [
+          "Write-Verbose",
+          "Test-Path",
+          "Write-Error",
+          "DownloadAndExtract",
+          "Join-Path",
+          "Write-Host",
+          "Remove-Item"
+        ]
+      },
+      "powershell/runtime/GenClrDebugResource.ps1": {
+        "Parse-Int@10": [
+          "Parse"
+        ]
+      },
+      "powershell/runtime/ParallelTestExecution.ps1": {
+        "BuildAndTestBinary@14": [
+          "msbuild",
+          "true"
+        ],
+        "Initialize@73": [
+          "Write-Host",
+          "BuildAndTestBinary"
+        ],
+        "ParseTestExecutionCommand@31": [
+          "Split",
+          "Trim",
+          "ExpandEnvironmentVariables"
+        ],
+        "RunMultiple@144": [
+          "Initialize",
+          "Start-Process",
+          "Clear-Host",
+          "Write-Host",
+          "Format-Table",
+          "Start-Sleep",
+          "TileWindows",
+          "Kill"
+        ],
+        "RunOne@91": [
+          "IsNullOrWhiteSpace",
+          "Write-Host",
+          "Push-Location",
+          "cd",
+          "Invoke-Expression",
+          "Pop-Location"
+        ],
+        "RunUntilFailed@121": [
+          "RunOne",
+          "Get-Random",
+          "Write-Host",
+          "Start-Sleep",
+          "Read-Host"
+        ],
+        "TileWindows@25": [
+          "New-Object",
+          "TileHorizontally"
+        ]
+      },
+      "powershell/runtime/build-local.ps1": {
+        "PrintUsageAndExit@10": [
+          "Write-Host"
+        ]
+      },
+      "powershell/runtime/build.ps1": {
+        "Check-LongPathSupport@138": [
+          "Get-ItemProperty",
+          "Write-Host"
+        ],
+        "Get-Help@34": [
+          "Write-Host"
+        ]
+      },
+      "powershell/runtime/download-tools.ps1": {
+        "DownloadClangTool@3": [
+          "ls",
+          "Where-Object",
+          "Write-Output",
+          "Invoke-WebRequest",
+          "Join-Path"
+        ]
+      },
+      "powershell/runtime/generateredefinesfile.ps1": {
+        "Show-Usage@9": [
+          "Write-Host"
+        ]
+      },
+      "powershell/runtime/processrc.ps1": {
+        "Evaluate-ComplexExpression@6": [
+          "ToInt64"
+        ],
+        "Evaluate-Input@30": [
+          "ToInt64",
+          "Write-Host"
+        ]
+      },
+      "powershell/runtime/update-machine-certs.ps1": {
+        "UpdateSite@6": [
+          "New-Object",
+          "TcpClient",
+          "SslStream",
+          "GetStream",
+          "AuthenticateAsClient",
+          "Get_RemoteCertificate",
+          "Parse",
+          "GetExpirationDatestring",
+          "Write-Host",
+          "close"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "powershell"
+}

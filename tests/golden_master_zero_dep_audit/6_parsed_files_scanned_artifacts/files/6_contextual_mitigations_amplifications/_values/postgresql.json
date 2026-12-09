@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "postgresql": {
+      "postgresql/SOURCES.md": "None Detected"
+    },
+    "postgresql/pgvector_extension": {
+      "postgresql/pgvector_extension/vector--0.1.0--0.1.1.sql": "None Detected",
+      "postgresql/pgvector_extension/vector--0.1.1--0.1.3.sql": "None Detected",
+      "postgresql/pgvector_extension/vector--0.1.3--0.1.4.sql": "None Detected",
+      "postgresql/pgvector_extension/vector--0.1.4--0.1.5.sql": "None Detected",
+      "postgresql/pgvector_extension/vector--0.1.5--0.1.6.sql": "None Detected",
+      "postgresql/pgvector_extension/vector--0.1.6--0.1.7.sql": "None Detected",
+      "postgresql/pgvector_extension/vector--0.1.7--0.1.8.sql": "None Detected",
+      "postgresql/pgvector_extension/vector--0.1.8--0.2.0.sql": "None Detected"
+    },
+    "postgresql/pgvector_tests": {
+      "postgresql/pgvector_tests/cast.sql": "None Detected",
+      "postgresql/pgvector_tests/halfvec.sql": "None Detected",
+      "postgresql/pgvector_tests/hnsw_sparsevec.sql": "None Detected",
+      "postgresql/pgvector_tests/hnsw_vector.sql": "None Detected",
+      "postgresql/pgvector_tests/ivfflat_vector.sql": "None Detected",
+      "postgresql/pgvector_tests/sparsevec.sql": "None Detected",
+      "postgresql/pgvector_tests/vector_type.sql": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "postgresql"
+}

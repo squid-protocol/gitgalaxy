@@ -1,0 +1,56 @@
+{
+  "groups": {
+    "typescript/angular_zonejs_mocha": {
+      "typescript/angular_zonejs_mocha/mocha.ts": "5 instances"
+    },
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/ast.ts": "27 instances",
+      "typescript/assemblyscript/builtins.ts": "401 instances",
+      "typescript/assemblyscript/compiler.ts": "977 instances",
+      "typescript/assemblyscript/parser.ts": "367 instances"
+    },
+    "typescript/excalibur_math": {
+      "typescript/excalibur_math/collision_colliders_separating-axis.ts": "20 instances"
+    },
+    "typescript/excalidraw_text_wrapping": {
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": "35 instances"
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": "2 instances",
+      "typescript/fp-ts/TaskEither.ts": "1 instances",
+      "typescript/fp-ts/pipeable.ts": "36 instances"
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": "4 instances"
+    },
+    "typescript/playwright": {
+      "typescript/playwright/bidiConnection.ts": "21 instances",
+      "typescript/playwright/connection.ts": "42 instances",
+      "typescript/playwright/crConnection.ts": "13 instances",
+      "typescript/playwright/dispatcher.ts": "39 instances",
+      "typescript/playwright/frames.ts": "87 instances"
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/binder.ts": "202 instances",
+      "typescript/typescript_compiler/checker.ts": "2322 instances",
+      "typescript/typescript_compiler/emitter.ts": "156 instances",
+      "typescript/typescript_compiler/parser.ts": "388 instances"
+    },
+    "typescript/vscode": {
+      "typescript/vscode/async.ts": "115 instances",
+      "typescript/vscode/codeEditorWidget.ts": "58 instances",
+      "typescript/vscode/extHost.api.impl.ts": "24 instances",
+      "typescript/vscode/gulpfile.vscode.ts": "30 instances",
+      "typescript/vscode/instantiationService.ts": "36 instances",
+      "typescript/vscode/ipc.ts": "62 instances",
+      "typescript/vscode/lifecycle.ts": "44 instances",
+      "typescript/vscode/vscode.d.ts": "24 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "typescript"
+}

@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": 0
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": 78,
+      "embedded_python/meow_turtle/app.py": 274,
+      "embedded_python/meow_turtle/bldc_driver.py": 8,
+      "embedded_python/meow_turtle/boot.py": 47,
+      "embedded_python/meow_turtle/diagnostics.py": 9,
+      "embedded_python/meow_turtle/logging.py": 12,
+      "embedded_python/meow_turtle/meowprotocol.py": 25,
+      "embedded_python/meow_turtle/mpu6050.py": 8,
+      "embedded_python/meow_turtle/ota.py": 8,
+      "embedded_python/meow_turtle/pio_programs.py": 0,
+      "embedded_python/meow_turtle/sensors.py": 41,
+      "embedded_python/meow_turtle/tester.py": 11,
+      "embedded_python/meow_turtle/tsl2591.py": 10,
+      "embedded_python/meow_turtle/vibration_driver.py": 5
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "snake_case Names"
+  ],
+  "shard": "embedded_python"
+}

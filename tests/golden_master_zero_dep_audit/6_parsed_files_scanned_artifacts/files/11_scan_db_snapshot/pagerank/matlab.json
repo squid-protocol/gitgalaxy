@@ -1,0 +1,161 @@
+{
+  "groups": {
+    "matlab/eeglab": {
+      "matlab/eeglab/eeg_eval.m": {
+        "eeg_eval@50": 9e-06,
+        "update_datafield@185": 1.7e-05
+      },
+      "matlab/eeglab/eeglab.m": {
+        "addpathifnotexist@2213": 1e-05,
+        "addpathifnotinlist@2197": 1.4e-05,
+        "eeg_mainfig@1334": 1e-05,
+        "eeglab@151": 9e-06,
+        "eegmenu@2287": 1.4e-05,
+        "ismatlab@2276": 9e-06,
+        "myaddpath@2222": 1e-05,
+        "myguihandles@2172": 1.3e-05,
+        "mywhich@2280": 2.3e-05,
+        "parsepluginname@2243": 1e-05,
+        "popask@2164": 9e-06,
+        "rmpathifpresent@2182": 9e-06,
+        "updatemenu@1496": 9e-06
+      },
+      "matlab/eeglab/eegobj.m": {
+        "eegobj@1": 9e-06
+      },
+      "matlab/eeglab/pop_loadset.m": {
+        "checkoldformat@307": 1.8e-05,
+        "pop_loadset@58": 1e-05
+      },
+      "matlab/eeglab/runica.m": {
+        "icaprintf@1575": 1.3e-05,
+        "runica@149": 9e-06
+      },
+      "matlab/eeglab/supergui.m": {
+        "getcoord@541": 2.8e-05,
+        "getcoordold@567": 9e-06,
+        "supergui@103": 2.2e-05
+      }
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/ft_analysispipeline.m": {
+        "button@331": 9e-06,
+        "escapestruct@808": 1.8e-05,
+        "ft_analysispipeline@1": 9e-06,
+        "getnode@286": 1.8e-05,
+        "getvalue@308": 1.7e-05,
+        "makelabel@469": 2.7e-05,
+        "myfileparts@319": 1.7e-05,
+        "pipeline2dotfile@607": 1e-05,
+        "pipeline2htmlfile@649": 1e-05,
+        "pipeline2matlabfigure@353": 1e-05,
+        "pipeline2matlabscript@558": 1e-05,
+        "pipeline2provfile@726": 1e-05,
+        "walktree@243": 1e-05
+      },
+      "matlab/fieldtrip_core/ft_annotate.m": {
+        "ft_annotate@1": 9e-06
+      },
+      "matlab/fieldtrip_core/ft_anonymizedata.m": {
+        "ft_anonymizedata@1": 9e-06,
+        "getparent@256": 4.6e-05,
+        "keyboard_cb@272": 9e-06,
+        "redraw_cb@264": 2.1e-05,
+        "resize_cb@343": 1.3e-05,
+        "sort_cb@319": 9e-06
+      },
+      "matlab/fieldtrip_core/ft_appenddata.m": {
+        "ft_appenddata@1": 9e-06
+      },
+      "matlab/fieldtrip_core/ft_appendfreq.m": {
+        "ft_appendfreq@1": 9e-06
+      },
+      "matlab/fieldtrip_core/ft_appendlayout.m": {
+        "ft_appendlayout@1": 9e-06,
+        "scalelayout@288": 1.3e-05,
+        "shiftlayout@273": 1.3e-05
+      },
+      "matlab/fieldtrip_core/ft_appendsens.m": {
+        "ft_appendsens@1": 9e-06
+      },
+      "matlab/fieldtrip_core/ft_appendsource.m": {
+        "ft_appendsource@1": 9e-06
+      },
+      "matlab/fieldtrip_core/ft_appendspike.m": {
+        "ft_appendspike@1": 9e-06
+      },
+      "matlab/fieldtrip_core/ft_appendtimelock.m": {
+        "ft_appendtimelock@1": 9e-06
+      }
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": {
+        "ft_colormap@1": 3.3e-05
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": {
+        "ft_plot_cloud@1": 9e-06
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": {
+        "ft_plot_headshape@1": 9e-06
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": {
+        "add_tf_plot@420": 1.6e-05,
+        "add_time_plot@333": 1.6e-05,
+        "button_down@373": 9e-06,
+        "button_down@477": 9e-06,
+        "button_up@380": 9e-06,
+        "button_up@486": 9e-06,
+        "cb_plot_timecourse@255": 9e-06,
+        "fire_tfpoint_change@546": 1.7e-05,
+        "fire_timepoint_change@529": 1.7e-05,
+        "frq_to_ind@574": 2.3e-05,
+        "ft_plot_mesh_interactive@46": 9e-06,
+        "init_surface_click_event@250": 1.2e-05,
+        "init_surface_plots@133": 1.2e-05,
+        "mouse_dragged@388": 9e-06,
+        "mouse_dragged@495": 9e-06,
+        "rot_ended@185": 9e-06,
+        "rotfilter@196": 9e-06,
+        "set_clim@206": 9e-06,
+        "show@120": 9e-06,
+        "tim_to_ind@566": 3.7e-05,
+        "window_closed@402": 9e-06,
+        "window_closed@511": 9e-06
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": {
+        "ft_plot_patch@1": 9e-06
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": {
+        "ft_plot_topo3d@1": 9e-06
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": {
+        "ft_select_channel@1": 9e-06,
+        "select_channel_multiple@181": 9e-06,
+        "select_channel_single@123": 1.7e-05
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": {
+        "ft_select_voxel@1": 9e-06
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": {
+        "dccnpath@1": 9e-06,
+        "isemptydir@232": 1.7e-05
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": {
+        "ft_cfg2keyval@1": 9e-06
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": {
+        "ft_checkopt@1": 9e-06,
+        "printcell@164": 1.7e-05
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": {
+        "ft_datatype_comp@1": 9e-06
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "PageRank"
+  ],
+  "shard": "matlab"
+}

@@ -1,0 +1,27 @@
+{
+  "groups": {
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": 8
+    },
+    "typescript/playwright": {
+      "typescript/playwright/bidiConnection.ts": 10,
+      "typescript/playwright/connection.ts": 27,
+      "typescript/playwright/crConnection.ts": 31,
+      "typescript/playwright/dispatcher.ts": 63,
+      "typescript/playwright/frames.ts": 547
+    },
+    "typescript/vscode": {
+      "typescript/vscode/async.ts": 667,
+      "typescript/vscode/codeEditorWidget.ts": 10,
+      "typescript/vscode/extHost.api.impl.ts": 49,
+      "typescript/vscode/ipc.ts": 105,
+      "typescript/vscode/lifecycle.ts": 13
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "typescript"
+}

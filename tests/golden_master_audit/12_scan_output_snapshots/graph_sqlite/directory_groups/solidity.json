@@ -1,0 +1,14 @@
+{
+  "items": {
+    "solidity": "90f3a003b2ba",
+    "solidity/openzeppelin": "693da8cdf10d",
+    "solidity/openzeppelin_tokens": "b61da5901b3f",
+    "solidity/solady_utils": "3be6f2486830"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "solidity"
+}

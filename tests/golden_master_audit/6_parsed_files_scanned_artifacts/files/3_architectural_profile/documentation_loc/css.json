@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": 25
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": 6,
+      "css/bootstrap_dist/bootstrap-reboot.css": 14,
+      "css/bootstrap_dist/bootstrap.rtl.css": 6
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": 5,
+      "css/cytoscape_docs/solarized_dark.css": 10,
+      "css/cytoscape_docs/style.css": 12
+    },
+    "css/element": {
+      "css/element/common.css": 0,
+      "css/element/fonts-baseline.css": 2
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": 621,
+      "css/gutenberg_css_modules/block-theme-style.css": 7,
+      "css/gutenberg_css_modules/button.module.css": 20,
+      "css/gutenberg_css_modules/card.module.css": 5,
+      "css/gutenberg_css_modules/tabs.module.css": 22
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": 307,
+      "css/mediawiki_resources/apihelp.css": 12,
+      "css/mediawiki_resources/apisandbox.css": 3,
+      "css/mediawiki_resources/diff.styles.print.css": 4,
+      "css/mediawiki_resources/mediawiki.action.history.css": 2,
+      "css/mediawiki_resources/toc.css": 0
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": 4,
+      "css/odoo/icons-baseline.css": 4
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": 0,
+      "css/tailwindcss_atrules/playground_vite_index.css": 0,
+      "css/tailwindcss_atrules/preflight.css": 121,
+      "css/tailwindcss_atrules/theme.css": 1,
+      "css/tailwindcss_atrules/utilities.css": 0
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": 16,
+      "css/threejs_app_ui/examples_main.css": 0,
+      "css/threejs_app_ui/threejs-lessons.css": 2
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": 309
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Documentation LOC"
+  ],
+  "shard": "css"
+}

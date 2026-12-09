@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/asyncfile.nim": 26,
+      "nim/nim_stdlib/asyncfutures.nim": 59,
+      "nim/nim_stdlib/asynchttpserver.nim": 116,
+      "nim/nim_stdlib/asyncmacro.nim": 28,
+      "nim/nim_stdlib/asyncnet.nim": 83,
+      "nim/nim_stdlib/concurrency_atomics.nim": 65
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "nim"
+}

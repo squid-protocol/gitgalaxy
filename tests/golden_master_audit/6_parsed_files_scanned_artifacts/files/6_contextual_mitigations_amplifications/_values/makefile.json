@@ -1,0 +1,27 @@
+{
+  "groups": {
+    "makefile": {
+      "makefile/SOURCES.md": "None Detected"
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": "None Detected",
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": "None Detected",
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": "None Detected",
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": "None Detected",
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": "None Detected"
+    },
+    "makefile/freebsd": {
+      "makefile/freebsd/COPYRIGHT": "None Detected",
+      "makefile/freebsd/Makefile": "None Detected"
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/docs_Makefile": "None Detected",
+      "makefile/micropython_make/py_mkenv.mk": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "makefile"
+}

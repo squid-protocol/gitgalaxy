@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "r": {
+      "r/SOURCES.md": "None Detected"
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/LICENSE.md": "None Detected",
+      "r/dplyr_package/all-equal.R": "None Detected",
+      "r/dplyr_package/by.R": "None Detected",
+      "r/dplyr_package/case-match.R": "None Detected",
+      "r/dplyr_package/coalesce.R": "None Detected",
+      "r/dplyr_package/colwise-arrange.R": "None Detected",
+      "r/dplyr_package/colwise-distinct.R": "None Detected",
+      "r/dplyr_package/colwise-filter.R": "None Detected",
+      "r/dplyr_package/colwise-group-by.R": "None Detected"
+    },
+    "r/rlang_package": {
+      "r/rlang_package/LICENSE.md": "None Detected",
+      "r/rlang_package/aaa-topics.R": "None Detected",
+      "r/rlang_package/aaa.R": "None Detected",
+      "r/rlang_package/arg.R": "None Detected",
+      "r/rlang_package/attr.R": "None Detected",
+      "r/rlang_package/c-lib.R": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "r"
+}

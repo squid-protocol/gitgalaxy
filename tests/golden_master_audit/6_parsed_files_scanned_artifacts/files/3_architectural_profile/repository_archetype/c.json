@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": "file_cluster_9"
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": "file_cluster_7",
+      "c/cpython/ceval.c": "file_cluster_4",
+      "c/cpython/compile.c": "file_cluster_4",
+      "c/cpython/dictobject.c": "file_cluster_4",
+      "c/cpython/frameobject.c": "file_cluster_4",
+      "c/cpython/gc.c": "file_cluster_16",
+      "c/cpython/object.c": "file_cluster_4",
+      "c/cpython/typeobject.c": "file_cluster_4"
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": "Static: Literature & Documentation",
+      "c/doom/README.TXT": "Static: Literature & Documentation",
+      "c/doom/d_main.c": "file_cluster_6",
+      "c/doom/doomdef.h": "file_cluster_17",
+      "c/doom/i_system.c": "file_cluster_12",
+      "c/doom/m_fixed.c": "file_cluster_15",
+      "c/doom/m_fixed.h": "file_cluster_17",
+      "c/doom/p_mobj.c": "file_cluster_8",
+      "c/doom/p_mobj.h": "file_cluster_2",
+      "c/doom/r_bsp.c": "file_cluster_8",
+      "c/doom/r_defs.h": "file_cluster_17",
+      "c/doom/w_wad.c": "file_cluster_12",
+      "c/doom/z_zone.c": "file_cluster_7"
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": "file_cluster_2"
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": "file_cluster_6",
+      "c/micropython/compile.h": "file_cluster_17",
+      "c/micropython/emitnative.c": "file_cluster_16",
+      "c/micropython/gc.c": "file_cluster_6",
+      "c/micropython/gc.h": "file_cluster_17",
+      "c/micropython/modmachine.c": "file_cluster_16",
+      "c/micropython/modmachine.h": "file_cluster_17",
+      "c/micropython/objtype.c": "file_cluster_6",
+      "c/micropython/objtype.h": "file_cluster_17",
+      "c/micropython/vfs.c": "file_cluster_15",
+      "c/micropython/vfs.h": "file_cluster_17",
+      "c/micropython/vm.c": "file_cluster_17"
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": "Static: Literature & Documentation",
+      "c/sqlite/README.md": "Static: Literature & Documentation",
+      "c/sqlite/lemon.c": "file_cluster_6",
+      "c/sqlite/parse.y": "file_cluster_15"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "c"
+}

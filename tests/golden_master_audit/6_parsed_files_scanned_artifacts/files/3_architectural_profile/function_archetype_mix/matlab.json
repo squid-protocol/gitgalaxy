@@ -1,0 +1,123 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": {}
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": {},
+      "matlab/eeglab/eeg_eval.m": {
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/eeglab/eeglab.m": {
+        "Compute Cores": 2,
+        "Defensive Guards": 7,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "matlab/eeglab/eegobj.m": {
+        "Defensive Guards": 1
+      },
+      "matlab/eeglab/pop_loadset.m": {
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/eeglab/runica.m": {
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/eeglab/supergui.m": {
+        "Many-Argument Workhorses": 3
+      }
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": {},
+      "matlab/fieldtrip_core/ft_analysispipeline.m": {
+        "Compute Cores": 3,
+        "Defensive Guards": 4,
+        "Many-Argument Workhorses": 6
+      },
+      "matlab/fieldtrip_core/ft_annotate.m": {
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_core/ft_anonymizedata.m": {
+        "Compute Cores": 2,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 2
+      },
+      "matlab/fieldtrip_core/ft_appenddata.m": {
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_core/ft_appendfreq.m": {
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_core/ft_appendlayout.m": {
+        "Compute Cores": 2,
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_core/ft_appendsens.m": {
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_core/ft_appendsource.m": {
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_core/ft_appendspike.m": {
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_core/ft_appendtimelock.m": {
+        "Many-Argument Workhorses": 1
+      }
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": {},
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": {
+        "Compute Cores": 1
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": {
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": {
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": {
+        "Compute Cores": 1,
+        "Defensive Guards": 6,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 10
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": {
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": {
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": {
+        "Many-Argument Workhorses": 3
+      },
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": {
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": {
+        "I/O & Config Routines": 1
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": {
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": {
+        "Many-Argument Workhorses": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "matlab"
+}

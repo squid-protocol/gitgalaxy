@@ -1,0 +1,103 @@
+{
+  "groups": {
+    "cpp/NVDA": {
+      "cpp/NVDA/core.py": [
+        "import:python/homeassistant_ble_integrations/utils.py"
+      ],
+      "cpp/NVDA/espeak.py": [
+        "import:cpp/NVDA/__init__.py"
+      ],
+      "cpp/NVDA/readme.md": [
+        "import:cpp/NVDA/CODE_OF_CONDUCT.md",
+        "import:cpp/NVDA/copying.txt"
+      ]
+    },
+    "cpp/godot": {
+      "cpp/godot/editor_node.cpp": [
+        "fcall:cpp/godot/main.cpp",
+        "fcall:cpp/godot/node.cpp",
+        "fcall:cpp/godot/node.h",
+        "fcall:cpp/godot/object.h",
+        "fcall:cpp/godot/variant.cpp",
+        "fcall:cpp/godot/variant.h",
+        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y",
+        "import:cpp/godot/editor_node.h",
+        "import:cpp/godot/main.h"
+      ],
+      "cpp/godot/editor_node.h": [
+        "fcall:cpp/godot/editor_node.cpp",
+        "fcall:cpp/godot/node.h"
+      ],
+      "cpp/godot/gdscript_vm.cpp": [
+        "fcall:cpp/godot/variant.cpp",
+        "fcall:cpp/godot/variant.h"
+      ],
+      "cpp/godot/main.cpp": [
+        "fcall:cpp/godot/rendering_server_default.cpp",
+        "fcall:cpp/godot/variant.h",
+        "import:cpp/godot/editor_node.h",
+        "import:cpp/godot/main.h",
+        "import:cpp/godot/rendering_server_default.h"
+      ],
+      "cpp/godot/node.cpp": [
+        "fcall:cpp/godot/object.cpp",
+        "fcall:cpp/godot/object.h",
+        "fcall:cpp/godot/variant.cpp",
+        "fcall:cpp/godot/variant.h",
+        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y",
+        "import:cpp/godot/node.h"
+      ],
+      "cpp/godot/node.h": [
+        "fcall:cpp/godot/node.cpp",
+        "fcall:cpp/godot/object.cpp",
+        "fcall:cpp/godot/variant.h",
+        "import:cpp/godot/object.h"
+      ],
+      "cpp/godot/object.cpp": [
+        "fcall:cpp/godot/variant.cpp",
+        "fcall:cpp/godot/variant.h",
+        "import:cpp/godot/object.h"
+      ],
+      "cpp/godot/object.h": [
+        "import:cpp/godot/variant.h"
+      ],
+      "cpp/godot/rendering_server_default.cpp": [
+        "fcall:cpp/godot/object.h",
+        "fcall:cpp/godot/variant.cpp",
+        "import:cpp/godot/rendering_server_default.h"
+      ],
+      "cpp/godot/rendering_server_default.h": [
+        "fcall:cpp/godot/rendering_server_default.cpp"
+      ],
+      "cpp/godot/variant.cpp": [
+        "import:cpp/godot/variant.h"
+      ],
+      "cpp/godot/variant.h": [
+        "fcall:cpp/godot/variant.cpp"
+      ]
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": [
+        "fcall:objective-c/worldwideweb/HyperText.m"
+      ]
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": [
+        "import:cpp/powertoys/FancyZones.h"
+      ],
+      "cpp/powertoys/logger.cpp": [
+        "fcall:yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y"
+      ],
+      "cpp/powertoys/main.cpp": [
+        "fcall:cpp/powertoys/logger.cpp",
+        "import:cpp/powertoys/powertoy_module.h"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "cpp"
+}

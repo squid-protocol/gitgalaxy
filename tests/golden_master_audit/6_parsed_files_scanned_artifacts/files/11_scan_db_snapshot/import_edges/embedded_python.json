@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": [
+        "import:embedded_python/meow_turtle/bldc_driver.py",
+        "import:embedded_python/meow_turtle/vibration_driver.py"
+      ],
+      "embedded_python/meow_turtle/app.py": [
+        "import:embedded_python/meow_turtle/actuators.py",
+        "import:embedded_python/meow_turtle/diagnostics.py",
+        "import:embedded_python/meow_turtle/meowprotocol.py",
+        "import:embedded_python/meow_turtle/ota.py",
+        "import:embedded_python/meow_turtle/sensors.py"
+      ],
+      "embedded_python/meow_turtle/boot.py": [
+        "import:embedded_python/meow_turtle/app.py"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "embedded_python"
+}

@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 49,
+      "erlang/ranch_socket_pool/ranch_server.erl": 30
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "erlang"
+}

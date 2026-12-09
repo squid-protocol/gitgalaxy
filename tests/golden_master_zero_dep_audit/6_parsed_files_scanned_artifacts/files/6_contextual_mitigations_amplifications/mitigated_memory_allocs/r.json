@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "r/dplyr_package": {
+      "r/dplyr_package/across.R": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "r"
+}

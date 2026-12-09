@@ -1,0 +1,27 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": "None Detected"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/LICENSE.md": "None Detected"
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/LICENSE.md": "None Detected"
+    },
+    "php/magento2": {
+      "php/magento2/LICENSE.txt": "None Detected"
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": "None Detected"
+    },
+    "php/wordpress": {
+      "php/wordpress/license.txt": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "php"
+}

@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": 1
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": 1,
+      "cpp/NVDA/__init__.py": 1.5,
+      "cpp/NVDA/braille.py": 2,
+      "cpp/NVDA/contributors.txt": 1,
+      "cpp/NVDA/copying.txt": 1,
+      "cpp/NVDA/core.py": 2,
+      "cpp/NVDA/ensureuv.ps1": 2,
+      "cpp/NVDA/espeak.py": 1.5,
+      "cpp/NVDA/inProcess.cpp": 2,
+      "cpp/NVDA/nvdaControllerInternal.cpp": 2,
+      "cpp/NVDA/readme.md": 1,
+      "cpp/NVDA/storage.cpp": 2
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": 1,
+      "cpp/godot/DONORS.md": 1,
+      "cpp/godot/LICENSE.txt": 1,
+      "cpp/godot/editor_node.cpp": 2,
+      "cpp/godot/editor_node.h": 0,
+      "cpp/godot/gdscript_vm.cpp": 2,
+      "cpp/godot/main.cpp": 2,
+      "cpp/godot/main.h": 0,
+      "cpp/godot/node.cpp": 2,
+      "cpp/godot/node.h": 0,
+      "cpp/godot/object.cpp": 2,
+      "cpp/godot/object.h": 0,
+      "cpp/godot/rendering_server_default.cpp": 2,
+      "cpp/godot/rendering_server_default.h": 0,
+      "cpp/godot/variant.cpp": 2,
+      "cpp/godot/variant.h": 0
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": 2,
+      "cpp/mlir/glob_lit_test.bzl": 2,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 2,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 2,
+      "cpp/mlir/stablehlo.cc": 2,
+      "cpp/mlir/tf_mlir_opt_main.cc": 2,
+      "cpp/mlir/tf_tfl_translate.cc": 2
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": 2,
+      "cpp/powertoys/FancyZones.h": 0,
+      "cpp/powertoys/ImageResizerExt.cpp": 2,
+      "cpp/powertoys/centralized_kb_hook.cpp": 2,
+      "cpp/powertoys/logger.cpp": 2,
+      "cpp/powertoys/main.cpp": 2,
+      "cpp/powertoys/powertoy_module.h": 1.5
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 2,
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 2
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Lock Tier"
+  ],
+  "shard": "cpp"
+}

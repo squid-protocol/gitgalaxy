@@ -1,0 +1,480 @@
+{
+  "groups": {
+    "html": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "html/SOURCES.md"
+      ]
+    },
+    "html/angular_adev_templates": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.6%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 0.12,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_13": "80.0%",
+        "file_cluster_2": "20.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "html/angular_adev_templates/api-reference-list.component.html",
+        "html/angular_adev_templates/app.component.html",
+        "html/angular_adev_templates/navigation.component.html",
+        "html/angular_adev_templates/playground.component.html",
+        "html/angular_adev_templates/update.component.html"
+      ]
+    },
+    "html/baseline": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.56%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 0.05,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_10": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "html/baseline/control_polyglot.html",
+        "html/baseline/control_standard.html"
+      ]
+    },
+    "html/cesium_sandcastle": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.17%",
+        "Cognitive Load Exposure": "3.92%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "10.0%",
+        "Error & Exception Exposure": "20.82%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "40.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "15.5%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.84%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 22.64,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "20.0%",
+        "file_cluster_13": "60.0%",
+        "file_cluster_7": "20.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "html/cesium_sandcastle/CesiumViewer_index.html",
+        "html/cesium_sandcastle/HelloWorld.html",
+        "html/cesium_sandcastle/LICENSE.md",
+        "html/cesium_sandcastle/bucket.html",
+        "html/cesium_sandcastle/gallery_cylinders_and_cones.html"
+      ]
+    },
+    "html/cpython_jinja": {
+      "Average Risk Exposures": {
+        "API Exposure": "8.27%",
+        "Cognitive Load Exposure": "6.27%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "25.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "37.5%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.73%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 5.65,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "25.0%",
+        "file_cluster_13": "25.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "html/cpython_jinja/LICENSE.txt",
+        "html/cpython_jinja/download.html",
+        "html/cpython_jinja/layout.html",
+        "html/cpython_jinja/search.html"
+      ]
+    },
+    "html/html5_boilerplate": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.8%",
+        "Cognitive Load Exposure": "1.64%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "40.0%",
+        "Error & Exception Exposure": "20.8%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "40.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.85%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.08,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "20.0%",
+        "file_cluster_12": "40.0%",
+        "file_cluster_2": "40.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "html/html5_boilerplate/LICENSE.txt",
+        "html/html5_boilerplate/dist_404.html",
+        "html/html5_boilerplate/dist_index.html",
+        "html/html5_boilerplate/src_404.html",
+        "html/html5_boilerplate/src_index.html"
+      ]
+    },
+    "html/jquery_test_fixtures": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.83%",
+        "Cognitive Load Exposure": "6.57%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "14.29%",
+        "Error & Exception Exposure": "15.98%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "42.86%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "14.28%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.98%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.39,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "14.3%",
+        "file_cluster_12": "14.3%",
+        "file_cluster_13": "14.3%",
+        "file_cluster_15": "14.3%",
+        "file_cluster_2": "42.9%"
+      },
+      "File Count": 7,
+      "Files": [
+        "html/jquery_test_fixtures/LICENSE.txt",
+        "html/jquery_test_fixtures/csp-nonce.html",
+        "html/jquery_test_fixtures/iframe.html",
+        "html/jquery_test_fixtures/name.html",
+        "html/jquery_test_fixtures/qunit-fixture.html",
+        "html/jquery_test_fixtures/table.html",
+        "html/jquery_test_fixtures/trusted-html.html"
+      ]
+    },
+    "html/odoo_mako": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "37.5%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.72%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 17.24,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "25.0%",
+        "file_cluster_13": "25.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "html/odoo_mako/LICENSE.txt",
+        "html/odoo_mako/mako_footer.html",
+        "html/odoo_mako/mako_header.html",
+        "html/odoo_mako/status_display.html"
+      ]
+    },
+    "html/playwright_dom_fixtures": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "6.86%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "16.67%",
+        "Error & Exception Exposure": "26.89%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "30.96%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.31%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 0.12,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_10": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 6,
+      "Files": [
+        "html/playwright_dom_fixtures/csp.html",
+        "html/playwright_dom_fixtures/dynamic-oopif.html",
+        "html/playwright_dom_fixtures/headings.html",
+        "html/playwright_dom_fixtures/historyapi.html",
+        "html/playwright_dom_fixtures/overflow-large.html",
+        "html/playwright_dom_fixtures/window-stop.html"
+      ]
+    },
+    "html/polyglot_emscripten": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.76%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.15%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 5.58,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "html/polyglot_emscripten/LICENSE.txt",
+        "html/polyglot_emscripten/pyrepl_index.html"
+      ]
+    },
+    "html/polyglot_odoo": {
+      "Average Risk Exposures": {
+        "API Exposure": "6.74%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "21.18%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.15%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 17.5,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_13": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "html/polyglot_odoo/LICENSE.txt",
+        "html/polyglot_odoo/database_manager.qweb.html"
+      ]
+    },
+    "html/polyglot_vscode": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.79%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.15%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.03,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "html/polyglot_vscode/LICENSE.txt",
+        "html/polyglot_vscode/vscode_builtin.html"
+      ]
+    },
+    "html/revealjs_decks": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.67%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "20.19%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "3.09%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 0.93,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_13": "60.0%",
+        "file_cluster_2": "40.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "html/revealjs_decks/500-slides.html",
+        "html/revealjs_decks/auto-animate.html",
+        "html/revealjs_decks/barebones.html",
+        "html/revealjs_decks/demo.html",
+        "html/revealjs_decks/math.html"
+      ]
+    },
+    "html/threejs_shader_examples": {
+      "Average Risk Exposures": {
+        "API Exposure": "7.09%",
+        "Cognitive Load Exposure": "43.16%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "66.6%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "100.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.34%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 0.32,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_12": "100.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html",
+        "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html",
+        "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html",
+        "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html",
+        "html/threejs_shader_examples/webgl_custom_attributes.html"
+      ]
+    },
+    "html/vscode_webviews": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.35%",
+        "Cognitive Load Exposure": "22.78%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "16.67%",
+        "Error & Exception Exposure": "27.05%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "41.67%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "36.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "14.87%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.48,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "16.7%",
+        "file_cluster_10": "16.7%",
+        "file_cluster_13": "16.7%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 6,
+      "Files": [
+        "html/vscode_webviews/LICENSE.txt",
+        "html/vscode_webviews/build_builtin_index.html",
+        "html/vscode_webviews/github_auth_media_index.html",
+        "html/vscode_webviews/webWorkerExtensionHostIframe.html",
+        "html/vscode_webviews/webview_pre_index.html",
+        "html/vscode_webviews/workbench.html"
+      ]
+    },
+    "html/wordpress_blocks": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "37.5%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.72%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 7.73,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "25.0%",
+        "file_cluster_13": "75.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "html/wordpress_blocks/LICENSE.txt",
+        "html/wordpress_blocks/index.html",
+        "html/wordpress_blocks/page.html",
+        "html/wordpress_blocks/search.html"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "html"
+}

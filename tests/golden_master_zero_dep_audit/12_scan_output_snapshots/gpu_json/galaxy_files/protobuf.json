@@ -1,0 +1,12 @@
+{
+  "items": {
+    "protobuf/SOURCES.md": "16d1384fae98",
+    "protobuf/baseline/control.proto": "e0baff26e761"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "protobuf"
+}

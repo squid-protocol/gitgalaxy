@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": "utf-8"
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": "utf-8"
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": "utf-8",
+      "c/cpython/ceval.c": "utf-8",
+      "c/cpython/compile.c": "utf-8",
+      "c/cpython/dictobject.c": "utf-8",
+      "c/cpython/frameobject.c": "utf-8",
+      "c/cpython/gc.c": "utf-8",
+      "c/cpython/object.c": "utf-8",
+      "c/cpython/typeobject.c": "utf-8"
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": "utf-8",
+      "c/doom/README.TXT": "utf-8",
+      "c/doom/d_main.c": "utf-8",
+      "c/doom/doomdef.h": "utf-8",
+      "c/doom/i_system.c": "utf-8",
+      "c/doom/m_fixed.c": "utf-8",
+      "c/doom/m_fixed.h": "utf-8",
+      "c/doom/p_mobj.c": "utf-8",
+      "c/doom/p_mobj.h": "utf-8",
+      "c/doom/r_bsp.c": "utf-8",
+      "c/doom/r_defs.h": "utf-8",
+      "c/doom/w_wad.c": "utf-8",
+      "c/doom/z_zone.c": "utf-8"
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": "utf-8"
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": "utf-8",
+      "c/micropython/compile.h": "utf-8",
+      "c/micropython/emitnative.c": "utf-8",
+      "c/micropython/gc.c": "utf-8",
+      "c/micropython/gc.h": "utf-8",
+      "c/micropython/modmachine.c": "utf-8",
+      "c/micropython/modmachine.h": "utf-8",
+      "c/micropython/objtype.c": "utf-8",
+      "c/micropython/objtype.h": "utf-8",
+      "c/micropython/vfs.c": "utf-8",
+      "c/micropython/vfs.h": "utf-8",
+      "c/micropython/vm.c": "utf-8"
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": "utf-8",
+      "c/sqlite/README.md": "utf-8",
+      "c/sqlite/lemon.c": "utf-8",
+      "c/sqlite/parse.y": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "c"
+}

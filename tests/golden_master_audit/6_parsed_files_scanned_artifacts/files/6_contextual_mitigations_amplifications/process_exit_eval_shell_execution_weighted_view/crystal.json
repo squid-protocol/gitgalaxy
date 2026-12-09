@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal_cli.cr": 5
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Process Exit, Eval & Shell Execution (Weighted View)"
+  ],
+  "shard": "crystal"
+}

@@ -1,0 +1,23 @@
+{
+  "groups": {
+    "java/springboot": {
+      "java/springboot/AutoConfigurationImportSelector.java": [
+        "fcall:java/springboot/Binder.java",
+        "fcall:java/springboot/SpringApplication.java"
+      ],
+      "java/springboot/SpringApplication.java": [
+        "fcall:java/springboot/Binder.java"
+      ],
+      "java/springboot/WebMvcAutoConfiguration.java": [
+        "fcall:java/springboot/AutoConfigurationImportSelector.java",
+        "fcall:java/springboot/SpringApplication.java"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "java"
+}

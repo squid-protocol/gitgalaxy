@@ -1,0 +1,44 @@
+{
+  "groups": {
+    "zig/bun": {
+      "zig/bun/MimallocArena.zig": "1 instances",
+      "zig/bun/Parser.zig": "2 instances"
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": "2 instances",
+      "zig/mach/StringTable.zig": "1 instances",
+      "zig/mach/graph.zig": "5 instances",
+      "zig/mach/module.zig": "7 instances"
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": "12 instances",
+      "zig/tigerbeetle/build.zig": "4 instances",
+      "zig/tigerbeetle/cluster.zig": "54 instances",
+      "zig/tigerbeetle/copyhound.zig": "3 instances",
+      "zig/tigerbeetle/counting_allocator.zig": "2 instances",
+      "zig/tigerbeetle/state_machine.zig": "2 instances"
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": "8 instances",
+      "zig/zig/InternPool.zig": "1 instances",
+      "zig/zig/Sema.zig": "5 instances",
+      "zig/zig/Type.zig": "2 instances",
+      "zig/zig/main.zig": "10 instances"
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": "3 instances",
+      "zig/zls/DocumentStore.zig": "52 instances",
+      "zig/zls/Server.zig": "35 instances",
+      "zig/zls/analysis.zig": "5 instances",
+      "zig/zls/ast.zig": "6 instances",
+      "zig/zls/config_gen.zig": "21 instances",
+      "zig/zls/print_ast.zig": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "zig"
+}

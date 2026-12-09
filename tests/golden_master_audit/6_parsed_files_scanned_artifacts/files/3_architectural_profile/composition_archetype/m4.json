@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "m4": {
+      "m4/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "m4/curl": {
+      "m4/curl/COPYING": "Data / Markup / Trivial",
+      "m4/curl/configure.ac": "Declarative / Non-Code"
+    },
+    "m4/curl/m4": {
+      "m4/curl/m4/curl-confopts.m4": "Large Core Modules",
+      "m4/curl/m4/curl-mbedtls.m4": "Large Core Modules",
+      "m4/curl/m4/curl-sysconfig.m4": "Large Core Modules",
+      "m4/curl/m4/xc-am-iface.m4": "Large Core Modules",
+      "m4/curl/m4/zz40-xc-ovr.m4": "Large Core Modules"
+    },
+    "m4/gnucobol": {
+      "m4/gnucobol/COPYING": "Data / Markup / Trivial",
+      "m4/gnucobol/configure.ac": "State Mutators Files"
+    },
+    "m4/gnupg_m4": {
+      "m4/gnupg_m4/COPYING": "Data / Markup / Trivial",
+      "m4/gnupg_m4/gpg-error.m4": "Large Core Modules",
+      "m4/gnupg_m4/ksba.m4": "Many-Argument Workhorses Files",
+      "m4/gnupg_m4/ldap.m4": "Large Core Modules",
+      "m4/gnupg_m4/libassuan.m4": "State Mutators Files",
+      "m4/gnupg_m4/libgcrypt.m4": "Many-Argument Workhorses Files",
+      "m4/gnupg_m4/npth.m4": "Many-Argument Workhorses Files",
+      "m4/gnupg_m4/ntbtls.m4": "Many-Argument Workhorses Files",
+      "m4/gnupg_m4/readline.m4": "Large Core Modules",
+      "m4/gnupg_m4/socklen.m4": "Large Core Modules"
+    },
+    "m4/libffi_racket": {
+      "m4/libffi_racket/acinclude.m4": "State Mutators Files",
+      "m4/libffi_racket/configure.ac": "State Mutators Files"
+    },
+    "m4/nasm_autoconf_macros": {
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4": "Many-Argument Workhorses Files",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_arg_bool.m4": "State Mutators Files",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_attribute_syntax.m4": "Data / Markup / Trivial",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_c_typeof.m4": "Large Core Modules",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_cross_compile.m4": "State Mutators Files",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_csym.m4": "Data / Markup / Trivial",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_endian.m4": "Large Core Modules",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_flags.m4": "Data / Markup / Trivial",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4": "State Mutators Files",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_func_attribute.m4": "Compute Cores Files",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4": "State Mutators Files",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_flagvar.m4": "State Mutators Files",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_foreach.m4": "State Mutators Files",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_libext.m4": "Large Core Modules",
+      "m4/nasm_autoconf_macros/configure.ac": "State Mutators Files"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "m4"
+}

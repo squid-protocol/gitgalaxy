@@ -1,0 +1,14 @@
+{
+  "items": {
+    "proto/SOURCES.md": "20f213ecd331",
+    "proto/tensorflow/framework/dataset.proto": "a8dc24c9dcc1",
+    "proto/tensorflow/framework/graph.proto": "067c05dc953c",
+    "proto/tensorflow/framework/tensor.proto": "231cfba56412"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "proto"
+}

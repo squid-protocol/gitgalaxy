@@ -1,0 +1,260 @@
+{
+  "groups": {
+    "objective-c": {
+      "objective-c/SOURCES.md": []
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": [
+        "AFHTTPSessionManager.h",
+        "AFURLRequestSerialization.h",
+        "AFURLResponseSerialization.h",
+        "Availability.h",
+        "Security/Security.h",
+        "TargetConditionals.h",
+        "UIKit/UIKit.h",
+        "WatchKit/WatchKit.h",
+        "arpa/inet.h",
+        "ifaddrs.h",
+        "netdb.h",
+        "netinet/in.h",
+        "netinet6/in6.h"
+      ],
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": [
+        "AFNetworkReachabilityManager.h",
+        "arpa/inet.h",
+        "ifaddrs.h",
+        "netdb.h",
+        "netinet/in.h",
+        "netinet6/in6.h"
+      ],
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": [
+        "AFSecurityPolicy.h",
+        "AssertMacros.h"
+      ],
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": [
+        "AFURLRequestSerialization.h",
+        "CoreServices/CoreServices.h",
+        "MobileCoreServices/MobileCoreServices.h"
+      ],
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": [
+        "AFURLResponseSerialization.h",
+        "Cocoa/Cocoa.h",
+        "CoreGraphics/CoreGraphics.h",
+        "TargetConditionals.h",
+        "UIKit/UIKit.h",
+        "WatchKit/WatchKit.h"
+      ],
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": [
+        "AFURLSessionManager.h",
+        "objc/runtime.h"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": [
+        "AFAutoPurgingImageCache.h",
+        "TargetConditionals.h"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": [
+        "AFHTTPSessionManager.h",
+        "AFImageDownloader.h",
+        "TargetConditionals.h"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": [
+        "AFNetworkActivityIndicatorManager.h",
+        "AFURLSessionManager.h"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": [
+        "AFURLSessionManager.h",
+        "UIActivityIndicatorView+AFNetworking.h",
+        "objc/runtime.h"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": [
+        "AFImageDownloader.h",
+        "UIButton+AFNetworking.h",
+        "UIImageView+AFNetworking.h",
+        "objc/runtime.h"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": [
+        "AFImageDownloader.h",
+        "UIImageView+AFNetworking.h",
+        "objc/runtime.h"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": [
+        "AFURLSessionManager.h",
+        "UIProgressView+AFNetworking.h",
+        "objc/runtime.h"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": [
+        "AFURLSessionManager.h",
+        "UIRefreshControl+AFNetworking.h",
+        "objc/runtime.h"
+      ],
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": [
+        "AFHTTPSessionManager.h",
+        "AFURLRequestSerialization.h",
+        "AFURLResponseSerialization.h",
+        "WKWebView+AFNetworking.h",
+        "objc/runtime.h"
+      ]
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/LICENSE.txt": [],
+      "objective-c/godot_ios/device_metrics.mm": [
+        "device_metrics.h"
+      ],
+      "objective-c/godot_ios/display_layer_ios.mm": [
+        "AudioToolbox/AudioServices.h",
+        "GameController/GameController.h",
+        "OpenGLES/EAGL.h",
+        "OpenGLES/ES1/gl.h",
+        "OpenGLES/ES1/glext.h",
+        "QuartzCore/QuartzCore.h",
+        "UIKit/UIKit.h",
+        "core/config/project_settings.h",
+        "core/os/keyboard.h",
+        "display_layer_ios.h",
+        "display_server_ios.h",
+        "main/main.h",
+        "os_ios.h",
+        "servers/audio/audio_server.h"
+      ],
+      "objective-c/godot_ios/display_server_ios.mm": [
+        "UIKit/UIKit.h",
+        "device_metrics.h",
+        "display_server_ios.h",
+        "sys/utsname.h"
+      ],
+      "objective-c/godot_ios/godot_view_ios.mm": [
+        "core/config/project_settings.h",
+        "core/error/error_macros.h",
+        "display_layer_ios.h",
+        "godot_view_ios.h"
+      ],
+      "objective-c/godot_ios/main_ios.mm": [
+        "UIKit/UIKit.h",
+        "core/profiling/profiling.h",
+        "cstdio",
+        "drivers/apple_embedded/godot_app_delegate.h",
+        "drivers/apple_embedded/main_utilities.h",
+        "main/main.h",
+        "os_ios.h"
+      ],
+      "objective-c/godot_ios/os_ios.mm": [
+        "display_server_ios.h",
+        "os_ios.h"
+      ]
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": [
+        "AppDelegate.h"
+      ],
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": [
+        "TFLTensorFlowLite",
+        "TFLTensorFlowLite.h",
+        "ViewController.h"
+      ],
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": [
+        "AppDelegate.h",
+        "UIKit/UIKit.h"
+      ],
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": [
+        "TFLCommonUtil.h",
+        "TFLQuantizationParameters+Internal.h",
+        "TensorFlowLiteC/TensorFlowLiteC.h",
+        "tensorflow/lite/core/c/c_api.h",
+        "tensorflow/lite/objc/apis/TFLTensor.h"
+      ],
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": [
+        "TensorFlowLiteCCoreML",
+        "tensorflow/lite/delegates/coreml/coreml_delegate.h",
+        "tensorflow/lite/objc/apis/TFLCoreMLDelegate.h"
+      ],
+      "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": [
+        "tensorflow/lite/objc/apis/TFLDelegate.h"
+      ],
+      "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": [
+        "TFLErrorUtil.h"
+      ],
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": [
+        "TFLCommonUtil.h",
+        "TFLErrorUtil.h",
+        "TFLQuantizationParameters+Internal.h",
+        "TFLSignatureRunner+Internal.h",
+        "TFLTensor+Internal.h",
+        "TensorFlowLiteC/TensorFlowLiteC.h",
+        "tensorflow/lite/core/c/c_api.h",
+        "tensorflow/lite/core/c/c_api_experimental.h",
+        "tensorflow/lite/delegates/xnnpack/xnnpack_delegate.h",
+        "tensorflow/lite/objc/apis/TFLDelegate.h",
+        "tensorflow/lite/objc/apis/TFLInterpreter.h",
+        "tensorflow/lite/objc/apis/TFLInterpreterOptions.h",
+        "tensorflow/lite/objc/apis/TFLTensor.h",
+        "vector"
+      ],
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": [
+        "tensorflow/lite/objc/apis/TFLInterpreterOptions.h"
+      ],
+      "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": [
+        "TensorFlowLiteCMetal",
+        "tensorflow/lite/delegates/gpu/metal_delegate.h",
+        "tensorflow/lite/objc/apis/TFLMetalDelegate.h"
+      ]
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": [
+        "Anchor.h",
+        "HTParse.h",
+        "HTUtils.h",
+        "HyperManager.h",
+        "HyperText.h",
+        "appkit/appkit.h",
+        "ctype.h",
+        "objc/Object.h",
+        "objc/typedstream.h"
+      ],
+      "objective-c/worldwideweb/HText.c": [
+        "HTString.h",
+        "HTUtils.h",
+        "HText.h",
+        "HyperText.h",
+        "ctype.h"
+      ],
+      "objective-c/worldwideweb/HyperManager.m": [
+        "HTAccess.h",
+        "HTParse.h",
+        "HTUtils.h",
+        "HyperManager.h",
+        "HyperText.h",
+        "WWWPageLayout.h"
+      ],
+      "objective-c/worldwideweb/HyperText.h": [
+        "Anchor.h",
+        "HTStyle.h",
+        "appkit/Text.h",
+        "objc/List.h"
+      ],
+      "objective-c/worldwideweb/HyperText.m": [
+        "../../../Implementation/HTAnchor.h",
+        "../../../Implementation/HTML.h",
+        "HTAnchor.h",
+        "HTML.h",
+        "HTParse.h",
+        "HTStyle.h",
+        "HTUtils.h",
+        "HyperAccess.h",
+        "HyperText.h",
+        "WWW.h",
+        "appkit/appkit.h"
+      ],
+      "objective-c/worldwideweb/TcpAccess.m": [
+        "Anchor.h",
+        "HTTP.h",
+        "HTUtils.h",
+        "TcpAccess.h"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "objective-c"
+}

@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "objective-c": {
+      "objective-c/SOURCES.md": "markdown"
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "objective-c",
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "objective-c",
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": "objective-c",
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "objective-c",
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": "objective-c",
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": "objective-c",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": "objective-c",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": "objective-c",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "objective-c",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": "objective-c",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": "objective-c",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": "objective-c",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": "objective-c",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": "objective-c",
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": "objective-c"
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/LICENSE.txt": "objective-c",
+      "objective-c/godot_ios/device_metrics.mm": "objective-c",
+      "objective-c/godot_ios/display_layer_ios.mm": "objective-c",
+      "objective-c/godot_ios/display_server_ios.mm": "objective-c",
+      "objective-c/godot_ios/godot_view_ios.mm": "objective-c",
+      "objective-c/godot_ios/main_ios.mm": "objective-c",
+      "objective-c/godot_ios/os_ios.mm": "objective-c"
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": "objective-c",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "objective-c",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": "objective-c",
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": "objective-c",
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "objective-c",
+      "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": "objective-c",
+      "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": "objective-c",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "objective-c",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": "objective-c",
+      "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": "objective-c"
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": "objective-c",
+      "objective-c/worldwideweb/HText.c": "objective-c",
+      "objective-c/worldwideweb/HyperManager.m": "objective-c",
+      "objective-c/worldwideweb/HyperText.h": "objective-c",
+      "objective-c/worldwideweb/HyperText.m": "objective-c",
+      "objective-c/worldwideweb/TcpAccess.m": "objective-c"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Folder Dominant Lang"
+  ],
+  "shard": "objective-c"
+}

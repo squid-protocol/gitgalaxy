@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "sql/baseline": {
+      "sql/baseline/schema.php": "104 instances"
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/tables.sql": "2 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "sql"
+}

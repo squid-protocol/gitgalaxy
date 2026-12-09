@@ -1,0 +1,768 @@
+{
+  "groups": {
+    "assembly": {
+      "assembly/SOURCES.md": {}
+    },
+    "assembly/blst_generated_asm": {
+      "assembly/blst_generated_asm/add_mod_256-x86_64.s": {
+        "Many-Argument Workhorses": 10
+      },
+      "assembly/blst_generated_asm/add_mod_384-x86_64.s": {
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 26,
+        "Parameter Forwarders": 1
+      },
+      "assembly/blst_generated_asm/add_mod_384x384-x86_64.s": {
+        "Many-Argument Workhorses": 2
+      },
+      "assembly/blst_generated_asm/ct_inverse_mod_256-x86_64.s": {
+        "Many-Argument Workhorses": 7
+      },
+      "assembly/blst_generated_asm/ct_is_square_mod_384-x86_64.s": {
+        "Many-Argument Workhorses": 5
+      },
+      "assembly/blst_generated_asm/ctq_inverse_mod_384-x86_64.s": {
+        "Many-Argument Workhorses": 6
+      },
+      "assembly/blst_generated_asm/ctx_inverse_mod_384-x86_64.s": {
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 8
+      },
+      "assembly/blst_generated_asm/div3w-x86_64.s": {
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1
+      },
+      "assembly/blst_generated_asm/mulq_mont_256-x86_64.s": {
+        "Many-Argument Workhorses": 6
+      },
+      "assembly/blst_generated_asm/mulx_mont_256-x86_64.s": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 4,
+        "Many-Argument Workhorses": 5
+      },
+      "assembly/blst_generated_asm/mulx_mont_384-x86_64.s": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 17,
+        "Many-Argument Workhorses": 21,
+        "Parameter Forwarders": 1
+      },
+      "assembly/blst_generated_asm/sha256-portable-x86_64.s": {
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 1
+      },
+      "assembly/blst_generated_asm/sha256-x86_64.s": {
+        "Many-Argument Workhorses": 5
+      }
+    },
+    "assembly/bootos": {
+      "assembly/bootos/Makefile": {
+        "I/O & Config Routines": 3,
+        "State Mutators": 1
+      },
+      "assembly/bootos/counter.asm": {
+        "Parameter Forwarders": 3
+      },
+      "assembly/bootos/os.asm": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 5,
+        "Parameter Forwarders": 38,
+        "State Mutators": 1
+      }
+    },
+    "assembly/cosmopolitan": {
+      "assembly/cosmopolitan/BUILD.mk": {
+        "I/O & Config Routines": 1
+      },
+      "assembly/cosmopolitan/ape.S": {
+        "I/O & Config Routines": 14,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 10,
+        "Parameter Forwarders": 11
+      },
+      "assembly/cosmopolitan/loader.c": {
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 3,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 2,
+        "Stateful Encapsulated Methods": 18
+      },
+      "assembly/cosmopolitan/notice.inc": {},
+      "assembly/cosmopolitan/start.S": {
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 2
+      }
+    },
+    "assembly/cosmopolitan_runtime": {
+      "assembly/cosmopolitan_runtime/argc.S": {},
+      "assembly/cosmopolitan_runtime/argv.S": {},
+      "assembly/cosmopolitan_runtime/auxv.S": {},
+      "assembly/cosmopolitan_runtime/checkstackalign.S": {
+        "Compute Cores": 1
+      },
+      "assembly/cosmopolitan_runtime/environ.S": {},
+      "assembly/cosmopolitan_runtime/identity.S": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/cosmopolitan_runtime/kcp437.S": {},
+      "assembly/cosmopolitan_runtime/kcpuids.S": {},
+      "assembly/cosmopolitan_runtime/khalfcache3.S": {},
+      "assembly/cosmopolitan_runtime/ksha256.S": {},
+      "assembly/cosmopolitan_runtime/ksha512.S": {},
+      "assembly/cosmopolitan_runtime/ktensindex.S": {},
+      "assembly/cosmopolitan_runtime/longjmp.S": {
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "assembly/cosmopolitan_runtime/mcount.S": {
+        "Interface Declarations": 1
+      },
+      "assembly/cosmopolitan_runtime/mul4x4adx.S": {
+        "Many-Argument Workhorses": 1
+      }
+    },
+    "assembly/cosmopolitan_syscalls": {
+      "assembly/cosmopolitan_syscalls/calls___bsd_setegid.S": {},
+      "assembly/cosmopolitan_syscalls/calls___bsd_seteuid.S": {},
+      "assembly/cosmopolitan_syscalls/calls___sys_accept.S": {},
+      "assembly/cosmopolitan_syscalls/calls___sys_accept4.S": {},
+      "assembly/cosmopolitan_syscalls/calls_get_mempolicy.S": {},
+      "assembly/cosmopolitan_syscalls/calls_set_mempolicy.S": {},
+      "assembly/cosmopolitan_syscalls/calls_sys_acct.S": {},
+      "assembly/cosmopolitan_syscalls/calls_sys_add_key.S": {},
+      "assembly/cosmopolitan_syscalls/calls_sys_adjtime.S": {},
+      "assembly/cosmopolitan_syscalls/calls_sys_adjtimex.S": {},
+      "assembly/cosmopolitan_syscalls/calls_sys_aio_cancel.S": {},
+      "assembly/cosmopolitan_syscalls/calls_sys_aio_error.S": {},
+      "assembly/cosmopolitan_syscalls/calls_sys_aio_fsync.S": {},
+      "assembly/cosmopolitan_syscalls/calls_sys_aio_mlock.S": {}
+    },
+    "assembly/cpm65_6502": {
+      "assembly/cpm65_6502/apps_adm3adrv.S": {
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 3,
+        "State Mutators": 1
+      },
+      "assembly/cpm65_6502/apps_adm3atst.asm": {
+        "I/O & Config Routines": 1
+      },
+      "assembly/cpm65_6502/apps_bedit.asm": {
+        "I/O & Config Routines": 8,
+        "Interface Declarations": 1
+      },
+      "assembly/cpm65_6502/apps_capsdrv.asm": {
+        "Interface Declarations": 1
+      },
+      "assembly/cpm65_6502/apps_cls.asm": {
+        "Interface Declarations": 2
+      },
+      "assembly/cpm65_6502/apps_cpuinfo.asm": {
+        "I/O & Config Routines": 2
+      },
+      "assembly/cpm65_6502/apps_devices.asm": {
+        "I/O & Config Routines": 2
+      },
+      "assembly/cpm65_6502/apps_dinfo.asm": {
+        "I/O & Config Routines": 6
+      },
+      "assembly/cpm65_6502/apps_dump.asm": {
+        "I/O & Config Routines": 1
+      },
+      "assembly/cpm65_6502/apps_kbdtest.asm": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2
+      },
+      "assembly/cpm65_6502/apps_ls.asm": {
+        "I/O & Config Routines": 25,
+        "Interface Declarations": 1,
+        "State Mutators": 2
+      },
+      "assembly/cpm65_6502/apps_more.asm": {
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 3
+      },
+      "assembly/cpm65_6502/apps_scrntest.asm": {
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 1
+      },
+      "assembly/cpm65_6502/apps_scrvt100.S": {
+        "I/O & Config Routines": 5,
+        "State Mutators": 1
+      },
+      "assembly/cpm65_6502/apps_vt52drv.asm": {
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 1
+      },
+      "assembly/cpm65_6502/apps_vt52test.asm": {
+        "I/O & Config Routines": 3
+      },
+      "assembly/cpm65_6502/apps_xrecv.asm": {
+        "I/O & Config Routines": 18,
+        "Interface Declarations": 6
+      },
+      "assembly/cpm65_6502/apps_xsend.asm": {
+        "I/O & Config Routines": 16,
+        "Interface Declarations": 5
+      },
+      "assembly/cpm65_6502/cpmfs_hello.asm": {
+        "I/O & Config Routines": 1
+      },
+      "assembly/cpm65_6502/lib_bdos.S": {}
+    },
+    "assembly/freebsd_kernel_arch": {
+      "assembly/freebsd_kernel_arch/COPYRIGHT": {},
+      "assembly/freebsd_kernel_arch/amd64_acpica_acpi_wakecode.S": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 2,
+        "State Mutators": 1
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_apic_vector.S": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_atpic_vector.S": {},
+      "assembly/freebsd_kernel_arch/amd64_amd64_cpu_switch.S": {
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 12,
+        "State Mutators": 1
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_efirt_support.S": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_exception.S": {
+        "Compute Cores": 4,
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 9,
+        "Parameter Forwarders": 20
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_kexec_tramp.S": {
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 3
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_locore.S": {
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 1
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_mpboot.S": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_sigtramp.S": {},
+      "assembly/freebsd_kernel_arch/amd64_amd64_support.S": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 2
+      },
+      "assembly/freebsd_kernel_arch/amd64_amd64_xen-locore.S": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 3,
+        "State Mutators": 1
+      },
+      "assembly/freebsd_kernel_arch/amd64_ia32_ia32_exception.S": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/freebsd_kernel_arch/amd64_ia32_ia32_sigtramp.S": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "assembly/freebsd_kernel_arch/amd64_linux32_linux32_support.S": {
+        "Many-Argument Workhorses": 1
+      },
+      "assembly/freebsd_kernel_arch/amd64_linux_linux_support.S": {
+        "Many-Argument Workhorses": 1
+      }
+    },
+    "assembly/freebsd_libc_string": {
+      "assembly/freebsd_libc_string/COPYRIGHT": {},
+      "assembly/freebsd_libc_string/gen__setjmp.S": {},
+      "assembly/freebsd_libc_string/gen_fabs.S": {},
+      "assembly/freebsd_libc_string/gen_setjmp.S": {},
+      "assembly/freebsd_libc_string/gen_sigsetjmp.S": {},
+      "assembly/freebsd_libc_string/stdlib_div.S": {},
+      "assembly/freebsd_libc_string/stdlib_ldiv.S": {},
+      "assembly/freebsd_libc_string/stdlib_lldiv.S": {},
+      "assembly/freebsd_libc_string/string_bcmp.S": {},
+      "assembly/freebsd_libc_string/string_memccpy.S": {},
+      "assembly/freebsd_libc_string/string_memchr.S": {},
+      "assembly/freebsd_libc_string/string_memcmp.S": {},
+      "assembly/freebsd_libc_string/string_memcpy.S": {},
+      "assembly/freebsd_libc_string/string_memmove.S": {},
+      "assembly/freebsd_libc_string/string_memrchr.S": {},
+      "assembly/freebsd_libc_string/string_memset.S": {},
+      "assembly/freebsd_libc_string/string_stpcpy.S": {},
+      "assembly/freebsd_libc_string/string_stpncpy.S": {},
+      "assembly/freebsd_libc_string/string_strcat.S": {},
+      "assembly/freebsd_libc_string/string_strchrnul.S": {},
+      "assembly/freebsd_libc_string/string_strcmp.S": {},
+      "assembly/freebsd_libc_string/string_strcspn.S": {},
+      "assembly/freebsd_libc_string/string_strlcpy.S": {},
+      "assembly/freebsd_libc_string/string_strlen.S": {},
+      "assembly/freebsd_libc_string/string_strncmp.S": {}
+    },
+    "assembly/hellosilicon": {
+      "assembly/hellosilicon/fileio.S": {},
+      "assembly/hellosilicon/mainpie.s": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 3
+      },
+      "assembly/hellosilicon/makefile": {
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 1,
+        "State Mutators": 1
+      },
+      "assembly/hellosilicon/matrixmultneon.s": {
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      }
+    },
+    "assembly/hellosilicon_aarch64": {
+      "assembly/hellosilicon_aarch64/Chapter_01_HelloWorld.s": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/hellosilicon_aarch64/Chapter_02_addexamp1.s": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/hellosilicon_aarch64/Chapter_02_addexamp2.s": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/hellosilicon_aarch64/Chapter_02_addexamps.s": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/hellosilicon_aarch64/Chapter_02_codesnippets.s": {
+        "Parameter Forwarders": 5,
+        "State Mutators": 4
+      },
+      "assembly/hellosilicon_aarch64/Chapter_02_movexamps.s": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/hellosilicon_aarch64/Chapter_03_HelloWorld.s": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/hellosilicon_aarch64/Chapter_04_case.s": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 4
+      },
+      "assembly/hellosilicon_aarch64/Chapter_04_codesnippets.s": {
+        "Compute Cores": 1,
+        "Parameter Forwarders": 6,
+        "State Mutators": 7
+      },
+      "assembly/hellosilicon_aarch64/Chapter_04_printdword.s": {
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 3
+      },
+      "assembly/hellosilicon_aarch64/Chapter_05_codesnippets.s": {
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 11,
+        "State Mutators": 1
+      },
+      "assembly/hellosilicon_aarch64/Chapter_05_upper.s": {
+        "Parameter Forwarders": 3
+      },
+      "assembly/hellosilicon_aarch64/Chapter_06_codesnippets.s": {
+        "Interface Declarations": 6,
+        "Parameter Forwarders": 9,
+        "State Mutators": 1
+      },
+      "assembly/hellosilicon_aarch64/Chapter_06_main.s": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/hellosilicon_aarch64/Chapter_06_mainmacro.s": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/hellosilicon_aarch64/Chapter_06_upper.s": {
+        "Parameter Forwarders": 3
+      },
+      "assembly/hellosilicon_aarch64/Chapter_06_uppermacro.s": {},
+      "assembly/hellosilicon_aarch64/Chapter_07_upper.s": {
+        "Parameter Forwarders": 3
+      },
+      "assembly/hellosilicon_aarch64/Chapter_09_addexamp2.s": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/hellosilicon_aarch64/Chapter_09_debug.s": {}
+    },
+    "assembly/linux_1_0_kernel": {
+      "assembly/linux_1_0_kernel/COPYING": {},
+      "assembly/linux_1_0_kernel/boot_bootsect.S": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 19
+      },
+      "assembly/linux_1_0_kernel/boot_head.S": {
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 7
+      },
+      "assembly/linux_1_0_kernel/boot_setup.S": {
+        "Compute Cores": 5,
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 50,
+        "State Mutators": 3
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_div_small.S": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_poly_div.S": {
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 3
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_poly_mul64.S": {
+        "Parameter Forwarders": 2
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_polynomial.S": {
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2,
+        "State Mutators": 1
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_div.S": {
+        "Compute Cores": 5,
+        "I/O & Config Routines": 2,
+        "Parameter Forwarders": 9,
+        "State Mutators": 3
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_norm.S": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 2
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_round.S": {
+        "Compute Cores": 10,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 18,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 19,
+        "State Mutators": 7
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_add.S": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 7,
+        "State Mutators": 3
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_div.S": {
+        "Compute Cores": 8,
+        "Interface Declarations": 7,
+        "Parameter Forwarders": 8,
+        "State Mutators": 4
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_mul.S": {
+        "Compute Cores": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 3
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_reg_u_sub.S": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 8,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 10,
+        "State Mutators": 3
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_wm_shrx.S": {
+        "Parameter Forwarders": 8
+      },
+      "assembly/linux_1_0_kernel/drivers_FPU-emu_wm_sqrt.S": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 5,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 9,
+        "State Mutators": 1
+      },
+      "assembly/linux_1_0_kernel/kernel_ksyms.S": {},
+      "assembly/linux_1_0_kernel/kernel_sys_call.S": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 20,
+        "Parameter Forwarders": 3
+      }
+    },
+    "assembly/nasm_testsuite": {
+      "assembly/nasm_testsuite/a32offs.asm": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 2,
+        "State Mutators": 1
+      },
+      "assembly/nasm_testsuite/a64.asm": {
+        "State Mutators": 1
+      },
+      "assembly/nasm_testsuite/absolute.asm": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "assembly/nasm_testsuite/addr64x.asm": {},
+      "assembly/nasm_testsuite/align13.asm": {},
+      "assembly/nasm_testsuite/align13s.asm": {},
+      "assembly/nasm_testsuite/alonesym-obj.asm": {},
+      "assembly/nasm_testsuite/amx.asm": {},
+      "assembly/nasm_testsuite/andbyte.asm": {},
+      "assembly/nasm_testsuite/aoutso.asm": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "assembly/nasm_testsuite/aouttest.asm": {
+        "Compute Cores": 1
+      },
+      "assembly/nasm_testsuite/apx.asm": {},
+      "assembly/nasm_testsuite/avx005.asm": {},
+      "assembly/nasm_testsuite/avx512bf16-64.asm": {},
+      "assembly/nasm_testsuite/avx512bf16.asm": {},
+      "assembly/nasm_testsuite/avx512cd.asm": {},
+      "assembly/nasm_testsuite/avx512er.asm": {},
+      "assembly/nasm_testsuite/avx512pf.asm": {}
+    },
+    "assembly/os_tutorial_x86": {
+      "assembly/os_tutorial_x86/01-bootsector-barebones_boot_sect_simple.asm": {
+        "Interface Declarations": 1
+      },
+      "assembly/os_tutorial_x86/02-bootsector-print_boot_sect_hello.asm": {},
+      "assembly/os_tutorial_x86/03-bootsector-memory_boot_sect_memory.asm": {},
+      "assembly/os_tutorial_x86/03-bootsector-memory_boot_sect_memory_org.asm": {},
+      "assembly/os_tutorial_x86/04-bootsector-stack_boot_sect_stack.asm": {},
+      "assembly/os_tutorial_x86/05-bootsector-functions-strings_boot_sect_main.asm": {},
+      "assembly/os_tutorial_x86/05-bootsector-functions-strings_boot_sect_print.asm": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2
+      },
+      "assembly/os_tutorial_x86/05-bootsector-functions-strings_boot_sect_print_hex.asm": {
+        "Parameter Forwarders": 4
+      },
+      "assembly/os_tutorial_x86/06-bootsector-segmentation_boot_sect_segmentation.asm": {},
+      "assembly/os_tutorial_x86/07-bootsector-disk_boot_sect_disk.asm": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 3
+      },
+      "assembly/os_tutorial_x86/07-bootsector-disk_boot_sect_main.asm": {},
+      "assembly/os_tutorial_x86/08-32bit-print_32bit-print.asm": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2
+      },
+      "assembly/os_tutorial_x86/09-32bit-gdt_32bit-gdt.asm": {
+        "I/O & Config Routines": 1
+      },
+      "assembly/os_tutorial_x86/10-32bit-enter_32bit-main.asm": {
+        "Interface Declarations": 1
+      },
+      "assembly/os_tutorial_x86/10-32bit-enter_32bit-switch.asm": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "assembly/os_tutorial_x86/13-kernel-barebones_bootsect.asm": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "assembly/os_tutorial_x86/13-kernel-barebones_kernel_entry.asm": {},
+      "assembly/os_tutorial_x86/14-checkpoint_boot_32bit_print.asm": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2
+      },
+      "assembly/os_tutorial_x86/14-checkpoint_boot_bootsect.asm": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "assembly/os_tutorial_x86/14-checkpoint_boot_disk.asm": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 3
+      },
+      "assembly/os_tutorial_x86/14-checkpoint_boot_gdt.asm": {
+        "I/O & Config Routines": 1
+      },
+      "assembly/os_tutorial_x86/14-checkpoint_boot_kernel_entry.asm": {}
+    },
+    "assembly/rpi_smartstart_baremetal": {
+      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart32.S": {
+        "I/O & Config Routines": 14,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 44,
+        "State Mutators": 8
+      },
+      "assembly/rpi_smartstart_baremetal/10_virtualmemory_SmartStart64.S": {
+        "I/O & Config Routines": 10,
+        "Interface Declarations": 5,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 28,
+        "State Mutators": 2
+      },
+      "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart32.S": {
+        "I/O & Config Routines": 13,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 36,
+        "State Mutators": 8
+      },
+      "assembly/rpi_smartstart_baremetal/Arm32_64_USB_SmartStart64.S": {
+        "I/O & Config Routines": 8,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 16,
+        "State Mutators": 3
+      },
+      "assembly/rpi_smartstart_baremetal/Core3Interrupt_SmartStart64.S": {
+        "I/O & Config Routines": 8,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 17,
+        "State Mutators": 3
+      },
+      "assembly/rpi_smartstart_baremetal/FreeRTOSv10.1.1_loader_RaspberryPi_SmartStart32.S": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 13,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 43,
+        "State Mutators": 8
+      },
+      "assembly/rpi_smartstart_baremetal/FreeRTOSv10.1.1_loader_RaspberryPi_SmartStart64.S": {
+        "I/O & Config Routines": 9,
+        "Interface Declarations": 5,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 21,
+        "State Mutators": 2
+      },
+      "assembly/rpi_smartstart_baremetal/Multicore_SmartStart32.S": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 10,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 25,
+        "State Mutators": 5
+      },
+      "assembly/rpi_smartstart_baremetal/Multicore_SmartStart64.S": {
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 15,
+        "State Mutators": 2
+      },
+      "assembly/rpi_smartstart_baremetal/SimpleSched_SmartStart32.S": {
+        "I/O & Config Routines": 11,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 38,
+        "State Mutators": 10
+      }
+    },
+    "assembly/x86_bare_metal": {
+      "assembly/x86_bare_metal/LICENSE.adoc": {},
+      "assembly/x86_bare_metal/apm_shutdown.S": {},
+      "assembly/x86_bare_metal/apm_shutdown2.S": {
+        "Parameter Forwarders": 1,
+        "State Mutators": 2
+      },
+      "assembly/x86_bare_metal/bios_background.S": {},
+      "assembly/x86_bare_metal/bios_carriage_return.S": {
+        "I/O & Config Routines": 1
+      },
+      "assembly/x86_bare_metal/bios_clear_screen.S": {},
+      "assembly/x86_bare_metal/bios_color.S": {},
+      "assembly/x86_bare_metal/bios_cursor_position.S": {},
+      "assembly/x86_bare_metal/bios_detect_memory.S": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 4,
+        "State Mutators": 2
+      },
+      "assembly/x86_bare_metal/bios_disk_load.S": {
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "assembly/x86_bare_metal/bios_disk_load2.S": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2
+      },
+      "assembly/x86_bare_metal/bios_hello_world.S": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 1
+      },
+      "assembly/x86_bare_metal/bios_initial_state.S": {
+        "Parameter Forwarders": 2
+      },
+      "assembly/x86_bare_metal/bios_keyboard.S": {},
+      "assembly/x86_bare_metal/bios_keyboard_loop.S": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/x86_bare_metal/bios_newline.S": {
+        "I/O & Config Routines": 1
+      },
+      "assembly/x86_bare_metal/bios_pixel.S": {
+        "Parameter Forwarders": 2,
+        "State Mutators": 1
+      },
+      "assembly/x86_bare_metal/bios_pixel_line.S": {
+        "Parameter Forwarders": 2,
+        "State Mutators": 1
+      },
+      "assembly/x86_bare_metal/bios_putc.S": {},
+      "assembly/x86_bare_metal/bios_scroll.S": {},
+      "assembly/x86_bare_metal/bios_serial.S": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 1
+      },
+      "assembly/x86_bare_metal/bios_sleep.S": {
+        "Parameter Forwarders": 3
+      },
+      "assembly/x86_bare_metal/c_hello_world_entry.S": {
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 1
+      }
+    },
+    "assembly/xv6_x86_kernel": {
+      "assembly/xv6_x86_kernel/bootasm.S": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 3
+      },
+      "assembly/xv6_x86_kernel/entry.S": {
+        "I/O & Config Routines": 1
+      },
+      "assembly/xv6_x86_kernel/entryother.S": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2
+      },
+      "assembly/xv6_x86_kernel/initcode.S": {
+        "Interface Declarations": 1,
+        "State Mutators": 1
+      },
+      "assembly/xv6_x86_kernel/swtch.S": {
+        "Parameter Forwarders": 1
+      },
+      "assembly/xv6_x86_kernel/trapasm.S": {
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 1
+      },
+      "assembly/xv6_x86_kernel/usys.S": {
+        "Interface Declarations": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "assembly"
+}

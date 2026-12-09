@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "erlang": {
+      "erlang/SOURCES.md": -11231.36
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": 8600.35,
+      "erlang/cowboy_http_server/cowboy_app.erl": 8819.65,
+      "erlang/cowboy_http_server/cowboy_children.erl": 7603.43,
+      "erlang/cowboy_http_server/cowboy_clear.erl": 7754.55,
+      "erlang/cowboy_http_server/cowboy_clock.erl": 8383.43,
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": 8557.5,
+      "erlang/cowboy_http_server/cowboy_constraints.erl": 8225.85,
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": 8090.53,
+      "erlang/cowboy_http_server/cowboy_handler.erl": 7991.09,
+      "erlang/cowboy_http_server/cowboy_http3.erl": 8568.94,
+      "erlang/cowboy_http_server/cowboy_loop.erl": 8808.3,
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": 7549.05,
+      "erlang/cowboy_http_server/cowboy_middleware.erl": 7413.42,
+      "erlang/cowboy_http_server/cowboy_quicer.erl": 7953.98,
+      "erlang/cowboy_http_server/cowboy_req.erl": 8230.27,
+      "erlang/cowboy_http_server/cowboy_router.erl": 7767.86
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": 8949.65,
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": 8433.86,
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 8727.47,
+      "erlang/ranch_socket_pool/ranch_app.erl": 8972.02,
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 8386.34,
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 8275.14,
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": 9062.95,
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 8138.72,
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": 9408.33,
+      "erlang/ranch_socket_pool/ranch_protocol.erl": 9551.34,
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": 8936.13,
+      "erlang/ranch_socket_pool/ranch_server.erl": 9222.6
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "erlang"
+}

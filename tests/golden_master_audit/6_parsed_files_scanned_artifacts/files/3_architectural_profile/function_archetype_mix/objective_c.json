@@ -1,0 +1,206 @@
+{
+  "groups": {
+    "objective-c": {
+      "objective-c/SOURCES.md": {}
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": {
+        "Many-Argument Workhorses": 3,
+        "Type Conversions": 18
+      },
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 2,
+        "Parameter Forwarders": 1,
+        "State Mutators": 3,
+        "Type Conversions": 13
+      },
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": {
+        "Compute Cores": 3,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 1,
+        "Type Conversions": 12
+      },
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 16,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 7,
+        "Parameter Forwarders": 5,
+        "Type Conversions": 67
+      },
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 3,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1,
+        "Type Conversions": 45
+      },
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 7,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 1,
+        "State Mutators": 1,
+        "Type Conversions": 73
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": {
+        "I/O & Config Routines": 1,
+        "Type Conversions": 15
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": {
+        "I/O & Config Routines": 4,
+        "Many-Argument Workhorses": 1,
+        "Type Conversions": 19
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 6,
+        "Interface Declarations": 1,
+        "Type Conversions": 14
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": {
+        "I/O & Config Routines": 3,
+        "Type Conversions": 6
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": {
+        "Compute Cores": 2,
+        "Many-Argument Workhorses": 2,
+        "Type Conversions": 14
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": {
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Type Conversions": 8
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": {
+        "Many-Argument Workhorses": 1,
+        "Type Conversions": 6
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": {
+        "I/O & Config Routines": 3,
+        "Type Conversions": 6
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": {
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 2,
+        "Type Conversions": 3
+      }
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/LICENSE.txt": {},
+      "objective-c/godot_ios/device_metrics.mm": {
+        "I/O & Config Routines": 1
+      },
+      "objective-c/godot_ios/display_layer_ios.mm": {
+        "I/O & Config Routines": 8,
+        "Type Conversions": 3
+      },
+      "objective-c/godot_ios/display_server_ios.mm": {
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 5,
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
+      },
+      "objective-c/godot_ios/godot_view_ios.mm": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1
+      },
+      "objective-c/godot_ios/main_ios.mm": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1
+      },
+      "objective-c/godot_ios/os_ios.mm": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1,
+        "Type Conversions": 1
+      }
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": {},
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 6,
+        "Interface Declarations": 1,
+        "Type Conversions": 3
+      },
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": {
+        "Parameter Forwarders": 1
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": {
+        "Compute Cores": 2,
+        "Parameter Forwarders": 1
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Type Conversions": 1
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": {},
+      "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": {
+        "Type Conversions": 2
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 3,
+        "Type Conversions": 13
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": {
+        "Type Conversions": 1
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": {
+        "Compute Cores": 1,
+        "Interface Declarations": 1,
+        "Type Conversions": 2
+      }
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 13,
+        "Parameter Forwarders": 1,
+        "Type Conversions": 8
+      },
+      "objective-c/worldwideweb/HText.c": {
+        "Compute Cores": 6,
+        "Many-Argument Workhorses": 9,
+        "Parameter Forwarders": 26
+      },
+      "objective-c/worldwideweb/HyperManager.m": {
+        "Compute Cores": 5,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 17,
+        "Type Conversions": 6
+      },
+      "objective-c/worldwideweb/HyperText.h": {
+        "State Mutators": 13,
+        "Type Conversions": 26
+      },
+      "objective-c/worldwideweb/HyperText.m": {
+        "Compute Cores": 9,
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 14,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2,
+        "Type Conversions": 24
+      },
+      "objective-c/worldwideweb/TcpAccess.m": {
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Type Conversions": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "objective-c"
+}

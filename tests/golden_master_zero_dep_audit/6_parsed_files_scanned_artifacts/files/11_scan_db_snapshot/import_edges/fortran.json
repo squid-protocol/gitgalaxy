@@ -1,0 +1,70 @@
+{
+  "groups": {
+    "fortran/wrf": {
+      "fortran/wrf/module_configure.F": [
+        "fcall:fortran/wrf/module_initialize_real.F"
+      ],
+      "fortran/wrf/module_domain.F": [
+        "fcall:fortran/wrf/module_initialize_real.F",
+        "import:fortran/wrf/module_configure.F"
+      ],
+      "fortran/wrf/module_initialize_real.F": [
+        "import:fortran/wrf/module_configure.F",
+        "import:fortran/wrf/module_domain.F"
+      ],
+      "fortran/wrf/module_physics_init.F": [
+        "fcall:fortran/wrf/module_initialize_real.F",
+        "import:fortran/wrf/module_configure.F",
+        "import:fortran/wrf/module_domain.F",
+        "import:fortran/wrf/module_sf_noahdrv.F",
+        "import:fortran/wrf_physics/phys_module_bl_qnsepbl.F",
+        "import:fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F",
+        "import:fortran/wrf_physics/phys_module_cu_camzm_driver.F",
+        "import:fortran/wrf_physics/phys_module_ra_clWRF_support.F",
+        "import:fortran/wrf_physics/phys_module_sf_myjsfc.F"
+      ],
+      "fortran/wrf/module_sf_noahdrv.F": [
+        "fcall:fortran/wrf/module_initialize_real.F"
+      ],
+      "fortran/wrf/regtest.csh": [
+        "fcall:shell/curl/initscript.sh",
+        "fcall:shell/kubernetes/common.sh"
+      ],
+      "fortran/wrf/regtest_hwrf.csh": [
+        "fcall:shell/curl/initscript.sh",
+        "fcall:shell/kubernetes/common.sh"
+      ],
+      "fortran/wrf/regtest_nmmnest.csh": [
+        "fcall:shell/curl/initscript.sh",
+        "fcall:shell/kubernetes/common.sh"
+      ],
+      "fortran/wrf/sourcetree.py": [
+        "import:embedded_python/meow_turtle/logging.py"
+      ],
+      "fortran/wrf/wrf_timeseries.F": [
+        "fcall:fortran/wrf/module_initialize_real.F",
+        "import:fortran/wrf/module_configure.F",
+        "import:fortran/wrf/module_domain.F"
+      ]
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": [
+        "fcall:fortran/wrf/module_initialize_real.F"
+      ],
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": [
+        "fcall:fortran/wrf/module_initialize_real.F",
+        "import:fortran/wrf/module_configure.F",
+        "import:fortran/wrf/module_domain.F"
+      ],
+      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": [
+        "fcall:fortran/wrf/module_initialize_real.F"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "fortran"
+}

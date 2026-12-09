@@ -1,0 +1,85 @@
+{
+  "items": {
+    "makefile": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "avg_exposures": {
+        "api_exposure": 3.35,
+        "churn": 0.0,
+        "cognitive_load": 0.87,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 22.51,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 13.25,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 6,
+      "total_mass": 107.52
+    },
+    "makefile/freebsd": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 50.0,
+        "safety_score": 26.43,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 34.5,
+        "tech_debt": 18.88,
+        "verification": 1.16
+      },
+      "file_count": 2,
+      "total_mass": 8.82
+    },
+    "makefile/micropython_make": {
+      "avg_exposures": {
+        "api_exposure": 3.41,
+        "churn": 0.0,
+        "cognitive_load": 25.78,
+        "concurrency": 0.0,
+        "dead_code": 1.04,
+        "documentation": 66.67,
+        "safety_score": 42.01,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 41.67,
+        "state_flux": 66.42,
+        "tech_debt": 2.06,
+        "verification": 1.92
+      },
+      "file_count": 6,
+      "total_mass": 395.62
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "makefile"
+}

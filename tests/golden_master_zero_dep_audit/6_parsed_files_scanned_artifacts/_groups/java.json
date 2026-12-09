@@ -1,0 +1,146 @@
+{
+  "groups": {
+    "java": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "java/SOURCES.md"
+      ]
+    },
+    "java/flutter_android_editing_tests": {
+      "Average Risk Exposures": {
+        "API Exposure": "9.23%",
+        "Cognitive Load Exposure": "19.59%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "49.2%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "94.37%",
+        "Tech Debt Exposure": "73.72%",
+        "Testing Exposure": "80.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 365.62,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_12": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java"
+      ]
+    },
+    "java/jenkins_cli": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.24%",
+        "Cognitive Load Exposure": "6.62%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "50.0%",
+        "Error & Exception Exposure": "28.2%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "45.84%",
+        "Tech Debt Exposure": "49.67%",
+        "Testing Exposure": "1.17%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 18.7,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_5": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "java/jenkins_cli/LICENSE.txt",
+        "java/jenkins_cli/SetBuildDescriptionCommand.java"
+      ]
+    },
+    "java/selenium_grid_session_queue": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.38%",
+        "Cognitive Load Exposure": "31.14%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "49.83%",
+        "Documentation Exposure": "50.0%",
+        "Error & Exception Exposure": "26.78%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "40.32%",
+        "Tech Debt Exposure": "49.96%",
+        "Testing Exposure": "1.19%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 81.14,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_0": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "java/selenium_grid_session_queue/NOTICE",
+        "java/selenium_grid_session_queue/RemoteNewSessionQueue.java"
+      ]
+    },
+    "java/springboot": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.16%",
+        "Cognitive Load Exposure": "15.08%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "13.24%",
+        "Documentation Exposure": "59.72%",
+        "Error & Exception Exposure": "48.81%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "43.75%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "55.97%",
+        "Tech Debt Exposure": "55.1%",
+        "Testing Exposure": "50.59%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1633.74,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "12.5%",
+        "file_cluster_11": "12.5%",
+        "file_cluster_5": "75.0%"
+      },
+      "File Count": 8,
+      "Files": [
+        "java/springboot/AutoConfigurationImportSelector.java",
+        "java/springboot/Binder.java",
+        "java/springboot/JarLauncher.java",
+        "java/springboot/LICENSE.txt",
+        "java/springboot/OnClassCondition.java",
+        "java/springboot/ServletWebServerApplicationContext.java",
+        "java/springboot/SpringApplication.java",
+        "java/springboot/WebMvcAutoConfiguration.java"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "java"
+}

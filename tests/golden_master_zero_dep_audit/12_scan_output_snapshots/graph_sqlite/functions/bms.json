@@ -1,0 +1,43 @@
+{
+  "items": {
+    "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": "e74f82056e4d",
+    "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": "357cad7edfbd",
+    "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": "d4368186efc0",
+    "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": "4e77b4c34f5e",
+    "bms/carddemo_bms/app_bms_COACTUP.bms": "865d412a0014",
+    "bms/carddemo_bms/app_bms_COACTVW.bms": "1920b31f95ff",
+    "bms/carddemo_bms/app_bms_COADM01.bms": "2f5f3d8090e5",
+    "bms/carddemo_bms/app_bms_COBIL00.bms": "3193bdc93c82",
+    "bms/carddemo_bms/app_bms_COCRDLI.bms": "6ef551c45540",
+    "bms/carddemo_bms/app_bms_COCRDSL.bms": "3b90135dad4a",
+    "bms/carddemo_bms/app_bms_COCRDUP.bms": "a950acb05bcd",
+    "bms/carddemo_bms/app_bms_COMEN01.bms": "4540f0709a7e",
+    "bms/carddemo_bms/app_bms_CORPT00.bms": "24534f4b815c",
+    "bms/carddemo_bms/app_bms_COSGN00.bms": "b26632edf443",
+    "bms/carddemo_bms/app_bms_COTRN00.bms": "5e0d04cfb51c",
+    "bms/carddemo_bms/app_bms_COTRN01.bms": "d3ee279d52f0",
+    "bms/carddemo_bms/app_bms_COTRN02.bms": "13582f5dc179",
+    "bms/carddemo_bms/app_bms_COUSR00.bms": "5c6b87a22b05",
+    "bms/carddemo_bms/app_bms_COUSR01.bms": "686c0e6bec19",
+    "bms/carddemo_bms/app_bms_COUSR02.bms": "03757155bbf8",
+    "bms/carddemo_bms/app_bms_COUSR03.bms": "9c0b82c078a3",
+    "bms/cbsa/BNK1ACC.bms": "b8a85b2213cc",
+    "bms/cbsa/BNK1CAM.bms": "088d0f2a9ff1",
+    "bms/cbsa/BNK1CCM.bms": "9958789d3cbf",
+    "bms/cbsa/BNK1CDM.bms": "25b0790d318e",
+    "bms/cbsa/BNK1DAM.bms": "4e7e97961195",
+    "bms/cbsa/BNK1DCM.bms": "40b92ca22daf",
+    "bms/cbsa/BNK1MAI.bms": "133def9a2d21",
+    "bms/cbsa/BNK1TFM.bms": "cf4ab454cc64",
+    "bms/cbsa/BNK1UAM.bms": "0af30516279e",
+    "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": "b3f5a81ac3a8",
+    "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": "e74935ba0c3a",
+    "bms/genapp/ssmap.bms": "bc8eef2a47f3"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "bms"
+}

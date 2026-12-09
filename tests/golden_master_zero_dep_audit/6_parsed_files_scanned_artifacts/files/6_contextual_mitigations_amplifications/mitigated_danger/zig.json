@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "zig/bun": {
+      "zig/bun/MimallocArena.zig": "1 instances",
+      "zig/bun/Parser.zig": "1 instances",
+      "zig/bun/napi.zig": "2 instances"
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": "6 instances",
+      "zig/mach/module.zig": "1 instances"
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": "6 instances",
+      "zig/tigerbeetle/build.zig": "9 instances",
+      "zig/tigerbeetle/build_multiversion.zig": "2 instances",
+      "zig/tigerbeetle/cluster.zig": "2 instances"
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": "8 instances",
+      "zig/zig/InternPool.zig": "1 instances",
+      "zig/zig/Sema.zig": "16 instances",
+      "zig/zig/main.zig": "5 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Danger"
+  ],
+  "shard": "zig"
+}

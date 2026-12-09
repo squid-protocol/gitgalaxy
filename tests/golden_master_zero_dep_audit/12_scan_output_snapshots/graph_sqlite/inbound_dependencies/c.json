@@ -1,0 +1,13 @@
+{
+  "items": {
+    "c/doom/doomdef.h": "11755613b1fb",
+    "c/doom/m_fixed.h": "6c756e3fb4a7",
+    "c/doom/p_mobj.h": "0df574412c97"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "c"
+}

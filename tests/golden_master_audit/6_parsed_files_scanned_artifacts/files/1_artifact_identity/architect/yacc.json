@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": "Unknown Architect"
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": "Unknown Architect",
+      "yacc/freebsd/config.y": "Unknown Architect",
+      "yacc/freebsd/jailparse.y": "Unknown Architect"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "Unknown Architect",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "Unknown Architect"
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": "Unknown Architect",
+      "yacc/gnucobol_cobc/cobc_pplex.l": "Unknown Architect",
+      "yacc/gnucobol_cobc/cobc_ppparse.y": "Unknown Architect",
+      "yacc/gnucobol_cobc/cobc_scanner.l": "Unknown Architect"
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "Unknown Architect",
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": "Unknown Architect",
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "Unknown Architect"
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": "Unknown Architect",
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "Unknown Architect",
+      "yacc/sqlite_lemon/test_lemon-test01.y": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "yacc"
+}

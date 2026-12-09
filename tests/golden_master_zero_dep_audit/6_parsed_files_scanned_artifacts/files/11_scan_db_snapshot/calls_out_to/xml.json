@@ -1,0 +1,173 @@
+{
+  "groups": {
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": {
+        "canCrudAccountCreatePositive@6": [
+          "isTrue",
+          "crud",
+          "Account"
+        ],
+        "canCrudAccountDeletePositive@54": [
+          "isTrue",
+          "crud",
+          "Account"
+        ],
+        "canCrudAccountReadPositive@22": [
+          "isTrue",
+          "crud",
+          "Account"
+        ],
+        "canCrudAccountUpdatePositive@38": [
+          "isTrue",
+          "crud",
+          "Account"
+        ],
+        "canCrudCreateAccountPositive@14": [
+          "isTrue",
+          "create",
+          "Account"
+        ],
+        "canCrudDestroyAccountPositive@62": [
+          "isTrue",
+          "destroy",
+          "Account"
+        ],
+        "canCrudEditAccountPositive@46": [
+          "isTrue",
+          "edit",
+          "Account"
+        ],
+        "canCrudReadAccountPositive@30": [
+          "isTrue",
+          "read",
+          "Account"
+        ],
+        "getBulkFLSAccessibleWithAccountPositive@86": [
+          "bulkFLSAccessible",
+          "keySet",
+          "isTrue",
+          "get"
+        ],
+        "getBulkFLSAccessibleWithAccountPositiveWithNegativeResults@101": [
+          "bulkFLSAccessible",
+          "isTrue",
+          "get",
+          "isFalse"
+        ],
+        "getBulkFLSUpdatableWithAccountPositive@120": [
+          "bulkFLSUpdatable",
+          "keySet",
+          "isTrue",
+          "get"
+        ],
+        "getBulkFLSUpdatableWithAccountPositiveWithNegativeResults@135": [
+          "bulkFLSUpdatable",
+          "isTrue",
+          "get",
+          "isFalse"
+        ],
+        "getFLSofAccountIDNegative@78": [
+          "isFalse",
+          "flsUpdatable"
+        ],
+        "getFLSofAccountNamePositive@70": [
+          "isTrue",
+          "flsAccessible"
+        ],
+        "memoizedFLSMDCcomparesAccesibleToUpdatable@154": [
+          "startTest",
+          "memoizeFLSMDC",
+          "stopTest",
+          "areNotEqual",
+          "get"
+        ]
+      },
+      "xml/apex/IterationRecipes_Tests.cls": {
+        "testIterableApiClientRecipeNegativeWhenRecordPageRequestFails@46": [
+          "HttpCalloutMockFactory",
+          "setMock",
+          "startTest",
+          "iterableApiClientRecipe",
+          "fail",
+          "isInstanceOfType",
+          "stopTest"
+        ],
+        "testIterableApiClientRecipePositive@19": [
+          "generateHttpResponse",
+          "HttpCalloutMockFactory",
+          "setMock",
+          "startTest",
+          "iterableApiClientRecipe",
+          "stopTest",
+          "areEqual",
+          "size"
+        ],
+        "testIterateOnAccountListPositive@6": [
+          "Account",
+          "iterateOnAccountList",
+          "areEqual"
+        ]
+      },
+      "xml/apex/ListSortingRecipes_Tests.cls": {
+        "testASCComparatorException@95": [
+          "startTest",
+          "sort",
+          "AccountShippingCountryComparator",
+          "isInstanceOfType",
+          "stopTest"
+        ],
+        "testSortAccountsByNumberOfEmployees@118": [
+          "startTest",
+          "sortAccountsByNumberOfEmployees",
+          "stopTest",
+          "areEqual"
+        ],
+        "testSortAccountsByShippingCountry@35": [
+          "startTest",
+          "sortAccountsByShippingCountry",
+          "stopTest",
+          "areEqual"
+        ],
+        "testSortAccountsByShippingCountryInDescending@65": [
+          "startTest",
+          "sortAccountsByShippingCountryInDescending",
+          "stopTest",
+          "areEqual"
+        ]
+      }
+    },
+    "xml/powertoys": {
+      "xml/powertoys/MainWindow.xaml.cs": {
+        "Grid_MouseMove@28": [
+          "GetPosition",
+          "Clear",
+          "HitTest",
+          "HitTestResultCallback",
+          "PointHitTestParameters",
+          "OfType",
+          "Format",
+          "Add",
+          "VisualData",
+          "Cast",
+          "OrderBy",
+          "VisualDataComparer",
+          "Count",
+          "FindName",
+          "First"
+        ],
+        "MainWindow@20": [
+          "InitializeComponent"
+        ],
+        "MyHitTestResult@99": [
+          "Add"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "xml"
+}

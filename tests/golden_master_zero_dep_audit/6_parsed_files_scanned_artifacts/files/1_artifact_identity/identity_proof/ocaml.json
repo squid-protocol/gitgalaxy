@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "ocaml": {
+      "ocaml/SOURCES.md": "Prose Extension (.md)"
+    },
+    "ocaml/janestreet_base": {
+      "ocaml/janestreet_base/LICENSE.md": "Prose Extension (.md)",
+      "ocaml/janestreet_base/applicative.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/applicative.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/applicative_intf.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/array.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/array.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/array0.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/array0.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/array_intf.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/array_permute.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/array_permute.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/avltree.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/avltree.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/backtrace.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/backtrace.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/base.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/binary_search.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/binary_search.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/binary_searchable.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/binary_searchable.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/binary_searchable_intf.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/blit.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/blit.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/blit_intf.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/bool.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/bool.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/bool0.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/bool0.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/buffer.ml": "Single Indicator (Ext: .ml)",
+      "ocaml/janestreet_base/buffer.mli": "Single Indicator (Ext: .mli)",
+      "ocaml/janestreet_base/buffer_intf.ml": "Single Indicator (Ext: .ml)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "ocaml"
+}

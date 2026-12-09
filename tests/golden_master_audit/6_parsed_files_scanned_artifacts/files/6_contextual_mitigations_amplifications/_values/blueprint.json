@@ -1,0 +1,19 @@
+{
+  "groups": {
+    "blueprint": {
+      "blueprint/SOURCES.md": "None Detected"
+    },
+    "blueprint/ghostty": {
+      "blueprint/ghostty/command-palette.blp": "None Detected",
+      "blueprint/ghostty/imgui-widget.blp": "None Detected",
+      "blueprint/ghostty/split-tree-split.blp": "None Detected",
+      "blueprint/ghostty/split-tree.blp": "None Detected",
+      "blueprint/ghostty/window.blp": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "blueprint"
+}

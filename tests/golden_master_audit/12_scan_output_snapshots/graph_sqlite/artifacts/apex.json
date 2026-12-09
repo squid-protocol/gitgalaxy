@@ -1,0 +1,31 @@
+{
+  "items": {
+    "apex/SOURCES.md": "6e426f482d40",
+    "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": "8d146f6038f0",
+    "apex/apex-recipes/LICENSE.md": "ac7d5b29104f",
+    "apex/apex-recipes/QueueableRecipes.cls": "d6787431e37c",
+    "apex/apex-recipes/SOQLRecipes.cls": "c8f8113a9261",
+    "apex/apex-recipes/SOQLRecipes.cls-meta.xml": "1f8a6573387b",
+    "apex/apex-recipes/SOQLRecipes_Tests.cls": "6b6d5fbbbac5",
+    "apex/apex-recipes/project-scratch-def.json": "3de7fe45fef2",
+    "apex/apex-recipes/sfdx-project.json": "0ac027410706",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": "471ba40bbbff",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": "6f6d2117272b",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": "53652dba29d5",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": "ce34db64e748",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": "16eacf8e74c3",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": "6d96e1778cf8",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": "924d20c014d2",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "22070478c0eb",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "7519a3c579b5",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "813ec097a2b3",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "f5e755174f79",
+    "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": "ea88dc35113c"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "apex"
+}

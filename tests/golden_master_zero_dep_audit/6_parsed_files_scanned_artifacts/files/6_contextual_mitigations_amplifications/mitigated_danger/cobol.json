@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "cobol/cobol-programming-course": {
+      "cobol/cobol-programming-course/CBLDB21.cbl": "1 instances",
+      "cobol/cobol-programming-course/CBLDB22.cbl": "1 instances",
+      "cobol/cobol-programming-course/CBLDB23.cbl": "1 instances"
+    },
+    "cobol/gnucobol_internals": {
+      "cobol/gnucobol_internals/fileio.c": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Danger"
+  ],
+  "shard": "cobol"
+}

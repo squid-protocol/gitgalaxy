@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": 157.37
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": 171.72,
+      "matlab/eeglab/eeg_eval.m": 32.08,
+      "matlab/eeglab/eeglab.m": 162.08,
+      "matlab/eeglab/eegobj.m": 121.17,
+      "matlab/eeglab/pop_loadset.m": 256.38,
+      "matlab/eeglab/runica.m": 115.91,
+      "matlab/eeglab/supergui.m": -12.4
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": -114.87,
+      "matlab/fieldtrip_core/ft_analysispipeline.m": -115.78,
+      "matlab/fieldtrip_core/ft_annotate.m": -31.99,
+      "matlab/fieldtrip_core/ft_anonymizedata.m": -101.49,
+      "matlab/fieldtrip_core/ft_appenddata.m": -39.04,
+      "matlab/fieldtrip_core/ft_appendfreq.m": -151.68,
+      "matlab/fieldtrip_core/ft_appendlayout.m": -115.13,
+      "matlab/fieldtrip_core/ft_appendsens.m": -118.38,
+      "matlab/fieldtrip_core/ft_appendsource.m": -89.53,
+      "matlab/fieldtrip_core/ft_appendspike.m": -73.47,
+      "matlab/fieldtrip_core/ft_appendtimelock.m": -76.76
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": 62.75,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": 10.36,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": 32.29,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": 66.84,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": 27.26,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": 5.49,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": -87.05,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": -126.72,
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": -60.1,
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": -60.65,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": -24.83,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": 91.54,
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": 133.53
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "matlab"
+}

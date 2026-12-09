@@ -1,0 +1,391 @@
+{
+  "groups": {
+    "fortran/fpm_fortran": {
+      "fortran/fpm_fortran/app_main.f90": {
+        "get_working_dir@119": 1,
+        "handle_error@110": 0,
+        "has_manifest@103": 0,
+        "main@1": 0
+      },
+      "fortran/fpm_fortran/example_packages_auto_with_nondefault_main_app_non_default_name.f90": {
+        "main@1": 1
+      },
+      "fortran/fpm_fortran/example_packages_features_with_dependency_app_main.f90": {
+        "features_with_dependency_demo@1": 1
+      },
+      "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": {
+        "greet_test@1": 1
+      },
+      "fortran/fpm_fortran/example_packages_hello_world_app_main.f90": {
+        "hello_world@1": 1
+      },
+      "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": {
+        "run2@1": 1
+      },
+      "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": {
+        "metapackage_netcdf@1": 1
+      },
+      "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": {
+        "hello_fpm@1": 1
+      },
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": {
+        "unused_sub@6": 1
+      },
+      "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": {
+        "demo@1": 1
+      },
+      "fortran/fpm_fortran/src_fpm_environment.f90": {
+        "OS_NAME@76": 0,
+        "build_threads@307": 0,
+        "c_setenv@459": 1,
+        "c_unsetenv@502": 1,
+        "delete_env@492": 0,
+        "f2cs@523": 0,
+        "get_command_arguments_quoted@315": 0,
+        "get_env@264": 0,
+        "get_os_type@131": 0,
+        "has_openmp@300": 0,
+        "library_filename@42": 0,
+        "match_os_type@95": 0,
+        "os_is_unix@251": 0,
+        "separator@350": 0,
+        "set_env@442": 0,
+        "validate_os_name@112": 0
+      },
+      "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": {
+        "check@94": 0,
+        "default_fortran_config@36": 0,
+        "dump_to_toml@150": 0,
+        "fortran_is_same@125": 0,
+        "load_from_toml@171": 0,
+        "new_fortran_config@46": 0
+      }
+    },
+    "fortran/stdlib_fortran": {
+      "fortran/stdlib_fortran/example_ansi_example_ansi_color.f90": {
+        "example_ansi_color@1": 1
+      },
+      "fortran/stdlib_fortran/example_bitsets_example_bitsets_read_bitset.f90": {
+        "example_read_bitset@1": 1
+      },
+      "fortran/stdlib_fortran/example_hashmaps_example_hashmaps_fnv_1_hasher.f90": {
+        "example_fnv_1_hasher@1": 1
+      },
+      "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90": {
+        "example_gemv@1": 1
+      },
+      "fortran/stdlib_fortran/example_linalg_example_is_symmetric.f90": {
+        "example_is_symmetric@1": 1
+      },
+      "fortran/stdlib_fortran/example_linalg_example_state1.f90": {
+        "example_state1@1": 1
+      },
+      "fortran/stdlib_fortran/example_quadrature_example_simps_weights.f90": {
+        "example_simps_weights@1": 1
+      },
+      "fortran/stdlib_fortran/example_specialmatrices_example_specialmatrices_dp_spmv.f90": {
+        "example_tridiagonal_matrix@1": 1
+      },
+      "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90": {
+        "example_constructor_logical@1": 1
+      },
+      "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90": {
+        "example_constructor@1": 1
+      },
+      "fortran/stdlib_fortran/example_system_example_make_directory.f90": {
+        "example_make_directory@2": 1
+      },
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": {
+        "c_loadlib_close@114": 0,
+        "c_loadlib_data@104": 0,
+        "c_loadlib_open@84": 0,
+        "c_loadlib_symbol@94": 0,
+        "candidate_names@412": 0,
+        "from_c_buffer@489": 0,
+        "has_separator@479": 0,
+        "is_separator@452": 0,
+        "last_separator@463": 0,
+        "lib_close@315": 0,
+        "lib_data@279": 0,
+        "lib_filename@355": 0,
+        "lib_has_symbol@297": 0,
+        "lib_is_loaded@345": 0,
+        "lib_open@197": 0,
+        "lib_symbol@261": 0,
+        "library_filename@159": 0,
+        "load_library@139": 0,
+        "lookup@374": 0,
+        "shared_library_suffix@178": 0
+      }
+    },
+    "fortran/wrf": {
+      "fortran/wrf/cleanCMake.sh": {
+        "help@5": 0
+      },
+      "fortran/wrf/configure_reader.py": {
+        "__init__@26": 1,
+        "__str__@216": 1,
+        "dereference@80": 0,
+        "dmCompilersAvailable@208": 0,
+        "findFirstDifference@246": 1,
+        "generateCMakeToolChainFile@522": 0,
+        "getOptionsParser@284": 0,
+        "getStringOptionSelection@412": 0,
+        "getSubOptions@452": 0,
+        "main@495": 0,
+        "parse@40": 0,
+        "projectSpecificOptions@557": 0,
+        "removeComments@134": 0,
+        "removeReferences@122": 0,
+        "sanitize@151": 0,
+        "selectStanza@348": 0,
+        "serialCompilersAvailable@205": 0,
+        "splitIntoFieldAndFlags@138": 0
+      },
+      "fortran/wrf/module_configure.F": {
+        "change_to_lower_case@839": 0,
+        "get_config_as_buffer@237": 0,
+        "get_config_as_buffer@277": 0,
+        "get_funit@597": 0,
+        "in_use_for_config@353": 0,
+        "init_module_configure@423": 0,
+        "init_module_irr_diag@31": 0,
+        "init_module_scalar_tables@10": 0,
+        "initial_config@84": 0,
+        "model_to_grid_config_rec@312": 0,
+        "set_config_as_buffer@258": 0,
+        "set_config_as_buffer@295": 0,
+        "set_scalar_indices_from_config@616": 0,
+        "wrf_alt_nml_obsolete@429": 0
+      },
+      "fortran/wrf/module_domain.F": {
+        "Is_alarm_tstep@2484": 0,
+        "adjust_domain_dims_for_move@75": 0,
+        "alloc_and_configure_domain@519": 0,
+        "alloc_space_field@1288": 0,
+        "change_to_lower_case@1024": 0,
+        "dealloc_linked_lists@1599": 0,
+        "dealloc_space_domain@1461": 0,
+        "dealloc_space_field@1641": 0,
+        "domain_alarm_create@2260": 0,
+        "domain_alarms_destroy@1842": 0,
+        "domain_clock_create@2231": 0,
+        "domain_clock_destroy@1869": 0,
+        "domain_clock_get@2040": 0,
+        "domain_clock_set@2336": 0,
+        "domain_clockadvance@2405": 0,
+        "domain_clockissimstarttime@2212": 0,
+        "domain_clockisstarttime@2196": 0,
+        "domain_clockisstopsubtime@1924": 0,
+        "domain_clockisstoptime@1904": 0,
+        "domain_clockprint@2393": 0,
+        "domain_destroy@1510": 0,
+        "domain_get_advanceCount@1818": 0,
+        "domain_get_current_time@1738": 0,
+        "domain_get_sim_start_time@1960": 0,
+        "domain_get_start_time@1758": 0,
+        "domain_get_stop_time@1778": 0,
+        "domain_get_time_since_sim_start@2016": 0,
+        "domain_get_time_step@1798": 0,
+        "domain_last_time_step@1887": 0,
+        "domain_setgmtetc@2429": 0,
+        "domain_time_test@2637": 0,
+        "domain_time_test_print@2538": 0,
+        "ensure_space_field@1386": 0,
+        "find_grid_by_id@1655": 0,
+        "first_loc_integer@1693": 0,
+        "get_current_grid_name@2765": 0,
+        "get_current_time_string@2727": 0,
+        "get_dims_from_grid_id@2883": 0,
+        "get_fieldstr@989": 0,
+        "get_ijk_from_grid1@186": 0,
+        "get_ijk_from_grid2@243": 0,
+        "get_ijk_from_grid_ext@2778": 0,
+        "get_ijk_from_grid_id@2934": 0,
+        "get_ijk_from_subgrid@287": 0,
+        "get_ijk_from_subgrid_ext@2839": 0,
+        "init_module_domain@1726": 0,
+        "modify_io_masks1@1045": 0,
+        "modify_io_masks@2978": 0,
+        "set_current_grid_ptr@2463": 0,
+        "show_nest_subtree@1618": 0,
+        "test_adjust_io_timestr@2551": 0,
+        "warn_me_or_set_mask@1223": 0,
+        "wrf_patch_domain@331": 0
+      },
+      "fortran/wrf/module_initialize_real.F": {
+        "TRIDIAGONAL_LINEAR_EQ@6625": 0,
+        "compute_eta@7567": 0,
+        "const_module_initialize@4951": 0,
+        "cubic_spline@6586": 0,
+        "dry_stratos@8940": 1,
+        "eightday_selector@8099": 0,
+        "fillitup@5477": 0,
+        "filter_topo@8617": 0,
+        "filter_topo_old@8754": 1,
+        "find_my_parent2@5312": 1,
+        "find_my_parent@5270": 1,
+        "find_p_top@6832": 0,
+        "foo@7519": 1,
+        "init_domain@41": 1,
+        "init_domain_rk@65": 0,
+        "init_module_initialize@9200": 1,
+        "integ_moist@6967": 0,
+        "lagrange_interp@6667": 0,
+        "lagrange_setup@6345": 0,
+        "levels@7897": 0,
+        "make_DropletNumber@9119": 0,
+        "make_IceNumber@9044": 0,
+        "make_RainNumber@9163": 0,
+        "monthly_avg@8008": 0,
+        "monthly_interp_to_date@8029": 0,
+        "monthly_min_max@7966": 0,
+        "p_dhs@6797": 0,
+        "p_dry@6710": 0,
+        "p_dts@6764": 0,
+        "rebalance@4982": 0,
+        "rebalance_driver@4966": 1,
+        "rh_to_mxrat1@7331": 0,
+        "rh_to_mxrat2@7163": 0,
+        "sfcprs2@8449": 0,
+        "sfcprs3@8511": 0,
+        "sfcprs@8139": 0,
+        "skip_middle_points_t@5573": 0,
+        "snowHires@9003": 1,
+        "t_to_theta@6882": 0,
+        "theta_to_t@6919": 0,
+        "vert_interp@5590": 0,
+        "vint@5375": 1,
+        "wrf_error_fatal@5471": 0,
+        "wrf_message@5580": 0
+      },
+      "fortran/wrf/module_physics_init.F": {
+        "ALLOCATE_CAM_ARRAYS@5183": 0,
+        "CAM_INIT@5038": 0,
+        "aerosol_in@5221": 0,
+        "aerosol_in_cu@5471": 0,
+        "bl_init@2461": 0,
+        "compute_2d_dx_area@5658": 0,
+        "cu_init@3923": 0,
+        "fdob_init@4823": 0,
+        "fg_init@4700": 0,
+        "interp_vec@5407": 0,
+        "interp_vec_cu@5595": 0,
+        "landuse_init@1745": 0,
+        "lin_interp@5363": 1,
+        "mp_init@4365": 0,
+        "phy_init@31": 1,
+        "ra_init@2033": 0,
+        "shalwater_init@5693": 0,
+        "shcu_init@4217": 0,
+        "z2sigma@4965": 0
+      },
+      "fortran/wrf/module_sf_noahdrv.F": {
+        "LSMINIT@1788": 0,
+        "SOIL_VEG_GEN_PARM@1999": 0,
+        "lsm@38": 0,
+        "lsm_mosaic@2349": 0,
+        "lsm_mosaic_init@4948": 0
+      },
+      "fortran/wrf/regtest.csh": {
+        "Anonymous_Block_[Truncated]@24": 0
+      },
+      "fortran/wrf/regtest_hwrf.csh": {
+        "Anonymous_Block_[Truncated]@45": 0
+      },
+      "fortran/wrf/regtest_nmmnest.csh": {
+        "Anonymous_Block_[Truncated]@46": 0
+      },
+      "fortran/wrf/sourcetree.py": {
+        "__init__@28": 0,
+        "__init__@282": 0,
+        "_find_installed_optional_components@358": 0,
+        "checkout@165": 0,
+        "checkout@374": 0,
+        "clone_recursive@212": 0,
+        "from_externals_file@229": 0,
+        "get_local_path@77": 0,
+        "get_name@71": 1,
+        "get_repo@89": 0,
+        "get_repo_dir_path@83": 0,
+        "get_subexternals_path@86": 0,
+        "replace_subexternal_sourcetree@209": 0,
+        "status@322": 0,
+        "status@92": 0
+      },
+      "fortran/wrf/wrf_timeseries.F": {
+        "calc_p8w@1150": 0,
+        "calc_ts@327": 1,
+        "calc_ts_locations@12": 1,
+        "write_ts@640": 0
+      }
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/phys_module_bl_qnsepbl.F": {
+        "DIFCOF@973": 0,
+        "MIXLEN@665": 0,
+        "PRODQ2@886": 0,
+        "QNSEPBL@142": 1,
+        "QNSEPBLINIT@1326": 1,
+        "VDIFH@1147": 0,
+        "VDIFQ@1066": 0,
+        "VDIFV@1245": 0
+      },
+      "fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F": {
+        "modal_aero_initialize_phys@13": 0
+      },
+      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": {
+        "camzm_driver@46": 0,
+        "get_tpert@873": 0,
+        "zm_conv_init@764": 0,
+        "zm_conv_tend_2@1028": 0
+      },
+      "fortran/wrf_physics/phys_module_diag_pld.F": {
+        "diag_pld_stub@4": 1,
+        "pld@14": 1
+      },
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": {
+        "fs_mpi_checkreceive@517": 0,
+        "fs_mpi_init@375": 0,
+        "fs_mpi_nothing2send@490": 0,
+        "fs_mpi_recv@546": 0,
+        "fs_mpi_recvbuff1_int@238": 0,
+        "fs_mpi_recvbuff1_real@207": 0,
+        "fs_mpi_recvbuffsize@177": 0,
+        "fs_mpi_recvfrompatch_int@154": 0,
+        "fs_mpi_recvfrompatch_real@130": 0,
+        "fs_mpi_send2neighbors@270": 0,
+        "fs_mpi_sendbuff1_int@730": 0,
+        "fs_mpi_sendbuff1_real@705": 0,
+        "fs_mpi_sendbuff_int@651": 0,
+        "fs_mpi_sendbuff_real@625": 0,
+        "fs_mpi_sendbuffsize@676": 0,
+        "get_local_ijk@758": 0
+      },
+      "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F": {
+        "ltng_cpmpr92z@18": 1
+      },
+      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": {
+        "interpolate_CAMgases@362": 0,
+        "interpolate_lin@420": 1,
+        "orig_val@447": 0,
+        "read_CAMgases@100": 0,
+        "valid_years@291": 0
+      },
+      "fortran/wrf_physics/phys_module_sf_myjsfc.F": {
+        "MYJSFC@66": 1,
+        "MYJSFCINIT@1059": 1,
+        "SFCDIF@361": 0
+      },
+      "fortran/wrf_physics/phys_module_sf_sfcdiags.F": {
+        "SFCDIAGS@7": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Usage Status"
+  ],
+  "shard": "fortran"
+}

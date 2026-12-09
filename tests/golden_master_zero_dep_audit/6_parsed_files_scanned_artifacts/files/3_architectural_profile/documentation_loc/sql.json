@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "sql": {
+      "sql/SOURCES.md": 11
+    },
+    "sql/baseline": {
+      "sql/baseline/schema.php": 285
+    },
+    "sql/mediawiki_mysql": {
+      "sql/mediawiki_mysql/COPYING": 307,
+      "sql/mediawiki_mysql/blobs.sql": 1
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/COPYING": 307,
+      "sql/mediawiki_postgresql/tables.sql": 9
+    },
+    "sql/spamassassin_mysql": {
+      "sql/spamassassin_mysql/NOTICE": 26,
+      "sql/spamassassin_mysql/neural_mysql.sql": 0
+    },
+    "sql/sqlite": {
+      "sql/sqlite/000-mandelbrot.sql": 0,
+      "sql/sqlite/001-sudoku.sql": 0,
+      "sql/sqlite/LICENSE.md": 68,
+      "sql/sqlite/dotcmd01.sql": 0
+    },
+    "sql/sqlmap_postgresql": {
+      "sql/sqlmap_postgresql/dns_request.sql": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Documentation LOC"
+  ],
+  "shard": "sql"
+}

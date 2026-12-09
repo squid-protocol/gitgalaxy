@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "erlang": {
+      "erlang/SOURCES.md": 0.0
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": 8.551,
+      "erlang/cowboy_http_server/cowboy_app.erl": 8.001,
+      "erlang/cowboy_http_server/cowboy_children.erl": 8.218,
+      "erlang/cowboy_http_server/cowboy_clear.erl": 8.383,
+      "erlang/cowboy_http_server/cowboy_clock.erl": 8.453,
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": 7.291,
+      "erlang/cowboy_http_server/cowboy_constraints.erl": 8.732,
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": 7.625,
+      "erlang/cowboy_http_server/cowboy_handler.erl": 10.216,
+      "erlang/cowboy_http_server/cowboy_http3.erl": 6.662,
+      "erlang/cowboy_http_server/cowboy_loop.erl": 8.741,
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": 7.974,
+      "erlang/cowboy_http_server/cowboy_middleware.erl": 6.541,
+      "erlang/cowboy_http_server/cowboy_quicer.erl": 8.279,
+      "erlang/cowboy_http_server/cowboy_req.erl": 9.178,
+      "erlang/cowboy_http_server/cowboy_router.erl": 8.232
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": 8.747,
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": 8.697,
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 8.478,
+      "erlang/ranch_socket_pool/ranch_app.erl": 7.721,
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 8.177,
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 8.034,
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": 7.652,
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 8.056,
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": 7.864,
+      "erlang/ranch_socket_pool/ranch_protocol.erl": 6.037,
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": 7.063,
+      "erlang/ranch_socket_pool/ranch_server.erl": 8.683
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "erlang"
+}

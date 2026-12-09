@@ -1,0 +1,358 @@
+{
+  "groups": {
+    "fortran": {
+      "fortran/SOURCES.md": []
+    },
+    "fortran/fpm_fortran": {
+      "fortran/fpm_fortran/app_main.f90": [
+        "fpm",
+        "fpm_cmd_export",
+        "fpm_cmd_install",
+        "fpm_cmd_new",
+        "fpm_cmd_publish",
+        "fpm_cmd_update",
+        "fpm_command_line",
+        "fpm_error",
+        "fpm_filesystem",
+        "fpm_os",
+        "iso_fortran_env"
+      ],
+      "fortran/fpm_fortran/example_packages_auto_with_nondefault_main_app_non_default_name.f90": [],
+      "fortran/fpm_fortran/example_packages_features_with_dependency_app_main.f90": [
+        "features_with_dependency"
+      ],
+      "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": [
+        "greet_m",
+        "iso_fortran_env"
+      ],
+      "fortran/fpm_fortran/example_packages_hello_world_app_main.f90": [],
+      "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": [
+        "file_mod"
+      ],
+      "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": [
+        "netcdf4_f03"
+      ],
+      "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90": [
+        "utils"
+      ],
+      "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90": [],
+      "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90": [],
+      "fortran/fpm_fortran/src_fpm_environment.f90": [
+        "fpm_error",
+        "fpm_strings",
+        "iso_c_binding",
+        "iso_fortran_env"
+      ],
+      "fortran/fpm_fortran/src_fpm_manifest_fortran.f90": [
+        "fpm_error",
+        "fpm_toml",
+        "tomlf"
+      ]
+    },
+    "fortran/stdlib_fortran": {
+      "fortran/stdlib_fortran/example_ansi_example_ansi_color.f90": [
+        "stdlib_ansi"
+      ],
+      "fortran/stdlib_fortran/example_bitsets_example_bitsets_read_bitset.f90": [
+        "stdlib_bitsets"
+      ],
+      "fortran/stdlib_fortran/example_hashmaps_example_hashmaps_fnv_1_hasher.f90": [
+        "iso_fortran_env",
+        "stdlib_hashmap_wrappers"
+      ],
+      "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90": [
+        "stdlib_linalg",
+        "stdlib_linalg_blas"
+      ],
+      "fortran/stdlib_fortran/example_linalg_example_is_symmetric.f90": [
+        "stdlib_linalg"
+      ],
+      "fortran/stdlib_fortran/example_linalg_example_state1.f90": [
+        "stdlib_linalg_state"
+      ],
+      "fortran/stdlib_fortran/example_quadrature_example_simps_weights.f90": [
+        "stdlib_quadrature"
+      ],
+      "fortran/stdlib_fortran/example_specialmatrices_example_specialmatrices_dp_spmv.f90": [
+        "stdlib_linalg_constants",
+        "stdlib_specialmatrices"
+      ],
+      "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90": [
+        "stdlib_string_type"
+      ],
+      "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90": [
+        "stdlib_string_type",
+        "stdlib_stringlist_type"
+      ],
+      "fortran/stdlib_fortran/example_system_example_make_directory.f90": [
+        "stdlib_error",
+        "stdlib_system"
+      ],
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": [
+        "iso_c_binding",
+        "stdlib_error",
+        "stdlib_kinds",
+        "stdlib_string_type",
+        "stdlib_strings",
+        "stdlib_system"
+      ]
+    },
+    "fortran/wrf": {
+      "fortran/wrf/LICENSE.txt": [],
+      "fortran/wrf/cleanCMake.sh": [],
+      "fortran/wrf/configure_reader.py": [
+        "argparse",
+        "inspect",
+        "os",
+        "platform",
+        "re",
+        "shutil",
+        "sys"
+      ],
+      "fortran/wrf/gen_be_wrapper.ksh": [],
+      "fortran/wrf/module_configure.F": [
+        "module_configure",
+        "module_domain_type",
+        "module_driver_constants",
+        "module_irr_diag",
+        "module_scalar_tables",
+        "module_state_description",
+        "module_wrf_error"
+      ],
+      "fortran/wrf/module_domain.F": [
+        "module_configure",
+        "module_domain",
+        "module_domain_type",
+        "module_driver_constants",
+        "module_machine",
+        "module_utility",
+        "module_wrf_error"
+      ],
+      "fortran/wrf/module_initialize_real.F": [
+        "module_bc",
+        "module_comm_dm",
+        "module_configure",
+        "module_date_time",
+        "module_dm",
+        "module_domain",
+        "module_io_domain",
+        "module_llxy",
+        "module_madwrf",
+        "module_model_constants",
+        "module_optional_input",
+        "module_polarfft",
+        "module_radiation_driver",
+        "module_soil_pre",
+        "module_state_description",
+        "module_timing"
+      ],
+      "fortran/wrf/module_physics_init.F": [
+        "MODULE_CU_BMJ",
+        "constituents",
+        "microphy_p3",
+        "modal_aero_data",
+        "modal_aero_initialize_data_phys",
+        "module_bl_acm",
+        "module_bl_boulac",
+        "module_bl_camuwpbl_driver",
+        "module_bl_eeps",
+        "module_bl_gbmpbl",
+        "module_bl_gfs",
+        "module_bl_gfsedmf",
+        "module_bl_mfshconvpbl",
+        "module_bl_mrf",
+        "module_bl_myjpbl",
+        "module_bl_myjurb",
+        "module_bl_mynnedmf_driver",
+        "module_bl_qnsepbl",
+        "module_bl_shinhong",
+        "module_bl_surface_drag",
+        "module_bl_temf",
+        "module_bl_ysu",
+        "module_cam_esinti",
+        "module_cam_support",
+        "module_configure",
+        "module_cu_camzm_driver",
+        "module_cu_du",
+        "module_cu_g3",
+        "module_cu_gd",
+        "module_cu_kf",
+        "module_cu_kfcup",
+        "module_cu_kfeta",
+        "module_cu_mskf",
+        "module_cu_nsas",
+        "module_cu_ntiedtke",
+        "module_cu_osas",
+        "module_cu_sas",
+        "module_cu_scalesas",
+        "module_cu_tiedtke",
+        "module_dm",
+        "module_domain",
+        "module_fdda_psufddagd",
+        "module_fdda_spnudging",
+        "module_fddaobs_rtfdda",
+        "module_gocart_coupling",
+        "module_llxy",
+        "module_model_constants",
+        "module_mp_HWRF",
+        "module_mp_cammgmp_driver",
+        "module_mp_etanew",
+        "module_mp_fast_sbm",
+        "module_mp_fer_hires",
+        "module_mp_full_sbm",
+        "module_mp_jensen_ishmael",
+        "module_mp_milbrandt2mom",
+        "module_mp_morr_two_moment",
+        "module_mp_morr_two_moment_aero",
+        "module_mp_nssl_2mom",
+        "module_mp_ntu",
+        "module_mp_rcon",
+        "module_mp_thompson",
+        "module_mp_udm",
+        "module_mp_wdm5",
+        "module_mp_wdm6",
+        "module_mp_wdm7",
+        "module_mp_wsm3",
+        "module_mp_wsm5",
+        "module_mp_wsm7",
+        "module_ra_cam",
+        "module_ra_cam_support",
+        "module_ra_clWRF_support",
+        "module_ra_gfdleta",
+        "module_ra_goddard",
+        "module_ra_gsfcsw",
+        "module_ra_hs",
+        "module_ra_hwrf",
+        "module_ra_rrtm",
+        "module_ra_rrtmg_lw",
+        "module_ra_rrtmg_lwf",
+        "module_ra_rrtmg_lwk",
+        "module_ra_rrtmg_sw",
+        "module_ra_rrtmg_swf",
+        "module_ra_rrtmg_swk",
+        "module_ra_sw",
+        "module_sf_bep",
+        "module_sf_bep_bem",
+        "module_sf_clm",
+        "module_sf_ctsm",
+        "module_sf_gfdl",
+        "module_sf_lake",
+        "module_sf_myjsfc",
+        "module_sf_mynn",
+        "module_sf_noahdrv",
+        "module_sf_noahlsm",
+        "module_sf_noahmpdrv",
+        "module_sf_oml",
+        "module_sf_pxlsm",
+        "module_sf_pxsfclay",
+        "module_sf_qnsesfc",
+        "module_sf_ruclsm",
+        "module_sf_sfclay",
+        "module_sf_slab",
+        "module_sf_temfsfclay",
+        "module_sf_urban",
+        "module_shcu_deng",
+        "module_shcu_grims",
+        "module_shcu_nscv",
+        "module_state_description",
+        "module_wind_fitch",
+        "module_wind_mav",
+        "module_wrf_error",
+        "mp_wsm6",
+        "noahmp_tables",
+        "physconst",
+        "sf_sfclayrev",
+        "shr_kind_mod",
+        "uwshcu"
+      ],
+      "fortran/wrf/module_sf_noahdrv.F": [
+        "module_data_gocart_dust",
+        "module_ra_gfdleta",
+        "module_sf_bep",
+        "module_sf_bep_bem",
+        "module_sf_noahlsm",
+        "module_sf_noahlsm_glacial_only",
+        "module_sf_urban",
+        "module_wrf_error",
+        "mpas_atmphys_date_time",
+        "mpas_atmphys_utilities"
+      ],
+      "fortran/wrf/regtest.csh": [
+        "~gill/sourceme_modules",
+        "~michalak/sourceme_esmf"
+      ],
+      "fortran/wrf/regtest_hwrf.csh": [],
+      "fortran/wrf/regtest_nmmnest.csh": [],
+      "fortran/wrf/run_convert_e2c.ksh": [],
+      "fortran/wrf/sourcetree.py": [
+        ".externals_description",
+        ".externals_status",
+        ".global_constants",
+        ".repository_factory",
+        ".repository_git",
+        ".utils",
+        "errno",
+        "logging",
+        "os"
+      ],
+      "fortran/wrf/wrf_timeseries.F": [
+        "module_configure",
+        "module_dm",
+        "module_domain",
+        "module_llxy",
+        "module_model_constants",
+        "module_state_description"
+      ]
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/LICENSE.txt": [],
+      "fortran/wrf_physics/phys_ccpp_kind_types.F": [],
+      "fortran/wrf_physics/phys_module_bl_qnsepbl.F": [
+        "MODULE_MODEL_CONSTANTS"
+      ],
+      "fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F": [
+        "modal_aero_data"
+      ],
+      "fortran/wrf_physics/phys_module_cu_camzm_driver.F": [
+        "constituents",
+        "module_cam_support",
+        "module_cu_camzm",
+        "module_data_cam_mam_asect",
+        "module_model_constants",
+        "module_mp_cammgmp_driver",
+        "module_state_description",
+        "physconst",
+        "shr_kind_mod",
+        "wv_saturation"
+      ],
+      "fortran/wrf_physics/phys_module_diag_pld.F": [
+        "module_model_constants"
+      ],
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": [
+        "MPI",
+        "module_configure",
+        "module_dm",
+        "module_domain",
+        "mpif.h"
+      ],
+      "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F": [
+        "module_model_constants",
+        "module_state_description",
+        "module_wrf_error"
+      ],
+      "fortran/wrf_physics/phys_module_ra_clWRF_support.F": [
+        "module_wrf_error"
+      ],
+      "fortran/wrf_physics/phys_module_sf_myjsfc.F": [
+        "MODULE_DM",
+        "MODULE_MODEL_CONSTANTS"
+      ],
+      "fortran/wrf_physics/phys_module_sf_sfcdiags.F": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "fortran"
+}

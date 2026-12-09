@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "nix": {
+      "nix/SOURCES.md": "Neutral / No Indentation"
+    },
+    "nix/angular_nix": {
+      "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": "Spaces",
+      "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": "Spaces",
+      "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": "Spaces",
+      "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": "Spaces",
+      "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": "Spaces",
+      "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": "Spaces",
+      "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": "Spaces"
+    },
+    "nix/bun": {
+      "nix/bun/LICENSE.md": "Neutral / No Indentation",
+      "nix/bun/flake.nix": "Spaces",
+      "nix/bun/shell.nix": "Spaces"
+    },
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": "Spaces",
+      "nix/ghostty/default.nix": "Spaces",
+      "nix/ghostty/flake.nix": "Spaces",
+      "nix/ghostty/shell.nix": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "nix"
+}

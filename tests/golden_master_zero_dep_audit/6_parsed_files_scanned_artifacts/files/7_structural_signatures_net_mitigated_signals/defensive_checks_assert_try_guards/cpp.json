@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": 0
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": 0,
+      "cpp/NVDA/__init__.py": 169,
+      "cpp/NVDA/braille.py": 86,
+      "cpp/NVDA/contributors.txt": 0,
+      "cpp/NVDA/copying.txt": 0,
+      "cpp/NVDA/core.py": 31,
+      "cpp/NVDA/ensureuv.ps1": 7,
+      "cpp/NVDA/espeak.py": 11,
+      "cpp/NVDA/inProcess.cpp": 0,
+      "cpp/NVDA/nvdaControllerInternal.cpp": 0,
+      "cpp/NVDA/readme.md": 0,
+      "cpp/NVDA/storage.cpp": 5
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": 0,
+      "cpp/godot/DONORS.md": 0,
+      "cpp/godot/LICENSE.txt": 0,
+      "cpp/godot/editor_node.cpp": 0,
+      "cpp/godot/editor_node.h": 2,
+      "cpp/godot/gdscript_vm.cpp": 1,
+      "cpp/godot/main.cpp": 0,
+      "cpp/godot/main.h": 0,
+      "cpp/godot/node.cpp": 0,
+      "cpp/godot/node.h": 24,
+      "cpp/godot/object.cpp": 0,
+      "cpp/godot/object.h": 50,
+      "cpp/godot/rendering_server_default.cpp": 0,
+      "cpp/godot/rendering_server_default.h": 40,
+      "cpp/godot/variant.cpp": 21,
+      "cpp/godot/variant.h": 0
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": 79,
+      "cpp/mlir/glob_lit_test.bzl": 0,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 2,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 2,
+      "cpp/mlir/stablehlo.cc": 0,
+      "cpp/mlir/tf_mlir_opt_main.cc": 0,
+      "cpp/mlir/tf_tfl_translate.cc": 1
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": 52,
+      "cpp/powertoys/FancyZones.h": 1,
+      "cpp/powertoys/ImageResizerExt.cpp": 0,
+      "cpp/powertoys/centralized_kb_hook.cpp": 6,
+      "cpp/powertoys/logger.cpp": 3,
+      "cpp/powertoys/main.cpp": 15,
+      "cpp/powertoys/powertoy_module.h": 2
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": 0,
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Defensive Checks (assert/try/guards)"
+  ],
+  "shard": "cpp"
+}

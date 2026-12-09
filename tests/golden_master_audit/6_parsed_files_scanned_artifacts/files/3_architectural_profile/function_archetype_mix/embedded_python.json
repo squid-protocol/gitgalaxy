@@ -1,0 +1,102 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": {}
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": {
+        "Compute Cores": 3,
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 1
+      },
+      "embedded_python/meow_turtle/app.py": {
+        "Compute Cores": 3,
+        "Defensive Guards": 4,
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 5
+      },
+      "embedded_python/meow_turtle/bldc_driver.py": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "embedded_python/meow_turtle/boot.py": {
+        "Compute Cores": 2,
+        "Defensive Guards": 7,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 7,
+        "Type Conversions": 2
+      },
+      "embedded_python/meow_turtle/diagnostics.py": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 6,
+        "Stateful Encapsulated Methods": 2
+      },
+      "embedded_python/meow_turtle/logging.py": {
+        "Parameter Forwarders": 8,
+        "Stateful Encapsulated Methods": 1
+      },
+      "embedded_python/meow_turtle/meowprotocol.py": {
+        "Compute Cores": 4,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "embedded_python/meow_turtle/mpu6050.py": {
+        "Compute Cores": 1,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 2,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "embedded_python/meow_turtle/ota.py": {
+        "Defensive Guards": 3,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "embedded_python/meow_turtle/pio_programs.py": {
+        "I/O & Config Routines": 2
+      },
+      "embedded_python/meow_turtle/sensors.py": {
+        "Compute Cores": 5,
+        "Defensive Guards": 2,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 4,
+        "Stateful Encapsulated Methods": 2
+      },
+      "embedded_python/meow_turtle/tester.py": {
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "embedded_python/meow_turtle/tsl2591.py": {
+        "Compute Cores": 1,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 4,
+        "Parameter Forwarders": 3,
+        "Stateful Encapsulated Methods": 1
+      },
+      "embedded_python/meow_turtle/vibration_driver.py": {
+        "Defensive Guards": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "embedded_python"
+}

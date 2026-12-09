@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": [
+        {
+          "Access": "write",
+          "Attributes": "LENGTH(TD_LEN)",
+          "Candidates": null,
+          "Kind": "QUEUE",
+          "Line": 296,
+          "Name": "@tdq@",
+          "Operand": "'@tdq@'",
+          "Qualifier": "TD",
+          "Qualifier Operand": null,
+          "Record": "TD_DATA",
+          "Record Clause": "FROM",
+          "Resolution": "literal",
+          "Verb": "WRITEQ"
+        }
+      ],
+      "hlasm/zecs/ZECSNC.asm": [
+        {
+          "Access": "write",
+          "Attributes": "LENGTH(TD_LEN)",
+          "Candidates": null,
+          "Kind": "QUEUE",
+          "Line": 219,
+          "Name": "@tdq@",
+          "Operand": "'@tdq@'",
+          "Qualifier": "TD",
+          "Qualifier Operand": null,
+          "Record": "TD_DATA",
+          "Record Clause": "FROM",
+          "Resolution": "literal",
+          "Verb": "WRITEQ"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "10. Mainframe System Facts",
+    "CICS Resources"
+  ],
+  "shard": "hlasm"
+}

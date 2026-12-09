@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": 0.0
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": 2.037
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": 1.995,
+      "json/kafka/message/SaslAuthenticateRequest.json": 2.101,
+      "json/kafka/message/VoteRequest.json": 1.993
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "json"
+}

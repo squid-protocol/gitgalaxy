@@ -1,0 +1,52 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": 14
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": 167,
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": 6,
+      "xml/apex/IterationRecipes_Tests.cls": 74,
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": 6,
+      "xml/apex/LICENSE.md": 120,
+      "xml/apex/ListSortingRecipes_Tests.cls": 150,
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": 6
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": 23,
+      "xml/jenkins/XStreamDOMTest.data1.xml": 11,
+      "xml/jenkins/XStreamDOMTest.data2.xml": 5,
+      "xml/jenkins/excludesFilter.xml": 235
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": 23
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": 308,
+      "xml/odoo/views/test_orm_views.xml": 507,
+      "xml/odoo/views/views.xml": 27
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": 22,
+      "xml/powertoys/MainWindow.xaml.cs": 109
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": 202
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": 31
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": 18
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": 45
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "xml"
+}

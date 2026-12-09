@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "erlang": {
+      "erlang/SOURCES.md": "None Detected"
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_app.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_children.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_clear.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_constraints.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_handler.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_http3.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_loop.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_middleware.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_req.erl": "None Detected",
+      "erlang/cowboy_http_server/cowboy_router.erl": "None Detected"
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": "None Detected",
+      "erlang/ranch_socket_pool/ranch_app.erl": "None Detected",
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": "None Detected",
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": "None Detected",
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": "None Detected",
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": "None Detected",
+      "erlang/ranch_socket_pool/ranch_protocol.erl": "None Detected",
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "erlang"
+}

@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "haskell": {
+      "haskell/SOURCES.md": 0.0
+    },
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": 6.133,
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": 6.636,
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": 8.412,
+      "haskell/aeson_core/examples_src_Generic.hs": 7.741,
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": 7.893,
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": 7.565,
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": 7.565,
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": 5.638,
+      "haskell/aeson_core/tests_DataFamilies_Instances.hs": 7.926,
+      "haskell/aeson_core/tests_PropUtils.hs": 6.354,
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": 6.89,
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": 5.683
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/AUTHORS.md": 0.0,
+      "haskell/pandoc/App.hs": 6.735,
+      "haskell/pandoc/CONTRIBUTING.md": 0.0,
+      "haskell/pandoc/COPYING.md": 0.0,
+      "haskell/pandoc/COPYRIGHT": 0.0,
+      "haskell/pandoc/Class.hs": 3.738,
+      "haskell/pandoc/Filter.hs": 7.005,
+      "haskell/pandoc/Options.hs": 6.7,
+      "haskell/pandoc/Pandoc.hs": 4.733,
+      "haskell/pandoc/Parsing.hs": 2.575,
+      "haskell/pandoc/Shared.hs": 6.707
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/COPYING.md": 0.0,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": 6.805,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": 6.593,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": 7.142,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": 7.595,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": 5.909,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": 6.726,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": 6.725,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": 8.55,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": 8.39,
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": 6.968
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": 6.821,
+      "haskell/xmonad_core/src_XMonad.hs": 3.65,
+      "haskell/xmonad_core/src_XMonad_Core.hs": 7.319,
+      "haskell/xmonad_core/src_XMonad_Main.hs": 7.308,
+      "haskell/xmonad_core/src_XMonad_Operations.hs": 7.076,
+      "haskell/xmonad_core/tests_Instances.hs": 6.251,
+      "haskell/xmonad_core/tests_Properties_Delete.hs": 5.388,
+      "haskell/xmonad_core/tests_Properties_Floating.hs": 4.743,
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": 4.478,
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": 5.984,
+      "haskell/xmonad_core/tests_Properties_Screen.hs": 4.858,
+      "haskell/xmonad_core/tests_Properties_Stack.hs": 6.921
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "haskell"
+}

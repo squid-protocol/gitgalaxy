@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": {
+        "Literal Sites": 43,
+        "Wrapped Sites": 2
+      }
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": {
+        "Literal Sites": 8,
+        "Wrapped Sites": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "memory_alloc"
+  ],
+  "shard": "objective-c"
+}

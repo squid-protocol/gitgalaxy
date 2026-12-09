@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "perl": {
+      "perl/SOURCES.md": "Prose Extension (.md)"
+    },
+    "perl/ack3_tests": {
+      "perl/ack3_tests/LICENSE.md": "Prose Extension (.md)",
+      "perl/ack3_tests/file-permission.t": "Absolute Consensus (Ext + Shebang)"
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": "Single Indicator (Ext: .pm)",
+      "perl/bugzilla/Bug.pm": "Single Indicator (Ext: .pm)",
+      "perl/bugzilla/CGI.pm": "Single Indicator (Ext: .pm)",
+      "perl/bugzilla/DB.pm": "Single Indicator (Ext: .pm)",
+      "perl/bugzilla/Requirements.pm": "Single Indicator (Ext: .pm)"
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": "Single Indicator (Ext: .pm)",
+      "perl/exiftool/META.json": "Single Indicator (Ext: .json)",
+      "perl/exiftool/Makefile.PL": "Metadata Anchor (Makefile.PL)",
+      "perl/exiftool/README": "Metadata Anchor (README)",
+      "perl/exiftool/RandomAccess.pm": "Single Indicator (Ext: .pm)",
+      "perl/exiftool/exiftool": "Single Indicator (Shebang)"
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": "Single Indicator (Ext: .pm)",
+      "perl/mojo/Makefile.PL": "Metadata Anchor (Makefile.PL)",
+      "perl/mojo/Promise.pm": "Single Indicator (Ext: .pm)",
+      "perl/mojo/Template.pm": "Single Indicator (Ext: .pm)",
+      "perl/mojo/WebSocket.pm": "Single Indicator (Ext: .pm)"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": "Single Indicator (Ext: .pm)",
+      "perl/spamassassin/Bayes.pm": "Single Indicator (Ext: .pm)",
+      "perl/spamassassin/HTML.pm": "Single Indicator (Ext: .pm)",
+      "perl/spamassassin/Makefile.PL": "Metadata Anchor (Makefile.PL)",
+      "perl/spamassassin/Message.pm": "Single Indicator (Ext: .pm)",
+      "perl/spamassassin/Parser.pm": "Single Indicator (Ext: .pm)",
+      "perl/spamassassin/PerMsgStatus.pm": "Single Indicator (Ext: .pm)",
+      "perl/spamassassin/SpamAssassin.pm": "Single Indicator (Ext: .pm)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "perl"
+}

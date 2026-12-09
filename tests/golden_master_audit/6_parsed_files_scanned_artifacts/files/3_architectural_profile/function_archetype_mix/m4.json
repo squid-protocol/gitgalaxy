@@ -1,0 +1,137 @@
+{
+  "groups": {
+    "m4": {
+      "m4/SOURCES.md": {}
+    },
+    "m4/curl": {
+      "m4/curl/COPYING": {},
+      "m4/curl/configure.ac": {}
+    },
+    "m4/curl/m4": {
+      "m4/curl/m4/curl-confopts.m4": {
+        "I/O & Config Routines": 14
+      },
+      "m4/curl/m4/curl-mbedtls.m4": {
+        "I/O & Config Routines": 1
+      },
+      "m4/curl/m4/curl-sysconfig.m4": {
+        "I/O & Config Routines": 1
+      },
+      "m4/curl/m4/xc-am-iface.m4": {
+        "I/O & Config Routines": 2
+      },
+      "m4/curl/m4/zz40-xc-ovr.m4": {
+        "I/O & Config Routines": 12,
+        "Interface Declarations": 5,
+        "State Mutators": 2
+      }
+    },
+    "m4/gnucobol": {
+      "m4/gnucobol/COPYING": {},
+      "m4/gnucobol/configure.ac": {
+        "State Mutators": 2
+      }
+    },
+    "m4/gnupg_m4": {
+      "m4/gnupg_m4/COPYING": {},
+      "m4/gnupg_m4/gpg-error.m4": {
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 1
+      },
+      "m4/gnupg_m4/ksba.m4": {
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "m4/gnupg_m4/ldap.m4": {
+        "I/O & Config Routines": 1
+      },
+      "m4/gnupg_m4/libassuan.m4": {
+        "I/O & Config Routines": 2,
+        "State Mutators": 2
+      },
+      "m4/gnupg_m4/libgcrypt.m4": {
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "m4/gnupg_m4/npth.m4": {
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "m4/gnupg_m4/ntbtls.m4": {
+        "Many-Argument Workhorses": 1
+      },
+      "m4/gnupg_m4/readline.m4": {
+        "I/O & Config Routines": 1
+      },
+      "m4/gnupg_m4/socklen.m4": {
+        "I/O & Config Routines": 3
+      }
+    },
+    "m4/libffi_racket": {
+      "m4/libffi_racket/acinclude.m4": {
+        "I/O & Config Routines": 3,
+        "State Mutators": 3
+      },
+      "m4/libffi_racket/configure.ac": {
+        "State Mutators": 1
+      }
+    },
+    "m4/nasm_autoconf_macros": {
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4": {
+        "Many-Argument Workhorses": 1
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_arg_bool.m4": {
+        "State Mutators": 1
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_attribute_syntax.m4": {
+        "I/O & Config Routines": 1
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_c_typeof.m4": {
+        "I/O & Config Routines": 1
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_cross_compile.m4": {
+        "State Mutators": 1
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_csym.m4": {
+        "State Mutators": 1
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_endian.m4": {
+        "I/O & Config Routines": 1
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_flags.m4": {
+        "State Mutators": 1
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4": {
+        "State Mutators": 2
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_func_attribute.m4": {
+        "Compute Cores": 6,
+        "Many-Argument Workhorses": 2,
+        "State Mutators": 1
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4": {
+        "I/O & Config Routines": 1,
+        "State Mutators": 1
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_flagvar.m4": {
+        "I/O & Config Routines": 1,
+        "State Mutators": 1
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_foreach.m4": {
+        "State Mutators": 2
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_libext.m4": {
+        "I/O & Config Routines": 1
+      },
+      "m4/nasm_autoconf_macros/configure.ac": {
+        "State Mutators": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "m4"
+}

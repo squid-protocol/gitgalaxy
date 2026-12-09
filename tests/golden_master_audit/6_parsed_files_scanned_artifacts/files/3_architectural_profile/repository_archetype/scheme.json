@@ -1,0 +1,35 @@
+{
+  "groups": {
+    "scheme": {
+      "scheme/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "scheme/racket": {
+      "scheme/racket/LICENSE.txt": "Static: Literature & Documentation",
+      "scheme/racket/cpnanopass.ss": "file_cluster_10",
+      "scheme/racket/eval.c": "file_cluster_4",
+      "scheme/racket/fun.c": "file_cluster_6",
+      "scheme/racket/io.ss": "file_cluster_10",
+      "scheme/racket/schemify.rkt": "file_cluster_4",
+      "scheme/racket/thread.rkt": "file_cluster_10"
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/LICENSE.txt": "Static: Literature & Documentation",
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": "file_cluster_10",
+      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": "file_cluster_17",
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": "file_cluster_4",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": "file_cluster_10",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": "file_cluster_10",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": "file_cluster_10",
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": "file_cluster_10",
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": "file_cluster_10",
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": "file_cluster_10",
+      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": "file_cluster_2"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "scheme"
+}

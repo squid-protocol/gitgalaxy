@@ -1,0 +1,145 @@
+{
+  "groups": {
+    "pli": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "pli/SOURCES.md"
+      ]
+    },
+    "pli/dsf_cics_admin": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.13%",
+        "Cognitive Load Exposure": "65.37%",
+        "Commented Logic Exposure": "1.25%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "46.1%",
+        "Error & Exception Exposure": "51.31%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "41.67%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "79.75%",
+        "Tech Debt Exposure": "13.99%",
+        "Testing Exposure": "14.93%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 979.72,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "16.7%",
+        "file_cluster_1": "16.7%",
+        "file_cluster_12": "33.3%",
+        "file_cluster_2": "8.3%",
+        "file_cluster_3": "8.3%",
+        "file_cluster_9": "16.7%"
+      },
+      "File Count": 12,
+      "Files": [
+        "pli/dsf_cics_admin/LICENSE.md",
+        "pli/dsf_cics_admin/PROVENANCE.md",
+        "pli/dsf_cics_admin/R0010301.pli",
+        "pli/dsf_cics_admin/R0010420.pli",
+        "pli/dsf_cics_admin/R0010421.pli",
+        "pli/dsf_cics_admin/R0010422.pli",
+        "pli/dsf_cics_admin/R0010423.pli",
+        "pli/dsf_cics_admin/R0010424.pli",
+        "pli/dsf_cics_admin/R0010425.pli",
+        "pli/dsf_cics_admin/R0010426.pli",
+        "pli/dsf_cics_admin/R0010427.pli",
+        "pli/dsf_cics_admin/R001TK62.pli"
+      ]
+    },
+    "pli/dsf_pli_more": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.17%",
+        "Cognitive Load Exposure": "40.17%",
+        "Commented Logic Exposure": "3.61%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "74.32%",
+        "Error & Exception Exposure": "60.63%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.15%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "81.86%",
+        "Tech Debt Exposure": "21.9%",
+        "Testing Exposure": "32.05%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1471.24,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "7.7%",
+        "file_cluster_1": "38.5%",
+        "file_cluster_12": "7.7%",
+        "file_cluster_2": "15.4%",
+        "file_cluster_9": "30.8%"
+      },
+      "File Count": 13,
+      "Files": [
+        "pli/dsf_pli_more/LICENSE.md",
+        "pli/dsf_pli_more/src_A0010301.pli",
+        "pli/dsf_pli_more/src_GML_R0011121.pli",
+        "pli/dsf_pli_more/src_GML_R0014155.pli",
+        "pli/dsf_pli_more/src_GML_R0015314.pli",
+        "pli/dsf_pli_more/src_GML_R0019056.pli",
+        "pli/dsf_pli_more/src_GML_R001N522.pli",
+        "pli/dsf_pli_more/src_GML_R001U821.pli",
+        "pli/dsf_pli_more/src_R0011203.pli",
+        "pli/dsf_pli_more/src_R0014153.pli",
+        "pli/dsf_pli_more/src_R0015308.pli",
+        "pli/dsf_pli_more/src_R0019934.pli",
+        "pli/dsf_pli_more/src_R001N802.pli"
+      ]
+    },
+    "pli/zopeneditor_sample": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.21%",
+        "Cognitive Load Exposure": "42.65%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "70.07%",
+        "Error & Exception Exposure": "52.16%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "37.5%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "75.0%",
+        "Tech Debt Exposure": "9.44%",
+        "Testing Exposure": "1.79%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 279.08,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "25.0%",
+        "file_cluster_11": "50.0%",
+        "file_cluster_2": "25.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "pli/zopeneditor_sample/PROVENANCE.md",
+        "pli/zopeneditor_sample/PSAM1.pli",
+        "pli/zopeneditor_sample/PSAM1LIB.pli",
+        "pli/zopeneditor_sample/PSAM2.pli"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "pli"
+}

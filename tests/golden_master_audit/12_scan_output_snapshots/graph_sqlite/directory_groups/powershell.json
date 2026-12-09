@@ -1,0 +1,16 @@
+{
+  "items": {
+    "powershell": "c1e88cef709a",
+    "powershell/PowerToys": "8985d9c12bc5",
+    "powershell/core": "8676c9862531",
+    "powershell/nvda": "eb25a8d1ad1f",
+    "powershell/roslyn": "a72716701ca8",
+    "powershell/runtime": "f701581c50b1"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "powershell"
+}

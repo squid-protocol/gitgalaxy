@@ -1,0 +1,14 @@
+{
+  "items": {
+    "mlir/SOURCES.md": "efba90e204e2",
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": "22214dfa86f5",
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": "63d5483dd508",
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": "a82c1a986df5"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "mlir"
+}

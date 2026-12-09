@@ -1,0 +1,104 @@
+{
+  "items": {
+    "csharp": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "csharp/powershell_commands_utility": {
+      "avg_exposures": {
+        "api_exposure": 3.13,
+        "churn": 0.0,
+        "cognitive_load": 10.97,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 16.57,
+        "safety_score": 43.58,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.15,
+        "state_flux": 67.41,
+        "tech_debt": 26.84,
+        "verification": 8.14
+      },
+      "file_count": 13,
+      "total_mass": 689.78
+    },
+    "csharp/powertoys_common": {
+      "avg_exposures": {
+        "api_exposure": 7.5,
+        "churn": 0.0,
+        "cognitive_load": 3.32,
+        "concurrency": 4.7,
+        "dead_code": 0.0,
+        "documentation": 35.0,
+        "safety_score": 19.89,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 11.17,
+        "tech_debt": 29.21,
+        "verification": 2.35
+      },
+      "file_count": 12,
+      "total_mass": 263.94
+    },
+    "csharp/roslyn": {
+      "avg_exposures": {
+        "api_exposure": 3.95,
+        "churn": 0.0,
+        "cognitive_load": 21.9,
+        "concurrency": 18.73,
+        "dead_code": 1.45,
+        "documentation": 50.52,
+        "safety_score": 37.74,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 42.86,
+        "state_flux": 61.86,
+        "tech_debt": 51.34,
+        "verification": 57.48
+      },
+      "file_count": 7,
+      "total_mass": 16124.7
+    },
+    "csharp/runtime_linq": {
+      "avg_exposures": {
+        "api_exposure": 5.58,
+        "churn": 0.0,
+        "cognitive_load": 22.39,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 74.11,
+        "safety_score": 44.69,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.15,
+        "state_flux": 72.51,
+        "tech_debt": 49.01,
+        "verification": 26.12
+      },
+      "file_count": 13,
+      "total_mass": 1940.3
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "csharp"
+}

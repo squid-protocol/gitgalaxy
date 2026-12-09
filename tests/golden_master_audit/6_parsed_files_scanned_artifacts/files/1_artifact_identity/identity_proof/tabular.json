@@ -1,0 +1,28 @@
+{
+  "groups": {
+    "tabular": {
+      "tabular/SOURCES.md": "Prose Extension (.md)"
+    },
+    "tabular/baseline": {
+      "tabular/baseline/control_standard.csv": "Single Indicator (Ext: .csv)",
+      "tabular/baseline/control_standard.tsv": "Single Indicator (Ext: .tsv)"
+    },
+    "tabular/csv_erp": {
+      "tabular/csv_erp/LICENSE.txt": "Prose Extension (.txt)",
+      "tabular/csv_erp/ir.model.access.csv": "Single Indicator (Ext: .csv)",
+      "tabular/csv_erp/test.translation.import.model1-translated.csv": "Single Indicator (Ext: .csv)"
+    },
+    "tabular/devsecops_payloads": {
+      "tabular/devsecops_payloads/weaponized_export.csv": "Single Indicator (Ext: .csv)"
+    },
+    "tabular/tsv_genomics": {
+      "tabular/tsv_genomics/B.cell_eQTL.tsv": "Single Indicator (Ext: .tsv)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "tabular"
+}

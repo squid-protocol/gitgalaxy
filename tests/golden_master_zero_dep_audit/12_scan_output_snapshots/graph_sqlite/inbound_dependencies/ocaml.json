@@ -1,0 +1,11 @@
+{
+  "items": {
+    "ocaml/janestreet_base/array.mli": "a49341d183fb"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "ocaml"
+}

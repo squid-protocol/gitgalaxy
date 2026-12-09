@@ -1,0 +1,99 @@
+{
+  "groups": {
+    "hcl": {
+      "hcl/SOURCES.md": {}
+    },
+    "hcl/terraform_aws_vpc": {
+      "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 3
+      },
+      "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": {
+        "Interface Declarations": 108
+      },
+      "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf": {},
+      "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": {
+        "I/O & Config Routines": 1
+      },
+      "hcl/terraform_aws_vpc/examples_complete_main.tf": {
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 4
+      },
+      "hcl/terraform_aws_vpc/examples_complete_outputs.tf": {
+        "Interface Declarations": 106
+      },
+      "hcl/terraform_aws_vpc/examples_complete_variables.tf": {},
+      "hcl/terraform_aws_vpc/examples_complete_versions.tf": {
+        "I/O & Config Routines": 1
+      },
+      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": {
+        "I/O & Config Routines": 15,
+        "Interface Declarations": 4
+      },
+      "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": {
+        "Interface Declarations": 7
+      },
+      "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": {},
+      "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": {
+        "I/O & Config Routines": 1
+      },
+      "hcl/terraform_aws_vpc/examples_ipam_main.tf": {
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 5
+      },
+      "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": {
+        "Interface Declarations": 103
+      },
+      "hcl/terraform_aws_vpc/examples_ipam_variables.tf": {},
+      "hcl/terraform_aws_vpc/examples_ipam_versions.tf": {
+        "I/O & Config Routines": 1
+      },
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 3
+      },
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": {
+        "Interface Declarations": 103
+      },
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf": {},
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": {
+        "I/O & Config Routines": 1
+      },
+      "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 3
+      },
+      "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": {
+        "Interface Declarations": 103
+      },
+      "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf": {},
+      "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": {
+        "I/O & Config Routines": 1
+      },
+      "hcl/terraform_aws_vpc/examples_issues_main.tf": {
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 3
+      },
+      "hcl/terraform_aws_vpc/examples_issues_outputs.tf": {
+        "Interface Declarations": 18
+      },
+      "hcl/terraform_aws_vpc/examples_issues_variables.tf": {},
+      "hcl/terraform_aws_vpc/examples_issues_versions.tf": {
+        "I/O & Config Routines": 1
+      },
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": {
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1
+      },
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": {
+        "Interface Declarations": 103
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "hcl"
+}

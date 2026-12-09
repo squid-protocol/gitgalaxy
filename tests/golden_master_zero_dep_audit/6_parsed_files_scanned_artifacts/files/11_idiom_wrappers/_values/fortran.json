@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "fortran/wrf": {
+      "fortran/wrf/module_initialize_real.F": [
+        {
+          "Call Sites": 177,
+          "Calling Files": 9,
+          "Kind": "function",
+          "Name": "wrf_error_fatal",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 120,
+          "Calling Files": 6,
+          "Kind": "function",
+          "Name": "wrf_message",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 177,
+          "Calling Files": 9,
+          "Kind": "function",
+          "Name": "wrf_error_fatal",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "fortran"
+}

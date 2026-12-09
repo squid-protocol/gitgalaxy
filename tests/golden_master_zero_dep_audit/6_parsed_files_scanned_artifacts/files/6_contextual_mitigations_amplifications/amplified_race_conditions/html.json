@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "1 instances"
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/github_auth_media_index.html": "1 instances",
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "4 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Race Conditions"
+  ],
+  "shard": "html"
+}

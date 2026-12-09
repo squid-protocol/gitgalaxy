@@ -1,0 +1,180 @@
+{
+  "items": {
+    "rust": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "rust/bevy": {
+      "avg_exposures": {
+        "api_exposure": 5.13,
+        "churn": 0.0,
+        "cognitive_load": 8.72,
+        "concurrency": 13.08,
+        "dead_code": 0.0,
+        "documentation": 35.44,
+        "safety_score": 37.73,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 38.89,
+        "state_flux": 28.27,
+        "tech_debt": 48.43,
+        "verification": 27.72
+      },
+      "file_count": 9,
+      "total_mass": 1650.3
+    },
+    "rust/bevy_asset_examples": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 2.5,
+        "concurrency": 33.85,
+        "dead_code": 0.0,
+        "documentation": 17.5,
+        "safety_score": 12.92,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 19.78,
+        "tech_debt": 13.13,
+        "verification": 1.19
+      },
+      "file_count": 4,
+      "total_mass": 65.42
+    },
+    "rust/holylang": {
+      "avg_exposures": {
+        "api_exposure": 6.12,
+        "churn": 0.0,
+        "cognitive_load": 15.33,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 56.79,
+        "safety_score": 48.26,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 52.51,
+        "tech_debt": 15.41,
+        "verification": 35.62
+      },
+      "file_count": 7,
+      "total_mass": 1376.26
+    },
+    "rust/serde": {
+      "avg_exposures": {
+        "api_exposure": 4.44,
+        "churn": 0.0,
+        "cognitive_load": 4.57,
+        "concurrency": 0.0,
+        "dead_code": 1.25,
+        "documentation": 51.47,
+        "safety_score": 30.44,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 38.89,
+        "state_flux": 13.4,
+        "tech_debt": 36.79,
+        "verification": 36.34
+      },
+      "file_count": 9,
+      "total_mass": 2874.42
+    },
+    "rust/syn": {
+      "avg_exposures": {
+        "api_exposure": 5.55,
+        "churn": 0.0,
+        "cognitive_load": 15.62,
+        "concurrency": 1.86,
+        "dead_code": 0.0,
+        "documentation": 62.21,
+        "safety_score": 33.55,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 43.75,
+        "state_flux": 31.28,
+        "tech_debt": 52.76,
+        "verification": 40.89
+      },
+      "file_count": 8,
+      "total_mass": 649.8
+    },
+    "rust/tokio": {
+      "avg_exposures": {
+        "api_exposure": 12.26,
+        "churn": 0.0,
+        "cognitive_load": 12.8,
+        "concurrency": 53.46,
+        "dead_code": 0.0,
+        "documentation": 38.26,
+        "safety_score": 28.73,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 14.86,
+        "tech_debt": 48.74,
+        "verification": 26.06
+      },
+      "file_count": 13,
+      "total_mass": 1602.32
+    },
+    "rust/tokio_util_rand": {
+      "avg_exposures": {
+        "api_exposure": 4.9,
+        "churn": 0.0,
+        "cognitive_load": 8.13,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 30.0,
+        "safety_score": 52.53,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 88.54,
+        "tech_debt": 74.49,
+        "verification": 2.4
+      },
+      "file_count": 1,
+      "total_mass": 28.76
+    },
+    "rust/wasmtime": {
+      "avg_exposures": {
+        "api_exposure": 7.89,
+        "churn": 0.0,
+        "cognitive_load": 9.09,
+        "concurrency": 6.48,
+        "dead_code": 0.0,
+        "documentation": 71.42,
+        "safety_score": 42.61,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 37.89,
+        "tech_debt": 70.98,
+        "verification": 64.47
+      },
+      "file_count": 5,
+      "total_mass": 4239.16
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "rust"
+}

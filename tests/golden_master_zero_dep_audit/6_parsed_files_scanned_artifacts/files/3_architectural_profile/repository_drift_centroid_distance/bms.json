@@ -1,0 +1,55 @@
+{
+  "groups": {
+    "bms": {
+      "bms/SOURCES.md": 0.0
+    },
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": 5.979,
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": 5.759,
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": 5.935,
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": 5.67,
+      "bms/carddemo_bms/app_bms_COACTUP.bms": 6.038,
+      "bms/carddemo_bms/app_bms_COACTVW.bms": 5.981,
+      "bms/carddemo_bms/app_bms_COADM01.bms": 5.687,
+      "bms/carddemo_bms/app_bms_COBIL00.bms": 5.596,
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": 5.896,
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": 5.698,
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": 5.71,
+      "bms/carddemo_bms/app_bms_COMEN01.bms": 5.687,
+      "bms/carddemo_bms/app_bms_CORPT00.bms": 5.68,
+      "bms/carddemo_bms/app_bms_COSGN00.bms": 5.605,
+      "bms/carddemo_bms/app_bms_COTRN00.bms": 5.942,
+      "bms/carddemo_bms/app_bms_COTRN01.bms": 5.773,
+      "bms/carddemo_bms/app_bms_COTRN02.bms": 5.764,
+      "bms/carddemo_bms/app_bms_COUSR00.bms": 5.942,
+      "bms/carddemo_bms/app_bms_COUSR01.bms": 5.607,
+      "bms/carddemo_bms/app_bms_COUSR02.bms": 5.607,
+      "bms/carddemo_bms/app_bms_COUSR03.bms": 5.597
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": 6.002,
+      "bms/cbsa/BNK1CAM.bms": 6.196,
+      "bms/cbsa/BNK1CCM.bms": 6.139,
+      "bms/cbsa/BNK1CDM.bms": 6.083,
+      "bms/cbsa/BNK1DAM.bms": 6.18,
+      "bms/cbsa/BNK1DCM.bms": 6.149,
+      "bms/cbsa/BNK1MAI.bms": 5.95,
+      "bms/cbsa/BNK1TFM.bms": 6.156,
+      "bms/cbsa/BNK1UAM.bms": 6.221,
+      "bms/cbsa/PROVENANCE.md": 0.0
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": 6.374,
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": 6.184
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": 6.787
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "bms"
+}

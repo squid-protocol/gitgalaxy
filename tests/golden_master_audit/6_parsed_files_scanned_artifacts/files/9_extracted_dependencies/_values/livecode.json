@@ -1,0 +1,173 @@
+{
+  "groups": {
+    "livecode": {
+      "livecode/SOURCES.md": []
+    },
+    "livecode/livecode": {
+      "livecode/livecode/_clipboard_private_setter.livecodescript": [],
+      "livecode/livecode/_commandname.livecodescript": [],
+      "livecode/livecode/_log.livecodescript": [],
+      "livecode/livecode/accountsignupcardbehavior.livecodescript": [],
+      "livecode/livecode/accountsignuppasswordfieldbehaviorbuttonbehavior.livecodescript": [],
+      "livecode/livecode/arithmetic-commands.livecodescript": [],
+      "livecode/livecode/arithmetic.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/array.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/array.livecodescript": [],
+      "livecode/livecode/assert.lcb": [],
+      "livecode/livecode/assign-ops.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/automaticactivationactivationgroupbehavior.livecodescript": [],
+      "livecode/livecode/automaticactivationactivationinputpassfieldbehavior.livecodescript": [],
+      "livecode/livecode/automaticactivationbackgroundgroupbehavior.livecodescript": [],
+      "livecode/livecode/automaticactivationcardbehavior.livecodescript": [],
+      "livecode/livecode/automaticactivationprocessinggroupbehavior.livecodescript": [],
+      "livecode/livecode/background-pattern-scroll.livecodescript": [],
+      "livecode/livecode/basic.livecodescript": [],
+      "livecode/livecode/binary.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/bitwise.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/bom.livecodescript": [],
+      "livecode/livecode/builder_tool.livecodescript": [
+        "(item",
+        "it"
+      ],
+      "livecode/livecode/builder_utilities.livecodescript": [
+        "(builderSystemFolder()"
+      ],
+      "livecode/livecode/button.livecodescript": [],
+      "livecode/livecode/byte.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/bytecode.lcb": [],
+      "livecode/livecode/canvas.livecodescript": [],
+      "livecode/livecode/case-senstive-db-type.livecodescript": [],
+      "livecode/livecode/char.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/char.livecodescript": [],
+      "livecode/livecode/clipmessages.livecodescript": [],
+      "livecode/livecode/code.livecodescript": [],
+      "livecode/livecode/codeunit.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/combine.livecodescript": [],
+      "livecode/livecode/compound.livecodescript": [],
+      "livecode/livecode/connect.livecodescript": [],
+      "livecode/livecode/constants.livecodescript": [],
+      "livecode/livecode/dashes.livecodescript": [],
+      "livecode/livecode/date.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/datetime.livecodescript": [],
+      "livecode/livecode/db_getters.livecodescript": [],
+      "livecode/livecode/default-values.lcb": [],
+      "livecode/livecode/docs_builder.livecodescript": [
+        "(builderRepoFolder()"
+      ],
+      "livecode/livecode/docsparser.livecodescript": [
+        "tDocsParser"
+      ],
+      "livecode/livecode/dynamic-call.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/edition_utilities.livecodescript": [],
+      "livecode/livecode/encoding.lcb": [],
+      "livecode/livecode/encrypt.livecodescript": [],
+      "livecode/livecode/engine.livecodescript": [],
+      "livecode/livecode/engine_builder.livecodescript": [],
+      "livecode/livecode/ext-urls.livecodescript": [
+        "tBuilderUtilities"
+      ],
+      "livecode/livecode/file.lcb": [],
+      "livecode/livecode/filters.livecodescript": [],
+      "livecode/livecode/foreign-aggregate.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/foreign-binding.lcb": [
+        "com.livecode.__INTERNAL._testlib",
+        "com.livecode.foreign",
+        "com.livecode.java"
+      ],
+      "livecode/livecode/foreign.lcb": [],
+      "livecode/livecode/getstartedgetstartedstatusgroupbehavior.livecodescript": [],
+      "livecode/livecode/infinity.livecodescript": [],
+      "livecode/livecode/installer_utilities.livecodescript": [],
+      "livecode/livecode/installeruiconfirmcardbehavior.livecodescript": [],
+      "livecode/livecode/installeruicustomizecardbehavior.livecodescript": [],
+      "livecode/livecode/installeruicustomizechangelocationbuttonbehavior.livecodescript": [],
+      "livecode/livecode/installeruifinishcardbehavior.livecodescript": [],
+      "livecode/livecode/installeruiinstallcardbehavior.livecodescript": [],
+      "livecode/livecode/installeruilicensecardbehavior.livecodescript": [],
+      "livecode/livecode/invoke.lcb": [],
+      "livecode/livecode/item.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/iterator.lcb": [],
+      "livecode/livecode/java.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/java.livecodescript": [],
+      "livecode/livecode/lexical-scoping.lcb": [],
+      "livecode/livecode/line.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/list.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/literal-evaluation.livecodescript": [],
+      "livecode/livecode/log.livecodescript": [],
+      "livecode/livecode/logic.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/map.lcb": [],
+      "livecode/livecode/math-foundation.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/math.lcb": [
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/network.livecodescript": [],
+      "livecode/livecode/printing.livecodescript": [],
+      "livecode/livecode/recursion.livecodescript": [],
+      "livecode/livecode/repeat.livecodescript": [],
+      "livecode/livecode/revdeploylibraryandroid.livecodescript": [],
+      "livecode/livecode/revdeploylibraryemscripten.livecodescript": [],
+      "livecode/livecode/revdeploylibraryios.livecodescript": [],
+      "livecode/livecode/revdocsparser.livecodescript": [],
+      "livecode/livecode/revhtml5urllibrary.livecodescript": [],
+      "livecode/livecode/revliburl.livecodescript": [],
+      "livecode/livecode/revsaveasandroidstandalone.livecodescript": [],
+      "livecode/livecode/revsaveasemscriptenstandalone.livecodescript": [],
+      "livecode/livecode/stdlib__arithmetic.lcb": [],
+      "livecode/livecode/stdlib__array.lcb": [],
+      "livecode/livecode/stdlib__assert.lcb": [
+        "com.livecode.__INTERNAL._testlib"
+      ],
+      "livecode/livecode/stdlib__bitwise.lcb": [
+        "com.livecode.__INTERNAL._testlib",
+        "com.livecode.bitwise"
+      ],
+      "livecode/livecode/stdlib__byte.lcb": [
+        "com.livecode.__INTERNAL._testlib",
+        "com.livecode.foreign"
+      ],
+      "livecode/livecode/testlib.lcb": [
+        "com.livecode.__INTERNAL._testlib"
+      ],
+      "livecode/livecode/trivial.livecodescript": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "livecode"
+}

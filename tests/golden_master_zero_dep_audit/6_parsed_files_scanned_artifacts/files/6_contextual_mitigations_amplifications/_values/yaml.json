@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "yaml": {
+      "yaml/SOURCES.md": "None Detected"
+    },
+    "yaml/ansible": {
+      "yaml/ansible/COPYING": "None Detected"
+    },
+    "yaml/ansible/blocks": {
+      "yaml/ansible/blocks/block_fail_tasks.yml": "None Detected",
+      "yaml/ansible/blocks/block_in_rescue.yml": "None Detected"
+    },
+    "yaml/ansible/include_import_tasks/tasks": {
+      "yaml/ansible/include_import_tasks/tasks/test_include_dupe_loop.yml": "None Detected",
+      "yaml/ansible/include_import_tasks/tasks/test_recursion.yml": "None Detected"
+    },
+    "yaml/ansible/yaml_parsing": {
+      "yaml/ansible/yaml_parsing/playbook.yml": "None Detected"
+    },
+    "yaml/ansible/yaml_parsing/tasks": {
+      "yaml/ansible/yaml_parsing/tasks/main.yml": "None Detected",
+      "yaml/ansible/yaml_parsing/tasks/unsafe.yml": "None Detected"
+    },
+    "yaml/black_action": {
+      "yaml/black_action/action.yml": "None Detected"
+    },
+    "yaml/grafana_compose": {
+      "yaml/grafana_compose/docker_ha-test-unified-alerting_docker-compose.yaml": "None Detected",
+      "yaml/grafana_compose/frontend-service_docker-compose.yaml": "None Detected",
+      "yaml/grafana_compose/local_cdn_docker-compose.yaml": "None Detected"
+    },
+    "yaml/moby_workflows": {
+      "yaml/moby_workflows/bin-image.yml": "None Detected",
+      "yaml/moby_workflows/buildkit.yml": "None Detected",
+      "yaml/moby_workflows/codeql.yml": "None Detected",
+      "yaml/moby_workflows/labeler.yml": "None Detected",
+      "yaml/moby_workflows/test.yml": "None Detected",
+      "yaml/moby_workflows/validate-pr.yml": "None Detected",
+      "yaml/moby_workflows/vm.yml": "None Detected",
+      "yaml/moby_workflows/windows-2022.yml": "None Detected",
+      "yaml/moby_workflows/windows-2025.yml": "None Detected"
+    },
+    "yaml/serenity_composite_actions": {
+      "yaml/serenity_composite_actions/cache-restore_action.yml": "None Detected",
+      "yaml/serenity_composite_actions/cache-save_action.yml": "None Detected",
+      "yaml/serenity_composite_actions/setup_action.yml": "None Detected"
+    },
+    "yaml/sqlmap_openapi": {
+      "yaml/sqlmap_openapi/sqlmapapi.yaml": "None Detected"
+    },
+    "yaml/vscode_workflows": {
+      "yaml/vscode_workflows/LICENSE.txt": "None Detected",
+      "yaml/vscode_workflows/pr-linux-cli-test.yml": "None Detected",
+      "yaml/vscode_workflows/screenshot-test.yml": "None Detected",
+      "yaml/vscode_workflows/sessions-e2e.yml": "None Detected",
+      "yaml/vscode_workflows/telemetry.yml": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "yaml"
+}

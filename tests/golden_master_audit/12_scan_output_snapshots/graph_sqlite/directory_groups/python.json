@@ -1,0 +1,32 @@
+{
+  "items": {
+    "python": "e3a4f5c2549d",
+    "python/airflow": "92121dff3a03",
+    "python/airflow_ai_providers": "f278ff0e6a32",
+    "python/airflow_opsgenie_tests": "485fb11a0509",
+    "python/cython": "dfbc488c73a3",
+    "python/django_db_tests": "7cf3a09662bf",
+    "python/fastapi": "1629ccd0b2ca",
+    "python/fastapi/fastapi": "4993587382c1",
+    "python/fastapi/tests": "ba75e5137820",
+    "python/homeassistant_anthropic": "d0731023993f",
+    "python/homeassistant_ble_integrations": "b864a3d2e753",
+    "python/langchain_agents": "6e790f8a55fe",
+    "python/micropython_usb_tls": "f925dd588532",
+    "python/numpy": "b3ce5f3b22a8",
+    "python/opencv_dnn_conversion": "a0445d75ff76",
+    "python/pip_vendored_requests": "ee3b3826b501",
+    "python/scikit-learn_examples": "90e633e64d54",
+    "python/tensorflow_ml_ops": "2ba63072dc0b",
+    "python/tensorflow_model_fixtures": "7191f005d2ab",
+    "python/thealgorithms_machine_learning": "eda690898af9",
+    "python/twisted": "b03dcc330a86",
+    "python/wtfpython": "b47aa2b3149f"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "python"
+}

@@ -1,0 +1,194 @@
+{
+  "groups": {
+    "haskell": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "haskell/SOURCES.md"
+      ]
+    },
+    "haskell/aeson_core": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.8%",
+        "Cognitive Load Exposure": "3.73%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "56.8%",
+        "Error & Exception Exposure": "4.15%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "27.87%",
+        "Testing Exposure": "15.29%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 259.86,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "25.0%",
+        "file_cluster_10": "16.7%",
+        "file_cluster_11": "8.3%",
+        "file_cluster_13": "41.7%",
+        "file_cluster_15": "8.3%"
+      },
+      "File Count": 12,
+      "Files": [
+        "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs",
+        "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs",
+        "haskell/aeson_core/benchmarks_bench_ReadFile.hs",
+        "haskell/aeson_core/examples_src_Generic.hs",
+        "haskell/aeson_core/src_Data_Aeson_Decoding.hs",
+        "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs",
+        "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs",
+        "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs",
+        "haskell/aeson_core/tests_DataFamilies_Instances.hs",
+        "haskell/aeson_core/tests_PropUtils.hs",
+        "haskell/aeson_core/tests_Regression_Issue1198.hs",
+        "haskell/aeson_core/tests_UnitTests_Hashable.hs"
+      ]
+    },
+    "haskell/pandoc": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.57%",
+        "Cognitive Load Exposure": "3.27%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "11.96%",
+        "Error & Exception Exposure": "8.91%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "31.82%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.8%",
+        "Tech Debt Exposure": "16.45%",
+        "Testing Exposure": "15.61%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 777.06,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "36.4%",
+        "file_cluster_0": "9.1%",
+        "file_cluster_15": "18.2%",
+        "file_cluster_17": "9.1%",
+        "file_cluster_2": "18.2%",
+        "file_cluster_4": "9.1%"
+      },
+      "File Count": 11,
+      "Files": [
+        "haskell/pandoc/AUTHORS.md",
+        "haskell/pandoc/App.hs",
+        "haskell/pandoc/CONTRIBUTING.md",
+        "haskell/pandoc/COPYING.md",
+        "haskell/pandoc/COPYRIGHT",
+        "haskell/pandoc/Class.hs",
+        "haskell/pandoc/Filter.hs",
+        "haskell/pandoc/Options.hs",
+        "haskell/pandoc/Pandoc.hs",
+        "haskell/pandoc/Parsing.hs",
+        "haskell/pandoc/Shared.hs"
+      ]
+    },
+    "haskell/pandoc_writers": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.97%",
+        "Cognitive Load Exposure": "7.66%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "29.77%",
+        "Error & Exception Exposure": "37.28%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "45.45%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "13.88%",
+        "Tech Debt Exposure": "19.32%",
+        "Testing Exposure": "65.67%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1884.18,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "9.1%",
+        "file_cluster_12": "9.1%",
+        "file_cluster_15": "36.4%",
+        "file_cluster_4": "36.4%",
+        "file_cluster_6": "9.1%"
+      },
+      "File Count": 11,
+      "Files": [
+        "haskell/pandoc_writers/COPYING.md",
+        "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs",
+        "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs",
+        "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
+        "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs",
+        "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
+        "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs",
+        "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs",
+        "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
+        "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs"
+      ]
+    },
+    "haskell/xmonad_core": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.16%",
+        "Cognitive Load Exposure": "3.86%",
+        "Commented Logic Exposure": "0.72%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "43.33%",
+        "Error & Exception Exposure": "29.81%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "5.74%",
+        "Tech Debt Exposure": "25.54%",
+        "Testing Exposure": "21.73%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 644.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "8.3%",
+        "file_cluster_10": "25.0%",
+        "file_cluster_13": "16.7%",
+        "file_cluster_15": "8.3%",
+        "file_cluster_2": "8.3%",
+        "file_cluster_4": "8.3%",
+        "file_cluster_7": "25.0%"
+      },
+      "File Count": 12,
+      "Files": [
+        "haskell/xmonad_core/Main.hs",
+        "haskell/xmonad_core/src_XMonad.hs",
+        "haskell/xmonad_core/src_XMonad_Core.hs",
+        "haskell/xmonad_core/src_XMonad_Main.hs",
+        "haskell/xmonad_core/src_XMonad_Operations.hs",
+        "haskell/xmonad_core/tests_Instances.hs",
+        "haskell/xmonad_core/tests_Properties_Delete.hs",
+        "haskell/xmonad_core/tests_Properties_Floating.hs",
+        "haskell/xmonad_core/tests_Properties_GreedyView.hs",
+        "haskell/xmonad_core/tests_Properties_Layout_Full.hs",
+        "haskell/xmonad_core/tests_Properties_Screen.hs",
+        "haskell/xmonad_core/tests_Properties_Stack.hs"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "haskell"
+}

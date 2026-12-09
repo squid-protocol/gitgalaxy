@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "dockerfile": {
+      "dockerfile/SOURCES.md": 13046.1
+    },
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/buildargs.go": 5431.08,
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": 6527.37,
+      "dockerfile/moby/builder/dockerfile/builder.go": 5919.7,
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": 6502.19,
+      "dockerfile/moby/builder/dockerfile/builder_windows.go": 5350.4,
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": 5536.48,
+      "dockerfile/moby/builder/dockerfile/copy.go": 5728.48,
+      "dockerfile/moby/builder/dockerfile/copy_test.go": 5629.2,
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": 5234.8,
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": 5107.06,
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": 5633.87,
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": 5432.16,
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": 6226.87,
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": 4789.4,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": 5891.98,
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": 6124.74,
+      "dockerfile/moby/builder/dockerfile/evaluator.go": 6110.81,
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": 6247.11,
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": 5929.37,
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": 4887.79,
+      "dockerfile/moby/builder/dockerfile/imageprobe.go": 5545.27,
+      "dockerfile/moby/builder/dockerfile/internals.go": 5198.87,
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": 5087.69,
+      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": 4924.25,
+      "dockerfile/moby/builder/dockerfile/internals_test.go": 6262.01,
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": 6367.06,
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": 6575.69,
+      "dockerfile/moby/builder/dockerfile/metrics.go": 5871.01,
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": 5112.51,
+      "dockerfile/moby/builder/dockerfile/utils_test.go": 5299.36
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/archive.go": 11408.37,
+      "dockerfile/moby/builder/remotecontext/detect.go": 11914.9,
+      "dockerfile/moby/builder/remotecontext/detect_test.go": 12329.47,
+      "dockerfile/moby/builder/remotecontext/filehash.go": 11601.74,
+      "dockerfile/moby/builder/remotecontext/git.go": 12430.52,
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": 11708.35,
+      "dockerfile/moby/builder/remotecontext/mimetype.go": 12164.51,
+      "dockerfile/moby/builder/remotecontext/mimetype_test.go": 12036.06,
+      "dockerfile/moby/builder/remotecontext/remote.go": 11895.11,
+      "dockerfile/moby/builder/remotecontext/remote_test.go": 11598.16,
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": 12136.62,
+      "dockerfile/moby/builder/remotecontext/utils_test.go": 11317.39
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": 7022.25,
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": 6783.31
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": -8617.31,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": -8546.0,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": -8342.24,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": -7949.2,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": -8637.11,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": -7820.32,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": -8391.74,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": -8067.72,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": -8840.77,
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": -8921.19
+    },
+    "dockerfile/moby/builder/remotecontext/urlutil": {
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": 1194.18,
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": 1461.67
+    },
+    "dockerfile/moby/test_targets": {
+      "dockerfile/moby/test_targets/daemon.Dockerfile": 13474.06,
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": 13212.57,
+      "dockerfile/moby/test_targets/syscall.Dockerfile": 13499.35,
+      "dockerfile/moby/test_targets/windows.Dockerfile": 13714.97
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "dockerfile"
+}

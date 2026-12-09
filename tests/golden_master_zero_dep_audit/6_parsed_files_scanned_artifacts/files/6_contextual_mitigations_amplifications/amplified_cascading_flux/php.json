@@ -1,0 +1,58 @@
+{
+  "groups": {
+    "php/guzzle": {
+      "php/guzzle/Client.php": "57 instances",
+      "php/guzzle/CurlFactory.php": "109 instances",
+      "php/guzzle/CurlMultiHandler.php": "22 instances",
+      "php/guzzle/Middleware.php": "9 instances",
+      "php/guzzle/Pool.php": "10 instances",
+      "php/guzzle/RequestException.php": "20 instances",
+      "php/guzzle/StreamHandler.php": "69 instances"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": "36 instances",
+      "php/laravel_core/BladeCompiler.php": "65 instances",
+      "php/laravel_core/Collection.php": "169 instances",
+      "php/laravel_core/Container.php": "111 instances",
+      "php/laravel_core/Facade.php": "15 instances",
+      "php/laravel_core/Model.php": "100 instances",
+      "php/laravel_core/Router.php": "56 instances"
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": "1 instances"
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": "86 instances",
+      "php/magento2/AbstractModel.php": "49 instances",
+      "php/magento2/Application.php": "4 instances",
+      "php/magento2/Http.php": "9 instances",
+      "php/magento2/Interceptor.php": "15 instances",
+      "php/magento2/Mysql.php": "501 instances",
+      "php/magento2/ObjectManager.php": "3 instances"
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": "207 instances",
+      "php/symfony/ContainerBuilder.php": "187 instances",
+      "php/symfony/EventDispatcher.php": "29 instances",
+      "php/symfony/HttpKernel.php": "32 instances",
+      "php/symfony/Parser.php": "50 instances",
+      "php/symfony/Request.php": "268 instances",
+      "php/symfony/Router.php": "27 instances"
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": "2 instances",
+      "php/wordpress/class-wp-query.php": "779 instances",
+      "php/wordpress/formatting.php": "697 instances",
+      "php/wordpress/functions.php": "903 instances",
+      "php/wordpress/plugin.php": "64 instances",
+      "php/wordpress/wp-login.php": "144 instances",
+      "php/wordpress/wp-settings.php": "15 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "php"
+}

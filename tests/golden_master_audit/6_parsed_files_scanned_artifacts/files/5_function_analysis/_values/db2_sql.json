@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "db2_sql": {
+      "db2_sql/SOURCES.md": []
+    },
+    "db2_sql/carddemo_ddl": {
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_AUTHFRDS.ddl": [],
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_XAUTHFRD.ddl": [],
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYCAT.ddl": [],
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYPE.ddl": [],
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYCAT.ddl": [],
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYPE.ddl": []
+    },
+    "db2_sql/db2unit": {
+      "db2_sql/db2unit/00-Prereqs.sql": [],
+      "db2_sql/db2unit/01-ObjectsAdmin.sql": [],
+      "db2_sql/db2unit/02-Objects.sql": [],
+      "db2_sql/db2unit/03-Headers.sql": [],
+      "db2_sql/db2unit/06-AssertsNoMessage.sql": [],
+      "db2_sql/db2unit/07-Version.sql": [],
+      "db2_sql/db2unit/98-Clean.sql": [],
+      "db2_sql/db2unit/99-CleanAdmin.sql": [],
+      "db2_sql/db2unit/LICENSE.txt": [],
+      "db2_sql/db2unit/PROVENANCE.md": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "db2_sql"
+}

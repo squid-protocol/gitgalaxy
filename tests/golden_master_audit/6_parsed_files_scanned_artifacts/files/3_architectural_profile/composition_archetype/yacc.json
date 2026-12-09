@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": "Data / Markup / Trivial",
+      "yacc/freebsd/config.y": "Large Core Modules",
+      "yacc/freebsd/jailparse.y": "State Mutators Files"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": "Data / Markup / Trivial",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "State Mutators Files",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "Declarative / Non-Code",
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "State Mutators Files",
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": "Interface Declarations Files",
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "Large Core Modules (3)",
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "Declarative / Non-Code",
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "Large Core Modules (3)",
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "Declarative / Non-Code",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "Declarative / Non-Code",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "Large Core Modules",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "Compute Cores Files",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "Declarative / Non-Code"
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": "Data / Markup / Trivial",
+      "yacc/gnucobol_cobc/cobc_pplex.l": "Large Core Modules",
+      "yacc/gnucobol_cobc/cobc_ppparse.y": "State Mutators Files",
+      "yacc/gnucobol_cobc/cobc_scanner.l": "Large Core Modules"
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "Generic / Templated Code Files",
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": "Generic / Templated Code Files",
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "State Mutators Files"
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": "Data / Markup / Trivial",
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "Type Conversions Files",
+      "yacc/sqlite_lemon/test_lemon-test01.y": "State Mutators Files"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "yacc"
+}

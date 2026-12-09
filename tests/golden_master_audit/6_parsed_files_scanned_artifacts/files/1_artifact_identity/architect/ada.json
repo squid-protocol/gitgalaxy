@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "ada": {
+      "ada/PROVENANCE.md": "Unknown Architect",
+      "ada/SOURCES.md": "Unknown Architect"
+    },
+    "ada/alire": {
+      "ada/alire/LICENSE.txt": "Unknown Architect",
+      "ada/alire/alire-conditional_trees.adb": "Unknown Architect",
+      "ada/alire/alire-crate_configuration.adb": "Unknown Architect",
+      "ada/alire/alire-dependencies-states.ads": "Unknown Architect",
+      "ada/alire/alire-directories.adb": "Unknown Architect",
+      "ada/alire/alire-index_on_disk-loading.adb": "Unknown Architect",
+      "ada/alire/alire-origins.adb": "Unknown Architect",
+      "ada/alire/alire-properties-configurations.adb": "Unknown Architect",
+      "ada/alire/alire-publish.adb": "Unknown Architect",
+      "ada/alire/alire-releases.adb": "Unknown Architect",
+      "ada/alire/alire-releases.ads": "Unknown Architect",
+      "ada/alire/alire-roots-editable.adb": "Unknown Architect",
+      "ada/alire/alire-roots.adb": "Unknown Architect",
+      "ada/alire/alire-roots.ads": "Unknown Architect",
+      "ada/alire/alire-solutions-diffs.adb": "Unknown Architect",
+      "ada/alire/alire-solutions.adb": "Unknown Architect",
+      "ada/alire/alire-solutions.ads": "Unknown Architect",
+      "ada/alire/alire-solver.adb": "Unknown Architect",
+      "ada/alire/alire-test-runner.adb": "Unknown Architect",
+      "ada/alire/alire-toml_index.adb": "Unknown Architect",
+      "ada/alire/alire-toolchains.adb": "Unknown Architect",
+      "ada/alire/alire-user_pins.adb": "Unknown Architect",
+      "ada/alire/alire-vcss-git.adb": "Unknown Architect",
+      "ada/alire/alr-commands-init.adb": "Unknown Architect",
+      "ada/alire/alr-commands-self_update.adb": "Unknown Architect",
+      "ada/alire/alr-commands-show.adb": "Unknown Architect",
+      "ada/alire/alr-commands.adb": "Unknown Architect"
+    },
+    "ada/functional": {
+      "ada/functional/functional-either.adb": "Unknown Architect",
+      "ada/functional/functional-either.ads": "Unknown Architect",
+      "ada/functional/functional-option.adb": "Unknown Architect",
+      "ada/functional/functional-option.ads": "Unknown Architect",
+      "ada/functional/functional-result.adb": "Unknown Architect",
+      "ada/functional/functional-result.ads": "Unknown Architect",
+      "ada/functional/functional-scoped.adb": "Unknown Architect",
+      "ada/functional/functional-scoped.ads": "Unknown Architect",
+      "ada/functional/functional-try-map_to_result.adb": "Unknown Architect",
+      "ada/functional/functional-try-map_to_result.ads": "Unknown Architect",
+      "ada/functional/functional-try-map_to_result_with_param.adb": "Unknown Architect",
+      "ada/functional/functional-try-map_to_result_with_param.ads": "Unknown Architect",
+      "ada/functional/functional-try-to_option.adb": "Unknown Architect",
+      "ada/functional/functional-try-to_option.ads": "Unknown Architect",
+      "ada/functional/functional-try-to_result.adb": "Unknown Architect",
+      "ada/functional/functional-try-to_result.ads": "Unknown Architect",
+      "ada/functional/functional-try.adb": "Unknown Architect",
+      "ada/functional/functional-try.ads": "Unknown Architect",
+      "ada/functional/functional.ads": "Unknown Architect",
+      "ada/functional/functional_tests_config.ads": "Unknown Architect",
+      "ada/functional/test_framework.adb": "Unknown Architect",
+      "ada/functional/test_framework.ads": "Unknown Architect",
+      "ada/functional/test_try_map_to_result.adb": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "ada"
+}

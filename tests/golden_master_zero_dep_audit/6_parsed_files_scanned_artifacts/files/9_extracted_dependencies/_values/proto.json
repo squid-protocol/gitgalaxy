@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "proto": {
+      "proto/SOURCES.md": []
+    },
+    "proto/tensorflow/framework": {
+      "proto/tensorflow/framework/dataset.proto": [],
+      "proto/tensorflow/framework/graph.proto": [],
+      "proto/tensorflow/framework/tensor.proto": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "proto"
+}

@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "typescript": {
+      "typescript/SOURCES.md": 21
+    },
+    "typescript/angular_zonejs_mocha": {
+      "typescript/angular_zonejs_mocha/mocha.ts": 193
+    },
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/asconfig.json": 47,
+      "typescript/assemblyscript/ast.ts": 2420,
+      "typescript/assemblyscript/builtins.ts": 11395,
+      "typescript/assemblyscript/compiler.ts": 10689,
+      "typescript/assemblyscript/package.json": 115,
+      "typescript/assemblyscript/parser.ts": 4588
+    },
+    "typescript/effect_ai_anthropic": {
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": 60
+    },
+    "typescript/excalibur_math": {
+      "typescript/excalibur_math/LICENSE.md": 26,
+      "typescript/excalibur_math/collision_colliders_separating-axis.ts": 208,
+      "typescript/excalibur_math/math_ray.ts": 66
+    },
+    "typescript/excalidraw_text_wrapping": {
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 741
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": 1854,
+      "typescript/fp-ts/HKT.ts": 127,
+      "typescript/fp-ts/TaskEither.ts": 1882,
+      "typescript/fp-ts/package.json": 76,
+      "typescript/fp-ts/pipeable.ts": 2612
+    },
+    "typescript/nx_util_ai": {
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 83,
+      "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": 22
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": 81
+    },
+    "typescript/playwright": {
+      "typescript/playwright/NOTICE": 6,
+      "typescript/playwright/README.md": 319,
+      "typescript/playwright/SECURITY.md": 42,
+      "typescript/playwright/SUPPORT.md": 18,
+      "typescript/playwright/api.ts": 49,
+      "typescript/playwright/bidiConnection.ts": 261,
+      "typescript/playwright/connection.ts": 353,
+      "typescript/playwright/crConnection.ts": 240,
+      "typescript/playwright/dispatcher.ts": 415,
+      "typescript/playwright/frames.ts": 1823,
+      "typescript/playwright/protocol.ts": 43
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/LICENSE.txt": 56,
+      "typescript/typescript_compiler/binder.ts": 3917,
+      "typescript/typescript_compiler/checker.ts": 54435,
+      "typescript/typescript_compiler/emitter.ts": 6379,
+      "typescript/typescript_compiler/package.json": 118,
+      "typescript/typescript_compiler/parser.ts": 10824,
+      "typescript/typescript_compiler/types.ts": 10671
+    },
+    "typescript/vscode": {
+      "typescript/vscode/LICENSE.txt": 22,
+      "typescript/vscode/async.ts": 2646,
+      "typescript/vscode/codeEditorWidget.ts": 2560,
+      "typescript/vscode/eslint.config.js": 2409,
+      "typescript/vscode/extHost.api.impl.ts": 2195,
+      "typescript/vscode/gulpfile.vscode.ts": 829,
+      "typescript/vscode/instantiationService.ts": 476,
+      "typescript/vscode/ipc.ts": 1308,
+      "typescript/vscode/lifecycle.ts": 975,
+      "typescript/vscode/package.json": 260,
+      "typescript/vscode/vscode.d.ts": 21234
+    },
+    "typescript/zod": {
+      "typescript/zod/package.json": 136,
+      "typescript/zod/tsconfig.json": 11
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "typescript"
+}

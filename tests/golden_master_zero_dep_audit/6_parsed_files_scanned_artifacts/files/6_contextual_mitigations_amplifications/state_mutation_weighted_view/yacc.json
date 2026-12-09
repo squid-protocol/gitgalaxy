@@ -1,0 +1,40 @@
+{
+  "groups": {
+    "yacc/freebsd": {
+      "yacc/freebsd/config.y": 110,
+      "yacc/freebsd/jailparse.y": 115
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": 180,
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": 24,
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": 22,
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": 37,
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": 205,
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": 801,
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": 92,
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": 7,
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": 160,
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": 73,
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": 36
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/cobc_pplex.l": 1022,
+      "yacc/gnucobol_cobc/cobc_ppparse.y": 801,
+      "yacc/gnucobol_cobc/cobc_scanner.l": 1092
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": 22,
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": 17,
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": 628
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/test_lemon-test01.y": 11
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "yacc"
+}

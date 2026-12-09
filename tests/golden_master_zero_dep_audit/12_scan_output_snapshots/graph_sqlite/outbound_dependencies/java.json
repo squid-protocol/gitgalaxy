@@ -1,0 +1,19 @@
+{
+  "items": {
+    "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": "2af5bccef15d",
+    "java/jenkins_cli/SetBuildDescriptionCommand.java": "e8733b6c369a",
+    "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": "3333f6f2d358",
+    "java/springboot/AutoConfigurationImportSelector.java": "e813a56389b3",
+    "java/springboot/Binder.java": "46be08145980",
+    "java/springboot/OnClassCondition.java": "bee7435b9ed3",
+    "java/springboot/ServletWebServerApplicationContext.java": "ac1c13f73c85",
+    "java/springboot/SpringApplication.java": "87fb5b2fea87",
+    "java/springboot/WebMvcAutoConfiguration.java": "018e44bb81ba"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "java"
+}

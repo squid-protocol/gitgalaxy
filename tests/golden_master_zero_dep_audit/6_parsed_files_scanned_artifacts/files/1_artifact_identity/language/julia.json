@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "julia": {
+      "julia/SOURCES.md": "Markdown"
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": "Julia",
+      "julia/dataframes_jl/LICENSE.md": "Markdown",
+      "julia/dataframes_jl/abstractdataframe_io.jl": "Julia",
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": "Julia",
+      "julia/dataframes_jl/abstractdataframe_prettytables.jl": "Julia",
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": "Julia",
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": "Julia",
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": "Julia",
+      "julia/dataframes_jl/abstractdataframe_show.jl": "Julia",
+      "julia/dataframes_jl/abstractdataframe_sort.jl": "Julia",
+      "julia/dataframes_jl/abstractdataframe_subset.jl": "Julia",
+      "julia/dataframes_jl/abstractdataframe_unique.jl": "Julia",
+      "julia/dataframes_jl/dataframe_dataframe.jl": "Julia",
+      "julia/dataframes_jl/dataframe_insertion.jl": "Julia",
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": "Julia",
+      "julia/dataframes_jl/dataframerow_show.jl": "Julia",
+      "julia/dataframes_jl/deprecated.jl": "Julia",
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "Julia",
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": "Julia",
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "Julia",
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "Julia",
+      "julia/dataframes_jl/groupeddataframe_show.jl": "Julia",
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "Julia",
+      "julia/dataframes_jl/groupeddataframe_utils.jl": "Julia",
+      "julia/dataframes_jl/join_core.jl": "Julia",
+      "julia/dataframes_jl/join_inplace.jl": "Julia",
+      "julia/dataframes_jl/other_broadcasting.jl": "Julia",
+      "julia/dataframes_jl/other_index.jl": "Julia",
+      "julia/dataframes_jl/other_metadata.jl": "Julia",
+      "julia/dataframes_jl/other_names.jl": "Julia",
+      "julia/dataframes_jl/other_precompile.jl": "Julia"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "julia"
+}

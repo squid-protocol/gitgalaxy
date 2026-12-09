@@ -1,0 +1,38 @@
+{
+  "items": {
+    "yaml/grafana_compose/docker_ha-test-unified-alerting_docker-compose.yaml": "f075a2a69ea4",
+    "yaml/grafana_compose/frontend-service_docker-compose.yaml": "1f587057034f",
+    "yaml/grafana_compose/local_cdn_docker-compose.yaml": "f5e016c4e203",
+    "yaml/moby_workflows/arm64.yml": "4f9f56b1f54c",
+    "yaml/moby_workflows/bin-image.yml": "792f020a1989",
+    "yaml/moby_workflows/buildkit.yml": "0e99a9a31775",
+    "yaml/moby_workflows/ci.yml": "9cc45c9a3be3",
+    "yaml/moby_workflows/codeql.yml": "29484ae245ca",
+    "yaml/moby_workflows/labeler.yml": "d75d21c34345",
+    "yaml/moby_workflows/test.yml": "f8352b8598a3",
+    "yaml/moby_workflows/vm.yml": "1ab6cf114e49",
+    "yaml/moby_workflows/windows-2022.yml": "fe9f1436a6d3",
+    "yaml/moby_workflows/windows-2025.yml": "fe9f1436a6d3",
+    "yaml/serenity_composite_actions/cache-restore_action.yml": "14975157f420",
+    "yaml/serenity_composite_actions/cache-save_action.yml": "435dd0bddbec",
+    "yaml/vscode_workflows/api-proposal-version-check.yml": "8d3e43cd9d97",
+    "yaml/vscode_workflows/copilot-setup-steps.yml": "cf67ebc46779",
+    "yaml/vscode_workflows/monaco-editor.yml": "d417a1ef42d9",
+    "yaml/vscode_workflows/no-engineering-system-changes.yml": "23b8e3256df2",
+    "yaml/vscode_workflows/pr-darwin-test.yml": "aa58fe777c0b",
+    "yaml/vscode_workflows/pr-linux-cli-test.yml": "21f6416aa377",
+    "yaml/vscode_workflows/pr-linux-test.yml": "aa58fe777c0b",
+    "yaml/vscode_workflows/pr-node-modules.yml": "d417a1ef42d9",
+    "yaml/vscode_workflows/pr-win32-test.yml": "aa58fe777c0b",
+    "yaml/vscode_workflows/pr.yml": "79a6f1036d38",
+    "yaml/vscode_workflows/screenshot-test.yml": "8ab08ebfda89",
+    "yaml/vscode_workflows/sessions-e2e.yml": "8ab08ebfda89",
+    "yaml/vscode_workflows/telemetry.yml": "622315105b0c"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "yaml"
+}

@@ -1,0 +1,12 @@
+{
+  "items": {
+    "crystal/crystal_stdlib_http/cookies.cr": "8e105c4a3a8e",
+    "crystal/crystal_stdlib_http/headers.cr": "8e105c4a3a8e"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "crystal"
+}

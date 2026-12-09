@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "blueprint": {
+      "blueprint/SOURCES.md": 10
+    },
+    "blueprint/ghostty": {
+      "blueprint/ghostty/command-palette.blp": 111,
+      "blueprint/ghostty/imgui-widget.blp": 52,
+      "blueprint/ghostty/split-tree-split.blp": 21,
+      "blueprint/ghostty/split-tree.blp": 26,
+      "blueprint/ghostty/window.blp": 324
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "blueprint"
+}

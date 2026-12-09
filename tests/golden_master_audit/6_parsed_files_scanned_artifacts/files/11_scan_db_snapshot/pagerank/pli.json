@@ -1,0 +1,129 @@
+{
+  "groups": {
+    "pli/dsf_cics_admin": {
+      "pli/dsf_cics_admin/R0010301.pli": {
+        "ATK_KONTROLL@539": 1.7e-05,
+        "R00103@26": 9e-06
+      },
+      "pli/dsf_cics_admin/R0010420.pli": {
+        "R001B1@28": 9e-06
+      },
+      "pli/dsf_cics_admin/R0010421.pli": {
+        "R001B1@20": 9e-06
+      },
+      "pli/dsf_cics_admin/R0010422.pli": {
+        "BLANK_TEKST@186": 1.1e-05,
+        "KONTROLL_AV_INPUT@265": 9e-06,
+        "OVERFØR_FRA_MAP@240": 9e-06,
+        "OVERFØR_TIL_MAP@225": 1.1e-05,
+        "R001B1@21": 9e-06,
+        "SEND_MAP@180": 1.9e-05,
+        "TEKST_PROT@211": 1.1e-05,
+        "TEKST_UNP@197": 9e-06
+      },
+      "pli/dsf_cics_admin/R0010423.pli": {
+        "BLANK_TEKST@263": 1.1e-05,
+        "KONTROLL_AV_INPUT@315": 9e-06,
+        "OVERFØR_FRA_MAP@298": 9e-06,
+        "OVERFØR_TIL_MAP@290": 1.1e-05,
+        "R001B1@23": 9e-06,
+        "SEND_MAP@257": 1.9e-05,
+        "TEKST_PROT@280": 1.1e-05,
+        "TEKST_UNP@270": 1.1e-05
+      },
+      "pli/dsf_cics_admin/R0010424.pli": {
+        "BLANK_TEKST@262": 1.1e-05,
+        "KONTROLL_AV_INPUT@302": 9e-06,
+        "OVERFØR_FRA_MAP@289": 9e-06,
+        "OVERFØR_TIL_MAP@283": 1.1e-05,
+        "R001B1@21": 9e-06,
+        "SEND_MAP@256": 1.9e-05,
+        "TEKST_PROT@275": 1.1e-05,
+        "TEKST_UNP@267": 1.1e-05
+      },
+      "pli/dsf_cics_admin/R0010425.pli": {
+        "BLANK_TEKST@274": 1.1e-05,
+        "KONTROLL_AV_INPUT@311": 9e-06,
+        "OVERFØR_FRA_MAP@302": 9e-06,
+        "OVERFØR_TIL_MAP@295": 1.1e-05,
+        "R001B1@22": 9e-06,
+        "SEND_MAP@268": 1.9e-05,
+        "TEKST_PROT@287": 1.1e-05,
+        "TEKST_UNP@279": 1.1e-05
+      },
+      "pli/dsf_cics_admin/R0010426.pli": {
+        "R001B1@32": 9e-06
+      },
+      "pli/dsf_cics_admin/R0010427.pli": {
+        "R001427@22": 9e-06
+      },
+      "pli/dsf_cics_admin/R001TK62.pli": {
+        "R001T62@32": 9e-06
+      }
+    },
+    "pli/dsf_pli_more": {
+      "pli/dsf_pli_more/src_A0010301.pli": {
+        "R00103@6": 9e-06
+      },
+      "pli/dsf_pli_more/src_GML_R0011121.pli": {
+        "OPPRETT_STATUS_BP_BARN@24": 9e-06
+      },
+      "pli/dsf_pli_more/src_GML_R0014155.pli": {
+        "FAI_GRENSER_FRAVIK@20": 9e-06
+      },
+      "pli/dsf_pli_more/src_GML_R0015314.pli": {
+        "P140_SKRIV_E1_TRANS@17": 9e-06
+      },
+      "pli/dsf_pli_more/src_GML_R0019056.pli": {
+        "BESTEMME_E_TEKST@17": 9e-06
+      },
+      "pli/dsf_pli_more/src_GML_R001N522.pli": {
+        "AJOURFØR_B02_MED_A1TRANS@40": 9e-06
+      },
+      "pli/dsf_pli_more/src_GML_R001U821.pli": {
+        "OPPRETT_STATUS_EE_SØKER@17": 9e-06
+      },
+      "pli/dsf_pli_more/src_R0011203.pli": {
+        "KONTROLL_FT_SØKER@36": 9e-06
+      },
+      "pli/dsf_pli_more/src_R0014153.pli": {
+        "BEREGN_SPT_OPT_PÅ@27": 9e-06
+      },
+      "pli/dsf_pli_more/src_R0015308.pli": {
+        "P080_SKRIV_EP_TRANS@12": 9e-06
+      },
+      "pli/dsf_pli_more/src_R0019934.pli": {
+        "OPPHØR_KOBLING_TO_PERSONER@15": 9e-06
+      },
+      "pli/dsf_pli_more/src_R001N802.pli": {
+        "BLANK_E3Y_MELDNR@210": 9e-06,
+        "BLANK_E3_MELDNR@118": 9e-06,
+        "BLANK_E3_SPES_AVDØDE@100": 9e-06,
+        "BLANK_E3_SPES_SØKER@74": 9e-06,
+        "BLANK_E3_SØKER@34": 9e-06,
+        "BLANK_Y3_ETTERL@183": 9e-06
+      }
+    },
+    "pli/zopeneditor_sample": {
+      "pli/zopeneditor_sample/PSAM1.pli": {
+        "PRTHDG1@305": 1.2e-05,
+        "PSAM1@1": 9e-06,
+        "TRANTOT@262": 1.2e-05
+      },
+      "pli/zopeneditor_sample/PSAM1LIB.pli": {
+        "PRTHDG1@295": 1.2e-05,
+        "PSAM1@1": 9e-06,
+        "TRANTOT@252": 1.2e-05
+      },
+      "pli/zopeneditor_sample/PSAM2.pli": {
+        "PSAM2@2": 1.4e-05
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "PageRank"
+  ],
+  "shard": "pli"
+}

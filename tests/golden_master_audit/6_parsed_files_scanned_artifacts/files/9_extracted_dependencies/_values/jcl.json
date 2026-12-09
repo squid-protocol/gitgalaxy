@@ -1,0 +1,685 @@
+{
+  "groups": {
+    "jcl": {
+      "jcl/SOURCES.md": []
+    },
+    "jcl/cash-account-cobol": {
+      "jcl/cash-account-cobol/DB2BIND.jcl": [
+        "SYS1.DSND00A.SDSNLOAD",
+        "SYSD.STOCK.DBRMLIB"
+      ],
+      "jcl/cash-account-cobol/DB2DDL.jcl": [
+        "SYS1.DSND00A.SDSNLOAD"
+      ],
+      "jcl/cash-account-cobol/DEFKSDS.jcl": []
+    },
+    "jcl/cics-banking-sample-application-cbsa": {
+      "jcl/cics-banking-sample-application-cbsa/ABNDPROC.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/ACCLOAD.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/ACCOFFL.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BANKDATA.jcl": [
+        "@BANK_DBRMLIB@",
+        "@BANK_LOADLIB@",
+        "@BANK_PREFIX@.CUSTOMER",
+        "@DB2_HLQ@.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BATCH.jcl": [
+        "&CBSAHLQ..ADATA(&MEMBER)",
+        "&CBSAHLQ..COBOL(&MEMBER)",
+        "&CBSAHLQ..DEBUG(&MEMBER)",
+        "&CBSAHLQ..DSECT",
+        "&CBSAHLQ..LKED(&MEMBER)",
+        "&CBSAHLQ..LOADLIB",
+        "&CICSHLQ..SDFHCOB",
+        "&CICSHLQ..SDFHLOAD",
+        "&CICSHLQ..SDFHSAMP",
+        "&COBOLHLQ..SIGYCOMP",
+        "&DB2HLQ..SDSNLOAD",
+        "&LEHLQ..SCEELKED",
+        "&LEHLQ..SCEESAMP"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1ACC.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CAC.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CAM.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCA.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCM.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CCS.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CDM.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1CRA.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DAC.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DAM.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DCM.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1DCS.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1MAI.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1TFM.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1TFN.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1UAC.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNK1UAM.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BNKMENU.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/BTCHSQL.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CBSACSD.jcl": [
+        "@CBSA_INSTALL@(BANK)",
+        "@CICS_PREFIX@.SDFHLOAD",
+        "@CSD_PREFIX@.DFHCSD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CICS.jcl": [
+        "&CBSAHLQ..ADATA(&MEMBER)",
+        "&CBSAHLQ..COBOL(&MEMBER)",
+        "&CBSAHLQ..DEBUG(&MEMBER)",
+        "&CBSAHLQ..DSECT",
+        "&CBSAHLQ..LKED(&MEMBER)",
+        "&CBSAHLQ..LOADLIB",
+        "&CICSHLQ..SDFHCOB",
+        "&CICSHLQ..SDFHLOAD",
+        "&CICSHLQ..SDFHSAMP",
+        "&COBOLHLQ..SIGYCOMP",
+        "&DB2HLQ..SDSNLOAD",
+        "&LEHLQ..SCEELKED",
+        "&LEHLQ..SCEESAMP"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl": [
+        "&INDEX2..SDFHAUTH",
+        "&INDEX2..SDFHLOAD",
+        "&INDEX3..SEYUAUTH",
+        "&INDEX3..SEYULOAD",
+        "ADCD.Z25A.TCPPARMS(GBLTDATA)",
+        "CBSA.CICSBSA.LOADLIB",
+        "CEE.SCEECICS",
+        "CEE.SCEERUN",
+        "CEE.SCEERUN2",
+        "DFH560.CICS.EQADPFMB",
+        "DFH560.CICS.SDFHLINK",
+        "DFH560.DFHCMACD",
+        "DFH560.EQAIVP.LOAD",
+        "DFH560.SDFHLIC",
+        "DFH560.SYSIN(DFHPLT)",
+        "DSNC10.SDSNLOAD",
+        "DSNC10.SDSNLOD2",
+        "ISM330.SEQAMOD",
+        "SYS1.MIGLIB",
+        "SYS1.SIEAMIGE",
+        "TCPIP.SEZATCP"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/COMPALL.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY1.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY2.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY3.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY4.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRDTAGY5.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREACC.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRECUST.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREDB00.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREDB2L.jcl": [
+        "&HLQ..DB2.JCL.INSTALL",
+        "&HLQ..DB2.JCL.INSTALL(EMPTY)"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREI101.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREI201.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREI301.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL001.jcl": [
+        "&HLQ..CICSBSA.BUILDJCL",
+        "&HLQ..CICSBSA.BUILDJCL(EMPTY)"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL002.jcl": [
+        "&HLQ..CICSBSA.ADATA"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL003.jcl": [
+        "&HLQ..CICSBSA.LOADLIB"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL004.jcl": [
+        "&HLQ..CICSBSA.DBRM"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL005.jcl": [
+        "&HLQ..CICSBSA.LKED"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL006.jcl": [
+        "&HLQ..CICSBSA.BMS",
+        "&HLQ..CICSBSA.BMS(EMPTY)"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL007.jcl": [
+        "&HLQ..CICSBSA.DEBUG"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL008.jcl": [
+        "&HLQ..CICSBSA.CBSAMOD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL009.jcl": [
+        "&HLQ..CICSBSA.COBOL",
+        "&HLQ..CICSBSA.COBOL(EMPTY)"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL010.jcl": [
+        "&HLQ..CICSBSA.DSECT",
+        "&HLQ..CICSBSA.DSECT(EMPTY)"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CREL011.jcl": [
+        "&HLQ..CICSBSA.REORG",
+        "&HLQ..CICSBSA.REORG(EMPTY)"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl": [
+        "CREDB2L",
+        "CREL001",
+        "CREL002",
+        "CREL003",
+        "CREL004",
+        "CREL005",
+        "CREL006",
+        "CREL007",
+        "CREL008",
+        "CREL009",
+        "CREL010",
+        "CREL011"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRESG01.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRESG02.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRESG03.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETB01.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETB02.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETB03.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETS01.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETS02.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/CRETS03.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DB2BIND.jcl": [
+        "&BANKDBRM(BANKDATA)",
+        "&BANKDBRM(CREACC)",
+        "&BANKDBRM(CRECUST)",
+        "&BANKDBRM(DBCRFUN)",
+        "&BANKDBRM(DELACC)",
+        "&BANKDBRM(DELCUS)",
+        "&BANKDBRM(INQACC)",
+        "&BANKDBRM(INQACCCU)",
+        "&BANKDBRM(UPDACC)",
+        "&BANKDBRM(XFRFUN)",
+        "&DB2HLQ..SDSNEXIT",
+        "&DB2HLQ..SDSNLOAD",
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DBCRFUN.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl": [],
+      "jcl/cics-banking-sample-application-cbsa/DELACC.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DELCUS.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DROPDB2.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPDB00.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPI101.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPI201.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPI301.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPSG01.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPSG02.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPSG03.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTB01.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTB02.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTB03.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTS01.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTS02.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/DRPTS03.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/EXTDCUST.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/GETCOMPY.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/GETSCODE.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INQACC.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INQACCCU.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INQCUST.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/INSTDB2.jcl": [
+        "&DB2HLQ..SDSNLOAD",
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl": [
+        "&CBSAHLQ..BMS(&MEMBER)",
+        "&CBSAHLQ..DSECT(&MEMBER)",
+        "&CBSAHLQ..LOADLIB(&MEMBER)",
+        "&CICSHLQ..SDFHMAC",
+        "SYS1.MACLIB"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/RACF001.jcl": [],
+      "jcl/cics-banking-sample-application-cbsa/REPLCICS.jcl": [
+        "CBSA.JCL.INSTALL",
+        "FEU.Z25A.PROCLIB"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/REPLSIP.jcl": [
+        "CBSA.JCL.INSTALL",
+        "DFH560.SYSIN"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/RESTCICS.jcl": [],
+      "jcl/cics-banking-sample-application-cbsa/RESTZOSC.jcl": [],
+      "jcl/cics-banking-sample-application-cbsa/SHUTCICS.jcl": [],
+      "jcl/cics-banking-sample-application-cbsa/SHUTZOSC.jcl": [],
+      "jcl/cics-banking-sample-application-cbsa/UPDACC.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/UPDCUST.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/XFRFUN.jcl": [
+        "DEFAULT"
+      ],
+      "jcl/cics-banking-sample-application-cbsa/ZOSCSEC.jcl": []
+    },
+    "jcl/cics-genapp": {
+      "jcl/cics-genapp/README.md": [
+        "Changes.md",
+        "LICENSE",
+        "base/README.md"
+      ],
+      "jcl/cics-genapp/adef121.jcl": [],
+      "jcl/cics-genapp/asmmap.jcl": [
+        "SYS1.MACLIB",
+        "SYS1.MODGEN"
+      ],
+      "jcl/cics-genapp/cdef121.jcl": [],
+      "jcl/cics-genapp/cdef122.jcl": [],
+      "jcl/cics-genapp/cdef123.jcl": [],
+      "jcl/cics-genapp/cdef124.jcl": [],
+      "jcl/cics-genapp/cdef125.jcl": [],
+      "jcl/cics-genapp/cobol.jcl": [],
+      "jcl/cics-genapp/cpsmde2.jcl": [],
+      "jcl/cics-genapp/db2bind.jcl": [],
+      "jcl/cics-genapp/db2cre.jcl": [],
+      "jcl/cics-genapp/db2del.jcl": [],
+      "jcl/cics-genapp/defdrep.jcl": [],
+      "jcl/cics-genapp/defwrep.jcl": [],
+      "jcl/cics-genapp/itpentr.jcl": [],
+      "jcl/cics-genapp/itpll.jcl": [],
+      "jcl/cics-genapp/itpstl.jcl": [],
+      "jcl/cics-genapp/sampcma.jcl": [],
+      "jcl/cics-genapp/sampncs.jcl": [],
+      "jcl/cics-genapp/samptsq.jcl": [],
+      "jcl/cics-genapp/sampwui.jcl": [],
+      "jcl/cics-genapp/wsaac01.jcl": [],
+      "jcl/cics-genapp/wsaap01.jcl": [],
+      "jcl/cics-genapp/wsaic01.jcl": [],
+      "jcl/cics-genapp/wsaip01.jcl": [],
+      "jcl/cics-genapp/wsauc01.jcl": [],
+      "jcl/cics-genapp/wsaup01.jcl": [],
+      "jcl/cics-genapp/wsavc01.jcl": [],
+      "jcl/cics-genapp/wsavp01.jcl": []
+    },
+    "jcl/cics-java-jcics-samples": {
+      "jcl/cics-java-jcics-samples/etc_VSAM_DEFVSAM.jcl": []
+    },
+    "jcl/cobol-programming-course": {
+      "jcl/cobol-programming-course/ADDAMT.jcl": [
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0001J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0002J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0003J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0004J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0005J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0006J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0007J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0008J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0009J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0010J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0011J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0012J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0013J.jcl": [
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0014J.jcl": [
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0033J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL006AJ.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBL0106J.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CBLDB21C.jcl": [],
+      "jcl/cobol-programming-course/CBLDB21R.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cobol-programming-course/CBLDB22C.jcl": [],
+      "jcl/cobol-programming-course/CBLDB22R.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cobol-programming-course/CBLDB23C.jcl": [],
+      "jcl/cobol-programming-course/CBLDB23R.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cobol-programming-course/COBRUN.jcl": [
+        "&SYSUID..COBRUN.OUTPUT",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/CRETBL.jcl": [],
+      "jcl/cobol-programming-course/DB2CBL.jcl": [
+        "&SYSUID..CBL(&MBR)",
+        "&SYSUID..DBRMLIB",
+        "&SYSUID..DBRMLIB(&MBR)",
+        "&SYSUID..LOAD(&MBR)",
+        "CEE.SCEELKED",
+        "CEE.SCEERUN",
+        "CEE.SCEERUN2",
+        "DSNC10.DBCG.SDSNEXIT",
+        "DSNC10.SDSNLOAD",
+        "IGY630.SIGYCOMP"
+      ],
+      "jcl/cobol-programming-course/DB2JCL.jcl": [
+        "DSNC10.SDSNLOAD"
+      ],
+      "jcl/cobol-programming-course/DB2SETUP.jcl": [
+        "&SYSUID..CBL",
+        "&SYSUID..DBRMLIB",
+        "&SYSUID..JCL",
+        "ZOS.PUBLIC.DB2.CBL",
+        "ZOS.PUBLIC.DB2.JCL"
+      ],
+      "jcl/cobol-programming-course/DBRMLIB.jcl": [
+        "&SYSUID..DBRMLIB"
+      ],
+      "jcl/cobol-programming-course/DEPTPAY.JCL": [
+        "Z99998.CBL(DEPTPAY)",
+        "Z99998.LOAD"
+      ],
+      "jcl/cobol-programming-course/DSNUPROC.jcl": [
+        "&LIB",
+        "SYS1.SORTLIB"
+      ],
+      "jcl/cobol-programming-course/EMPPAY.JCL": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/HELLO.jcl": [],
+      "jcl/cobol-programming-course/IGYWC.jcl": [
+        "&LIBPRFX..SCEERUN",
+        "&LIBPRFX..SCEERUN2",
+        "&LNGPRFX..SIGYCOMP",
+        "&SYSUID..CBL(&SRC)"
+      ],
+      "jcl/cobol-programming-course/IGYWCL.jcl": [
+        "&LIBPRFX..SCEELKED",
+        "&LIBPRFX..SCEELKEX",
+        "&LIBPRFX..SCEERUN",
+        "&LIBPRFX..SCEERUN2",
+        "&LNGPRFX..SIGYCOMP",
+        "&SYSUID..CBL(&SRC)",
+        "&SYSUID..LOAD(&SRC)"
+      ],
+      "jcl/cobol-programming-course/IGYWCLG.jcl": [
+        "&LIBPRFX..SCEELKED",
+        "&LIBPRFX..SCEELKEX",
+        "&LIBPRFX..SCEERUN",
+        "&LIBPRFX..SCEERUN2",
+        "&LNGPRFX..SIGYCOMP",
+        "&SYSUID..CBL(&SRC)",
+        "&SYSUID..LOAD(&SRC)"
+      ],
+      "jcl/cobol-programming-course/LOADTBL.jcl": [
+        "ZOS.PUBLIC.SEQ.DATA"
+      ],
+      "jcl/cobol-programming-course/PAYROL00.jcl": [],
+      "jcl/cobol-programming-course/PAYROL0X.jcl": [],
+      "jcl/cobol-programming-course/SELTBL.jcl": [],
+      "jcl/cobol-programming-course/SRCHBINJ.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ],
+      "jcl/cobol-programming-course/SRCHSERJ.jcl": [
+        "&SYSUID..DATA",
+        "&SYSUID..LOAD"
+      ]
+    },
+    "jcl/zopeneditor-sample": {
+      "jcl/zopeneditor-sample/ALLOCATE.jcl": [
+        "&HLQ..SAMPLE.COBOL",
+        "&HLQ..SAMPLE.COPY",
+        "&HLQ..SAMPLE.COPYLIB",
+        "&HLQ..SAMPLE.CUSTFILE",
+        "&HLQ..SAMPLE.LOAD",
+        "&HLQ..SAMPLE.OBJ",
+        "&HLQ..SAMPLE.TRANFILE"
+      ],
+      "jcl/zopeneditor-sample/ASMALLOC.jcl": [
+        "&HLQ..SAMPLE.ASM",
+        "&HLQ..SAMPLE.ASM.FILEIN",
+        "&HLQ..SAMPLE.ASMCOPY",
+        "&HLQ..SAMPLE.ASMLOAD",
+        "&HLQ..SAMPLE.ASMOBJ"
+      ],
+      "jcl/zopeneditor-sample/COMPROC.jcl": [
+        "&CMPLLIB",
+        "&HLQ..SAMPLE.COBOL(SAM2)",
+        "&HLQ..SAMPLE.COPY",
+        "&HLQ..SAMPLE.OBJ(SAM2)"
+      ],
+      "jcl/zopeneditor-sample/COMPSET.jcl": [],
+      "jcl/zopeneditor-sample/INCLUDE.jcl": [
+        "COMPSET"
+      ],
+      "jcl/zopeneditor-sample/PLIALLOC.jcl": [
+        "&HLQ..SAMPLE.PLI",
+        "&HLQ..SAMPLE.PLI.CUSTFILE",
+        "&HLQ..SAMPLE.PLI.INCLLIB",
+        "&HLQ..SAMPLE.PLI.TRANFILE",
+        "&HLQ..SAMPLE.PLILOAD",
+        "&HLQ..SAMPLE.PLINC",
+        "&HLQ..SAMPLE.PLIOBJ"
+      ],
+      "jcl/zopeneditor-sample/REXALLOC.jcl": [
+        "&HLQ..SAMPLE.REXX",
+        "&HLQ..SAMPLE.REXX.FILEIN1",
+        "&HLQ..SAMPLE.REXX.FILEIN2",
+        "&HLQ..SAMPLE.REXX.FILEOUT"
+      ],
+      "jcl/zopeneditor-sample/RUN.jcl": [
+        "&CMPLLIB",
+        "&HLQ..SAMPLE.COBOL(SAM1)",
+        "&HLQ..SAMPLE.COBOL(SAM2)",
+        "&HLQ..SAMPLE.COPY",
+        "&HLQ..SAMPLE.COPYLIB",
+        "&HLQ..SAMPLE.CUSTFILE",
+        "&HLQ..SAMPLE.CUSTOUT",
+        "&HLQ..SAMPLE.CUSTRPT",
+        "&HLQ..SAMPLE.LOAD",
+        "&HLQ..SAMPLE.OBJ",
+        "&HLQ..SAMPLE.OBJ(SAM1)",
+        "&HLQ..SAMPLE.OBJ(SAM2)",
+        "&HLQ..SAMPLE.TRANFILE",
+        "&LINKLIB"
+      ],
+      "jcl/zopeneditor-sample/RUNASAM1.jcl": [
+        "&HLQ..SAMPLE.ASM(ASAM1)",
+        "&HLQ..SAMPLE.ASM.FILEIN",
+        "&HLQ..SAMPLE.ASM.FILEOUT",
+        "&HLQ..SAMPLE.ASMCOPY",
+        "&HLQ..SAMPLE.ASMLOAD",
+        "&HLQ..SAMPLE.ASMOBJ",
+        "&HLQ..SAMPLE.ASMOBJ(ASAM1)",
+        "&LINKLIB",
+        "&MACLIB",
+        "&MODGEN",
+        "&SCEEMAC"
+      ],
+      "jcl/zopeneditor-sample/RUNPSAM1.jcl": [
+        "&CMPLLIB",
+        "&HLQ..SAMPLE.PLI(PSAM1)",
+        "&HLQ..SAMPLE.PLI(PSAM2)",
+        "&HLQ..SAMPLE.PLI.CUSTFILE",
+        "&HLQ..SAMPLE.PLI.CUSTRPT",
+        "&HLQ..SAMPLE.PLI.INCLLIB",
+        "&HLQ..SAMPLE.PLI.TRANFILE",
+        "&HLQ..SAMPLE.PLILOAD",
+        "&HLQ..SAMPLE.PLINC",
+        "&HLQ..SAMPLE.PLIOBJ",
+        "&HLQ..SAMPLE.PLIOBJ(PSAM1)",
+        "&HLQ..SAMPLE.PLIOBJ(PSAM2)",
+        "&LINKLIB"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "jcl"
+}

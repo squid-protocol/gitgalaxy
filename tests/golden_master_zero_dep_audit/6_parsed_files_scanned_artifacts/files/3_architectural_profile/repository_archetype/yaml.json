@@ -1,0 +1,76 @@
+{
+  "groups": {
+    "yaml": {
+      "yaml/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "yaml/ansible": {
+      "yaml/ansible/COPYING": "Static: Literature & Documentation"
+    },
+    "yaml/ansible/blocks": {
+      "yaml/ansible/blocks/block_fail_tasks.yml": "file_cluster_2",
+      "yaml/ansible/blocks/block_in_rescue.yml": "file_cluster_2"
+    },
+    "yaml/ansible/include_import_tasks/tasks": {
+      "yaml/ansible/include_import_tasks/tasks/test_include_dupe_loop.yml": "file_cluster_2",
+      "yaml/ansible/include_import_tasks/tasks/test_recursion.yml": "file_cluster_2"
+    },
+    "yaml/ansible/yaml_parsing": {
+      "yaml/ansible/yaml_parsing/playbook.yml": "file_cluster_2"
+    },
+    "yaml/ansible/yaml_parsing/tasks": {
+      "yaml/ansible/yaml_parsing/tasks/main.yml": "file_cluster_2",
+      "yaml/ansible/yaml_parsing/tasks/unsafe.yml": "file_cluster_2"
+    },
+    "yaml/black_action": {
+      "yaml/black_action/action.yml": "file_cluster_2"
+    },
+    "yaml/grafana_compose": {
+      "yaml/grafana_compose/docker_ha-test-unified-alerting_docker-compose.yaml": "file_cluster_2",
+      "yaml/grafana_compose/frontend-service_docker-compose.yaml": "file_cluster_2",
+      "yaml/grafana_compose/local_cdn_docker-compose.yaml": "file_cluster_2"
+    },
+    "yaml/moby_workflows": {
+      "yaml/moby_workflows/arm64.yml": "file_cluster_2",
+      "yaml/moby_workflows/bin-image.yml": "file_cluster_2",
+      "yaml/moby_workflows/buildkit.yml": "file_cluster_2",
+      "yaml/moby_workflows/ci.yml": "file_cluster_2",
+      "yaml/moby_workflows/codeql.yml": "file_cluster_17",
+      "yaml/moby_workflows/labeler.yml": "file_cluster_2",
+      "yaml/moby_workflows/test.yml": "file_cluster_2",
+      "yaml/moby_workflows/validate-pr.yml": "file_cluster_2",
+      "yaml/moby_workflows/vm.yml": "file_cluster_2",
+      "yaml/moby_workflows/windows-2022.yml": "file_cluster_15",
+      "yaml/moby_workflows/windows-2025.yml": "file_cluster_15"
+    },
+    "yaml/serenity_composite_actions": {
+      "yaml/serenity_composite_actions/cache-restore_action.yml": "file_cluster_2",
+      "yaml/serenity_composite_actions/cache-save_action.yml": "file_cluster_2",
+      "yaml/serenity_composite_actions/setup_action.yml": "file_cluster_2"
+    },
+    "yaml/sqlmap_openapi": {
+      "yaml/sqlmap_openapi/sqlmapapi.yaml": "file_cluster_2"
+    },
+    "yaml/vscode_workflows": {
+      "yaml/vscode_workflows/LICENSE.txt": "Static: Literature & Documentation",
+      "yaml/vscode_workflows/api-proposal-version-check.yml": "file_cluster_9",
+      "yaml/vscode_workflows/copilot-setup-steps.yml": "file_cluster_2",
+      "yaml/vscode_workflows/monaco-editor.yml": "file_cluster_2",
+      "yaml/vscode_workflows/no-engineering-system-changes.yml": "file_cluster_2",
+      "yaml/vscode_workflows/pr-darwin-test.yml": "file_cluster_12",
+      "yaml/vscode_workflows/pr-linux-cli-test.yml": "file_cluster_12",
+      "yaml/vscode_workflows/pr-linux-test.yml": "file_cluster_12",
+      "yaml/vscode_workflows/pr-node-modules.yml": "file_cluster_2",
+      "yaml/vscode_workflows/pr-win32-test.yml": "file_cluster_12",
+      "yaml/vscode_workflows/pr.yml": "file_cluster_11",
+      "yaml/vscode_workflows/screenshot-test.yml": "file_cluster_12",
+      "yaml/vscode_workflows/sessions-e2e.yml": "file_cluster_11",
+      "yaml/vscode_workflows/telemetry.yml": "file_cluster_11"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "yaml"
+}

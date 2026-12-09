@@ -1,0 +1,34 @@
+{
+  "groups": {
+    "abap/abap2xlsx": {
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": "4 instances",
+      "abap/abap2xlsx/src_zcl_excel.clas.abap": "3 instances",
+      "abap/abap2xlsx/src_zcl_excel_collection.clas.abap": "3 instances",
+      "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": "3 instances",
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": "1 instances",
+      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": "5 instances"
+    },
+    "abap/abapGit": {
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": "8 instances",
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": "8 instances",
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": "7 instances"
+    },
+    "abap/abapgit_objects_core": {
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": "2 instances",
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": "2 instances",
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": "3 instances"
+    },
+    "abap/abapgit_ui_pages": {
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": "4 instances",
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": "1 instances",
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": "2 instances",
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": "7 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "abap"
+}

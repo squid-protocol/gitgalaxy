@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "typescript": {
+      "typescript/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "typescript/angular_zonejs_mocha": {
+      "typescript/angular_zonejs_mocha/mocha.ts": "file_cluster_7"
+    },
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/asconfig.json": "file_cluster_2",
+      "typescript/assemblyscript/ast.ts": "file_cluster_15",
+      "typescript/assemblyscript/builtins.ts": "file_cluster_4",
+      "typescript/assemblyscript/compiler.ts": "file_cluster_8",
+      "typescript/assemblyscript/package.json": "Static: Literature & Documentation",
+      "typescript/assemblyscript/parser.ts": "file_cluster_8"
+    },
+    "typescript/effect_ai_anthropic": {
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "file_cluster_10"
+    },
+    "typescript/excalibur_math": {
+      "typescript/excalibur_math/LICENSE.md": "Static: Literature & Documentation",
+      "typescript/excalibur_math/collision_colliders_separating-axis.ts": "file_cluster_9",
+      "typescript/excalibur_math/math_ray.ts": "file_cluster_15"
+    },
+    "typescript/excalidraw_text_wrapping": {
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": "file_cluster_0"
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": "file_cluster_5",
+      "typescript/fp-ts/HKT.ts": "file_cluster_14",
+      "typescript/fp-ts/TaskEither.ts": "file_cluster_5",
+      "typescript/fp-ts/package.json": "Static: Literature & Documentation",
+      "typescript/fp-ts/pipeable.ts": "file_cluster_0"
+    },
+    "typescript/nx_util_ai": {
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": "file_cluster_12",
+      "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": "file_cluster_2"
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": "file_cluster_12"
+    },
+    "typescript/playwright": {
+      "typescript/playwright/NOTICE": "Static: Literature & Documentation",
+      "typescript/playwright/README.md": "Static: Literature & Documentation",
+      "typescript/playwright/SECURITY.md": "Static: Literature & Documentation",
+      "typescript/playwright/SUPPORT.md": "Static: Literature & Documentation",
+      "typescript/playwright/api.ts": "file_cluster_2",
+      "typescript/playwright/bidiConnection.ts": "file_cluster_5",
+      "typescript/playwright/connection.ts": "file_cluster_4",
+      "typescript/playwright/crConnection.ts": "file_cluster_5",
+      "typescript/playwright/dispatcher.ts": "file_cluster_5",
+      "typescript/playwright/frames.ts": "file_cluster_12",
+      "typescript/playwright/protocol.ts": "file_cluster_7"
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/LICENSE.txt": "Static: Literature & Documentation",
+      "typescript/typescript_compiler/binder.ts": "file_cluster_4",
+      "typescript/typescript_compiler/checker.ts": "file_cluster_6",
+      "typescript/typescript_compiler/emitter.ts": "file_cluster_4",
+      "typescript/typescript_compiler/package.json": "Static: Literature & Documentation",
+      "typescript/typescript_compiler/parser.ts": "file_cluster_4",
+      "typescript/typescript_compiler/types.ts": "file_cluster_0"
+    },
+    "typescript/vscode": {
+      "typescript/vscode/LICENSE.txt": "Static: Literature & Documentation",
+      "typescript/vscode/async.ts": "file_cluster_5",
+      "typescript/vscode/codeEditorWidget.ts": "file_cluster_15",
+      "typescript/vscode/eslint.config.js": "file_cluster_2",
+      "typescript/vscode/extHost.api.impl.ts": "file_cluster_12",
+      "typescript/vscode/gulpfile.vscode.ts": "file_cluster_6",
+      "typescript/vscode/instantiationService.ts": "file_cluster_5",
+      "typescript/vscode/ipc.ts": "file_cluster_5",
+      "typescript/vscode/lifecycle.ts": "file_cluster_5",
+      "typescript/vscode/package.json": "Static: Literature & Documentation",
+      "typescript/vscode/vscode.d.ts": "file_cluster_5"
+    },
+    "typescript/zod": {
+      "typescript/zod/package.json": "Static: Literature & Documentation",
+      "typescript/zod/tsconfig.json": "file_cluster_2"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "typescript"
+}

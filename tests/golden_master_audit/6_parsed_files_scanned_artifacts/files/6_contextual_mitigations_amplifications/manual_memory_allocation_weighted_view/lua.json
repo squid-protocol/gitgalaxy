@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/all.lua": 2,
+      "lua/cosmopolitan/api.lua": 4,
+      "lua/cosmopolitan/calls.lua": 0,
+      "lua/cosmopolitan/closure.lua": 0,
+      "lua/cosmopolitan/coroutine.lua": 0,
+      "lua/cosmopolitan/db.lua": 0,
+      "lua/cosmopolitan/errors.lua": 4,
+      "lua/cosmopolitan/events.lua": 0,
+      "lua/cosmopolitan/files.lua": 0,
+      "lua/cosmopolitan/gc.lua": 2,
+      "lua/cosmopolitan/gengc.lua": 0,
+      "lua/cosmopolitan/goto.lua": 0,
+      "lua/cosmopolitan/heavy.lua": 0,
+      "lua/cosmopolitan/locals.lua": 0,
+      "lua/cosmopolitan/nextvar.lua": 2,
+      "lua/cosmopolitan/sort.lua": 0,
+      "lua/cosmopolitan/tracegc.lua": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Manual Memory Allocation (Weighted View)"
+  ],
+  "shard": "lua"
+}

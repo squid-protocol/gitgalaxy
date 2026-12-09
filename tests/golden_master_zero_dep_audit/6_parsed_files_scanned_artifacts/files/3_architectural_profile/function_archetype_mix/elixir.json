@@ -1,0 +1,230 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": {}
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": {
+        "Callbacks & Closures": 7,
+        "Compute Cores": 2,
+        "Defensive Guards": 19,
+        "Encapsulated Accessors": 29,
+        "Parameter Forwarders": 7,
+        "Stateful Encapsulated Methods": 11
+      },
+      "elixir/elixir_stdlib/agent.ex": {
+        "Parameter Forwarders": 16
+      },
+      "elixir/elixir_stdlib/agent_server.ex": {
+        "Compute Cores": 1,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 5,
+        "Parameter Forwarders": 3
+      },
+      "elixir/elixir_stdlib/application.ex": {
+        "Annotated & Test Methods": 1,
+        "Defensive Guards": 26,
+        "Encapsulated Accessors": 22,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 5,
+        "Stateful Encapsulated Methods": 2
+      },
+      "elixir/elixir_stdlib/atom.ex": {
+        "Parameter Forwarders": 2,
+        "Type Conversions": 1
+      },
+      "elixir/elixir_stdlib/base.ex": {
+        "Compute Cores": 1,
+        "Defensive Guards": 22,
+        "Encapsulated Accessors": 37,
+        "I/O & Config Routines": 1,
+        "Stateful Encapsulated Methods": 11
+      },
+      "elixir/elixir_stdlib/behaviour.ex": {
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 9,
+        "Parameter Forwarders": 3,
+        "Stateful Encapsulated Methods": 3
+      },
+      "elixir/elixir_stdlib/bitwise.ex": {
+        "Compute Cores": 1,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 8
+      },
+      "elixir/elixir_stdlib/calendar.ex": {
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 48,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 5,
+        "Stateful Encapsulated Methods": 11
+      },
+      "elixir/elixir_stdlib/calendar_date.ex": {
+        "Compute Cores": 8,
+        "Defensive Guards": 13,
+        "Encapsulated Accessors": 8,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 41,
+        "Stateful Encapsulated Methods": 1,
+        "Type Conversions": 5
+      },
+      "elixir/elixir_stdlib/calendar_date_range.ex": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 2,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 11,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2,
+        "Stateful Encapsulated Methods": 1
+      },
+      "elixir/elixir_stdlib/calendar_duration.ex": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 24,
+        "Parameter Forwarders": 5,
+        "Stateful Encapsulated Methods": 1
+      },
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": {
+        "Compute Cores": 2,
+        "Defensive Guards": 21,
+        "Encapsulated Accessors": 5,
+        "I/O & Config Routines": 7,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 22,
+        "Stateful Encapsulated Methods": 3,
+        "Type Conversions": 3
+      },
+      "elixir/elixir_stdlib/calendar_time.ex": {
+        "Compute Cores": 2,
+        "Defensive Guards": 14,
+        "Encapsulated Accessors": 9,
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 18,
+        "Type Conversions": 2
+      },
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": {
+        "Defensive Guards": 4
+      },
+      "elixir/elixir_stdlib/code_fragment.ex": {
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 88,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 4,
+        "Stateful Encapsulated Methods": 25
+      }
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": {},
+      "elixir/elixir_tests/agent_test.exs": {
+        "Encapsulated Accessors": 1,
+        "Parameter Forwarders": 1
+      },
+      "elixir/elixir_tests/application_test.exs": {
+        "Encapsulated Accessors": 5,
+        "Parameter Forwarders": 2
+      },
+      "elixir/elixir_tests/atom_test.exs": {}
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": {},
+      "elixir/phoenix_framework/channel.ex": {
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 14,
+        "Stateful Encapsulated Methods": 1
+      },
+      "elixir/phoenix_framework/channel_server.ex": {
+        "Compute Cores": 3,
+        "Defensive Guards": 12,
+        "Encapsulated Accessors": 9,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 12,
+        "Stateful Encapsulated Methods": 9
+      },
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 4
+      },
+      "elixir/phoenix_framework/code_reloader_proxy.ex": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 7,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 3
+      },
+      "elixir/phoenix_framework/code_reloader_server.ex": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 23,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 4,
+        "Stateful Encapsulated Methods": 13
+      },
+      "elixir/phoenix_framework/config.ex": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "Parameter Forwarders": 7,
+        "Stateful Encapsulated Methods": 2
+      },
+      "elixir/phoenix_framework/controller_pipeline.ex": {
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 11,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 11,
+        "Stateful Encapsulated Methods": 2
+      },
+      "elixir/phoenix_framework/debug.ex": {
+        "Defensive Guards": 5,
+        "Encapsulated Accessors": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "elixir/phoenix_framework/digester.ex": {
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 30,
+        "Stateful Encapsulated Methods": 9
+      },
+      "elixir/phoenix_framework/digester_compressor.ex": {},
+      "elixir/phoenix_framework/digester_gzip.ex": {
+        "Defensive Guards": 1,
+        "Interface Declarations": 1
+      },
+      "elixir/phoenix_framework/endpoint.ex": {
+        "Annotated & Test Methods": 1,
+        "Callbacks & Closures": 1,
+        "Compute Cores": 2,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 6,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 6,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 17,
+        "Stateful Encapsulated Methods": 6
+      },
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": {
+        "Compute Cores": 1,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 5,
+        "Stateful Encapsulated Methods": 2
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "elixir"
+}

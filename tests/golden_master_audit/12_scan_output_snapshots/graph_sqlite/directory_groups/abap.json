@@ -1,0 +1,15 @@
+{
+  "items": {
+    "abap": "ba72a3aa38db",
+    "abap/abap2xlsx": "c69ce48c7248",
+    "abap/abapGit": "6a7e4bed15ef",
+    "abap/abapgit_objects_core": "0bcdfe68506e",
+    "abap/abapgit_ui_pages": "022871f3b3bb"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "abap"
+}

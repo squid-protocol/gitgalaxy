@@ -1,0 +1,39 @@
+{
+  "groups": {
+    "scala/kafka": {
+      "scala/kafka/KafkaApis.scala": [
+        "fcall:scala/kafka/Partition.scala",
+        "fcall:scala/kafka/ReplicaManager.scala",
+        "fcall:scala/kafka/SocketServer.scala"
+      ],
+      "scala/kafka/KafkaRaftManager.scala": [
+        "fcall:scala/kafka/Partition.scala",
+        "fcall:scala/kafka/SocketServer.scala"
+      ],
+      "scala/kafka/LogManager.scala": [
+        "fcall:scala/kafka/Partition.scala",
+        "fcall:scala/kafka/ReplicaManager.scala",
+        "fcall:scala/kafka/SocketServer.scala"
+      ],
+      "scala/kafka/Partition.scala": [
+        "fcall:scala/kafka/LogManager.scala",
+        "fcall:scala/kafka/ReplicaManager.scala",
+        "fcall:scala/kafka/SocketServer.scala"
+      ],
+      "scala/kafka/ReplicaManager.scala": [
+        "fcall:scala/kafka/LogManager.scala",
+        "fcall:scala/kafka/Partition.scala",
+        "fcall:scala/kafka/SocketServer.scala"
+      ],
+      "scala/kafka/SocketServer.scala": [
+        "fcall:scala/kafka/Partition.scala"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "scala"
+}

@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": 1
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": 2
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": 2,
+      "json/kafka/message/SaslAuthenticateRequest.json": 2,
+      "json/kafka/message/VoteRequest.json": 2
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Lock Tier"
+  ],
+  "shard": "json"
+}

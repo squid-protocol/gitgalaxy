@@ -1,0 +1,41 @@
+{
+  "items": {
+    "julia/SOURCES.md": "ff111c6ac112",
+    "julia/dataframes_jl/DataFrames.jl": "c6d9b43ed2ac",
+    "julia/dataframes_jl/abstractdataframe_io.jl": "fdc06f821f7c",
+    "julia/dataframes_jl/abstractdataframe_iteration.jl": "440d15338e58",
+    "julia/dataframes_jl/abstractdataframe_prettytables.jl": "ca227a33ff53",
+    "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": "b2ad7e6f6d44",
+    "julia/dataframes_jl/abstractdataframe_reshape.jl": "4b33a852b1ca",
+    "julia/dataframes_jl/abstractdataframe_selectionfast.jl": "06681d20bf4a",
+    "julia/dataframes_jl/abstractdataframe_show.jl": "105426f6290f",
+    "julia/dataframes_jl/abstractdataframe_sort.jl": "6d27462bfc90",
+    "julia/dataframes_jl/abstractdataframe_subset.jl": "c6b122a282a7",
+    "julia/dataframes_jl/abstractdataframe_unique.jl": "8546b18548dc",
+    "julia/dataframes_jl/dataframe_dataframe.jl": "d32cf983274c",
+    "julia/dataframes_jl/dataframe_insertion.jl": "2dbe417e6e8d",
+    "julia/dataframes_jl/dataframerow_dataframerow.jl": "e47edcdf96af",
+    "julia/dataframes_jl/dataframerow_show.jl": "21244869b0fe",
+    "julia/dataframes_jl/deprecated.jl": "4e5450c861eb",
+    "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "ac6fa52911b7",
+    "julia/dataframes_jl/groupeddataframe_complextransforms.jl": "d14f84937ce0",
+    "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "fe2e4b1445f9",
+    "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "387ffee4b0f9",
+    "julia/dataframes_jl/groupeddataframe_show.jl": "9a0ebde3dab8",
+    "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "39acf489cf7f",
+    "julia/dataframes_jl/groupeddataframe_utils.jl": "229cfc306ac4",
+    "julia/dataframes_jl/join_core.jl": "1b694c9dccb7",
+    "julia/dataframes_jl/join_inplace.jl": "613130f9e940",
+    "julia/dataframes_jl/other_broadcasting.jl": "7fc964eec383",
+    "julia/dataframes_jl/other_index.jl": "d8eaca6d7e51",
+    "julia/dataframes_jl/other_metadata.jl": "69304fa18c24",
+    "julia/dataframes_jl/other_names.jl": "64962d13b020",
+    "julia/dataframes_jl/other_precompile.jl": "2f2369a895ad"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "julia"
+}

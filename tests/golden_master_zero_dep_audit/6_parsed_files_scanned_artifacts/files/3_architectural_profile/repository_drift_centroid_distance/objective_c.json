@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "objective-c": {
+      "objective-c/SOURCES.md": 0.0
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": 7.341,
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": 6.736,
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": 9.561,
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": 6.714,
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": 7.244,
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": 7.788,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": 7.736,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": 8.884,
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": 7.663,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": 8.047,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": 7.416,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": 7.172,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": 8.002,
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": 8.041,
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": 8.113
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/LICENSE.txt": 0.0,
+      "objective-c/godot_ios/device_metrics.mm": 4.49,
+      "objective-c/godot_ios/display_layer_ios.mm": 8.388,
+      "objective-c/godot_ios/display_server_ios.mm": 6.414,
+      "objective-c/godot_ios/godot_view_ios.mm": 7.616,
+      "objective-c/godot_ios/main_ios.mm": 7.019,
+      "objective-c/godot_ios/os_ios.mm": 6.753
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": 3.38,
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": 6.842,
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": 6.172,
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": 7.638,
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": 7.46,
+      "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": 3.38,
+      "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": 6.947,
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": 7.26,
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": 7.178,
+      "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": 7.309
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": 6.789,
+      "objective-c/worldwideweb/HText.c": 7.587,
+      "objective-c/worldwideweb/HyperManager.m": 6.634,
+      "objective-c/worldwideweb/HyperText.h": 8.12,
+      "objective-c/worldwideweb/HyperText.m": 8.143,
+      "objective-c/worldwideweb/TcpAccess.m": 7.474
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "objective-c"
+}

@@ -1,0 +1,110 @@
+{
+  "groups": {
+    "sqlite": {
+      "sqlite/SOURCES.md": 0.0
+    },
+    "sqlite/dancer2_sqlite": {
+      "sqlite/dancer2_sqlite/entries.sql": 4.459,
+      "sqlite/dancer2_sqlite/users.sql": 4.215
+    },
+    "sqlite/flask_tutorial_sqlite": {
+      "sqlite/flask_tutorial_sqlite/LICENSE.txt": 0.0,
+      "sqlite/flask_tutorial_sqlite/data.sql": 3.705,
+      "sqlite/flask_tutorial_sqlite/schema.sql": 7.242
+    },
+    "sqlite/mediawiki_sqlite_alterpatches": {
+      "sqlite/mediawiki_sqlite_alterpatches/COPYING": 0.0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": 5.12,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": 5.044,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": 4.692,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": 5.044,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": 4.822,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": 4.752,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": 4.642,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-drop-el_to.sql": 4.416,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_default.sql": 4.525,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_path.sql": 4.418,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-filearchive-fa_size_to_bigint.sql": 5.606,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-image-img_size_to_bigint.sql": 5.433,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-add-il_target_id.sql": 4.385,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-pk.sql": 4.43,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-iwlinks-drop-iwl_prefix_from_title.sql": 4.777,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-objectcache-drop-modtoken.sql": 4.777,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-oldimage-oi_size_to_bigint.sql": 5.435,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-pagelinks-drop-pl_title.sql": 4.416
+    },
+    "sqlite/mediawiki_sqlite_tables": {
+      "sqlite/mediawiki_sqlite_tables/COPYING": 0.0,
+      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": 3.097,
+      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": 4.488,
+      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": 3.849,
+      "sqlite/mediawiki_sqlite_tables/patch-file.sql": 3.574,
+      "sqlite/mediawiki_sqlite_tables/patch-user-user_is_temp.sql": 2.699,
+      "sqlite/mediawiki_sqlite_tables/patch-user_autocreate_serial-uas_year.sql": 5.185,
+      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": 4.027,
+      "sqlite/mediawiki_sqlite_tables/searchindex-fts3.sql": 5.118,
+      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": 5.814,
+      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": 3.716
+    },
+    "sqlite/prisma_sqlite_migrations": {
+      "sqlite/prisma_sqlite_migrations/provider-switch-postgresql-to-sqlite__20210215145936_hello.sql": 0.0,
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-db-exists__20240527130802_init.sql": 4.377,
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-migration-exists__20240527130802_init.sql": 4.377,
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-migration-failed__20240527130802_init.sql": 2.597
+    },
+    "sqlite/prisma_typed_sql": {
+      "sqlite/prisma_typed_sql/findBigInt.sql": 7.198,
+      "sqlite/prisma_typed_sql/findBytes.sql": 7.198,
+      "sqlite/prisma_typed_sql/findDateTime.sql": 8.541,
+      "sqlite/prisma_typed_sql/findDecimal.sql": 7.198,
+      "sqlite/prisma_typed_sql/findDouble.sql": 7.198,
+      "sqlite/prisma_typed_sql/findInt.sql": 7.198,
+      "sqlite/prisma_typed_sql/findJson.sql": 7.198,
+      "sqlite/prisma_typed_sql/findString.sql": 7.198,
+      "sqlite/prisma_typed_sql/getBigInt.sql": 7.262,
+      "sqlite/prisma_typed_sql/getBytes.sql": 7.262,
+      "sqlite/prisma_typed_sql/getDateTime.sql": 8.595,
+      "sqlite/prisma_typed_sql/getDecimal.sql": 7.262,
+      "sqlite/prisma_typed_sql/getDouble.sql": 7.262,
+      "sqlite/prisma_typed_sql/getInt.sql": 7.262,
+      "sqlite/prisma_typed_sql/getJson.sql": 7.262,
+      "sqlite/prisma_typed_sql/getString.sql": 7.262
+    },
+    "sqlite/sqitch_sqlite_engine": {
+      "sqlite/sqitch_sqlite_engine/LICENSE.md": 0.0,
+      "sqlite/sqitch_sqlite_engine/engine_sqlite.sql": 4.572,
+      "sqlite/sqitch_sqlite_engine/t_upgradable_registry.sql": 4.548,
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.0.sql": 5.66,
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.1.sql": 5.961
+    },
+    "sqlite/sqlite_cli_scripts": {
+      "sqlite/sqlite_cli_scripts/LICENSE.md": 0.0,
+      "sqlite/sqlite_cli_scripts/dblwidth-a.sql": 4.014,
+      "sqlite/sqlite_cli_scripts/dotcmd01.sql": 5.258,
+      "sqlite/sqlite_cli_scripts/fptest01.sql": 5.017,
+      "sqlite/sqlite_cli_scripts/import01.sql": 6.396,
+      "sqlite/sqlite_cli_scripts/imposter1.sql": 3.911,
+      "sqlite/sqlite_cli_scripts/intck01.sql": 3.188,
+      "sqlite/sqlite_cli_scripts/modeA.sql": 5.285,
+      "sqlite/sqlite_cli_scripts/regexp1.sql": 4.904,
+      "sqlite/sqlite_cli_scripts/vt100-a.sql": 3.766,
+      "sqlite/sqlite_cli_scripts/wasm_000-mandelbrot.sql": 4.848,
+      "sqlite/sqlite_cli_scripts/wasm_001-sudoku.sql": 5.444
+    },
+    "sqlite/yii2_sqlite_schema": {
+      "sqlite/yii2_sqlite_schema/LICENSE.md": 0.0,
+      "sqlite/yii2_sqlite_schema/framework_caching_schema-sqlite.sql": 6.595,
+      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": 6.76,
+      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": 7.54,
+      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": 7.272,
+      "sqlite/yii2_sqlite_schema/framework_web_schema-sqlite.sql": 6.595,
+      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": 6.226
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "sqlite"
+}

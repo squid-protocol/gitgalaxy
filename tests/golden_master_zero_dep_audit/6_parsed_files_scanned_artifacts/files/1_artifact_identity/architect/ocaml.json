@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "ocaml": {
+      "ocaml/SOURCES.md": "Unknown Architect"
+    },
+    "ocaml/janestreet_base": {
+      "ocaml/janestreet_base/LICENSE.md": "Unknown Architect",
+      "ocaml/janestreet_base/applicative.ml": "Unknown Architect",
+      "ocaml/janestreet_base/applicative.mli": "Unknown Architect",
+      "ocaml/janestreet_base/applicative_intf.ml": "Unknown Architect",
+      "ocaml/janestreet_base/array.ml": "Unknown Architect",
+      "ocaml/janestreet_base/array.mli": "Unknown Architect",
+      "ocaml/janestreet_base/array0.ml": "Unknown Architect",
+      "ocaml/janestreet_base/array0.mli": "Unknown Architect",
+      "ocaml/janestreet_base/array_intf.ml": "Unknown Architect",
+      "ocaml/janestreet_base/array_permute.ml": "Unknown Architect",
+      "ocaml/janestreet_base/array_permute.mli": "Unknown Architect",
+      "ocaml/janestreet_base/avltree.ml": "Unknown Architect",
+      "ocaml/janestreet_base/avltree.mli": "Unknown Architect",
+      "ocaml/janestreet_base/backtrace.ml": "Unknown Architect",
+      "ocaml/janestreet_base/backtrace.mli": "Unknown Architect",
+      "ocaml/janestreet_base/base.ml": "Unknown Architect",
+      "ocaml/janestreet_base/binary_search.ml": "Unknown Architect",
+      "ocaml/janestreet_base/binary_search.mli": "Unknown Architect",
+      "ocaml/janestreet_base/binary_searchable.ml": "Unknown Architect",
+      "ocaml/janestreet_base/binary_searchable.mli": "Unknown Architect",
+      "ocaml/janestreet_base/binary_searchable_intf.ml": "Unknown Architect",
+      "ocaml/janestreet_base/blit.ml": "Unknown Architect",
+      "ocaml/janestreet_base/blit.mli": "Unknown Architect",
+      "ocaml/janestreet_base/blit_intf.ml": "Unknown Architect",
+      "ocaml/janestreet_base/bool.ml": "Unknown Architect",
+      "ocaml/janestreet_base/bool.mli": "Unknown Architect",
+      "ocaml/janestreet_base/bool0.ml": "Unknown Architect",
+      "ocaml/janestreet_base/bool0.mli": "Unknown Architect",
+      "ocaml/janestreet_base/buffer.ml": "Unknown Architect",
+      "ocaml/janestreet_base/buffer.mli": "Unknown Architect",
+      "ocaml/janestreet_base/buffer_intf.ml": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "ocaml"
+}

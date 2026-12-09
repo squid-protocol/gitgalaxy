@@ -1,0 +1,328 @@
+{
+  "groups": {
+    "kotlin/okhttp": {
+      "kotlin/okhttp/Call.kt": {
+        "addEventListener@102": 1,
+        "cancel@72": 1,
+        "clone@181": 1,
+        "enqueue@69": 1,
+        "execute@55": 1,
+        "isCanceled@80": 1,
+        "isExecuted@78": 1,
+        "newCall@184": 1,
+        "request@28": 0,
+        "tag@110": 0,
+        "tag@118": 0,
+        "tag@131": 0,
+        "tag@147": 0,
+        "timeout@89": 1
+      },
+      "kotlin/okhttp/Dispatcher.kt": {
+        "cancelAll@141": 1,
+        "constructor@119": 1,
+        "enqueue@123": 1,
+        "executed@264": 1,
+        "executorService@297": 0,
+        "findExistingCallWithHost@127": 0,
+        "finished@268": 0,
+        "finished@273": 0,
+        "promoteAndExecute@163": 0,
+        "queuedCalls@278": 1,
+        "queuedCallsCount@285": 1,
+        "runningCalls@282": 1,
+        "runningCallsCount@288": 1
+      },
+      "kotlin/okhttp/OkHttp.android.kt": {
+        "initialize@33": 1
+      }
+    },
+    "kotlin/retrofit_kotlin": {
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": {
+        "convert@11": 1
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": {
+        "asConverterFactory@49": 0,
+        "asConverterFactory@61": 0,
+        "requestBodyConverter@30": 1,
+        "responseBodyConverter@20": 1
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": {
+        "convert@13": 1
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": {
+        "fromResponseBody@17": 0,
+        "fromResponseBody@25": 0,
+        "fromResponseBody@37": 0,
+        "serializer@22": 0,
+        "toRequestBody@18": 0,
+        "toRequestBody@30": 0,
+        "toRequestBody@42": 0
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": {
+        "deserialize@32": 0,
+        "deserialize@48": 0,
+        "serialize@33": 0,
+        "serialize@54": 0,
+        "setUp@39": 1
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": {
+        "deserialize@25": 0,
+        "deserialize@41": 0,
+        "serialize@26": 0,
+        "serialize@47": 0,
+        "setUp@32": 1
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": {
+        "deserialize@33": 0,
+        "deserialize@45": 0,
+        "deserialize@73": 0,
+        "serialize@36": 0,
+        "serialize@50": 0,
+        "serialize@80": 0,
+        "setUp@63": 1
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": {
+        "deserialize@33": 0,
+        "deserialize@45": 0,
+        "deserialize@73": 0,
+        "serialize@36": 0,
+        "serialize@50": 0,
+        "serialize@80": 0,
+        "setUp@63": 1
+      },
+      "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": {
+        "create@18": 1
+      },
+      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": {
+        "before@44": 1,
+        "body@31": 0,
+        "body@52": 0,
+        "body@70": 0,
+        "bodyFailure@84": 1,
+        "failure@104": 0,
+        "failure@33": 0,
+        "failure@56": 0,
+        "response@126": 0,
+        "response@35": 0,
+        "response@61": 0,
+        "responseFailure@140": 1,
+        "responseWildcard@160": 0,
+        "responseWildcard@37": 0,
+        "responseWildcard@66": 0
+      },
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": {
+        "getSupportedAnnotationTypes@30": 1,
+        "getSupportedSourceVersion@29": 1,
+        "process@41": 1,
+        "recursiveParameterizedTypesTo@86": 0
+      },
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": {
+        "allHttpMethods@26": 1,
+        "kotlinSuspend@125": 1,
+        "nesting@84": 1
+      },
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": {
+        "reifiedCreate@28": 1
+      },
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": {
+        "adapt@289": 1,
+        "body404@86": 1,
+        "body@47": 0,
+        "body@73": 0,
+        "bodyFailure@103": 1,
+        "bodyNullable@140": 0,
+        "bodyNullable@50": 0,
+        "bodyThrowsOnNull@119": 1,
+        "bodyWithCallType@69": 0,
+        "cancelationWorks@233": 1,
+        "checkedExceptionsAreNotSynchronouslyThrownForBody@321": 1,
+        "checkedExceptionsAreNotSynchronouslyThrownForResponse@347": 1,
+        "dispatch@395": 1,
+        "doesNotUseCallbackExecutor@260": 1,
+        "enqueue@291": 0,
+        "get@276": 0,
+        "headUnit@212": 0,
+        "headUnit@59": 0,
+        "isDispatchNeeded@394": 1,
+        "onResponse@293": 1,
+        "params@219": 0,
+        "params@62": 0,
+        "rejectCallReturnTypeWhenUsingSuspend@373": 1,
+        "response404@169": 1,
+        "response@155": 0,
+        "response@53": 0,
+        "responseFailure@182": 1,
+        "responseType@288": 1,
+        "unit@198": 0,
+        "unit@56": 0,
+        "unitNullableBody@205": 1,
+        "usesCallAdapterForCall@274": 1
+      },
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": {
+        "await@31": 0,
+        "await@65": 0,
+        "await@87": 0,
+        "awaitResponse@92": 1,
+        "create@29": 1,
+        "onFailure@101": 2,
+        "onFailure@57": 2,
+        "onFailure@79": 0,
+        "onResponse@36": 0,
+        "onResponse@71": 0,
+        "onResponse@97": 0,
+        "suspendAndThrow@118": 1
+      },
+      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": {
+        "intercept@72": 1,
+        "main@30": 1,
+        "one@55": 0,
+        "two@58": 0
+      }
+    },
+    "kotlin/spring_boot_kotlin": {
+      "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": {
+        "main@20": 1
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": {
+        "main@25": 1
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": {
+        "fun@30": 1
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": {
+        "fromApplication@57": 1,
+        "runApplication@33": 0,
+        "runApplication@45": 0,
+        "with@77": 0
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": {
+        "anotherExampleBean@105": 1,
+        "exampleBean@95": 1,
+        "fun@35": 0,
+        "fun@41": 0,
+        "fun@51": 0,
+        "fun@59": 0,
+        "fun@71": 0,
+        "fun@77": 0,
+        "fun@85": 0
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": {
+        "constructor@63": 0,
+        "constructor@65": 0,
+        "fun@36": 0,
+        "fun@45": 0
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": {
+        "cleanUp@41": 1,
+        "fun@46": 0,
+        "fun@56": 0,
+        "fun@64": 0,
+        "fun@72": 0,
+        "fun@82": 0
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": {
+        "fun@32": 1
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": {
+        "constructor@239": 2,
+        "constructor@244": 0,
+        "constructor@246": 2,
+        "fun@103": 0,
+        "fun@112": 0,
+        "fun@127": 0,
+        "fun@140": 0,
+        "fun@153": 0,
+        "fun@161": 0,
+        "fun@172": 0,
+        "fun@185": 0,
+        "fun@197": 0,
+        "fun@205": 0,
+        "fun@213": 0,
+        "fun@33": 0,
+        "fun@50": 0,
+        "fun@67": 0,
+        "fun@84": 0,
+        "fun@94": 0
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": {
+        "constructor@152": 2,
+        "constructor@158": 0,
+        "constructor@165": 0,
+        "constructor@170": 0,
+        "constructor@179": 2,
+        "constructor@186": 2,
+        "constructor@192": 2,
+        "constructor@199": 0,
+        "constructor@206": 2,
+        "constructor@212": 0,
+        "constructor@214": 2,
+        "constructor@220": 0,
+        "constructor@222": 2,
+        "constructor@229": 0,
+        "constructor@232": 2,
+        "constructor@240": 2,
+        "fun@104": 0,
+        "fun@111": 0,
+        "fun@118": 0,
+        "fun@125": 0,
+        "fun@133": 0,
+        "fun@141": 0,
+        "fun@34": 0,
+        "fun@40": 0,
+        "fun@46": 0,
+        "fun@53": 0,
+        "fun@60": 0,
+        "fun@67": 0,
+        "fun@74": 0,
+        "fun@81": 0,
+        "fun@88": 0,
+        "fun@96": 0
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": {
+        "main@25": 1
+      },
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": {
+        "find@27": 1,
+        "getId@49": 1,
+        "persistAndGetId@38": 1
+      },
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": {
+        "bindEntityManager@87": 0,
+        "fun@58": 0,
+        "fun@67": 0,
+        "fun@78": 0,
+        "setup@53": 1
+      },
+      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": {
+        "customJsonBean@78": 1,
+        "customKotlinSerializationJson@313": 1,
+        "deserializeAlternativeNames@246": 1,
+        "deserializeCoerceInputValues@174": 1,
+        "deserializeComments@270": 1,
+        "deserializeEnumsCaseInsensitive@235": 1,
+        "deserializeFromString@69": 1,
+        "deserializeIgnoreUnknownKeys@141": 1,
+        "deserializeLenient@129": 1,
+        "deserializeTrailingComma@258": 1,
+        "serializeClassDiscriminator@211": 1,
+        "serializeClassDiscriminatorNone@223": 1,
+        "serializeDefaults@152": 1,
+        "serializeExplicitNullsFalse@163": 1,
+        "serializeKebabCase@101": 1,
+        "serializePrettyPrint@112": 1,
+        "serializeSnakeCase@90": 1,
+        "serializeSpecialFloatingPointValues@200": 1,
+        "serializeStructuredMapKeys@185": 1,
+        "serializeToString@60": 1,
+        "shouldNotSupplyJsonBean@51": 1,
+        "shouldSupplyJsonBean@44": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Usage Status"
+  ],
+  "shard": "kotlin"
+}

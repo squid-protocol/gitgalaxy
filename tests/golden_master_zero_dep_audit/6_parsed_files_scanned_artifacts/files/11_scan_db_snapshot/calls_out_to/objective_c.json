@@ -1,0 +1,3163 @@
+{
+  "groups": {
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": {
+        "DELETE@238": [
+          "dataTaskWithHTTPMethod",
+          "resume"
+        ],
+        "GET@120": [
+          "dataTaskWithHTTPMethod",
+          "resume"
+        ],
+        "HEAD@142": [
+          "dataTaskWithHTTPMethod",
+          "success",
+          "resume"
+        ],
+        "PATCH@225": [
+          "dataTaskWithHTTPMethod",
+          "resume"
+        ],
+        "POST@159": [
+          "dataTaskWithHTTPMethod",
+          "resume"
+        ],
+        "POST@173": [
+          "multipartFormRequestWithMethod",
+          "URLWithString",
+          "absoluteString",
+          "setValue",
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "failure",
+          "uploadTaskWithStreamedRequest",
+          "success",
+          "resume"
+        ],
+        "PUT@212": [
+          "dataTaskWithHTTPMethod",
+          "resume"
+        ],
+        "copyWithZone@348": [
+          "class",
+          "allocWithZone",
+          "initWithBaseURL"
+        ],
+        "dataTaskWithHTTPMethod@252": [
+          "requestWithMethod",
+          "URLWithString",
+          "absoluteString",
+          "setValue",
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "failure",
+          "dataTaskWithRequest",
+          "success"
+        ],
+        "description@297": [
+          "stringWithFormat",
+          "NSStringFromClass",
+          "class",
+          "absoluteString"
+        ],
+        "encodeWithCoder@332": [
+          "encodeObject",
+          "NSStringFromSelector",
+          "conformsToProtocol"
+        ],
+        "init@54": [
+          "initWithBaseURL"
+        ],
+        "initWithBaseURL@58": [],
+        "initWithBaseURL@66": [
+          "initWithSessionConfiguration",
+          "path",
+          "length",
+          "absoluteString",
+          "hasSuffix",
+          "URLByAppendingPathComponent",
+          "serializer"
+        ],
+        "initWithCoder@307": [
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector",
+          "backgroundSessionConfigurationWithIdentifier",
+          "initWithBaseURL"
+        ],
+        "initWithSessionConfiguration@62": [
+          "initWithBaseURL"
+        ],
+        "manager@50": [
+          "class",
+          "alloc",
+          "initWithBaseURL"
+        ],
+        "setRequestSerializer@89": [
+          "NSParameterAssert"
+        ],
+        "setResponseSerializer@95": [
+          "NSParameterAssert"
+        ],
+        "setSecurityPolicy@103": [
+          "isEqualToString",
+          "stringWithFormat",
+          "exceptionWithName"
+        ],
+        "supportsSecureCoding@303": []
+      },
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": {
+        "AFNetworkReachabilityCallback@95": [
+          "AFPostReachabilityStatusChange"
+        ],
+        "AFNetworkReachabilityReleaseCallback@104": [
+          "Block_release"
+        ],
+        "AFNetworkReachabilityRetainCallback@100": [
+          "Block_copy"
+        ],
+        "AFNetworkReachabilityStatusForFlags@51": [],
+        "AFPostReachabilityStatusChange@82": [
+          "AFNetworkReachabilityStatusForFlags",
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "block",
+          "defaultCenter",
+          "postNotificationName"
+        ],
+        "AFStringFromNetworkReachabilityStatus@37": [
+          "NSLocalizedStringFromTable"
+        ],
+        "dealloc@183": [
+          "stopMonitoring",
+          "CFRelease"
+        ],
+        "init@175": [
+          "exceptionWithName"
+        ],
+        "initWithReachability@163": [
+          "init",
+          "CFRetain"
+        ],
+        "isReachable@193": [
+          "isReachableViaWWAN",
+          "isReachableViaWiFi"
+        ],
+        "isReachableViaWWAN@197": [],
+        "isReachableViaWiFi@201": [],
+        "keyPathsForValuesAffectingValueForKey@260": [
+          "isEqualToString",
+          "setWithObject"
+        ],
+        "localizedNetworkReachabilityStatusString@248": [
+          "AFStringFromNetworkReachabilityStatus"
+        ],
+        "manager@147": [
+          "bzero",
+          "managerForAddress"
+        ],
+        "managerForAddress@138": [
+          "SCNetworkReachabilityCreateWithAddress",
+          "alloc",
+          "initWithReachability",
+          "CFRelease"
+        ],
+        "managerForDomain@128": [
+          "SCNetworkReachabilityCreateWithName",
+          "UTF8String",
+          "alloc",
+          "initWithReachability",
+          "CFRelease"
+        ],
+        "setReachabilityStatusChangeBlock@254": [],
+        "sharedManager@118": [
+          "dispatch_once",
+          "manager"
+        ],
+        "startMonitoring@207": [
+          "stopMonitoring",
+          "networkReachabilityStatusBlock",
+          "SCNetworkReachabilitySetCallback",
+          "SCNetworkReachabilityScheduleWithRunLoop",
+          "CFRunLoopGetMain",
+          "dispatch_async",
+          "dispatch_get_global_queue",
+          "SCNetworkReachabilityGetFlags",
+          "AFPostReachabilityStatusChange"
+        ],
+        "stopMonitoring@238": [
+          "SCNetworkReachabilityUnscheduleFromRunLoop",
+          "CFRunLoopGetMain"
+        ]
+      },
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": {
+        "AFCertificateTrustChainForServerTrust@100": [
+          "SecTrustGetCertificateCount",
+          "arrayWithCapacity",
+          "SecTrustGetCertificateAtIndex",
+          "addObject",
+          "SecCertificateCopyData",
+          "arrayWithArray"
+        ],
+        "AFPublicKeyForCertificate@51": [
+          "SecCertificateCreateWithData",
+          "__Require_Quiet",
+          "SecPolicyCreateBasicX509",
+          "__Require_noErr_Quiet",
+          "SecTrustCreateWithCertificates",
+          "SecTrustEvaluate",
+          "SecTrustCopyPublicKey",
+          "CFRelease"
+        ],
+        "AFPublicKeyTrustChainForServerTrust@112": [
+          "SecPolicyCreateBasicX509",
+          "SecTrustGetCertificateCount",
+          "arrayWithCapacity",
+          "SecTrustGetCertificateAtIndex",
+          "CFArrayCreate",
+          "__Require_noErr_Quiet",
+          "SecTrustCreateWithCertificates",
+          "SecTrustEvaluate",
+          "addObject",
+          "SecTrustCopyPublicKey",
+          "CFRelease",
+          "arrayWithArray"
+        ],
+        "AFSecKeyGetData@27": [
+          "__Require_noErr_Quiet",
+          "SecItemExport",
+          "CFRelease"
+        ],
+        "AFSecKeyIsEqualToKey@43": [
+          "isEqual",
+          "AFSecKeyGetData"
+        ],
+        "AFServerTrustIsValid@86": [
+          "__Require_noErr_Quiet",
+          "SecTrustEvaluate"
+        ],
+        "certificatesInBundle@156": [
+          "pathsForResourcesOfType",
+          "setWithCapacity",
+          "count",
+          "dataWithContentsOfFile",
+          "addObject",
+          "setWithSet"
+        ],
+        "copyWithZone@331": [
+          "class",
+          "allocWithZone",
+          "init"
+        ],
+        "defaultPolicy@168": [
+          "alloc",
+          "init"
+        ],
+        "encodeWithCoder@322": [
+          "encodeObject",
+          "numberWithUnsignedInteger",
+          "NSStringFromSelector",
+          "encodeBool"
+        ],
+        "evaluateServerTrust@220": [
+          "count",
+          "NSLog",
+          "array",
+          "addObject",
+          "SecPolicyCreateSSL",
+          "SecPolicyCreateBasicX509",
+          "SecTrustSetPolicies",
+          "AFServerTrustIsValid",
+          "SecCertificateCreateWithData",
+          "SecTrustSetAnchorCertificates",
+          "AFCertificateTrustChainForServerTrust",
+          "reverseObjectEnumerator",
+          "containsObject",
+          "AFPublicKeyTrustChainForServerTrust",
+          "AFSecKeyIsEqualToKey"
+        ],
+        "init@189": [],
+        "initWithCoder@307": [
+          "init",
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector",
+          "unsignedIntegerValue",
+          "decodeBoolForKey"
+        ],
+        "keyPathsForValuesAffectingPinnedPublicKeys@297": [
+          "setWithObject"
+        ],
+        "policyWithPinningMode@175": [
+          "certificatesInBundle",
+          "mainBundle"
+        ],
+        "policyWithPinningMode@180": [
+          "alloc",
+          "init",
+          "setPinnedCertificates"
+        ],
+        "setPinnedCertificates@200": [
+          "setWithCapacity",
+          "count",
+          "AFPublicKeyForCertificate",
+          "addObject",
+          "setWithSet"
+        ],
+        "supportsSecureCoding@303": []
+      },
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": {
+        "AFContentTypeForPathExtension@611": [
+          "UTTypeCreatePreferredIdentifierForTag",
+          "UTTypeCopyPreferredTagWithClass"
+        ],
+        "AFCreateMultipartFormBoundary@593": [
+          "stringWithFormat",
+          "arc4random"
+        ],
+        "AFHTTPRequestSerializerObservedKeyPaths@174": [
+          "dispatch_once",
+          "NSStringFromSelector"
+        ],
+        "AFMultipartFormEncapsulationBoundary@603": [
+          "stringWithFormat"
+        ],
+        "AFMultipartFormFinalBoundary@607": [
+          "stringWithFormat"
+        ],
+        "AFMultipartFormInitialBoundary@599": [
+          "stringWithFormat"
+        ],
+        "AFPercentEscapedStringFromString@47": [
+          "URLQueryAllowedCharacterSet",
+          "mutableCopy",
+          "removeCharactersInString",
+          "stringByAppendingString",
+          "MIN",
+          "NSMakeRange",
+          "rangeOfComposedCharacterSequencesForRange",
+          "substringWithRange",
+          "stringByAddingPercentEncodingWithAllowedCharacters",
+          "appendString"
+        ],
+        "AFQueryStringFromParameters@119": [
+          "array",
+          "AFQueryStringPairsFromDictionary",
+          "addObject",
+          "URLEncodedStringValue",
+          "componentsJoinedByString"
+        ],
+        "AFQueryStringPairsFromDictionary@128": [
+          "AFQueryStringPairsFromKeyAndValue"
+        ],
+        "AFQueryStringPairsFromKeyAndValue@132": [
+          "array",
+          "sortDescriptorWithKey",
+          "isKindOfClass",
+          "class",
+          "sortedArrayUsingDescriptors",
+          "addObjectsFromArray",
+          "stringWithFormat",
+          "addObject",
+          "alloc",
+          "initWithField"
+        ],
+        "HTTPRequestHeaders@305": [
+          "dispatch_sync",
+          "dictionaryWithDictionary"
+        ],
+        "URLEncodedStringValue@104": [
+          "isEqual",
+          "null",
+          "AFPercentEscapedStringFromString",
+          "description",
+          "stringWithFormat"
+        ],
+        "URLEncodedStringValue@87": [],
+        "_scheduleInCFRunLoop@984": [],
+        "_setCFClientFlags@992": [],
+        "_unscheduleFromCFRunLoop@988": [],
+        "appendHTTPBodyPart@651": [],
+        "appendHTTPBodyPart@885": [
+          "addObject"
+        ],
+        "appendPartWithFileData@771": [
+          "NSParameterAssert",
+          "dictionary",
+          "setValue",
+          "stringWithFormat",
+          "appendPartWithHeaders"
+        ],
+        "appendPartWithFileURL@686": [
+          "NSParameterAssert",
+          "lastPathComponent",
+          "AFContentTypeForPathExtension",
+          "pathExtension"
+        ],
+        "appendPartWithFileURL@699": [
+          "NSParameterAssert",
+          "isFileURL",
+          "NSLocalizedStringFromTable",
+          "alloc",
+          "initWithDomain",
+          "checkResourceIsReachableAndReturnError",
+          "defaultManager",
+          "attributesOfItemAtPath",
+          "path",
+          "dictionary",
+          "setValue",
+          "stringWithFormat",
+          "init",
+          "unsignedLongLongValue",
+          "appendHTTPBodyPart"
+        ],
+        "appendPartWithFormData@787": [
+          "NSParameterAssert",
+          "dictionary",
+          "setValue",
+          "stringWithFormat",
+          "appendPartWithHeaders"
+        ],
+        "appendPartWithHeaders@798": [
+          "NSParameterAssert",
+          "alloc",
+          "init",
+          "length",
+          "appendHTTPBodyPart"
+        ],
+        "appendPartWithInputStream@746": [
+          "NSParameterAssert",
+          "dictionary",
+          "setValue",
+          "stringWithFormat",
+          "alloc",
+          "init",
+          "appendHTTPBodyPart"
+        ],
+        "automaticallyNotifiesObserversForKey@529": [
+          "containsObject",
+          "AFHTTPRequestSerializerObservedKeyPaths"
+        ],
+        "clearAuthorizationHeader@337": [
+          "dispatch_barrier_sync",
+          "removeObjectForKey"
+        ],
+        "close@951": [],
+        "contentLength@1081": [
+          "hasInitialBoundary",
+          "AFMultipartFormInitialBoundary",
+          "AFMultipartFormEncapsulationBoundary",
+          "length",
+          "stringForHeaders",
+          "dataUsingEncoding",
+          "hasFinalBoundary",
+          "AFMultipartFormFinalBoundary",
+          "data"
+        ],
+        "contentLength@973": [],
+        "copyWithZone@1000": [
+          "class",
+          "allocWithZone",
+          "initWithStringEncoding",
+          "appendHTTPBodyPart",
+          "copy",
+          "setInitialAndFinalBoundaries"
+        ],
+        "copyWithZone@1206": [
+          "class",
+          "allocWithZone",
+          "init"
+        ],
+        "copyWithZone@1302": [],
+        "copyWithZone@1389": [],
+        "copyWithZone@578": [
+          "class",
+          "allocWithZone",
+          "init",
+          "dispatch_sync",
+          "mutableCopyWithZone"
+        ],
+        "dealloc@1048": [
+          "close"
+        ],
+        "dealloc@254": [
+          "AFHTTPRequestSerializerObservedKeyPaths",
+          "respondsToSelector",
+          "NSSelectorFromString",
+          "removeObserver"
+        ],
+        "encodeWithCoder@1294": [
+          "encodeObject",
+          "NSStringFromSelector"
+        ],
+        "encodeWithCoder@1380": [
+          "encodeObject",
+          "NSStringFromSelector"
+        ],
+        "encodeWithCoder@569": [
+          "dispatch_sync",
+          "encodeObject",
+          "NSStringFromSelector"
+        ],
+        "getBuffer@928": [],
+        "hasBytesAvailable@1098": [],
+        "hasBytesAvailable@934": [
+          "streamStatus"
+        ],
+        "init@1037": [
+          "transitionToNextPhase"
+        ],
+        "init@200": [
+          "dictionary",
+          "dispatch_queue_create",
+          "array",
+          "preferredLanguages",
+          "enumerateObjectsUsingBlock",
+          "addObject",
+          "stringWithFormat",
+          "setValue",
+          "componentsJoinedByString",
+          "mainBundle",
+          "infoDictionary",
+          "currentDevice",
+          "model",
+          "systemVersion",
+          "mainScreen",
+          "scale",
+          "screenScale",
+          "processInfo",
+          "operatingSystemVersionString",
+          "canBeConvertedToEncoding",
+          "mutableCopy",
+          "CFStringTransform",
+          "setWithObjects",
+          "set",
+          "AFHTTPRequestSerializerObservedKeyPaths",
+          "respondsToSelector",
+          "NSSelectorFromString",
+          "addObserver"
+        ],
+        "initWithCoder@1283": [
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector",
+          "unsignedIntegerValue"
+        ],
+        "initWithCoder@1368": [
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector",
+          "unsignedIntegerValue"
+        ],
+        "initWithCoder@557": [
+          "init",
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector",
+          "mutableCopy",
+          "unsignedIntegerValue"
+        ],
+        "initWithField@85": [],
+        "initWithField@92": [
+          "init"
+        ],
+        "initWithStringEncoding@649": [],
+        "initWithStringEncoding@860": [
+          "init",
+          "array"
+        ],
+        "initWithURLRequest@166": [],
+        "initWithURLRequest@665": [
+          "init",
+          "AFCreateMultipartFormBoundary",
+          "alloc",
+          "initWithStringEncoding"
+        ],
+        "inputStream@1055": [
+          "isKindOfClass",
+          "class",
+          "inputStreamWithData",
+          "inputStreamWithURL",
+          "data"
+        ],
+        "isEmpty@889": [
+          "count"
+        ],
+        "multipartFormRequestWithMethod@380": [
+          "NSParameterAssert",
+          "isEqualToString",
+          "requestWithMethod",
+          "alloc",
+          "initWithURLRequest",
+          "AFQueryStringPairsFromDictionary",
+          "isKindOfClass",
+          "class",
+          "isEqual",
+          "null",
+          "data",
+          "description",
+          "dataUsingEncoding",
+          "appendPartWithFormData",
+          "block",
+          "requestByFinalizingMultipartFormData"
+        ],
+        "observeValueForKeyPath@537": [
+          "isEqual",
+          "null",
+          "removeObject",
+          "addObject"
+        ],
+        "open@940": [
+          "setInitialAndFinalBoundaries",
+          "objectEnumerator"
+        ],
+        "propertyForKey@955": [],
+        "read@1119": [
+          "hasInitialBoundary",
+          "AFMultipartFormInitialBoundary",
+          "AFMultipartFormEncapsulationBoundary",
+          "readData",
+          "stringForHeaders",
+          "dataUsingEncoding",
+          "streamStatus",
+          "transitionToNextPhase",
+          "hasFinalBoundary",
+          "AFMultipartFormFinalBoundary",
+          "data"
+        ],
+        "read@638": [],
+        "read@895": [
+          "streamStatus",
+          "MIN",
+          "hasBytesAvailable",
+          "nextObject",
+          "sleepForTimeInterval"
+        ],
+        "readData@1030": [],
+        "readData@1157": [
+          "NSMakeRange",
+          "MIN",
+          "length",
+          "getBytes",
+          "transitionToNextPhase"
+        ],
+        "removeFromRunLoop@969": [],
+        "requestByFinalizingMultipartFormData@169": [],
+        "requestByFinalizingMultipartFormData@820": [
+          "isEmpty",
+          "setInitialAndFinalBoundaries",
+          "setHTTPBodyStream",
+          "setValue",
+          "stringWithFormat",
+          "contentLength"
+        ],
+        "requestBySerializingRequest@1238": [
+          "NSParameterAssert",
+          "containsObject",
+          "HTTPMethod",
+          "uppercaseString",
+          "mutableCopy",
+          "enumerateKeysAndObjectsUsingBlock",
+          "valueForHTTPHeaderField",
+          "setValue",
+          "isValidJSONObject",
+          "NSLocalizedStringFromTable",
+          "alloc",
+          "initWithDomain",
+          "dataWithJSONObject",
+          "setHTTPBody"
+        ],
+        "requestBySerializingRequest@1331": [
+          "NSParameterAssert",
+          "containsObject",
+          "HTTPMethod",
+          "uppercaseString",
+          "mutableCopy",
+          "enumerateKeysAndObjectsUsingBlock",
+          "valueForHTTPHeaderField",
+          "setValue",
+          "dataWithPropertyList",
+          "setHTTPBody"
+        ],
+        "requestBySerializingRequest@473": [
+          "NSParameterAssert",
+          "mutableCopy",
+          "enumerateKeysAndObjectsUsingBlock",
+          "valueForHTTPHeaderField",
+          "setValue",
+          "queryStringSerialization",
+          "AFQueryStringFromParameters",
+          "containsObject",
+          "HTTPMethod",
+          "uppercaseString",
+          "URLWithString",
+          "absoluteString",
+          "stringByAppendingFormat",
+          "setHTTPBody",
+          "dataUsingEncoding"
+        ],
+        "requestWithMethod@356": [
+          "NSParameterAssert",
+          "URLWithString",
+          "alloc",
+          "initWithURL",
+          "setValue",
+          "valueForKeyPath",
+          "requestBySerializingRequest",
+          "mutableCopy"
+        ],
+        "requestWithMultipartFormRequest@417": [
+          "NSParameterAssert",
+          "isFileURL",
+          "alloc",
+          "initWithURL",
+          "dispatch_async",
+          "dispatch_get_global_queue",
+          "scheduleInRunLoop",
+          "currentRunLoop",
+          "open",
+          "hasBytesAvailable",
+          "hasSpaceAvailable",
+          "read",
+          "write",
+          "close",
+          "dispatch_get_main_queue",
+          "handler",
+          "mutableCopy"
+        ],
+        "scheduleInRunLoop@965": [],
+        "serializer@1224": [
+          "serializerWithWritingOptions"
+        ],
+        "serializer@1315": [
+          "serializerWithFormat"
+        ],
+        "serializer@196": [
+          "alloc",
+          "init"
+        ],
+        "serializerWithFormat@1319": [
+          "alloc",
+          "init"
+        ],
+        "serializerWithWritingOptions@1228": [
+          "alloc",
+          "init"
+        ],
+        "setAllowsCellularAccess@267": [
+          "willChangeValueForKey",
+          "NSStringFromSelector",
+          "didChangeValueForKey"
+        ],
+        "setAuthorizationHeaderFieldWithUsername@329": [
+          "stringWithFormat",
+          "dataUsingEncoding",
+          "base64EncodedStringWithOptions",
+          "setValue"
+        ],
+        "setCachePolicy@273": [
+          "willChangeValueForKey",
+          "NSStringFromSelector",
+          "didChangeValueForKey"
+        ],
+        "setHTTPShouldHandleCookies@279": [
+          "willChangeValueForKey",
+          "NSStringFromSelector",
+          "didChangeValueForKey"
+        ],
+        "setHTTPShouldUsePipelining@285": [
+          "willChangeValueForKey",
+          "NSStringFromSelector",
+          "didChangeValueForKey"
+        ],
+        "setInitialAndFinalBoundaries@650": [],
+        "setInitialAndFinalBoundaries@873": [
+          "count",
+          "firstObject",
+          "setHasInitialBoundary",
+          "lastObject",
+          "setHasFinalBoundary"
+        ],
+        "setNetworkServiceType@291": [
+          "willChangeValueForKey",
+          "NSStringFromSelector",
+          "didChangeValueForKey"
+        ],
+        "setProperty@959": [],
+        "setQueryStringSerializationWithBlock@350": [],
+        "setQueryStringSerializationWithStyle@345": [],
+        "setRequest@681": [
+          "mutableCopy"
+        ],
+        "setTimeoutInterval@297": [
+          "willChangeValueForKey",
+          "NSStringFromSelector",
+          "didChangeValueForKey"
+        ],
+        "setValue@313": [
+          "dispatch_barrier_sync"
+        ],
+        "stringForHeaders@1071": [
+          "string",
+          "allKeys",
+          "appendString",
+          "stringWithFormat",
+          "valueForKey",
+          "stringWithString"
+        ],
+        "supportsSecureCoding@553": [],
+        "throttleBandwidthWithPacketSize@813": [],
+        "transitionToNextPhase@1029": [],
+        "transitionToNextPhase@1173": [
+          "currentThread",
+          "isMainThread",
+          "dispatch_sync",
+          "dispatch_get_main_queue",
+          "scheduleInRunLoop",
+          "currentRunLoop",
+          "open",
+          "close"
+        ],
+        "valueForHTTPHeaderField@321": [
+          "dispatch_sync",
+          "valueForKey"
+        ]
+      },
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": {
+        "AFErrorOrUnderlyingErrorHasCodeInDomain@53": [
+          "isEqualToString"
+        ],
+        "AFErrorWithUnderlyingError@38": [
+          "mutableCopy",
+          "alloc",
+          "initWithDomain"
+        ],
+        "AFImageWithDataAtScale@559": [
+          "af_safeImageWithData",
+          "alloc",
+          "initWithCGImage",
+          "CGImage"
+        ],
+        "AFInflatedImageFromResponseWithDataAtScale@568": [
+          "length",
+          "CGDataProviderCreateWithCFData",
+          "isEqualToString",
+          "CGImageCreateWithPNGDataProvider",
+          "CGImageCreateWithJPEGDataProvider",
+          "CGImageGetColorSpace",
+          "CGColorSpaceGetModel",
+          "CGImageRelease",
+          "CGDataProviderRelease",
+          "AFImageWithDataAtScale",
+          "CGImageCreateCopy",
+          "CGImage",
+          "CGImageGetWidth",
+          "CGImageGetHeight",
+          "CGImageGetBitsPerComponent",
+          "CGColorSpaceCreateDeviceRGB",
+          "CGImageGetBitmapInfo",
+          "CGBitmapContextCreate",
+          "CGColorSpaceRelease",
+          "CGContextDrawImage",
+          "CGRectMake",
+          "CGBitmapContextCreateImage",
+          "CGContextRelease",
+          "alloc",
+          "initWithCGImage"
+        ],
+        "AFJSONObjectByRemovingKeysWithNullValues@63": [
+          "isKindOfClass",
+          "class",
+          "arrayWithCapacity",
+          "count",
+          "isEqual",
+          "null",
+          "addObject",
+          "arrayWithArray",
+          "dictionaryWithDictionary",
+          "allKeys",
+          "removeObjectForKey"
+        ],
+        "af_safeImageWithData@537": [],
+        "af_safeImageWithData@544": [
+          "dispatch_once",
+          "alloc",
+          "init",
+          "lock",
+          "imageWithData",
+          "unlock"
+        ],
+        "compoundSerializerWithResponseSerializers@771": [
+          "alloc",
+          "init"
+        ],
+        "copyWithZone@197": [
+          "class",
+          "allocWithZone",
+          "init"
+        ],
+        "copyWithZone@299": [],
+        "copyWithZone@422": [],
+        "copyWithZone@520": [],
+        "copyWithZone@750": [],
+        "copyWithZone@829": [],
+        "encodeWithCoder@190": [
+          "encodeObject",
+          "NSStringFromSelector"
+        ],
+        "encodeWithCoder@290": [
+          "encodeObject",
+          "NSStringFromSelector"
+        ],
+        "encodeWithCoder@414": [
+          "encodeObject",
+          "NSStringFromSelector"
+        ],
+        "encodeWithCoder@511": [
+          "encodeObject",
+          "NSStringFromSelector"
+        ],
+        "encodeWithCoder@739": [
+          "encodeObject",
+          "NSStringFromSelector",
+          "encodeBool"
+        ],
+        "encodeWithCoder@821": [
+          "encodeObject",
+          "NSStringFromSelector"
+        ],
+        "init@222": [
+          "setWithObjects"
+        ],
+        "init@319": [
+          "alloc",
+          "initWithObjects"
+        ],
+        "init@364": [
+          "alloc",
+          "initWithObjects"
+        ],
+        "init@451": [
+          "alloc",
+          "initWithObjects"
+        ],
+        "init@664": [
+          "alloc",
+          "initWithObjects",
+          "mainScreen",
+          "scale",
+          "currentDevice",
+          "screenScale"
+        ],
+        "init@96": [
+          "indexSetWithIndexesInRange",
+          "NSMakeRange"
+        ],
+        "initWithCoder@178": [
+          "init",
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector"
+        ],
+        "initWithCoder@278": [
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector",
+          "unsignedIntegerValue",
+          "boolValue"
+        ],
+        "initWithCoder@403": [
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector",
+          "unsignedIntegerValue"
+        ],
+        "initWithCoder@499": [
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector",
+          "unsignedIntegerValue"
+        ],
+        "initWithCoder@719": [
+          "decodeObjectOfClass",
+          "class",
+          "NSStringFromSelector",
+          "doubleValue",
+          "floatValue",
+          "decodeBoolForKey"
+        ],
+        "initWithCoder@809": [
+          "setWithArray",
+          "class",
+          "decodeObjectOfClasses",
+          "NSStringFromSelector"
+        ],
+        "responseObjectForResponse@163": [
+          "validateResponse"
+        ],
+        "responseObjectForResponse@235": [
+          "validateResponse",
+          "AFErrorOrUnderlyingErrorHasCodeInDomain",
+          "isEqualToData",
+          "dataWithBytes",
+          "JSONObjectWithData",
+          "AFErrorWithUnderlyingError",
+          "AFJSONObjectByRemovingKeysWithNullValues"
+        ],
+        "responseObjectForResponse@332": [
+          "validateResponse",
+          "AFErrorOrUnderlyingErrorHasCodeInDomain",
+          "alloc",
+          "initWithData"
+        ],
+        "responseObjectForResponse@377": [
+          "validateResponse",
+          "AFErrorOrUnderlyingErrorHasCodeInDomain",
+          "alloc",
+          "initWithData",
+          "AFErrorWithUnderlyingError"
+        ],
+        "responseObjectForResponse@464": [
+          "validateResponse",
+          "AFErrorOrUnderlyingErrorHasCodeInDomain",
+          "propertyListWithData",
+          "AFErrorWithUnderlyingError"
+        ],
+        "responseObjectForResponse@685": [
+          "validateResponse",
+          "AFErrorOrUnderlyingErrorHasCodeInDomain",
+          "AFInflatedImageFromResponseWithDataAtScale",
+          "AFImageWithDataAtScale",
+          "alloc",
+          "initWithData",
+          "initWithSize",
+          "NSMakeSize",
+          "pixelsWide",
+          "pixelsHigh",
+          "addRepresentation"
+        ],
+        "responseObjectForResponse@780": [
+          "isKindOfClass",
+          "class",
+          "AFErrorWithUnderlyingError"
+        ],
+        "serializer@211": [
+          "serializerWithReadingOptions"
+        ],
+        "serializer@313": [
+          "alloc",
+          "init"
+        ],
+        "serializer@353": [
+          "serializerWithXMLDocumentOptions"
+        ],
+        "serializer@437": [
+          "serializerWithFormat"
+        ],
+        "serializer@92": [
+          "alloc",
+          "init"
+        ],
+        "serializerWithFormat@441": [
+          "alloc",
+          "init"
+        ],
+        "serializerWithReadingOptions@215": [
+          "alloc",
+          "init"
+        ],
+        "serializerWithXMLDocumentOptions@357": [
+          "alloc",
+          "init"
+        ],
+        "supportsSecureCoding@174": [],
+        "supportsSecureCoding@274": [],
+        "supportsSecureCoding@495": [],
+        "supportsSecureCoding@715": [],
+        "supportsSecureCoding@805": [],
+        "validateResponse@110": [
+          "isKindOfClass",
+          "class",
+          "containsObject",
+          "MIMEType",
+          "length",
+          "URL",
+          "stringWithFormat",
+          "NSLocalizedStringFromTable",
+          "mutableCopy",
+          "AFErrorWithUnderlyingError",
+          "errorWithDomain",
+          "containsIndex",
+          "localizedStringForStatusCode"
+        ]
+      },
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": {
+        "URLSession@1034": [
+          "taskNeedNewBodyStream",
+          "conformsToProtocol",
+          "copy",
+          "completionHandler"
+        ],
+        "URLSession@1051": [
+          "valueForHTTPHeaderField",
+          "longLongValue",
+          "delegateForTask",
+          "taskDidSendBodyData"
+        ],
+        "URLSession@1077": [
+          "delegateForTask",
+          "removeDelegateForTask",
+          "taskDidComplete"
+        ],
+        "URLSession@1096": [
+          "delegateForTask",
+          "taskDidFinishCollectingMetrics"
+        ],
+        "URLSession@1114": [
+          "dataTaskDidReceiveResponse",
+          "completionHandler"
+        ],
+        "URLSession@1130": [
+          "delegateForTask",
+          "removeDelegateForTask",
+          "setDelegate",
+          "dataTaskDidBecomeDownloadTask"
+        ],
+        "URLSession@1145": [
+          "delegateForTask",
+          "dataTaskDidReceiveData"
+        ],
+        "URLSession@1158": [
+          "dataTaskWillCacheResponse",
+          "completionHandler"
+        ],
+        "URLSession@1186": [
+          "delegateForTask",
+          "downloadTaskDidFinishDownloading",
+          "defaultManager",
+          "moveItemAtURL",
+          "defaultCenter",
+          "postNotificationName"
+        ],
+        "URLSession@1212": [
+          "delegateForTask",
+          "downloadTaskDidWriteData"
+        ],
+        "URLSession@1230": [
+          "delegateForTask",
+          "downloadTaskDidResume"
+        ],
+        "URLSession@173": [
+          "objc_getAssociatedObject",
+          "dictionary",
+          "copy",
+          "dispatch_group_async",
+          "url_session_manager_completion_group",
+          "dispatch_get_main_queue",
+          "completionHandler",
+          "dispatch_async",
+          "defaultCenter",
+          "postNotificationName",
+          "url_session_manager_processing_queue",
+          "responseObjectForResponse"
+        ],
+        "URLSession@250": [],
+        "URLSession@259": [
+          "appendData"
+        ],
+        "URLSession@269": [],
+        "URLSession@280": [],
+        "URLSession@289": [],
+        "URLSession@297": [
+          "downloadTaskDidFinishDownloading",
+          "defaultManager",
+          "moveItemAtURL",
+          "defaultCenter",
+          "postNotificationName"
+        ],
+        "URLSession@919": [
+          "sessionDidBecomeInvalid",
+          "defaultCenter",
+          "postNotificationName"
+        ],
+        "URLSession@929": [
+          "NSAssert",
+          "sessionDidReceiveAuthenticationChallenge",
+          "completionHandler"
+        ],
+        "URLSession@945": [
+          "taskWillPerformHTTPRedirection",
+          "completionHandler"
+        ],
+        "URLSession@962": [
+          "authenticationChallengeHandler",
+          "isKindOfClass",
+          "objc_setAssociatedObject",
+          "integerValue",
+          "NSAssert",
+          "isEqualToString",
+          "exceptionWithName",
+          "evaluateServerTrust",
+          "credentialForTrust",
+          "serverTrustErrorForServerTrust",
+          "completionHandler"
+        ],
+        "URLSessionDidFinishEventsForBackgroundURLSession@1175": [
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "didFinishEventsForBackgroundURLSession"
+        ],
+        "addDelegateForDataTask@596": [
+          "alloc",
+          "initWithTask",
+          "setDelegate"
+        ],
+        "addDelegateForDownloadTask@627": [
+          "alloc",
+          "initWithTask",
+          "destination",
+          "setDelegate"
+        ],
+        "addDelegateForUploadTask@612": [
+          "alloc",
+          "initWithTask",
+          "setDelegate"
+        ],
+        "addNotificationObserverForTask@720": [
+          "defaultCenter",
+          "addObserver"
+        ],
+        "af_addMethod@336": [
+          "class_addMethod",
+          "method_getImplementation",
+          "method_getTypeEncoding"
+        ],
+        "af_resume@425": [
+          "NSAssert",
+          "respondsToSelector",
+          "state",
+          "defaultCenter",
+          "postNotificationName"
+        ],
+        "af_suspend@435": [
+          "NSAssert",
+          "respondsToSelector",
+          "state",
+          "defaultCenter",
+          "postNotificationName"
+        ],
+        "af_swizzleSelector@330": [
+          "class_getInstanceMethod",
+          "method_exchangeImplementations"
+        ],
+        "copyWithZone@1270": [
+          "class",
+          "allocWithZone",
+          "initWithSessionConfiguration"
+        ],
+        "dataTaskWithRequest@732": [
+          "addDelegateForDataTask"
+        ],
+        "dataTasks@686": [
+          "tasksForKeyPath",
+          "NSStringFromSelector"
+        ],
+        "dealloc@149": [
+          "removeObserver",
+          "NSStringFromSelector"
+        ],
+        "dealloc@526": [
+          "defaultCenter",
+          "removeObserver"
+        ],
+        "delegateForTask@573": [
+          "NSParameterAssert",
+          "lock",
+          "unlock"
+        ],
+        "description@894": [
+          "stringWithFormat",
+          "NSStringFromClass",
+          "class"
+        ],
+        "downloadProgressForTask@816": [
+          "delegateForTask",
+          "downloadProgress"
+        ],
+        "downloadTaskWithRequest@787": [
+          "addDelegateForDownloadTask"
+        ],
+        "downloadTaskWithResumeData@799": [
+          "addDelegateForDownloadTask"
+        ],
+        "downloadTasks@694": [
+          "tasksForKeyPath",
+          "NSStringFromSelector"
+        ],
+        "encodeWithCoder@1264": [
+          "encodeObject"
+        ],
+        "init@477": [
+          "initWithSessionConfiguration"
+        ],
+        "initWithCoder@1253": [
+          "decodeObjectOfClass",
+          "class",
+          "initWithSessionConfiguration"
+        ],
+        "initWithSessionConfiguration@481": [
+          "init",
+          "defaultSessionConfiguration",
+          "alloc",
+          "serializer",
+          "defaultPolicy",
+          "sharedManager",
+          "getTasksWithCompletionHandler",
+          "addDelegateForDataTask",
+          "addDelegateForUploadTask",
+          "addDelegateForDownloadTask"
+        ],
+        "initWithTask@108": [
+          "init",
+          "data",
+          "alloc",
+          "initWithParent",
+          "cancel",
+          "suspend",
+          "respondsToSelector",
+          "resume",
+          "addObserver",
+          "NSStringFromSelector"
+        ],
+        "initWithTask@91": [],
+        "invalidateSessionCancelingTasks@700": [
+          "invalidateAndCancel",
+          "finishTasksAndInvalidate"
+        ],
+        "load@349": [
+          "NSClassFromString",
+          "ephemeralSessionConfiguration",
+          "sessionWithConfiguration",
+          "dataTaskWithURL",
+          "method_getImplementation",
+          "class_getInstanceMethod",
+          "class",
+          "superclass",
+          "swizzleResumeAndSuspendMethodForClass",
+          "cancel",
+          "finishTasksAndInvalidate"
+        ],
+        "observeValueForKeyPath@156": [
+          "isEqual",
+          "downloadProgressBlock",
+          "uploadProgressBlock"
+        ],
+        "removeDelegateForTask@649": [
+          "NSParameterAssert",
+          "lock",
+          "removeNotificationObserverForTask",
+          "removeObjectForKey",
+          "unlock"
+        ],
+        "removeNotificationObserverForTask@725": [
+          "defaultCenter",
+          "removeObserver"
+        ],
+        "respondsToSelector@898": [
+          "class",
+          "instancesRespondToSelector"
+        ],
+        "serverTrustErrorForServerTrust@1009": [
+          "bundleWithIdentifier",
+          "NSLocalizedStringWithDefaultValue",
+          "componentsSeparatedByString",
+          "localizedStringWithFormat",
+          "mutableCopy",
+          "errorWithDomain"
+        ],
+        "session@532": [
+          "sessionWithConfiguration"
+        ],
+        "setDataTaskDidBecomeDownloadTaskBlock@866": [],
+        "setDataTaskDidReceiveDataBlock@870": [],
+        "setDataTaskDidReceiveResponseBlock@862": [],
+        "setDataTaskWillCacheResponseBlock@874": [],
+        "setDelegate@584": [
+          "NSParameterAssert",
+          "lock",
+          "addNotificationObserverForTask",
+          "unlock"
+        ],
+        "setDidFinishEventsForBackgroundURLSessionBlock@831": [],
+        "setDownloadTaskDidFinishDownloadingBlock@880": [],
+        "setDownloadTaskDidResumeBlock@888": [],
+        "setDownloadTaskDidWriteDataBlock@884": [],
+        "setResponseSerializer@713": [
+          "NSParameterAssert"
+        ],
+        "setSessionDidBecomeInvalidBlock@822": [],
+        "setSessionDidReceiveAuthenticationChallengeBlock@826": [],
+        "setTaskDidCompleteBlock@850": [],
+        "setTaskDidFinishCollectingMetricsBlock@855": [],
+        "setTaskDidSendBodyDataBlock@846": [],
+        "setTaskNeedNewBodyStreamBlock@838": [],
+        "setTaskWillPerformHTTPRedirectionBlock@842": [],
+        "state@420": [
+          "NSAssert"
+        ],
+        "supportsSecureCoding@1249": [],
+        "swizzleResumeAndSuspendMethodForClass@407": [
+          "class_getInstanceMethod",
+          "af_addMethod",
+          "af_swizzleSelector"
+        ],
+        "taskDescriptionForSessionTasks@545": [
+          "stringWithFormat"
+        ],
+        "taskDidResume@549": [
+          "respondsToSelector",
+          "isEqualToString",
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "defaultCenter",
+          "postNotificationName"
+        ],
+        "taskDidSuspend@560": [
+          "respondsToSelector",
+          "isEqualToString",
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "defaultCenter",
+          "postNotificationName"
+        ],
+        "tasks@682": [
+          "tasksForKeyPath",
+          "NSStringFromSelector"
+        ],
+        "tasksForKeyPath@660": [
+          "dispatch_semaphore_create",
+          "getTasksWithCompletionHandler",
+          "isEqualToString",
+          "NSStringFromSelector",
+          "valueForKeyPath",
+          "dispatch_semaphore_signal",
+          "dispatch_semaphore_wait"
+        ],
+        "uploadProgressForTask@812": [
+          "delegateForTask",
+          "uploadProgress"
+        ],
+        "uploadTaskWithRequest@746": [
+          "addDelegateForUploadTask"
+        ],
+        "uploadTaskWithRequest@762": [
+          "addDelegateForUploadTask"
+        ],
+        "uploadTaskWithStreamedRequest@774": [
+          "addDelegateForUploadTask"
+        ],
+        "uploadTasks@690": [
+          "tasksForKeyPath",
+          "NSStringFromSelector"
+        ],
+        "url_session_manager_completion_group@35": [
+          "dispatch_once",
+          "dispatch_group_create"
+        ],
+        "url_session_manager_processing_queue@25": [
+          "dispatch_once",
+          "dispatch_queue_create"
+        ]
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": {
+        "accessImage@54": [
+          "date"
+        ],
+        "addImage@110": [
+          "dispatch_barrier_async",
+          "alloc",
+          "initWithImage",
+          "arrayWithArray",
+          "initWithKey",
+          "sortUsingDescriptors",
+          "removeObjectForKey"
+        ],
+        "addImage@179": [
+          "imageCacheKeyFromURLRequest"
+        ],
+        "dealloc@98": [
+          "defaultCenter",
+          "removeObserver"
+        ],
+        "description@59": [
+          "stringWithFormat"
+        ],
+        "imageCacheKeyFromURLRequest@191": [
+          "stringByAppendingString"
+        ],
+        "imageWithIdentifier@170": [
+          "dispatch_sync",
+          "accessImage"
+        ],
+        "imageforRequest@187": [
+          "imageWithIdentifier",
+          "imageCacheKeyFromURLRequest"
+        ],
+        "init@75": [
+          "initWithMemoryCapacity"
+        ],
+        "initWithImage@40": [
+          "init",
+          "CGSizeMake",
+          "date"
+        ],
+        "initWithMemoryCapacity@79": [
+          "init",
+          "alloc",
+          "stringWithFormat",
+          "UUID",
+          "UUIDString",
+          "dispatch_queue_create",
+          "cStringUsingEncoding",
+          "defaultCenter",
+          "addObserver"
+        ],
+        "memoryUsage@102": [
+          "dispatch_sync"
+        ],
+        "removeAllImages@158": [
+          "dispatch_barrier_sync",
+          "removeAllObjects"
+        ],
+        "removeImageWithIdentifier@145": [
+          "dispatch_barrier_sync",
+          "removeObjectForKey"
+        ],
+        "removeImageforRequest@183": [
+          "removeImageWithIdentifier",
+          "imageCacheKeyFromURLRequest"
+        ],
+        "shouldCacheImage@199": []
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": {
+        "addResponseHandler@74": [
+          "addObject"
+        ],
+        "cancelTaskForImageDownloadReceipt@319": [
+          "dispatch_sync",
+          "indexOfObjectPassingTest",
+          "removeResponseHandler",
+          "stringWithFormat",
+          "errorWithDomain",
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "failureBlock",
+          "cancel",
+          "removeMergedTaskWithURLIdentifier"
+        ],
+        "defaultInstance@188": [
+          "dispatch_once",
+          "alloc",
+          "init"
+        ],
+        "defaultURLCache@111": [
+          "defaultManager",
+          "URLForDirectory",
+          "URLByAppendingPathComponent",
+          "alloc",
+          "initWithMemoryCapacity",
+          "path"
+        ],
+        "defaultURLSessionConfiguration@132": [
+          "defaultSessionConfiguration",
+          "defaultURLCache"
+        ],
+        "dequeueMergedTask@400": [
+          "firstObject",
+          "removeObject"
+        ],
+        "description@48": [
+          "stringWithFormat",
+          "UUIDString"
+        ],
+        "downloadImageForURLRequest@197": [
+          "UUID"
+        ],
+        "downloadImageForURLRequest@203": [
+          "dispatch_sync",
+          "errorWithDomain",
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "failure",
+          "alloc",
+          "initWithUUID",
+          "addResponseHandler",
+          "imageforRequest",
+          "success",
+          "UUID",
+          "dataTaskWithRequest",
+          "safelyGetMergedTask",
+          "isEqual",
+          "safelyRemoveMergedTaskWithURLIdentifier",
+          "failureBlock",
+          "shouldCacheImage",
+          "addImage",
+          "successBlock",
+          "safelyDecrementActiveTaskCount",
+          "safelyStartNextTaskIfNecessary",
+          "initWithURLIdentifier",
+          "isActiveRequestCountBelowMaximumLimit",
+          "startMergedTask",
+          "enqueueMergedTask",
+          "initWithReceiptID"
+        ],
+        "enqueueMergedTask@389": [
+          "addObject",
+          "insertObject"
+        ],
+        "init@148": [
+          "defaultURLSessionConfiguration",
+          "initWithSessionConfiguration"
+        ],
+        "initWithReceiptID@86": [
+          "init"
+        ],
+        "initWithSessionConfiguration@153": [
+          "alloc",
+          "serializer",
+          "initWithSessionManager",
+          "init"
+        ],
+        "initWithSessionManager@163": [
+          "init",
+          "alloc",
+          "stringWithFormat",
+          "UUID",
+          "UUIDString",
+          "dispatch_queue_create",
+          "cStringUsingEncoding"
+        ],
+        "initWithURLIdentifier@64": [
+          "init",
+          "alloc"
+        ],
+        "initWithUUID@37": [
+          "init"
+        ],
+        "isActiveRequestCountBelowMaximumLimit@407": [],
+        "removeMergedTaskWithURLIdentifier@356": [
+          "removeObjectForKey"
+        ],
+        "removeResponseHandler@78": [
+          "removeObject"
+        ],
+        "safelyDecrementActiveTaskCount@362": [
+          "dispatch_sync"
+        ],
+        "safelyGetMergedTask@411": [
+          "dispatch_sync"
+        ],
+        "safelyRemoveMergedTaskWithURLIdentifier@347": [
+          "dispatch_sync",
+          "removeMergedTaskWithURLIdentifier"
+        ],
+        "safelyStartNextTaskIfNecessary@370": [
+          "dispatch_sync",
+          "isActiveRequestCountBelowMaximumLimit",
+          "dequeueMergedTask",
+          "startMergedTask"
+        ],
+        "startMergedTask@384": [
+          "resume"
+        ]
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": {
+        "AFNetworkRequestFromNotification@37": [
+          "object",
+          "respondsToSelector",
+          "originalRequest"
+        ],
+        "NS_ENUM@27": [],
+        "activationDelayTimerFired@211": [
+          "setCurrentState"
+        ],
+        "cancelActivationDelayTimer@229": [
+          "invalidate"
+        ],
+        "cancelCompletionDelayTimer@233": [
+          "invalidate"
+        ],
+        "completionDelayTimerFired@225": [
+          "setCurrentState"
+        ],
+        "dealloc@86": [
+          "defaultCenter",
+          "removeObserver",
+          "invalidate"
+        ],
+        "decrementActivityCount@133": [
+          "MAX",
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "updateCurrentStateForNetworkActivityChange"
+        ],
+        "incrementActivityCount@124": [
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "updateCurrentStateForNetworkActivityChange"
+        ],
+        "init@71": [
+          "defaultCenter",
+          "addObserver"
+        ],
+        "isNetworkActivityOccurring@104": [],
+        "networkRequestDidFinish@148": [
+          "AFNetworkRequestFromNotification",
+          "URL",
+          "decrementActivityCount"
+        ],
+        "networkRequestDidStart@142": [
+          "AFNetworkRequestFromNotification",
+          "URL",
+          "incrementActivityCount"
+        ],
+        "setCurrentState@155": [
+          "cancelActivationDelayTimer",
+          "cancelCompletionDelayTimer",
+          "setNetworkActivityIndicatorVisible",
+          "startActivationDelayTimer",
+          "startCompletionDelayTimer"
+        ],
+        "setEnabled@93": [
+          "setCurrentState"
+        ],
+        "setNetworkActivityIndicatorVisible@110": [
+          "networkActivityActionBlock",
+          "sharedApplication"
+        ],
+        "setNetworkingActivityActionWithBlock@100": [],
+        "sharedManager@61": [
+          "dispatch_once",
+          "alloc",
+          "init"
+        ],
+        "startActivationDelayTimer@205": [
+          "timerWithTimeInterval",
+          "mainRunLoop",
+          "addTimer"
+        ],
+        "startCompletionDelayTimer@219": [
+          "invalidate",
+          "timerWithTimeInterval",
+          "mainRunLoop",
+          "addTimer"
+        ],
+        "updateCurrentStateForNetworkActivityChange@180": [
+          "setCurrentState"
+        ],
+        "updateCurrentStateForNetworkActivityChange@56": []
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": {
+        "af_notificationObserver@39": [
+          "objc_getAssociatedObject",
+          "alloc",
+          "initWithActivityIndicatorView",
+          "objc_setAssociatedObject"
+        ],
+        "af_startAnimating@90": [
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "startAnimating"
+        ],
+        "af_stopAnimating@96": [
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "stopAnimating"
+        ],
+        "dealloc@104": [
+          "defaultCenter",
+          "removeObserver"
+        ],
+        "initWithActivityIndicatorView@31": [],
+        "initWithActivityIndicatorView@56": [
+          "init"
+        ],
+        "setAnimatingWithStateOfTask@33": [],
+        "setAnimatingWithStateOfTask@48": [
+          "af_notificationObserver"
+        ],
+        "setAnimatingWithStateOfTask@65": [
+          "defaultCenter",
+          "removeObserver",
+          "startAnimating",
+          "stopAnimating",
+          "addObserver"
+        ]
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": {
+        "af_backgroundImageDownloadReceiptForState@88": [
+          "objc_getAssociatedObject",
+          "af_backgroundImageDownloadReceiptKeyForState"
+        ],
+        "af_backgroundImageDownloadReceiptKeyForState@74": [],
+        "af_imageDownloadReceiptForState@57": [
+          "objc_getAssociatedObject",
+          "af_imageDownloadReceiptKeyForState"
+        ],
+        "af_imageDownloadReceiptKeyForState@43": [],
+        "af_setBackgroundImageDownloadReceipt@92": [
+          "objc_setAssociatedObject",
+          "af_backgroundImageDownloadReceiptKeyForState"
+        ],
+        "af_setImageDownloadReceipt@61": [
+          "objc_setAssociatedObject",
+          "af_imageDownloadReceiptKeyForState"
+        ],
+        "cancelBackgroundImageDownloadTaskForState@281": [
+          "af_backgroundImageDownloadReceiptForState",
+          "sharedImageDownloader",
+          "cancelTaskForImageDownloadReceipt",
+          "af_setBackgroundImageDownloadReceipt"
+        ],
+        "cancelImageDownloadTaskForState@273": [
+          "af_imageDownloadReceiptForState",
+          "sharedImageDownloader",
+          "cancelTaskForImageDownloadReceipt",
+          "af_setImageDownloadReceipt"
+        ],
+        "isActiveBackgroundTaskURLEqualToURLRequest@294": [
+          "af_backgroundImageDownloadReceiptForState",
+          "isEqualToString"
+        ],
+        "isActiveTaskURLEqualToURLRequest@289": [
+          "af_imageDownloadReceiptForState",
+          "isEqualToString"
+        ],
+        "setBackgroundImageForState@194": [],
+        "setBackgroundImageForState@200": [
+          "requestWithURL",
+          "addValue"
+        ],
+        "setBackgroundImageForState@210": [
+          "isActiveBackgroundTaskURLEqualToURLRequest",
+          "cancelBackgroundImageDownloadTaskForState",
+          "class",
+          "sharedImageDownloader",
+          "imageforRequest",
+          "success",
+          "setBackgroundImage",
+          "af_setBackgroundImageDownloadReceipt",
+          "UUID",
+          "downloadImageForURLRequest",
+          "af_backgroundImageDownloadReceiptForState",
+          "isEqual",
+          "failure"
+        ],
+        "setImageForState@115": [],
+        "setImageForState@121": [
+          "requestWithURL",
+          "addValue"
+        ],
+        "setImageForState@131": [
+          "isActiveTaskURLEqualToURLRequest",
+          "cancelImageDownloadTaskForState",
+          "class",
+          "sharedImageDownloader",
+          "imageforRequest",
+          "success",
+          "setImage",
+          "af_setImageDownloadReceipt",
+          "UUID",
+          "downloadImageForURLRequest",
+          "af_imageDownloadReceiptForState",
+          "isEqual",
+          "failure"
+        ],
+        "setSharedImageDownloader@109": [
+          "objc_setAssociatedObject",
+          "class"
+        ],
+        "sharedImageDownloader@104": [
+          "objc_getAssociatedObject",
+          "class",
+          "defaultInstance"
+        ]
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": {
+        "af_activeImageDownloadReceipt@36": [
+          "objc_getAssociatedObject"
+        ],
+        "af_setActiveImageDownloadReceipt@40": [
+          "objc_setAssociatedObject"
+        ],
+        "cancelImageDownloadTask@142": [
+          "sharedImageDownloader",
+          "cancelTaskForImageDownloadReceipt",
+          "clearActiveDownloadInformation"
+        ],
+        "clearActiveDownloadInformation@149": [],
+        "isActiveTaskURLEqualToURLRequest@153": [
+          "isEqualToString"
+        ],
+        "setImageWithURL@60": [],
+        "setImageWithURL@64": [
+          "requestWithURL",
+          "addValue",
+          "setImageWithURLRequest"
+        ],
+        "setImageWithURLRequest@73": [
+          "URL",
+          "errorWithDomain",
+          "failure",
+          "isActiveTaskURLEqualToURLRequest",
+          "cancelImageDownloadTask",
+          "class",
+          "sharedImageDownloader",
+          "imageforRequest",
+          "success",
+          "clearActiveDownloadInformation",
+          "UUID",
+          "downloadImageForURLRequest",
+          "isEqual"
+        ],
+        "setSharedImageDownloader@54": [
+          "objc_setAssociatedObject",
+          "class"
+        ],
+        "sharedImageDownloader@50": [
+          "objc_getAssociatedObject",
+          "class",
+          "defaultInstance"
+        ]
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": {
+        "af_downloadProgressAnimated@45": [
+          "objc_getAssociatedObject",
+          "boolValue"
+        ],
+        "af_setDownloadProgressAnimated@49": [
+          "objc_setAssociatedObject"
+        ],
+        "af_setUploadProgressAnimated@41": [
+          "objc_setAssociatedObject"
+        ],
+        "af_uploadProgressAnimated@37": [
+          "objc_getAssociatedObject",
+          "boolValue"
+        ],
+        "observeValueForKeyPath@83": [
+          "isEqualToString",
+          "NSStringFromSelector",
+          "countOfBytesExpectedToSend",
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "setProgress",
+          "countOfBytesSent",
+          "countOfBytesExpectedToReceive",
+          "countOfBytesReceived",
+          "state",
+          "removeObserver"
+        ],
+        "setProgressWithDownloadProgressOfTask@68": [
+          "addObserver",
+          "af_setDownloadProgressAnimated"
+        ],
+        "setProgressWithUploadProgressOfTask@55": [
+          "addObserver",
+          "af_setUploadProgressAnimated"
+        ]
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": {
+        "af_beginRefreshing@89": [
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "beginRefreshing"
+        ],
+        "af_endRefreshing@95": [
+          "dispatch_async",
+          "dispatch_get_main_queue",
+          "endRefreshing"
+        ],
+        "af_notificationObserver@40": [
+          "objc_getAssociatedObject",
+          "alloc",
+          "initWithActivityRefreshControl",
+          "objc_setAssociatedObject"
+        ],
+        "dealloc@103": [
+          "defaultCenter",
+          "removeObserver"
+        ],
+        "initWithActivityRefreshControl@32": [],
+        "initWithActivityRefreshControl@57": [
+          "init"
+        ],
+        "setRefreshingWithStateOfTask@34": [],
+        "setRefreshingWithStateOfTask@49": [
+          "af_notificationObserver"
+        ],
+        "setRefreshingWithStateOfTask@66": [
+          "defaultCenter",
+          "removeObserver",
+          "beginRefreshing",
+          "addObserver",
+          "endRefreshing"
+        ]
+      },
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": {
+        "af_URLSessionTask@38": [
+          "objc_getAssociatedObject"
+        ],
+        "af_setURLSessionTask@42": [
+          "objc_setAssociatedObject"
+        ],
+        "loadRequest@107": [
+          "NSParameterAssert",
+          "cancel",
+          "dataTaskWithRequest",
+          "failure",
+          "success",
+          "loadData",
+          "URL",
+          "respondsToSelector",
+          "webView",
+          "downloadProgressForTask",
+          "resume"
+        ],
+        "loadRequest@84": [
+          "CFStringConvertIANACharSetNameToEncoding",
+          "CFStringConvertEncodingToNSStringEncoding",
+          "alloc",
+          "initWithData",
+          "success",
+          "dataUsingEncoding"
+        ],
+        "responseSerializer@68": [
+          "dispatch_once",
+          "serializer",
+          "objc_getAssociatedObject"
+        ],
+        "sessionManager@52": [
+          "dispatch_once",
+          "alloc",
+          "initWithSessionConfiguration",
+          "defaultSessionConfiguration",
+          "serializer",
+          "objc_getAssociatedObject"
+        ],
+        "setResponseSerializer@78": [
+          "objc_setAssociatedObject"
+        ],
+        "setSessionManager@64": [
+          "objc_setAssociatedObject"
+        ]
+      }
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/device_metrics.mm": {
+        "dpiList@35": []
+      },
+      "objective-c/godot_ios/display_layer_ios.mm": {
+        "createFramebuffer@149": [
+          "glGenFramebuffersOES",
+          "glGenRenderbuffersOES",
+          "glBindFramebufferOES",
+          "glBindRenderbufferOES",
+          "renderbufferStorage",
+          "glFramebufferRenderbufferOES",
+          "glGetRenderbufferParameterivOES",
+          "glRenderbufferStorageOES",
+          "glCheckFramebufferStatusOES",
+          "NSLog"
+        ],
+        "dealloc@139": [
+          "currentContext",
+          "setCurrentContext"
+        ],
+        "destroyFramebuffer@180": [
+          "glDeleteFramebuffersOES",
+          "glDeleteRenderbuffersOES"
+        ],
+        "initializeDisplayLayer@53": [
+          "NSLog"
+        ],
+        "initializeDisplayLayer@85": [
+          "dictionaryWithObjectsAndKeys",
+          "numberWithBool",
+          "GLOBAL_GET",
+          "alloc",
+          "initWithAPI",
+          "NSLog",
+          "setCurrentContext",
+          "createFramebuffer"
+        ],
+        "layoutDisplayLayer@115": [
+          "setCurrentContext",
+          "destroyFramebuffer",
+          "createFramebuffer"
+        ],
+        "layoutDisplayLayer@63": [],
+        "startRenderDisplayLayer@121": [
+          "setCurrentContext",
+          "glBindFramebufferOES"
+        ],
+        "startRenderDisplayLayer@66": [],
+        "stopRenderDisplayLayer@127": [
+          "glBindRenderbufferOES",
+          "presentRenderbuffer"
+        ],
+        "stopRenderDisplayLayer@69": []
+      },
+      "objective-c/godot_ios/display_server_ios.mm": {
+        "DisplayServerIOS@42": [
+          "DisplayServerAppleEmbedded"
+        ],
+        "_screen_current_edr_headroom@138": [
+          "mainScreen"
+        ],
+        "_screen_hdr_is_supported@124": [
+          "mainScreen"
+        ],
+        "_screen_potential_edr_headroom@131": [
+          "mainScreen"
+        ],
+        "create_func@51": [
+          "memnew",
+          "DisplayServerIOS"
+        ],
+        "get_name@59": [],
+        "get_singleton@38": [],
+        "register_ios_driver@55": [
+          "register_create_function"
+        ],
+        "screen_get_dpi@63": [
+          "_get_screen_index",
+          "get_screen_count",
+          "ERR_FAIL_INDEX_V",
+          "uname",
+          "stringWithCString",
+          "dpiList",
+          "containsObject",
+          "intValue",
+          "mainScreen",
+          "currentDevice"
+        ],
+        "screen_get_refresh_rate@104": [
+          "_get_screen_index",
+          "get_screen_count",
+          "ERR_FAIL_INDEX_V",
+          "mainScreen",
+          "processInfo"
+        ],
+        "screen_get_scale@116": [
+          "_get_screen_index",
+          "get_screen_count",
+          "ERR_FAIL_INDEX_V",
+          "mainScreen"
+        ],
+        "~DisplayServerIOS@48": []
+      },
+      "objective-c/godot_ios/godot_view_ios.mm": {
+        "GDTViewCreate@88": [
+          "new",
+          "GLOBAL_GET"
+        ],
+        "initializeRenderingForDriver@48": [
+          "isEqualToString",
+          "layer",
+          "addSublayer",
+          "initializeDisplayLayer"
+        ]
+      },
+      "objective-c/godot_ios/main_ios.mm": {
+        "apple_embedded_finish@76": [
+          "cleanup",
+          "godot_cleanup_profiler"
+        ],
+        "apple_embedded_main@44": [
+          "change_to_launch_dir",
+          "OS_IOS",
+          "process_args",
+          "godot_init_profiler",
+          "setup",
+          "initialize_modules",
+          "get_exit_code"
+        ]
+      },
+      "objective-c/godot_ios/os_ios.mm": {
+        "OS_IOS@41": [
+          "OS_AppleEmbedded",
+          "register_ios_driver"
+        ],
+        "get_name@48": [],
+        "get_singleton@37": [],
+        "~OS_IOS@46": []
+      }
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": {
+        "TLTSafeDispatchOnMain@23": [
+          "block",
+          "dispatch_async",
+          "dispatch_get_main_queue"
+        ],
+        "currentModelPath@139": [],
+        "initialize@89": [
+          "self",
+          "pathForResource"
+        ],
+        "invokeAdd@175": [
+          "dispatch_async",
+          "updateResultsText",
+          "resizeInputTensorAtIndex",
+          "stringWithFormat",
+          "allocateTensorsWithError",
+          "inputTensorAtIndex",
+          "dataWithCapacity",
+          "appendBytes",
+          "copyData",
+          "invokeWithError",
+          "outputTensorAtIndex",
+          "dataWithError",
+          "getBytes"
+        ],
+        "invokeAddQuantized@245": [
+          "dispatch_async",
+          "updateResultsText",
+          "resizeInputTensorAtIndex",
+          "stringWithFormat",
+          "allocateTensorsWithError",
+          "inputTensorAtIndex",
+          "dataWithCapacity",
+          "appendBytes",
+          "copyData",
+          "invokeWithError",
+          "outputTensorAtIndex",
+          "dataWithError",
+          "getBytes"
+        ],
+        "invokeInterpreter@123": [
+          "invokeAdd",
+          "invokeAddQuantized",
+          "invokeMultiAdd"
+        ],
+        "invokeMultiAdd@328": [
+          "dispatch_async",
+          "updateResultsText",
+          "resizeInputTensorAtIndex",
+          "stringWithFormat",
+          "allocateTensorsWithError",
+          "inputTensorAtIndex",
+          "dataWithCapacity",
+          "appendBytes",
+          "copyData",
+          "invokeWithError",
+          "outputTensorAtIndex",
+          "dataWithError",
+          "getBytes"
+        ],
+        "loadModel@145": [
+          "currentModelPath",
+          "updateResultsText",
+          "dispatch_async",
+          "alloc",
+          "init",
+          "initWithModelPath",
+          "stringWithFormat",
+          "TLTSafeDispatchOnMain"
+        ],
+        "modelChanged@113": [
+          "stringWithFormat",
+          "titleForSegmentAtIndex",
+          "updateResultsText",
+          "loadModel"
+        ],
+        "updateResultsText@415": [
+          "TLTSafeDispatchOnMain"
+        ],
+        "viewDidLoad@101": [
+          "dispatch_queue_create",
+          "updateResultsText",
+          "stringWithFormat",
+          "loadModel"
+        ]
+      },
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": {
+        "main@18": [
+          "UIApplicationMain",
+          "NSStringFromClass",
+          "class"
+        ]
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": {
+        "TFLQuantizationParamsFromCTensor@74": [
+          "TfLiteTensorQuantizationParams",
+          "alloc",
+          "initWithScale"
+        ],
+        "TFLTensorDataTypeFromCTensor@26": [
+          "TfLiteTensorType"
+        ],
+        "TFLTensorNameFromCTensor@68": [
+          "TfLiteTensorName",
+          "stringWithUTF8String"
+        ]
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": {
+        "dealloc@47": [
+          "TfLiteCoreMlDelegateDelete"
+        ],
+        "init@27": [],
+        "init@53": [
+          "alloc",
+          "initWithOptions"
+        ],
+        "initWithOptions@58": [
+          "init",
+          "TfLiteCoreMlDelegateCreate"
+        ]
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": {
+        "saveInterpreterErrorWithCode@26": [
+          "setError"
+        ],
+        "setError@32": [
+          "errorWithDomain"
+        ]
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": {
+        "TFLInterpreterErrorReporter@48": [
+          "NSLog",
+          "alloc",
+          "initWithFormat"
+        ],
+        "allocateTensorsWithError@258": [
+          "TfLiteInterpreterAllocateTensors",
+          "saveInterpreterErrorWithCode"
+        ],
+        "cTensorOfType@383": [
+          "TfLiteInterpreterGetInputTensor",
+          "TfLiteInterpreterGetOutputTensor",
+          "stringForTensorType",
+          "stringWithFormat",
+          "saveInterpreterErrorWithCode"
+        ],
+        "copyData@284": [
+          "saveInterpreterErrorWithCode",
+          "cTensorOfType",
+          "TfLiteTensorByteSize",
+          "stringWithFormat",
+          "TfLiteTensorCopyFromBuffer"
+        ],
+        "dataFromTensor@323": [
+          "cTensorOfType",
+          "TfLiteTensorData",
+          "TfLiteTensorByteSize",
+          "stringForTensorType",
+          "stringWithFormat",
+          "saveInterpreterErrorWithCode",
+          "dataWithBytes"
+        ],
+        "dealloc@68": [
+          "TfLiteInterpreterDelete",
+          "TfLiteXNNPackDelegateDelete"
+        ],
+        "initWithModelPath@75": [
+          "alloc",
+          "init"
+        ],
+        "initWithModelPath@82": [],
+        "initWithModelPath@88": [
+          "init",
+          "stringWithFormat",
+          "saveInterpreterErrorWithCode",
+          "TfLiteModelCreateFromFile",
+          "TfLiteInterpreterOptionsCreate",
+          "TfLiteInterpreterOptionsSetNumThreads",
+          "TfLiteInterpreterOptionsSetErrorReporter",
+          "TfLiteXNNPackDelegateOptionsDefault",
+          "TfLiteXNNPackDelegateCreate",
+          "TfLiteInterpreterOptionsAddDelegate",
+          "TfLiteInterpreterCreate",
+          "TfLiteInterpreterGetInputTensorCount",
+          "TfLiteInterpreterGetOutputTensorCount",
+          "TfLiteInterpreterOptionsDelete",
+          "TfLiteModelDelete"
+        ],
+        "inputTensorAtIndex@202": [
+          "isValidTensorIndex",
+          "tensorOfType"
+        ],
+        "invokeWithError@191": [
+          "TfLiteInterpreterInvoke",
+          "saveInterpreterErrorWithCode"
+        ],
+        "isValidTensorIndex@441": [
+          "stringWithFormat",
+          "saveInterpreterErrorWithCode"
+        ],
+        "outputTensorAtIndex@210": [
+          "isValidTensorIndex",
+          "tensorOfType"
+        ],
+        "resizeInputTensorAtIndex@218": [
+          "isValidTensorIndex",
+          "saveInterpreterErrorWithCode",
+          "cDimensions",
+          "TfLiteInterpreterResizeInputTensor",
+          "data",
+          "stringWithFormat"
+        ],
+        "shapeOfTensor@345": [
+          "cTensorOfType",
+          "stringForTensorType",
+          "TfLiteTensorNumDims",
+          "stringWithFormat",
+          "saveInterpreterErrorWithCode",
+          "arrayWithCapacity",
+          "TfLiteTensorDim"
+        ],
+        "signatureKeys@173": [
+          "TfLiteInterpreterGetSignatureCount",
+          "alloc",
+          "initWithCapacity",
+          "TfLiteInterpreterGetSignatureKey",
+          "stringWithUTF8String",
+          "addObject",
+          "copy"
+        ],
+        "signatureRunnerWithKey@268": [
+          "containsObject",
+          "stringWithFormat",
+          "setError",
+          "alloc",
+          "initWithInterpreter"
+        ],
+        "tensorOfType@410": [
+          "cTensorOfType",
+          "TFLTensorNameFromCTensor",
+          "stringForTensorType",
+          "stringWithFormat",
+          "saveInterpreterErrorWithCode",
+          "TFLTensorDataTypeFromCTensor",
+          "TFLQuantizationParamsFromCTensor",
+          "alloc",
+          "initWithInterpreter"
+        ]
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": {
+        "init@23": []
+      },
+      "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": {
+        "dealloc@46": [
+          "TFLGpuDelegateDelete"
+        ],
+        "init@29": [],
+        "init@52": [
+          "alloc",
+          "initWithOptions"
+        ],
+        "initWithOptions@57": [
+          "init",
+          "TFLGpuDelegateCreate"
+        ]
+      }
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": {
+        "address@322": [],
+        "back@162": [
+          "removeLastObject",
+          "select"
+        ],
+        "delete@254": [
+          "unlink",
+          "makeObjectsPerform",
+          "free"
+        ],
+        "destination@361": [],
+        "equivalent@69": [
+          "toupper"
+        ],
+        "follow@341": [
+          "select",
+          "printf",
+          "addObject"
+        ],
+        "free@214": [
+          "removeObject",
+          "printf",
+          "makeObjectsPerform"
+        ],
+        "initialize@26": [
+          "new",
+          "setVersion"
+        ],
+        "isLastChild@200": [
+          "removeObject",
+          "addObject"
+        ],
+        "linkTo@331": [
+          "printf",
+          "addObject"
+        ],
+        "moveBy@172": [
+          "lastObject",
+          "indexOf",
+          "objectAt",
+          "removeLastObject",
+          "follow",
+          "printf"
+        ],
+        "new@47": [],
+        "newAddress@117": [
+          "HTParse",
+          "free",
+          "newParent",
+          "count",
+          "objectAt",
+          "equivalent",
+          "printf",
+          "new",
+          "StrAllocCopy",
+          "addObject"
+        ],
+        "newParent@84": [
+          "count",
+          "objectAt",
+          "equivalent",
+          "printf",
+          "new",
+          "addObject",
+          "StrAllocCopy"
+        ],
+        "next@190": [
+          "moveBy"
+        ],
+        "node@356": [],
+        "parent@230": [],
+        "previous@191": [
+          "moveBy"
+        ],
+        "select@306": [
+          "selectDiagnostic"
+        ],
+        "selectDiagnostic@277": [
+          "printf",
+          "loadAnchor",
+          "selectAnchor"
+        ],
+        "setAddress@313": [
+          "printf",
+          "StrAllocCopy"
+        ],
+        "setManager@34": [],
+        "setNode@263": [],
+        "sources@226": [],
+        "unlink@234": [
+          "disconnectAnchor",
+          "sources",
+          "removeObject"
+        ],
+        "unload@246": []
+      },
+      "objective-c/worldwideweb/HText.c": {
+        "Unknown_Block@119": [
+          "printf",
+          "SPACES"
+        ],
+        "Unknown_Block@128": [
+          "HTAnchor_title",
+          "sprintf",
+          "strlen",
+          "fprintf",
+          "printf"
+        ],
+        "Unknown_Block@160": [
+          "printf"
+        ],
+        "Unknown_Block@178": [
+          "HTAnchor_title",
+          "clear_screen",
+          "display_title",
+          "display_line",
+          "fill_screen"
+        ],
+        "Unknown_Block@20": [
+          "malloc",
+          "HTList_new",
+          "HTList_addObject",
+          "HTList_count",
+          "fprintf",
+          "HText_free",
+          "HTList_removeFirstObject",
+          "LINE_SIZE",
+          "HTAnchor_setDocument",
+          "clear_screen"
+        ],
+        "Unknown_Block@236": [],
+        "Unknown_Block@262": [
+          "malloc",
+          "LINE_SIZE",
+          "strcpy",
+          "strlen",
+          "realloc",
+          "HTAnchor_title",
+          "display_title",
+          "display_line"
+        ],
+        "Unknown_Block@353": [
+          "new_line",
+          "split_line"
+        ],
+        "Unknown_Block@378": [
+          "blank_lines"
+        ],
+        "Unknown_Block@391": [
+          "fprintf",
+          "blank_lines"
+        ],
+        "Unknown_Block@409": [
+          "new_line",
+          "split_line",
+          "TOUPPER",
+          "HText_appendCharacter"
+        ],
+        "Unknown_Block@500": [
+          "malloc",
+          "HTAnchor_followMainLink"
+        ],
+        "Unknown_Block@523": [
+          "sprintf",
+          "HText_appendText"
+        ],
+        "Unknown_Block@535": [
+          "HText_appendCharacter"
+        ],
+        "Unknown_Block@544": [
+          "new_line",
+          "fill_screen",
+          "split_line"
+        ],
+        "Unknown_Block@559": [
+          "fprintf"
+        ],
+        "Unknown_Block@567": [],
+        "Unknown_Block@579": [],
+        "Unknown_Block@588": [],
+        "Unknown_Block@593": [
+          "display_page"
+        ],
+        "Unknown_Block@598": [],
+        "Unknown_Block@603": [],
+        "Unknown_Block@608": [],
+        "Unknown_Block@617": [
+          "display_page"
+        ],
+        "Unknown_Block@622": [
+          "display_page"
+        ],
+        "Unknown_Block@627": [
+          "display_page"
+        ],
+        "Unknown_Block@632": [],
+        "Unknown_Block@644": [],
+        "Unknown_Block@658": [
+          "display_page"
+        ],
+        "Unknown_Block@668": [
+          "fprintf",
+          "line_for_char",
+          "display_page"
+        ],
+        "Unknown_Block@67": [
+          "HTAnchor_setDocument",
+          "free"
+        ],
+        "Unknown_Block@719": [],
+        "Unknown_Block@727": [],
+        "Unknown_Block@735": [],
+        "Unknown_Block@745": [],
+        "Unknown_Block@756": [],
+        "Unknown_Block@765": [],
+        "Unknown_Block@773": [],
+        "Unknown_Block@778": [],
+        "Unknown_Block@783": [],
+        "Unknown_Block@788": []
+      },
+      "objective-c/worldwideweb/HyperManager.m": {
+        "accessName@155": [
+          "newAddress",
+          "selectDiagnostic"
+        ],
+        "appAcceptsAnotherFile@253": [],
+        "appDidInit@239": [
+          "printf",
+          "setManager",
+          "goHome"
+        ],
+        "appOpenFile@260": [
+          "WWW_nameOfFile",
+          "accessName",
+          "free"
+        ],
+        "appOpenTempFile@272": [
+          "WWW_nameOfFile",
+          "accessName",
+          "free"
+        ],
+        "back@198": [],
+        "closeOthers@356": [
+          "mainWindow",
+          "windowList",
+          "copy",
+          "count",
+          "objectAt",
+          "contentView",
+          "respondsTo",
+          "isDocEdited",
+          "printf",
+          "performClose",
+          "free"
+        ],
+        "goHome@209": [
+          "openMy"
+        ],
+        "goToBlank@227": [
+          "openMy"
+        ],
+        "help@218": [
+          "openMy"
+        ],
+        "hyperTextDidBecomeMain@411": [
+          "isIndex",
+          "window",
+          "makeKeyAndOrderFront",
+          "close",
+          "setStringValue",
+          "nodeAnchor",
+          "address"
+        ],
+        "loadAnchor@77": [
+          "node",
+          "nodeAnchor",
+          "printf",
+          "address",
+          "HTParse",
+          "count",
+          "objectAt",
+          "strcmp",
+          "name",
+          "free",
+          "isIndex",
+          "window",
+          "makeKeyAndOrderFront",
+          "close",
+          "sprintf",
+          "NXRunAlertPanel"
+        ],
+        "manager@44": [],
+        "name@47": [],
+        "new@34": [],
+        "next@199": [],
+        "open@301": [
+          "accessName",
+          "stringValueAt"
+        ],
+        "openRTF@306": [
+          "accessName",
+          "stringValueAt"
+        ],
+        "openSGML@311": [
+          "accessName",
+          "stringValueAt"
+        ],
+        "previous@200": [],
+        "print@384": [
+          "printPSCode"
+        ],
+        "registerAccess@54": [
+          "new",
+          "printf",
+          "name",
+          "strcmp",
+          "addObject"
+        ],
+        "runPagelayout@391": [
+          "new",
+          "runModal"
+        ],
+        "save@319": [
+          "server",
+          "saveNode",
+          "window",
+          "setDocEdited"
+        ],
+        "saveAll@330": [
+          "windowList",
+          "count",
+          "objectAt",
+          "contentView",
+          "respondsTo",
+          "isDocEdited",
+          "docView",
+          "server",
+          "saveNode",
+          "setDocEdited"
+        ],
+        "search@284": [
+          "searchDiagnostic"
+        ],
+        "searchDiagnostic@167": [
+          "strcpy",
+          "nodeAnchor",
+          "address",
+          "strchr",
+          "strcat",
+          "stringValueAt",
+          "HTStrip",
+          "WHITE",
+          "accessName"
+        ],
+        "searchRTF@289": [
+          "searchDiagnostic"
+        ],
+        "searchSGML@294": [
+          "searchDiagnostic"
+        ],
+        "setManager@45": [],
+        "traceOff@42": [],
+        "traceOn@41": [],
+        "windowDidBecomeKey@431": [
+          "window",
+          "selectTextAt"
+        ]
+      },
+      "objective-c/worldwideweb/HyperText.h": {
+        "Accmgr@38": [],
+        "adjustWindow@41": [],
+        "appendBegin@57": [],
+        "appendBeginAnchor@61": [],
+        "appendCharacter@60": [],
+        "appendEnd@63": [],
+        "appendEndAnchor@62": [],
+        "appendStyle@58": [],
+        "appendText@59": [],
+        "applyStyle@49": [],
+        "applyToSimilar@48": [],
+        "disconnectAnchor@76": [],
+        "dump@80": [],
+        "followLink@71": [],
+        "format@43": [],
+        "isIndex@39": [],
+        "keyDown@87": [],
+        "linkSelTo@75": [],
+        "mouseDown@86": [],
+        "newAnchor@32": [],
+        "nodeAnchor@70": [],
+        "paste@88": [],
+        "readRichText@85": [],
+        "readSGML@34": [],
+        "readText@37": [],
+        "readText@84": [],
+        "referenceAll@74": [],
+        "referenceSelected@73": [],
+        "replaceSel@53": [],
+        "selectAnchor@77": [],
+        "selectUnstyled@50": [],
+        "selectionStyle@52": [],
+        "setFormat@44": [],
+        "setTitle@79": [],
+        "setupWindow@40": [],
+        "unlinkSelection@72": [],
+        "updateStyle@51": [],
+        "windowDidBecomeMain@92": [],
+        "writeSGML@35": []
+      },
+      "objective-c/worldwideweb/HyperText.m": {
+        "adjustWindow@194": [
+          "contentView",
+          "page_width",
+          "disableFlushWindow",
+          "setVertResizable",
+          "setHorizResizable",
+          "calcLine",
+          "sizeToFit",
+          "isEditable",
+          "setNoWrap",
+          "setCharWrap",
+          "sizeTo",
+          "getFrameSize",
+          "setVertScrollerRequired",
+          "setHorizScrollerRequired",
+          "getFrame",
+          "getFrameRect",
+          "placeWindow",
+          "reenableFlushWindow",
+          "display"
+        ],
+        "anchor@379": [
+          "sprintf",
+          "newParent",
+          "textDidChange"
+        ],
+        "anchorSelected@394": [
+          "printf"
+        ],
+        "appendBegin@1217": [
+          "printf",
+          "setText"
+        ],
+        "appendBeginAnchor@1375": [
+          "HTStyleNew",
+          "HTAnchor_makeLastChild",
+          "appendStyle",
+          "free"
+        ],
+        "appendCharacter@1361": [
+          "OUTPUT",
+          "end_output"
+        ],
+        "appendEnd@1305": [
+          "free",
+          "end_output",
+          "printf",
+          "adjustWindow"
+        ],
+        "appendEndAnchor@1386": [
+          "HTStyleNew",
+          "appendStyle",
+          "free"
+        ],
+        "appendEndBlock@1289": [
+          "printf"
+        ],
+        "appendStartBlock@1189": [
+          "printf",
+          "malloc"
+        ],
+        "appendStyle@1255": [
+          "printf",
+          "willChange",
+          "NXChunkGrow",
+          "apply"
+        ],
+        "appendText@1367": [
+          "OUTPUTS",
+          "end_output"
+        ],
+        "apply@606": [
+          "destination"
+        ],
+        "applyStyle@813": [
+          "apply",
+          "printf",
+          "willChange",
+          "NXChunkGrow",
+          "run_match",
+          "calcLine",
+          "display"
+        ],
+        "applyStyle@958": [
+          "printf",
+          "isEditable",
+          "setDocEdited",
+          "startOfParagraph",
+          "endOfParagraph"
+        ],
+        "applyToSimilar@988": [
+          "printf",
+          "apply",
+          "mergeRun",
+          "calcLine",
+          "display"
+        ],
+        "disconnectAnchor@682": [
+          "display"
+        ],
+        "dump@128": [
+          "printf",
+          "malloc_size",
+          "name"
+        ],
+        "endOfParagraph@730": [],
+        "followLink@533": [
+          "printf",
+          "setSel",
+          "follow"
+        ],
+        "format@118": [],
+        "free@108": [
+          "setNode"
+        ],
+        "initialize@50": [],
+        "isIndex@369": [],
+        "keyDown@1426": [],
+        "linkSelTo@442": [
+          "HTStyleNew",
+          "isEditable",
+          "setDocEdited",
+          "anchorSelected",
+          "anchor",
+          "printf",
+          "select",
+          "linkTo",
+          "applyStyle",
+          "free"
+        ],
+        "loadPlainText@1342": [
+          "HTStyleNamed",
+          "selectAll",
+          "setStyle",
+          "setMonoFont",
+          "setHorizResizable",
+          "setNoWrap",
+          "readText",
+          "adjustWindow"
+        ],
+        "mergeRun@785": [
+          "run_match",
+          "printf"
+        ],
+        "mouseDown@1407": [
+          "followLink"
+        ],
+        "newAnchor@83": [
+          "page_width",
+          "newFrame",
+          "printf",
+          "setMonoFont",
+          "setDelegate",
+          "setNode"
+        ],
+        "next_input_block@1147": [],
+        "nodeAnchor@368": [],
+        "page_width@62": [
+          "printInfo",
+          "paperRect",
+          "getMarginLeft"
+        ],
+        "paste@1568": [
+          "printf",
+          "HTStyleForRun"
+        ],
+        "readRichText@1086": [
+          "adjustWindow"
+        ],
+        "readText@1059": [
+          "setHorizResizable",
+          "setNoWrap",
+          "setFont",
+          "newFont",
+          "adjustWindow"
+        ],
+        "referenceAll@490": [],
+        "referenceSelected@419": [
+          "HTStyleNew",
+          "anchorSelected",
+          "isEditable",
+          "setDocEdited",
+          "anchor",
+          "applyStyle",
+          "printf",
+          "textDidChange"
+        ],
+        "replaceSel@1037": [
+          "apply",
+          "strlen"
+        ],
+        "run_match@767": [],
+        "selectAnchor@503": [
+          "makeKeyAndOrderFront",
+          "setSel",
+          "scrollSelToVisible",
+          "printf"
+        ],
+        "selectUnstyled@589": [
+          "HTStyleForParagraph",
+          "setSel"
+        ],
+        "selectionStyle@1019": [
+          "HTStyleForRun"
+        ],
+        "setFormat@119": [],
+        "setTitle@573": [],
+        "setupWindow@309": [
+          "page_width",
+          "getFrameSize",
+          "newContent",
+          "setDelegate",
+          "makeKeyAndOrderFront",
+          "setBackgroundGray",
+          "newFrame",
+          "setVertScrollerRequired",
+          "setHorizScrollerRequired",
+          "setContentView",
+          "free",
+          "setDocView",
+          "setOpaque",
+          "setVertResizable",
+          "setHorizResizable",
+          "setMinSize",
+          "setMaxSize",
+          "notifyAncestorWhenFrameChanged",
+          "display"
+        ],
+        "startOfParagraph@702": [],
+        "start_input@1140": [],
+        "unlinkSelection@476": [
+          "HTStyleNew",
+          "isEditable",
+          "setDocEdited",
+          "applyStyle",
+          "free"
+        ],
+        "updateStyle@663": [
+          "apply",
+          "calcLine",
+          "display"
+        ],
+        "willChange@640": [],
+        "windowDidBecomeMain@1112": [
+          "hyperTextDidBecomeMain"
+        ],
+        "windowWillClose@1099": [
+          "isDocEdited",
+          "NXRunAlertPanel",
+          "title",
+          "HTSave"
+        ]
+      },
+      "objective-c/worldwideweb/TcpAccess.m": {
+        "accessName@35": [
+          "newAnchor",
+          "setupWindow",
+          "window",
+          "setTitle",
+          "setEditable",
+          "HTTP_Get",
+          "NXOpenFile",
+          "readText",
+          "readSGML",
+          "printf",
+          "NXClose",
+          "close"
+        ],
+        "loadAnchor@92": [
+          "printf",
+          "node",
+          "accessName",
+          "address"
+        ],
+        "name@27": []
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "objective-c"
+}

@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "powershell/PowerToys": {
+      "powershell/PowerToys/BuildSparsePackage.ps1": [
+        "import:powershell/core/Microsoft.PowerShell.Security.psd1"
+      ]
+    },
+    "powershell/core": {
+      "powershell/core/PowerShell__build.psm1": [
+        "fcall:powershell/core/RegisterManifest.ps1"
+      ],
+      "powershell/core/build.psm1": [
+        "fcall:powershell/core/RegisterManifest.ps1"
+      ],
+      "powershell/core/ci.psm1": [
+        "fcall:powershell/core/packaging.psm1"
+      ],
+      "powershell/core/ciModule.Tests.ps1": [
+        "import:powershell/core/ci.psm1"
+      ],
+      "powershell/core/packaging.psm1": [
+        "fcall:powershell/core/RegisterManifest.ps1",
+        "import:fsharp/giraffe_web/Xml.fs",
+        "import:powershell/core/build.psm1"
+      ],
+      "powershell/core/packaging.tests.ps1": [
+        "import:powershell/core/build.psm1",
+        "import:powershell/core/packaging.psm1"
+      ],
+      "powershell/core/process-pester-results.ps1": [
+        "import:powershell/core/build.psm1"
+      ]
+    },
+    "powershell/roslyn": {
+      "powershell/roslyn/build.ps1": [
+        "fcall:powershell/roslyn/build-utils-win.ps1",
+        "fcall:powershell/roslyn/build-utils.ps1"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "powershell"
+}

@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "m4": {
+      "m4/SOURCES.md": "SOURCES.md"
+    },
+    "m4/curl": {
+      "m4/curl/COPYING": "COPYING",
+      "m4/curl/configure.ac": "configure.ac"
+    },
+    "m4/curl/m4": {
+      "m4/curl/m4/curl-confopts.m4": "curl-confopts.m4",
+      "m4/curl/m4/curl-mbedtls.m4": "curl-mbedtls.m4",
+      "m4/curl/m4/curl-sysconfig.m4": "curl-sysconfig.m4",
+      "m4/curl/m4/xc-am-iface.m4": "xc-am-iface.m4",
+      "m4/curl/m4/zz40-xc-ovr.m4": "zz40-xc-ovr.m4"
+    },
+    "m4/gnucobol": {
+      "m4/gnucobol/COPYING": "COPYING",
+      "m4/gnucobol/configure.ac": "configure.ac"
+    },
+    "m4/gnupg_m4": {
+      "m4/gnupg_m4/COPYING": "COPYING",
+      "m4/gnupg_m4/gpg-error.m4": "gpg-error.m4",
+      "m4/gnupg_m4/ksba.m4": "ksba.m4",
+      "m4/gnupg_m4/ldap.m4": "ldap.m4",
+      "m4/gnupg_m4/libassuan.m4": "libassuan.m4",
+      "m4/gnupg_m4/libgcrypt.m4": "libgcrypt.m4",
+      "m4/gnupg_m4/npth.m4": "npth.m4",
+      "m4/gnupg_m4/ntbtls.m4": "ntbtls.m4",
+      "m4/gnupg_m4/readline.m4": "readline.m4",
+      "m4/gnupg_m4/socklen.m4": "socklen.m4"
+    },
+    "m4/libffi_racket": {
+      "m4/libffi_racket/acinclude.m4": "acinclude.m4",
+      "m4/libffi_racket/configure.ac": "configure.ac"
+    },
+    "m4/nasm_autoconf_macros": {
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4": "autoconf_m4_pa_add_flags.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_arg_bool.m4": "autoconf_m4_pa_arg_bool.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_attribute_syntax.m4": "autoconf_m4_pa_attribute_syntax.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_c_typeof.m4": "autoconf_m4_pa_c_typeof.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_cross_compile.m4": "autoconf_m4_pa_cross_compile.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_csym.m4": "autoconf_m4_pa_csym.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_endian.m4": "autoconf_m4_pa_endian.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_flags.m4": "autoconf_m4_pa_find_flags.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4": "autoconf_m4_pa_find_func.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_func_attribute.m4": "autoconf_m4_pa_func_attribute.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4": "autoconf_m4_pa_have_func.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_flagvar.m4": "autoconf_m4_pa_lang_flagvar.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_foreach.m4": "autoconf_m4_pa_lang_foreach.m4",
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_libext.m4": "autoconf_m4_pa_libext.m4",
+      "m4/nasm_autoconf_macros/configure.ac": "configure.ac"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "m4"
+}

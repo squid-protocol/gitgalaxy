@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "typescript": {
+      "typescript/SOURCES.md": "Unknown Architect"
+    },
+    "typescript/angular_zonejs_mocha": {
+      "typescript/angular_zonejs_mocha/mocha.ts": "Unknown Architect"
+    },
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/asconfig.json": "Unknown Architect",
+      "typescript/assemblyscript/ast.ts": "Unknown Architect",
+      "typescript/assemblyscript/builtins.ts": "Unknown Architect",
+      "typescript/assemblyscript/compiler.ts": "Unknown Architect",
+      "typescript/assemblyscript/package.json": "Unknown Architect",
+      "typescript/assemblyscript/parser.ts": "Unknown Architect"
+    },
+    "typescript/effect_ai_anthropic": {
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "Unknown Architect"
+    },
+    "typescript/excalibur_math": {
+      "typescript/excalibur_math/LICENSE.md": "Unknown Architect",
+      "typescript/excalibur_math/collision_colliders_separating-axis.ts": "Unknown Architect",
+      "typescript/excalibur_math/math_ray.ts": "Unknown Architect"
+    },
+    "typescript/excalidraw_text_wrapping": {
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": "Unknown Architect"
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": "Unknown Architect",
+      "typescript/fp-ts/HKT.ts": "Unknown Architect",
+      "typescript/fp-ts/TaskEither.ts": "Unknown Architect",
+      "typescript/fp-ts/package.json": "Unknown Architect",
+      "typescript/fp-ts/pipeable.ts": "Unknown Architect"
+    },
+    "typescript/nx_util_ai": {
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": "Unknown Architect",
+      "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": "Unknown Architect"
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": "Unknown Architect"
+    },
+    "typescript/playwright": {
+      "typescript/playwright/NOTICE": "Unknown Architect",
+      "typescript/playwright/README.md": "Unknown Architect",
+      "typescript/playwright/SECURITY.md": "Unknown Architect",
+      "typescript/playwright/SUPPORT.md": "Unknown Architect",
+      "typescript/playwright/api.ts": "Unknown Architect",
+      "typescript/playwright/bidiConnection.ts": "Unknown Architect",
+      "typescript/playwright/connection.ts": "Unknown Architect",
+      "typescript/playwright/crConnection.ts": "Unknown Architect",
+      "typescript/playwright/dispatcher.ts": "Unknown Architect",
+      "typescript/playwright/frames.ts": "Unknown Architect",
+      "typescript/playwright/protocol.ts": "Unknown Architect"
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/LICENSE.txt": "Unknown Architect",
+      "typescript/typescript_compiler/binder.ts": "Unknown Architect",
+      "typescript/typescript_compiler/checker.ts": "Unknown Architect",
+      "typescript/typescript_compiler/emitter.ts": "Unknown Architect",
+      "typescript/typescript_compiler/package.json": "Unknown Architect",
+      "typescript/typescript_compiler/parser.ts": "Unknown Architect",
+      "typescript/typescript_compiler/types.ts": "Unknown Architect"
+    },
+    "typescript/vscode": {
+      "typescript/vscode/LICENSE.txt": "Unknown Architect",
+      "typescript/vscode/async.ts": "Unknown Architect",
+      "typescript/vscode/codeEditorWidget.ts": "Unknown Architect",
+      "typescript/vscode/eslint.config.js": "Unknown Architect",
+      "typescript/vscode/extHost.api.impl.ts": "Unknown Architect",
+      "typescript/vscode/gulpfile.vscode.ts": "Unknown Architect",
+      "typescript/vscode/instantiationService.ts": "Unknown Architect",
+      "typescript/vscode/ipc.ts": "Unknown Architect",
+      "typescript/vscode/lifecycle.ts": "Unknown Architect",
+      "typescript/vscode/package.json": "Unknown Architect",
+      "typescript/vscode/vscode.d.ts": "Unknown Architect"
+    },
+    "typescript/zod": {
+      "typescript/zod/package.json": "Unknown Architect",
+      "typescript/zod/tsconfig.json": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "typescript"
+}

@@ -1,0 +1,231 @@
+{
+  "groups": {
+    "haskell": {
+      "haskell/SOURCES.md": {}
+    },
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": {
+        "State Mutators": 1
+      },
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": {
+        "I/O & Config Routines": 4,
+        "State Mutators": 1,
+        "Type Conversions": 1
+      },
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": {
+        "Compute Cores": 1
+      },
+      "haskell/aeson_core/examples_src_Generic.hs": {
+        "Interface Declarations": 1
+      },
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": {
+        "Callbacks & Closures": 3,
+        "Generic / Templated Code": 6
+      },
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": {
+        "State Mutators": 3,
+        "Type Conversions": 1
+      },
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": {
+        "State Mutators": 3,
+        "Type Conversions": 1
+      },
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": {
+        "Parameter Forwarders": 1
+      },
+      "haskell/aeson_core/tests_DataFamilies_Instances.hs": {},
+      "haskell/aeson_core/tests_PropUtils.hs": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 10,
+        "Parameter Forwarders": 4,
+        "State Mutators": 12
+      },
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": {
+        "Parameter Forwarders": 1
+      },
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": {}
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/AUTHORS.md": {},
+      "haskell/pandoc/App.hs": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 1,
+        "Defensive Guards": 3,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 5
+      },
+      "haskell/pandoc/CONTRIBUTING.md": {},
+      "haskell/pandoc/COPYING.md": {},
+      "haskell/pandoc/COPYRIGHT": {},
+      "haskell/pandoc/Class.hs": {},
+      "haskell/pandoc/Filter.hs": {
+        "Callbacks & Closures": 1,
+        "Generic / Templated Code": 2,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2,
+        "State Mutators": 4
+      },
+      "haskell/pandoc/Options.hs": {
+        "Compute Cores": 6,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 1,
+        "State Mutators": 12
+      },
+      "haskell/pandoc/Pandoc.hs": {},
+      "haskell/pandoc/Parsing.hs": {},
+      "haskell/pandoc/Shared.hs": {
+        "Callbacks & Closures": 6,
+        "Compute Cores": 17,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 7,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 20,
+        "State Mutators": 47
+      }
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/COPYING.md": {},
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": {
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 8,
+        "State Mutators": 17
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": {
+        "Compute Cores": 1,
+        "Generic / Templated Code": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "State Mutators": 5,
+        "Type Conversions": 1
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 5,
+        "Defensive Guards": 3,
+        "Generic / Templated Code": 4,
+        "Parameter Forwarders": 4,
+        "State Mutators": 12,
+        "Type Conversions": 1
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": {
+        "Compute Cores": 8,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 2,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 4,
+        "State Mutators": 9
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": {
+        "Compute Cores": 4,
+        "Defensive Guards": 4,
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2,
+        "State Mutators": 1
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 6,
+        "Defensive Guards": 3,
+        "Generic / Templated Code": 4,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 8,
+        "State Mutators": 4
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 4,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 9,
+        "State Mutators": 13
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": {
+        "Compute Cores": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": {
+        "Callbacks & Closures": 11,
+        "Compute Cores": 16,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 2,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 5,
+        "State Mutators": 16
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 13,
+        "Defensive Guards": 2,
+        "Generic / Templated Code": 4,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 8,
+        "State Mutators": 7
+      }
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": {
+        "State Mutators": 1
+      },
+      "haskell/xmonad_core/src_XMonad.hs": {},
+      "haskell/xmonad_core/src_XMonad_Core.hs": {
+        "Callbacks & Closures": 11,
+        "Compute Cores": 5,
+        "Defensive Guards": 5,
+        "Generic / Templated Code": 12,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 4,
+        "State Mutators": 24
+      },
+      "haskell/xmonad_core/src_XMonad_Main.hs": {
+        "Compute Cores": 2,
+        "Defensive Guards": 2,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 5,
+        "State Mutators": 3,
+        "Type Conversions": 1
+      },
+      "haskell/xmonad_core/src_XMonad_Operations.hs": {
+        "Callbacks & Closures": 25,
+        "Compute Cores": 6,
+        "Defensive Guards": 2,
+        "Generic / Templated Code": 4,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 8,
+        "State Mutators": 9,
+        "Type Conversions": 10
+      },
+      "haskell/xmonad_core/tests_Instances.hs": {
+        "Parameter Forwarders": 2
+      },
+      "haskell/xmonad_core/tests_Properties_Delete.hs": {},
+      "haskell/xmonad_core/tests_Properties_Floating.hs": {},
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": {
+        "Callbacks & Closures": 1
+      },
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": {},
+      "haskell/xmonad_core/tests_Properties_Screen.hs": {},
+      "haskell/xmonad_core/tests_Properties_Stack.hs": {
+        "State Mutators": 2
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "haskell"
+}

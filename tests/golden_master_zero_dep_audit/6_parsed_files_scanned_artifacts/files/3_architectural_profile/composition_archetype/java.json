@@ -1,0 +1,34 @@
+{
+  "groups": {
+    "java": {
+      "java/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "java/flutter_android_editing_tests": {
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": "Large Core Modules (3)"
+    },
+    "java/jenkins_cli": {
+      "java/jenkins_cli/LICENSE.txt": "Data / Markup / Trivial",
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": "Declarative / Non-Code"
+    },
+    "java/selenium_grid_session_queue": {
+      "java/selenium_grid_session_queue/NOTICE": "Data / Markup / Trivial",
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": "Generic / Templated Code Files"
+    },
+    "java/springboot": {
+      "java/springboot/AutoConfigurationImportSelector.java": "Encapsulated Accessors Files",
+      "java/springboot/Binder.java": "Generic / Templated Code Files",
+      "java/springboot/JarLauncher.java": "Declarative / Non-Code",
+      "java/springboot/LICENSE.txt": "Data / Markup / Trivial",
+      "java/springboot/OnClassCondition.java": "Encapsulated Accessors Files",
+      "java/springboot/ServletWebServerApplicationContext.java": "Encapsulated Accessors Files",
+      "java/springboot/SpringApplication.java": "Large Core Modules (3)",
+      "java/springboot/WebMvcAutoConfiguration.java": "Encapsulated Accessors Files"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "java"
+}

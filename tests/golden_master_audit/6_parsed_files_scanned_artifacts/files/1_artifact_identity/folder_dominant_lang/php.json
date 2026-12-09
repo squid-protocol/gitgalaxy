@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": "markdown"
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": "php",
+      "php/guzzle/CurlFactory.php": "php",
+      "php/guzzle/CurlMultiHandler.php": "php",
+      "php/guzzle/Middleware.php": "php",
+      "php/guzzle/Pool.php": "php",
+      "php/guzzle/RequestException.php": "php",
+      "php/guzzle/StreamHandler.php": "php"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": "php",
+      "php/laravel_core/BladeCompiler.php": "php",
+      "php/laravel_core/Collection.php": "php",
+      "php/laravel_core/Container.php": "php",
+      "php/laravel_core/Facade.php": "php",
+      "php/laravel_core/LICENSE.md": "php",
+      "php/laravel_core/Model.php": "php",
+      "php/laravel_core/Router.php": "php"
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": "php",
+      "php/laravel_validation_rules/LICENSE.md": "php"
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": "php",
+      "php/magento2/AbstractModel.php": "php",
+      "php/magento2/Application.php": "php",
+      "php/magento2/Http.php": "php",
+      "php/magento2/Interceptor.php": "php",
+      "php/magento2/LICENSE.txt": "php",
+      "php/magento2/Mysql.php": "php",
+      "php/magento2/ObjectManager.php": "php"
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": "php",
+      "php/symfony/ContainerBuilder.php": "php",
+      "php/symfony/EventDispatcher.php": "php",
+      "php/symfony/HttpKernel.php": "php",
+      "php/symfony/Parser.php": "php",
+      "php/symfony/Request.php": "php",
+      "php/symfony/Router.php": "php"
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": "php"
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": "php",
+      "php/wordpress/class-wp-query.php": "php",
+      "php/wordpress/formatting.php": "php",
+      "php/wordpress/functions.php": "php",
+      "php/wordpress/license.txt": "php",
+      "php/wordpress/plugin.php": "php",
+      "php/wordpress/wp-login.php": "php",
+      "php/wordpress/wp-settings.php": "php"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Folder Dominant Lang"
+  ],
+  "shard": "php"
+}

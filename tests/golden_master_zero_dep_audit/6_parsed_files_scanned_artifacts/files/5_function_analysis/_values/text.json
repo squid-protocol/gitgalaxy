@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "text": {
+      "text/SOURCES.md": []
+    },
+    "text/baseline": {
+      "text/baseline/control-readme.md": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "text"
+}

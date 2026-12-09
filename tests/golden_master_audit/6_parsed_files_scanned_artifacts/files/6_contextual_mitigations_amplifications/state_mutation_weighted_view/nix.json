@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": 3
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "nix"
+}

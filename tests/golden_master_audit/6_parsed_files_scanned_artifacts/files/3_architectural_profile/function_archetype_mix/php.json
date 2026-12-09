@@ -1,0 +1,315 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": {}
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": {
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 4,
+        "Stateful Encapsulated Methods": 4
+      },
+      "php/guzzle/CurlFactory.php": {
+        "Compute Cores": 1,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 11
+      },
+      "php/guzzle/CurlMultiHandler.php": {
+        "Compute Cores": 1,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 2,
+        "Stateful Encapsulated Methods": 4,
+        "Type Conversions": 1
+      },
+      "php/guzzle/Middleware.php": {
+        "Callbacks & Closures": 4,
+        "Compute Cores": 1,
+        "Defensive Guards": 2,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 1
+      },
+      "php/guzzle/Pool.php": {
+        "Defensive Guards": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "php/guzzle/RequestException.php": {
+        "Defensive Guards": 1,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 2
+      },
+      "php/guzzle/StreamHandler.php": {
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 2,
+        "Many-Argument Workhorses": 1,
+        "Stateful Encapsulated Methods": 15
+      }
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 6,
+        "Defensive Guards": 11,
+        "Encapsulated Accessors": 5,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 27,
+        "Parameter Forwarders": 41,
+        "Stateful Encapsulated Methods": 4,
+        "Type Conversions": 5
+      },
+      "php/laravel_core/BladeCompiler.php": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 4,
+        "Defensive Guards": 5,
+        "Encapsulated Accessors": 8,
+        "Interface Declarations": 11,
+        "Parameter Forwarders": 11,
+        "Stateful Encapsulated Methods": 10
+      },
+      "php/laravel_core/Collection.php": {
+        "Annotated & Test Methods": 1,
+        "Callbacks & Closures": 2,
+        "Compute Cores": 14,
+        "Defensive Guards": 21,
+        "Encapsulated Accessors": 2,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 12,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 59,
+        "Type Conversions": 1
+      },
+      "php/laravel_core/Container.php": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 3,
+        "Defensive Guards": 18,
+        "Encapsulated Accessors": 14,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 25,
+        "Stateful Encapsulated Methods": 17
+      },
+      "php/laravel_core/Facade.php": {
+        "Callbacks & Closures": 2,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 5,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 6,
+        "Parameter Forwarders": 2,
+        "Stateful Encapsulated Methods": 1
+      },
+      "php/laravel_core/LICENSE.md": {},
+      "php/laravel_core/Model.php": {
+        "Callbacks & Closures": 11,
+        "Compute Cores": 5,
+        "Defensive Guards": 16,
+        "Encapsulated Accessors": 22,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 32,
+        "Parameter Forwarders": 61,
+        "Stateful Encapsulated Methods": 11,
+        "Type Conversions": 2
+      },
+      "php/laravel_core/Router.php": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 8,
+        "Defensive Guards": 10,
+        "Encapsulated Accessors": 8,
+        "Interface Declarations": 10,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 42,
+        "Stateful Encapsulated Methods": 7,
+        "Type Conversions": 3
+      }
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 3
+      },
+      "php/laravel_validation_rules/LICENSE.md": {}
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 3,
+        "Defensive Guards": 7,
+        "Encapsulated Accessors": 8,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 9,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 19,
+        "Stateful Encapsulated Methods": 3,
+        "Type Conversions": 2
+      },
+      "php/magento2/AbstractModel.php": {
+        "Compute Cores": 1,
+        "Defensive Guards": 6,
+        "Encapsulated Accessors": 11,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 19,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 8,
+        "Stateful Encapsulated Methods": 5,
+        "Type Conversions": 3
+      },
+      "php/magento2/Application.php": {
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "php/magento2/Http.php": {
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "php/magento2/Interceptor.php": {
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1
+      },
+      "php/magento2/LICENSE.txt": {},
+      "php/magento2/Mysql.php": {
+        "Compute Cores": 20,
+        "Defensive Guards": 23,
+        "Encapsulated Accessors": 8,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 10,
+        "Many-Argument Workhorses": 19,
+        "Parameter Forwarders": 33,
+        "Stateful Encapsulated Methods": 26
+      },
+      "php/magento2/ObjectManager.php": {
+        "Defensive Guards": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 3
+      }
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": {
+        "Compute Cores": 6,
+        "Defensive Guards": 11,
+        "Encapsulated Accessors": 7,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 10,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 14,
+        "Stateful Encapsulated Methods": 6
+      },
+      "php/symfony/ContainerBuilder.php": {
+        "Compute Cores": 6,
+        "Defensive Guards": 29,
+        "Interface Declarations": 14,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 18,
+        "Stateful Encapsulated Methods": 6,
+        "Type Conversions": 1
+      },
+      "php/symfony/EventDispatcher.php": {
+        "Compute Cores": 1,
+        "Defensive Guards": 6,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1,
+        "Stateful Encapsulated Methods": 3
+      },
+      "php/symfony/HttpKernel.php": {
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 1,
+        "Many-Argument Workhorses": 1,
+        "Stateful Encapsulated Methods": 4
+      },
+      "php/symfony/Parser.php": {
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2,
+        "Stateful Encapsulated Methods": 3
+      },
+      "php/symfony/Request.php": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 5,
+        "Defensive Guards": 22,
+        "Encapsulated Accessors": 4,
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 32,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 9,
+        "Stateful Encapsulated Methods": 9,
+        "Type Conversions": 1
+      },
+      "php/symfony/Router.php": {
+        "Compute Cores": 1,
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 3,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 6,
+        "Stateful Encapsulated Methods": 2
+      }
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": {}
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": {},
+      "php/wordpress/class-wp-query.php": {
+        "Compute Cores": 6,
+        "Defensive Guards": 6,
+        "I/O & Config Routines": 10,
+        "Interface Declarations": 9,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 6,
+        "Stateful Encapsulated Methods": 3,
+        "Type Conversions": 23
+      },
+      "php/wordpress/formatting.php": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 42,
+        "Defensive Guards": 8,
+        "I/O & Config Routines": 13,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 24,
+        "Parameter Forwarders": 23,
+        "Type Conversions": 6
+      },
+      "php/wordpress/functions.php": {
+        "Annotated & Test Methods": 1,
+        "Compute Cores": 50,
+        "Defensive Guards": 26,
+        "I/O & Config Routines": 48,
+        "Interface Declarations": 18,
+        "Many-Argument Workhorses": 49,
+        "Parameter Forwarders": 12,
+        "Type Conversions": 10
+      },
+      "php/wordpress/license.txt": {},
+      "php/wordpress/plugin.php": {
+        "Compute Cores": 2,
+        "Defensive Guards": 8,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 7,
+        "Parameter Forwarders": 10
+      },
+      "php/wordpress/wp-login.php": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 1
+      },
+      "php/wordpress/wp-settings.php": {}
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "php"
+}

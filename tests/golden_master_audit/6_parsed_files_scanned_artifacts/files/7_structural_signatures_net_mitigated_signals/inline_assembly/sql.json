@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "sql": {
+      "sql/SOURCES.md": 0
+    },
+    "sql/baseline": {
+      "sql/baseline/schema.php": 0
+    },
+    "sql/mediawiki_mysql": {
+      "sql/mediawiki_mysql/COPYING": 0,
+      "sql/mediawiki_mysql/blobs.sql": 0
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/COPYING": 0,
+      "sql/mediawiki_postgresql/tables.sql": 0
+    },
+    "sql/spamassassin_mysql": {
+      "sql/spamassassin_mysql/NOTICE": 0,
+      "sql/spamassassin_mysql/neural_mysql.sql": 0
+    },
+    "sql/sqlite": {
+      "sql/sqlite/000-mandelbrot.sql": 0,
+      "sql/sqlite/001-sudoku.sql": 0,
+      "sql/sqlite/LICENSE.md": 0,
+      "sql/sqlite/dotcmd01.sql": 0
+    },
+    "sql/sqlmap_postgresql": {
+      "sql/sqlmap_postgresql/dns_request.sql": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Inline Assembly"
+  ],
+  "shard": "sql"
+}

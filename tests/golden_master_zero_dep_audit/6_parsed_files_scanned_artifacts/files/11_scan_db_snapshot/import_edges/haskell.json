@@ -1,0 +1,136 @@
+{
+  "groups": {
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": [
+        "import:haskell/pandoc/Options.hs"
+      ],
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": [
+        "import:fsharp/giraffe_web/Json.fs"
+      ],
+      "haskell/aeson_core/examples_src_Generic.hs": [
+        "fcall:haskell/aeson_core/src_Data_Aeson_Decoding.hs"
+      ],
+      "haskell/aeson_core/tests_PropUtils.hs": [
+        "fcall:haskell/aeson_core/src_Data_Aeson_Decoding.hs"
+      ]
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/App.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
+        "import:haskell/pandoc/Filter.hs",
+        "import:haskell/pandoc/Pandoc.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc/Filter.hs": [
+        "import:haskell/pandoc/Class.hs"
+      ],
+      "haskell/pandoc/Pandoc.hs": [
+        "import:haskell/pandoc/Class.hs",
+        "import:haskell/pandoc/Options.hs"
+      ],
+      "haskell/pandoc/Shared.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs",
+        "import:haskell/pandoc/Pandoc.hs"
+      ]
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": [
+        "fcall:haskell/xmonad_core/tests_Properties_Stack.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "import:haskell/pandoc/Class.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs",
+        "import:perl/spamassassin/HTML.pm"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": [
+        "fcall:haskell/xmonad_core/src_XMonad_Operations.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": [
+        "fcall:haskell/aeson_core/src_Data_Aeson_Decoding.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
+        "import:haskell/pandoc/Options.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Operations.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ],
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Operations.hs",
+        "import:haskell/pandoc/Options.hs",
+        "import:haskell/pandoc/Shared.hs"
+      ]
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": [
+        "fcall:haskell/xmonad_core/src_XMonad_Main.hs"
+      ],
+      "haskell/xmonad_core/src_XMonad.hs": [
+        "import:haskell/xmonad_core/Main.hs"
+      ],
+      "haskell/xmonad_core/src_XMonad_Core.hs": [
+        "fcall:haskell/aeson_core/src_Data_Aeson_Parser_Time.hs",
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Operations.hs",
+        "fcall:haskell/xmonad_core/tests_Properties_Stack.hs",
+        "import:haskell/pandoc/Class.hs"
+      ],
+      "haskell/xmonad_core/src_XMonad_Main.hs": [
+        "fcall:haskell/xmonad_core/src_XMonad_Core.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Operations.hs",
+        "fcall:haskell/xmonad_core/tests_Properties_GreedyView.hs"
+      ],
+      "haskell/xmonad_core/src_XMonad_Operations.hs": [
+        "fcall:haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Core.hs",
+        "fcall:haskell/xmonad_core/src_XMonad_Main.hs",
+        "fcall:haskell/xmonad_core/tests_Properties_GreedyView.hs"
+      ],
+      "haskell/xmonad_core/tests_Properties_Stack.hs": [
+        "import:solidity/openzeppelin/Proxy.sol"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "haskell"
+}

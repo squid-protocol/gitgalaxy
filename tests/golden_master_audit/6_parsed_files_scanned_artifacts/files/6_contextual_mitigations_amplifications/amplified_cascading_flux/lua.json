@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/all.lua": "19 instances",
+      "lua/cosmopolitan/api.lua": "44 instances",
+      "lua/cosmopolitan/attrib.lua": "17 instances",
+      "lua/cosmopolitan/big.lua": "5 instances",
+      "lua/cosmopolitan/binarytrees.lua": "4 instances",
+      "lua/cosmopolitan/bitwise.lua": "2 instances",
+      "lua/cosmopolitan/bwcoercion.lua": "2 instances",
+      "lua/cosmopolitan/calls.lua": "21 instances",
+      "lua/cosmopolitan/closure.lua": "26 instances",
+      "lua/cosmopolitan/code.lua": "6 instances",
+      "lua/cosmopolitan/constructs.lua": "30 instances",
+      "lua/cosmopolitan/coroutine.lua": "36 instances",
+      "lua/cosmopolitan/cstack.lua": "4 instances",
+      "lua/cosmopolitan/db.lua": "44 instances",
+      "lua/cosmopolitan/errors.lua": "21 instances",
+      "lua/cosmopolitan/events.lua": "37 instances",
+      "lua/cosmopolitan/fetch.lua": "1 instances",
+      "lua/cosmopolitan/files.lua": "26 instances",
+      "lua/cosmopolitan/gc.lua": "71 instances",
+      "lua/cosmopolitan/gengc.lua": "1 instances",
+      "lua/cosmopolitan/goto.lua": "10 instances",
+      "lua/cosmopolitan/heavy.lua": "5 instances",
+      "lua/cosmopolitan/hitcounter.lua": "2 instances",
+      "lua/cosmopolitan/literals.lua": "2 instances",
+      "lua/cosmopolitan/locals.lua": "12 instances",
+      "lua/cosmopolitan/main.lua": "6 instances",
+      "lua/cosmopolitan/math.lua": "26 instances",
+      "lua/cosmopolitan/maxmind.lua": "8 instances",
+      "lua/cosmopolitan/nextvar.lua": "104 instances",
+      "lua/cosmopolitan/pm.lua": "20 instances",
+      "lua/cosmopolitan/redbean-form.lua": "3 instances",
+      "lua/cosmopolitan/sort.lua": "25 instances",
+      "lua/cosmopolitan/strings.lua": "2 instances",
+      "lua/cosmopolitan/tpack.lua": "1 instances",
+      "lua/cosmopolitan/tracegc.lua": "3 instances"
+    },
+    "lua/darwin-xnu": {
+      "lua/darwin-xnu/benchmark.lua": "4 instances",
+      "lua/darwin-xnu/bridgetime.lua": "11 instances",
+      "lua/darwin-xnu/fault_throughput.lua": "2 instances",
+      "lua/darwin-xnu/kqtrace.lua": "16 instances",
+      "lua/darwin-xnu/perf_madvise.lua": "3 instances",
+      "lua/darwin-xnu/wqtrace.lua": "25 instances"
+    },
+    "lua/freebsd-src": {
+      "lua/freebsd-src/cli.lua": "20 instances",
+      "lua/freebsd-src/color.lua": "6 instances",
+      "lua/freebsd-src/config.lua": "69 instances",
+      "lua/freebsd-src/core.lua": "46 instances",
+      "lua/freebsd-src/drawer.lua": "49 instances",
+      "lua/freebsd-src/hook.lua": "1 instances",
+      "lua/freebsd-src/menu.lua": "35 instances",
+      "lua/freebsd-src/password.lua": "3 instances"
+    },
+    "lua/pandoc": {
+      "lua/pandoc/bytestring.lua": "1 instances",
+      "lua/pandoc/count_words.lua": "9 instances",
+      "lua/pandoc/creole.lua": "4 instances",
+      "lua/pandoc/extract-changes.lua": "4 instances",
+      "lua/pandoc/inlines-filter.lua": "1 instances",
+      "lua/pandoc/manfilter.lua": "1 instances",
+      "lua/pandoc/markdown-reader.lua": "1 instances",
+      "lua/pandoc/math.lua": "2 instances",
+      "lua/pandoc/pandoc-mediabag.lua": "1 instances",
+      "lua/pandoc/sample.lua": "9 instances"
+    },
+    "lua/redis": {
+      "lua/redis/bisect.lua": "2 instances",
+      "lua/redis/cf.lua": "1 instances",
+      "lua/redis/factorial.lua": "2 instances",
+      "lua/redis/fib.lua": "3 instances",
+      "lua/redis/life.lua": "9 instances",
+      "lua/redis/sieve.lua": "3 instances",
+      "lua/redis/sort.lua": "7 instances",
+      "lua/redis/strict.lua": "5 instances",
+      "lua/redis/trace-calls.lua": "4 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "lua"
+}

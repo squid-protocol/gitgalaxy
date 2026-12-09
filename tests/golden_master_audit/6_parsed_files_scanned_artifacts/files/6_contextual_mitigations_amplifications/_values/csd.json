@@ -1,0 +1,28 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": "None Detected"
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": "None Detected",
+      "csd/carddemo/CRDDEMO2.csd": "None Detected",
+      "csd/carddemo/CRDDEMOD.csd": "None Detected",
+      "csd/carddemo/CRDDEMOM.csd": "None Detected",
+      "csd/carddemo/NOTICE": "None Detected",
+      "csd/carddemo/PROVENANCE.md": "None Detected"
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": "None Detected",
+      "csd/cbsa/PROVENANCE.md": "None Detected"
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": "None Detected",
+      "csd/z_sms_gateway/ZSMSCSD.csd": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "csd"
+}

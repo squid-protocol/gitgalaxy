@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "sql": {
+      "sql/SOURCES.md": "None Detected"
+    },
+    "sql/mediawiki_mysql": {
+      "sql/mediawiki_mysql/COPYING": "None Detected",
+      "sql/mediawiki_mysql/blobs.sql": "None Detected"
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/COPYING": "None Detected"
+    },
+    "sql/spamassassin_mysql": {
+      "sql/spamassassin_mysql/NOTICE": "None Detected",
+      "sql/spamassassin_mysql/neural_mysql.sql": "None Detected"
+    },
+    "sql/sqlite": {
+      "sql/sqlite/000-mandelbrot.sql": "None Detected",
+      "sql/sqlite/001-sudoku.sql": "None Detected",
+      "sql/sqlite/LICENSE.md": "None Detected",
+      "sql/sqlite/dotcmd01.sql": "None Detected"
+    },
+    "sql/sqlmap_postgresql": {
+      "sql/sqlmap_postgresql/dns_request.sql": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "sql"
+}

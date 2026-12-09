@@ -1,0 +1,89 @@
+{
+  "groups": {
+    "hcl": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "hcl/SOURCES.md"
+      ]
+    },
+    "hcl/terraform_aws_vpc": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.78%",
+        "Commented Logic Exposure": "0.44%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "52.18%",
+        "Error & Exception Exposure": "1.68%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "24.58%",
+        "Testing Exposure": "17.87%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1060.42,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Unclassified": "23.3%",
+        "file_cluster_11": "53.3%",
+        "file_cluster_2": "23.3%"
+      },
+      "File Count": 30,
+      "Files": [
+        "hcl/terraform_aws_vpc/examples_block-public-access_main.tf",
+        "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf",
+        "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf",
+        "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf",
+        "hcl/terraform_aws_vpc/examples_complete_main.tf",
+        "hcl/terraform_aws_vpc/examples_complete_outputs.tf",
+        "hcl/terraform_aws_vpc/examples_complete_variables.tf",
+        "hcl/terraform_aws_vpc/examples_complete_versions.tf",
+        "hcl/terraform_aws_vpc/examples_flow-log_main.tf",
+        "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf",
+        "hcl/terraform_aws_vpc/examples_flow-log_variables.tf",
+        "hcl/terraform_aws_vpc/examples_flow-log_versions.tf",
+        "hcl/terraform_aws_vpc/examples_ipam_main.tf",
+        "hcl/terraform_aws_vpc/examples_ipam_outputs.tf",
+        "hcl/terraform_aws_vpc/examples_ipam_variables.tf",
+        "hcl/terraform_aws_vpc/examples_ipam_versions.tf",
+        "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf",
+        "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf",
+        "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf",
+        "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf",
+        "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf",
+        "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf",
+        "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf",
+        "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf",
+        "hcl/terraform_aws_vpc/examples_issues_main.tf",
+        "hcl/terraform_aws_vpc/examples_issues_outputs.tf",
+        "hcl/terraform_aws_vpc/examples_issues_variables.tf",
+        "hcl/terraform_aws_vpc/examples_issues_versions.tf",
+        "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf",
+        "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "hcl"
+}

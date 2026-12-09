@@ -1,0 +1,26 @@
+{
+  "items": {
+    "postgresql/SOURCES.md": "130a55a92d42",
+    "postgresql/pgvector_extension/vector--0.1.0--0.1.1.sql": "ec5e7d4d786a",
+    "postgresql/pgvector_extension/vector--0.1.1--0.1.3.sql": "c2c2b3d0d1a4",
+    "postgresql/pgvector_extension/vector--0.1.3--0.1.4.sql": "8508d953fe1d",
+    "postgresql/pgvector_extension/vector--0.1.4--0.1.5.sql": "dde98923cb86",
+    "postgresql/pgvector_extension/vector--0.1.5--0.1.6.sql": "6188fb74f36b",
+    "postgresql/pgvector_extension/vector--0.1.6--0.1.7.sql": "f02e2d422ef6",
+    "postgresql/pgvector_extension/vector--0.1.7--0.1.8.sql": "9297d087214c",
+    "postgresql/pgvector_extension/vector--0.1.8--0.2.0.sql": "99a9d6353382",
+    "postgresql/pgvector_tests/cast.sql": "01bf353e6bc6",
+    "postgresql/pgvector_tests/halfvec.sql": "4cd98d8b1245",
+    "postgresql/pgvector_tests/hnsw_sparsevec.sql": "f9410f2120c3",
+    "postgresql/pgvector_tests/hnsw_vector.sql": "6c16361c6a37",
+    "postgresql/pgvector_tests/ivfflat_vector.sql": "2294a1246adf",
+    "postgresql/pgvector_tests/sparsevec.sql": "05271b5092ed",
+    "postgresql/pgvector_tests/vector_type.sql": "ffabd6bbdeee"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "postgresql"
+}

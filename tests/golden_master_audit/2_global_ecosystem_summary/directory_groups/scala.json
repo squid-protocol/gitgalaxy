@@ -1,0 +1,85 @@
+{
+  "items": {
+    "scala": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "scala/cobrix_scala": {
+      "avg_exposures": {
+        "api_exposure": 2.64,
+        "churn": 0.0,
+        "cognitive_load": 8.95,
+        "concurrency": 0.0,
+        "dead_code": 0.57,
+        "documentation": 37.15,
+        "safety_score": 38.8,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 28.49,
+        "tech_debt": 34.42,
+        "verification": 15.28
+      },
+      "file_count": 12,
+      "total_mass": 714.36
+    },
+    "scala/gradle_scala": {
+      "avg_exposures": {
+        "api_exposure": 2.88,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 50.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 23.28,
+        "verification": 2.07
+      },
+      "file_count": 10,
+      "total_mass": 80.82
+    },
+    "scala/kafka": {
+      "avg_exposures": {
+        "api_exposure": 4.85,
+        "churn": 0.0,
+        "cognitive_load": 13.01,
+        "concurrency": 0.0,
+        "dead_code": 0.69,
+        "documentation": 78.13,
+        "safety_score": 48.78,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 52.12,
+        "tech_debt": 42.58,
+        "verification": 57.83
+      },
+      "file_count": 7,
+      "total_mass": 5925.54
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "scala"
+}

@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECSNC.asm": [
+        {
+          "COMMAREA Length": "4",
+          "Form": "identifier",
+          "Line": 162,
+          "Operand": "Z_EXP",
+          "Target": null,
+          "Verb": "START TRANSID"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "10. Mainframe System Facts",
+    "Call Sites"
+  ],
+  "shard": "hlasm"
+}

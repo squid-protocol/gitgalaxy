@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": "Unknown Architect"
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": "Unknown Architect",
+      "csd/carddemo/CRDDEMO2.csd": "Unknown Architect",
+      "csd/carddemo/CRDDEMOD.csd": "Unknown Architect",
+      "csd/carddemo/CRDDEMOM.csd": "Unknown Architect",
+      "csd/carddemo/NOTICE": "Unknown Architect",
+      "csd/carddemo/PROVENANCE.md": "Unknown Architect"
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": "Unknown Architect",
+      "csd/cbsa/PROVENANCE.md": "Unknown Architect"
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": "Unknown Architect",
+      "csd/z_sms_gateway/ZSMSCSD.csd": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "csd"
+}

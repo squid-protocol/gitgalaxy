@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": "Neutral / No Indentation"
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": "Neutral / No Indentation",
+      "cpp/NVDA/__init__.py": "Tabs",
+      "cpp/NVDA/braille.py": "Tabs",
+      "cpp/NVDA/contributors.txt": "Neutral / No Indentation",
+      "cpp/NVDA/copying.txt": "Neutral / No Indentation",
+      "cpp/NVDA/core.py": "Tabs",
+      "cpp/NVDA/ensureuv.ps1": "Tabs",
+      "cpp/NVDA/espeak.py": "Tabs",
+      "cpp/NVDA/inProcess.cpp": "Tabs",
+      "cpp/NVDA/nvdaControllerInternal.cpp": "Tabs",
+      "cpp/NVDA/readme.md": "Neutral / No Indentation",
+      "cpp/NVDA/storage.cpp": "Tabs"
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": "Neutral / No Indentation",
+      "cpp/godot/DONORS.md": "Neutral / No Indentation",
+      "cpp/godot/LICENSE.txt": "Neutral / No Indentation",
+      "cpp/godot/editor_node.cpp": "Tabs",
+      "cpp/godot/editor_node.h": "Tabs",
+      "cpp/godot/gdscript_vm.cpp": "Tabs",
+      "cpp/godot/main.cpp": "Tabs",
+      "cpp/godot/main.h": "Tabs",
+      "cpp/godot/node.cpp": "Tabs",
+      "cpp/godot/node.h": "Tabs",
+      "cpp/godot/object.cpp": "Tabs",
+      "cpp/godot/object.h": "Tabs",
+      "cpp/godot/rendering_server_default.cpp": "Tabs",
+      "cpp/godot/rendering_server_default.h": "Tabs",
+      "cpp/godot/variant.cpp": "Tabs",
+      "cpp/godot/variant.h": "Tabs"
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": "Spaces",
+      "cpp/mlir/glob_lit_test.bzl": "Spaces",
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": "Spaces",
+      "cpp/mlir/mlir_graph_optimization_pass.cc": "Spaces",
+      "cpp/mlir/stablehlo.cc": "Neutral / No Indentation",
+      "cpp/mlir/tf_mlir_opt_main.cc": "Spaces",
+      "cpp/mlir/tf_tfl_translate.cc": "Spaces"
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": "Spaces",
+      "cpp/powertoys/FancyZones.h": "Spaces",
+      "cpp/powertoys/ImageResizerExt.cpp": "Spaces",
+      "cpp/powertoys/centralized_kb_hook.cpp": "Spaces",
+      "cpp/powertoys/logger.cpp": "Spaces",
+      "cpp/powertoys/main.cpp": "Spaces",
+      "cpp/powertoys/powertoy_module.h": "Spaces"
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "Spaces",
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "cpp"
+}

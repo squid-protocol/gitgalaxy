@@ -1,0 +1,226 @@
+{
+  "groups": {
+    "dart": {
+      "dart/SOURCES.md": {}
+    },
+    "dart/dart_sdk_analyzer": {
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_analysis_rule_analysis_rule.dart": {},
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_diagnostic_diagnostic.dart": {},
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_context_builder.dart": {
+        "Defensive Guards": 1
+      },
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": {
+        "Annotated & Test Methods": 4,
+        "Defensive Guards": 4,
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 4,
+        "State Mutators": 3
+      },
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": {
+        "Annotated & Test Methods": 4,
+        "Defensive Guards": 21,
+        "State Mutators": 2,
+        "Stateful Encapsulated Methods": 1,
+        "Type Conversions": 1
+      },
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": {
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 1,
+        "Stateful Encapsulated Methods": 3
+      },
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": {
+        "Defensive Guards": 7,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 5,
+        "State Mutators": 1
+      },
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": {
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": {
+        "Annotated & Test Methods": 5,
+        "Defensive Guards": 9,
+        "Generic / Templated Code": 6,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 2,
+        "State Mutators": 11
+      },
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": {
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "Stateful Encapsulated Methods": 2
+      },
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": {
+        "Defensive Guards": 2,
+        "Interface Declarations": 1,
+        "State Mutators": 1
+      },
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart": {
+        "Annotated & Test Methods": 1,
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 2,
+        "State Mutators": 1
+      }
+    },
+    "dart/dart_sdk_language_tests": {
+      "dart/dart_sdk_language_tests/tests_language_abstract_beats_arguments_test.dart": {
+        "State Mutators": 2
+      },
+      "dart/dart_sdk_language_tests/tests_language_class_modifiers_interface_interface_class_part_test.dart": {
+        "State Mutators": 1
+      },
+      "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": {
+        "Callbacks & Closures": 4,
+        "Interface Declarations": 3
+      },
+      "dart/dart_sdk_language_tests/tests_language_extension_methods_static_extension_import_test.dart": {
+        "State Mutators": 1
+      },
+      "dart/dart_sdk_language_tests/tests_language_identifier_built_in_identifier_test.dart": {
+        "Interface Declarations": 9,
+        "Parameter Forwarders": 4,
+        "State Mutators": 2
+      },
+      "dart/dart_sdk_language_tests/tests_language_invalid_returns_sync_invalid_return_00_test.dart": {
+        "Defensive Guards": 1,
+        "State Mutators": 1
+      },
+      "dart/dart_sdk_language_tests/tests_language_mixin_legacy_illegal_constructor_test.dart": {
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 2
+      },
+      "dart/dart_sdk_language_tests/tests_language_nonfunction_type_aliases_generic_usage_null_test.dart": {
+        "Generic / Templated Code": 7,
+        "Parameter Forwarders": 2,
+        "State Mutators": 3
+      },
+      "dart/dart_sdk_language_tests/tests_language_patterns_exhaustiveness_null_type_test.dart": {
+        "Compute Cores": 1,
+        "Interface Declarations": 5
+      },
+      "dart/dart_sdk_language_tests/tests_language_regress_regress18713_legacy_test.dart": {
+        "Annotated & Test Methods": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2
+      },
+      "dart/dart_sdk_language_tests/tests_language_setter_override_test.dart": {
+        "Interface Declarations": 2,
+        "State Mutators": 3
+      },
+      "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": {
+        "State Mutators": 2
+      }
+    },
+    "dart/flutter": {
+      "dart/flutter/editable_text.dart": {
+        "Annotated & Test Methods": 29,
+        "Callbacks & Closures": 2,
+        "Compute Cores": 9,
+        "Defensive Guards": 56,
+        "Encapsulated Accessors": 46,
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 18,
+        "Interface Declarations": 12,
+        "Many-Argument Workhorses": 8,
+        "State Mutators": 22,
+        "Stateful Encapsulated Methods": 40
+      },
+      "dart/flutter/events.dart": {
+        "Annotated & Test Methods": 52,
+        "Compute Cores": 2,
+        "Defensive Guards": 22,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 31,
+        "Parameter Forwarders": 4,
+        "State Mutators": 25
+      },
+      "dart/flutter/framework.dart": {
+        "Annotated & Test Methods": 51,
+        "Callbacks & Closures": 3,
+        "Defensive Guards": 98,
+        "Encapsulated Accessors": 48,
+        "Generic / Templated Code": 24,
+        "I/O & Config Routines": 6,
+        "Interface Declarations": 7,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 2,
+        "State Mutators": 46,
+        "Stateful Encapsulated Methods": 34,
+        "Type Conversions": 2
+      },
+      "dart/flutter/navigator.dart": {
+        "Annotated & Test Methods": 22,
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 90,
+        "Encapsulated Accessors": 31,
+        "Generic / Templated Code": 38,
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 16,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 7,
+        "State Mutators": 31,
+        "Stateful Encapsulated Methods": 24,
+        "Type Conversions": 2
+      },
+      "dart/flutter/object.dart": {
+        "Annotated & Test Methods": 17,
+        "Callbacks & Closures": 3,
+        "Compute Cores": 1,
+        "Defensive Guards": 94,
+        "Encapsulated Accessors": 56,
+        "Generic / Templated Code": 7,
+        "I/O & Config Routines": 20,
+        "Interface Declarations": 21,
+        "Many-Argument Workhorses": 9,
+        "Parameter Forwarders": 8,
+        "State Mutators": 32,
+        "Stateful Encapsulated Methods": 30,
+        "Type Conversions": 1
+      },
+      "dart/flutter/semantics.dart": {
+        "Annotated & Test Methods": 22,
+        "Callbacks & Closures": 1,
+        "Compute Cores": 8,
+        "Defensive Guards": 178,
+        "Encapsulated Accessors": 22,
+        "Generic / Templated Code": 9,
+        "I/O & Config Routines": 9,
+        "Interface Declarations": 73,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 3,
+        "State Mutators": 46,
+        "Stateful Encapsulated Methods": 34
+      },
+      "dart/flutter/theme_data.dart": {
+        "Annotated & Test Methods": 5,
+        "Compute Cores": 3,
+        "Defensive Guards": 17,
+        "Encapsulated Accessors": 3,
+        "Generic / Templated Code": 3,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 5,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 3,
+        "State Mutators": 4,
+        "Stateful Encapsulated Methods": 1,
+        "Type Conversions": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "dart"
+}

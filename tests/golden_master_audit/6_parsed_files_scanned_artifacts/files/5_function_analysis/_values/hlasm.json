@@ -1,0 +1,179 @@
+{
+  "groups": {
+    "hlasm": {
+      "hlasm/PROVENANCE.md": [],
+      "hlasm/SOURCES.md": []
+    },
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": [
+        {
+          "Control Flow Branches": 5,
+          "Control Flow Ratio": "12.8%",
+          "End Line": 84,
+          "Function Name": "COBDATFT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 68,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 17,
+          "Structural Impact": 9.4
+        }
+      ],
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 30,
+          "Function Name": "MVSWAIT",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 14,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 17,
+          "Structural Impact": 1.7
+        }
+      ]
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/A.hlasm": [],
+      "hlasm/che4z_hlasm/AAAAA.hlasm": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 7,
+          "Function Name": "TEST",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 3,
+          "Structural Impact": 1.2
+        }
+      ],
+      "hlasm/che4z_hlasm/B.hlasm": [],
+      "hlasm/che4z_hlasm/BBBBB.hlasm": [],
+      "hlasm/che4z_hlasm/CCCCC.hlasm": [],
+      "hlasm/che4z_hlasm/NOTICE.md": [],
+      "hlasm/che4z_hlasm/code_action_1.hlasm": [],
+      "hlasm/che4z_hlasm/code_action_2.hlasm": [],
+      "hlasm/che4z_hlasm/comments.hlasm": [],
+      "hlasm/che4z_hlasm/factorial.hlasm": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 55,
+          "Function Name": "FACT",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 52,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 4,
+          "Structural Impact": 3.0
+        }
+      ],
+      "hlasm/che4z_hlasm/forward_dependency.hlasm": [],
+      "hlasm/che4z_hlasm/infinite.hlasm": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 9,
+          "Function Name": "MAC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 6,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 4,
+          "Structural Impact": 1.3
+        }
+      ],
+      "hlasm/che4z_hlasm/output.hlasm": [],
+      "hlasm/che4z_hlasm/remote.hlasm": [],
+      "hlasm/che4z_hlasm/remote2.hlasm": [],
+      "hlasm/che4z_hlasm/tutorial.hlasm": [],
+      "hlasm/che4z_hlasm/virtual_file.hlasm": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 42,
+          "Function Name": "MAC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 34,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 9,
+          "Structural Impact": 2.7
+        }
+      ]
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": [
+        {
+          "Control Flow Branches": 19,
+          "Control Flow Ratio": "10.9%",
+          "End Line": 401,
+          "Function Name": "ZECS002",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 334,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 68,
+          "Structural Impact": 36.7
+        }
+      ],
+      "hlasm/zecs/ZECSNC.asm": [
+        {
+          "Control Flow Branches": 11,
+          "Control Flow Ratio": "12.2%",
+          "End Line": 300,
+          "Function Name": "ZECSNC",
+          "Has Header Comment": 1,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 210,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 91,
+          "Structural Impact": 22.5
+        }
+      ]
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": [
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "3.1%",
+          "End Line": 187,
+          "Function Name": "ASAM1",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 186,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 2,
+          "Structural Impact": 13.3
+        }
+      ],
+      "hlasm/zopeneditor_sample/REGISTRS.asm": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "hlasm"
+}

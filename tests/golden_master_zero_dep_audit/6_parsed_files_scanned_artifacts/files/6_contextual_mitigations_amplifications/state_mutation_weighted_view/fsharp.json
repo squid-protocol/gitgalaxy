@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/FormatExpressions.fs": 21,
+      "fsharp/giraffe_web/Negotiation.fs": 9,
+      "fsharp/giraffe_web/ResponseCaching.fs": 12
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "fsharp"
+}

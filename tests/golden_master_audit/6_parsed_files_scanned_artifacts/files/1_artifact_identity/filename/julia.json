@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "julia": {
+      "julia/SOURCES.md": "SOURCES.md"
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": "DataFrames.jl",
+      "julia/dataframes_jl/LICENSE.md": "LICENSE.md",
+      "julia/dataframes_jl/abstractdataframe_io.jl": "abstractdataframe_io.jl",
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": "abstractdataframe_iteration.jl",
+      "julia/dataframes_jl/abstractdataframe_prettytables.jl": "abstractdataframe_prettytables.jl",
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": "abstractdataframe_prettytables_v2.jl",
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": "abstractdataframe_reshape.jl",
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": "abstractdataframe_selectionfast.jl",
+      "julia/dataframes_jl/abstractdataframe_show.jl": "abstractdataframe_show.jl",
+      "julia/dataframes_jl/abstractdataframe_sort.jl": "abstractdataframe_sort.jl",
+      "julia/dataframes_jl/abstractdataframe_subset.jl": "abstractdataframe_subset.jl",
+      "julia/dataframes_jl/abstractdataframe_unique.jl": "abstractdataframe_unique.jl",
+      "julia/dataframes_jl/dataframe_dataframe.jl": "dataframe_dataframe.jl",
+      "julia/dataframes_jl/dataframe_insertion.jl": "dataframe_insertion.jl",
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": "dataframerow_dataframerow.jl",
+      "julia/dataframes_jl/dataframerow_show.jl": "dataframerow_show.jl",
+      "julia/dataframes_jl/deprecated.jl": "deprecated.jl",
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "groupeddataframe_callprocessing.jl",
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": "groupeddataframe_complextransforms.jl",
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "groupeddataframe_fastaggregates.jl",
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "groupeddataframe_groupeddataframe.jl",
+      "julia/dataframes_jl/groupeddataframe_show.jl": "groupeddataframe_show.jl",
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "groupeddataframe_splitapplycombine.jl",
+      "julia/dataframes_jl/groupeddataframe_utils.jl": "groupeddataframe_utils.jl",
+      "julia/dataframes_jl/join_core.jl": "join_core.jl",
+      "julia/dataframes_jl/join_inplace.jl": "join_inplace.jl",
+      "julia/dataframes_jl/other_broadcasting.jl": "other_broadcasting.jl",
+      "julia/dataframes_jl/other_index.jl": "other_index.jl",
+      "julia/dataframes_jl/other_metadata.jl": "other_metadata.jl",
+      "julia/dataframes_jl/other_names.jl": "other_names.jl",
+      "julia/dataframes_jl/other_precompile.jl": "other_precompile.jl"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "julia"
+}

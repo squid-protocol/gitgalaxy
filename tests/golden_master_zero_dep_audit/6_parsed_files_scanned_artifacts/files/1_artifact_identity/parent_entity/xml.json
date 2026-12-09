@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": "Application",
+      "xml/powertoys/MainWindow.xaml.cs": "Window"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Parent Entity"
+  ],
+  "shard": "xml"
+}

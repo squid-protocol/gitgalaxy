@@ -1,0 +1,235 @@
+{
+  "groups": {
+    "swift": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "swift/SOURCES.md"
+      ]
+    },
+    "swift/alamofire": {
+      "Average Risk Exposures": {
+        "API Exposure": "7.81%",
+        "Cognitive Load Exposure": "14.57%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "48.96%",
+        "Documentation Exposure": "12.85%",
+        "Error & Exception Exposure": "39.8%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "57.55%",
+        "Tech Debt Exposure": "18.91%",
+        "Testing Exposure": "13.46%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1269.7,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "28.6%",
+        "file_cluster_10": "14.3%",
+        "file_cluster_15": "28.6%",
+        "file_cluster_2": "28.6%"
+      },
+      "File Count": 7,
+      "Files": [
+        "swift/alamofire/AFError.swift",
+        "swift/alamofire/Alamofire.podspec",
+        "swift/alamofire/Package.swift",
+        "swift/alamofire/ParameterEncoder.swift",
+        "swift/alamofire/Request.swift",
+        "swift/alamofire/Response.swift",
+        "swift/alamofire/Session.swift"
+      ]
+    },
+    "swift/ghostty_macos": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.81%",
+        "Cognitive Load Exposure": "14.94%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "8.33%",
+        "Documentation Exposure": "37.5%",
+        "Error & Exception Exposure": "38.31%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "56.51%",
+        "Tech Debt Exposure": "32.99%",
+        "Testing Exposure": "2.34%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 274.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "25.0%",
+        "file_cluster_10": "8.3%",
+        "file_cluster_11": "8.3%",
+        "file_cluster_15": "25.0%",
+        "file_cluster_2": "16.7%",
+        "file_cluster_9": "16.7%"
+      },
+      "File Count": 12,
+      "Files": [
+        "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift",
+        "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift",
+        "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift",
+        "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift",
+        "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift",
+        "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift",
+        "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift",
+        "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift",
+        "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift",
+        "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift",
+        "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift",
+        "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift"
+      ]
+    },
+    "swift/swift_argument_parser": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "23.28%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "69.71%",
+        "Error & Exception Exposure": "45.85%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.15%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "71.18%",
+        "Tech Debt Exposure": "41.64%",
+        "Testing Exposure": "20.11%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 955.24,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "7.7%",
+        "file_cluster_0": "15.4%",
+        "file_cluster_10": "15.4%",
+        "file_cluster_15": "23.1%",
+        "file_cluster_16": "15.4%",
+        "file_cluster_3": "7.7%",
+        "file_cluster_6": "7.7%",
+        "file_cluster_9": "7.7%"
+      },
+      "File Count": 13,
+      "Files": [
+        "swift/swift_argument_parser/LICENSE.txt",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift",
+        "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift"
+      ]
+    },
+    "swift/swift_nio_core": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.42%",
+        "Cognitive Load Exposure": "6.98%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "24.65%",
+        "Documentation Exposure": "33.48%",
+        "Error & Exception Exposure": "30.54%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.15%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "40.39%",
+        "Tech Debt Exposure": "40.06%",
+        "Testing Exposure": "14.12%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 693.42,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "7.7%",
+        "file_cluster_0": "23.1%",
+        "file_cluster_11": "15.4%",
+        "file_cluster_13": "30.8%",
+        "file_cluster_16": "15.4%",
+        "file_cluster_2": "7.7%"
+      },
+      "File Count": 13,
+      "Files": [
+        "swift/swift_nio_core/LICENSE.txt",
+        "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift",
+        "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift",
+        "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift",
+        "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift",
+        "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift",
+        "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift",
+        "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift",
+        "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift",
+        "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift",
+        "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift",
+        "swift/swift_nio_core/Sources_NIO_Exports.swift",
+        "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift"
+      ]
+    },
+    "swift/vapor_sources": {
+      "Average Risk Exposures": {
+        "API Exposure": "7.25%",
+        "Cognitive Load Exposure": "18.11%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "40.14%",
+        "Documentation Exposure": "35.32%",
+        "Error & Exception Exposure": "34.73%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "46.83%",
+        "Tech Debt Exposure": "29.09%",
+        "Testing Exposure": "8.84%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 660.4,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "33.3%",
+        "file_cluster_10": "33.3%",
+        "file_cluster_13": "8.3%",
+        "file_cluster_15": "8.3%",
+        "file_cluster_2": "8.3%",
+        "file_cluster_4": "8.3%"
+      },
+      "File Count": 12,
+      "Files": [
+        "swift/vapor_sources/Sources_Vapor_Application.swift",
+        "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift",
+        "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift",
+        "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift",
+        "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift",
+        "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift",
+        "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift",
+        "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift",
+        "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift",
+        "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift",
+        "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift",
+        "swift/vapor_sources/Sources_Vapor__Deprecations.swift"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "swift"
+}

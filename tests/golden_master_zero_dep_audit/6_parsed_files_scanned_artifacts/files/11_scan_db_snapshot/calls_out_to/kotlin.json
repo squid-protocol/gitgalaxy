@@ -1,0 +1,1550 @@
+{
+  "groups": {
+    "kotlin/okhttp": {
+      "kotlin/okhttp/Call.kt": {
+        "addEventListener@102": [],
+        "cancel@72": [],
+        "clone@181": [],
+        "enqueue@69": [],
+        "execute@55": [],
+        "isCanceled@80": [],
+        "isExecuted@78": [],
+        "newCall@184": [],
+        "request@28": [],
+        "tag@110": [],
+        "tag@118": [],
+        "tag@131": [],
+        "tag@147": [],
+        "timeout@89": []
+      },
+      "kotlin/okhttp/Dispatcher.kt": {
+        "cancelAll@141": [
+          "cancel"
+        ],
+        "constructor@119": [],
+        "enqueue@123": [
+          "promoteAndExecute"
+        ],
+        "executed@264": [
+          "add"
+        ],
+        "executorService@297": [],
+        "findExistingCallWithHost@127": [],
+        "finished@268": [
+          "promoteAndExecute"
+        ],
+        "finished@273": [
+          "promoteAndExecute"
+        ],
+        "promoteAndExecute@163": [
+          "assertLockNotHeld",
+          "Effects",
+          "synchronized",
+          "check",
+          "remove",
+          "decrementAndGet",
+          "add",
+          "findExistingCallWithHost",
+          "reuseCallsPerHostFrom",
+          "isEmpty",
+          "toList",
+          "clear",
+          "mutableListOf",
+          "iterator",
+          "hasNext",
+          "next",
+          "get",
+          "incrementAndGet",
+          "dispatcherQueueEnd",
+          "failRejected",
+          "executeOn",
+          "dispatcherQueueStart",
+          "run"
+        ],
+        "queuedCalls@278": [
+          "unmodifiable"
+        ],
+        "queuedCallsCount@285": [],
+        "runningCalls@282": [
+          "unmodifiable"
+        ],
+        "runningCallsCount@288": [
+          "ReplaceWith"
+        ]
+      },
+      "kotlin/okhttp/OkHttp.android.kt": {
+        "initialize@33": []
+      }
+    },
+    "kotlin/retrofit_kotlin": {
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_DeserializationStrategyConverter.kt": {
+        "convert@11": [
+          "fromResponseBody"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Factory.kt": {
+        "asConverterFactory@49": [
+          "asConverterFactory",
+          "Factory",
+          "FromString"
+        ],
+        "asConverterFactory@61": [
+          "asConverterFactory",
+          "Factory",
+          "FromBytes"
+        ],
+        "requestBodyConverter@30": [
+          "serializer",
+          "SerializationStrategyConverter"
+        ],
+        "responseBodyConverter@20": [
+          "serializer",
+          "DeserializationStrategyConverter"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_SerializationStrategyConverter.kt": {
+        "convert@13": [
+          "toRequestBody"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_main_java_retrofit2_converter_kotlinx_serialization_Serializer.kt": {
+        "fromResponseBody@17": [],
+        "fromResponseBody@25": [
+          "string",
+          "decodeFromString"
+        ],
+        "fromResponseBody@37": [
+          "bytes",
+          "decodeFromByteArray"
+        ],
+        "serializer@22": [
+          "serializer",
+          "FromString",
+          "Serializer"
+        ],
+        "toRequestBody@18": [],
+        "toRequestBody@30": [
+          "toRequestBody",
+          "encodeToString"
+        ],
+        "toRequestBody@42": [
+          "toRequestBody",
+          "encodeToByteArray"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryBytesTest.kt": {
+        "deserialize@32": [],
+        "deserialize@48": [
+          "deserialize",
+          "enqueue",
+          "MockResponse",
+          "setBody",
+          "Buffer",
+          "write",
+          "execute",
+          "body",
+          "assertEquals",
+          "User"
+        ],
+        "serialize@33": [],
+        "serialize@54": [
+          "serialize",
+          "enqueue",
+          "MockResponse",
+          "User",
+          "execute",
+          "takeRequest",
+          "assertEquals",
+          "readByteString"
+        ],
+        "setUp@39": [
+          "toMediaType",
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "asConverterFactory",
+          "build",
+          "create"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinSerializationConverterFactoryStringTest.kt": {
+        "deserialize@25": [],
+        "deserialize@41": [
+          "deserialize",
+          "enqueue",
+          "MockResponse",
+          "setBody",
+          "execute",
+          "body",
+          "assertEquals",
+          "User"
+        ],
+        "serialize@26": [],
+        "serialize@47": [
+          "serialize",
+          "enqueue",
+          "MockResponse",
+          "User",
+          "execute",
+          "takeRequest",
+          "assertEquals",
+          "readUtf8"
+        ],
+        "setUp@32": [
+          "toMediaType",
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "asConverterFactory",
+          "build",
+          "create"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualListTest.kt": {
+        "deserialize@33": [],
+        "deserialize@45": [
+          "decodeSerializableValue",
+          "serializer",
+          "User"
+        ],
+        "deserialize@73": [
+          "deserialize",
+          "enqueue",
+          "MockResponse",
+          "setBody",
+          "execute",
+          "body",
+          "assertEquals",
+          "listOf",
+          "User"
+        ],
+        "serialize@36": [],
+        "serialize@50": [
+          "encodeSerializableValue",
+          "serializer",
+          "UserResponse",
+          "contextual"
+        ],
+        "serialize@80": [
+          "serialize",
+          "enqueue",
+          "MockResponse",
+          "listOf",
+          "User",
+          "execute",
+          "takeRequest",
+          "assertEquals",
+          "readUtf8"
+        ],
+        "setUp@63": [
+          "toMediaType",
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "asConverterFactory",
+          "build",
+          "create"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit-converters_kotlinx-serialization_src_test_java_retrofit2_converter_kotlinx_serialization_KotlinxSerializationConverterFactoryContextualTest.kt": {
+        "deserialize@33": [],
+        "deserialize@45": [
+          "decodeSerializableValue",
+          "serializer",
+          "User"
+        ],
+        "deserialize@73": [
+          "deserialize",
+          "enqueue",
+          "MockResponse",
+          "setBody",
+          "execute",
+          "body",
+          "assertEquals",
+          "User"
+        ],
+        "serialize@36": [],
+        "serialize@50": [
+          "encodeSerializableValue",
+          "serializer",
+          "UserResponse",
+          "contextual"
+        ],
+        "serialize@80": [
+          "serialize",
+          "enqueue",
+          "MockResponse",
+          "User",
+          "execute",
+          "takeRequest",
+          "assertEquals",
+          "readUtf8"
+        ],
+        "setUp@63": [
+          "toMediaType",
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "asConverterFactory",
+          "build",
+          "create"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit-mock_src_main_java_retrofit2_mock_KotlinExtensions.kt": {
+        "create@18": [
+          "create"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit-mock_src_test_java_retrofit2_mock_BehaviorDelegateKotlinTest.kt": {
+        "before@44": [
+          "Builder",
+          "baseUrl",
+          "build",
+          "networkBehavior",
+          "create",
+          "response"
+        ],
+        "body@31": [],
+        "body@52": [
+          "body",
+          "returning",
+          "response"
+        ],
+        "body@70": [
+          "body",
+          "setDelay",
+          "setVariancePercent",
+          "setFailurePercent",
+          "nanoTime",
+          "toMillis",
+          "assertThat",
+          "isAtLeast",
+          "isEqualTo"
+        ],
+        "bodyFailure@84": [
+          "setDelay",
+          "setVariancePercent",
+          "setFailurePercent",
+          "nanoTime",
+          "AssertionError",
+          "body",
+          "toMillis",
+          "assertThat",
+          "isAtLeast",
+          "isSameInstanceAs",
+          "failureException"
+        ],
+        "failure@104": [
+          "failure",
+          "setDelay",
+          "setVariancePercent",
+          "setFailurePercent",
+          "nanoTime",
+          "AssertionError",
+          "toMillis",
+          "assertThat",
+          "isAtLeast",
+          "isEqualTo",
+          "hasMessageThat"
+        ],
+        "failure@33": [],
+        "failure@56": [
+          "failure",
+          "returning"
+        ],
+        "response@126": [
+          "response",
+          "setDelay",
+          "setVariancePercent",
+          "setFailurePercent",
+          "nanoTime",
+          "toMillis",
+          "assertThat",
+          "isAtLeast",
+          "body",
+          "isEqualTo"
+        ],
+        "response@35": [],
+        "response@61": [
+          "response",
+          "returning"
+        ],
+        "responseFailure@140": [
+          "setDelay",
+          "setVariancePercent",
+          "setFailurePercent",
+          "nanoTime",
+          "AssertionError",
+          "response",
+          "toMillis",
+          "assertThat",
+          "isAtLeast",
+          "isSameInstanceAs",
+          "failureException"
+        ],
+        "responseWildcard@160": [
+          "responseWildcard",
+          "setDelay",
+          "setVariancePercent",
+          "setFailurePercent",
+          "nanoTime",
+          "toMillis",
+          "assertThat",
+          "isAtLeast",
+          "body",
+          "isEqualTo"
+        ],
+        "responseWildcard@37": [],
+        "responseWildcard@66": [
+          "response"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_main_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessor.kt": {
+        "getSupportedAnnotationTypes@30": [
+          "setOf"
+        ],
+        "getSupportedSourceVersion@29": [
+          "latestSupported"
+        ],
+        "process@41": [
+          "mapNotNull",
+          "flatMap",
+          "mutableMapOf",
+          "getOrPut",
+          "recursiveParameterizedTypesTo",
+          "lastOrNull",
+          "asType",
+          "erasure",
+          "toString",
+          "single",
+          "createResource",
+          "openWriter",
+          "buffered",
+          "use",
+          "write",
+          "sorted"
+        ],
+        "recursiveParameterizedTypesTo@86": [
+          "recursiveParameterizedTypesTo",
+          "asElement",
+          "toString"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit-response-type-keeper_src_test_kotlin_retrofit2_keeper_RetrofitResponseTypeKeepProcessorTest.kt": {
+        "allHttpMethods@26": [
+          "forSourceString",
+          "trimIndent",
+          "assertAbout",
+          "javaSource",
+          "that",
+          "processedWith",
+          "RetrofitResponseTypeKeepProcessor",
+          "compilesWithoutError",
+          "and",
+          "generatesFileNamed",
+          "withStringContents",
+          "trimMargin"
+        ],
+        "kotlinSuspend@125": [
+          "forSourceString",
+          "trimIndent",
+          "assertAbout",
+          "javaSource",
+          "that",
+          "processedWith",
+          "RetrofitResponseTypeKeepProcessor",
+          "compilesWithoutError",
+          "and",
+          "generatesFileNamed",
+          "withStringContents",
+          "trimMargin"
+        ],
+        "nesting@84": [
+          "forSourceString",
+          "trimIndent",
+          "assertAbout",
+          "javaSource",
+          "that",
+          "processedWith",
+          "RetrofitResponseTypeKeepProcessor",
+          "compilesWithoutError",
+          "and",
+          "generatesFileNamed",
+          "withStringContents",
+          "trimMargin"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinExtensionsTest.kt": {
+        "reifiedCreate@28": [
+          "Builder",
+          "baseUrl",
+          "url",
+          "build",
+          "assertNotNull",
+          "create"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit_kotlin-test_src_test_java_retrofit2_KotlinSuspendTest.kt": {
+        "adapt@289": [],
+        "body404@86": [
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setResponseCode",
+          "body",
+          "fail",
+          "assertThat",
+          "code",
+          "isEqualTo"
+        ],
+        "body@47": [],
+        "body@73": [
+          "body",
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setBody",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "bodyFailure@103": [
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setSocketPolicy",
+          "body",
+          "fail"
+        ],
+        "bodyNullable@140": [
+          "bodyNullable",
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setResponseCode",
+          "assertThat",
+          "isNull"
+        ],
+        "bodyNullable@50": [],
+        "bodyThrowsOnNull@119": [
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setResponseCode",
+          "body",
+          "fail",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "bodyWithCallType@69": [],
+        "cancelationWorks@233": [
+          "OkHttpClient",
+          "Builder",
+          "baseUrl",
+          "url",
+          "callFactory",
+          "newCall",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setSocketPolicy",
+          "async",
+          "body",
+          "takeRequest",
+          "cancel",
+          "assertTrue",
+          "isCanceled"
+        ],
+        "checkedExceptionsAreNotSynchronouslyThrownForBody@321": [
+          "Builder",
+          "baseUrl",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "shutdown",
+          "withContext",
+          "repeat",
+          "body",
+          "fail"
+        ],
+        "checkedExceptionsAreNotSynchronouslyThrownForResponse@347": [
+          "Builder",
+          "baseUrl",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "shutdown",
+          "withContext",
+          "repeat",
+          "response",
+          "fail"
+        ],
+        "dispatch@395": [
+          "run"
+        ],
+        "doesNotUseCallbackExecutor@260": [
+          "Builder",
+          "baseUrl",
+          "url",
+          "callbackExecutor",
+          "fail",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setBody",
+          "body",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "enqueue@291": [
+          "enqueue"
+        ],
+        "get@276": [
+          "getRawType",
+          "getParameterUpperBound"
+        ],
+        "headUnit@212": [
+          "headUnit",
+          "Builder",
+          "baseUrl",
+          "url",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse"
+        ],
+        "headUnit@59": [],
+        "isDispatchNeeded@394": [],
+        "onResponse@293": [
+          "onResponse",
+          "success",
+          "body",
+          "repeat"
+        ],
+        "params@219": [
+          "params",
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "takeRequest",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "params@62": [],
+        "rejectCallReturnTypeWhenUsingSuspend@373": [
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "bodyWithCallType",
+          "fail",
+          "assertThat",
+          "hasMessageThat",
+          "isEqualTo"
+        ],
+        "response404@169": [
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setResponseCode",
+          "response",
+          "assertThat",
+          "code",
+          "isEqualTo"
+        ],
+        "response@155": [
+          "response",
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setBody",
+          "assertThat",
+          "code",
+          "isEqualTo",
+          "body"
+        ],
+        "response@53": [],
+        "responseFailure@182": [
+          "Builder",
+          "baseUrl",
+          "url",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setSocketPolicy",
+          "response",
+          "fail"
+        ],
+        "responseType@288": [],
+        "unit@198": [
+          "unit",
+          "Builder",
+          "baseUrl",
+          "url",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setBody"
+        ],
+        "unit@56": [],
+        "unitNullableBody@205": [
+          "Builder",
+          "baseUrl",
+          "url",
+          "build",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "setResponseCode",
+          "unit"
+        ],
+        "usesCallAdapterForCall@274": [
+          "Factory",
+          "enqueue",
+          "body",
+          "Builder",
+          "baseUrl",
+          "url",
+          "addCallAdapterFactory",
+          "addConverterFactory",
+          "ToStringConverterFactory",
+          "build",
+          "create",
+          "MockResponse",
+          "setBody",
+          "assertThat",
+          "isEqualTo"
+        ]
+      },
+      "kotlin/retrofit_kotlin/retrofit_src_main_java_retrofit2_KotlinExtensions.kt": {
+        "await@31": [
+          "invokeOnCancellation",
+          "cancel",
+          "enqueue"
+        ],
+        "await@65": [
+          "invokeOnCancellation",
+          "cancel",
+          "enqueue"
+        ],
+        "await@87": [],
+        "awaitResponse@92": [
+          "awaitResponse",
+          "invokeOnCancellation",
+          "cancel",
+          "enqueue"
+        ],
+        "create@29": [
+          "create"
+        ],
+        "onFailure@101": [
+          "resumeWithException"
+        ],
+        "onFailure@57": [
+          "resumeWithException"
+        ],
+        "onFailure@79": [
+          "resumeWithException"
+        ],
+        "onResponse@36": [
+          "body",
+          "request",
+          "tag",
+          "service",
+          "method",
+          "KotlinNullPointerException",
+          "resumeWithException",
+          "resume",
+          "HttpException"
+        ],
+        "onResponse@71": [
+          "resume",
+          "body",
+          "resumeWithException",
+          "HttpException"
+        ],
+        "onResponse@97": [
+          "resume"
+        ],
+        "suspendAndThrow@118": [
+          "suspendAndThrow",
+          "dispatch",
+          "intercepted",
+          "resumeWithException"
+        ]
+      },
+      "kotlin/retrofit_kotlin/samples_src_main_java_com_example_retrofit_ConditionalLoggingInterceptor.kt": {
+        "intercept@72": [
+          "intercept",
+          "request",
+          "tag",
+          "method",
+          "isAnnotationPresent",
+          "proceed"
+        ],
+        "main@30": [
+          "MockWebServer",
+          "Builder",
+          "addInterceptor",
+          "ConditionalLoggingInterceptor",
+          "HttpLoggingInterceptor",
+          "setLevel",
+          "build",
+          "baseUrl",
+          "url",
+          "client",
+          "create",
+          "enqueue",
+          "MockResponse",
+          "one",
+          "two"
+        ],
+        "one@55": [],
+        "two@58": []
+      }
+    },
+    "kotlin/spring_boot_kotlin": {
+      "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": {
+        "main@20": []
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": {
+        "main@25": [
+          "runApplication",
+          "IllegalStateException"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": {
+        "fun@30": [
+          "ExposedTestContextManager",
+          "assertThatIllegalStateException",
+          "isThrownBy",
+          "havingCause",
+          "withMessageContaining"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": {
+        "fromApplication@57": [
+          "Augmented",
+          "resolveClassName",
+          "findMethod",
+          "notNull",
+          "from",
+          "invokeMethod",
+          "IllegalStateException"
+        ],
+        "runApplication@33": [
+          "run"
+        ],
+        "runApplication@45": [
+          "SpringApplication",
+          "apply",
+          "run"
+        ],
+        "with@77": [
+          "with",
+          "Augmented",
+          "map",
+          "toTypedArray"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": {
+        "anotherExampleBean@105": [
+          "AnotherExampleBean"
+        ],
+        "exampleBean@95": [
+          "ExampleBean"
+        ],
+        "fun@35": [
+          "runApplication",
+          "assertThat",
+          "isNotNull"
+        ],
+        "fun@41": [
+          "StandardEnvironment",
+          "setEnvironment",
+          "assertThat",
+          "isNotNull",
+          "isEqualTo"
+        ],
+        "fun@51": [
+          "runApplication",
+          "getBean",
+          "assertThat",
+          "toTypedArray",
+          "containsExactly",
+          "containsOption",
+          "isTrue"
+        ],
+        "fun@59": [
+          "StandardEnvironment",
+          "runApplication",
+          "setEnvironment",
+          "getBean",
+          "assertThat",
+          "toTypedArray",
+          "containsExactly",
+          "containsOption",
+          "isTrue",
+          "isEqualTo"
+        ],
+        "fun@71": [
+          "fromApplication",
+          "with",
+          "run",
+          "assertThat",
+          "getBean",
+          "isNotNull"
+        ],
+        "fun@77": [
+          "fromApplication",
+          "with",
+          "run",
+          "assertThat",
+          "getBean",
+          "isNotNull"
+        ],
+        "fun@85": [
+          "assertThatIllegalStateException",
+          "isThrownBy",
+          "fromApplication",
+          "run",
+          "withMessage"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": {
+        "constructor@63": [],
+        "constructor@65": [],
+        "fun@36": [
+          "register",
+          "getBeanDefinition",
+          "assertThat",
+          "hasAttribute",
+          "isTrue",
+          "getAttribute",
+          "isEqualTo"
+        ],
+        "fun@45": [
+          "register",
+          "getBeanDefinition",
+          "assertThat",
+          "hasAttribute",
+          "isTrue",
+          "getAttribute",
+          "isEqualTo"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": {
+        "cleanUp@41": [
+          "close"
+        ],
+        "fun@46": [
+          "beanFactory",
+          "registerBeanDefinition",
+          "RootBeanDefinition",
+          "registerSingleton",
+          "BingProperties",
+          "register",
+          "refresh"
+        ],
+        "fun@56": [
+          "register",
+          "addInlinedPropertiesToEnvironment",
+          "refresh",
+          "assertThat",
+          "getBean",
+          "isEqualTo"
+        ],
+        "fun@64": [
+          "register",
+          "addInlinedPropertiesToEnvironment",
+          "refresh",
+          "assertThat",
+          "getBean",
+          "isEqualTo"
+        ],
+        "fun@72": [
+          "register",
+          "addInlinedPropertiesToEnvironment",
+          "refresh",
+          "getBean",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "fun@82": [
+          "register",
+          "addInlinedPropertiesToEnvironment",
+          "refresh",
+          "assertThat",
+          "getBean",
+          "isEqualTo"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinBindableRuntimeHintsRegistrarTests.kt": {
+        "fun@32": [
+          "RuntimeHints",
+          "forTypes",
+          "registerHints",
+          "assertThat",
+          "reflection",
+          "typeHints",
+          "hasSize",
+          "allSatisfy",
+          "containsExactly"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinConstructorParametersBinderTests.kt": {
+        "constructor@239": [],
+        "constructor@244": [],
+        "constructor@246": [],
+        "fun@103": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "bind",
+          "of",
+          "assertThat",
+          "isFalse"
+        ],
+        "fun@112": [
+          "MockConfigurationPropertySource",
+          "mapOf",
+          "Binder",
+          "bind",
+          "of",
+          "get",
+          "assertThat",
+          "isEqualTo",
+          "isTrue",
+          "isNull"
+        ],
+        "fun@127": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "bind",
+          "of",
+          "get",
+          "assertThat",
+          "isNull",
+          "isEqualTo"
+        ],
+        "fun@140": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "bind",
+          "of",
+          "get",
+          "assertThat",
+          "isEqualTo",
+          "isFalse",
+          "isNull"
+        ],
+        "fun@153": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "assertThat",
+          "bind",
+          "of",
+          "isFalse"
+        ],
+        "fun@161": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "bindOrCreate",
+          "of",
+          "assertThat",
+          "isEqualTo",
+          "containsOnly"
+        ],
+        "fun@172": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "bind",
+          "of",
+          "get",
+          "ExampleDataClassBean",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "fun@185": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "forClassWithGenerics",
+          "bind",
+          "get",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "fun@197": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "bind",
+          "of",
+          "get",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "fun@205": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "bind",
+          "of",
+          "get",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "fun@213": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "bind",
+          "of",
+          "get",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "fun@33": [
+          "MockConfigurationPropertySource",
+          "mapOf",
+          "Binder",
+          "bind",
+          "of",
+          "get",
+          "assertThat",
+          "isEqualTo",
+          "isTrue"
+        ],
+        "fun@50": [
+          "MockConfigurationPropertySource",
+          "mapOf",
+          "Binder",
+          "bind",
+          "of",
+          "get",
+          "assertThat",
+          "isEqualTo",
+          "isTrue"
+        ],
+        "fun@67": [
+          "MockConfigurationPropertySource",
+          "mapOf",
+          "Binder",
+          "bind",
+          "of",
+          "get",
+          "ExampleDataClassBean",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "fun@84": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "bind",
+          "of",
+          "assertThat",
+          "isTrue",
+          "get",
+          "isEqualTo"
+        ],
+        "fun@94": [
+          "MockConfigurationPropertySource",
+          "Binder",
+          "bind",
+          "of",
+          "assertThat",
+          "isFalse"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_bind_KotlinDefaultBindConstructorProviderTests.kt": {
+        "constructor@152": [],
+        "constructor@158": [],
+        "constructor@165": [],
+        "constructor@170": [],
+        "constructor@179": [],
+        "constructor@186": [],
+        "constructor@192": [],
+        "constructor@199": [],
+        "constructor@206": [],
+        "constructor@212": [],
+        "constructor@214": [],
+        "constructor@220": [],
+        "constructor@222": [],
+        "constructor@229": [],
+        "constructor@232": [],
+        "constructor@240": [],
+        "fun@104": [
+          "getBindConstructor",
+          "assertThat",
+          "isNotNull"
+        ],
+        "fun@111": [
+          "getBindConstructor",
+          "assertThat",
+          "isNotNull"
+        ],
+        "fun@118": [
+          "getBindConstructor",
+          "assertThat",
+          "isNotNull"
+        ],
+        "fun@125": [
+          "assertThatIllegalStateException",
+          "isThrownBy",
+          "getBindConstructor"
+        ],
+        "fun@133": [
+          "assertThatIllegalStateException",
+          "isThrownBy",
+          "getBindConstructor"
+        ],
+        "fun@141": [
+          "getBindConstructor",
+          "assertThat",
+          "isNotNull"
+        ],
+        "fun@34": [
+          "getBindConstructor",
+          "assertThat",
+          "isNull"
+        ],
+        "fun@40": [
+          "getBindConstructor",
+          "assertThat",
+          "isNull"
+        ],
+        "fun@46": [
+          "getBindConstructor",
+          "assertThat",
+          "isNotNull"
+        ],
+        "fun@53": [
+          "getBindConstructor",
+          "assertThat",
+          "isNull"
+        ],
+        "fun@60": [
+          "getBindConstructor",
+          "assertThat",
+          "isNull"
+        ],
+        "fun@67": [
+          "getBindConstructor",
+          "assertThat",
+          "isNull"
+        ],
+        "fun@74": [
+          "getBindConstructor",
+          "assertThat",
+          "isNotNull"
+        ],
+        "fun@81": [
+          "getBindConstructor",
+          "assertThat",
+          "isNull"
+        ],
+        "fun@88": [
+          "assertThatIllegalStateException",
+          "isThrownBy",
+          "getBindConstructor"
+        ],
+        "fun@96": [
+          "assertThatIllegalStateException",
+          "isThrownBy",
+          "getBindConstructor"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_kotlinsample_TestKotlinApplication.kt": {
+        "main@25": [
+          "runApplication"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_main_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensions.kt": {
+        "find@27": [
+          "find"
+        ],
+        "getId@49": [
+          "getId"
+        ],
+        "persistAndGetId@38": [
+          "persistAndGetId"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/module_spring-boot-jpa-test_src_test_kotlin_org_springframework_boot_jpa_test_autoconfigure_TestEntityManagerExtensionsTests.kt": {
+        "bindEntityManager@87": [
+          "EntityManagerHolder",
+          "bindResource"
+        ],
+        "fun@58": [
+          "bindEntityManager",
+          "TestEntity",
+          "given",
+          "find",
+          "willReturn",
+          "assertThat",
+          "isSameAs"
+        ],
+        "fun@67": [
+          "bindEntityManager",
+          "TestEntity",
+          "given",
+          "willReturn",
+          "getIdentifier",
+          "persistAndGetId",
+          "then",
+          "should",
+          "persist",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "fun@78": [
+          "TestEntity",
+          "given",
+          "willReturn",
+          "getIdentifier",
+          "getId",
+          "assertThat",
+          "isEqualTo"
+        ],
+        "setup@53": [
+          "TestEntityManager"
+        ]
+      },
+      "kotlin/spring_boot_kotlin/module_spring-boot-kotlinx-serialization-json_src_test_kotlin_org_springframework_boot_kotlinx_serialization_json_autoconfigure_KotlinxSerializationJsonAutoConfigurationTests.kt": {
+        "customJsonBean@78": [
+          "withUserConfiguration",
+          "assertThat",
+          "hasSingleBean",
+          "getBean",
+          "encodeToString",
+          "DataObject",
+          "isEqualTo"
+        ],
+        "customKotlinSerializationJson@313": [],
+        "deserializeAlternativeNames@246": [
+          "withPropertyValues",
+          "getBean",
+          "assertThatExceptionOfType",
+          "isThrownBy",
+          "decodeFromString",
+          "withMessageContaining"
+        ],
+        "deserializeCoerceInputValues@174": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "decodeFromString",
+          "isEqualTo",
+          "DataObjectWithDefault"
+        ],
+        "deserializeComments@270": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "decodeFromString",
+          "isEqualTo",
+          "DataObject"
+        ],
+        "deserializeEnumsCaseInsensitive@235": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "decodeFromString",
+          "isEqualTo",
+          "DataObjectEnumValues",
+          "listOf"
+        ],
+        "deserializeFromString@69": [
+          "getBean",
+          "assertThat",
+          "decodeFromString",
+          "isEqualTo",
+          "DataObject"
+        ],
+        "deserializeIgnoreUnknownKeys@141": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "decodeFromString",
+          "isEqualTo",
+          "DataObject"
+        ],
+        "deserializeLenient@129": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "decodeFromString",
+          "isEqualTo",
+          "DataObject"
+        ],
+        "deserializeTrailingComma@258": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "decodeFromString",
+          "isEqualTo",
+          "DataObject"
+        ],
+        "serializeClassDiscriminator@211": [
+          "withPropertyValues",
+          "getBean",
+          "ChildClass",
+          "assertThat",
+          "encodeToString",
+          "isEqualTo"
+        ],
+        "serializeClassDiscriminatorNone@223": [
+          "withPropertyValues",
+          "getBean",
+          "ChildClass",
+          "assertThat",
+          "encodeToString",
+          "isEqualTo"
+        ],
+        "serializeDefaults@152": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "encodeToString",
+          "DataObjectWithDefault",
+          "isEqualTo"
+        ],
+        "serializeExplicitNullsFalse@163": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "encodeToString",
+          "DataObjectWithDefault",
+          "isEqualTo"
+        ],
+        "serializeKebabCase@101": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "encodeToString",
+          "DataObject",
+          "isEqualTo"
+        ],
+        "serializePrettyPrint@112": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "encodeToString",
+          "DataObject",
+          "isEqualTo",
+          "trimIndent"
+        ],
+        "serializeSnakeCase@90": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "encodeToString",
+          "DataObject",
+          "isEqualTo"
+        ],
+        "serializeSpecialFloatingPointValues@200": [
+          "withPropertyValues",
+          "getBean",
+          "assertThat",
+          "encodeToString",
+          "DataObjectDouble",
+          "isEqualTo"
+        ],
+        "serializeStructuredMapKeys@185": [
+          "withPropertyValues",
+          "getBean",
+          "mapOf",
+          "DataObject",
+          "assertThat",
+          "encodeToString",
+          "isEqualTo"
+        ],
+        "serializeToString@60": [
+          "getBean",
+          "assertThat",
+          "encodeToString",
+          "DataObject",
+          "isEqualTo"
+        ],
+        "shouldNotSupplyJsonBean@51": [
+          "withClassLoader",
+          "FilteredClassLoader",
+          "assertThat",
+          "doesNotHaveBean"
+        ],
+        "shouldSupplyJsonBean@44": [
+          "assertThat",
+          "hasSingleBean"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "kotlin"
+}

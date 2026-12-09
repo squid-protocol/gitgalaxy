@@ -1,0 +1,27 @@
+{
+  "items": {
+    "yacc/freebsd/config.y": "be2275480368",
+    "yacc/freebsd/jailparse.y": "6ce5b84631d5",
+    "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "8743b8cb5e59",
+    "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "4211c3037772",
+    "yacc/freebsd_yacc_lex/sbin_devd_token.l": "5612679e1a48",
+    "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "2e4fac71967d",
+    "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "403d772c9b51",
+    "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "3bf48ea82e1c",
+    "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "6c8fc1edd0c8",
+    "yacc/gnucobol_cobc/cobc_pplex.l": "63562bf0412d",
+    "yacc/gnucobol_cobc/cobc_ppparse.y": "de230ebd8484",
+    "yacc/gnucobol_cobc/cobc_scanner.l": "1c0d8ceb6558",
+    "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "5a8225180ff2",
+    "yacc/prometheus_goyacc/model_textparse_promlex.l": "4b7eec020b9b",
+    "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "c650e7651d97",
+    "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "f62d98c69476",
+    "yacc/sqlite_lemon/test_lemon-test01.y": "091ab6709289"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "yacc"
+}

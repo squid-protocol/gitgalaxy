@@ -1,0 +1,40 @@
+{
+  "groups": {
+    "perl/ack3_tests": {
+      "perl/ack3_tests/file-permission.t": "2 instances"
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": "11 instances",
+      "perl/bugzilla/Bug.pm": "393 instances",
+      "perl/bugzilla/CGI.pm": "32 instances",
+      "perl/bugzilla/DB.pm": "45 instances",
+      "perl/bugzilla/Requirements.pm": "25 instances"
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": "1438 instances",
+      "perl/exiftool/RandomAccess.pm": "69 instances",
+      "perl/exiftool/exiftool": "913 instances"
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": "13 instances",
+      "perl/mojo/Promise.pm": "20 instances",
+      "perl/mojo/Template.pm": "41 instances",
+      "perl/mojo/WebSocket.pm": "18 instances"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": "88 instances",
+      "perl/spamassassin/HTML.pm": "149 instances",
+      "perl/spamassassin/Makefile.PL": "55 instances",
+      "perl/spamassassin/Message.pm": "139 instances",
+      "perl/spamassassin/Parser.pm": "168 instances",
+      "perl/spamassassin/PerMsgStatus.pm": "298 instances",
+      "perl/spamassassin/SpamAssassin.pm": "132 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "perl"
+}

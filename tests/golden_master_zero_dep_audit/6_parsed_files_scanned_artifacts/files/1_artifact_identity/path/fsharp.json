@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "fsharp": {
+      "fsharp/SOURCES.md": "fsharp/SOURCES.md"
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Auth.fs": "fsharp/giraffe_web/Auth.fs",
+      "fsharp/giraffe_web/ComputationExpressions.fs": "fsharp/giraffe_web/ComputationExpressions.fs",
+      "fsharp/giraffe_web/Core.fs": "fsharp/giraffe_web/Core.fs",
+      "fsharp/giraffe_web/Csrf.fs": "fsharp/giraffe_web/Csrf.fs",
+      "fsharp/giraffe_web/DateTimeExtensions.fs": "fsharp/giraffe_web/DateTimeExtensions.fs",
+      "fsharp/giraffe_web/EndpointRouting.fs": "fsharp/giraffe_web/EndpointRouting.fs",
+      "fsharp/giraffe_web/FormatExpressions.fs": "fsharp/giraffe_web/FormatExpressions.fs",
+      "fsharp/giraffe_web/Helpers.fs": "fsharp/giraffe_web/Helpers.fs",
+      "fsharp/giraffe_web/HttpContextExtensions.fs": "fsharp/giraffe_web/HttpContextExtensions.fs",
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": "fsharp/giraffe_web/HttpStatusCodeHandlers.fs",
+      "fsharp/giraffe_web/Json.fs": "fsharp/giraffe_web/Json.fs",
+      "fsharp/giraffe_web/Middleware.fs": "fsharp/giraffe_web/Middleware.fs",
+      "fsharp/giraffe_web/ModelParser.fs": "fsharp/giraffe_web/ModelParser.fs",
+      "fsharp/giraffe_web/ModelValidation.fs": "fsharp/giraffe_web/ModelValidation.fs",
+      "fsharp/giraffe_web/Negotiation.fs": "fsharp/giraffe_web/Negotiation.fs",
+      "fsharp/giraffe_web/Preconditional.fs": "fsharp/giraffe_web/Preconditional.fs",
+      "fsharp/giraffe_web/RequestLimitation.fs": "fsharp/giraffe_web/RequestLimitation.fs",
+      "fsharp/giraffe_web/ResponseCaching.fs": "fsharp/giraffe_web/ResponseCaching.fs",
+      "fsharp/giraffe_web/Routing.fs": "fsharp/giraffe_web/Routing.fs",
+      "fsharp/giraffe_web/ShortGuid.fs": "fsharp/giraffe_web/ShortGuid.fs",
+      "fsharp/giraffe_web/Streaming.fs": "fsharp/giraffe_web/Streaming.fs",
+      "fsharp/giraffe_web/Xml.fs": "fsharp/giraffe_web/Xml.fs"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "fsharp"
+}

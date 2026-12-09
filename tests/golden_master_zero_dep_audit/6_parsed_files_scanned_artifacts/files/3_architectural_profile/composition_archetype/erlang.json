@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "erlang": {
+      "erlang/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": "Parameter Forwarders Files",
+      "erlang/cowboy_http_server/cowboy_app.erl": "Declarative / Non-Code",
+      "erlang/cowboy_http_server/cowboy_children.erl": "Compute Cores Files",
+      "erlang/cowboy_http_server/cowboy_clear.erl": "Large Core Modules (2)",
+      "erlang/cowboy_http_server/cowboy_clock.erl": "Large Core Modules (3)",
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": "Parameter Forwarders Files",
+      "erlang/cowboy_http_server/cowboy_constraints.erl": "Large Core Modules (2)",
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": "Large Core Modules (3)",
+      "erlang/cowboy_http_server/cowboy_handler.erl": "Large Core Modules (2)",
+      "erlang/cowboy_http_server/cowboy_http3.erl": "Large Core Modules (3)",
+      "erlang/cowboy_http_server/cowboy_loop.erl": "Large Core Modules (2)",
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": "Large Core Modules (3)",
+      "erlang/cowboy_http_server/cowboy_middleware.erl": "Declarative / Non-Code",
+      "erlang/cowboy_http_server/cowboy_quicer.erl": "Parameter Forwarders Files",
+      "erlang/cowboy_http_server/cowboy_req.erl": "Large Core Modules (2)",
+      "erlang/cowboy_http_server/cowboy_router.erl": "Large Core Modules (2)"
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": "Large Core Modules (2)",
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": "Large Core Modules (2)",
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": "Large Core Modules (2)",
+      "erlang/ranch_socket_pool/ranch_app.erl": "Large Core Modules (2)",
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": "Large Core Modules (3)",
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": "Large Core Modules (2)",
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": "Type Conversions Files",
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": "Large Core Modules (2)",
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": "Large Core Modules (2)",
+      "erlang/ranch_socket_pool/ranch_protocol.erl": "Data / Markup / Trivial",
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": "Large Core Modules (3)",
+      "erlang/ranch_socket_pool/ranch_server.erl": "Large Core Modules (3)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "erlang"
+}

@@ -1,0 +1,55 @@
+{
+  "groups": {
+    "bms": {
+      "bms/SOURCES.md": -3.54
+    },
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": -227.72,
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": -230.97,
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": -259.64,
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": -19.92,
+      "bms/carddemo_bms/app_bms_COACTUP.bms": -105.04,
+      "bms/carddemo_bms/app_bms_COACTVW.bms": -117.94,
+      "bms/carddemo_bms/app_bms_COADM01.bms": -200.96,
+      "bms/carddemo_bms/app_bms_COBIL00.bms": -300.55,
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": -108.56,
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": -174.36,
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": -285.18,
+      "bms/carddemo_bms/app_bms_COMEN01.bms": -50.66,
+      "bms/carddemo_bms/app_bms_CORPT00.bms": -339.61,
+      "bms/carddemo_bms/app_bms_COSGN00.bms": -117.09,
+      "bms/carddemo_bms/app_bms_COTRN00.bms": -263.58,
+      "bms/carddemo_bms/app_bms_COTRN01.bms": -97.94,
+      "bms/carddemo_bms/app_bms_COTRN02.bms": -291.7,
+      "bms/carddemo_bms/app_bms_COUSR00.bms": -182.4,
+      "bms/carddemo_bms/app_bms_COUSR01.bms": -80.1,
+      "bms/carddemo_bms/app_bms_COUSR02.bms": -351.4,
+      "bms/carddemo_bms/app_bms_COUSR03.bms": -383.2
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": 58.43,
+      "bms/cbsa/BNK1CAM.bms": 45.09,
+      "bms/cbsa/BNK1CCM.bms": 18.52,
+      "bms/cbsa/BNK1CDM.bms": -48.63,
+      "bms/cbsa/BNK1DAM.bms": 35.83,
+      "bms/cbsa/BNK1DCM.bms": -109.54,
+      "bms/cbsa/BNK1MAI.bms": -21.19,
+      "bms/cbsa/BNK1TFM.bms": 52.32,
+      "bms/cbsa/BNK1UAM.bms": -79.92,
+      "bms/cbsa/PROVENANCE.md": 18.71
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": 20.4,
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": -45.37
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": 77.56
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "bms"
+}

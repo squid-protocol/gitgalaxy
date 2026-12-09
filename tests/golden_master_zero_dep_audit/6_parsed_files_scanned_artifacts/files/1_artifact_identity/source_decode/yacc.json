@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": "utf-8"
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": "utf-8",
+      "yacc/freebsd/config.y": "utf-8",
+      "yacc/freebsd/jailparse.y": "utf-8"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": "utf-8",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "utf-8",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "utf-8",
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "utf-8",
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": "utf-8",
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "utf-8",
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "utf-8",
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "utf-8",
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "utf-8",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "utf-8",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "utf-8",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "utf-8",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "utf-8"
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": "utf-8",
+      "yacc/gnucobol_cobc/cobc_pplex.l": "utf-8",
+      "yacc/gnucobol_cobc/cobc_ppparse.y": "utf-8",
+      "yacc/gnucobol_cobc/cobc_scanner.l": "utf-8"
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "utf-8",
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": "utf-8",
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "utf-8"
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": "utf-8",
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "utf-8",
+      "yacc/sqlite_lemon/test_lemon-test01.y": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "yacc"
+}

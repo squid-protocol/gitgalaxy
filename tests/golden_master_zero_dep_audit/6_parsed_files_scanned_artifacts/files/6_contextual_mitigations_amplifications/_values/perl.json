@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "perl": {
+      "perl/SOURCES.md": "None Detected"
+    },
+    "perl/ack3_tests": {
+      "perl/ack3_tests/LICENSE.md": "None Detected"
+    },
+    "perl/exiftool": {
+      "perl/exiftool/META.json": "None Detected",
+      "perl/exiftool/Makefile.PL": "None Detected",
+      "perl/exiftool/README": "None Detected"
+    },
+    "perl/mojo": {
+      "perl/mojo/Makefile.PL": "None Detected"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/Bayes.pm": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "perl"
+}

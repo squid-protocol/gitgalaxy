@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "batch": {
+      "batch/SOURCES.md": 3.22
+    },
+    "batch/cpython/Tools/buildbot": {
+      "batch/cpython/Tools/buildbot/clean.bat": -12185.87
+    },
+    "batch/cpython/Tools/msi": {
+      "batch/cpython/Tools/msi/build.bat": -7612.02,
+      "batch/cpython/Tools/msi/buildrelease.bat": -7752.26
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "batch"
+}

@@ -1,0 +1,305 @@
+{
+  "groups": {
+    "tcl": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "tcl/SOURCES.md"
+      ]
+    },
+    "tcl/macports_port_api": {
+      "Average Risk Exposures": {
+        "API Exposure": "10.41%",
+        "Cognitive Load Exposure": "64.42%",
+        "Commented Logic Exposure": "0.27%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "65.79%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "92.97%",
+        "Tech Debt Exposure": "12.82%",
+        "Testing Exposure": "39.17%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 3781.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_1": "5.3%",
+        "file_cluster_12": "21.1%",
+        "file_cluster_15": "10.5%",
+        "file_cluster_3": "5.3%",
+        "file_cluster_4": "10.5%",
+        "file_cluster_6": "26.3%",
+        "file_cluster_8": "10.5%",
+        "file_cluster_9": "10.5%"
+      },
+      "File Count": 19,
+      "Files": [
+        "tcl/macports_port_api/fetch_common.tcl",
+        "tcl/macports_port_api/library.tcl",
+        "tcl/macports_port_api/portactivate.tcl",
+        "tcl/macports_port_api/portbuild.tcl",
+        "tcl/macports_port_api/portbump.tcl",
+        "tcl/macports_port_api/portchecksum.tcl",
+        "tcl/macports_port_api/portclean.tcl",
+        "tcl/macports_port_api/portdeactivate.tcl",
+        "tcl/macports_port_api/portdepends.tcl",
+        "tcl/macports_port_api/portdestroot.tcl",
+        "tcl/macports_port_api/portdistcheck.tcl",
+        "tcl/macports_port_api/portdistfiles.tcl",
+        "tcl/macports_port_api/portextract.tcl",
+        "tcl/macports_port_api/portfetch.tcl",
+        "tcl/macports_port_api/portinstall.tcl",
+        "tcl/macports_port_api/portlint.tcl",
+        "tcl/macports_port_api/portlivecheck.tcl",
+        "tcl/macports_port_api/portload.tcl",
+        "tcl/macports_port_api/portmain.tcl"
+      ]
+    },
+    "tcl/macports_registry": {
+      "Average Risk Exposures": {
+        "API Exposure": "24.52%",
+        "Cognitive Load Exposure": "46.26%",
+        "Commented Logic Exposure": "4.19%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "91.45%",
+        "Error & Exception Exposure": "69.63%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "83.03%",
+        "Tech Debt Exposure": "14.02%",
+        "Testing Exposure": "54.11%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2884.78,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_12": "11.1%",
+        "file_cluster_15": "22.2%",
+        "file_cluster_2": "22.2%",
+        "file_cluster_3": "11.1%",
+        "file_cluster_4": "11.1%",
+        "file_cluster_6": "11.1%",
+        "file_cluster_7": "11.1%"
+      },
+      "File Count": 9,
+      "Files": [
+        "tcl/macports_registry/common.tcl",
+        "tcl/macports_registry/depends.tcl",
+        "tcl/macports_registry/entry.tcl",
+        "tcl/macports_registry/portimage.tcl",
+        "tcl/macports_registry/portuninstall.tcl",
+        "tcl/macports_registry/receipt_flat.tcl",
+        "tcl/macports_registry/receipt_sqlite.tcl",
+        "tcl/macports_registry/registry.tcl",
+        "tcl/macports_registry/registry_util.tcl"
+      ]
+    },
+    "tcl/sqlite": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "53.6%",
+        "Commented Logic Exposure": "1.09%",
+        "Concurrency Exposure": "9.02%",
+        "Documentation Exposure": "25.0%",
+        "Error & Exception Exposure": "56.4%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "33.33%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "66.67%",
+        "Tech Debt Exposure": "27.25%",
+        "Testing Exposure": "40.39%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 5332.46,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "33.3%",
+        "file_cluster_12": "33.3%",
+        "file_cluster_2": "16.7%",
+        "file_cluster_4": "16.7%"
+      },
+      "File Count": 6,
+      "Files": [
+        "tcl/sqlite/LICENSE.md",
+        "tcl/sqlite/README.md",
+        "tcl/sqlite/malloc_common.tcl",
+        "tcl/sqlite/speedtest.tcl",
+        "tcl/sqlite/tester.tcl",
+        "tcl/sqlite/testrunner.tcl"
+      ]
+    },
+    "tcl/sqlite_core_dml": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.72,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "tcl/sqlite_core_dml/LICENSE.md"
+      ]
+    },
+    "tcl/sqlite_cte_window": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.72,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "tcl/sqlite_cte_window/LICENSE.md"
+      ]
+    },
+    "tcl/sqlite_fts5": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.72,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "tcl/sqlite_fts5/LICENSE.md"
+      ]
+    },
+    "tcl/sqlite_json_triggers": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.72,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "tcl/sqlite_json_triggers/LICENSE.md"
+      ]
+    },
+    "tcl/sqlite_query_planner": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.72,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "tcl/sqlite_query_planner/LICENSE.md"
+      ]
+    },
+    "tcl/sqlite_rtree": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.72,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "tcl/sqlite_rtree/LICENSE.md"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "tcl"
+}

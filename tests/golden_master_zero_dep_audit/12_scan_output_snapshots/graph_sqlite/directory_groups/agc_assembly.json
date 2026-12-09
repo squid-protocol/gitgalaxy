@@ -1,0 +1,14 @@
+{
+  "items": {
+    "agc_assembly": "c1b388236fe9",
+    "agc_assembly/apollo-11": "1298b1e3d43b",
+    "agc_assembly/apollo-11_comanche055_cm": "c5739bc74fec",
+    "agc_assembly/apollo-11_luminary099_lm": "a78864e54d12"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "agc_assembly"
+}

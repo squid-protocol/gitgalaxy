@@ -1,0 +1,11 @@
+{
+  "items": {
+    "php/symfony/Application.php": "ec296665f210"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "php"
+}

@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hlasm": {
+      "hlasm/PROVENANCE.md": "hlasm/PROVENANCE.md",
+      "hlasm/SOURCES.md": "hlasm/SOURCES.md"
+    },
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm",
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm"
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/A.hlasm": "hlasm/che4z_hlasm/A.hlasm",
+      "hlasm/che4z_hlasm/AAAAA.hlasm": "hlasm/che4z_hlasm/AAAAA.hlasm",
+      "hlasm/che4z_hlasm/B.hlasm": "hlasm/che4z_hlasm/B.hlasm",
+      "hlasm/che4z_hlasm/BBBBB.hlasm": "hlasm/che4z_hlasm/BBBBB.hlasm",
+      "hlasm/che4z_hlasm/CCCCC.hlasm": "hlasm/che4z_hlasm/CCCCC.hlasm",
+      "hlasm/che4z_hlasm/NOTICE.md": "hlasm/che4z_hlasm/NOTICE.md",
+      "hlasm/che4z_hlasm/code_action_1.hlasm": "hlasm/che4z_hlasm/code_action_1.hlasm",
+      "hlasm/che4z_hlasm/code_action_2.hlasm": "hlasm/che4z_hlasm/code_action_2.hlasm",
+      "hlasm/che4z_hlasm/comments.hlasm": "hlasm/che4z_hlasm/comments.hlasm",
+      "hlasm/che4z_hlasm/factorial.hlasm": "hlasm/che4z_hlasm/factorial.hlasm",
+      "hlasm/che4z_hlasm/forward_dependency.hlasm": "hlasm/che4z_hlasm/forward_dependency.hlasm",
+      "hlasm/che4z_hlasm/infinite.hlasm": "hlasm/che4z_hlasm/infinite.hlasm",
+      "hlasm/che4z_hlasm/output.hlasm": "hlasm/che4z_hlasm/output.hlasm",
+      "hlasm/che4z_hlasm/remote.hlasm": "hlasm/che4z_hlasm/remote.hlasm",
+      "hlasm/che4z_hlasm/remote2.hlasm": "hlasm/che4z_hlasm/remote2.hlasm",
+      "hlasm/che4z_hlasm/tutorial.hlasm": "hlasm/che4z_hlasm/tutorial.hlasm",
+      "hlasm/che4z_hlasm/virtual_file.hlasm": "hlasm/che4z_hlasm/virtual_file.hlasm"
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": "hlasm/zecs/ZECS002.asm",
+      "hlasm/zecs/ZECSNC.asm": "hlasm/zecs/ZECSNC.asm"
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": "hlasm/zopeneditor_sample/ASAM1.asm",
+      "hlasm/zopeneditor_sample/REGISTRS.asm": "hlasm/zopeneditor_sample/REGISTRS.asm"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "hlasm"
+}

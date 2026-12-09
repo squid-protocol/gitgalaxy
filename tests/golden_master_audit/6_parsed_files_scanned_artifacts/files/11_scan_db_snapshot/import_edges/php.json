@@ -1,0 +1,107 @@
+{
+  "groups": {
+    "php/guzzle": {
+      "php/guzzle/Client.php": [
+        "fcall:php/symfony/Request.php",
+        "import:perl/mojo/Promise.pm"
+      ],
+      "php/guzzle/CurlFactory.php": [
+        "import:perl/mojo/Promise.pm",
+        "import:php/guzzle/RequestException.php"
+      ],
+      "php/guzzle/CurlMultiHandler.php": [
+        "fcall:php/guzzle/CurlFactory.php",
+        "import:perl/mojo/Promise.pm"
+      ],
+      "php/guzzle/Middleware.php": [
+        "import:perl/mojo/Promise.pm",
+        "import:php/guzzle/RequestException.php"
+      ],
+      "php/guzzle/Pool.php": [
+        "import:perl/mojo/Promise.pm"
+      ],
+      "php/guzzle/StreamHandler.php": [
+        "import:perl/mojo/Promise.pm",
+        "import:php/guzzle/RequestException.php"
+      ]
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": [
+        "import:php/laravel_core/Collection.php",
+        "import:php/laravel_core/Container.php",
+        "import:swift/alamofire/Response.swift"
+      ],
+      "php/laravel_core/BladeCompiler.php": [
+        "import:php/laravel_core/Collection.php",
+        "import:php/laravel_core/Container.php"
+      ],
+      "php/laravel_core/Facade.php": [
+        "import:php/laravel_core/Collection.php",
+        "import:php/laravel_core/Model.php"
+      ],
+      "php/laravel_core/Model.php": [
+        "import:php/laravel_core/Collection.php"
+      ],
+      "php/laravel_core/Router.php": [
+        "import:fsharp/giraffe_web/Routing.fs",
+        "import:kotlin/okhttp/Dispatcher.kt",
+        "import:php/laravel_core/Collection.php",
+        "import:php/laravel_core/Container.php",
+        "import:php/laravel_core/Model.php",
+        "import:swift/alamofire/Response.swift"
+      ]
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": [
+        "import:php/magento2/ObjectManager.php"
+      ],
+      "php/magento2/AbstractModel.php": [
+        "import:php/magento2/ObjectManager.php"
+      ],
+      "php/magento2/Interceptor.php": [
+        "import:php/magento2/ObjectManager.php"
+      ],
+      "php/magento2/Mysql.php": [
+        "import:php/magento2/ObjectManager.php"
+      ]
+    },
+    "php/symfony": {
+      "php/symfony/ContainerBuilder.php": [
+        "fcall:php/laravel_core/Container.php"
+      ],
+      "php/symfony/HttpKernel.php": [
+        "import:swift/alamofire/Response.swift"
+      ]
+    },
+    "php/wordpress": {
+      "php/wordpress/class-wp-query.php": [
+        "fcall:php/wordpress/formatting.php",
+        "fcall:php/wordpress/functions.php",
+        "fcall:php/wordpress/plugin.php"
+      ],
+      "php/wordpress/formatting.php": [
+        "fcall:php/wordpress/functions.php",
+        "fcall:php/wordpress/plugin.php"
+      ],
+      "php/wordpress/functions.php": [
+        "fcall:php/wordpress/formatting.php",
+        "fcall:php/wordpress/plugin.php"
+      ],
+      "php/wordpress/plugin.php": [
+        "fcall:php/wordpress/formatting.php",
+        "fcall:php/wordpress/functions.php"
+      ],
+      "php/wordpress/wp-login.php": [
+        "fcall:php/wordpress/formatting.php",
+        "fcall:php/wordpress/functions.php",
+        "fcall:php/wordpress/plugin.php"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "php"
+}

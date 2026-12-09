@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "r/dplyr_package": {
+      "r/dplyr_package/across.R": 18,
+      "r/dplyr_package/arrange.R": 3,
+      "r/dplyr_package/bind-cols.R": 3,
+      "r/dplyr_package/bind-rows.R": 6,
+      "r/dplyr_package/case-when.R": 15,
+      "r/dplyr_package/colwise-funs.R": 4,
+      "r/dplyr_package/colwise-mutate.R": 12
+    },
+    "r/rlang_package": {
+      "r/rlang_package/bytes.R": 5,
+      "r/rlang_package/call.R": 9,
+      "r/rlang_package/cnd-abort.R": 65,
+      "r/rlang_package/cnd-entrace.R": 3,
+      "r/rlang_package/cnd-handlers.R": 4,
+      "r/rlang_package/cnd-last.R": 30,
+      "r/rlang_package/cnd-message.R": 7,
+      "r/rlang_package/cnd-signal.R": 15,
+      "r/rlang_package/cnd.R": 18,
+      "r/rlang_package/deparse.R": 69
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "r"
+}

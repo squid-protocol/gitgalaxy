@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": "file_cluster_2",
+      "css/bootstrap_dist/bootstrap-reboot.css": "file_cluster_2",
+      "css/bootstrap_dist/bootstrap.rtl.css": "file_cluster_2"
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": "file_cluster_2",
+      "css/cytoscape_docs/solarized_dark.css": "file_cluster_2",
+      "css/cytoscape_docs/style.css": "file_cluster_7"
+    },
+    "css/element": {
+      "css/element/common.css": "file_cluster_2",
+      "css/element/fonts-baseline.css": "file_cluster_2"
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": "Static: Literature & Documentation",
+      "css/gutenberg_css_modules/block-theme-style.css": "Unclassified",
+      "css/gutenberg_css_modules/button.module.css": "file_cluster_12",
+      "css/gutenberg_css_modules/card.module.css": "file_cluster_2",
+      "css/gutenberg_css_modules/tabs.module.css": "file_cluster_10"
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": "Static: Literature & Documentation",
+      "css/mediawiki_resources/apihelp.css": "file_cluster_2",
+      "css/mediawiki_resources/apisandbox.css": "file_cluster_2",
+      "css/mediawiki_resources/diff.styles.print.css": "file_cluster_2",
+      "css/mediawiki_resources/mediawiki.action.history.css": "file_cluster_2",
+      "css/mediawiki_resources/toc.css": "file_cluster_2"
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": "file_cluster_2",
+      "css/odoo/icons-baseline.css": "file_cluster_2"
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": "file_cluster_2",
+      "css/tailwindcss_atrules/playground_vite_index.css": "file_cluster_2",
+      "css/tailwindcss_atrules/preflight.css": "file_cluster_2",
+      "css/tailwindcss_atrules/theme.css": "file_cluster_11",
+      "css/tailwindcss_atrules/utilities.css": "file_cluster_2"
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": "file_cluster_7",
+      "css/threejs_app_ui/examples_main.css": "file_cluster_7",
+      "css/threejs_app_ui/threejs-lessons.css": "file_cluster_2"
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": "Static: Literature & Documentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "css"
+}

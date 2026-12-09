@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": "c/SOURCES.md"
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": "c/cosmopolitan_intrin/countbits.c"
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": "c/cpython/Makefile.pre.in",
+      "c/cpython/ceval.c": "c/cpython/ceval.c",
+      "c/cpython/compile.c": "c/cpython/compile.c",
+      "c/cpython/dictobject.c": "c/cpython/dictobject.c",
+      "c/cpython/frameobject.c": "c/cpython/frameobject.c",
+      "c/cpython/gc.c": "c/cpython/gc.c",
+      "c/cpython/object.c": "c/cpython/object.c",
+      "c/cpython/typeobject.c": "c/cpython/typeobject.c"
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": "c/doom/LICENSE.TXT",
+      "c/doom/README.TXT": "c/doom/README.TXT",
+      "c/doom/d_main.c": "c/doom/d_main.c",
+      "c/doom/doomdef.h": "c/doom/doomdef.h",
+      "c/doom/i_system.c": "c/doom/i_system.c",
+      "c/doom/m_fixed.c": "c/doom/m_fixed.c",
+      "c/doom/m_fixed.h": "c/doom/m_fixed.h",
+      "c/doom/p_mobj.c": "c/doom/p_mobj.c",
+      "c/doom/p_mobj.h": "c/doom/p_mobj.h",
+      "c/doom/r_bsp.c": "c/doom/r_bsp.c",
+      "c/doom/r_defs.h": "c/doom/r_defs.h",
+      "c/doom/w_wad.c": "c/doom/w_wad.c",
+      "c/doom/z_zone.c": "c/doom/z_zone.c"
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": "c/freebsd_openpam/pam_acct_mgmt.c"
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": "c/micropython/compile.c",
+      "c/micropython/compile.h": "c/micropython/compile.h",
+      "c/micropython/emitnative.c": "c/micropython/emitnative.c",
+      "c/micropython/gc.c": "c/micropython/gc.c",
+      "c/micropython/gc.h": "c/micropython/gc.h",
+      "c/micropython/modmachine.c": "c/micropython/modmachine.c",
+      "c/micropython/modmachine.h": "c/micropython/modmachine.h",
+      "c/micropython/objtype.c": "c/micropython/objtype.c",
+      "c/micropython/objtype.h": "c/micropython/objtype.h",
+      "c/micropython/vfs.c": "c/micropython/vfs.c",
+      "c/micropython/vfs.h": "c/micropython/vfs.h",
+      "c/micropython/vm.c": "c/micropython/vm.c"
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": "c/sqlite/LICENSE.md",
+      "c/sqlite/README.md": "c/sqlite/README.md",
+      "c/sqlite/lemon.c": "c/sqlite/lemon.c",
+      "c/sqlite/parse.y": "c/sqlite/parse.y"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "c"
+}

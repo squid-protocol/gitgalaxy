@@ -1,0 +1,15 @@
+{
+  "items": {
+    "haskell": "1ab8e8c7acb8",
+    "haskell/aeson_core": "09da41a73acb",
+    "haskell/pandoc": "4dac808529b2",
+    "haskell/pandoc_writers": "e576dbf18bff",
+    "haskell/xmonad_core": "483ab6a0cad5"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "haskell"
+}

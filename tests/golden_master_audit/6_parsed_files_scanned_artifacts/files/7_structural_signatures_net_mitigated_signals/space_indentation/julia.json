@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "julia": {
+      "julia/SOURCES.md": 0
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": 120,
+      "julia/dataframes_jl/LICENSE.md": 0,
+      "julia/dataframes_jl/abstractdataframe_io.jl": 406,
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": 447,
+      "julia/dataframes_jl/abstractdataframe_prettytables.jl": 33,
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": 26,
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": 538,
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": 252,
+      "julia/dataframes_jl/abstractdataframe_show.jl": 303,
+      "julia/dataframes_jl/abstractdataframe_sort.jl": 357,
+      "julia/dataframes_jl/abstractdataframe_subset.jl": 273,
+      "julia/dataframes_jl/abstractdataframe_unique.jl": 158,
+      "julia/dataframes_jl/dataframe_dataframe.jl": 750,
+      "julia/dataframes_jl/dataframe_insertion.jl": 743,
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": 177,
+      "julia/dataframes_jl/dataframerow_show.jl": 34,
+      "julia/dataframes_jl/deprecated.jl": 0,
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": 68,
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": 337,
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": 190,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 510,
+      "julia/dataframes_jl/groupeddataframe_show.jl": 151,
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 768,
+      "julia/dataframes_jl/groupeddataframe_utils.jl": 349,
+      "julia/dataframes_jl/join_core.jl": 583,
+      "julia/dataframes_jl/join_inplace.jl": 109,
+      "julia/dataframes_jl/other_broadcasting.jl": 274,
+      "julia/dataframes_jl/other_index.jl": 371,
+      "julia/dataframes_jl/other_metadata.jl": 418,
+      "julia/dataframes_jl/other_names.jl": 7,
+      "julia/dataframes_jl/other_precompile.jl": 69
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Space Indentation"
+  ],
+  "shard": "julia"
+}

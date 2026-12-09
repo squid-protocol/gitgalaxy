@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": 0
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": 314,
+      "embedded_python/meow_turtle/app.py": 925,
+      "embedded_python/meow_turtle/bldc_driver.py": 57,
+      "embedded_python/meow_turtle/boot.py": 354,
+      "embedded_python/meow_turtle/diagnostics.py": 82,
+      "embedded_python/meow_turtle/logging.py": 51,
+      "embedded_python/meow_turtle/meowprotocol.py": 132,
+      "embedded_python/meow_turtle/mpu6050.py": 70,
+      "embedded_python/meow_turtle/ota.py": 143,
+      "embedded_python/meow_turtle/pio_programs.py": 23,
+      "embedded_python/meow_turtle/sensors.py": 294,
+      "embedded_python/meow_turtle/tester.py": 49,
+      "embedded_python/meow_turtle/tsl2591.py": 74,
+      "embedded_python/meow_turtle/vibration_driver.py": 53
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Coding LOC"
+  ],
+  "shard": "embedded_python"
+}

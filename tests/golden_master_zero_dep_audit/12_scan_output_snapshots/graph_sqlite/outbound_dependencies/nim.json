@@ -1,0 +1,36 @@
+{
+  "items": {
+    "nim/nim_stdlib/algorithm.nim": "41d530d3ca56",
+    "nim/nim_stdlib/async.nim": "439733b5fc17",
+    "nim/nim_stdlib/asyncfile.nim": "95dab9c3e564",
+    "nim/nim_stdlib/asyncfutures.nim": "baece8d44ead",
+    "nim/nim_stdlib/asynchttpserver.nim": "7958057646c4",
+    "nim/nim_stdlib/asyncmacro.nim": "fe70f0ed1c39",
+    "nim/nim_stdlib/asyncnet.nim": "a267421bb306",
+    "nim/nim_stdlib/asyncstreams.nim": "a66045a3e511",
+    "nim/nim_stdlib/bitops.nim": "07b9101c7b0c",
+    "nim/nim_stdlib/browsers.nim": "2d96ba8eeee4",
+    "nim/nim_stdlib/cgi.nim": "baadb1f02836",
+    "nim/nim_stdlib/collections_critbits.nim": "2ee2c3eecf0c",
+    "nim/nim_stdlib/collections_deques.nim": "599a9f16e7d9",
+    "nim/nim_stdlib/collections_hashcommon.nim": "a00808c7049b",
+    "nim/nim_stdlib/collections_heapqueue.nim": "31e01d24a488",
+    "nim/nim_stdlib/collections_intsets.nim": "24581359bc78",
+    "nim/nim_stdlib/collections_lists.nim": "0c7171ec9e60",
+    "nim/nim_stdlib/collections_sequtils.nim": "82caa8e8fa47",
+    "nim/nim_stdlib/collections_setimpl.nim": "27f8df6852f2",
+    "nim/nim_stdlib/collections_sets.nim": "9a8838899948",
+    "nim/nim_stdlib/collections_sharedlist.nim": "961effeddaa6",
+    "nim/nim_stdlib/collections_sharedtables.nim": "6d16abe69fb2",
+    "nim/nim_stdlib/collections_tableimpl.nim": "0928f5f2c58c",
+    "nim/nim_stdlib/colors.nim": "31810c3d4ba5",
+    "nim/nim_stdlib/complex.nim": "7390f2292a05",
+    "nim/nim_stdlib/concurrency_cpuinfo.nim": "994b128e5733"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "nim"
+}

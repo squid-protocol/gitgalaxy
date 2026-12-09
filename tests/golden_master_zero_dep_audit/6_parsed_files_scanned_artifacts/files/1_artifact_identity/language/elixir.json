@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": "Markdown"
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": "Elixir",
+      "elixir/elixir_stdlib/agent.ex": "Elixir",
+      "elixir/elixir_stdlib/agent_server.ex": "Elixir",
+      "elixir/elixir_stdlib/application.ex": "Elixir",
+      "elixir/elixir_stdlib/atom.ex": "Elixir",
+      "elixir/elixir_stdlib/base.ex": "Elixir",
+      "elixir/elixir_stdlib/behaviour.ex": "Elixir",
+      "elixir/elixir_stdlib/bitwise.ex": "Elixir",
+      "elixir/elixir_stdlib/calendar.ex": "Elixir",
+      "elixir/elixir_stdlib/calendar_date.ex": "Elixir",
+      "elixir/elixir_stdlib/calendar_date_range.ex": "Elixir",
+      "elixir/elixir_stdlib/calendar_duration.ex": "Elixir",
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": "Elixir",
+      "elixir/elixir_stdlib/calendar_time.ex": "Elixir",
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": "Elixir",
+      "elixir/elixir_stdlib/code_fragment.ex": "Elixir"
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": "Elixir",
+      "elixir/elixir_tests/agent_test.exs": "Elixir",
+      "elixir/elixir_tests/application_test.exs": "Elixir",
+      "elixir/elixir_tests/atom_test.exs": "Elixir"
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": "Markdown",
+      "elixir/phoenix_framework/channel.ex": "Elixir",
+      "elixir/phoenix_framework/channel_server.ex": "Elixir",
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": "Elixir",
+      "elixir/phoenix_framework/code_reloader_proxy.ex": "Elixir",
+      "elixir/phoenix_framework/code_reloader_server.ex": "Elixir",
+      "elixir/phoenix_framework/config.ex": "Elixir",
+      "elixir/phoenix_framework/controller_pipeline.ex": "Elixir",
+      "elixir/phoenix_framework/debug.ex": "Elixir",
+      "elixir/phoenix_framework/digester.ex": "Elixir",
+      "elixir/phoenix_framework/digester_compressor.ex": "Elixir",
+      "elixir/phoenix_framework/digester_gzip.ex": "Elixir",
+      "elixir/phoenix_framework/endpoint.ex": "Elixir",
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "Elixir"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "elixir"
+}

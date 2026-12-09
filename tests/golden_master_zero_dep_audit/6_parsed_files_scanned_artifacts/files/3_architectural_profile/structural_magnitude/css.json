@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": 1.0
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": 10.24,
+      "css/bootstrap_dist/bootstrap-reboot.css": 9.78,
+      "css/bootstrap_dist/bootstrap.rtl.css": 86.4
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": 0.79,
+      "css/cytoscape_docs/solarized_dark.css": 0.83,
+      "css/cytoscape_docs/style.css": 1.22
+    },
+    "css/element": {
+      "css/element/common.css": 0.39,
+      "css/element/fonts-baseline.css": 0.78
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": 15.78,
+      "css/gutenberg_css_modules/block-theme-style.css": 0.53,
+      "css/gutenberg_css_modules/button.module.css": 4.07,
+      "css/gutenberg_css_modules/card.module.css": 0.43,
+      "css/gutenberg_css_modules/tabs.module.css": 1.93
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": 7.58,
+      "css/mediawiki_resources/apihelp.css": 0.24,
+      "css/mediawiki_resources/apisandbox.css": 0.58,
+      "css/mediawiki_resources/diff.styles.print.css": 0.76,
+      "css/mediawiki_resources/mediawiki.action.history.css": 0.6,
+      "css/mediawiki_resources/toc.css": 0.66
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": 0.33,
+      "css/odoo/icons-baseline.css": 0.85
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": 0.6,
+      "css/tailwindcss_atrules/playground_vite_index.css": 0.53,
+      "css/tailwindcss_atrules/preflight.css": 0.32,
+      "css/tailwindcss_atrules/theme.css": 21.68,
+      "css/tailwindcss_atrules/utilities.css": 0.53
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": 1.22,
+      "css/threejs_app_ui/examples_main.css": 0.21,
+      "css/threejs_app_ui/threejs-lessons.css": 0.81
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": 7.7
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Structural Magnitude"
+  ],
+  "shard": "css"
+}

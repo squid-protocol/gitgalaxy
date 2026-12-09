@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "fsharp": {
+      "fsharp/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Auth.fs": "Callbacks & Closures Files",
+      "fsharp/giraffe_web/ComputationExpressions.fs": "State Mutators Files",
+      "fsharp/giraffe_web/Core.fs": "Callbacks & Closures Files",
+      "fsharp/giraffe_web/Csrf.fs": "Large Core Modules (2)",
+      "fsharp/giraffe_web/DateTimeExtensions.fs": "State Mutators Files",
+      "fsharp/giraffe_web/EndpointRouting.fs": "Large Core Modules (3)",
+      "fsharp/giraffe_web/FormatExpressions.fs": "Compute Cores Files",
+      "fsharp/giraffe_web/Helpers.fs": "Parameter Forwarders Files",
+      "fsharp/giraffe_web/HttpContextExtensions.fs": "State Mutators Files",
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": "Parameter Forwarders Files",
+      "fsharp/giraffe_web/Json.fs": "Generic / Templated Code Files",
+      "fsharp/giraffe_web/Middleware.fs": "State Mutators Files",
+      "fsharp/giraffe_web/ModelParser.fs": "Large Core Modules (3)",
+      "fsharp/giraffe_web/ModelValidation.fs": "Generic / Templated Code Files",
+      "fsharp/giraffe_web/Negotiation.fs": "Callbacks & Closures Files",
+      "fsharp/giraffe_web/Preconditional.fs": "Large Core Modules (3)",
+      "fsharp/giraffe_web/RequestLimitation.fs": "Large Core Modules (2)",
+      "fsharp/giraffe_web/ResponseCaching.fs": "Parameter Forwarders Files",
+      "fsharp/giraffe_web/Routing.fs": "Callbacks & Closures Files",
+      "fsharp/giraffe_web/ShortGuid.fs": "Callbacks & Closures Files",
+      "fsharp/giraffe_web/Streaming.fs": "Large Core Modules (3)",
+      "fsharp/giraffe_web/Xml.fs": "Generic / Templated Code Files"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "fsharp"
+}

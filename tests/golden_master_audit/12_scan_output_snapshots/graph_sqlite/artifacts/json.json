@@ -1,0 +1,15 @@
+{
+  "items": {
+    "json/SOURCES.md": "5f6c485b644d",
+    "json/baseline/control-package.json": "a544d3b2c000",
+    "json/kafka/message/DescribeTransactionsResponse.json": "7406651723c9",
+    "json/kafka/message/SaslAuthenticateRequest.json": "8a93cf1449e6",
+    "json/kafka/message/VoteRequest.json": "499a1c1a28a4"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "json"
+}

@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "r": {
+      "r/SOURCES.md": "Unknown Architect"
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/LICENSE.md": "Unknown Architect",
+      "r/dplyr_package/across.R": "Unknown Architect",
+      "r/dplyr_package/all-equal.R": "Unknown Architect",
+      "r/dplyr_package/arrange.R": "Unknown Architect",
+      "r/dplyr_package/bind-cols.R": "Unknown Architect",
+      "r/dplyr_package/bind-rows.R": "Unknown Architect",
+      "r/dplyr_package/by.R": "Unknown Architect",
+      "r/dplyr_package/case-match.R": "Unknown Architect",
+      "r/dplyr_package/case-when.R": "Unknown Architect",
+      "r/dplyr_package/coalesce.R": "Unknown Architect",
+      "r/dplyr_package/colwise-arrange.R": "Unknown Architect",
+      "r/dplyr_package/colwise-distinct.R": "Unknown Architect",
+      "r/dplyr_package/colwise-filter.R": "Unknown Architect",
+      "r/dplyr_package/colwise-funs.R": "Unknown Architect",
+      "r/dplyr_package/colwise-group-by.R": "Unknown Architect",
+      "r/dplyr_package/colwise-mutate.R": "Unknown Architect"
+    },
+    "r/rlang_package": {
+      "r/rlang_package/LICENSE.md": "Unknown Architect",
+      "r/rlang_package/aaa-topics.R": "Unknown Architect",
+      "r/rlang_package/aaa.R": "Unknown Architect",
+      "r/rlang_package/arg.R": "Unknown Architect",
+      "r/rlang_package/attr.R": "Unknown Architect",
+      "r/rlang_package/bytes.R": "Unknown Architect",
+      "r/rlang_package/c-lib.R": "Unknown Architect",
+      "r/rlang_package/call.R": "Unknown Architect",
+      "r/rlang_package/cnd-abort.R": "Unknown Architect",
+      "r/rlang_package/cnd-entrace.R": "Unknown Architect",
+      "r/rlang_package/cnd-handlers.R": "Unknown Architect",
+      "r/rlang_package/cnd-last.R": "Unknown Architect",
+      "r/rlang_package/cnd-message.R": "Unknown Architect",
+      "r/rlang_package/cnd-signal.R": "Unknown Architect",
+      "r/rlang_package/cnd.R": "Unknown Architect",
+      "r/rlang_package/deparse.R": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "r"
+}

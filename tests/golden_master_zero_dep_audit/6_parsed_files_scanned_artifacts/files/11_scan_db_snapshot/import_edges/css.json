@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": [
+        "import:css/tailwindcss_atrules/preflight.css",
+        "import:css/tailwindcss_atrules/theme.css",
+        "import:css/tailwindcss_atrules/utilities.css"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "css"
+}

@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": "utf-8"
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": "utf-8",
+      "zig/bun/MimallocArena.zig": "utf-8",
+      "zig/bun/Parser.zig": "utf-8",
+      "zig/bun/comptime_string_map.zig": "utf-8",
+      "zig/bun/napi.zig": "utf-8"
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": "utf-8",
+      "zig/mach/StringTable.zig": "utf-8",
+      "zig/mach/collision.zig": "utf-8",
+      "zig/mach/graph.zig": "utf-8",
+      "zig/mach/main.zig": "utf-8",
+      "zig/mach/module.zig": "utf-8",
+      "zig/mach/testing.zig": "utf-8",
+      "zig/mach/win32.zig": "utf-8"
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": "utf-8",
+      "zig/tigerbeetle/build.zig": "utf-8",
+      "zig/tigerbeetle/build_multiversion.zig": "utf-8",
+      "zig/tigerbeetle/cluster.zig": "utf-8",
+      "zig/tigerbeetle/config.zig": "utf-8",
+      "zig/tigerbeetle/constants.zig": "utf-8",
+      "zig/tigerbeetle/copyhound.zig": "utf-8",
+      "zig/tigerbeetle/counting_allocator.zig": "utf-8",
+      "zig/tigerbeetle/direction.zig": "utf-8",
+      "zig/tigerbeetle/download.sh": "utf-8",
+      "zig/tigerbeetle/download.win.ps1": "utf-8",
+      "zig/tigerbeetle/state_machine.zig": "utf-8"
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": "utf-8",
+      "zig/zig/InternPool.zig": "utf-8",
+      "zig/zig/Sema.zig": "utf-8",
+      "zig/zig/Type.zig": "utf-8",
+      "zig/zig/Zcu.zig": "utf-8",
+      "zig/zig/main.zig": "utf-8"
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": "utf-8"
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": "utf-8",
+      "zig/zls/DocumentStore.zig": "utf-8",
+      "zig/zls/Server.zig": "utf-8",
+      "zig/zls/analysis.zig": "utf-8",
+      "zig/zls/ast.zig": "utf-8",
+      "zig/zls/config_gen.zig": "utf-8",
+      "zig/zls/langref.html.in": "utf-8",
+      "zig/zls/print_ast.zig": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "zig"
+}

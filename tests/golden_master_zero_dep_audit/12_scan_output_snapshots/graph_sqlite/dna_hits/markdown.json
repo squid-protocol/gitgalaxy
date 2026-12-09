@@ -1,0 +1,13 @@
+{
+  "items": {
+    "markdown/SOURCES.md": "ff111c6ac112",
+    "markdown/airflow_job_lifecycle/JOB_LIFECYCLE.md": "e6d52e9c5fec",
+    "markdown/kubernetes_client_go/ARCHITECTURE.md": "dca391d2ab6b"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "markdown"
+}

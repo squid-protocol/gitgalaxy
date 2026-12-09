@@ -1,0 +1,107 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": "Data / Markup / Trivial",
+      "html/angular_adev_templates/app.component.html": "Data / Markup / Trivial",
+      "html/angular_adev_templates/navigation.component.html": "Data / Markup / Trivial",
+      "html/angular_adev_templates/playground.component.html": "Data / Markup / Trivial",
+      "html/angular_adev_templates/update.component.html": "Data / Markup / Trivial"
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": "Data / Markup / Trivial",
+      "html/baseline/control_standard.html": "Data / Markup / Trivial"
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": "Data / Markup / Trivial",
+      "html/cesium_sandcastle/HelloWorld.html": "Data / Markup / Trivial",
+      "html/cesium_sandcastle/LICENSE.md": "Data / Markup / Trivial",
+      "html/cesium_sandcastle/bucket.html": "Data / Markup / Trivial",
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "Data / Markup / Trivial"
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": "Data / Markup / Trivial",
+      "html/cpython_jinja/download.html": "Data / Markup / Trivial",
+      "html/cpython_jinja/layout.html": "Data / Markup / Trivial",
+      "html/cpython_jinja/search.html": "Data / Markup / Trivial"
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": "Data / Markup / Trivial",
+      "html/html5_boilerplate/dist_404.html": "Data / Markup / Trivial",
+      "html/html5_boilerplate/dist_index.html": "Data / Markup / Trivial",
+      "html/html5_boilerplate/src_404.html": "Data / Markup / Trivial",
+      "html/html5_boilerplate/src_index.html": "Data / Markup / Trivial"
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": "Data / Markup / Trivial",
+      "html/jquery_test_fixtures/csp-nonce.html": "Data / Markup / Trivial",
+      "html/jquery_test_fixtures/iframe.html": "Data / Markup / Trivial",
+      "html/jquery_test_fixtures/name.html": "Data / Markup / Trivial",
+      "html/jquery_test_fixtures/qunit-fixture.html": "Data / Markup / Trivial",
+      "html/jquery_test_fixtures/table.html": "Data / Markup / Trivial",
+      "html/jquery_test_fixtures/trusted-html.html": "Data / Markup / Trivial"
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": "Data / Markup / Trivial",
+      "html/odoo_mako/mako_footer.html": "Data / Markup / Trivial",
+      "html/odoo_mako/mako_header.html": "Data / Markup / Trivial",
+      "html/odoo_mako/status_display.html": "Data / Markup / Trivial"
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": "Data / Markup / Trivial",
+      "html/playwright_dom_fixtures/dynamic-oopif.html": "Data / Markup / Trivial",
+      "html/playwright_dom_fixtures/headings.html": "Data / Markup / Trivial",
+      "html/playwright_dom_fixtures/historyapi.html": "Data / Markup / Trivial",
+      "html/playwright_dom_fixtures/overflow-large.html": "Data / Markup / Trivial",
+      "html/playwright_dom_fixtures/window-stop.html": "Data / Markup / Trivial"
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": "Data / Markup / Trivial",
+      "html/polyglot_emscripten/pyrepl_index.html": "Data / Markup / Trivial"
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": "Data / Markup / Trivial",
+      "html/polyglot_odoo/database_manager.qweb.html": "Data / Markup / Trivial"
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": "Data / Markup / Trivial",
+      "html/polyglot_vscode/vscode_builtin.html": "Data / Markup / Trivial"
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": "Data / Markup / Trivial",
+      "html/revealjs_decks/auto-animate.html": "Data / Markup / Trivial",
+      "html/revealjs_decks/barebones.html": "Data / Markup / Trivial",
+      "html/revealjs_decks/demo.html": "Data / Markup / Trivial",
+      "html/revealjs_decks/math.html": "Data / Markup / Trivial"
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": "Data / Markup / Trivial",
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": "Data / Markup / Trivial",
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": "Data / Markup / Trivial",
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": "Data / Markup / Trivial",
+      "html/threejs_shader_examples/webgl_custom_attributes.html": "Data / Markup / Trivial"
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": "Data / Markup / Trivial",
+      "html/vscode_webviews/build_builtin_index.html": "Data / Markup / Trivial",
+      "html/vscode_webviews/github_auth_media_index.html": "Data / Markup / Trivial",
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "Data / Markup / Trivial",
+      "html/vscode_webviews/webview_pre_index.html": "Data / Markup / Trivial",
+      "html/vscode_webviews/workbench.html": "Data / Markup / Trivial"
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": "Data / Markup / Trivial",
+      "html/wordpress_blocks/index.html": "Data / Markup / Trivial",
+      "html/wordpress_blocks/page.html": "Data / Markup / Trivial",
+      "html/wordpress_blocks/search.html": "Data / Markup / Trivial"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "html"
+}

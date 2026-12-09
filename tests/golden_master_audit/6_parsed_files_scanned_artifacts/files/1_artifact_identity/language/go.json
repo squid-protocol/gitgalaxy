@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "go": {
+      "go/SOURCES.md": "Markdown"
+    },
+    "go/core": {
+      "go/core/PATENTS": "Plaintext",
+      "go/core/main.go": "Go",
+      "go/core/mgc.go": "Go",
+      "go/core/mutex.go": "Go",
+      "go/core/proc.go": "Go",
+      "go/core/server.go": "Go",
+      "go/core/syscall_linux.go": "Go",
+      "go/core/value.go": "Go"
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": "Go"
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": "Go",
+      "go/kubernetes/generic.go": "Go",
+      "go/kubernetes/kubelet.go": "Go",
+      "go/kubernetes/options.go": "Go",
+      "go/kubernetes/proxier.go": "Go",
+      "go/kubernetes/replica_set.go": "Go",
+      "go/kubernetes/scheduler.go": "Go"
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "Go"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "go"
+}

@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "ada": {
+      "ada/PROVENANCE.md": "Prose Extension (.md)",
+      "ada/SOURCES.md": "Prose Extension (.md)"
+    },
+    "ada/alire": {
+      "ada/alire/LICENSE.txt": "Prose Extension (.txt)",
+      "ada/alire/alire-conditional_trees.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-crate_configuration.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-dependencies-states.ads": "Single Indicator (Ext: .ads)",
+      "ada/alire/alire-directories.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-index_on_disk-loading.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-origins.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-properties-configurations.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-publish.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-releases.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-releases.ads": "Single Indicator (Ext: .ads)",
+      "ada/alire/alire-roots-editable.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-roots.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-roots.ads": "Single Indicator (Ext: .ads)",
+      "ada/alire/alire-solutions-diffs.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-solutions.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-solutions.ads": "Single Indicator (Ext: .ads)",
+      "ada/alire/alire-solver.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-test-runner.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-toml_index.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-toolchains.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-user_pins.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alire-vcss-git.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alr-commands-init.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alr-commands-self_update.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alr-commands-show.adb": "Single Indicator (Ext: .adb)",
+      "ada/alire/alr-commands.adb": "Single Indicator (Ext: .adb)"
+    },
+    "ada/functional": {
+      "ada/functional/functional-either.adb": "Single Indicator (Ext: .adb)",
+      "ada/functional/functional-either.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/functional-option.adb": "Single Indicator (Ext: .adb)",
+      "ada/functional/functional-option.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/functional-result.adb": "Single Indicator (Ext: .adb)",
+      "ada/functional/functional-result.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/functional-scoped.adb": "Single Indicator (Ext: .adb)",
+      "ada/functional/functional-scoped.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/functional-try-map_to_result.adb": "Single Indicator (Ext: .adb)",
+      "ada/functional/functional-try-map_to_result.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/functional-try-map_to_result_with_param.adb": "Single Indicator (Ext: .adb)",
+      "ada/functional/functional-try-map_to_result_with_param.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/functional-try-to_option.adb": "Single Indicator (Ext: .adb)",
+      "ada/functional/functional-try-to_option.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/functional-try-to_result.adb": "Single Indicator (Ext: .adb)",
+      "ada/functional/functional-try-to_result.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/functional-try.adb": "Single Indicator (Ext: .adb)",
+      "ada/functional/functional-try.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/functional.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/functional_tests_config.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/test_framework.adb": "Single Indicator (Ext: .adb)",
+      "ada/functional/test_framework.ads": "Single Indicator (Ext: .ads)",
+      "ada/functional/test_try_map_to_result.adb": "Single Indicator (Ext: .adb)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "ada"
+}

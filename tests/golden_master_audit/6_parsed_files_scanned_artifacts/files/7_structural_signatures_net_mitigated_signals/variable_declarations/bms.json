@@ -1,0 +1,55 @@
+{
+  "groups": {
+    "bms": {
+      "bms/SOURCES.md": 0
+    },
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": 493,
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": 274,
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": 317,
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": 117,
+      "bms/carddemo_bms/app_bms_COACTUP.bms": 489,
+      "bms/carddemo_bms/app_bms_COACTVW.bms": 355,
+      "bms/carddemo_bms/app_bms_COADM01.bms": 145,
+      "bms/carddemo_bms/app_bms_COBIL00.bms": 116,
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": 321,
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": 134,
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": 149,
+      "bms/carddemo_bms/app_bms_COMEN01.bms": 145,
+      "bms/carddemo_bms/app_bms_CORPT00.bms": 208,
+      "bms/carddemo_bms/app_bms_COSGN00.bms": 186,
+      "bms/carddemo_bms/app_bms_COTRN00.bms": 439,
+      "bms/carddemo_bms/app_bms_COTRN01.bms": 249,
+      "bms/carddemo_bms/app_bms_COTRN02.bms": 282,
+      "bms/carddemo_bms/app_bms_COUSR00.bms": 439,
+      "bms/carddemo_bms/app_bms_COUSR01.bms": 142,
+      "bms/carddemo_bms/app_bms_COUSR02.bms": 146,
+      "bms/carddemo_bms/app_bms_COUSR03.bms": 130
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": 33,
+      "bms/cbsa/BNK1CAM.bms": 90,
+      "bms/cbsa/BNK1CCM.bms": 101,
+      "bms/cbsa/BNK1CDM.bms": 43,
+      "bms/cbsa/BNK1DAM.bms": 93,
+      "bms/cbsa/BNK1DCM.bms": 84,
+      "bms/cbsa/BNK1MAI.bms": 41,
+      "bms/cbsa/BNK1TFM.bms": 61,
+      "bms/cbsa/BNK1UAM.bms": 99,
+      "bms/cbsa/PROVENANCE.md": 0
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": 108,
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": 38
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": 561
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Variable Declarations"
+  ],
+  "shard": "bms"
+}

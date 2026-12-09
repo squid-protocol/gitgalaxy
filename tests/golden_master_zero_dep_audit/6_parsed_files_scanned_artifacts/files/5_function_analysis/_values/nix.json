@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "nix": {
+      "nix/SOURCES.md": []
+    },
+    "nix/angular_nix": {
+      "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": [],
+      "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": [],
+      "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": [],
+      "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": [],
+      "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": [],
+      "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": [],
+      "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": []
+    },
+    "nix/bun": {
+      "nix/bun/LICENSE.md": [],
+      "nix/bun/flake.nix": [],
+      "nix/bun/shell.nix": []
+    },
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": [
+        {
+          "Control Flow Branches": 46,
+          "Control Flow Ratio": "90.2%",
+          "End Line": 371,
+          "Function Name": "build",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 0,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 353,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 19,
+          "Structural Impact": 84.1
+        }
+      ],
+      "nix/ghostty/default.nix": [],
+      "nix/ghostty/flake.nix": [],
+      "nix/ghostty/shell.nix": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "nix"
+}

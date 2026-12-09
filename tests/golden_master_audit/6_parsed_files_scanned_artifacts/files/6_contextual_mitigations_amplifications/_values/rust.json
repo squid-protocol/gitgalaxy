@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "rust": {
+      "rust/SOURCES.md": "None Detected"
+    },
+    "rust/bevy": {
+      "rust/bevy/LICENSE-APACHE": "None Detected",
+      "rust/bevy/LICENSE-MIT": "None Detected",
+      "rust/bevy/bevy_render_phase.rs": "None Detected"
+    },
+    "rust/bevy_asset_examples": {
+      "rust/bevy_asset_examples/LICENSE-APACHE": "None Detected",
+      "rust/bevy_asset_examples/LICENSE-MIT": "None Detected",
+      "rust/bevy_asset_examples/image_node.rs": "None Detected"
+    },
+    "rust/holylang": {
+      "rust/holylang/ast.rs": "None Detected",
+      "rust/holylang/error.rs": "None Detected",
+      "rust/holylang/main.rs": "None Detected"
+    },
+    "rust/serde": {
+      "rust/serde/LICENSE-APACHE": "None Detected",
+      "rust/serde/LICENSE-MIT": "None Detected",
+      "rust/serde/serde_core_de_mod.rs": "None Detected",
+      "rust/serde/serde_core_macros.rs": "None Detected",
+      "rust/serde/test_annotations.rs": "None Detected"
+    },
+    "rust/syn": {
+      "rust/syn/LICENSE-APACHE": "None Detected",
+      "rust/syn/classify.rs": "None Detected",
+      "rust/syn/custom_keyword.rs": "None Detected",
+      "rust/syn/custom_punctuation.rs": "None Detected"
+    },
+    "rust/tokio": {
+      "rust/tokio/addr_of.rs": "None Detected",
+      "rust/tokio/block_on.rs": "None Detected",
+      "rust/tokio/blocking.rs": "None Detected",
+      "rust/tokio/config.rs": "None Detected",
+      "rust/tokio/fuzz.rs": "None Detected",
+      "rust/tokio/interval.rs": "None Detected",
+      "rust/tokio/lib.rs": "None Detected",
+      "rust/tokio/tokio_udp.rs": "None Detected"
+    },
+    "rust/wasmtime": {
+      "rust/wasmtime/wasmtime_component_macro.rs": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "rust"
+}

@@ -1,0 +1,16 @@
+{
+  "items": {
+    "perl": "a0ac8bc791c0",
+    "perl/ack3_tests": "814e7f7a24cd",
+    "perl/bugzilla": "aa2a91fb061d",
+    "perl/exiftool": "87e3481f0c39",
+    "perl/mojo": "0aaa5fc7d57e",
+    "perl/spamassassin": "2974fbae1a52"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "perl"
+}

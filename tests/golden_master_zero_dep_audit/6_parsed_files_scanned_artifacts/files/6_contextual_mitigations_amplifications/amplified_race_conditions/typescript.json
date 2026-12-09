@@ -1,0 +1,27 @@
+{
+  "groups": {
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": "1 instances"
+    },
+    "typescript/playwright": {
+      "typescript/playwright/bidiConnection.ts": "1 instances",
+      "typescript/playwright/connection.ts": "3 instances",
+      "typescript/playwright/crConnection.ts": "2 instances",
+      "typescript/playwright/dispatcher.ts": "8 instances",
+      "typescript/playwright/frames.ts": "46 instances"
+    },
+    "typescript/vscode": {
+      "typescript/vscode/async.ts": "84 instances",
+      "typescript/vscode/codeEditorWidget.ts": "1 instances",
+      "typescript/vscode/extHost.api.impl.ts": "5 instances",
+      "typescript/vscode/ipc.ts": "12 instances",
+      "typescript/vscode/lifecycle.ts": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Race Conditions"
+  ],
+  "shard": "typescript"
+}

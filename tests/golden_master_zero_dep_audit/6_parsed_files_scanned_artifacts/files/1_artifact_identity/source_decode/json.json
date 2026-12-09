@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": "utf-8"
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": "utf-8"
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": "utf-8",
+      "json/kafka/message/SaslAuthenticateRequest.json": "utf-8",
+      "json/kafka/message/VoteRequest.json": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "json"
+}

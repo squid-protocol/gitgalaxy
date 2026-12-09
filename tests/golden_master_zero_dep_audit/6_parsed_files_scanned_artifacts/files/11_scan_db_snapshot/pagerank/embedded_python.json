@@ -1,0 +1,175 @@
+{
+  "groups": {
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": {
+        "__enter__@208": 9e-06,
+        "__exit__@212": 9e-06,
+        "__init__@75": 1e-05,
+        "emergency_stop@290": 3e-05,
+        "get_telemetry_string@258": 9e-06,
+        "perform_health_audit@522": 9e-06,
+        "safe_stop@275": 1.4e-05,
+        "set_target@229": 1e-05,
+        "update@421": 9e-06,
+        "update_verification@321": 1.7e-05
+      },
+      "embedded_python/meow_turtle/app.py": {
+        "build_status_string@340": 1e-05,
+        "check_brownout@316": 1e-05,
+        "clear_boot_attempts@270": 1e-05,
+        "core1_task@429": 1e-05,
+        "crit@49": 1.8e-05,
+        "debug@53": 1.5e-05,
+        "error@45": 1.2e-05,
+        "get_cpu_temp@291": 1.2e-05,
+        "get_mem_percent@155": 1.2e-05,
+        "get_prio@1319": 1e-05,
+        "get_vsys_voltage@303": 1.5e-05,
+        "info@37": 3.1e-05,
+        "main@1006": 1.8e-05,
+        "memory_guard@141": 1.2e-05,
+        "process_packet@651": 1e-05,
+        "process_queue@1228": 1e-05,
+        "refill_lives@243": 1e-05,
+        "save_config_atomic@163": 1e-05,
+        "send_reliable@398": 1e-05,
+        "warn@41": 2.4e-05
+      },
+      "embedded_python/meow_turtle/bldc_driver.py": {
+        "__init__@21": 1.3e-05,
+        "deinit@109": 9e-06,
+        "set_direction@85": 2.1e-05,
+        "set_speed@59": 1.7e-05,
+        "stop@101": 9e-06
+      },
+      "embedded_python/meow_turtle/boot.py": {
+        "__init__@271": 1e-05,
+        "__init__@358": 1e-05,
+        "abort@426": 1e-05,
+        "check_crash_log@132": 1e-05,
+        "cleanup_temp_files@119": 1e-05,
+        "commit@401": 1e-05,
+        "crit@49": 1.3e-05,
+        "debug@53": 9e-06,
+        "error@45": 9e-06,
+        "ghost_crc16@229": 2.6e-05,
+        "ghost_frame_packet@244": 1e-05,
+        "info@37": 2.3e-05,
+        "main@535": 1.1e-05,
+        "parse_stream@279": 1e-05,
+        "perform_rollback@178": 1e-05,
+        "perform_safety_lockout@100": 1.2e-05,
+        "print_manifest@212": 1e-05,
+        "read_int_file@148": 1e-05,
+        "run_ghost_mode@438": 1e-05,
+        "start@362": 1e-05,
+        "warn@41": 1.4e-05,
+        "write@388": 1e-05,
+        "write_int_file@163": 1.3e-05
+      },
+      "embedded_python/meow_turtle/diagnostics.py": {
+        "__init__@53": 1.4e-05,
+        "_parse_config@121": 1.8e-05,
+        "_parse_py_header@79": 1.8e-05,
+        "crit@37": 9e-06,
+        "debug@41": 9e-06,
+        "error@33": 2.6e-05,
+        "get_report_string@156": 1.4e-05,
+        "info@25": 9e-06,
+        "scan@135": 2.1e-05,
+        "warn@29": 2.6e-05
+      },
+      "embedded_python/meow_turtle/logging.py": {
+        "__init__@36": 1.7e-05,
+        "_push@45": 0.0003,
+        "crit@105": 9e-06,
+        "debug@89": 0.000148,
+        "error@101": 6.6e-05,
+        "has_msg@69": 9e-06,
+        "info@93": 9.7e-05,
+        "pop@78": 9e-06,
+        "warn@97": 1.2e-05
+      },
+      "embedded_python/meow_turtle/meowprotocol.py": {
+        "__init__@133": 1e-05,
+        "_decode_hex_frame@204": 1.3e-05,
+        "build_packet@98": 1.8e-05,
+        "crc16_ccitt@62": 3.6e-05,
+        "get_priority@86": 2.1e-05,
+        "parse_stream@140": 1e-05,
+        "priority_sort@78": 1.3e-05
+      },
+      "embedded_python/meow_turtle/mpu6050.py": {
+        "__init__@45": 9e-06,
+        "_read_register@76": 2.8e-05,
+        "_write_register@72": 2.1e-05,
+        "bytes_to_int@113": 1.6e-05,
+        "close@92": 9e-06,
+        "get_raw_values@103": 1.7e-05,
+        "get_values@128": 9e-06,
+        "ping@80": 1.3e-05
+      },
+      "embedded_python/meow_turtle/ota.py": {
+        "__init__@49": 1e-05,
+        "_ensure_path@61": 1.7e-05,
+        "abort@227": 1e-05,
+        "start_update@81": 1e-05,
+        "verify_and_commit@153": 1e-05,
+        "write_chunk@128": 1e-05
+      },
+      "embedded_python/meow_turtle/pio_programs.py": {
+        "pulse_counter_simple@18": 9e-06,
+        "pulse_counter_with_mirror@56": 9e-06
+      },
+      "embedded_python/meow_turtle/sensors.py": {
+        "__enter__@440": 9e-06,
+        "__exit__@444": 9e-06,
+        "__init__@123": 1.2e-05,
+        "__init__@220": 1.2e-05,
+        "__init__@387": 1e-05,
+        "__init__@61": 1.2e-05,
+        "_apply_filters@352": 1.7e-05,
+        "_read_raw@83": 2.7e-05,
+        "close@112": 9e-06,
+        "close@212": 9e-06,
+        "get_data@164": 1.2e-05,
+        "get_telemetry_string@491": 1e-05,
+        "read@283": 9e-06,
+        "read@93": 9e-06,
+        "read_all@450": 1.1e-05,
+        "setup@236": 2.3e-05,
+        "teardown@273": 2e-05
+      },
+      "embedded_python/meow_turtle/tester.py": {
+        "run_sequence@15": 9e-06,
+        "wait_and_update@31": 1.7e-05
+      },
+      "embedded_python/meow_turtle/tsl2591.py": {
+        "__init__@33": 9e-06,
+        "_read_register@60": 3.4e-05,
+        "_write_register@56": 5.1e-05,
+        "close@87": 9e-06,
+        "disable@83": 1.7e-05,
+        "enable@78": 2e-05,
+        "get_full_luminosity@123": 9e-06,
+        "get_raw_channels@108": 1.7e-05,
+        "ping@67": 1.2e-05,
+        "set_gain@94": 9e-06,
+        "set_timing@101": 9e-06
+      },
+      "embedded_python/meow_turtle/vibration_driver.py": {
+        "__init__@21": 1.3e-05,
+        "deinit@106": 9e-06,
+        "set_freq@59": 9e-06,
+        "set_speed@72": 1.7e-05,
+        "stop@98": 9e-06
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "PageRank"
+  ],
+  "shard": "embedded_python"
+}

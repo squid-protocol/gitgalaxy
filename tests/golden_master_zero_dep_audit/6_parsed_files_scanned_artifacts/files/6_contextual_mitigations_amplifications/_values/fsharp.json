@@ -1,0 +1,30 @@
+{
+  "groups": {
+    "fsharp": {
+      "fsharp/SOURCES.md": "None Detected"
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Auth.fs": "None Detected",
+      "fsharp/giraffe_web/ComputationExpressions.fs": "None Detected",
+      "fsharp/giraffe_web/DateTimeExtensions.fs": "None Detected",
+      "fsharp/giraffe_web/EndpointRouting.fs": "None Detected",
+      "fsharp/giraffe_web/Helpers.fs": "None Detected",
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": "None Detected",
+      "fsharp/giraffe_web/Json.fs": "None Detected",
+      "fsharp/giraffe_web/Middleware.fs": "None Detected",
+      "fsharp/giraffe_web/ModelParser.fs": "None Detected",
+      "fsharp/giraffe_web/ModelValidation.fs": "None Detected",
+      "fsharp/giraffe_web/Preconditional.fs": "None Detected",
+      "fsharp/giraffe_web/RequestLimitation.fs": "None Detected",
+      "fsharp/giraffe_web/Routing.fs": "None Detected",
+      "fsharp/giraffe_web/ShortGuid.fs": "None Detected",
+      "fsharp/giraffe_web/Streaming.fs": "None Detected",
+      "fsharp/giraffe_web/Xml.fs": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "fsharp"
+}

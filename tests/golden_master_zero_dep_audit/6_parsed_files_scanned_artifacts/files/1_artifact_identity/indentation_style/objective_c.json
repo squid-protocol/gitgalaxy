@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "objective-c": {
+      "objective-c/SOURCES.md": "Neutral / No Indentation"
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "Spaces",
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "Spaces",
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": "Spaces",
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "Mixed (99.7% Spaces / 0.3% Tabs)",
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": "Spaces",
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": "Spaces",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": "Spaces",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": "Spaces",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "Spaces",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": "Spaces",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": "Spaces",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": "Spaces",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": "Spaces",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": "Spaces",
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": "Spaces"
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/LICENSE.txt": "Neutral / No Indentation",
+      "objective-c/godot_ios/device_metrics.mm": "Tabs",
+      "objective-c/godot_ios/display_layer_ios.mm": "Tabs",
+      "objective-c/godot_ios/display_server_ios.mm": "Tabs",
+      "objective-c/godot_ios/godot_view_ios.mm": "Tabs",
+      "objective-c/godot_ios/main_ios.mm": "Tabs",
+      "objective-c/godot_ios/os_ios.mm": "Tabs"
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": "Neutral / No Indentation",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "Spaces",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": "Spaces",
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": "Spaces",
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "Spaces",
+      "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": "Neutral / No Indentation",
+      "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": "Spaces",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "Spaces",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": "Spaces",
+      "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": "Spaces"
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": "Mixed (71.6% Spaces / 28.4% Tabs)",
+      "objective-c/worldwideweb/HText.c": "Mixed (78.1% Spaces / 21.9% Tabs)",
+      "objective-c/worldwideweb/HyperManager.m": "Mixed (78.4% Spaces / 21.6% Tabs)",
+      "objective-c/worldwideweb/HyperText.h": "Tabs",
+      "objective-c/worldwideweb/HyperText.m": "Mixed (75.2% Spaces / 24.8% Tabs)",
+      "objective-c/worldwideweb/TcpAccess.m": "Mixed (83.9% Spaces / 16.1% Tabs)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "objective-c"
+}

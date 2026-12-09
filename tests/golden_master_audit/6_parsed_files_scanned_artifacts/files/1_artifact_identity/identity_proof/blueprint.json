@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "blueprint": {
+      "blueprint/SOURCES.md": "Prose Extension (.md)"
+    },
+    "blueprint/ghostty": {
+      "blueprint/ghostty/command-palette.blp": "Single Indicator (Ext: .blp)",
+      "blueprint/ghostty/imgui-widget.blp": "Single Indicator (Ext: .blp)",
+      "blueprint/ghostty/split-tree-split.blp": "Single Indicator (Ext: .blp)",
+      "blueprint/ghostty/split-tree.blp": "Single Indicator (Ext: .blp)",
+      "blueprint/ghostty/window.blp": "Single Indicator (Ext: .blp)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "blueprint"
+}

@@ -1,0 +1,12 @@
+{
+  "items": {
+    "yaml/ansible/yaml_parsing/tasks/unsafe.yml": "6b7cd4cf057e",
+    "yaml/vscode_workflows/LICENSE.txt": "619b12af2c85"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "yaml"
+}

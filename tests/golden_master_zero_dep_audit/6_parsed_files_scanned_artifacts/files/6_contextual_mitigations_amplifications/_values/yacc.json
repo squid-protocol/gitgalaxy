@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": "None Detected"
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": "None Detected"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": "None Detected",
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "None Detected"
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": "None Detected"
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": "None Detected",
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "yacc"
+}

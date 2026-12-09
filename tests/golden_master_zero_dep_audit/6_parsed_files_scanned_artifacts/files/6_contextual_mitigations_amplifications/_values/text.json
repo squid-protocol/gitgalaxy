@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "text": {
+      "text/SOURCES.md": "None Detected"
+    },
+    "text/baseline": {
+      "text/baseline/control-readme.md": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "text"
+}

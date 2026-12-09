@@ -1,0 +1,25 @@
+{
+  "items": {
+    "nix/SOURCES.md": "ff111c6ac112",
+    "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": "71ccf2e151fd",
+    "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": "71ccf2e151fd",
+    "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": "71ccf2e151fd",
+    "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": "71ccf2e151fd",
+    "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": "71ccf2e151fd",
+    "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": "71ccf2e151fd",
+    "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": "71ccf2e151fd",
+    "nix/bun/LICENSE.md": "cb0050138a42",
+    "nix/bun/flake.nix": "28978f862280",
+    "nix/bun/shell.nix": "cfccb5c72686",
+    "nix/ghostty/build.zig": "3c729a316ab5",
+    "nix/ghostty/default.nix": "75c49e6b5479",
+    "nix/ghostty/flake.nix": "d3e1d3fbe6ef",
+    "nix/ghostty/shell.nix": "c0ed694bca70"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "nix"
+}

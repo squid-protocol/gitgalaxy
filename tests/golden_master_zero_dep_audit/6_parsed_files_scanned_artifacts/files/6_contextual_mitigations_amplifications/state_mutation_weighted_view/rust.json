@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "rust/bevy": {
+      "rust/bevy/bevy_ecs_macros.rs": 52,
+      "rust/bevy/bevy_ecs_table.rs": 4,
+      "rust/bevy/bevy_ecs_world.rs": 53,
+      "rust/bevy/bevy_reflect_path.rs": 5,
+      "rust/bevy/bevy_schedule_graph.rs": 53
+    },
+    "rust/bevy_asset_examples": {
+      "rust/bevy_asset_examples/rotation.rs": 13
+    },
+    "rust/holylang": {
+      "rust/holylang/compile.rs": 9,
+      "rust/holylang/parser.rs": 96,
+      "rust/holylang/semantic.rs": 61,
+      "rust/holylang/transpiler.rs": 240
+    },
+    "rust/serde": {
+      "rust/serde/serde_core_de_impls.rs": 49,
+      "rust/serde/serde_derive_de.rs": 23,
+      "rust/serde/serde_internals_ast.rs": 3,
+      "rust/serde/serde_internals_attr.rs": 90
+    },
+    "rust/syn": {
+      "rust/syn/bigint.rs": 25,
+      "rust/syn/buffer.rs": 29,
+      "rust/syn/data.rs": 4,
+      "rust/syn/derive.rs": 15
+    },
+    "rust/tokio": {
+      "rust/tokio/builder.rs": 31,
+      "rust/tokio/tests.rs": 11,
+      "rust/tokio/tokio_mpsc_bounded.rs": 3,
+      "rust/tokio/tokio_named_pipe.rs": 53
+    },
+    "rust/tokio_util_rand": {
+      "rust/tokio_util_rand/rand.rs": 7
+    },
+    "rust/wasmtime": {
+      "rust/wasmtime/wasmtime_instance.rs": 14,
+      "rust/wasmtime/wasmtime_ir_instructions.rs": 47,
+      "rust/wasmtime/wasmtime_isle_parser.rs": 69,
+      "rust/wasmtime/wasmtime_pulley_interp.rs": 392
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "rust"
+}

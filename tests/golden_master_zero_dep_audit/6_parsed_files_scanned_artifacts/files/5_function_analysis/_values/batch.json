@@ -1,0 +1,34 @@
+{
+  "groups": {
+    "batch": {
+      "batch/SOURCES.md": []
+    },
+    "batch/cpython/Tools/buildbot": {
+      "batch/cpython/Tools/buildbot/clean.bat": []
+    },
+    "batch/cpython/Tools/msi": {
+      "batch/cpython/Tools/msi/build.bat": [],
+      "batch/cpython/Tools/msi/buildrelease.bat": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 223,
+          "Function Name": "build",
+          "Has Header Comment": 0,
+          "Input Parameters": 0,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 111,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 113,
+          "Structural Impact": 1.5
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "batch"
+}

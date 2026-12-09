@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "embedded_python": {
+      "embedded_python/SOURCES.md": 0.0
+    },
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": 1.247,
+      "embedded_python/meow_turtle/app.py": 1.514,
+      "embedded_python/meow_turtle/bldc_driver.py": 0.925,
+      "embedded_python/meow_turtle/boot.py": 1.292,
+      "embedded_python/meow_turtle/diagnostics.py": 1.247,
+      "embedded_python/meow_turtle/logging.py": 2.674,
+      "embedded_python/meow_turtle/meowprotocol.py": 0.955,
+      "embedded_python/meow_turtle/mpu6050.py": 0.779,
+      "embedded_python/meow_turtle/ota.py": 0.876,
+      "embedded_python/meow_turtle/pio_programs.py": 0.0,
+      "embedded_python/meow_turtle/sensors.py": 1.223,
+      "embedded_python/meow_turtle/tester.py": 0.97,
+      "embedded_python/meow_turtle/tsl2591.py": 1.145,
+      "embedded_python/meow_turtle/vibration_driver.py": 0.958
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Raw Cognitive Density"
+  ],
+  "shard": "embedded_python"
+}

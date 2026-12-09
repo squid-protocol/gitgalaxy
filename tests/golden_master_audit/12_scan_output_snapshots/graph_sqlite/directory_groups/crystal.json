@@ -1,0 +1,13 @@
+{
+  "items": {
+    "crystal": "4560ec80313b",
+    "crystal/crystal_stdlib_http": "906213a3cf02",
+    "crystal/kemal_framework": "cd84ca29a96c"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "crystal"
+}

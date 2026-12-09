@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "lua/darwin-xnu": {
+      "lua/darwin-xnu/kqtrace.lua": {
+        "Literal Sites": 0,
+        "Wrapped Sites": 7
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "debug_prints"
+  ],
+  "shard": "lua"
+}

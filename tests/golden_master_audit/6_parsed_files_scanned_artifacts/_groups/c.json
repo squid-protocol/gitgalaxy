@@ -1,0 +1,230 @@
+{
+  "groups": {
+    "c": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "c/SOURCES.md"
+      ]
+    },
+    "c/cosmopolitan_intrin": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.1%",
+        "Cognitive Load Exposure": "51.22%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "81.31%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "100.0%",
+        "Tech Debt Exposure": "30.29%",
+        "Testing Exposure": "2.44%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 77.9,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_9": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "c/cosmopolitan_intrin/countbits.c"
+      ]
+    },
+    "c/cpython": {
+      "Average Risk Exposures": {
+        "API Exposure": "15.51%",
+        "Cognitive Load Exposure": "50.49%",
+        "Commented Logic Exposure": "2.48%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "60.84%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "87.23%",
+        "Tech Debt Exposure": "37.02%",
+        "Testing Exposure": "80.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 22536.14,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_16": "12.5%",
+        "file_cluster_4": "75.0%",
+        "file_cluster_7": "12.5%"
+      },
+      "File Count": 8,
+      "Files": [
+        "c/cpython/Makefile.pre.in",
+        "c/cpython/ceval.c",
+        "c/cpython/compile.c",
+        "c/cpython/dictobject.c",
+        "c/cpython/frameobject.c",
+        "c/cpython/gc.c",
+        "c/cpython/object.c",
+        "c/cpython/typeobject.c"
+      ]
+    },
+    "c/doom": {
+      "Average Risk Exposures": {
+        "API Exposure": "28.65%",
+        "Cognitive Load Exposure": "30.33%",
+        "Commented Logic Exposure": "1.44%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "53.85%",
+        "Error & Exception Exposure": "48.02%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "42.31%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "52.12%",
+        "Tech Debt Exposure": "14.56%",
+        "Testing Exposure": "31.86%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2813.3,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "15.4%",
+        "file_cluster_12": "15.4%",
+        "file_cluster_15": "7.7%",
+        "file_cluster_17": "23.1%",
+        "file_cluster_2": "7.7%",
+        "file_cluster_6": "7.7%",
+        "file_cluster_7": "7.7%",
+        "file_cluster_8": "15.4%"
+      },
+      "File Count": 13,
+      "Files": [
+        "c/doom/LICENSE.TXT",
+        "c/doom/README.TXT",
+        "c/doom/d_main.c",
+        "c/doom/doomdef.h",
+        "c/doom/i_system.c",
+        "c/doom/m_fixed.c",
+        "c/doom/m_fixed.h",
+        "c/doom/p_mobj.c",
+        "c/doom/p_mobj.h",
+        "c/doom/r_bsp.c",
+        "c/doom/r_defs.h",
+        "c/doom/w_wad.c",
+        "c/doom/z_zone.c"
+      ]
+    },
+    "c/freebsd_openpam": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.1%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "50.57%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "16.8%",
+        "Tech Debt Exposure": "37.75%",
+        "Testing Exposure": "2.32%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 4.5,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "c/freebsd_openpam/pam_acct_mgmt.c"
+      ]
+    },
+    "c/micropython": {
+      "Average Risk Exposures": {
+        "API Exposure": "6.31%",
+        "Cognitive Load Exposure": "29.8%",
+        "Commented Logic Exposure": "0.41%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "58.33%",
+        "Error & Exception Exposure": "35.86%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "49.62%",
+        "Tech Debt Exposure": "18.56%",
+        "Testing Exposure": "34.68%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 6539.54,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "8.3%",
+        "file_cluster_16": "16.7%",
+        "file_cluster_17": "50.0%",
+        "file_cluster_6": "25.0%"
+      },
+      "File Count": 12,
+      "Files": [
+        "c/micropython/compile.c",
+        "c/micropython/compile.h",
+        "c/micropython/emitnative.c",
+        "c/micropython/gc.c",
+        "c/micropython/gc.h",
+        "c/micropython/modmachine.c",
+        "c/micropython/modmachine.h",
+        "c/micropython/objtype.c",
+        "c/micropython/objtype.h",
+        "c/micropython/vfs.c",
+        "c/micropython/vfs.h",
+        "c/micropython/vm.c"
+      ]
+    },
+    "c/sqlite": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.11%",
+        "Cognitive Load Exposure": "45.82%",
+        "Commented Logic Exposure": "1.33%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "25.0%",
+        "Error & Exception Exposure": "40.74%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "50.0%",
+        "Tech Debt Exposure": "1.98%",
+        "Testing Exposure": "40.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 9261.08,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_15": "25.0%",
+        "file_cluster_6": "25.0%"
+      },
+      "File Count": 4,
+      "Files": [
+        "c/sqlite/LICENSE.md",
+        "c/sqlite/README.md",
+        "c/sqlite/lemon.c",
+        "c/sqlite/parse.y"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "c"
+}

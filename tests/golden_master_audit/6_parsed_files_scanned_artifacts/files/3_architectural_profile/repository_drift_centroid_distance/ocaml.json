@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "ocaml": {
+      "ocaml/SOURCES.md": 0.0
+    },
+    "ocaml/janestreet_base": {
+      "ocaml/janestreet_base/LICENSE.md": 0.0,
+      "ocaml/janestreet_base/applicative.ml": 6.918,
+      "ocaml/janestreet_base/applicative.mli": 4.104,
+      "ocaml/janestreet_base/applicative_intf.ml": 9.481,
+      "ocaml/janestreet_base/array.ml": 7.685,
+      "ocaml/janestreet_base/array.mli": 4.104,
+      "ocaml/janestreet_base/array0.ml": 7.696,
+      "ocaml/janestreet_base/array0.mli": 9.015,
+      "ocaml/janestreet_base/array_intf.ml": 8.833,
+      "ocaml/janestreet_base/array_permute.ml": 6.714,
+      "ocaml/janestreet_base/array_permute.mli": 8.531,
+      "ocaml/janestreet_base/avltree.ml": 7.098,
+      "ocaml/janestreet_base/avltree.mli": 8.324,
+      "ocaml/janestreet_base/backtrace.ml": 6.505,
+      "ocaml/janestreet_base/backtrace.mli": 5.977,
+      "ocaml/janestreet_base/base.ml": 7.657,
+      "ocaml/janestreet_base/binary_search.ml": 7.245,
+      "ocaml/janestreet_base/binary_search.mli": 6.276,
+      "ocaml/janestreet_base/binary_searchable.ml": 6.334,
+      "ocaml/janestreet_base/binary_searchable.mli": 4.104,
+      "ocaml/janestreet_base/binary_searchable_intf.ml": 6.13,
+      "ocaml/janestreet_base/blit.ml": 6.898,
+      "ocaml/janestreet_base/blit.mli": 4.104,
+      "ocaml/janestreet_base/blit_intf.ml": 7.867,
+      "ocaml/janestreet_base/bool.ml": 5.101,
+      "ocaml/janestreet_base/bool.mli": 5.893,
+      "ocaml/janestreet_base/bool0.ml": 8.163,
+      "ocaml/janestreet_base/bool0.mli": 9.152,
+      "ocaml/janestreet_base/buffer.ml": 6.525,
+      "ocaml/janestreet_base/buffer.mli": 4.104,
+      "ocaml/janestreet_base/buffer_intf.ml": 5.353
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "ocaml"
+}

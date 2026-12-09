@@ -1,0 +1,244 @@
+{
+  "groups": {
+    "javascript": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "javascript/SOURCES.md"
+      ]
+    },
+    "javascript/cesium_particle_emitters": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.67%",
+        "Cognitive Load Exposure": "19.12%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "26.92%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "49.82%",
+        "Tech Debt Exposure": "48.53%",
+        "Testing Exposure": "1.19%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 43.6,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_10": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "javascript/cesium_particle_emitters/CircleEmitter.js",
+        "javascript/cesium_particle_emitters/LICENSE.md"
+      ]
+    },
+    "javascript/javascript_algorithms_bits": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.24%",
+        "Cognitive Load Exposure": "9.21%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "53.42%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "83.2%",
+        "Tech Debt Exposure": "37.75%",
+        "Testing Exposure": "2.35%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 11.52,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "javascript/javascript_algorithms_bits/fullAdder.js"
+      ]
+    },
+    "javascript/jquery": {
+      "Average Risk Exposures": {
+        "API Exposure": "14.74%",
+        "Cognitive Load Exposure": "74.43%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "15.18%",
+        "Documentation Exposure": "87.5%",
+        "Error & Exception Exposure": "65.58%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "43.75%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "87.5%",
+        "Tech Debt Exposure": "13.42%",
+        "Testing Exposure": "60.32%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2910.02,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "12.5%",
+        "file_cluster_1": "25.0%",
+        "file_cluster_4": "25.0%",
+        "file_cluster_6": "37.5%"
+      },
+      "File Count": 8,
+      "Files": [
+        "javascript/jquery/LICENSE.txt",
+        "javascript/jquery/ajax.js",
+        "javascript/jquery/buildFragment.js",
+        "javascript/jquery/core.js",
+        "javascript/jquery/css.js",
+        "javascript/jquery/deferred.js",
+        "javascript/jquery/event.js",
+        "javascript/jquery/tokenize.js"
+      ]
+    },
+    "javascript/node_tls_security_tests": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "12.42%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "18.29%",
+        "Documentation Exposure": "14.29%",
+        "Error & Exception Exposure": "22.54%",
+        "Hardcoded Payload Artifacts": "28.57%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "29.06%",
+        "Tech Debt Exposure": "2.03%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 159.5,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_10": "42.9%",
+        "file_cluster_2": "42.9%",
+        "file_cluster_9": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "javascript/node_tls_security_tests/regexp-unicode-sets.js",
+        "javascript/node_tls_security_tests/test-crypto-dh-modp2.js",
+        "javascript/node_tls_security_tests/test-fs-lchown.js",
+        "javascript/node_tls_security_tests/test-https-host-headers.js",
+        "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js",
+        "javascript/node_tls_security_tests/test-tls-psk-server.js",
+        "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js"
+      ]
+    },
+    "javascript/react": {
+      "Average Risk Exposures": {
+        "API Exposure": "18.04%",
+        "Cognitive Load Exposure": "33.62%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "17.88%",
+        "Documentation Exposure": "91.41%",
+        "Error & Exception Exposure": "48.24%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "67.89%",
+        "Tech Debt Exposure": "28.84%",
+        "Testing Exposure": "67.07%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 10416.42,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_4": "33.3%",
+        "file_cluster_6": "33.3%",
+        "file_cluster_8": "16.7%",
+        "file_cluster_9": "16.7%"
+      },
+      "File Count": 6,
+      "Files": [
+        "javascript/react/BabelPlugin.ts",
+        "javascript/react/ReactFiberBeginWork.js",
+        "javascript/react/ReactFiberWorkLoop.js",
+        "javascript/react/ReactFlightServer.js",
+        "javascript/react/ReactSymbols.js",
+        "javascript/react/build.js"
+      ]
+    },
+    "javascript/react_error_codes": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "69.2%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "45.47%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "64.07%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "100.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.4%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 39.46,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_9": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "javascript/react_error_codes/extract-errors.js"
+      ]
+    },
+    "javascript/threejs": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.36%",
+        "Cognitive Load Exposure": "54.61%",
+        "Commented Logic Exposure": "1.9%",
+        "Concurrency Exposure": "21.68%",
+        "Documentation Exposure": "42.58%",
+        "Error & Exception Exposure": "60.64%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "85.63%",
+        "Tech Debt Exposure": "53.64%",
+        "Testing Exposure": "68.9%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 8490.7,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "57.1%",
+        "file_cluster_2": "14.3%",
+        "file_cluster_4": "28.6%"
+      },
+      "File Count": 7,
+      "Files": [
+        "javascript/threejs/BufferGeometry.js",
+        "javascript/threejs/Editor.js",
+        "javascript/threejs/GLTFLoader.js",
+        "javascript/threejs/Matrix4.js",
+        "javascript/threejs/Nodes.js",
+        "javascript/threejs/WebGLProgram.js",
+        "javascript/threejs/WebGLRenderer.js"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "javascript"
+}

@@ -1,0 +1,194 @@
+{
+  "groups": {
+    "csharp": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "csharp/SOURCES.md"
+      ]
+    },
+    "csharp/powershell_commands_utility": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.13%",
+        "Cognitive Load Exposure": "10.97%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "16.57%",
+        "Error & Exception Exposure": "43.58%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.15%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "67.41%",
+        "Tech Debt Exposure": "26.84%",
+        "Testing Exposure": "8.14%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 689.78,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "7.7%",
+        "file_cluster_10": "7.7%",
+        "file_cluster_13": "15.4%",
+        "file_cluster_16": "46.2%",
+        "file_cluster_2": "7.7%",
+        "file_cluster_8": "7.7%",
+        "file_cluster_9": "7.7%"
+      },
+      "File Count": 13,
+      "Files": [
+        "csharp/powershell_commands_utility/LICENSE.txt",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs",
+        "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs"
+      ]
+    },
+    "csharp/powertoys_common": {
+      "Average Risk Exposures": {
+        "API Exposure": "7.5%",
+        "Cognitive Load Exposure": "3.32%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "4.7%",
+        "Documentation Exposure": "35.0%",
+        "Error & Exception Exposure": "19.89%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "11.17%",
+        "Tech Debt Exposure": "29.21%",
+        "Testing Exposure": "2.35%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 263.94,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "25.0%",
+        "file_cluster_11": "8.3%",
+        "file_cluster_13": "8.3%",
+        "file_cluster_15": "8.3%",
+        "file_cluster_16": "16.7%",
+        "file_cluster_17": "8.3%",
+        "file_cluster_2": "16.7%",
+        "file_cluster_8": "8.3%"
+      },
+      "File Count": 12,
+      "Files": [
+        "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs",
+        "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs",
+        "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs",
+        "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs",
+        "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs",
+        "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs",
+        "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs",
+        "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs",
+        "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs",
+        "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs",
+        "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs",
+        "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs"
+      ]
+    },
+    "csharp/roslyn": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.95%",
+        "Cognitive Load Exposure": "21.9%",
+        "Commented Logic Exposure": "1.45%",
+        "Concurrency Exposure": "18.73%",
+        "Documentation Exposure": "50.52%",
+        "Error & Exception Exposure": "37.74%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "42.86%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "61.86%",
+        "Tech Debt Exposure": "51.34%",
+        "Testing Exposure": "57.48%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 16124.7,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "14.3%",
+        "file_cluster_11": "14.3%",
+        "file_cluster_12": "14.3%",
+        "file_cluster_16": "14.3%",
+        "file_cluster_4": "14.3%",
+        "file_cluster_6": "28.6%"
+      },
+      "File Count": 7,
+      "Files": [
+        "csharp/roslyn/CSharpCompilation.cs",
+        "csharp/roslyn/CSharpSyntaxTree.cs",
+        "csharp/roslyn/DiagnosticAnalyzer.cs",
+        "csharp/roslyn/LanguageParser.cs",
+        "csharp/roslyn/License.txt",
+        "csharp/roslyn/MethodCompiler.cs",
+        "csharp/roslyn/Workspace.cs"
+      ]
+    },
+    "csharp/runtime_linq": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.58%",
+        "Cognitive Load Exposure": "22.39%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "74.11%",
+        "Error & Exception Exposure": "44.69%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.15%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "72.51%",
+        "Tech Debt Exposure": "49.01%",
+        "Testing Exposure": "26.12%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1940.3,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "7.7%",
+        "file_cluster_0": "84.6%",
+        "file_cluster_4": "7.7%"
+      },
+      "File Count": 13,
+      "Files": [
+        "csharp/runtime_linq/LICENSE.TXT",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs",
+        "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "csharp"
+}

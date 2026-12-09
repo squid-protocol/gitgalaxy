@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "python/cython": {
+      "python/cython/MemoryView.pyx": {
+        "Literal Sites": 8,
+        "Wrapped Sites": 1
+      }
+    },
+    "python/fastapi/tests": {
+      "python/fastapi/tests/test_exception_handlers.py": {
+        "Literal Sites": 3,
+        "Wrapped Sites": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "panics_and_aborts"
+  ],
+  "shard": "python"
+}

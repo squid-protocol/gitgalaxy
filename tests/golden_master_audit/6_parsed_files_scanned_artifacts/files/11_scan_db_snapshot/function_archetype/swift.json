@@ -1,0 +1,462 @@
+{
+  "groups": {
+    "swift/alamofire": {
+      "swift/alamofire/AFError.swift": {
+        "asAFError@239": "Defensive Guards",
+        "asAFError@247": "Defensive Guards",
+        "init@151": "Parameter Forwarders"
+      },
+      "swift/alamofire/ParameterEncoder.swift": {
+        "encode@159": "Defensive Guards",
+        "encode@38": "Defensive Guards",
+        "encode@75": "Defensive Guards",
+        "encodesParametersInURL@131": "Compute Cores",
+        "init@154": "Parameter Forwarders",
+        "init@71": "Parameter Forwarders",
+        "json@103": "Parameter Forwarders",
+        "urlEncodedForm@209": "Parameter Forwarders"
+      },
+      "swift/alamofire/Request.swift": {
+        "==@1119": "Interface Declarations",
+        "adapt@988": "Defensive Guards",
+        "appendResponseSerializer@561": "Defensive Guards",
+        "authenticate@772": "Parameter Forwarders",
+        "authenticate@784": "Annotated & Test Methods",
+        "cURLDescription@1148": "Defensive Guards",
+        "cURLDescription@876": "Defensive Guards",
+        "cURLDescription@898": "Annotated & Test Methods",
+        "cacheResponse@854": "Annotated & Test Methods",
+        "callCURLHandlerIfNecessary@375": "Encapsulated Accessors",
+        "canTransitionTo@50": "Compute Cores",
+        "cancel@692": "Callbacks & Closures",
+        "cleanup@1087": "Callbacks & Closures",
+        "didAdaptInitialRequest@330": "Callbacks & Closures",
+        "didCancel@435": "Callbacks & Closures",
+        "didCancelTask@448": "Parameter Forwarders",
+        "didCompleteTask@487": "Callbacks & Closures",
+        "didCreateInitialURLRequest@300": "Callbacks & Closures",
+        "didCreateTask@388": "Defensive Guards",
+        "didCreateURLRequest@360": "Defensive Guards",
+        "didFailTask@470": "Parameter Forwarders",
+        "didFailToAdaptURLRequest@345": "Parameter Forwarders",
+        "didFailToCreateURLRequest@313": "Parameter Forwarders",
+        "didGatherMetrics@457": "Callbacks & Closures",
+        "didResume@403": "Interface Declarations",
+        "didResumeTask@412": "Parameter Forwarders",
+        "didSuspend@419": "Interface Declarations",
+        "didSuspendTask@428": "Parameter Forwarders",
+        "downloadProgress@800": "Annotated & Test Methods",
+        "eventMonitor@1044": "Defensive Guards",
+        "finish@535": "Defensive Guards",
+        "hash@1125": "Parameter Forwarders",
+        "init@276": "Generic / Templated Code",
+        "interceptor@960": "Defensive Guards",
+        "onFinish@1071": "Callbacks & Closures",
+        "onURLRequestCreation@915": "Defensive Guards",
+        "onURLSessionTaskCreation@940": "Defensive Guards",
+        "prepareForRetry@501": "Callbacks & Closures",
+        "processNextResponseSerializer@585": "I/O & Config Routines",
+        "redirect@834": "Annotated & Test Methods",
+        "reset@637": "Callbacks & Closures",
+        "responseSerializerDidComplete@628": "Callbacks & Closures",
+        "resume@739": "Callbacks & Closures",
+        "retry@1015": "Defensive Guards",
+        "retryOrFinish@515": "Compute Cores",
+        "suspend@718": "Callbacks & Closures",
+        "task@679": "Parameter Forwarders",
+        "updateUploadProgress@656": "Parameter Forwarders",
+        "uploadProgress@817": "Annotated & Test Methods",
+        "withState@666": "Parameter Forwarders"
+      },
+      "swift/alamofire/Response.swift": {
+        "description@398": "Parameter Forwarders",
+        "description@410": "Parameter Forwarders",
+        "description@418": "Parameter Forwarders",
+        "description@428": "Defensive Guards",
+        "indentingNewlines@449": "Encapsulated Accessors",
+        "init@256": "Many-Argument Workhorses",
+        "init@70": "Many-Argument Workhorses",
+        "map@139": "Generic / Templated Code",
+        "map@320": "Generic / Templated Code",
+        "mapError@181": "Generic / Templated Code",
+        "mapError@364": "Generic / Templated Code",
+        "tryMap@162": "Generic / Templated Code",
+        "tryMap@344": "Generic / Templated Code",
+        "tryMapError@202": "Generic / Templated Code",
+        "tryMapError@386": "Generic / Templated Code"
+      },
+      "swift/alamofire/Session.swift": {
+        "adapter@1329": "Defensive Guards",
+        "asURLRequest@284": "Interface Declarations",
+        "asURLRequest@334": "Callbacks & Closures",
+        "asURLRequest@731": "Interface Declarations",
+        "asURLRequest@747": "Interface Declarations",
+        "cancelAllRequests@262": "Callbacks & Closures",
+        "cancelRequestsForSessionInvalidation@1452": "Callbacks & Closures",
+        "cleanup@1375": "Parameter Forwarders",
+        "createUploadable@743": "Interface Declarations",
+        "credential@1445": "Defensive Guards",
+        "didCompleteTask@1433": "Compute Cores",
+        "didCreateURLRequest@1278": "Compute Cores",
+        "didGatherMetricsForTask@1422": "Compute Cores",
+        "didReceiveResumeData@1292": "Parameter Forwarders",
+        "download@602": "Generic / Templated Code",
+        "download@639": "Generic / Templated Code",
+        "download@668": "Generic / Templated Code",
+        "download@705": "Defensive Guards",
+        "finishRequestsForDeinit@1347": "Interface Declarations",
+        "init@129": "Many-Argument Workhorses",
+        "init@197": "Many-Argument Workhorses",
+        "perform@1156": "Type Conversions",
+        "performDataRequest@1186": "Parameter Forwarders",
+        "performDataStreamRequest@1192": "Parameter Forwarders",
+        "performDownloadRequest@1222": "Compute Cores",
+        "performEagerlyIfNecessary@1147": "Parameter Forwarders",
+        "performSetupOperations@1233": "Defensive Guards",
+        "performUploadRequest@1207": "Defensive Guards",
+        "performWebSocketRequest@1199": "Annotated & Test Methods",
+        "readyToPerform@1365": "Callbacks & Closures",
+        "request@1416": "Parameter Forwarders",
+        "request@308": "Generic / Templated Code",
+        "request@357": "Generic / Templated Code",
+        "request@383": "Generic / Templated Code",
+        "retrier@1337": "Defensive Guards",
+        "retryRequest@1395": "Defensive Guards",
+        "retryResult@1379": "Defensive Guards",
+        "streamRequest@421": "Generic / Templated Code",
+        "streamRequest@459": "Generic / Templated Code",
+        "streamRequest@491": "Generic / Templated Code",
+        "updateStatesForTask@1304": "Compute Cores",
+        "upload@1006": "Generic / Templated Code",
+        "upload@1052": "Many-Argument Workhorses",
+        "upload@1100": "Generic / Templated Code",
+        "upload@1117": "Generic / Templated Code",
+        "upload@1127": "Generic / Templated Code",
+        "upload@769": "Many-Argument Workhorses",
+        "upload@799": "Generic / Templated Code",
+        "upload@827": "Many-Argument Workhorses",
+        "upload@859": "Generic / Templated Code",
+        "upload@889": "Generic / Templated Code",
+        "upload@915": "Generic / Templated Code",
+        "upload@956": "Many-Argument Workhorses",
+        "webSocketRequest@510": "Generic / Templated Code",
+        "webSocketRequest@530": "Generic / Templated Code",
+        "webSocketRequest@561": "Generic / Templated Code",
+        "withAllRequests@247": "Generic / Templated Code"
+      }
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": {
+        "init@8": "Interface Declarations"
+      },
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": {
+        "performDefaultImplementation@11": "Defensive Guards"
+      },
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": {
+        "controller@136": "Encapsulated Accessors",
+        "handleActivateWindow@178": "Defensive Guards",
+        "handleCloseWindow@194": "Defensive Guards",
+        "init@32": "Parameter Forwarders",
+        "stableID@239": "Defensive Guards",
+        "stableID@252": "Parameter Forwarders",
+        "stableID@257": "Parameter Forwarders",
+        "tabIndex@112": "Callbacks & Closures",
+        "tabIsSelected@118": "Parameter Forwarders",
+        "valueInTabs@82": "Defensive Guards",
+        "valueInTerminals@101": "Callbacks & Closures"
+      },
+      "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": {
+        "init?@8": "Compute Cores"
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": {
+        "<@18": "Interface Declarations",
+        "==@22": "Interface Declarations"
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": {
+        "setImageIfDesired@5": "Parameter Forwarders"
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": {
+        "temporaryFile@11": "Defensive Guards",
+        "truncate@2": "Parameter Forwarders"
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": {
+        "restore@31": "Defensive Guards",
+        "save@9": "Defensive Guards"
+      }
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": {
+        "valueCompletion@330": "Compute Cores"
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": {
+        "argumentActionAndSetupScript@187": "Stateful Encapsulated Methods",
+        "variableName@233": "Encapsulated Accessors",
+        "zshEscapeForSingleQuotedDescribeCompletion@276": "Encapsulated Accessors",
+        "zshEscapeForSingleQuotedOptionSpec@282": "Encapsulated Accessors"
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": {
+        "append@44": "Parameter Forwarders",
+        "counter@185": "Defensive Guards",
+        "errorForMissingValue@274": "Compute Cores",
+        "first@227": "Callbacks & Closures",
+        "firstPositional@233": "Callbacks & Closures",
+        "flag@136": "Many-Argument Workhorses",
+        "flag@73": "Many-Argument Workhorses",
+        "init@260": "Encapsulated Accessors",
+        "init@34": "Interface Declarations",
+        "init@36": "Parameter Forwarders",
+        "init@40": "Parameter Forwarders",
+        "next@566": "Compute Cores",
+        "parse@624": "I/O & Config Routines",
+        "parseOptionalUnaryValue@474": "Many-Argument Workhorses",
+        "parsePositionalValues@529": "Many-Argument Workhorses",
+        "parseValue@293": "Many-Argument Workhorses",
+        "positional@239": "Callbacks & Closures",
+        "setInitialValues@211": "Parameter Forwarders",
+        "subscript@64": "Parameter Forwarders",
+        "updateFlag@103": "Many-Argument Workhorses"
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": {
+        "<@117": "Interface Declarations",
+        "forEach@105": "Parameter Forwarders",
+        "formUnion@101": "Parameter Forwarders",
+        "init@73": "Parameter Forwarders",
+        "init@77": "Parameter Forwarders",
+        "init@81": "Parameter Forwarders",
+        "init@85": "Parameter Forwarders",
+        "insert@89": "Parameter Forwarders",
+        "inserting@94": "Parameter Forwarders"
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": {
+        "element@55": "Parameter Forwarders",
+        "set@37": "Parameter Forwarders",
+        "set@42": "Defensive Guards",
+        "update@59": "Defensive Guards",
+        "update@73": "Defensive Guards"
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": {
+        "allArguments@33": "Encapsulated Accessors",
+        "init?@137": "Stateful Encapsulated Methods",
+        "init?@191": "Stateful Encapsulated Methods",
+        "init?@96": "Stateful Encapsulated Methods",
+        "init@157": "Stateful Encapsulated Methods",
+        "init@17": "Parameter Forwarders",
+        "init@178": "Stateful Encapsulated Methods",
+        "init@21": "Parameter Forwarders",
+        "init@46": "Defensive Guards",
+        "init@58": "Stateful Encapsulated Methods",
+        "rendered@25": "Interface Declarations"
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": {
+        "fullText@160": "Compute Cores",
+        "init@17": "Many-Argument Workhorses"
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": {
+        "describe@19": "Type Conversions",
+        "encode@37": "Defensive Guards"
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": {
+        "uniquing@15": "Callbacks & Closures",
+        "uniquingAdjacentElements@25": "Defensive Guards"
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": {
+        "==@34": "Generic / Templated Code",
+        "addChild@27": "Parameter Forwarders",
+        "firstChild@83": "Callbacks & Closures",
+        "firstChild@87": "Callbacks & Closures",
+        "hash@38": "Parameter Forwarders",
+        "init@21": "Parameter Forwarders",
+        "init@94": "Compute Cores",
+        "path@46": "Compute Cores",
+        "path@79": "Callbacks & Closures"
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": {
+        "validate@35": "Defensive Guards"
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": {
+        "validate@30": "Defensive Guards"
+      }
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": {
+        "init@23": "Annotated & Test Methods",
+        "init@42": "Annotated & Test Methods",
+        "init@65": "Annotated & Test Methods"
+      },
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": {
+        "==@113": "Interface Declarations",
+        "init@101": "Type Conversions",
+        "init@75": "Defensive Guards",
+        "moveReaderIndex@89": "Defensive Guards"
+      },
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": {
+        "_decodeLoop@253": "Defensive Guards",
+        "_postDecodeCheck@345": "Defensive Guards",
+        "_withNonCoWBuffer@236": "Defensive Guards",
+        "append@226": "Compute Cores",
+        "decode@58": "Defensive Guards",
+        "decodeLast@53": "Defensive Guards",
+        "decodeLast@67": "Defensive Guards",
+        "decodeNext@314": "Compute Cores",
+        "decodeOnce@271": "Compute Cores",
+        "decodeOnce@330": "Compute Cores",
+        "finishProcessing@393": "Annotated & Test Methods",
+        "init@219": "Annotated & Test Methods",
+        "process@378": "Annotated & Test Methods"
+      },
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": {
+        "activeThreadPool@456": "Interface Declarations",
+        "clearSource@167": "Callbacks & Closures",
+        "didReadBytes@484": "Compute Cores",
+        "didReadNextChunk@261": "Stateful Encapsulated Methods",
+        "didTerminate@309": "Callbacks & Closures",
+        "done@514": "Interface Declarations",
+        "fileReadingState@465": "Defensive Guards",
+        "init@139": "Compute Cores",
+        "init@360": "Defensive Guards",
+        "init@40": "Stateful Encapsulated Methods",
+        "init@73": "Encapsulated Accessors",
+        "makeAsyncIterator@66": "Interface Declarations",
+        "makeFileChunksStream@101": "Many-Argument Workhorses",
+        "next@77": "Interface Declarations",
+        "pauseProducing@505": "Interface Declarations",
+        "performedProduceMore@421": "I/O & Config Routines",
+        "produceMore@179": "Callbacks & Closures",
+        "readNextChunk@235": "Callbacks & Closures",
+        "requestedProduceMore@377": "Compute Cores",
+        "setSource@154": "Callbacks & Closures",
+        "updateRangeWithReadBytes@529": "Defensive Guards"
+      },
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": {
+        "channelRead@27": "Defensive Guards",
+        "write@45": "Generic / Templated Code"
+      },
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": {
+        "buffer@112": "Stateful Encapsulated Methods",
+        "init@28": "Many-Argument Workhorses",
+        "run@82": "Interface Declarations",
+        "runWithCoWs@92": "Encapsulated Accessors",
+        "runWithoutCoWs@99": "Encapsulated Accessors",
+        "setUp@68": "Interface Declarations",
+        "tearDown@78": "Interface Declarations",
+        "write@138": "Generic / Templated Code"
+      },
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": {
+        "asyncDo@31": "Stateful Encapsulated Methods"
+      },
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": {
+        "_addCustom@159": "Encapsulated Accessors",
+        "_shouldAllowUpgrade@166": "Stateful Encapsulated Methods",
+        "_upgrade@184": "Stateful Encapsulated Methods",
+        "addCustom@113": "Parameter Forwarders",
+        "addCustom@58": "Parameter Forwarders",
+        "init@43": "Defensive Guards",
+        "init@99": "Defensive Guards",
+        "randomRequestKey@136": "Generic / Templated Code",
+        "randomRequestKey@151": "Annotated & Test Methods",
+        "shouldAllowUpgrade@117": "Parameter Forwarders",
+        "shouldAllowUpgrade@62": "Parameter Forwarders",
+        "upgrade@121": "Generic / Templated Code",
+        "upgrade@66": "Generic / Templated Code"
+      },
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": {
+        "<@153": "Interface Declarations",
+        "Unknown_Block@143": "Interface Declarations",
+        "Unknown_Block@147": "Interface Declarations",
+        "bytes@22": "Parameter Forwarders",
+        "gibibytes@100": "Parameter Forwarders",
+        "gigabytes@61": "Parameter Forwarders",
+        "kibibytes@74": "Parameter Forwarders",
+        "kilobytes@35": "Parameter Forwarders",
+        "mebibytes@87": "Parameter Forwarders",
+        "megabytes@48": "Parameter Forwarders",
+        "multipliedSaturating@108": "Stateful Encapsulated Methods"
+      }
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": {
+        "asyncBoot@261": "Callbacks & Closures",
+        "asyncShutdown@308": "Defensive Guards",
+        "boot@247": "Callbacks & Closures",
+        "execute@203": "Interface Declarations",
+        "init@126": "Annotated & Test Methods",
+        "init@138": "Stateful Encapsulated Methods",
+        "init@54": "Interface Declarations",
+        "init@77": "Interface Declarations",
+        "insertOrReturn@350": "Stateful Encapsulated Methods",
+        "lock@82": "Generic / Templated Code",
+        "make@169": "Parameter Forwarders",
+        "make@173": "Parameter Forwarders",
+        "run@187": "Annotated & Test Methods",
+        "shutdown@279": "Callbacks & Closures",
+        "start@221": "Annotated & Test Methods",
+        "startup@232": "Callbacks & Closures",
+        "use@58": "Parameter Forwarders"
+      },
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": {
+        "connect@101": "Defensive Guards",
+        "connect@122": "Many-Argument Workhorses",
+        "connect@81": "Defensive Guards",
+        "webSocket@10": "Defensive Guards",
+        "webSocket@46": "Defensive Guards",
+        "webSocket@66": "Defensive Guards"
+      },
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": {
+        "init?@51": "Defensive Guards",
+        "init@160": "Many-Argument Workhorses",
+        "init@184": "Parameter Forwarders",
+        "init@238": "Interface Declarations",
+        "init@242": "Callbacks & Closures",
+        "init@251": "Parameter Forwarders",
+        "serialize@191": "Defensive Guards",
+        "subscript@287": "Parameter Forwarders"
+      },
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": {
+        "extract@93": "Compute Cores",
+        "init@10": "Callbacks & Closures",
+        "init@17": "Defensive Guards",
+        "respond@23": "Many-Argument Workhorses"
+      },
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": {
+        "decodeRequest@25": "Generic / Templated Code",
+        "decodeRequest@29": "Generic / Templated Code",
+        "encodeResponse@13": "Generic / Templated Code",
+        "encodeResponse@50": "Callbacks & Closures",
+        "encodeResponse@67": "Generic / Templated Code",
+        "encodeResponse@74": "Generic / Templated Code",
+        "encodeResponse@82": "Generic / Templated Code",
+        "encodeResponse@90": "Callbacks & Closures"
+      },
+      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": {
+        "init@4": "Parameter Forwarders"
+      },
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": {
+        "encodeResponse@47": "Generic / Templated Code",
+        "init@43": "Parameter Forwarders"
+      },
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": {
+        "??@29": "Defensive Guards",
+        "makeOptionalType@47": "Compute Cores",
+        "makeOptionalType@65": "Generic / Templated Code",
+        "unwrap@13": "Defensive Guards"
+      },
+      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": {
+        "count@13": "Generic / Templated Code",
+        "count@18": "Generic / Templated Code",
+        "count@23": "Generic / Templated Code",
+        "count@27": "Defensive Guards",
+        "count@3": "Generic / Templated Code",
+        "count@8": "Generic / Templated Code"
+      },
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": {
+        "init@4": "Annotated & Test Methods"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "swift"
+}

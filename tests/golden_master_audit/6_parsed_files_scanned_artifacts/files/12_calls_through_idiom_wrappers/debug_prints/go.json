@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "go/core": {
+      "go/core/proc.go": {
+        "Literal Sites": 60,
+        "Wrapped Sites": 6
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "debug_prints"
+  ],
+  "shard": "go"
+}

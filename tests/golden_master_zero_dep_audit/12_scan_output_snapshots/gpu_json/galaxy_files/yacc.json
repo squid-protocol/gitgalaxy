@@ -1,0 +1,37 @@
+{
+  "items": {
+    "yacc/SOURCES.md": "0f2b8e7c8873",
+    "yacc/freebsd/COPYRIGHT": "f2f7b255ef0f",
+    "yacc/freebsd/config.y": "0411476ab23b",
+    "yacc/freebsd/jailparse.y": "2f7f5dad8e5d",
+    "yacc/freebsd_yacc_lex/COPYRIGHT": "a3cc223cf011",
+    "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "0399d5d29b39",
+    "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "437674e785b8",
+    "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "628425fb571b",
+    "yacc/freebsd_yacc_lex/sbin_devd_token.l": "1d6d1cb53728",
+    "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "450ea03d3649",
+    "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "b1ad5aeef6ec",
+    "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "6356cac514a2",
+    "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "0805899d514a",
+    "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "d9ef68020391",
+    "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "f3d19673c143",
+    "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "05cc11e613c9",
+    "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "9ed95f9c646a",
+    "yacc/gnucobol_cobc/COPYING": "953360e3e464",
+    "yacc/gnucobol_cobc/cobc_pplex.l": "95d4f37b6646",
+    "yacc/gnucobol_cobc/cobc_ppparse.y": "8ad5abec1dcd",
+    "yacc/gnucobol_cobc/cobc_scanner.l": "3f72565c64b6",
+    "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "3610e44388f9",
+    "yacc/prometheus_goyacc/model_textparse_promlex.l": "afa9e9a7378d",
+    "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "1d6209abffd8",
+    "yacc/sqlite_lemon/LICENSE.md": "3810ddadc035",
+    "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "83cb455e540b",
+    "yacc/sqlite_lemon/test_lemon-test01.y": "e845a777b5f4"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "yacc"
+}

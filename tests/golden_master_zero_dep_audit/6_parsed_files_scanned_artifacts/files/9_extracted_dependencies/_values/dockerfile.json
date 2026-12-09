@@ -1,0 +1,643 @@
+{
+  "groups": {
+    "dockerfile": {
+      "dockerfile/SOURCES.md": []
+    },
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/buildargs.go": [
+        "fmt",
+        "io",
+        "maps",
+        "sort"
+      ],
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": [
+        "bytes",
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "strings",
+        "testing"
+      ],
+      "dockerfile/moby/builder/dockerfile/builder.go": [
+        "bytes",
+        "context",
+        "fmt",
+        "github.com/containerd/log",
+        "github.com/containerd/platforms",
+        "github.com/moby/buildkit/frontend/dockerfile/instructions",
+        "github.com/moby/buildkit/frontend/dockerfile/parser",
+        "github.com/moby/buildkit/frontend/dockerfile/shell",
+        "github.com/moby/moby/api/types/build",
+        "github.com/moby/moby/api/types/container",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/builder/remotecontext",
+        "github.com/moby/moby/v2/daemon/internal/stringid",
+        "github.com/moby/moby/v2/daemon/server/buildbackend",
+        "github.com/moby/moby/v2/errdefs",
+        "github.com/moby/sys/user",
+        "github.com/opencontainers/image-spec/specs-go/v1",
+        "github.com/pkg/errors",
+        "golang.org/x/sync/syncmap",
+        "io",
+        "sort",
+        "strings"
+      ],
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": [],
+      "dockerfile/moby/builder/dockerfile/builder_windows.go": [
+        "os",
+        "path/filepath",
+        "strings"
+      ],
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": [
+        "context",
+        "fmt",
+        "github.com/containerd/errdefs",
+        "github.com/containerd/log",
+        "github.com/moby/moby/api/types/container",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/internal/stringid",
+        "github.com/moby/moby/v2/daemon/server/backend",
+        "github.com/pkg/errors",
+        "io"
+      ],
+      "dockerfile/moby/builder/dockerfile/copy.go": [
+        "context",
+        "fmt",
+        "github.com/containerd/log",
+        "github.com/moby/buildkit/frontend/dockerfile/instructions",
+        "github.com/moby/go-archive",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/builder/remotecontext",
+        "github.com/moby/moby/v2/daemon/builder/remotecontext/urlutil",
+        "github.com/moby/moby/v2/daemon/internal/progress",
+        "github.com/moby/moby/v2/daemon/internal/streamformatter",
+        "github.com/moby/moby/v2/daemon/internal/system",
+        "github.com/moby/moby/v2/pkg/longpath",
+        "github.com/moby/sys/symlink",
+        "github.com/moby/sys/user",
+        "github.com/opencontainers/image-spec/specs-go/v1",
+        "github.com/pkg/errors",
+        "io",
+        "mime",
+        "net/http",
+        "net/url",
+        "os",
+        "path/filepath",
+        "sort",
+        "strings",
+        "time"
+      ],
+      "dockerfile/moby/builder/dockerfile/copy_test.go": [
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "net/http",
+        "os",
+        "path/filepath",
+        "testing"
+      ],
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": [
+        "os",
+        "path",
+        "path/filepath",
+        "strings"
+      ],
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": [
+        "fmt",
+        "github.com/Microsoft/go-winio",
+        "github.com/moby/moby/v2/daemon/internal/system",
+        "github.com/moby/sys/reexec",
+        "github.com/pkg/errors",
+        "golang.org/x/sys/windows",
+        "os",
+        "path/filepath",
+        "strings"
+      ],
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": [
+        "bytes",
+        "context",
+        "fmt",
+        "github.com/containerd/platforms",
+        "github.com/moby/buildkit/frontend/dockerfile/instructions",
+        "github.com/moby/buildkit/frontend/dockerfile/parser",
+        "github.com/moby/buildkit/frontend/dockerfile/shell",
+        "github.com/moby/moby/api/types/jsonstream",
+        "github.com/moby/moby/api/types/network",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/internal/image",
+        "github.com/moby/moby/v2/daemon/internal/netiputil",
+        "github.com/moby/moby/v2/errdefs",
+        "github.com/moby/sys/signal",
+        "github.com/opencontainers/image-spec/specs-go/v1",
+        "github.com/pkg/errors",
+        "net",
+        "runtime",
+        "sort",
+        "strconv",
+        "strings"
+      ],
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": [
+        "bytes",
+        "context",
+        "fmt",
+        "github.com/moby/buildkit/frontend/dockerfile/instructions",
+        "github.com/moby/buildkit/frontend/dockerfile/parser",
+        "github.com/moby/buildkit/frontend/dockerfile/shell",
+        "github.com/moby/moby/api/types/container",
+        "github.com/moby/moby/api/types/network",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/internal/image",
+        "github.com/moby/moby/v2/daemon/pkg/oci",
+        "github.com/moby/moby/v2/daemon/server/backend",
+        "github.com/moby/moby/v2/daemon/server/buildbackend",
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "net/netip",
+        "reflect",
+        "runtime",
+        "strings",
+        "testing"
+      ],
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": [
+        "errors",
+        "github.com/moby/buildkit/frontend/dockerfile/instructions",
+        "github.com/moby/moby/api/types/container",
+        "os",
+        "path/filepath"
+      ],
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": [
+        "runtime",
+        "testing"
+      ],
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": [
+        "errors",
+        "fmt",
+        "github.com/moby/buildkit/frontend/dockerfile/instructions",
+        "github.com/moby/moby/api/types/container",
+        "github.com/moby/moby/v2/daemon/internal/lazyregexp",
+        "os",
+        "path",
+        "path/filepath",
+        "strings"
+      ],
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": [
+        "testing"
+      ],
+      "dockerfile/moby/builder/dockerfile/evaluator.go": [
+        "context",
+        "github.com/moby/buildkit/frontend/dockerfile/instructions",
+        "github.com/moby/buildkit/frontend/dockerfile/shell",
+        "github.com/moby/moby/api/types/container",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/internal/image",
+        "github.com/moby/moby/v2/daemon/pkg/oci",
+        "github.com/moby/moby/v2/errdefs",
+        "github.com/pkg/errors",
+        "reflect",
+        "strconv",
+        "strings"
+      ],
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": [
+        "github.com/moby/buildkit/frontend/dockerfile/instructions",
+        "github.com/moby/go-archive",
+        "github.com/moby/go-archive/compression",
+        "github.com/moby/moby/v2/daemon/builder/remotecontext",
+        "github.com/moby/sys/reexec",
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "gotest.tools/v3/skip",
+        "os",
+        "runtime",
+        "testing"
+      ],
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": [
+        "context",
+        "github.com/containerd/log",
+        "github.com/containerd/platforms",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/internal/image",
+        "github.com/moby/moby/v2/daemon/server/buildbackend",
+        "github.com/opencontainers/image-spec/specs-go/v1",
+        "github.com/pkg/errors",
+        "runtime"
+      ],
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": [
+        "context",
+        "errors",
+        "github.com/containerd/platforms",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/internal/image",
+        "github.com/opencontainers/image-spec/specs-go/v1",
+        "gotest.tools/v3/assert",
+        "runtime",
+        "testing"
+      ],
+      "dockerfile/moby/builder/dockerfile/imageprobe.go": [
+        "context",
+        "github.com/containerd/log",
+        "github.com/moby/moby/api/types/container",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/opencontainers/image-spec/specs-go/v1"
+      ],
+      "dockerfile/moby/builder/dockerfile/internals.go": [
+        "context",
+        "crypto/sha256",
+        "encoding/hex",
+        "fmt",
+        "github.com/containerd/log",
+        "github.com/containerd/platforms",
+        "github.com/moby/go-archive",
+        "github.com/moby/go-archive/chrootarchive",
+        "github.com/moby/moby/api/types/container",
+        "github.com/moby/moby/api/types/network",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/internal/image",
+        "github.com/moby/moby/v2/daemon/internal/stringid",
+        "github.com/moby/moby/v2/daemon/network",
+        "github.com/moby/moby/v2/daemon/server/backend",
+        "github.com/moby/moby/v2/daemon/server/buildbackend",
+        "github.com/opencontainers/image-spec/specs-go/v1",
+        "github.com/pkg/errors",
+        "maps",
+        "slices",
+        "strings"
+      ],
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": [
+        "context",
+        "github.com/moby/sys/symlink",
+        "github.com/moby/sys/user",
+        "github.com/pkg/errors",
+        "path/filepath",
+        "strconv",
+        "strings"
+      ],
+      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": [
+        "github.com/moby/moby/v2/daemon/server/buildbackend",
+        "github.com/moby/sys/user",
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "os",
+        "path/filepath",
+        "testing"
+      ],
+      "dockerfile/moby/builder/dockerfile/internals_test.go": [
+        "fmt",
+        "github.com/moby/go-archive",
+        "github.com/moby/go-archive/compression",
+        "github.com/moby/moby/api/types/container",
+        "github.com/moby/moby/api/types/network",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/builder/remotecontext",
+        "github.com/moby/moby/v2/daemon/internal/image",
+        "github.com/moby/moby/v2/daemon/internal/layer",
+        "github.com/moby/moby/v2/daemon/server/buildbackend",
+        "github.com/opencontainers/go-digest",
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "gotest.tools/v3/skip",
+        "os",
+        "runtime",
+        "testing"
+      ],
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": [
+        "bytes",
+        "context",
+        "github.com/containerd/platforms",
+        "github.com/moby/moby/api/types/container",
+        "github.com/moby/moby/api/types/jsonstream",
+        "github.com/moby/moby/api/types/mount",
+        "github.com/moby/moby/v2/errdefs",
+        "github.com/moby/sys/user",
+        "golang.org/x/sys/windows",
+        "os",
+        "path/filepath",
+        "strings"
+      ],
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": [
+        "fmt",
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "testing"
+      ],
+      "dockerfile/moby/builder/dockerfile/metrics.go": [
+        "github.com/docker/go-metrics"
+      ],
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": [
+        "context",
+        "encoding/json",
+        "github.com/moby/moby/api/types/container",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/container",
+        "github.com/moby/moby/v2/daemon/internal/image",
+        "github.com/moby/moby/v2/daemon/internal/layer",
+        "github.com/moby/moby/v2/daemon/server/backend",
+        "github.com/moby/moby/v2/daemon/server/buildbackend",
+        "github.com/opencontainers/go-digest",
+        "github.com/opencontainers/image-spec/specs-go/v1",
+        "io",
+        "runtime"
+      ],
+      "dockerfile/moby/builder/dockerfile/utils_test.go": [
+        "os",
+        "path/filepath",
+        "testing"
+      ]
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/archive.go": [
+        "github.com/moby/go-archive/chrootarchive",
+        "github.com/moby/go-archive/compression",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/builder/remotecontext/internal/tarsum",
+        "github.com/moby/moby/v2/pkg/longpath",
+        "github.com/moby/sys/symlink",
+        "github.com/pkg/errors",
+        "io",
+        "os",
+        "path/filepath"
+      ],
+      "dockerfile/moby/builder/remotecontext/detect.go": [
+        "bufio",
+        "context",
+        "fmt",
+        "github.com/containerd/continuity/driver",
+        "github.com/containerd/log",
+        "github.com/moby/buildkit/frontend/dockerfile/parser",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/builder/remotecontext/urlutil",
+        "github.com/moby/moby/v2/daemon/server/buildbackend",
+        "github.com/moby/moby/v2/errdefs",
+        "github.com/moby/patternmatcher",
+        "github.com/moby/patternmatcher/ignorefile",
+        "github.com/moby/sys/symlink",
+        "github.com/pkg/errors",
+        "io",
+        "os",
+        "path/filepath",
+        "runtime",
+        "strings"
+      ],
+      "dockerfile/moby/builder/remotecontext/detect_test.go": [
+        "errors",
+        "github.com/moby/moby/v2/daemon/builder",
+        "log",
+        "os",
+        "path/filepath",
+        "sort",
+        "testing"
+      ],
+      "dockerfile/moby/builder/remotecontext/filehash.go": [
+        "archive/tar",
+        "crypto/sha256",
+        "github.com/moby/go-archive",
+        "github.com/moby/moby/v2/daemon/builder/remotecontext/internal/tarsum",
+        "hash",
+        "os"
+      ],
+      "dockerfile/moby/builder/remotecontext/git.go": [
+        "context",
+        "github.com/containerd/log",
+        "github.com/moby/go-archive",
+        "github.com/moby/go-archive/compression",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/daemon/builder/remotecontext/git",
+        "os"
+      ],
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": [
+        "encoding/hex",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/moby/v2/pkg/pools",
+        "github.com/pkg/errors",
+        "os",
+        "path/filepath"
+      ],
+      "dockerfile/moby/builder/remotecontext/mimetype.go": [
+        "mime",
+        "net/http"
+      ],
+      "dockerfile/moby/builder/remotecontext/mimetype_test.go": [
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "testing"
+      ],
+      "dockerfile/moby/builder/remotecontext/remote.go": [
+        "bytes",
+        "fmt",
+        "github.com/moby/moby/v2/daemon/internal/lazyregexp",
+        "github.com/moby/moby/v2/errdefs",
+        "github.com/moby/moby/v2/pkg/ioutils",
+        "github.com/pkg/errors",
+        "io",
+        "net",
+        "net/http",
+        "net/url"
+      ],
+      "dockerfile/moby/builder/remotecontext/remote_test.go": [
+        "bytes",
+        "github.com/moby/moby/v2/daemon/builder",
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "io",
+        "net/http",
+        "net/http/httptest",
+        "net/url",
+        "testing"
+      ],
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": [
+        "github.com/moby/go-archive",
+        "github.com/moby/go-archive/compression",
+        "github.com/moby/moby/v2/daemon/builder",
+        "github.com/moby/sys/reexec",
+        "github.com/pkg/errors",
+        "gotest.tools/v3/skip",
+        "os",
+        "path/filepath",
+        "testing"
+      ],
+      "dockerfile/moby/builder/remotecontext/utils_test.go": [
+        "os",
+        "path/filepath",
+        "testing"
+      ]
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": [
+        "github.com/moby/sys/symlink",
+        "github.com/pkg/errors",
+        "net/http",
+        "net/url",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "strings"
+      ],
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": [
+        "bytes",
+        "fmt",
+        "github.com/google/go-cmp/cmp",
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "net/http",
+        "net/http/cgi",
+        "net/http/httptest",
+        "net/url",
+        "os",
+        "os/exec",
+        "path/filepath",
+        "runtime",
+        "strings",
+        "testing"
+      ]
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": [],
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": [
+        "io",
+        "os",
+        "testing"
+      ],
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": [
+        "runtime",
+        "sort",
+        "strings"
+      ],
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": [
+        "testing"
+      ],
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": [
+        "archive/tar",
+        "bytes",
+        "compress/gzip",
+        "crypto",
+        "crypto/sha256",
+        "encoding/hex",
+        "errors",
+        "fmt",
+        "hash",
+        "io",
+        "path",
+        "strings"
+      ],
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": [],
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": [
+        "archive/tar",
+        "bytes",
+        "compress/gzip",
+        "crypto/md5",
+        "crypto/rand",
+        "crypto/sha1",
+        "crypto/sha256",
+        "crypto/sha512",
+        "encoding/hex",
+        "errors",
+        "fmt",
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "io",
+        "os",
+        "strings",
+        "testing"
+      ],
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": [
+        "archive/tar",
+        "errors",
+        "io",
+        "sort",
+        "strconv",
+        "strings"
+      ],
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": [
+        "archive/tar",
+        "errors",
+        "fmt",
+        "gotest.tools/v3/assert",
+        "gotest.tools/v3/assert/cmp",
+        "slices",
+        "strings",
+        "testing"
+      ],
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": [
+        "io"
+      ]
+    },
+    "dockerfile/moby/builder/remotecontext/urlutil": {
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": [
+        "github.com/moby/moby/v2/daemon/internal/lazyregexp",
+        "strings"
+      ],
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": [
+        "testing"
+      ]
+    },
+    "dockerfile/moby/test_targets": {
+      "dockerfile/moby/test_targets/daemon.Dockerfile": [
+        "--platform",
+        "all",
+        "base",
+        "binary-dummy",
+        "build",
+        "build-dummy",
+        "buildx",
+        "busybox",
+        "compose",
+        "containerd",
+        "containerd-",
+        "containerd-build",
+        "containerutil",
+        "containerutil-",
+        "containerutil-build",
+        "containerutil-windows-",
+        "crun",
+        "debian:",
+        "delve",
+        "delve-",
+        "dev-base",
+        "dev-firewalld-",
+        "dev-systemd-",
+        "dev-systemd-false",
+        "dev-systemd-true",
+        "distribution/distribution:",
+        "docker/buildx-bin:",
+        "docker/compose-bin:",
+        "docker:dind",
+        "dockercli",
+        "dockercli-integration",
+        "frozen-images",
+        "golangci_lint",
+        "gopls",
+        "gotestsum",
+        "gowinres",
+        "moby/vpnkit-bin:",
+        "registry",
+        "rootlesskit",
+        "rootlesskit-",
+        "rootlesskit-build",
+        "runc",
+        "runc-",
+        "runc-build",
+        "shfmt",
+        "tini",
+        "tini-",
+        "tini-build",
+        "tonistiigi/xx:",
+        "vpnkit",
+        "vpnkit-",
+        "vpnkit-linux-",
+        "xx"
+      ],
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": [
+        "base",
+        "generated",
+        "golang:",
+        "tools"
+      ],
+      "dockerfile/moby/test_targets/syscall.Dockerfile": [
+        "debian:"
+      ],
+      "dockerfile/moby/test_targets/windows.Dockerfile": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "dockerfile"
+}

@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": "SOURCES.md"
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": "control-package.json"
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": "DescribeTransactionsResponse.json",
+      "json/kafka/message/SaslAuthenticateRequest.json": "SaslAuthenticateRequest.json",
+      "json/kafka/message/VoteRequest.json": "VoteRequest.json"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "json"
+}

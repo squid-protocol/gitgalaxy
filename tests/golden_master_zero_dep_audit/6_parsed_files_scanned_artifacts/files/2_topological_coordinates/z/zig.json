@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": 11791.24
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": 8680.37,
+      "zig/bun/MimallocArena.zig": 9347.8,
+      "zig/bun/Parser.zig": 9245.89,
+      "zig/bun/comptime_string_map.zig": 8537.72,
+      "zig/bun/napi.zig": 8761.43
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": 930.13,
+      "zig/mach/StringTable.zig": 1359.84,
+      "zig/mach/collision.zig": 491.78,
+      "zig/mach/graph.zig": 1389.79,
+      "zig/mach/main.zig": 266.82,
+      "zig/mach/module.zig": 1204.32,
+      "zig/mach/testing.zig": 817.69,
+      "zig/mach/win32.zig": 1117.05
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": 7815.21,
+      "zig/tigerbeetle/build.zig": 7785.12,
+      "zig/tigerbeetle/build_multiversion.zig": 7516.08,
+      "zig/tigerbeetle/cluster.zig": 7211.96,
+      "zig/tigerbeetle/config.zig": 6773.72,
+      "zig/tigerbeetle/constants.zig": 7041.01,
+      "zig/tigerbeetle/copyhound.zig": 8154.51,
+      "zig/tigerbeetle/counting_allocator.zig": 7636.84,
+      "zig/tigerbeetle/direction.zig": 7822.33,
+      "zig/tigerbeetle/download.sh": 7104.81,
+      "zig/tigerbeetle/download.win.ps1": 8171.45,
+      "zig/tigerbeetle/state_machine.zig": 7379.82
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": 5029.95,
+      "zig/zig/InternPool.zig": 4001.02,
+      "zig/zig/Sema.zig": 4466.24,
+      "zig/zig/Type.zig": 4502.42,
+      "zig/zig/Zcu.zig": 4239.68,
+      "zig/zig/main.zig": 4608.72
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": 2232.69
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": -2997.43,
+      "zig/zls/DocumentStore.zig": -2305.06,
+      "zig/zls/Server.zig": -2304.67,
+      "zig/zls/analysis.zig": -2859.09,
+      "zig/zls/ast.zig": -3262.14,
+      "zig/zls/config_gen.zig": -2907.87,
+      "zig/zls/langref.html.in": -3173.85,
+      "zig/zls/print_ast.zig": -1961.14
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "zig"
+}

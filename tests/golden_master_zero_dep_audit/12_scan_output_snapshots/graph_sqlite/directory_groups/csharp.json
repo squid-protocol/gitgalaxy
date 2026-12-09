@@ -1,0 +1,15 @@
+{
+  "items": {
+    "csharp": "f0888451a0bc",
+    "csharp/powershell_commands_utility": "ae68c4439d20",
+    "csharp/powertoys_common": "ee2d882b8e67",
+    "csharp/roslyn": "d141fe2b63c0",
+    "csharp/runtime_linq": "1eaf513d3bb7"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "csharp"
+}

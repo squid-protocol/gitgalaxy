@@ -1,0 +1,13 @@
+{
+  "items": {
+    "db2_sql": "15bd8253d372",
+    "db2_sql/carddemo_ddl": "6551274b96e9",
+    "db2_sql/db2unit": "b54ace0c647c"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "db2_sql"
+}

@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "fsharp": {
+      "fsharp/SOURCES.md": "Prose Extension (.md)"
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Auth.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/ComputationExpressions.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/Core.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/Csrf.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/DateTimeExtensions.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/EndpointRouting.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/FormatExpressions.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/Helpers.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/HttpContextExtensions.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/Json.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/Middleware.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/ModelParser.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/ModelValidation.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/Negotiation.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/Preconditional.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/RequestLimitation.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/ResponseCaching.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/Routing.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/ShortGuid.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/Streaming.fs": "Single Indicator (Internal Signature)",
+      "fsharp/giraffe_web/Xml.fs": "Single Indicator (Internal Signature)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "fsharp"
+}

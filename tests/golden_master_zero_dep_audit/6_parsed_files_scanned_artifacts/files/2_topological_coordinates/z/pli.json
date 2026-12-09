@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "pli": {
+      "pli/SOURCES.md": 13489.77
+    },
+    "pli/dsf_cics_admin": {
+      "pli/dsf_cics_admin/LICENSE.md": -499.3,
+      "pli/dsf_cics_admin/PROVENANCE.md": 977.87,
+      "pli/dsf_cics_admin/R0010301.pli": 167.57,
+      "pli/dsf_cics_admin/R0010420.pli": 789.49,
+      "pli/dsf_cics_admin/R0010421.pli": 507.83,
+      "pli/dsf_cics_admin/R0010422.pli": 281.36,
+      "pli/dsf_cics_admin/R0010423.pli": -134.33,
+      "pli/dsf_cics_admin/R0010424.pli": 195.44,
+      "pli/dsf_cics_admin/R0010425.pli": 592.84,
+      "pli/dsf_cics_admin/R0010426.pli": -480.06,
+      "pli/dsf_cics_admin/R0010427.pli": 455.79,
+      "pli/dsf_cics_admin/R001TK62.pli": -242.19
+    },
+    "pli/dsf_pli_more": {
+      "pli/dsf_pli_more/LICENSE.md": 6766.59,
+      "pli/dsf_pli_more/src_A0010301.pli": 7438.19,
+      "pli/dsf_pli_more/src_GML_R0011121.pli": 7573.32,
+      "pli/dsf_pli_more/src_GML_R0014155.pli": 6694.99,
+      "pli/dsf_pli_more/src_GML_R0015314.pli": 7292.38,
+      "pli/dsf_pli_more/src_GML_R0019056.pli": 7727.18,
+      "pli/dsf_pli_more/src_GML_R001N522.pli": 7229.52,
+      "pli/dsf_pli_more/src_GML_R001U821.pli": 7800.8,
+      "pli/dsf_pli_more/src_R0011203.pli": 6746.7,
+      "pli/dsf_pli_more/src_R0014153.pli": 7288.76,
+      "pli/dsf_pli_more/src_R0015308.pli": 7950.64,
+      "pli/dsf_pli_more/src_R0019934.pli": 6671.21,
+      "pli/dsf_pli_more/src_R001N802.pli": 6830.97
+    },
+    "pli/zopeneditor_sample": {
+      "pli/zopeneditor_sample/PROVENANCE.md": -3228.41,
+      "pli/zopeneditor_sample/PSAM1.pli": -3854.6,
+      "pli/zopeneditor_sample/PSAM1LIB.pli": -3617.21,
+      "pli/zopeneditor_sample/PSAM2.pli": -4183.76
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Z"
+  ],
+  "shard": "pli"
+}

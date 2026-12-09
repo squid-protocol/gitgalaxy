@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "rust": {
+      "rust/SOURCES.md": "utf-8"
+    },
+    "rust/bevy": {
+      "rust/bevy/LICENSE-APACHE": "utf-8",
+      "rust/bevy/LICENSE-MIT": "utf-8",
+      "rust/bevy/bevy_ecs_macros.rs": "utf-8",
+      "rust/bevy/bevy_ecs_query.rs": "utf-8",
+      "rust/bevy/bevy_ecs_table.rs": "utf-8",
+      "rust/bevy/bevy_ecs_world.rs": "utf-8",
+      "rust/bevy/bevy_reflect_path.rs": "utf-8",
+      "rust/bevy/bevy_render_phase.rs": "utf-8",
+      "rust/bevy/bevy_schedule_graph.rs": "utf-8"
+    },
+    "rust/bevy_asset_examples": {
+      "rust/bevy_asset_examples/LICENSE-APACHE": "utf-8",
+      "rust/bevy_asset_examples/LICENSE-MIT": "utf-8",
+      "rust/bevy_asset_examples/image_node.rs": "utf-8",
+      "rust/bevy_asset_examples/rotation.rs": "utf-8"
+    },
+    "rust/holylang": {
+      "rust/holylang/ast.rs": "utf-8",
+      "rust/holylang/compile.rs": "utf-8",
+      "rust/holylang/error.rs": "utf-8",
+      "rust/holylang/main.rs": "utf-8",
+      "rust/holylang/parser.rs": "utf-8",
+      "rust/holylang/semantic.rs": "utf-8",
+      "rust/holylang/transpiler.rs": "utf-8"
+    },
+    "rust/serde": {
+      "rust/serde/LICENSE-APACHE": "utf-8",
+      "rust/serde/LICENSE-MIT": "utf-8",
+      "rust/serde/serde_core_de_impls.rs": "utf-8",
+      "rust/serde/serde_core_de_mod.rs": "utf-8",
+      "rust/serde/serde_core_macros.rs": "utf-8",
+      "rust/serde/serde_derive_de.rs": "utf-8",
+      "rust/serde/serde_internals_ast.rs": "utf-8",
+      "rust/serde/serde_internals_attr.rs": "utf-8",
+      "rust/serde/test_annotations.rs": "utf-8"
+    },
+    "rust/syn": {
+      "rust/syn/LICENSE-APACHE": "utf-8",
+      "rust/syn/bigint.rs": "utf-8",
+      "rust/syn/buffer.rs": "utf-8",
+      "rust/syn/classify.rs": "utf-8",
+      "rust/syn/custom_keyword.rs": "utf-8",
+      "rust/syn/custom_punctuation.rs": "utf-8",
+      "rust/syn/data.rs": "utf-8",
+      "rust/syn/derive.rs": "utf-8"
+    },
+    "rust/tokio": {
+      "rust/tokio/addr_of.rs": "utf-8",
+      "rust/tokio/block_on.rs": "utf-8",
+      "rust/tokio/blocking.rs": "utf-8",
+      "rust/tokio/builder.rs": "utf-8",
+      "rust/tokio/config.rs": "utf-8",
+      "rust/tokio/fuzz.rs": "utf-8",
+      "rust/tokio/interval.rs": "utf-8",
+      "rust/tokio/lib.rs": "utf-8",
+      "rust/tokio/maybe_done.rs": "utf-8",
+      "rust/tokio/tests.rs": "utf-8",
+      "rust/tokio/tokio_mpsc_bounded.rs": "utf-8",
+      "rust/tokio/tokio_named_pipe.rs": "utf-8",
+      "rust/tokio/tokio_udp.rs": "utf-8"
+    },
+    "rust/tokio_util_rand": {
+      "rust/tokio_util_rand/rand.rs": "utf-8"
+    },
+    "rust/wasmtime": {
+      "rust/wasmtime/wasmtime_component_macro.rs": "utf-8",
+      "rust/wasmtime/wasmtime_instance.rs": "utf-8",
+      "rust/wasmtime/wasmtime_ir_instructions.rs": "utf-8",
+      "rust/wasmtime/wasmtime_isle_parser.rs": "utf-8",
+      "rust/wasmtime/wasmtime_pulley_interp.rs": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "rust"
+}

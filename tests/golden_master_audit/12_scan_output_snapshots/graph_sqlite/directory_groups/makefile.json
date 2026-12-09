@@ -1,0 +1,14 @@
+{
+  "items": {
+    "makefile": "1c6d446166d8",
+    "makefile/cosmopolitan_build_mk": "83f515de5e7b",
+    "makefile/freebsd": "c0918f0bb2c4",
+    "makefile/micropython_make": "57577ba793d5"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "makefile"
+}

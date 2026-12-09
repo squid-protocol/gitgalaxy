@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": 0
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": 6,
+      "javascript/cesium_particle_emitters/LICENSE.md": 0
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": 3
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": 0,
+      "javascript/jquery/ajax.js": 121,
+      "javascript/jquery/buildFragment.js": 26,
+      "javascript/jquery/core.js": 45,
+      "javascript/jquery/css.js": 52,
+      "javascript/jquery/deferred.js": 28,
+      "javascript/jquery/event.js": 124,
+      "javascript/jquery/tokenize.js": 15
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 1,
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 0,
+      "javascript/node_tls_security_tests/test-fs-lchown.js": 0,
+      "javascript/node_tls_security_tests/test-https-host-headers.js": 10,
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 0,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 4,
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 0
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": 2,
+      "javascript/react/ReactFiberBeginWork.js": 305,
+      "javascript/react/ReactFiberWorkLoop.js": 413,
+      "javascript/react/ReactFlightServer.js": 523,
+      "javascript/react/ReactSymbols.js": 0,
+      "javascript/react/build.js": 15
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": 8
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": 119,
+      "javascript/threejs/Editor.js": 108,
+      "javascript/threejs/GLTFLoader.js": 429,
+      "javascript/threejs/Matrix4.js": 326,
+      "javascript/threejs/Nodes.js": 0,
+      "javascript/threejs/WebGLProgram.js": 51,
+      "javascript/threejs/WebGLRenderer.js": 378
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "State Mutation"
+  ],
+  "shard": "javascript"
+}

@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": 6
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/trusted-html.html": 17
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/dynamic-oopif.html": 13,
+      "html/playwright_dom_fixtures/overflow-large.html": 4
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": 41,
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": 39,
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": 33,
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": 65,
+      "html/threejs_shader_examples/webgl_custom_attributes.html": 46
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/github_auth_media_index.html": 12,
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": 28
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "html"
+}

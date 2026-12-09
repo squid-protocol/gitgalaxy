@@ -1,0 +1,39 @@
+{
+  "items": {
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_context_builder.dart": "5a7b5fe3f769",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": "c3eaee76c69e",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": "82fd79e84da6",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": "c0143d128aa9",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": "32ba9dcfb0cb",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": "f1a1fa3c84ab",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": "689fcafbd72c",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": "e7bebb31a1ec",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": "3a095daa8b52",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart": "8b17887282a5",
+    "dart/dart_sdk_language_tests/tests_language_abstract_beats_arguments_test.dart": "1e907bc0b504",
+    "dart/dart_sdk_language_tests/tests_language_class_modifiers_interface_interface_class_part_test.dart": "6ae8091cc87f",
+    "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": "c9a53b3c96ed",
+    "dart/dart_sdk_language_tests/tests_language_extension_methods_static_extension_import_test.dart": "6880aeb021c0",
+    "dart/dart_sdk_language_tests/tests_language_identifier_built_in_identifier_test.dart": "56e9db5c133b",
+    "dart/dart_sdk_language_tests/tests_language_invalid_returns_sync_invalid_return_00_test.dart": "6359ebb62069",
+    "dart/dart_sdk_language_tests/tests_language_mixin_legacy_illegal_constructor_test.dart": "5ab1d3cc072b",
+    "dart/dart_sdk_language_tests/tests_language_nonfunction_type_aliases_generic_usage_null_test.dart": "5968587f4b15",
+    "dart/dart_sdk_language_tests/tests_language_patterns_exhaustiveness_null_type_test.dart": "bd973908caa9",
+    "dart/dart_sdk_language_tests/tests_language_regress_regress18713_legacy_test.dart": "654d2eb189e5",
+    "dart/dart_sdk_language_tests/tests_language_setter_override_test.dart": "61428264f418",
+    "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": "6af4f50bc366",
+    "dart/flutter/editable_text.dart": "e1acd6942916",
+    "dart/flutter/events.dart": "e2a6e38ececc",
+    "dart/flutter/framework.dart": "5b3689ad37a1",
+    "dart/flutter/navigator.dart": "e46ca6c71e82",
+    "dart/flutter/object.dart": "a81dfc2402b3",
+    "dart/flutter/semantics.dart": "1c128997a11d",
+    "dart/flutter/theme_data.dart": "6efcf5a25426"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "dart"
+}

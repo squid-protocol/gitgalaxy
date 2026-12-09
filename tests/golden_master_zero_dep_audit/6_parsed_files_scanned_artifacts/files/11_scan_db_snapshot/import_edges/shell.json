@@ -1,0 +1,70 @@
+{
+  "groups": {
+    "shell/ansible": {
+      "shell/ansible/ansible-test-config-invalid__runme.sh": [
+        "import:shell/darwin-xnu/setup.sh"
+      ],
+      "shell/ansible/ansible-test-config__runme.sh": [
+        "import:shell/darwin-xnu/setup.sh"
+      ],
+      "shell/ansible/ansible-test-coverage-windows__runme.sh": [
+        "import:shell/darwin-xnu/setup.sh"
+      ],
+      "shell/ansible/ansible-test-coverage__runme.sh": [
+        "import:shell/darwin-xnu/setup.sh"
+      ]
+    },
+    "shell/brew": {
+      "shell/brew/brew.rb": [
+        "import:hlasm/che4z_hlasm/output.hlasm",
+        "import:shell/brew/formula.rb"
+      ],
+      "shell/brew/download_strategy.rb": [
+        "import:dockerfile/moby/builder/remotecontext/git.go",
+        "import:hlasm/che4z_hlasm/output.hlasm"
+      ]
+    },
+    "shell/curl": {
+      "shell/curl/make-docs.sh": [
+        "import:shell/curl/initscript.sh"
+      ],
+      "shell/curl/make-include.sh": [
+        "import:shell/curl/initscript.sh"
+      ],
+      "shell/curl/make-lib.sh": [
+        "import:shell/curl/initscript.sh"
+      ],
+      "shell/curl/make-src.sh": [
+        "import:shell/curl/initscript.sh"
+      ],
+      "shell/curl/make-tests.sh": [
+        "import:shell/curl/initscript.sh"
+      ]
+    },
+    "shell/kubernetes": {
+      "shell/kubernetes/common.sh": [
+        "fcall:shell/kubernetes/release.sh"
+      ],
+      "shell/kubernetes/e2e-cluster-size.sh": [
+        "fcall:shell/kubernetes/skeleton__util.sh"
+      ],
+      "shell/kubernetes/log-dump.sh": [
+        "fcall:shell/kubernetes/skeleton__util.sh"
+      ],
+      "shell/kubernetes/util.sh": [
+        "import:shell/kubernetes/config-default.sh"
+      ]
+    },
+    "shell/reactos": {
+      "shell/reactos/codespell_check.sh": [
+        "import:shell/reactos/codespell_changed_files.sh"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "shell"
+}

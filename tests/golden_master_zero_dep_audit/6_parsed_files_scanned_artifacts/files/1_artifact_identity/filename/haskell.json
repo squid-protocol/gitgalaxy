@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "haskell": {
+      "haskell/SOURCES.md": "SOURCES.md"
+    },
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": "benchmarks_bench_Auto_G_BigRecord.hs",
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": "benchmarks_bench_Compare_BufferBuilder.hs",
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": "benchmarks_bench_ReadFile.hs",
+      "haskell/aeson_core/examples_src_Generic.hs": "examples_src_Generic.hs",
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": "src_Data_Aeson_Decoding.hs",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": "src_Data_Aeson_Internal_ByteString-2.hs",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": "src_Data_Aeson_Internal_ByteString.hs",
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": "src_Data_Aeson_Parser_Time.hs",
+      "haskell/aeson_core/tests_DataFamilies_Instances.hs": "tests_DataFamilies_Instances.hs",
+      "haskell/aeson_core/tests_PropUtils.hs": "tests_PropUtils.hs",
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": "tests_Regression_Issue1198.hs",
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": "tests_UnitTests_Hashable.hs"
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/AUTHORS.md": "AUTHORS.md",
+      "haskell/pandoc/App.hs": "App.hs",
+      "haskell/pandoc/CONTRIBUTING.md": "CONTRIBUTING.md",
+      "haskell/pandoc/COPYING.md": "COPYING.md",
+      "haskell/pandoc/COPYRIGHT": "COPYRIGHT",
+      "haskell/pandoc/Class.hs": "Class.hs",
+      "haskell/pandoc/Filter.hs": "Filter.hs",
+      "haskell/pandoc/Options.hs": "Options.hs",
+      "haskell/pandoc/Pandoc.hs": "Pandoc.hs",
+      "haskell/pandoc/Parsing.hs": "Parsing.hs",
+      "haskell/pandoc/Shared.hs": "Shared.hs"
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/COPYING.md": "COPYING.md",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": "src_Text_Pandoc_Writers_AnnotatedTable.hs",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": "src_Text_Pandoc_Writers_ChunkedHTML.hs",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": "src_Text_Pandoc_Writers_DocBook.hs",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": "src_Text_Pandoc_Writers_DokuWiki.hs",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": "src_Text_Pandoc_Writers_Ipynb.hs",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": "src_Text_Pandoc_Writers_Jira.hs",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": "src_Text_Pandoc_Writers_LaTeX_Table.hs",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": "src_Text_Pandoc_Writers_Markdown_Table.hs",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": "src_Text_Pandoc_Writers_Muse.hs",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": "src_Text_Pandoc_Writers_Org.hs"
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": "Main.hs",
+      "haskell/xmonad_core/src_XMonad.hs": "src_XMonad.hs",
+      "haskell/xmonad_core/src_XMonad_Core.hs": "src_XMonad_Core.hs",
+      "haskell/xmonad_core/src_XMonad_Main.hs": "src_XMonad_Main.hs",
+      "haskell/xmonad_core/src_XMonad_Operations.hs": "src_XMonad_Operations.hs",
+      "haskell/xmonad_core/tests_Instances.hs": "tests_Instances.hs",
+      "haskell/xmonad_core/tests_Properties_Delete.hs": "tests_Properties_Delete.hs",
+      "haskell/xmonad_core/tests_Properties_Floating.hs": "tests_Properties_Floating.hs",
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": "tests_Properties_GreedyView.hs",
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": "tests_Properties_Layout_Full.hs",
+      "haskell/xmonad_core/tests_Properties_Screen.hs": "tests_Properties_Screen.hs",
+      "haskell/xmonad_core/tests_Properties_Stack.hs": "tests_Properties_Stack.hs"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "haskell"
+}

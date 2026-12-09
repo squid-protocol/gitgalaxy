@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": "Unknown Architect"
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": "Unknown Architect"
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": "Unknown Architect",
+      "json/kafka/message/SaslAuthenticateRequest.json": "Unknown Architect",
+      "json/kafka/message/VoteRequest.json": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "json"
+}

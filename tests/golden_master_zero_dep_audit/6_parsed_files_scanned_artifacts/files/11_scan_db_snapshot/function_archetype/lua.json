@@ -1,0 +1,789 @@
+{
+  "groups": {
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/all.lua": {
+        "F@88": "Compute Cores",
+        "Message@75": "Parameter Forwarders",
+        "report@141": "Parameter Forwarders",
+        "round@89": "Parameter Forwarders"
+      },
+      "lua/cosmopolitan/api.lua": {
+        "B@317": "Compute Cores",
+        "F@516": "Interface Declarations",
+        "O@254": "Parameter Forwarders",
+        "check3@496": "Defensive Guards",
+        "check@1132": "Defensive Guards",
+        "checkerr@23": "Defensive Guards",
+        "checkerrnopro@506": "Defensive Guards",
+        "close@1396": "Callbacks & Closures",
+        "count@319": "Parameter Forwarders",
+        "expand@1311": "Parameter Forwarders",
+        "f@948": "Parameter Forwarders",
+        "foo@1420": "Compute Cores",
+        "gsub@1480": "Defensive Guards",
+        "newresource@1085": "Callbacks & Closures",
+        "printlocks@768": "Interface Declarations",
+        "tcheck@17": "Defensive Guards",
+        "testalloc@1239": "Compute Cores",
+        "testamem@1259": "Parameter Forwarders",
+        "testbytes@1214": "Compute Cores",
+        "to@350": "Parameter Forwarders"
+      },
+      "lua/cosmopolitan/attrib.lua": {
+        "D@87": "Parameter Forwarders",
+        "DC@93": "Parameter Forwarders",
+        "createfiles@99": "Parameter Forwarders",
+        "f@345": "Interface Declarations",
+        "f@406": "Parameter Forwarders",
+        "foo@431": "Interface Declarations",
+        "foo@441": "Interface Declarations",
+        "foo@489": "Interface Declarations",
+        "foo@500": "Interface Declarations",
+        "foo@512": "Callbacks & Closures",
+        "import@251": "Callbacks & Closures",
+        "removefiles@109": "Parameter Forwarders",
+        "xuxu@321": "Parameter Forwarders"
+      },
+      "lua/cosmopolitan/binarytrees.lua": {
+        "BinaryTreesDemo@92": "I/O & Config Routines",
+        "CheckTree@36": "Compute Cores",
+        "MakeTree@23": "Compute Cores",
+        "OnSigxcpu@11": "Parameter Forwarders",
+        "WriteForm@49": "Many-Argument Workhorses",
+        "main@157": "I/O & Config Routines"
+      },
+      "lua/cosmopolitan/bitwise.lua": {
+        "bit.arshift@163": "Compute Cores",
+        "bit.band@118": "Compute Cores",
+        "bit.bnot@108": "Parameter Forwarders",
+        "bit.bor@129": "Compute Cores",
+        "bit.btest@151": "Parameter Forwarders",
+        "bit.bxor@140": "Compute Cores",
+        "bit.extract@191": "Parameter Forwarders",
+        "bit.lrotate@172": "Parameter Forwarders",
+        "bit.lshift@155": "Parameter Forwarders",
+        "bit.replace@196": "Parameter Forwarders",
+        "bit.rrotate@179": "Parameter Forwarders",
+        "bit.rshift@159": "Parameter Forwarders",
+        "checkfield@183": "Defensive Guards"
+      },
+      "lua/cosmopolitan/bwcoercion.lua": {
+        "checkargs@36": "Compute Cores",
+        "toint@10": "Type Conversions",
+        "trymt@22": "Compute Cores"
+      },
+      "lua/cosmopolitan/calls.lua": {
+        "a.b.c.f1@59": "Parameter Forwarders",
+        "a.b.c:f2@60": "Parameter Forwarders",
+        "a.y@42": "Parameter Forwarders",
+        "a:add@53": "Parameter Forwarders",
+        "a:deep@122": "Compute Cores",
+        "a:x@41": "Parameter Forwarders",
+        "a@219": "Callbacks & Closures",
+        "cannotload@308": "Defensive Guards",
+        "deep@110": "Parameter Forwarders",
+        "deep@119": "Compute Cores",
+        "dummy@98": "Defensive Guards",
+        "equaltab@260": "Defensive Guards",
+        "err_on_n@91": "Compute Cores",
+        "f@19": "Parameter Forwarders",
+        "f@240": "Callbacks & Closures",
+        "f@269": "Interface Declarations",
+        "f@67": "Parameter Forwarders",
+        "fact@28": "Compute Cores",
+        "fat@78": "Compute Cores",
+        "foo1@128": "Parameter Forwarders",
+        "foo1@144": "Parameter Forwarders",
+        "foo2@135": "Parameter Forwarders",
+        "foo@126": "Parameter Forwarders",
+        "foo@143": "Parameter Forwarders",
+        "foo@174": "Interface Declarations",
+        "g@239": "Callbacks & Closures",
+        "h@378": "Interface Declarations",
+        "loop@161": "Defensive Guards",
+        "read1@299": "Callbacks & Closures",
+        "ret2@270": "Parameter Forwarders",
+        "t:_012345678901234567890123456789012345678901234567890123456789@454": "Interface Declarations",
+        "unlpack@253": "Compute Cores"
+      },
+      "lua/cosmopolitan/closure.lua": {
+        "c@223": "Defensive Guards",
+        "f@111": "Compute Cores",
+        "f@145": "Callbacks & Closures",
+        "f@53": "Interface Declarations",
+        "f@7": "Callbacks & Closures",
+        "t@222": "Callbacks & Closures",
+        "v@224": "Compute Cores"
+      },
+      "lua/cosmopolitan/code.lua": {
+        "check@89": "Defensive Guards",
+        "checkF@284": "Defensive Guards",
+        "checkI@278": "Defensive Guards",
+        "checkK@272": "Defensive Guards",
+        "checkKlist@37": "Defensive Guards",
+        "checkR@102": "Defensive Guards",
+        "checkequal@110": "Defensive Guards",
+        "f1@432": "Callbacks & Closures",
+        "f@30": "Parameter Forwarders",
+        "foo@45": "Interface Declarations"
+      },
+      "lua/cosmopolitan/constructs.lua": {
+        "F@305": "Defensive Guards",
+        "check@120": "Defensive Guards",
+        "checkload@9": "Defensive Guards",
+        "createcases@361": "Compute Cores",
+        "f@105": "Parameter Forwarders",
+        "f@133": "Compute Cores",
+        "f@169": "Compute Cores",
+        "f@205": "Compute Cores",
+        "f@222": "Interface Declarations",
+        "g@212": "Compute Cores",
+        "g@232": "Interface Declarations",
+        "g@234": "Interface Declarations",
+        "g@273": "Compute Cores",
+        "h@277": "Compute Cores"
+      },
+      "lua/cosmopolitan/coroutine.lua": {
+        "all@383": "Compute Cores",
+        "apico@977": "Callbacks & Closures",
+        "co_func@423": "Defensive Guards",
+        "dotrace@346": "Parameter Forwarders",
+        "eqtab@24": "Defensive Guards",
+        "f@310": "Parameter Forwarders",
+        "f@324": "Defensive Guards",
+        "f@404": "Interface Declarations",
+        "fact@519": "Defensive Guards",
+        "filter@107": "Callbacks & Closures",
+        "foo@228": "Callbacks & Closures",
+        "foo@248": "Callbacks & Closures",
+        "foo@34": "Defensive Guards",
+        "foo@359": "Defensive Guards",
+        "foo@572": "Interface Declarations",
+        "foo@74": "Parameter Forwarders",
+        "func2close@132": "Parameter Forwarders",
+        "g@311": "Parameter Forwarders",
+        "gen@100": "Callbacks & Closures",
+        "goo@366": "Interface Declarations",
+        "h@243": "Parameter Forwarders",
+        "new@815": "Parameter Forwarders",
+        "pf@87": "Parameter Forwarders",
+        "run@824": "Defensive Guards",
+        "run@913": "Parameter Forwarders",
+        "test@551": "Defensive Guards",
+        "test@922": "Defensive Guards",
+        "val@774": "Compute Cores"
+      },
+      "lua/cosmopolitan/crashreport.lua": {
+        "dosomething@7": "Parameter Forwarders",
+        "main@23": "Interface Declarations",
+        "start@18": "Parameter Forwarders"
+      },
+      "lua/cosmopolitan/cstack.lua": {
+        "body@117": "Interface Declarations",
+        "checkerror@15": "Defensive Guards",
+        "err@156": "Defensive Guards",
+        "f@167": "Defensive Guards",
+        "f@36": "Parameter Forwarders",
+        "foo@135": "Defensive Guards",
+        "foo@49": "Interface Declarations",
+        "loop@22": "Parameter Forwarders",
+        "stack@72": "Callbacks & Closures"
+      },
+      "lua/cosmopolitan/db.lua": {
+        "a:f@458": "Parameter Forwarders",
+        "aux@492": "Defensive Guards",
+        "checkactivelines@206": "Defensive Guards",
+        "checkdeep@925": "Defensive Guards",
+        "checktraceback@725": "Defensive Guards",
+        "collectlocals@443": "Compute Cores",
+        "countlines@913": "Parameter Forwarders",
+        "deep@917": "Compute Cores",
+        "dostring@54": "Parameter Forwarders",
+        "dostring@8": "Defensive Guards",
+        "eqseq@510": "Defensive Guards",
+        "f@21": "Defensive Guards",
+        "f@302": "Defensive Guards",
+        "f@342": "Defensive Guards",
+        "f@401": "Defensive Guards",
+        "f@427": "Parameter Forwarders",
+        "f@607": "Defensive Guards",
+        "f@736": "Compute Cores",
+        "f@811": "Compute Cores",
+        "f@837": "Callbacks & Closures",
+        "f@855": "Defensive Guards",
+        "f@886": "Defensive Guards",
+        "f@92": "Defensive Guards",
+        "foo1@546": "Interface Declarations",
+        "foo1@570": "Parameter Forwarders",
+        "foo2@571": "Parameter Forwarders",
+        "foo@255": "Parameter Forwarders",
+        "foo@268": "Interface Declarations",
+        "foo@273": "Defensive Guards",
+        "foo@357": "Defensive Guards",
+        "foo@486": "Parameter Forwarders",
+        "foo@545": "Parameter Forwarders",
+        "foo@651": "Defensive Guards",
+        "foo@996": "Interface Declarations",
+        "g1@620": "Parameter Forwarders",
+        "g@111": "Compute Cores",
+        "g@372": "Parameter Forwarders",
+        "g@408": "Parameter Forwarders",
+        "g@618": "Parameter Forwarders",
+        "g@833": "Parameter Forwarders",
+        "getupvalues@556": "Defensive Guards",
+        "h@622": "Parameter Forwarders",
+        "hook@522": "Compute Cores",
+        "test@19": "Defensive Guards"
+      },
+      "lua/cosmopolitan/errors.lua": {
+        "YY@472": "Interface Declarations",
+        "auxy@471": "Interface Declarations",
+        "checkerr@13": "Defensive Guards",
+        "checkmessage@27": "Defensive Guards",
+        "checksize@360": "Defensive Guards",
+        "checkstackmessage@478": "Parameter Forwarders",
+        "checksyntax@33": "Defensive Guards",
+        "checksyntax@72": "Defensive Guards",
+        "doit@19": "Defensive Guards",
+        "f@344": "Parameter Forwarders",
+        "f@519": "Defensive Guards",
+        "f@556": "Interface Declarations",
+        "g@493": "Parameter Forwarders",
+        "lineerror@376": "Defensive Guards",
+        "loop@529": "Parameter Forwarders",
+        "testrep@617": "Defensive Guards"
+      },
+      "lua/cosmopolitan/events.lua": {
+        "Op@227": "Parameter Forwarders",
+        "Set@259": "Parameter Forwarders",
+        "checkcap@145": "Defensive Guards",
+        "f@109": "Parameter Forwarders",
+        "f@123": "Callbacks & Closures",
+        "f@41": "Defensive Guards",
+        "f@55": "Parameter Forwarders",
+        "rawSet@253": "Parameter Forwarders",
+        "test@229": "Defensive Guards"
+      },
+      "lua/cosmopolitan/fetch.lua": {
+        "WriteForm@3": "I/O & Config Routines",
+        "main@35": "I/O & Config Routines"
+      },
+      "lua/cosmopolitan/files.lua": {
+        "checkDateTable@795": "Defensive Guards",
+        "checkerr@21": "Defensive Guards",
+        "foo@449": "Defensive Guards",
+        "gettoclose@428": "Compute Cores",
+        "ismsg@365": "Type Conversions",
+        "testerr@15": "Defensive Guards",
+        "testloadfile@527": "Defensive Guards"
+      },
+      "lua/cosmopolitan/gc.lua": {
+        "GC1@57": "Callbacks & Closures",
+        "GC2@77": "Callbacks & Closures",
+        "GC@96": "Interface Declarations",
+        "a:test@120": "Defensive Guards",
+        "dosteps@185": "Defensive Guards",
+        "f@531": "Callbacks & Closures",
+        "fn@507": "Callbacks & Closures",
+        "foo@564": "Callbacks & Closures",
+        "gcinfo@23": "Interface Declarations",
+        "newproxy@402": "Parameter Forwarders",
+        "nop@21": "Interface Declarations"
+      },
+      "lua/cosmopolitan/gengc.lua": {
+        "foo@43": "Interface Declarations",
+        "gcf@64": "Defensive Guards"
+      },
+      "lua/cosmopolitan/gensvg.lua": {
+        "rect@40": "Parameter Forwarders",
+        "render@57": "Interface Declarations",
+        "writeBlock@49": "Compute Cores"
+      },
+      "lua/cosmopolitan/goto.lua": {
+        "errmsg@6": "Defensive Guards",
+        "foo@159": "Callbacks & Closures",
+        "foo@98": "Defensive Guards",
+        "testG@223": "Compute Cores"
+      },
+      "lua/cosmopolitan/heavy.lua": {
+        "aux@92": "Interface Declarations",
+        "controlstruct@50": "Defensive Guards",
+        "f@35": "Interface Declarations",
+        "hugeid@74": "Defensive Guards",
+        "loadrep@31": "Parameter Forwarders",
+        "loadrepfunc@90": "Compute Cores",
+        "manylines@66": "Defensive Guards",
+        "teststring@4": "Defensive Guards",
+        "toomanyconst@110": "Callbacks & Closures",
+        "toomanyidx@147": "Callbacks & Closures",
+        "toomanyinst@83": "Interface Declarations",
+        "toomanystr@129": "Callbacks & Closures"
+      },
+      "lua/cosmopolitan/literals.lua": {
+        "dostring@9": "Defensive Guards",
+        "foo1@220": "Interface Declarations",
+        "foo2@221": "Interface Declarations",
+        "foo@219": "Interface Declarations",
+        "gen@282": "Compute Cores",
+        "getadd@214": "Parameter Forwarders",
+        "lexerror@80": "Defensive Guards",
+        "lexstring@34": "Defensive Guards",
+        "malformednum@335": "Defensive Guards"
+      },
+      "lua/cosmopolitan/locals.lua": {
+        "a@304": "Callbacks & Closures",
+        "additems@127": "Interface Declarations",
+        "bar@329": "Callbacks & Closures",
+        "check@868": "Defensive Guards",
+        "checkro@184": "Defensive Guards",
+        "checktable@573": "Defensive Guards",
+        "enter@662": "Parameter Forwarders",
+        "errorh@590": "Callbacks & Closures",
+        "f@13": "Parameter Forwarders",
+        "f@16": "Interface Declarations",
+        "f@19": "Parameter Forwarders",
+        "f@375": "Interface Declarations",
+        "f@46": "Defensive Guards",
+        "foo1@356": "Interface Declarations",
+        "foo@159": "Parameter Forwarders",
+        "foo@249": "Parameter Forwarders",
+        "foo@323": "Callbacks & Closures",
+        "foo@349": "Callbacks & Closures",
+        "foo@388": "Callbacks & Closures",
+        "foo@423": "Defensive Guards",
+        "foo@466": "Callbacks & Closures",
+        "foo@487": "Callbacks & Closures",
+        "foo@498": "Interface Declarations",
+        "foo@506": "Interface Declarations",
+        "foo@513": "Callbacks & Closures",
+        "foo@532": "Callbacks & Closures",
+        "foo@549": "Callbacks & Closures",
+        "foo@640": "Callbacks & Closures",
+        "foo@791": "Callbacks & Closures",
+        "foo@887": "Callbacks & Closures",
+        "foo@899": "Interface Declarations",
+        "foo@905": "Interface Declarations",
+        "foo@912": "Interface Declarations",
+        "foo@926": "Defensive Guards",
+        "func2close@211": "Parameter Forwarders",
+        "getenv@73": "Defensive Guards",
+        "hook@752": "Parameter Forwarders",
+        "hook@787": "Parameter Forwarders",
+        "loop@625": "Parameter Forwarders",
+        "open@1140": "Callbacks & Closures",
+        "overflow@584": "Parameter Forwarders",
+        "stack@209": "Compute Cores",
+        "tail@354": "Interface Declarations",
+        "test@373": "Defensive Guards",
+        "test@669": "Interface Declarations",
+        "test@679": "Callbacks & Closures"
+      },
+      "lua/cosmopolitan/main.lua": {
+        "NoRun@68": "Defensive Guards",
+        "RUN@62": "Defensive Guards",
+        "checkout@54": "Defensive Guards",
+        "checkprogout@45": "Defensive Guards",
+        "convert@193": "Defensive Guards",
+        "getoutput@37": "Interface Declarations",
+        "kill@515": "Parameter Forwarders",
+        "runback@521": "Parameter Forwarders"
+      },
+      "lua/cosmopolitan/math.lua": {
+        "anan@624": "Defensive Guards",
+        "aux@945": "Defensive Guards",
+        "aux@977": "Compute Cores",
+        "checkcompt@287": "Defensive Guards",
+        "checkerror@45": "Defensive Guards",
+        "eq@53": "Compute Cores",
+        "eqT@65": "Parameter Forwarders",
+        "f2i@299": "Parameter Forwarders",
+        "f@440": "Compute Cores",
+        "incd@345": "Callbacks & Closures",
+        "isNaN@25": "Parameter Forwarders",
+        "testnear@810": "Parameter Forwarders"
+      },
+      "lua/cosmopolitan/maxmind.lua": {
+        "Dump@219": "Compute Cores",
+        "main@254": "I/O & Config Routines"
+      },
+      "lua/cosmopolitan/mymodule.lua": {
+        "mymodule.hello@3": "Interface Declarations"
+      },
+      "lua/cosmopolitan/nextvar.lua": {
+        "check@12": "Defensive Guards",
+        "checkerror@6": "Defensive Guards",
+        "checkfloat@623": "Defensive Guards",
+        "checkfor@678": "Defensive Guards",
+        "checkint@634": "Defensive Guards",
+        "checknext@308": "Parameter Forwarders",
+        "f@743": "Defensive Guards",
+        "find1@251": "Parameter Forwarders",
+        "find@241": "Defensive Guards",
+        "foo1@775": "Defensive Guards",
+        "foo@192": "Defensive Guards",
+        "foo@770": "Defensive Guards",
+        "mp2@90": "Defensive Guards",
+        "table.maxn@330": "Compute Cores",
+        "test@422": "Defensive Guards",
+        "test@484": "Defensive Guards"
+      },
+      "lua/cosmopolitan/pm.lua": {
+        "checkerror@6": "Defensive Guards",
+        "dostring@194": "Parameter Forwarders",
+        "f1@91": "Type Conversions",
+        "f@12": "Parameter Forwarders",
+        "f@190": "Parameter Forwarders",
+        "isbalanced@213": "Parameter Forwarders",
+        "malform@361": "Defensive Guards",
+        "range@106": "Parameter Forwarders",
+        "rev@256": "Callbacks & Closures",
+        "setglobal@184": "Parameter Forwarders",
+        "strset@116": "Callbacks & Closures"
+      },
+      "lua/cosmopolitan/printpayload.lua": {
+        "main@1": "Interface Declarations"
+      },
+      "lua/cosmopolitan/redbean-form.lua": {
+        "main@3": "I/O & Config Routines"
+      },
+      "lua/cosmopolitan/sort.lua": {
+        "check@202": "Defensive Guards",
+        "check@212": "Defensive Guards",
+        "checkerror@14": "Defensive Guards",
+        "checkmove@166": "Defensive Guards",
+        "eqT@96": "Defensive Guards",
+        "f@203": "Defensive Guards",
+        "perm@225": "Compute Cores",
+        "timesort@251": "Parameter Forwarders"
+      },
+      "lua/cosmopolitan/strings.lua": {
+        "callpfs@475": "Defensive Guards",
+        "check@363": "Parameter Forwarders",
+        "checkQ@217": "Defensive Guards",
+        "checkerror@10": "Defensive Guards",
+        "matchhexa@308": "Defensive Guards",
+        "testpfs@482": "Defensive Guards",
+        "trylocale@421": "Compute Cores"
+      },
+      "lua/cosmopolitan/tpack.lua": {
+        "checkerror@38": "Defensive Guards"
+      },
+      "lua/cosmopolitan/tracegc.lua": {
+        "M.start@25": "Interface Declarations",
+        "M.stop@33": "Interface Declarations",
+        "mt.__gc@17": "Parameter Forwarders"
+      }
+    },
+    "lua/darwin-xnu": {
+      "lua/darwin-xnu/benchmark.lua": {
+        "QueueTest@55": "Parameter Forwarders"
+      },
+      "lua/darwin-xnu/fault_throughput.lua": {
+        "QueueTest@57": "Parameter Forwarders"
+      },
+      "lua/darwin-xnu/kqtrace.lua": {
+        "event_prefix_string@14": "Compute Cores",
+        "kevent_filter_string@130": "Compute Cores",
+        "kevent_process@324": "Callbacks & Closures",
+        "kevent_register@311": "Callbacks & Closures",
+        "processing_begin@212": "Callbacks & Closures",
+        "processing_end@234": "Callbacks & Closures",
+        "qos_string@40": "Compute Cores",
+        "state_string@62": "Compute Cores",
+        "thread_adjust@290": "I/O & Config Routines",
+        "thread_request@282": "Callbacks & Closures"
+      }
+    },
+    "lua/freebsd-src": {
+      "lua/freebsd-src/cli.lua": {
+        "cli.arguments@253": "Parameter Forwarders",
+        "cli.autoboot@118": "Parameter Forwarders",
+        "cli.boot@108": "Parameter Forwarders",
+        "cli_execute@81": "Compute Cores",
+        "cli_execute_unparsed@102": "Parameter Forwarders",
+        "parseBootArgs@38": "Compute Cores",
+        "setModule@66": "Compute Cores"
+      },
+      "lua/freebsd-src/color.lua": {
+        "color.default@101": "Interface Declarations",
+        "color.escape@88": "Compute Cores",
+        "color.escapebg@74": "Parameter Forwarders",
+        "color.escapefg@60": "Parameter Forwarders",
+        "color.highlight@108": "Parameter Forwarders",
+        "color.isEnabled@52": "Interface Declarations",
+        "color.resetbg@81": "Interface Declarations",
+        "color.resetfg@67": "Interface Declarations",
+        "recalcDisabled@34": "Interface Declarations"
+      },
+      "lua/freebsd-src/config.lua": {
+        "_realCheck@213": "Parameter Forwarders",
+        "checkNextboot@459": "I/O & Config Routines",
+        "checkPattern@212": "Parameter Forwarders",
+        "config.disableModule@879": "Compute Cores",
+        "config.enableModule@866": "Compute Cores",
+        "config.getCarouselIndex@520": "Parameter Forwarders",
+        "config.getModuleInfo@905": "Interface Declarations",
+        "config.isModuleEnabled@891": "Compute Cores",
+        "config.load@818": "Compute Cores",
+        "config.loadKernel@717": "Compute Cores",
+        "config.loadelf@842": "Interface Declarations",
+        "config.parse@585": "Compute Cores",
+        "config.processFile@531": "Compute Cores",
+        "config.readConf@624": "Compute Cores",
+        "config.reload@835": "Parameter Forwarders",
+        "config.selectKernel@814": "Parameter Forwarders",
+        "config.setCarouselIndex@524": "Parameter Forwarders",
+        "escapeName@152": "Parameter Forwarders",
+        "getBlacklist@364": "Interface Declarations",
+        "getEnv@115": "Parameter Forwarders",
+        "getModulePath@732": "Interface Declarations",
+        "isValidComment@351": "Compute Cores",
+        "loadBootfile@747": "Interface Declarations",
+        "loadModule@377": "Compute Cores",
+        "processEnv@504": "Compute Cores",
+        "processEnvVar@156": "Compute Cores",
+        "readFile@440": "Compute Cores",
+        "restoreEnv@84": "Interface Declarations",
+        "setEnv@124": "Compute Cores",
+        "setKey@142": "Parameter Forwarders",
+        "tryLoad@721": "Parameter Forwarders"
+      },
+      "lua/freebsd-src/core.lua": {
+        "composeLoaderCmd@42": "Parameter Forwarders",
+        "core.autoboot@393": "Parameter Forwarders",
+        "core.boot@402": "Parameter Forwarders",
+        "core.bootenvDefault@304": "Interface Declarations",
+        "core.bootenvDefaultRewinded@347": "Interface Declarations",
+        "core.bootenvList@308": "Compute Cores",
+        "core.changeRewindCheckpoint@369": "Interface Declarations",
+        "core.clearCachedKernels@194": "Interface Declarations",
+        "core.deepCopyTable@485": "Compute Cores",
+        "core.getACPI@147": "Type Conversions",
+        "core.getConsoleName@520": "Compute Cores",
+        "core.hasACPI@135": "Interface Declarations",
+        "core.hasFeature@411": "Parameter Forwarders",
+        "core.hasUnicode@559": "Interface Declarations",
+        "core.isCheckpointed@343": "Interface Declarations",
+        "core.isFramebufferConsole@440": "Interface Declarations",
+        "core.isMenuSkipped@480": "Interface Declarations",
+        "core.isRewinded@365": "Interface Declarations",
+        "core.isSerialBoot@466": "Interface Declarations",
+        "core.isSerialConsole@453": "Interface Declarations",
+        "core.isSingleUserBoot@420": "Interface Declarations",
+        "core.isUEFIBoot@425": "Interface Declarations",
+        "core.isZFSBoot@431": "Interface Declarations",
+        "core.kernelList@201": "I/O & Config Routines",
+        "core.loadEntropy@377": "Interface Declarations",
+        "core.loaderTooOld@570": "Interface Declarations",
+        "core.nextConsoleChoice@536": "Compute Cores",
+        "core.popFrontTable@500": "Compute Cores",
+        "core.setACPI@157": "Compute Cores",
+        "core.setDefaults@386": "Interface Declarations",
+        "core.setSafeMode@172": "Compute Cores",
+        "core.setSingleUser@122": "Compute Cores",
+        "core.setVerbose@109": "Compute Cores",
+        "recordDefaults@49": "Interface Declarations",
+        "try_include@66": "Compute Cores"
+      },
+      "lua/freebsd-src/drawer.lua": {
+        "adapt_fb_shim@106": "Compute Cores",
+        "defaultframe@250": "Interface Declarations",
+        "draw@195": "Parameter Forwarders",
+        "drawbox@318": "Compute Cores",
+        "drawbrand@358": "Compute Cores",
+        "drawer.addBrand@551": "Parameter Forwarders",
+        "drawer.addLogo@555": "Parameter Forwarders",
+        "drawer.drawscreen@611": "Parameter Forwarders",
+        "drawframe@264": "I/O & Config Routines",
+        "drawitem@448": "Parameter Forwarders",
+        "drawlogo@391": "Compute Cores",
+        "drawmenu@202": "Compute Cores",
+        "getBranddef@137": "Compute Cores",
+        "getLogodef@166": "Compute Cores",
+        "gfxcapable@260": "Interface Declarations",
+        "gfxenabled@257": "Interface Declarations",
+        "menuEntryName@63": "Parameter Forwarders",
+        "processFile@75": "Compute Cores"
+      },
+      "lua/freebsd-src/hook.lua": {
+        "hook.register@47": "Parameter Forwarders",
+        "hook.registerType@43": "Parameter Forwarders",
+        "hook.runAll@61": "Compute Cores"
+      },
+      "lua/freebsd-src/menu.lua": {
+        "OnOff@45": "Parameter Forwarders",
+        "bootenvSet@55": "Parameter Forwarders",
+        "cli.menu@584": "Interface Declarations",
+        "menu.autoboot@541": "Compute Cores",
+        "menu.draw@446": "Parameter Forwarders",
+        "menu.process@456": "Compute Cores",
+        "menu.run@505": "I/O & Config Routines",
+        "multiUserPrompt@64": "Interface Declarations"
+      },
+      "lua/freebsd-src/password.lua": {
+        "clear_incorrect_text_prompt@92": "Interface Declarations",
+        "compare@117": "Parameter Forwarders",
+        "doPrompt@89": "Compute Cores",
+        "draw_twiddle@52": "Interface Declarations",
+        "password.check@87": "Interface Declarations",
+        "password.read@48": "Compute Cores",
+        "setup_screen@41": "Interface Declarations"
+      },
+      "lua/freebsd-src/screen.lua": {
+        "screen.clear@38": "Interface Declarations",
+        "screen.defcolor@60": "Interface Declarations",
+        "screen.defcursor@64": "Interface Declarations",
+        "screen.setbackground@53": "Parameter Forwarders",
+        "screen.setcursor@42": "Parameter Forwarders",
+        "screen.setforeground@46": "Parameter Forwarders"
+      }
+    },
+    "lua/pandoc": {
+      "lua/pandoc/attr-test.lua": {
+        "Div@1": "Parameter Forwarders"
+      },
+      "lua/pandoc/block-count.lua": {
+        "Block@3": "Parameter Forwarders",
+        "Pandoc@7": "Parameter Forwarders"
+      },
+      "lua/pandoc/blocks-filter.lua": {
+        "Blocks@1": "Type Conversions"
+      },
+      "lua/pandoc/bytestring-reader.lua": {
+        "ByteStringReader@1": "Parameter Forwarders"
+      },
+      "lua/pandoc/bytestring.lua": {
+        "ByteStringWriter@1": "Parameter Forwarders"
+      },
+      "lua/pandoc/count_words.lua": {
+        "Pandoc@39": "Parameter Forwarders"
+      },
+      "lua/pandoc/creole.lua": {
+        "ListItem@23": "Compute Cores",
+        "Reader@188": "Type Conversions",
+        "trim@19": "Parameter Forwarders"
+      },
+      "lua/pandoc/extensions.lua": {
+        "Writer@1": "Callbacks & Closures"
+      },
+      "lua/pandoc/extract-changes.lua": {
+        "Pandoc@3": "Compute Cores"
+      },
+      "lua/pandoc/implicit-doc-filter.lua": {
+        "Pandoc@1": "Parameter Forwarders"
+      },
+      "lua/pandoc/inlines-filter.lua": {
+        "Inlines@6": "Compute Cores",
+        "isWorldAfterSpace@1": "Compute Cores"
+      },
+      "lua/pandoc/manfilter.lua": {
+        "Header@5": "Callbacks & Closures",
+        "Link@37": "Parameter Forwarders",
+        "Note@42": "Parameter Forwarders",
+        "Table@16": "Callbacks & Closures"
+      },
+      "lua/pandoc/sample.lua": {
+        "BlockQuote@220": "Parameter Forwarders",
+        "Blocksep@74": "Interface Declarations",
+        "BulletList@246": "Parameter Forwarders",
+        "CaptionedImage@286": "Parameter Forwarders",
+        "Cite@198": "Parameter Forwarders",
+        "Code@154": "Parameter Forwarders",
+        "CodeBlock@233": "Compute Cores",
+        "DefinitionList@262": "Parameter Forwarders",
+        "DisplayMath@162": "Parameter Forwarders",
+        "Div@356": "Parameter Forwarders",
+        "Doc@83": "Parameter Forwarders",
+        "DoubleQuoted@170": "Parameter Forwarders",
+        "Emph@120": "Parameter Forwarders",
+        "Figure@298": "Parameter Forwarders",
+        "Header@216": "Parameter Forwarders",
+        "HorizontalRule@224": "Interface Declarations",
+        "Image@149": "Parameter Forwarders",
+        "InlineMath@158": "Parameter Forwarders",
+        "LineBlock@228": "Parameter Forwarders",
+        "LineBreak@116": "Interface Declarations",
+        "Link@144": "Parameter Forwarders",
+        "Note@174": "Parameter Forwarders",
+        "OrderedList@254": "Parameter Forwarders",
+        "Para@211": "Parameter Forwarders",
+        "Plain@207": "Parameter Forwarders",
+        "RawBlock@348": "Parameter Forwarders",
+        "RawInline@190": "Parameter Forwarders",
+        "SingleQuoted@166": "Parameter Forwarders",
+        "SmallCaps@136": "Parameter Forwarders",
+        "SoftBreak@112": "Interface Declarations",
+        "Space@108": "Interface Declarations",
+        "Span@186": "Parameter Forwarders",
+        "Str@104": "Parameter Forwarders",
+        "Strikeout@140": "Parameter Forwarders",
+        "Strong@124": "Parameter Forwarders",
+        "Subscript@128": "Parameter Forwarders",
+        "Superscript@132": "Parameter Forwarders",
+        "Table@307": "Many-Argument Workhorses",
+        "Writer@16": "Parameter Forwarders",
+        "add@309": "Parameter Forwarders",
+        "add@85": "Parameter Forwarders",
+        "attributes@60": "Compute Cores",
+        "escape@39": "Compute Cores",
+        "html_align@274": "Compute Cores"
+      },
+      "lua/pandoc/writer-template.lua": {
+        "Template@5": "Interface Declarations",
+        "Writer@1": "Parameter Forwarders"
+      }
+    },
+    "lua/redis": {
+      "lua/redis/bisect.lua": {
+        "bisect@5": "Compute Cores",
+        "f@22": "Parameter Forwarders",
+        "solve@15": "Parameter Forwarders"
+      },
+      "lua/redis/factorial.lua": {
+        "test@26": "Parameter Forwarders"
+      },
+      "lua/redis/fib.lua": {
+        "cache@14": "Callbacks & Closures",
+        "fib@4": "Compute Cores",
+        "test@27": "Parameter Forwarders"
+      },
+      "lua/redis/fibfor.lua": {
+        "generatefib@3": "Callbacks & Closures"
+      },
+      "lua/redis/life.lua": {
+        "ARRAY2D@16": "Compute Cores",
+        "CELLS@67": "Parameter Forwarders",
+        "LIFE@85": "Compute Cores",
+        "_CELLS:draw@55": "Interface Declarations",
+        "_CELLS:evolve@39": "Compute Cores",
+        "_CELLS:spawn@30": "Compute Cores",
+        "delay@11": "Interface Declarations"
+      },
+      "lua/redis/printf.lua": {
+        "printf@3": "Parameter Forwarders"
+      },
+      "lua/redis/sieve.lua": {
+        "filter@12": "Callbacks & Closures",
+        "gen@5": "Callbacks & Closures"
+      },
+      "lua/redis/sort.lua": {
+        "qsort@5": "Many-Argument Workhorses",
+        "selectionsort@27": "Compute Cores",
+        "show@40": "Compute Cores",
+        "testsorts@51": "Callbacks & Closures"
+      },
+      "lua/redis/strict.lua": {
+        "what@19": "Interface Declarations"
+      },
+      "lua/redis/trace-calls.lua": {
+        "hook@6": "Compute Cores"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "lua"
+}

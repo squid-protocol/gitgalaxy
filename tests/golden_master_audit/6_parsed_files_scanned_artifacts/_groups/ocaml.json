@@ -1,0 +1,95 @@
+{
+  "groups": {
+    "ocaml": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "ocaml/SOURCES.md"
+      ]
+    },
+    "ocaml/janestreet_base": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.38%",
+        "Cognitive Load Exposure": "5.98%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "23.59%",
+        "Error & Exception Exposure": "24.53%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "48.39%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "25.74%",
+        "Tech Debt Exposure": "16.11%",
+        "Testing Exposure": "12.27%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1428.28,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "3.2%",
+        "file_cluster_0": "51.6%",
+        "file_cluster_11": "3.2%",
+        "file_cluster_13": "6.5%",
+        "file_cluster_15": "12.9%",
+        "file_cluster_2": "16.1%",
+        "file_cluster_4": "3.2%",
+        "file_cluster_7": "3.2%"
+      },
+      "File Count": 31,
+      "Files": [
+        "ocaml/janestreet_base/LICENSE.md",
+        "ocaml/janestreet_base/applicative.ml",
+        "ocaml/janestreet_base/applicative.mli",
+        "ocaml/janestreet_base/applicative_intf.ml",
+        "ocaml/janestreet_base/array.ml",
+        "ocaml/janestreet_base/array.mli",
+        "ocaml/janestreet_base/array0.ml",
+        "ocaml/janestreet_base/array0.mli",
+        "ocaml/janestreet_base/array_intf.ml",
+        "ocaml/janestreet_base/array_permute.ml",
+        "ocaml/janestreet_base/array_permute.mli",
+        "ocaml/janestreet_base/avltree.ml",
+        "ocaml/janestreet_base/avltree.mli",
+        "ocaml/janestreet_base/backtrace.ml",
+        "ocaml/janestreet_base/backtrace.mli",
+        "ocaml/janestreet_base/base.ml",
+        "ocaml/janestreet_base/binary_search.ml",
+        "ocaml/janestreet_base/binary_search.mli",
+        "ocaml/janestreet_base/binary_searchable.ml",
+        "ocaml/janestreet_base/binary_searchable.mli",
+        "ocaml/janestreet_base/binary_searchable_intf.ml",
+        "ocaml/janestreet_base/blit.ml",
+        "ocaml/janestreet_base/blit.mli",
+        "ocaml/janestreet_base/blit_intf.ml",
+        "ocaml/janestreet_base/bool.ml",
+        "ocaml/janestreet_base/bool.mli",
+        "ocaml/janestreet_base/bool0.ml",
+        "ocaml/janestreet_base/bool0.mli",
+        "ocaml/janestreet_base/buffer.ml",
+        "ocaml/janestreet_base/buffer.mli",
+        "ocaml/janestreet_base/buffer_intf.ml"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "ocaml"
+}

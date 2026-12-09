@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": "Prose Extension (.md)"
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": "Prose Extension (.md)",
+      "zig/bun/MimallocArena.zig": "Single Indicator (Ext: .zig)",
+      "zig/bun/Parser.zig": "Single Indicator (Ext: .zig)",
+      "zig/bun/comptime_string_map.zig": "Single Indicator (Ext: .zig)",
+      "zig/bun/napi.zig": "Single Indicator (Ext: .zig)"
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": "Single Indicator (Ext: .zig)",
+      "zig/mach/StringTable.zig": "Single Indicator (Ext: .zig)",
+      "zig/mach/collision.zig": "Single Indicator (Ext: .zig)",
+      "zig/mach/graph.zig": "Single Indicator (Ext: .zig)",
+      "zig/mach/main.zig": "Single Indicator (Ext: .zig)",
+      "zig/mach/module.zig": "Single Indicator (Ext: .zig)",
+      "zig/mach/testing.zig": "Single Indicator (Ext: .zig)",
+      "zig/mach/win32.zig": "Single Indicator (Ext: .zig)"
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": "Single Indicator (Ext: .zig)",
+      "zig/tigerbeetle/build.zig": "Metadata Anchor (build.zig)",
+      "zig/tigerbeetle/build_multiversion.zig": "Single Indicator (Ext: .zig)",
+      "zig/tigerbeetle/cluster.zig": "Single Indicator (Ext: .zig)",
+      "zig/tigerbeetle/config.zig": "Single Indicator (Ext: .zig)",
+      "zig/tigerbeetle/constants.zig": "Single Indicator (Ext: .zig)",
+      "zig/tigerbeetle/copyhound.zig": "Single Indicator (Ext: .zig)",
+      "zig/tigerbeetle/counting_allocator.zig": "Single Indicator (Ext: .zig)",
+      "zig/tigerbeetle/direction.zig": "Single Indicator (Ext: .zig)",
+      "zig/tigerbeetle/download.sh": "Absolute Consensus (Ext + Shebang)",
+      "zig/tigerbeetle/download.win.ps1": "Single Indicator (Ext: .ps1)",
+      "zig/tigerbeetle/state_machine.zig": "Single Indicator (Ext: .zig)"
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": "Single Indicator (Ext: .zig)",
+      "zig/zig/InternPool.zig": "Single Indicator (Ext: .zig)",
+      "zig/zig/Sema.zig": "Single Indicator (Ext: .zig)",
+      "zig/zig/Type.zig": "Single Indicator (Ext: .zig)",
+      "zig/zig/Zcu.zig": "Single Indicator (Ext: .zig)",
+      "zig/zig/main.zig": "Single Indicator (Ext: .zig)"
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": "Single Indicator (Ext: .zig)"
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": "Single Indicator (Ext: .zig)",
+      "zig/zls/DocumentStore.zig": "Single Indicator (Ext: .zig)",
+      "zig/zls/Server.zig": "Single Indicator (Ext: .zig)",
+      "zig/zls/analysis.zig": "Single Indicator (Ext: .zig)",
+      "zig/zls/ast.zig": "Single Indicator (Ext: .zig)",
+      "zig/zls/config_gen.zig": "Single Indicator (Ext: .zig)",
+      "zig/zls/langref.html.in": "Single Indicator (Ext: .html)",
+      "zig/zls/print_ast.zig": "Single Indicator (Ext: .zig)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "zig"
+}

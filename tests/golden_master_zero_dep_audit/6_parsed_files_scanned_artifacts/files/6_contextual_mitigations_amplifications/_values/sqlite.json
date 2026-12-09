@@ -1,0 +1,109 @@
+{
+  "groups": {
+    "sqlite": {
+      "sqlite/SOURCES.md": "None Detected"
+    },
+    "sqlite/dancer2_sqlite": {
+      "sqlite/dancer2_sqlite/entries.sql": "None Detected",
+      "sqlite/dancer2_sqlite/users.sql": "None Detected"
+    },
+    "sqlite/flask_tutorial_sqlite": {
+      "sqlite/flask_tutorial_sqlite/LICENSE.txt": "None Detected",
+      "sqlite/flask_tutorial_sqlite/data.sql": "None Detected",
+      "sqlite/flask_tutorial_sqlite/schema.sql": "None Detected"
+    },
+    "sqlite/mediawiki_sqlite_alterpatches": {
+      "sqlite/mediawiki_sqlite_alterpatches/COPYING": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-drop-el_to.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_default.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_path.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-filearchive-fa_size_to_bigint.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-image-img_size_to_bigint.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-add-il_target_id.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-pk.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-iwlinks-drop-iwl_prefix_from_title.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-objectcache-drop-modtoken.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-oldimage-oi_size_to_bigint.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_alterpatches/patch-pagelinks-drop-pl_title.sql": "None Detected"
+    },
+    "sqlite/mediawiki_sqlite_tables": {
+      "sqlite/mediawiki_sqlite_tables/COPYING": "None Detected",
+      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_tables/patch-file.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_tables/patch-user-user_is_temp.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_tables/patch-user_autocreate_serial-uas_year.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_tables/searchindex-fts3.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": "None Detected",
+      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": "None Detected"
+    },
+    "sqlite/prisma_sqlite_migrations": {
+      "sqlite/prisma_sqlite_migrations/provider-switch-postgresql-to-sqlite__20210215145936_hello.sql": "None Detected",
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-db-exists__20240527130802_init.sql": "None Detected",
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-migration-exists__20240527130802_init.sql": "None Detected",
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-migration-failed__20240527130802_init.sql": "None Detected"
+    },
+    "sqlite/prisma_typed_sql": {
+      "sqlite/prisma_typed_sql/findBigInt.sql": "None Detected",
+      "sqlite/prisma_typed_sql/findBytes.sql": "None Detected",
+      "sqlite/prisma_typed_sql/findDateTime.sql": "None Detected",
+      "sqlite/prisma_typed_sql/findDecimal.sql": "None Detected",
+      "sqlite/prisma_typed_sql/findDouble.sql": "None Detected",
+      "sqlite/prisma_typed_sql/findInt.sql": "None Detected",
+      "sqlite/prisma_typed_sql/findJson.sql": "None Detected",
+      "sqlite/prisma_typed_sql/findString.sql": "None Detected",
+      "sqlite/prisma_typed_sql/getBigInt.sql": "None Detected",
+      "sqlite/prisma_typed_sql/getBytes.sql": "None Detected",
+      "sqlite/prisma_typed_sql/getDateTime.sql": "None Detected",
+      "sqlite/prisma_typed_sql/getDecimal.sql": "None Detected",
+      "sqlite/prisma_typed_sql/getDouble.sql": "None Detected",
+      "sqlite/prisma_typed_sql/getInt.sql": "None Detected",
+      "sqlite/prisma_typed_sql/getJson.sql": "None Detected",
+      "sqlite/prisma_typed_sql/getString.sql": "None Detected"
+    },
+    "sqlite/sqitch_sqlite_engine": {
+      "sqlite/sqitch_sqlite_engine/LICENSE.md": "None Detected",
+      "sqlite/sqitch_sqlite_engine/engine_sqlite.sql": "None Detected",
+      "sqlite/sqitch_sqlite_engine/t_upgradable_registry.sql": "None Detected",
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.0.sql": "None Detected",
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.1.sql": "None Detected"
+    },
+    "sqlite/sqlite_cli_scripts": {
+      "sqlite/sqlite_cli_scripts/LICENSE.md": "None Detected",
+      "sqlite/sqlite_cli_scripts/dblwidth-a.sql": "None Detected",
+      "sqlite/sqlite_cli_scripts/dotcmd01.sql": "None Detected",
+      "sqlite/sqlite_cli_scripts/fptest01.sql": "None Detected",
+      "sqlite/sqlite_cli_scripts/import01.sql": "None Detected",
+      "sqlite/sqlite_cli_scripts/imposter1.sql": "None Detected",
+      "sqlite/sqlite_cli_scripts/intck01.sql": "None Detected",
+      "sqlite/sqlite_cli_scripts/modeA.sql": "None Detected",
+      "sqlite/sqlite_cli_scripts/regexp1.sql": "None Detected",
+      "sqlite/sqlite_cli_scripts/vt100-a.sql": "None Detected",
+      "sqlite/sqlite_cli_scripts/wasm_000-mandelbrot.sql": "None Detected",
+      "sqlite/sqlite_cli_scripts/wasm_001-sudoku.sql": "None Detected"
+    },
+    "sqlite/yii2_sqlite_schema": {
+      "sqlite/yii2_sqlite_schema/LICENSE.md": "None Detected",
+      "sqlite/yii2_sqlite_schema/framework_caching_schema-sqlite.sql": "None Detected",
+      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": "None Detected",
+      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": "None Detected",
+      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": "None Detected",
+      "sqlite/yii2_sqlite_schema/framework_web_schema-sqlite.sql": "None Detected",
+      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "sqlite"
+}

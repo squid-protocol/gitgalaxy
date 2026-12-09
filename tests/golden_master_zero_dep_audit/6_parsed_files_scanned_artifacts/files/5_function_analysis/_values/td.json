@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "td": {
+      "td/SOURCES.md": []
+    },
+    "td/tensorflow/compiler/mlir/tfrt": {
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": [],
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": []
+    },
+    "td/tensorflow/core/ir": {
+      "td/tensorflow/core/ir/dialect.td": [],
+      "td/tensorflow/core/ir/ops.td": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "td"
+}

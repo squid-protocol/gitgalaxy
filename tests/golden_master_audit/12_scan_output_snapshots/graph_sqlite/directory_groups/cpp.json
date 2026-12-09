@@ -1,0 +1,16 @@
+{
+  "items": {
+    "cpp": "cc419d667aba",
+    "cpp/NVDA": "4bf76c8f18e8",
+    "cpp/godot": "3ad5a66fe26a",
+    "cpp/mlir": "690e96c33fce",
+    "cpp/powertoys": "f3f777062306",
+    "cpp/serenity_ak_siphash_cpu": "884e19ceb67c"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "cpp"
+}

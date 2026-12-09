@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/buildargs.go": "7 instances",
+      "dockerfile/moby/builder/dockerfile/builder.go": "19 instances",
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "7 instances",
+      "dockerfile/moby/builder/dockerfile/copy.go": "19 instances",
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": "6 instances",
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": "56 instances",
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": "17 instances",
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": "3 instances",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": "6 instances",
+      "dockerfile/moby/builder/dockerfile/evaluator.go": "11 instances",
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": "2 instances",
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": "9 instances",
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": "1 instances",
+      "dockerfile/moby/builder/dockerfile/imageprobe.go": "3 instances",
+      "dockerfile/moby/builder/dockerfile/internals.go": "12 instances",
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": "3 instances",
+      "dockerfile/moby/builder/dockerfile/internals_test.go": "3 instances",
+      "dockerfile/moby/builder/dockerfile/metrics.go": "1 instances"
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/archive.go": "5 instances",
+      "dockerfile/moby/builder/remotecontext/detect.go": "1 instances",
+      "dockerfile/moby/builder/remotecontext/detect_test.go": "1 instances",
+      "dockerfile/moby/builder/remotecontext/filehash.go": "1 instances",
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": "1 instances",
+      "dockerfile/moby/builder/remotecontext/remote.go": "6 instances",
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "6 instances"
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": "16 instances",
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": "4 instances"
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": "1 instances",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": "2 instances",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": "3 instances",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": "5 instances",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": "22 instances",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "30 instances",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "6 instances",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "7 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "dockerfile"
+}

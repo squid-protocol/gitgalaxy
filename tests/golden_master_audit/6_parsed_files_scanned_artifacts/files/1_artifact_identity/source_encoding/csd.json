@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": "utf-8"
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": "utf-8",
+      "csd/carddemo/CRDDEMO2.csd": "utf-8",
+      "csd/carddemo/CRDDEMOD.csd": "utf-8",
+      "csd/carddemo/CRDDEMOM.csd": "utf-8",
+      "csd/carddemo/NOTICE": "utf-8",
+      "csd/carddemo/PROVENANCE.md": "utf-8"
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": "utf-8",
+      "csd/cbsa/PROVENANCE.md": "utf-8"
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": "utf-8",
+      "csd/z_sms_gateway/ZSMSCSD.csd": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "csd"
+}

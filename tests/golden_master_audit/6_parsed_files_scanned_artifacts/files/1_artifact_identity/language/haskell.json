@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "haskell": {
+      "haskell/SOURCES.md": "Markdown"
+    },
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": "Haskell",
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": "Haskell",
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": "Haskell",
+      "haskell/aeson_core/examples_src_Generic.hs": "Haskell",
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": "Haskell",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": "Haskell",
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": "Haskell",
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": "Haskell",
+      "haskell/aeson_core/tests_DataFamilies_Instances.hs": "Haskell",
+      "haskell/aeson_core/tests_PropUtils.hs": "Haskell",
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": "Haskell",
+      "haskell/aeson_core/tests_UnitTests_Hashable.hs": "Haskell"
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/AUTHORS.md": "Markdown",
+      "haskell/pandoc/App.hs": "Haskell",
+      "haskell/pandoc/CONTRIBUTING.md": "Markdown",
+      "haskell/pandoc/COPYING.md": "Markdown",
+      "haskell/pandoc/COPYRIGHT": "Plaintext",
+      "haskell/pandoc/Class.hs": "Haskell",
+      "haskell/pandoc/Filter.hs": "Haskell",
+      "haskell/pandoc/Options.hs": "Haskell",
+      "haskell/pandoc/Pandoc.hs": "Haskell",
+      "haskell/pandoc/Parsing.hs": "Haskell",
+      "haskell/pandoc/Shared.hs": "Haskell"
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/COPYING.md": "Markdown",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": "Haskell",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": "Haskell",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": "Haskell",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": "Haskell",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": "Haskell",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": "Haskell",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": "Haskell",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": "Haskell",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": "Haskell",
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": "Haskell"
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": "Haskell",
+      "haskell/xmonad_core/src_XMonad.hs": "Haskell",
+      "haskell/xmonad_core/src_XMonad_Core.hs": "Haskell",
+      "haskell/xmonad_core/src_XMonad_Main.hs": "Haskell",
+      "haskell/xmonad_core/src_XMonad_Operations.hs": "Haskell",
+      "haskell/xmonad_core/tests_Instances.hs": "Haskell",
+      "haskell/xmonad_core/tests_Properties_Delete.hs": "Haskell",
+      "haskell/xmonad_core/tests_Properties_Floating.hs": "Haskell",
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": "Haskell",
+      "haskell/xmonad_core/tests_Properties_Layout_Full.hs": "Haskell",
+      "haskell/xmonad_core/tests_Properties_Screen.hs": "Haskell",
+      "haskell/xmonad_core/tests_Properties_Stack.hs": "Haskell"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "haskell"
+}

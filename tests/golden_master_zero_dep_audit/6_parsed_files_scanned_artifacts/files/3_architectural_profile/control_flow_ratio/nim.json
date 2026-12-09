@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": "0.0%"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": "16.9%",
+      "nim/nim_stdlib/async.nim": "33.3%",
+      "nim/nim_stdlib/asyncfile.nim": "41.0%",
+      "nim/nim_stdlib/asyncfutures.nim": "25.2%",
+      "nim/nim_stdlib/asynchttpserver.nim": "33.2%",
+      "nim/nim_stdlib/asyncmacro.nim": "30.0%",
+      "nim/nim_stdlib/asyncnet.nim": "26.9%",
+      "nim/nim_stdlib/asyncstreams.nim": "27.1%",
+      "nim/nim_stdlib/base64.nim": "24.1%",
+      "nim/nim_stdlib/bitops.nim": "30.4%",
+      "nim/nim_stdlib/browsers.nim": "38.1%",
+      "nim/nim_stdlib/cgi.nim": "16.1%",
+      "nim/nim_stdlib/collections_chains.nim": "48.3%",
+      "nim/nim_stdlib/collections_critbits.nim": "27.5%",
+      "nim/nim_stdlib/collections_deques.nim": "18.6%",
+      "nim/nim_stdlib/collections_hashcommon.nim": "25.6%",
+      "nim/nim_stdlib/collections_heapqueue.nim": "16.1%",
+      "nim/nim_stdlib/collections_intsets.nim": "0.0%",
+      "nim/nim_stdlib/collections_lists.nim": "13.8%",
+      "nim/nim_stdlib/collections_rtarrays.nim": "20.0%",
+      "nim/nim_stdlib/collections_sequtils.nim": "21.5%",
+      "nim/nim_stdlib/collections_setimpl.nim": "28.0%",
+      "nim/nim_stdlib/collections_sets.nim": "11.9%",
+      "nim/nim_stdlib/collections_sharedlist.nim": "13.7%",
+      "nim/nim_stdlib/collections_sharedtables.nim": "10.9%",
+      "nim/nim_stdlib/collections_tableimpl.nim": "35.2%",
+      "nim/nim_stdlib/colors.nim": "6.7%",
+      "nim/nim_stdlib/complex.nim": "14.8%",
+      "nim/nim_stdlib/concurrency_atomics.nim": "13.7%",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "38.5%",
+      "nim/nim_stdlib/copying.txt": "0.0%"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Control Flow Ratio"
+  ],
+  "shard": "nim"
+}

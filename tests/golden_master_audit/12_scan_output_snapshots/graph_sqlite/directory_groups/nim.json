@@ -1,0 +1,12 @@
+{
+  "items": {
+    "nim": "cec69e5bdd41",
+    "nim/nim_stdlib": "ef716bdd270d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "nim"
+}

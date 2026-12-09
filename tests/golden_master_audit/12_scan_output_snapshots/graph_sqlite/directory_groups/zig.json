@@ -1,0 +1,17 @@
+{
+  "items": {
+    "zig": "0669a56e9a13",
+    "zig/bun": "d5560cf868c3",
+    "zig/mach": "76afb01f70e5",
+    "zig/tigerbeetle": "bb46f5c4767e",
+    "zig/zig": "cd03f86af0e9",
+    "zig/zig_std_linux_mips": "2e43b015f989",
+    "zig/zls": "2e13f1eafc0d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "zig"
+}

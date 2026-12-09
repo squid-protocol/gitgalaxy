@@ -1,0 +1,24 @@
+{
+  "groups": {
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/portbump.tcl": "2 instances",
+      "tcl/macports_port_api/portchecksum.tcl": "1 instances",
+      "tcl/macports_port_api/portinstall.tcl": "1 instances",
+      "tcl/macports_port_api/portlivecheck.tcl": "1 instances",
+      "tcl/macports_port_api/portmain.tcl": "3 instances"
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/receipt_flat.tcl": "1 instances"
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/tester.tcl": "5 instances",
+      "tcl/sqlite/testrunner.tcl": "12 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Danger"
+  ],
+  "shard": "tcl"
+}

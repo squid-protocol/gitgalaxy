@@ -1,0 +1,15 @@
+{
+  "items": {
+    "td/SOURCES.md": "ff111c6ac112",
+    "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": "08acff8ef2fb",
+    "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": "18c77bab0cff",
+    "td/tensorflow/core/ir/dialect.td": "81e753d94053",
+    "td/tensorflow/core/ir/ops.td": "156aaca941fc"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "td"
+}

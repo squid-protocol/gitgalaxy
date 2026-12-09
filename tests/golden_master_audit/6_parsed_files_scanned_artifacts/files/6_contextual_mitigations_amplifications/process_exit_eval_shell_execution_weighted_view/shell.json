@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "shell/brew": {
+      "shell/brew/download_strategy.rb": 5
+    },
+    "shell/kubernetes": {
+      "shell/kubernetes/configure-helper.sh": 4,
+      "shell/kubernetes/etcd.sh": 0,
+      "shell/kubernetes/iks__config-default.sh": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Process Exit, Eval & Shell Execution (Weighted View)"
+  ],
+  "shard": "shell"
+}

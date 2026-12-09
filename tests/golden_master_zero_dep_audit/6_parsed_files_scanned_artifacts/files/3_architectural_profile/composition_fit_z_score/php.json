@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": 0.0
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": 0.573,
+      "php/guzzle/CurlFactory.php": -0.515,
+      "php/guzzle/CurlMultiHandler.php": -0.015,
+      "php/guzzle/Middleware.php": 0.763,
+      "php/guzzle/Pool.php": 1.249,
+      "php/guzzle/RequestException.php": 1.975,
+      "php/guzzle/StreamHandler.php": 0.537
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": 0.827,
+      "php/laravel_core/BladeCompiler.php": -0.204,
+      "php/laravel_core/Collection.php": 1.903,
+      "php/laravel_core/Container.php": 0.613,
+      "php/laravel_core/Facade.php": 0.11,
+      "php/laravel_core/LICENSE.md": 0.0,
+      "php/laravel_core/Model.php": 0.502,
+      "php/laravel_core/Router.php": 0.789
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": -0.322,
+      "php/laravel_validation_rules/LICENSE.md": 0.0
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": 0.02,
+      "php/magento2/AbstractModel.php": 0.077,
+      "php/magento2/Application.php": 1.596,
+      "php/magento2/Http.php": -0.327,
+      "php/magento2/Interceptor.php": 1.502,
+      "php/magento2/LICENSE.txt": 0.0,
+      "php/magento2/Mysql.php": -0.428,
+      "php/magento2/ObjectManager.php": 0.754
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": 0.068,
+      "php/symfony/ContainerBuilder.php": 0.087,
+      "php/symfony/EventDispatcher.php": -0.524,
+      "php/symfony/HttpKernel.php": -0.841,
+      "php/symfony/Parser.php": 0.43,
+      "php/symfony/Request.php": 0.632,
+      "php/symfony/Router.php": 0.223
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": 0.348
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": -0.288,
+      "php/wordpress/class-wp-query.php": 0.189,
+      "php/wordpress/formatting.php": 0.794,
+      "php/wordpress/functions.php": 0.485,
+      "php/wordpress/license.txt": 0.0,
+      "php/wordpress/plugin.php": 1.472,
+      "php/wordpress/wp-login.php": 2.122,
+      "php/wordpress/wp-settings.php": 1.781
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Fit (Z-Score)"
+  ],
+  "shard": "php"
+}

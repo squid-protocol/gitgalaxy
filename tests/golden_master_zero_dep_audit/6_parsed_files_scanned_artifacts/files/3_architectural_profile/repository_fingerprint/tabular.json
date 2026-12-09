@@ -1,0 +1,142 @@
+{
+  "groups": {
+    "tabular": {
+      "tabular/SOURCES.md": {}
+    },
+    "tabular/baseline": {
+      "tabular/baseline/control_standard.csv": {
+        "file_cluster_0": 8.752,
+        "file_cluster_1": 100.566,
+        "file_cluster_10": 6.709,
+        "file_cluster_11": 6.574,
+        "file_cluster_12": 9.096,
+        "file_cluster_13": 6.316,
+        "file_cluster_14": 20.217,
+        "file_cluster_15": 6.502,
+        "file_cluster_16": 7.32,
+        "file_cluster_17": 5.005,
+        "file_cluster_2": 2.266,
+        "file_cluster_3": 53.342,
+        "file_cluster_4": 12.08,
+        "file_cluster_5": 13.114,
+        "file_cluster_6": 19.643,
+        "file_cluster_7": 12.22,
+        "file_cluster_8": 31.941,
+        "file_cluster_9": 10.974
+      },
+      "tabular/baseline/control_standard.tsv": {
+        "file_cluster_0": 8.765,
+        "file_cluster_1": 100.568,
+        "file_cluster_10": 6.727,
+        "file_cluster_11": 6.59,
+        "file_cluster_12": 9.115,
+        "file_cluster_13": 6.332,
+        "file_cluster_14": 20.223,
+        "file_cluster_15": 6.523,
+        "file_cluster_16": 7.343,
+        "file_cluster_17": 5.027,
+        "file_cluster_2": 2.314,
+        "file_cluster_3": 53.346,
+        "file_cluster_4": 12.1,
+        "file_cluster_5": 13.126,
+        "file_cluster_6": 19.654,
+        "file_cluster_7": 12.228,
+        "file_cluster_8": 31.947,
+        "file_cluster_9": 10.986
+      }
+    },
+    "tabular/csv_erp": {
+      "tabular/csv_erp/LICENSE.txt": {},
+      "tabular/csv_erp/ir.model.access.csv": {
+        "file_cluster_0": 8.807,
+        "file_cluster_1": 100.573,
+        "file_cluster_10": 6.785,
+        "file_cluster_11": 6.643,
+        "file_cluster_12": 9.172,
+        "file_cluster_13": 6.386,
+        "file_cluster_14": 20.239,
+        "file_cluster_15": 6.59,
+        "file_cluster_16": 7.415,
+        "file_cluster_17": 5.099,
+        "file_cluster_2": 2.464,
+        "file_cluster_3": 53.357,
+        "file_cluster_4": 12.16,
+        "file_cluster_5": 13.161,
+        "file_cluster_6": 19.689,
+        "file_cluster_7": 12.255,
+        "file_cluster_8": 31.967,
+        "file_cluster_9": 11.024
+      },
+      "tabular/csv_erp/test.translation.import.model1-translated.csv": {
+        "file_cluster_0": 8.807,
+        "file_cluster_1": 100.573,
+        "file_cluster_10": 6.785,
+        "file_cluster_11": 6.643,
+        "file_cluster_12": 9.172,
+        "file_cluster_13": 6.386,
+        "file_cluster_14": 20.239,
+        "file_cluster_15": 6.59,
+        "file_cluster_16": 7.415,
+        "file_cluster_17": 5.099,
+        "file_cluster_2": 2.464,
+        "file_cluster_3": 53.357,
+        "file_cluster_4": 12.16,
+        "file_cluster_5": 13.161,
+        "file_cluster_6": 19.689,
+        "file_cluster_7": 12.255,
+        "file_cluster_8": 31.967,
+        "file_cluster_9": 11.024
+      }
+    },
+    "tabular/devsecops_payloads": {
+      "tabular/devsecops_payloads/weaponized_export.csv": {
+        "file_cluster_0": 8.752,
+        "file_cluster_1": 100.566,
+        "file_cluster_10": 6.709,
+        "file_cluster_11": 6.574,
+        "file_cluster_12": 9.096,
+        "file_cluster_13": 6.316,
+        "file_cluster_14": 20.217,
+        "file_cluster_15": 6.502,
+        "file_cluster_16": 7.32,
+        "file_cluster_17": 5.005,
+        "file_cluster_2": 2.266,
+        "file_cluster_3": 53.342,
+        "file_cluster_4": 12.08,
+        "file_cluster_5": 13.114,
+        "file_cluster_6": 19.643,
+        "file_cluster_7": 12.22,
+        "file_cluster_8": 31.941,
+        "file_cluster_9": 10.974
+      }
+    },
+    "tabular/tsv_genomics": {
+      "tabular/tsv_genomics/B.cell_eQTL.tsv": {
+        "file_cluster_0": 8.716,
+        "file_cluster_1": 100.562,
+        "file_cluster_10": 6.66,
+        "file_cluster_11": 6.53,
+        "file_cluster_12": 9.042,
+        "file_cluster_13": 6.272,
+        "file_cluster_14": 20.204,
+        "file_cluster_15": 6.442,
+        "file_cluster_16": 7.252,
+        "file_cluster_17": 4.943,
+        "file_cluster_2": 2.131,
+        "file_cluster_3": 53.331,
+        "file_cluster_4": 12.02,
+        "file_cluster_5": 13.082,
+        "file_cluster_6": 19.608,
+        "file_cluster_7": 12.2,
+        "file_cluster_8": 31.921,
+        "file_cluster_9": 10.94
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Fingerprint"
+  ],
+  "shard": "tabular"
+}

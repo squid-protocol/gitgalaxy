@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": "State Mutators Files",
+      "javascript/cesium_particle_emitters/LICENSE.md": "Data / Markup / Trivial"
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": "Compute Cores Files"
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": "Data / Markup / Trivial",
+      "javascript/jquery/ajax.js": "Large Core Modules (3)",
+      "javascript/jquery/buildFragment.js": "Many-Argument Workhorses Files",
+      "javascript/jquery/core.js": "Large Core Modules (3)",
+      "javascript/jquery/css.js": "Many-Argument Workhorses Files",
+      "javascript/jquery/deferred.js": "Large Core Modules (3)",
+      "javascript/jquery/event.js": "Large Core Modules (3)",
+      "javascript/jquery/tokenize.js": "Many-Argument Workhorses Files"
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": "Many-Argument Workhorses Files",
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "Declarative / Non-Code",
+      "javascript/node_tls_security_tests/test-fs-lchown.js": "Declarative / Non-Code",
+      "javascript/node_tls_security_tests/test-https-host-headers.js": "Declarative / Non-Code",
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "Declarative / Non-Code",
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": "Declarative / Non-Code",
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "Declarative / Non-Code"
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": "Large Core Modules (2)",
+      "javascript/react/ReactFiberBeginWork.js": "Many-Argument Workhorses Files",
+      "javascript/react/ReactFiberWorkLoop.js": "Large Core Modules (3)",
+      "javascript/react/ReactFlightServer.js": "Large Core Modules (3)",
+      "javascript/react/ReactSymbols.js": "Compute Cores Files",
+      "javascript/react/build.js": "Large Core Modules (3)"
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": "Large Core Modules"
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": "Large Core Modules (3)",
+      "javascript/threejs/Editor.js": "State Mutators Files",
+      "javascript/threejs/GLTFLoader.js": "Large Core Modules (3)",
+      "javascript/threejs/Matrix4.js": "Large Core Modules (3)",
+      "javascript/threejs/Nodes.js": "Declarative / Non-Code",
+      "javascript/threejs/WebGLProgram.js": "Large Core Modules (3)",
+      "javascript/threejs/WebGLRenderer.js": "Large Core Modules (3)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "javascript"
+}

@@ -1,0 +1,129 @@
+{
+  "groups": {
+    "pli/dsf_cics_admin": {
+      "pli/dsf_cics_admin/R0010301.pli": {
+        "ATK_KONTROLL@539": "I/O & Config Routines",
+        "R00103@26": "Many-Argument Workhorses"
+      },
+      "pli/dsf_cics_admin/R0010420.pli": {
+        "R001B1@28": "Compute Cores"
+      },
+      "pli/dsf_cics_admin/R0010421.pli": {
+        "R001B1@20": "Compute Cores"
+      },
+      "pli/dsf_cics_admin/R0010422.pli": {
+        "BLANK_TEKST@186": "Interface Declarations",
+        "KONTROLL_AV_INPUT@265": "I/O & Config Routines",
+        "OVERFØR_FRA_MAP@240": "I/O & Config Routines",
+        "OVERFØR_TIL_MAP@225": "I/O & Config Routines",
+        "R001B1@21": "Compute Cores",
+        "SEND_MAP@180": "Interface Declarations",
+        "TEKST_PROT@211": "I/O & Config Routines",
+        "TEKST_UNP@197": "I/O & Config Routines"
+      },
+      "pli/dsf_cics_admin/R0010423.pli": {
+        "BLANK_TEKST@263": "Interface Declarations",
+        "KONTROLL_AV_INPUT@315": "I/O & Config Routines",
+        "OVERFØR_FRA_MAP@298": "I/O & Config Routines",
+        "OVERFØR_TIL_MAP@290": "Interface Declarations",
+        "R001B1@23": "I/O & Config Routines",
+        "SEND_MAP@257": "Interface Declarations",
+        "TEKST_PROT@280": "Interface Declarations",
+        "TEKST_UNP@270": "Interface Declarations"
+      },
+      "pli/dsf_cics_admin/R0010424.pli": {
+        "BLANK_TEKST@262": "Interface Declarations",
+        "KONTROLL_AV_INPUT@302": "I/O & Config Routines",
+        "OVERFØR_FRA_MAP@289": "I/O & Config Routines",
+        "OVERFØR_TIL_MAP@283": "Interface Declarations",
+        "R001B1@21": "I/O & Config Routines",
+        "SEND_MAP@256": "Interface Declarations",
+        "TEKST_PROT@275": "Interface Declarations",
+        "TEKST_UNP@267": "Interface Declarations"
+      },
+      "pli/dsf_cics_admin/R0010425.pli": {
+        "BLANK_TEKST@274": "Interface Declarations",
+        "KONTROLL_AV_INPUT@311": "I/O & Config Routines",
+        "OVERFØR_FRA_MAP@302": "Interface Declarations",
+        "OVERFØR_TIL_MAP@295": "Interface Declarations",
+        "R001B1@22": "I/O & Config Routines",
+        "SEND_MAP@268": "Interface Declarations",
+        "TEKST_PROT@287": "Interface Declarations",
+        "TEKST_UNP@279": "Interface Declarations"
+      },
+      "pli/dsf_cics_admin/R0010426.pli": {
+        "R001B1@32": "Compute Cores"
+      },
+      "pli/dsf_cics_admin/R0010427.pli": {
+        "R001427@22": "I/O & Config Routines"
+      },
+      "pli/dsf_cics_admin/R001TK62.pli": {
+        "R001T62@32": "I/O & Config Routines"
+      }
+    },
+    "pli/dsf_pli_more": {
+      "pli/dsf_pli_more/src_A0010301.pli": {
+        "R00103@6": "Many-Argument Workhorses"
+      },
+      "pli/dsf_pli_more/src_GML_R0011121.pli": {
+        "OPPRETT_STATUS_BP_BARN@24": "I/O & Config Routines"
+      },
+      "pli/dsf_pli_more/src_GML_R0014155.pli": {
+        "FAI_GRENSER_FRAVIK@20": "Compute Cores"
+      },
+      "pli/dsf_pli_more/src_GML_R0015314.pli": {
+        "P140_SKRIV_E1_TRANS@17": "I/O & Config Routines"
+      },
+      "pli/dsf_pli_more/src_GML_R0019056.pli": {
+        "BESTEMME_E_TEKST@17": "I/O & Config Routines"
+      },
+      "pli/dsf_pli_more/src_GML_R001N522.pli": {
+        "AJOURFØR_B02_MED_A1TRANS@40": "I/O & Config Routines"
+      },
+      "pli/dsf_pli_more/src_GML_R001U821.pli": {
+        "OPPRETT_STATUS_EE_SØKER@17": "I/O & Config Routines"
+      },
+      "pli/dsf_pli_more/src_R0011203.pli": {
+        "KONTROLL_FT_SØKER@36": "Compute Cores"
+      },
+      "pli/dsf_pli_more/src_R0014153.pli": {
+        "BEREGN_SPT_OPT_PÅ@27": "Many-Argument Workhorses"
+      },
+      "pli/dsf_pli_more/src_R0015308.pli": {
+        "P080_SKRIV_EP_TRANS@12": "I/O & Config Routines"
+      },
+      "pli/dsf_pli_more/src_R0019934.pli": {
+        "OPPHØR_KOBLING_TO_PERSONER@15": "Compute Cores"
+      },
+      "pli/dsf_pli_more/src_R001N802.pli": {
+        "BLANK_E3Y_MELDNR@210": "I/O & Config Routines",
+        "BLANK_E3_MELDNR@118": "I/O & Config Routines",
+        "BLANK_E3_SPES_AVDØDE@100": "Interface Declarations",
+        "BLANK_E3_SPES_SØKER@74": "I/O & Config Routines",
+        "BLANK_E3_SØKER@34": "I/O & Config Routines",
+        "BLANK_Y3_ETTERL@183": "I/O & Config Routines"
+      }
+    },
+    "pli/zopeneditor_sample": {
+      "pli/zopeneditor_sample/PSAM1.pli": {
+        "PRTHDG1@305": "Interface Declarations",
+        "PSAM1@1": "I/O & Config Routines",
+        "TRANTOT@262": "I/O & Config Routines"
+      },
+      "pli/zopeneditor_sample/PSAM1LIB.pli": {
+        "PRTHDG1@295": "Interface Declarations",
+        "PSAM1@1": "I/O & Config Routines",
+        "TRANTOT@252": "I/O & Config Routines"
+      },
+      "pli/zopeneditor_sample/PSAM2.pli": {
+        "PSAM2@2": "Many-Argument Workhorses"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "pli"
+}

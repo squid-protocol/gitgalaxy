@@ -1,0 +1,19 @@
+{
+  "groups": {
+    "markdown": {
+      "markdown/SOURCES.md": []
+    },
+    "markdown/airflow_job_lifecycle": {
+      "markdown/airflow_job_lifecycle/JOB_LIFECYCLE.md": [],
+      "markdown/airflow_job_lifecycle/NOTICE": []
+    },
+    "markdown/kubernetes_client_go": {
+      "markdown/kubernetes_client_go/ARCHITECTURE.md": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "markdown"
+}

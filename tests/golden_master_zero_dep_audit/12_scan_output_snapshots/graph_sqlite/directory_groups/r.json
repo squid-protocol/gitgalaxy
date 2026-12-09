@@ -1,0 +1,13 @@
+{
+  "items": {
+    "r": "a5a15d4471f3",
+    "r/dplyr_package": "ed9583c88c21",
+    "r/rlang_package": "04cc809c0bc0"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "r"
+}

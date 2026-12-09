@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "perl": {
+      "perl/SOURCES.md": "Neutral / No Indentation"
+    },
+    "perl/ack3_tests": {
+      "perl/ack3_tests/LICENSE.md": "Neutral / No Indentation",
+      "perl/ack3_tests/file-permission.t": "Spaces"
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": "Spaces",
+      "perl/bugzilla/Bug.pm": "Spaces",
+      "perl/bugzilla/CGI.pm": "Spaces",
+      "perl/bugzilla/DB.pm": "Spaces",
+      "perl/bugzilla/Requirements.pm": "Spaces"
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": "Spaces",
+      "perl/exiftool/META.json": "Spaces",
+      "perl/exiftool/Makefile.PL": "Spaces",
+      "perl/exiftool/README": "Neutral / No Indentation",
+      "perl/exiftool/RandomAccess.pm": "Spaces",
+      "perl/exiftool/exiftool": "Spaces"
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": "Spaces",
+      "perl/mojo/Makefile.PL": "Spaces",
+      "perl/mojo/Promise.pm": "Spaces",
+      "perl/mojo/Template.pm": "Spaces",
+      "perl/mojo/WebSocket.pm": "Spaces"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": "Spaces",
+      "perl/spamassassin/Bayes.pm": "Spaces",
+      "perl/spamassassin/HTML.pm": "Mixed (94.6% Spaces / 5.4% Tabs)",
+      "perl/spamassassin/Makefile.PL": "Mixed (88.6% Spaces / 11.4% Tabs)",
+      "perl/spamassassin/Message.pm": "Mixed (97.3% Spaces / 2.7% Tabs)",
+      "perl/spamassassin/Parser.pm": "Spaces",
+      "perl/spamassassin/PerMsgStatus.pm": "Mixed (98.3% Spaces / 1.7% Tabs)",
+      "perl/spamassassin/SpamAssassin.pm": "Mixed (99.4% Spaces / 0.6% Tabs)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "perl"
+}

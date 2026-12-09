@@ -1,0 +1,31 @@
+{
+  "items": {
+    "powershell/PowerToys/BuildSparsePackage.ps1": "149126cdad4b",
+    "powershell/PowerToys/Check preview handler registration.ps1": "407716259195",
+    "powershell/PowerToys/Delete-Worktree.ps1": "029dfdb41e46",
+    "powershell/core/PowerShell__build.psm1": "0d7e22a2e084",
+    "powershell/core/build.psm1": "0d7e22a2e084",
+    "powershell/core/ci.psm1": "d112177af1d1",
+    "powershell/core/ciModule.Tests.ps1": "92ce1d1ce6af",
+    "powershell/core/packaging.psm1": "522819481f67",
+    "powershell/core/packaging.tests.ps1": "7f09208d16da",
+    "powershell/core/process-pester-results.ps1": "164afb6105c0",
+    "powershell/roslyn/SetupNugetSources.ps1": "f2b2022dea54",
+    "powershell/roslyn/build.ps1": "0a66e95cbb0a",
+    "powershell/roslyn/check-channel-consistency.ps1": "71423f20e530",
+    "powershell/roslyn/common__build.ps1": "f2b2022dea54",
+    "powershell/roslyn/configure-sdl-tool.ps1": "71423f20e530",
+    "powershell/roslyn/execute-all-sdl-tools.ps1": "71423f20e530",
+    "powershell/roslyn/install-tool.ps1": "3081669eebde",
+    "powershell/roslyn/nuget-validation.ps1": "71423f20e530",
+    "powershell/runtime/build.ps1": "81a73a34fce1",
+    "powershell/runtime/check-channel-consistency.ps1": "71423f20e530",
+    "powershell/runtime/download-tools.ps1": "191c2ecc0d1c"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "powershell"
+}

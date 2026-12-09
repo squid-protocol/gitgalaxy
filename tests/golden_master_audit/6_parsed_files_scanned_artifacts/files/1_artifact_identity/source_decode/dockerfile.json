@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "dockerfile": {
+      "dockerfile/SOURCES.md": "utf-8"
+    },
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/buildargs.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/builder.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/builder_windows.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/copy.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/copy_test.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/copy_windows.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/evaluator.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/imageprobe.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/internals.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/internals_test.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/metrics.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": "utf-8",
+      "dockerfile/moby/builder/dockerfile/utils_test.go": "utf-8"
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/archive.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/detect.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/detect_test.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/filehash.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/git.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/mimetype.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/mimetype_test.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/remote.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/remote_test.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/utils_test.go": "utf-8"
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": "utf-8"
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_spec.md": "utf-8",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": "utf-8"
+    },
+    "dockerfile/moby/builder/remotecontext/urlutil": {
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": "utf-8",
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": "utf-8"
+    },
+    "dockerfile/moby/test_targets": {
+      "dockerfile/moby/test_targets/daemon.Dockerfile": "utf-8",
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": "utf-8",
+      "dockerfile/moby/test_targets/syscall.Dockerfile": "utf-8",
+      "dockerfile/moby/test_targets/windows.Dockerfile": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "dockerfile"
+}

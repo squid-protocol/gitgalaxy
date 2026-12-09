@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "fortran/fpm_fortran": {
+      "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90": 0,
+      "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90": 0,
+      "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Process Exit, Eval & Shell Execution (Weighted View)"
+  ],
+  "shard": "fortran"
+}

@@ -1,0 +1,145 @@
+{
+  "groups": {
+    "scala": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "scala/SOURCES.md"
+      ]
+    },
+    "scala/cobrix_scala": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.64%",
+        "Cognitive Load Exposure": "8.95%",
+        "Commented Logic Exposure": "0.57%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "37.15%",
+        "Error & Exception Exposure": "38.8%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "28.49%",
+        "Tech Debt Exposure": "34.42%",
+        "Testing Exposure": "15.28%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 714.36,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "33.3%",
+        "file_cluster_10": "8.3%",
+        "file_cluster_3": "8.3%",
+        "file_cluster_5": "33.3%",
+        "file_cluster_6": "8.3%",
+        "file_cluster_9": "8.3%"
+      },
+      "File Count": 12,
+      "Files": [
+        "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala",
+        "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala",
+        "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala",
+        "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala",
+        "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_reader_parameters_VariableLengthParameters.scala",
+        "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_parser_decoders_BinaryNumbersSpec.scala",
+        "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_reader_FixedLenNestedReaderSpec.scala",
+        "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala",
+        "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala",
+        "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_writer_WriterAst.scala",
+        "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_ParametersParsingSpec.scala",
+        "scala/cobrix_scala/spark-cobol_src_test_scala_za_co_absa_cobrix_spark_cobol_source_integration_Test18PathSpecialCharSpec.scala"
+      ]
+    },
+    "scala/gradle_scala": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.88%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "50.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "23.28%",
+        "Testing Exposure": "2.07%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 80.82,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "50.0%",
+        "file_cluster_13": "20.0%",
+        "file_cluster_17": "10.0%",
+        "file_cluster_2": "20.0%"
+      },
+      "File Count": 10,
+      "Files": [
+        "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_compilerPlugin_groovy_src_main_scala_org_gradle_sample_Test.scala",
+        "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_customizedLayout_kotlin_src_scala_org_gradle_sample_Named.scala",
+        "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_force_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala",
+        "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_mixedJavaAndScala_groovy_src_main_scala_org_gradle_sample_Person.scala",
+        "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_quickstart_kotlin_src_main_scala_org_gradle_sample_Named.scala",
+        "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_scala3_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala",
+        "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_zincDependency_kotlin_src_main_scala_Hello.scala",
+        "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_zinc_kotlin_src_main_scala_org_gradle_sample_Person.scala",
+        "scala/gradle_scala/platforms_jvm_scala_src_integTest_resources_org_gradle_scala_compile_IncrementalScalaCompileIntegrationTest_recompilesSourceWhenPropertiesChange_src_main_scala_PersonImpl.scala",
+        "scala/gradle_scala/testing_performance_src_templates_project-with-source_Production.scala"
+      ]
+    },
+    "scala/kafka": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.85%",
+        "Cognitive Load Exposure": "13.01%",
+        "Commented Logic Exposure": "0.69%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "78.13%",
+        "Error & Exception Exposure": "48.78%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "52.12%",
+        "Tech Debt Exposure": "42.58%",
+        "Testing Exposure": "57.83%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 5925.54,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_12": "14.3%",
+        "file_cluster_4": "28.6%",
+        "file_cluster_5": "42.9%",
+        "file_cluster_9": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "scala/kafka/Kafka.scala",
+        "scala/kafka/KafkaApis.scala",
+        "scala/kafka/KafkaRaftManager.scala",
+        "scala/kafka/LogManager.scala",
+        "scala/kafka/Partition.scala",
+        "scala/kafka/ReplicaManager.scala",
+        "scala/kafka/SocketServer.scala"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "scala"
+}

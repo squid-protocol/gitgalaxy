@@ -1,0 +1,52 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": "file_cluster_13",
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": "Unclassified",
+      "xml/apex/IterationRecipes_Tests.cls": "file_cluster_0",
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": "Unclassified",
+      "xml/apex/LICENSE.md": "Static: Literature & Documentation",
+      "xml/apex/ListSortingRecipes_Tests.cls": "file_cluster_0",
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": "Unclassified"
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": "Static: Literature & Documentation",
+      "xml/jenkins/XStreamDOMTest.data1.xml": "Unclassified",
+      "xml/jenkins/XStreamDOMTest.data2.xml": "Unclassified",
+      "xml/jenkins/excludesFilter.xml": "Unclassified"
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": "file_cluster_2"
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": "Unclassified",
+      "xml/odoo/views/test_orm_views.xml": "Unclassified",
+      "xml/odoo/views/views.xml": "Unclassified"
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": "file_cluster_2",
+      "xml/powertoys/MainWindow.xaml.cs": "file_cluster_15"
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": "Static: Literature & Documentation"
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": "Unclassified"
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": "Unclassified"
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": "Unclassified"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "xml"
+}

@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/config.ex": 9
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "elixir"
+}

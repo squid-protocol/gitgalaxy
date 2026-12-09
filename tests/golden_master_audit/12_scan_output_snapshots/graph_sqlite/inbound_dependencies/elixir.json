@@ -1,0 +1,13 @@
+{
+  "items": {
+    "elixir/elixir_stdlib/application.ex": "1fe2bc538810",
+    "elixir/elixir_stdlib/calendar.ex": "442519133eec",
+    "elixir/phoenix_framework/debug.ex": "df9ec297f2a2"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "elixir"
+}

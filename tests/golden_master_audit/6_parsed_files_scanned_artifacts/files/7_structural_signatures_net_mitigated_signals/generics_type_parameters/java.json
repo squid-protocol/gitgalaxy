@@ -1,0 +1,34 @@
+{
+  "groups": {
+    "java": {
+      "java/SOURCES.md": 0
+    },
+    "java/flutter_android_editing_tests": {
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": 20
+    },
+    "java/jenkins_cli": {
+      "java/jenkins_cli/LICENSE.txt": 0,
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": 1
+    },
+    "java/selenium_grid_session_queue": {
+      "java/selenium_grid_session_queue/NOTICE": 0,
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": 8
+    },
+    "java/springboot": {
+      "java/springboot/AutoConfigurationImportSelector.java": 44,
+      "java/springboot/Binder.java": 86,
+      "java/springboot/JarLauncher.java": 0,
+      "java/springboot/LICENSE.txt": 0,
+      "java/springboot/OnClassCondition.java": 9,
+      "java/springboot/ServletWebServerApplicationContext.java": 3,
+      "java/springboot/SpringApplication.java": 82,
+      "java/springboot/WebMvcAutoConfiguration.java": 22
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Generics & Type Parameters"
+  ],
+  "shard": "java"
+}

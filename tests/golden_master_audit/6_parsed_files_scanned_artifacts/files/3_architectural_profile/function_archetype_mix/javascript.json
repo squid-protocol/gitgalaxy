@@ -1,0 +1,187 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": {}
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": {
+        "Defensive Guards": 1,
+        "Interface Declarations": 1,
+        "State Mutators": 2
+      },
+      "javascript/cesium_particle_emitters/LICENSE.md": {}
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": {
+        "Compute Cores": 1
+      }
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": {},
+      "javascript/jquery/ajax.js": {
+        "Compute Cores": 7,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 4,
+        "State Mutators": 1
+      },
+      "javascript/jquery/buildFragment.js": {
+        "Many-Argument Workhorses": 1
+      },
+      "javascript/jquery/core.js": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 9,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 5,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 5,
+        "State Mutators": 3
+      },
+      "javascript/jquery/css.js": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 5
+      },
+      "javascript/jquery/deferred.js": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 2,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 3,
+        "State Mutators": 1
+      },
+      "javascript/jquery/event.js": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 9,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 6,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 5,
+        "State Mutators": 3
+      },
+      "javascript/jquery/tokenize.js": {
+        "Many-Argument Workhorses": 1
+      }
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": {
+        "Many-Argument Workhorses": 1
+      },
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": {},
+      "javascript/node_tls_security_tests/test-fs-lchown.js": {},
+      "javascript/node_tls_security_tests/test-https-host-headers.js": {},
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": {},
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": {},
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": {}
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": {
+        "Defensive Guards": 3
+      },
+      "javascript/react/ReactFiberBeginWork.js": {
+        "Compute Cores": 10,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 47,
+        "Parameter Forwarders": 10,
+        "State Mutators": 3
+      },
+      "javascript/react/ReactFiberWorkLoop.js": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 24,
+        "I/O & Config Routines": 17,
+        "Interface Declarations": 21,
+        "Many-Argument Workhorses": 22,
+        "Parameter Forwarders": 4,
+        "State Mutators": 33
+      },
+      "javascript/react/ReactFlightServer.js": {
+        "Callbacks & Closures": 13,
+        "Compute Cores": 29,
+        "Defensive Guards": 16,
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 50,
+        "Parameter Forwarders": 22,
+        "State Mutators": 12,
+        "Type Conversions": 5
+      },
+      "javascript/react/ReactSymbols.js": {
+        "Compute Cores": 1
+      },
+      "javascript/react/build.js": {
+        "Callbacks & Closures": 4,
+        "Compute Cores": 10,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 3,
+        "State Mutators": 2
+      }
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": {
+        "I/O & Config Routines": 1
+      }
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": {
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 10,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 12,
+        "State Mutators": 5
+      },
+      "javascript/threejs/Editor.js": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 8,
+        "Defensive Guards": 4,
+        "I/O & Config Routines": 6,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2,
+        "State Mutators": 19
+      },
+      "javascript/threejs/GLTFLoader.js": {
+        "Callbacks & Closures": 11,
+        "Compute Cores": 44,
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 19,
+        "Parameter Forwarders": 19,
+        "State Mutators": 29
+      },
+      "javascript/threejs/Matrix4.js": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 6,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 12,
+        "Parameter Forwarders": 15
+      },
+      "javascript/threejs/Nodes.js": {},
+      "javascript/threejs/WebGLProgram.js": {
+        "Compute Cores": 11,
+        "I/O & Config Routines": 5,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 8,
+        "State Mutators": 1
+      },
+      "javascript/threejs/WebGLRenderer.js": {
+        "Compute Cores": 5,
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 11,
+        "Many-Argument Workhorses": 21,
+        "Parameter Forwarders": 7,
+        "State Mutators": 28
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "javascript"
+}

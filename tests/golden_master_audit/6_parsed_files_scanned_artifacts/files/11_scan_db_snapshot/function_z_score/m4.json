@@ -1,0 +1,176 @@
+{
+  "groups": {
+    "m4/curl/m4": {
+      "m4/curl/m4/curl-confopts.m4": {
+        "CURL_CHECK_LIB_ARES@393": 0.0,
+        "CURL_CHECK_NONBLOCKING_SOCKET@334": 0.0,
+        "CURL_CHECK_OPTION_ARES@75": 0.0,
+        "CURL_CHECK_OPTION_DEBUG@110": 0.0,
+        "CURL_CHECK_OPTION_ECH@510": 0.0,
+        "CURL_CHECK_OPTION_HTTPSRR@475": 0.0,
+        "CURL_CHECK_OPTION_OPTIMIZE@142": 0.0,
+        "CURL_CHECK_OPTION_RT@238": 0.0,
+        "CURL_CHECK_OPTION_SSLS_EXPORT@546": 0.0,
+        "CURL_CHECK_OPTION_SYMBOL_HIDING@198": 0.0,
+        "CURL_CHECK_OPTION_THREADED_RESOLVER@34": 0.0,
+        "CURL_CHECK_OPTION_WARNINGS@270": 0.0,
+        "CURL_CHECK_OPTION_WERROR@304": 0.0,
+        "CURL_CONFIGURE_SYMBOL_HIDING@369": 0.0
+      },
+      "m4/curl/m4/curl-mbedtls.m4": {
+        "CURL_WITH_MBEDTLS@28": 0.0
+      },
+      "m4/curl/m4/curl-sysconfig.m4": {
+        "CURL_DARWIN_SYSTEMCONFIGURATION@25": 0.0
+      },
+      "m4/curl/m4/xc-am-iface.m4": {
+        "XC_AUTOMAKE@73": 0.0,
+        "_XC_AUTOMAKE_BODY@41": 0.0
+      },
+      "m4/curl/m4/zz40-xc-ovr.m4": {
+        "XC_CHECK_PATH_SEPARATOR@612": 0.0,
+        "XC_CONFIGURE_PREAMBLE@473": 0.0,
+        "XC_CONFIGURE_PREAMBLE_VER_MAJOR@34": 0.0,
+        "XC_CONFIGURE_PREAMBLE_VER_MINOR@35": 0.0,
+        "_AC_INIT_PREPARE_FS_SEPARATORS@559": 0.0,
+        "_AS_PATH_SEPARATOR_PREPARE@545": 0.0,
+        "_LT_AC_LIBTOOL_SYS_PATH_SEPARATOR@574": 0.0,
+        "_XC_CFG_PRE_BASIC_CHK_CMD_ECHO@91": 0.0,
+        "_XC_CFG_PRE_BASIC_CHK_CMD_EXPR@176": 0.0,
+        "_XC_CFG_PRE_BASIC_CHK_CMD_TEST@120": 0.0,
+        "_XC_CFG_PRE_BASIC_CHK_UTIL_CAT@328": 0.0,
+        "_XC_CFG_PRE_BASIC_CHK_UTIL_GREP@241": 0.0,
+        "_XC_CFG_PRE_BASIC_CHK_UTIL_SED@208": 0.0,
+        "_XC_CFG_PRE_BASIC_CHK_UTIL_TR@270": 0.0,
+        "_XC_CFG_PRE_BASIC_CHK_UTIL_WC@299": 0.0,
+        "_XC_CFG_PRE_BASIC_CHK_VAR_PATH@148": 0.0,
+        "_XC_CFG_PRE_CHECK_PATH_SEPARATOR@369": 0.0,
+        "_XC_CFG_PRE_POSTLUDE@428": 0.0,
+        "_XC_CFG_PRE_PREAMBLE@42": 0.0
+      }
+    },
+    "m4/gnucobol": {
+      "m4/gnucobol/configure.ac": {
+        "AC_PROG_CXX@657": 0.0,
+        "AC_PROG_F77@658": 0.0
+      }
+    },
+    "m4/gnupg_m4": {
+      "m4/gnupg_m4/gpg-error.m4": {
+        "AM_PATH_GPG_ERROR@154": 1.414,
+        "_AM_PATH_GPGRT_CONFIG@62": -0.707,
+        "_AM_PATH_POSSIBLE_GPG_ERROR_CONFIG@19": -0.707
+      },
+      "m4/gnupg_m4/ksba.m4": {
+        "AM_PATH_KSBA@109": 1.0,
+        "_AM_PATH_GPGRT_CONFIG@19": -1.0
+      },
+      "m4/gnupg_m4/ldap.m4": {
+        "GNUPG_CHECK_LDAP@13": 0.0
+      },
+      "m4/gnupg_m4/libassuan.m4": {
+        "AM_CHECK_LIBASSUAN@232": 0.905,
+        "AM_PATH_LIBASSUAN@248": 0.905,
+        "_AM_PATH_GPGRT_CONFIG@19": -1.508,
+        "_AM_PATH_LIBASSUAN_COMMON@103": -0.302
+      },
+      "m4/gnupg_m4/libgcrypt.m4": {
+        "AM_PATH_LIBGCRYPT@116": 1.0,
+        "_AM_PATH_GPGRT_CONFIG@21": -1.0
+      },
+      "m4/gnupg_m4/npth.m4": {
+        "AM_PATH_NPTH@52": 1.0,
+        "_AM_PATH_NPTH_CONFIG@14": -1.0
+      },
+      "m4/gnupg_m4/ntbtls.m4": {
+        "AM_PATH_NTBTLS@26": 0.0
+      },
+      "m4/gnupg_m4/readline.m4": {
+        "GNUPG_CHECK_READLINE@14": 0.0
+      },
+      "m4/gnupg_m4/socklen.m4": {
+        "gl_CHECK_SOCKET_HEADERS@67": 0.0,
+        "gl_SOCKET_HEADERS@51": 0.0,
+        "gl_TYPE_SOCKLEN_T@15": 0.0
+      }
+    },
+    "m4/libffi_racket": {
+      "m4/libffi_racket/acinclude.m4": {
+        "AC_FUNC_MMAP_BLACKLIST@3": 0.0,
+        "LIBFFI_CHECK_LINKER_FEATURES@149": 0.0,
+        "LIBFFI_ENABLE@105": 0.0,
+        "LIBFFI_ENABLE_SYMVERS@251": 0.0,
+        "_g_help@107": 0.0,
+        "_g_switch@106": 0.0
+      },
+      "m4/libffi_racket/configure.ac": {
+        "_AC_ARG_VAR_PRECIOUS@29": 0.0
+      }
+    },
+    "m4/nasm_autoconf_macros": {
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4": {
+        "PA_ADD_FLAGS@8": 0.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_arg_bool.m4": {
+        "PA_ARG_BOOL@10": 0.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_attribute_syntax.m4": {
+        "PA_ATTRIBUTE_SYNTAX@9": 0.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_c_typeof.m4": {
+        "PA_C_TYPEOF@7": 0.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_cross_compile.m4": {
+        "PA_CROSS_COMPILE@15": 0.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_csym.m4": {
+        "PA_CSYM@9": 0.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_endian.m4": {
+        "PA_ENDIAN@6": 0.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_flags.m4": {
+        "PA_FIND_FLAGS@8": 0.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4": {
+        "PA_FIND_FUNC@14": -1.0,
+        "_PA_FIND_FUNC@7": 1.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_func_attribute.m4": {
+        "PA_FUNC_ATTRIBUTE@91": -0.613,
+        "_PA_FUNC_ATTRIBUTE@15": 2.374,
+        "_PA_FUNC_PTR_ATTRIBUTE@48": 1.225,
+        "_pa_fam@17": -0.498,
+        "_pa_fam@50": -0.498,
+        "_pa_mac@19": -0.498,
+        "_pa_mac@52": -0.498,
+        "_pa_suf@18": -0.498,
+        "_pa_suf@51": -0.498
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4": {
+        "PA_HAVE_FUNC@15": 1.0,
+        "_PA_HAVE_FUNC_INCLUDE@9": -1.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_flagvar.m4": {
+        "PA_LANG_FLAGVAR@7": 1.0,
+        "PA_LANG_HAVE_FLAGVAR_LIST@19": -1.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_lang_foreach.m4": {
+        "PA_LANG_FOREACH@16": 0.0,
+        "_PA_LANG_FOREACH@7": 0.0
+      },
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_libext.m4": {
+        "PA_LIBEXT@6": 0.0
+      },
+      "m4/nasm_autoconf_macros/configure.ac": {
+        "VERSION@4": 0.0
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Z-Score"
+  ],
+  "shard": "m4"
+}

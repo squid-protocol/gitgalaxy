@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": 114,
+      "nim/nim_stdlib/asyncfile.nim": 42,
+      "nim/nim_stdlib/asyncfutures.nim": 50,
+      "nim/nim_stdlib/asynchttpserver.nim": 54,
+      "nim/nim_stdlib/asyncmacro.nim": 31,
+      "nim/nim_stdlib/asyncnet.nim": 47,
+      "nim/nim_stdlib/base64.nim": 27,
+      "nim/nim_stdlib/bitops.nim": 6,
+      "nim/nim_stdlib/collections_critbits.nim": 56,
+      "nim/nim_stdlib/collections_deques.nim": 28,
+      "nim/nim_stdlib/collections_heapqueue.nim": 23,
+      "nim/nim_stdlib/collections_lists.nim": 69,
+      "nim/nim_stdlib/collections_sequtils.nim": 92,
+      "nim/nim_stdlib/collections_setimpl.nim": 18,
+      "nim/nim_stdlib/collections_sets.nim": 68,
+      "nim/nim_stdlib/collections_sharedlist.nim": 9,
+      "nim/nim_stdlib/collections_sharedtables.nim": 3,
+      "nim/nim_stdlib/collections_tableimpl.nim": 19,
+      "nim/nim_stdlib/concurrency_atomics.nim": 5
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "nim"
+}

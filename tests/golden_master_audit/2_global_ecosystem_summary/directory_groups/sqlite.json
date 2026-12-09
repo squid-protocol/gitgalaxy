@@ -1,0 +1,199 @@
+{
+  "items": {
+    "sqlite": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "sqlite/dancer2_sqlite": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.31
+      },
+      "file_count": 2,
+      "total_mass": 4.68
+    },
+    "sqlite/flask_tutorial_sqlite": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 7.72,
+        "documentation": 0.0,
+        "safety_score": 23.33,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 33.33,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.55
+      },
+      "file_count": 3,
+      "total_mass": 10.54
+    },
+    "sqlite/mediawiki_sqlite_alterpatches": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 49.73,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.37,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.26
+      },
+      "file_count": 19,
+      "total_mass": 216.52
+    },
+    "sqlite/mediawiki_sqlite_tables": {
+      "avg_exposures": {
+        "api_exposure": 0.32,
+        "churn": 0.0,
+        "cognitive_load": 0.47,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 21.62,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 45.45,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.13
+      },
+      "file_count": 11,
+      "total_mass": 314.54
+    },
+    "sqlite/prisma_sqlite_migrations": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 4,
+      "total_mass": 0.85
+    },
+    "sqlite/prisma_typed_sql": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 5.12,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.33
+      },
+      "file_count": 16,
+      "total_mass": 46.72
+    },
+    "sqlite/sqitch_sqlite_engine": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 13.92,
+        "documentation": 0.0,
+        "safety_score": 19.58,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 40.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.88
+      },
+      "file_count": 5,
+      "total_mass": 61.62
+    },
+    "sqlite/sqlite_cli_scripts": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 4.53,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 6.39,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 45.83,
+        "state_flux": 0.0,
+        "tech_debt": 5.19,
+        "verification": 2.18
+      },
+      "file_count": 12,
+      "total_mass": 262.14
+    },
+    "sqlite/yii2_sqlite_schema": {
+      "avg_exposures": {
+        "api_exposure": 0.34,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 55.45,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 42.86,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 13.1
+      },
+      "file_count": 7,
+      "total_mass": 252.06
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "sqlite"
+}

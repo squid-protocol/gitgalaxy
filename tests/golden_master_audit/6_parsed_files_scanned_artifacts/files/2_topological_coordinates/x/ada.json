@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "ada": {
+      "ada/PROVENANCE.md": -8688.99,
+      "ada/SOURCES.md": -8840.73
+    },
+    "ada/alire": {
+      "ada/alire/LICENSE.txt": -4314.69,
+      "ada/alire/alire-conditional_trees.adb": -5362.03,
+      "ada/alire/alire-crate_configuration.adb": -5031.93,
+      "ada/alire/alire-dependencies-states.ads": -3841.08,
+      "ada/alire/alire-directories.adb": -4142.6,
+      "ada/alire/alire-index_on_disk-loading.adb": -4077.55,
+      "ada/alire/alire-origins.adb": -4859.24,
+      "ada/alire/alire-properties-configurations.adb": -4473.47,
+      "ada/alire/alire-publish.adb": -4275.58,
+      "ada/alire/alire-releases.adb": -5234.28,
+      "ada/alire/alire-releases.ads": -4547.69,
+      "ada/alire/alire-roots-editable.adb": -5519.23,
+      "ada/alire/alire-roots.adb": -4692.53,
+      "ada/alire/alire-roots.ads": -3847.31,
+      "ada/alire/alire-solutions-diffs.adb": -5149.96,
+      "ada/alire/alire-solutions.adb": -5026.76,
+      "ada/alire/alire-solutions.ads": -5595.9,
+      "ada/alire/alire-solver.adb": -4705.12,
+      "ada/alire/alire-test-runner.adb": -4459.86,
+      "ada/alire/alire-toml_index.adb": -4148.54,
+      "ada/alire/alire-toolchains.adb": -4487.88,
+      "ada/alire/alire-user_pins.adb": -3953.27,
+      "ada/alire/alire-vcss-git.adb": -5384.21,
+      "ada/alire/alr-commands-init.adb": -4737.63,
+      "ada/alire/alr-commands-self_update.adb": -5309.66,
+      "ada/alire/alr-commands-show.adb": -4846.95,
+      "ada/alire/alr-commands.adb": -5572.62
+    },
+    "ada/functional": {
+      "ada/functional/functional-either.adb": 1351.58,
+      "ada/functional/functional-either.ads": 752.97,
+      "ada/functional/functional-option.adb": 1063.97,
+      "ada/functional/functional-option.ads": 1867.77,
+      "ada/functional/functional-result.adb": 1321.96,
+      "ada/functional/functional-result.ads": 1803.96,
+      "ada/functional/functional-scoped.adb": 1587.36,
+      "ada/functional/functional-scoped.ads": 1232.41,
+      "ada/functional/functional-try-map_to_result.adb": 1895.84,
+      "ada/functional/functional-try-map_to_result.ads": 882.79,
+      "ada/functional/functional-try-map_to_result_with_param.adb": 576.23,
+      "ada/functional/functional-try-map_to_result_with_param.ads": 2057.35,
+      "ada/functional/functional-try-to_option.adb": 796.2,
+      "ada/functional/functional-try-to_option.ads": 1255.36,
+      "ada/functional/functional-try-to_result.adb": 2185.67,
+      "ada/functional/functional-try-to_result.ads": 645.83,
+      "ada/functional/functional-try.adb": 1034.7,
+      "ada/functional/functional-try.ads": 1311.82,
+      "ada/functional/functional.ads": 1859.28,
+      "ada/functional/functional_tests_config.ads": 1540.9,
+      "ada/functional/test_framework.adb": 873.57,
+      "ada/functional/test_framework.ads": 755.74,
+      "ada/functional/test_try_map_to_result.adb": 1592.97
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "ada"
+}

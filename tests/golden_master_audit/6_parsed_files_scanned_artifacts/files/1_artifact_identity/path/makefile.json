@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "makefile": {
+      "makefile/SOURCES.md": "makefile/SOURCES.md"
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": "makefile/cosmopolitan_build_mk/ctl_BUILD.mk",
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": "makefile/cosmopolitan_build_mk/examples_BUILD.mk",
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": "makefile/cosmopolitan_build_mk/net_BUILD.mk",
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": "makefile/cosmopolitan_build_mk/test_BUILD.mk",
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": "makefile/cosmopolitan_build_mk/third_party_BUILD.mk",
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": "makefile/cosmopolitan_build_mk/tool_BUILD.mk"
+    },
+    "makefile/freebsd": {
+      "makefile/freebsd/COPYRIGHT": "makefile/freebsd/COPYRIGHT",
+      "makefile/freebsd/Makefile": "makefile/freebsd/Makefile"
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/docs_Makefile": "makefile/micropython_make/docs_Makefile",
+      "makefile/micropython_make/extmod_extmod.mk": "makefile/micropython_make/extmod_extmod.mk",
+      "makefile/micropython_make/py_dynruntime.mk": "makefile/micropython_make/py_dynruntime.mk",
+      "makefile/micropython_make/py_mkenv.mk": "makefile/micropython_make/py_mkenv.mk",
+      "makefile/micropython_make/py_mkrules.mk": "makefile/micropython_make/py_mkrules.mk",
+      "makefile/micropython_make/py_py.mk": "makefile/micropython_make/py_py.mk"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "makefile"
+}

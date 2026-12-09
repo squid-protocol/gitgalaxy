@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": {
+        "startup@29": "State Mutators"
+      }
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/layout.html": {
+        "media@40": "I/O & Config Routines"
+      }
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/dist_404.html": {
+        "media@40": "I/O & Config Routines"
+      },
+      "html/html5_boilerplate/src_404.html": {
+        "media@40": "I/O & Config Routines"
+      }
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/trusted-html.html": {
+        "createHTML@48": "Parameter Forwarders",
+        "runTests@22": "Compute Cores",
+        "toString@65": "Interface Declarations",
+        "wrapInTrustedHtml@53": "Parameter Forwarders"
+      }
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/dynamic-oopif.html": {
+        "goLocal@14": "State Mutators",
+        "goRemote@18": "State Mutators"
+      }
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": {
+        "animate@157": "I/O & Config Routines",
+        "init@72": "I/O & Config Routines",
+        "onWindowResize@148": "State Mutators"
+      },
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": {
+        "animate@163": "I/O & Config Routines",
+        "init@94": "I/O & Config Routines",
+        "onWindowResize@154": "State Mutators"
+      },
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": {
+        "animate@164": "I/O & Config Routines",
+        "init@81": "I/O & Config Routines",
+        "onWindowResize@153": "State Mutators"
+      },
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": {
+        "addLines@101": "I/O & Config Routines",
+        "animate@221": "I/O & Config Routines",
+        "hideLines@170": "I/O & Config Routines",
+        "init@72": "I/O & Config Routines",
+        "onWindowResize@212": "State Mutators",
+        "showAllLines@195": "I/O & Config Routines",
+        "updateCount@163": "State Mutators"
+      },
+      "html/threejs_shader_examples/webgl_custom_attributes.html": {
+        "animate@153": "State Mutators",
+        "init@82": "I/O & Config Routines",
+        "onWindowResize@144": "State Mutators",
+        "render@160": "I/O & Config Routines"
+      }
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": {
+        "createWorker@92": "Many-Argument Workhorses",
+        "onerror@139": "Callbacks & Closures",
+        "onmessage@114": "Defensive Guards",
+        "onmessage@144": "Callbacks & Closures",
+        "onmessage@78": "Callbacks & Closures",
+        "sendError@59": "State Mutators",
+        "start@70": "Callbacks & Closures"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "html"
+}

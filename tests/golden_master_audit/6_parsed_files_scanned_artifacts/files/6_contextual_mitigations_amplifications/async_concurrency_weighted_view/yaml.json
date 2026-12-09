@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "yaml/vscode_workflows": {
+      "yaml/vscode_workflows/pr.yml": 6
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "yaml"
+}

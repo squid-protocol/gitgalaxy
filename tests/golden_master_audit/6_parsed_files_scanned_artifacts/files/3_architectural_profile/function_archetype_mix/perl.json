@@ -1,0 +1,173 @@
+{
+  "groups": {
+    "perl": {
+      "perl/SOURCES.md": {}
+    },
+    "perl/ack3_tests": {
+      "perl/ack3_tests/LICENSE.md": {},
+      "perl/ack3_tests/file-permission.t": {
+        "Parameter Forwarders": 1,
+        "Type Conversions": 1
+      }
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": {
+        "Compute Cores": 2,
+        "Defensive Guards": 4,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2
+      },
+      "perl/bugzilla/Bug.pm": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 70,
+        "I/O & Config Routines": 5,
+        "Interface Declarations": 47,
+        "Many-Argument Workhorses": 29,
+        "Parameter Forwarders": 24,
+        "Type Conversions": 17
+      },
+      "perl/bugzilla/CGI.pm": {
+        "Annotated & Test Methods": 1,
+        "Compute Cores": 12,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 6,
+        "Type Conversions": 2
+      },
+      "perl/bugzilla/DB.pm": {
+        "Compute Cores": 20,
+        "Defensive Guards": 6,
+        "I/O & Config Routines": 3,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 9,
+        "Parameter Forwarders": 35,
+        "Type Conversions": 1
+      },
+      "perl/bugzilla/Requirements.pm": {
+        "Compute Cores": 10,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 1
+      }
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": {
+        "Annotated & Test Methods": 2,
+        "Compute Cores": 41,
+        "Defensive Guards": 7,
+        "Interface Declarations": 37,
+        "Many-Argument Workhorses": 27,
+        "Parameter Forwarders": 36,
+        "Type Conversions": 11
+      },
+      "perl/exiftool/META.json": {},
+      "perl/exiftool/Makefile.PL": {},
+      "perl/exiftool/README": {},
+      "perl/exiftool/RandomAccess.pm": {
+        "Compute Cores": 8,
+        "Parameter Forwarders": 2,
+        "Type Conversions": 1
+      },
+      "perl/exiftool/exiftool": {
+        "Compute Cores": 23,
+        "Defensive Guards": 5,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 9,
+        "Many-Argument Workhorses": 8,
+        "Parameter Forwarders": 5,
+        "Type Conversions": 4
+      }
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 11,
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 7,
+        "Type Conversions": 3
+      },
+      "perl/mojo/Makefile.PL": {},
+      "perl/mojo/Promise.pm": {
+        "Callbacks & Closures": 7,
+        "Compute Cores": 1,
+        "Defensive Guards": 6,
+        "Interface Declarations": 13,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 7,
+        "Type Conversions": 1
+      },
+      "perl/mojo/Template.pm": {
+        "Compute Cores": 4,
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 2
+      },
+      "perl/mojo/WebSocket.pm": {
+        "Compute Cores": 6,
+        "Interface Declarations": 2,
+        "Parameter Forwarders": 12,
+        "Type Conversions": 2
+      }
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": {
+        "Compute Cores": 3,
+        "Many-Argument Workhorses": 4,
+        "Parameter Forwarders": 5,
+        "Type Conversions": 1
+      },
+      "perl/spamassassin/Bayes.pm": {
+        "Compute Cores": 3,
+        "Parameter Forwarders": 5,
+        "Type Conversions": 1
+      },
+      "perl/spamassassin/HTML.pm": {
+        "Compute Cores": 16,
+        "Many-Argument Workhorses": 7,
+        "Parameter Forwarders": 5
+      },
+      "perl/spamassassin/Makefile.PL": {
+        "Compute Cores": 4,
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 17,
+        "Parameter Forwarders": 3
+      },
+      "perl/spamassassin/Message.pm": {
+        "Compute Cores": 12,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 13
+      },
+      "perl/spamassassin/Parser.pm": {
+        "Compute Cores": 19,
+        "Interface Declarations": 4,
+        "Many-Argument Workhorses": 11,
+        "Parameter Forwarders": 14,
+        "Type Conversions": 1
+      },
+      "perl/spamassassin/PerMsgStatus.pm": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 37,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 6,
+        "Many-Argument Workhorses": 9,
+        "Parameter Forwarders": 21,
+        "Type Conversions": 4
+      },
+      "perl/spamassassin/SpamAssassin.pm": {
+        "Compute Cores": 23,
+        "Defensive Guards": 2,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 27,
+        "Type Conversions": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "perl"
+}

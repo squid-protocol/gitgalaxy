@@ -1,0 +1,1126 @@
+{
+  "groups": {
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": {
+        "_checkRole@84": [
+          "_msgSender"
+        ],
+        "_checkRole@92": [
+          "hasRole"
+        ],
+        "_grantRole@181": [
+          "hasRole",
+          "_msgSender"
+        ],
+        "_revokeRole@198": [
+          "hasRole",
+          "_msgSender"
+        ],
+        "_setRoleAdmin@168": [
+          "getRoleAdmin"
+        ],
+        "getRoleAdmin@104": [],
+        "grantRole@120": [
+          "onlyRole",
+          "getRoleAdmin",
+          "_grantRole"
+        ],
+        "hasRole@76": [],
+        "onlyRole@63": [
+          "_checkRole"
+        ],
+        "renounceRole@155": [
+          "_msgSender",
+          "_revokeRole"
+        ],
+        "revokeRole@135": [
+          "onlyRole",
+          "getRoleAdmin",
+          "_revokeRole"
+        ],
+        "supportsInterface@69": [
+          "supportsInterface"
+        ]
+      },
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": {
+        "_isAuthorizedGateway@72": [
+          "gateway",
+          "controller",
+          "equal"
+        ],
+        "_processMessage@80": [
+          "wrap",
+          "decodeMode",
+          "execSingle",
+          "execBatch",
+          "execDelegateCall"
+        ],
+        "_setup@60": [
+          "IERC7786GatewaySource",
+          "supportsAttribute"
+        ],
+        "constructor@33": [
+          "_setup"
+        ],
+        "controller@46": [],
+        "gateway@38": [],
+        "reconfigure@54": [
+          "AccessRestricted",
+          "_setup"
+        ]
+      },
+      "solidity/openzeppelin/ERC2771Forwarder.sol": {
+        "_checkForwardedGas@348": [],
+        "_execute@262": [
+          "_validate",
+          "_useNonce",
+          "encodePacked",
+          "_checkForwardedGas"
+        ],
+        "_isTrustedByTarget@316": [
+          "encodeCall"
+        ],
+        "_recoverForwardRequestSigner@226": [
+          "_hashTypedDataV4",
+          "keccak256",
+          "encode",
+          "nonces",
+          "tryRecoverCalldata"
+        ],
+        "_validate@207": [
+          "_recoverForwardRequestSigner",
+          "_isTrustedByTarget"
+        ],
+        "constructor@106": [
+          "EIP712"
+        ],
+        "execute@132": [
+          "_execute"
+        ],
+        "executeBatch@168": [
+          "_execute",
+          "sendValue"
+        ],
+        "verify@117": [
+          "_validate"
+        ]
+      },
+      "solidity/openzeppelin/Governor.sol": {
+        "CLOCK_MODE@797": [],
+        "_cancel@472": [
+          "getProposalId",
+          "_validateStateBitmap",
+          "_encodeStateBitmap"
+        ],
+        "_castVote@613": [
+          "_defaultParams"
+        ],
+        "_castVote@628": [
+          "_validateStateBitmap",
+          "_encodeStateBitmap",
+          "_getVotes",
+          "proposalSnapshot",
+          "_countVote",
+          "_tallyUpdated"
+        ],
+        "_checkGovernance@215": [
+          "_executor",
+          "_msgSender",
+          "keccak256",
+          "_msgData",
+          "popFront"
+        ],
+        "_countVote@246": [],
+        "_defaultParams@267": [],
+        "_encodeStateBitmap@721": [],
+        "_executeOperations@435": [
+          "call",
+          "verifyCallResult"
+        ],
+        "_executor@666": [],
+        "_getVotes@239": [],
+        "_isValidDescriptionForProposer@757": [
+          "_unsafeReadBytesOffset",
+          "tryParseAddress"
+        ],
+        "_propose@304": [
+          "getProposalId",
+          "keccak256",
+          "state",
+          "clock",
+          "votingDelay",
+          "votingPeriod",
+          "toUint48",
+          "toUint32"
+        ],
+        "_queueOperations@379": [],
+        "_quorumReached@229": [],
+        "_tallyUpdated@259": [],
+        "_unsafeReadBytesOffset@814": [],
+        "_validateCancel@788": [
+          "state",
+          "proposalProposer"
+        ],
+        "_validateExtendedVoteSig@579": [
+          "isValidSignatureNow",
+          "_hashTypedDataV4",
+          "keccak256",
+          "encode",
+          "_useNonce"
+        ],
+        "_validateStateBitmap@731": [
+          "state",
+          "_encodeStateBitmap"
+        ],
+        "_validateVoteSig@564": [
+          "isValidSignatureNow",
+          "_hashTypedDataV4",
+          "keccak256",
+          "encode",
+          "_useNonce"
+        ],
+        "_voteSucceeded@234": [],
+        "cancel@449": [
+          "getProposalId",
+          "_msgSender",
+          "_validateCancel",
+          "_cancel"
+        ],
+        "castVote@509": [
+          "_msgSender",
+          "_castVote"
+        ],
+        "castVoteBySig@536": [
+          "_validateVoteSig",
+          "_castVote"
+        ],
+        "castVoteWithReason@515": [
+          "_msgSender",
+          "_castVote"
+        ],
+        "castVoteWithReasonAndParams@525": [
+          "_msgSender",
+          "_castVote"
+        ],
+        "castVoteWithReasonAndParamsBySig@549": [
+          "_validateExtendedVoteSig",
+          "_castVote"
+        ],
+        "clock@793": [],
+        "constructor@76": [
+          "EIP712",
+          "version"
+        ],
+        "execute@390": [
+          "getProposalId",
+          "proposalNeedsQueuing",
+          "_validateStateBitmap",
+          "_encodeStateBitmap",
+          "_executor",
+          "pushBack",
+          "keccak256",
+          "_executeOperations",
+          "empty",
+          "clear"
+        ],
+        "getProposalId@131": [
+          "hashProposal"
+        ],
+        "getVotes@495": [
+          "_getVotes",
+          "_defaultParams"
+        ],
+        "getVotesWithParams@500": [
+          "_getVotes"
+        ],
+        "hashProposal@121": [
+          "keccak256",
+          "encode"
+        ],
+        "name@99": [],
+        "onERC1155BatchReceived@696": [
+          "_executor"
+        ],
+        "onERC1155Received@685": [
+          "_executor"
+        ],
+        "onERC721Received@674": [
+          "_executor"
+        ],
+        "onlyGovernance@68": [
+          "_checkGovernance"
+        ],
+        "proposalDeadline@191": [],
+        "proposalEta@201": [],
+        "proposalNeedsQueuing@206": [],
+        "proposalProposer@196": [],
+        "proposalSnapshot@186": [],
+        "proposalThreshold@181": [],
+        "propose@274": [
+          "_msgSender",
+          "_isValidDescriptionForProposer",
+          "proposalThreshold",
+          "getVotes",
+          "clock",
+          "_propose"
+        ],
+        "queue@344": [
+          "getProposalId",
+          "_validateStateBitmap",
+          "_encodeStateBitmap",
+          "_queueOperations"
+        ],
+        "quorum@806": [],
+        "receive@83": [
+          "_executor"
+        ],
+        "relay@657": [
+          "call",
+          "verifyCallResult"
+        ],
+        "state@141": [
+          "proposalSnapshot",
+          "clock",
+          "proposalDeadline",
+          "_quorumReached",
+          "_voteSucceeded",
+          "proposalEta"
+        ],
+        "supportsInterface@90": [
+          "supportsInterface"
+        ],
+        "version@104": [],
+        "votingDelay@800": [],
+        "votingPeriod@803": []
+      },
+      "solidity/openzeppelin/Proxy.sol": {
+        "_delegate@22": [],
+        "_fallback@58": [
+          "_delegate",
+          "_implementation"
+        ],
+        "_implementation@51": [],
+        "fallback@66": [
+          "_fallback"
+        ]
+      },
+      "solidity/openzeppelin/ReentrancyGuard.sol": {
+        "_nonReentrantAfter@102": [
+          "_reentrancyGuardStorageSlot",
+          "getUint256Slot"
+        ],
+        "_nonReentrantBefore@94": [
+          "_nonReentrantBeforeView",
+          "_reentrancyGuardStorageSlot",
+          "getUint256Slot"
+        ],
+        "_nonReentrantBeforeView@88": [
+          "_reentrancyGuardEntered"
+        ],
+        "_reentrancyGuardEntered@112": [
+          "_reentrancyGuardStorageSlot",
+          "getUint256Slot"
+        ],
+        "_reentrancyGuardStorageSlot@116": [],
+        "constructor@58": [
+          "_reentrancyGuardStorageSlot",
+          "getUint256Slot"
+        ],
+        "nonReentrant@69": [
+          "_nonReentrantBefore",
+          "_nonReentrantAfter"
+        ],
+        "nonReentrantView@83": [
+          "_nonReentrantBeforeView"
+        ]
+      },
+      "solidity/openzeppelin/StorageSlot.sol": {
+        "getAddressSlot@66": [],
+        "getBooleanSlot@75": [],
+        "getBytes32Slot@84": [],
+        "getBytesSlot@129": [],
+        "getBytesSlot@138": [],
+        "getInt256Slot@102": [],
+        "getStringSlot@111": [],
+        "getStringSlot@120": [],
+        "getUint256Slot@93": []
+      }
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": {
+        "_update@50": [
+          "_update",
+          "unsafeMemoryAccess"
+        ],
+        "exists@45": [
+          "totalSupply"
+        ],
+        "totalSupply@31": [],
+        "totalSupply@38": []
+      },
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": {
+        "onERC1155BatchReceived@33": [],
+        "onERC1155Received@23": [],
+        "supportsInterface@19": [
+          "supportsInterface"
+        ]
+      },
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": {
+        "approveAndCall@120": [],
+        "approveAndCall@128": [
+          "approve",
+          "checkOnERC1363ApprovalReceived",
+          "_msgSender"
+        ],
+        "supportsInterface@43": [
+          "supportsInterface"
+        ],
+        "transferAndCall@59": [],
+        "transferAndCall@67": [
+          "transfer",
+          "checkOnERC1363TransferReceived",
+          "_msgSender"
+        ],
+        "transferFromAndCall@87": [],
+        "transferFromAndCall@95": [
+          "transferFrom",
+          "checkOnERC1363TransferReceived",
+          "_msgSender"
+        ]
+      },
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": {
+        "_update@30": [
+          "_update"
+        ]
+      },
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": {
+        "decimals@25": [],
+        "name@15": [],
+        "symbol@20": []
+      },
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": {
+        "_approve@170": [],
+        "_burn@123": [
+          "_update"
+        ],
+        "_mint@89": [
+          "_update"
+        ],
+        "_setOperator@194": [],
+        "_spendAllowance@213": [
+          "allowance"
+        ],
+        "_transfer@105": [
+          "_update"
+        ],
+        "_update@137": [
+          "_msgSender"
+        ],
+        "allowance@39": [],
+        "approve@49": [
+          "_approve",
+          "_msgSender"
+        ],
+        "balanceOf@34": [],
+        "isOperator@44": [],
+        "setOperator@55": [
+          "_setOperator",
+          "_msgSender"
+        ],
+        "supportsInterface@29": [
+          "supportsInterface"
+        ],
+        "transfer@61": [
+          "_transfer",
+          "_msgSender"
+        ],
+        "transferFrom@67": [
+          "_msgSender",
+          "isOperator",
+          "_spendAllowance",
+          "_transfer"
+        ]
+      },
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": {
+        "burn@21": [
+          "_update",
+          "_msgSender"
+        ]
+      },
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": {
+        "supportsInterface@23": [
+          "supportsInterface"
+        ]
+      },
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": {
+        "name@16": [],
+        "symbol@21": [],
+        "tokenURI@26": []
+      },
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": {
+        "_deleteDefaultRoyalty@108": [],
+        "_feeDenominator@80": [],
+        "_resetTokenRoyalty@136": [],
+        "_setDefaultRoyalty@92": [
+          "_feeDenominator",
+          "RoyaltyInfo"
+        ],
+        "_setTokenRoyalty@120": [
+          "_feeDenominator",
+          "RoyaltyInfo"
+        ],
+        "royaltyInfo@57": [
+          "_feeDenominator"
+        ],
+        "supportsInterface@52": [
+          "supportsInterface"
+        ]
+      }
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": {
+        "changeProxyAdmin@181": [],
+        "delegationAndImplementationOf@71": [
+          "delegationOf",
+          "isEIP7702Proxy"
+        ],
+        "delegationOf@59": [],
+        "deployProxy@132": [
+          "proxyInitCode"
+        ],
+        "deployProxyDeterministic@148": [
+          "proxyInitCode"
+        ],
+        "implementationOf@91": [
+          "isEIP7702Proxy",
+          "delegationOf"
+        ],
+        "isEIP7702Proxy@104": [],
+        "proxyAdmin@166": [],
+        "proxyInitCode@119": [
+          "encodePacked"
+        ],
+        "requestProxyDelegationInitialization@232": [],
+        "upgradeProxy@195": [],
+        "upgradeProxyDelegation@218": []
+      },
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": {
+        "_checkOwnerOrRoles@116": [],
+        "_checkRoles@98": [],
+        "_checkRolesOrOwner@138": [],
+        "_grantRoles@87": [
+          "_updateRoles"
+        ],
+        "_ordinalsFromRoles@176": [],
+        "_removeRoles@93": [
+          "_updateRoles"
+        ],
+        "_rolesFromOrdinals@161": [],
+        "_setRoles@49": [],
+        "_updateRoles@64": [],
+        "grantRoles@207": [
+          "_grantRoles"
+        ],
+        "hasAllRoles@245": [
+          "rolesOf"
+        ],
+        "hasAnyRole@240": [
+          "rolesOf"
+        ],
+        "onlyOwnerOrRoles@261": [
+          "_checkOwnerOrRoles"
+        ],
+        "onlyRoles@254": [
+          "_checkRoles"
+        ],
+        "onlyRolesOrOwner@268": [
+          "_checkRolesOrOwner"
+        ],
+        "renounceRoles@219": [
+          "_removeRoles"
+        ],
+        "revokeRoles@213": [
+          "_removeRoles"
+        ],
+        "rolesOf@228": []
+      },
+      "solidity/solady_utils/src_utils_Base58.sol": {
+        "decode@116": [],
+        "decodeWord@177": [],
+        "encode@20": [],
+        "encodeWord@84": []
+      },
+      "solidity/solady_utils/src_utils_ECDSA.sol": {
+        "canonicalHash@336": [],
+        "canonicalHash@403": [],
+        "canonicalHash@417": [],
+        "canonicalHashCalldata@368": [],
+        "emptySignature@437": [],
+        "recover@116": [],
+        "recover@137": [],
+        "recover@51": [],
+        "recoverCalldata@81": [],
+        "toEthSignedMessageHash@286": [],
+        "toEthSignedMessageHash@300": [],
+        "tryRecover@171": [],
+        "tryRecover@236": [],
+        "tryRecover@258": [],
+        "tryRecoverCalldata@203": []
+      },
+      "solidity/solady_utils/src_utils_Initializable.sol": {
+        "_checkInitializing@141": [
+          "_initializableSlot"
+        ],
+        "_disableInitializers@159": [
+          "_initializableSlot"
+        ],
+        "_getInitializedVersion@180": [
+          "_initializableSlot"
+        ],
+        "_initializableSlot@57": [],
+        "_isInitializing@189": [
+          "_initializableSlot"
+        ],
+        "constructor@46": [
+          "_initializableSlot"
+        ],
+        "initializer@71": [
+          "_initializableSlot"
+        ],
+        "onlyInitializing@135": [
+          "_checkInitializing"
+        ],
+        "reinitializer@107": [
+          "_initializableSlot"
+        ]
+      },
+      "solidity/solady_utils/src_utils_LibRLP.sol": {
+        "_updateTail@382": [],
+        "computeAddress@46": [],
+        "encode@187": [],
+        "encode@289": [],
+        "encode@316": [],
+        "encode@329": [],
+        "encode@340": [],
+        "encodeAddress@206": [
+          "add",
+          "mstore",
+          "shl",
+          "mstore8"
+        ],
+        "encodeBytes@211": [
+          "add",
+          "mload",
+          "iszero",
+          "gt",
+          "and",
+          "eq",
+          "lt",
+          "byte",
+          "mstore8",
+          "mstore",
+          "returndatacopy",
+          "returndatasize",
+          "shr",
+          "shl",
+          "sub",
+          "or"
+        ],
+        "encodeList@239": [
+          "iszero",
+          "mload",
+          "mstore8",
+          "add",
+          "and",
+          "byte",
+          "gt",
+          "encodeUint",
+          "shr",
+          "eq",
+          "encodeBytes",
+          "encodeAddress",
+          "sub",
+          "mstore"
+        ],
+        "encodeUint@190": [
+          "add",
+          "iszero",
+          "gt",
+          "mstore8",
+          "or",
+          "shl",
+          "lt",
+          "shr",
+          "mstore",
+          "mload",
+          "xor"
+        ],
+        "p@101": [],
+        "p@104": [],
+        "p@109": [],
+        "p@114": [],
+        "p@119": [],
+        "p@124": [],
+        "p@129": [
+          "_updateTail"
+        ],
+        "p@147": [
+          "_updateTail"
+        ],
+        "p@157": [
+          "_updateTail"
+        ],
+        "p@167": [
+          "_updateTail"
+        ],
+        "p@177": [
+          "_updateTail"
+        ]
+      },
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": {
+        "_ptr@207": [],
+        "_ptr@217": [],
+        "_string@139": [],
+        "_uint@189": [],
+        "min@146": [
+          "xor",
+          "mul",
+          "lt"
+        ],
+        "readDecimals@111": [
+          "_uint",
+          "_ptr"
+        ],
+        "readDecimals@116": [
+          "_uint",
+          "_ptr"
+        ],
+        "readName@35": [
+          "_string",
+          "_ptr"
+        ],
+        "readName@40": [
+          "_string",
+          "_ptr"
+        ],
+        "readName@45": [
+          "_string",
+          "_ptr"
+        ],
+        "readString@74": [
+          "_string",
+          "_ptr"
+        ],
+        "readString@80": [
+          "_string",
+          "_ptr"
+        ],
+        "readString@90": [
+          "_string",
+          "_ptr"
+        ],
+        "readSymbol@54": [
+          "_string",
+          "_ptr"
+        ],
+        "readSymbol@59": [
+          "_string",
+          "_ptr"
+        ],
+        "readSymbol@64": [
+          "_string",
+          "_ptr"
+        ],
+        "readUint@121": [
+          "_uint",
+          "_ptr"
+        ],
+        "readUint@126": [
+          "_uint",
+          "_ptr"
+        ]
+      },
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": {
+        "_revertOverflow@664": [],
+        "toInt104@307": [
+          "_revertOverflow"
+        ],
+        "toInt104@535": [
+          "_revertOverflow"
+        ],
+        "toInt112@315": [
+          "_revertOverflow"
+        ],
+        "toInt112@541": [
+          "_revertOverflow"
+        ],
+        "toInt120@323": [
+          "_revertOverflow"
+        ],
+        "toInt120@547": [
+          "_revertOverflow"
+        ],
+        "toInt128@331": [
+          "_revertOverflow"
+        ],
+        "toInt128@553": [
+          "_revertOverflow"
+        ],
+        "toInt136@339": [
+          "_revertOverflow"
+        ],
+        "toInt136@559": [
+          "_revertOverflow"
+        ],
+        "toInt144@347": [
+          "_revertOverflow"
+        ],
+        "toInt144@565": [
+          "_revertOverflow"
+        ],
+        "toInt152@355": [
+          "_revertOverflow"
+        ],
+        "toInt152@571": [
+          "_revertOverflow"
+        ],
+        "toInt160@363": [
+          "_revertOverflow"
+        ],
+        "toInt160@577": [
+          "_revertOverflow"
+        ],
+        "toInt168@371": [
+          "_revertOverflow"
+        ],
+        "toInt168@583": [
+          "_revertOverflow"
+        ],
+        "toInt16@219": [
+          "_revertOverflow"
+        ],
+        "toInt16@469": [
+          "_revertOverflow"
+        ],
+        "toInt176@379": [
+          "_revertOverflow"
+        ],
+        "toInt176@589": [
+          "_revertOverflow"
+        ],
+        "toInt184@387": [
+          "_revertOverflow"
+        ],
+        "toInt184@595": [
+          "_revertOverflow"
+        ],
+        "toInt192@395": [
+          "_revertOverflow"
+        ],
+        "toInt192@601": [
+          "_revertOverflow"
+        ],
+        "toInt200@403": [
+          "_revertOverflow"
+        ],
+        "toInt200@607": [
+          "_revertOverflow"
+        ],
+        "toInt208@411": [
+          "_revertOverflow"
+        ],
+        "toInt208@613": [
+          "_revertOverflow"
+        ],
+        "toInt216@419": [
+          "_revertOverflow"
+        ],
+        "toInt216@619": [
+          "_revertOverflow"
+        ],
+        "toInt224@427": [
+          "_revertOverflow"
+        ],
+        "toInt224@625": [
+          "_revertOverflow"
+        ],
+        "toInt232@435": [
+          "_revertOverflow"
+        ],
+        "toInt232@631": [
+          "_revertOverflow"
+        ],
+        "toInt240@443": [
+          "_revertOverflow"
+        ],
+        "toInt240@637": [
+          "_revertOverflow"
+        ],
+        "toInt248@451": [
+          "_revertOverflow"
+        ],
+        "toInt248@643": [
+          "_revertOverflow"
+        ],
+        "toInt24@227": [
+          "_revertOverflow"
+        ],
+        "toInt24@475": [
+          "_revertOverflow"
+        ],
+        "toInt256@649": [
+          "_revertOverflow"
+        ],
+        "toInt32@235": [
+          "_revertOverflow"
+        ],
+        "toInt32@481": [
+          "_revertOverflow"
+        ],
+        "toInt40@243": [
+          "_revertOverflow"
+        ],
+        "toInt40@487": [
+          "_revertOverflow"
+        ],
+        "toInt48@251": [
+          "_revertOverflow"
+        ],
+        "toInt48@493": [
+          "_revertOverflow"
+        ],
+        "toInt56@259": [
+          "_revertOverflow"
+        ],
+        "toInt56@499": [
+          "_revertOverflow"
+        ],
+        "toInt64@267": [
+          "_revertOverflow"
+        ],
+        "toInt64@505": [
+          "_revertOverflow"
+        ],
+        "toInt72@275": [
+          "_revertOverflow"
+        ],
+        "toInt72@511": [
+          "_revertOverflow"
+        ],
+        "toInt80@283": [
+          "_revertOverflow"
+        ],
+        "toInt80@517": [
+          "_revertOverflow"
+        ],
+        "toInt88@291": [
+          "_revertOverflow"
+        ],
+        "toInt88@523": [
+          "_revertOverflow"
+        ],
+        "toInt8@211": [
+          "_revertOverflow"
+        ],
+        "toInt8@463": [
+          "_revertOverflow"
+        ],
+        "toInt96@299": [
+          "_revertOverflow"
+        ],
+        "toInt96@529": [
+          "_revertOverflow"
+        ],
+        "toUint104@93": [
+          "_revertOverflow"
+        ],
+        "toUint112@99": [
+          "_revertOverflow"
+        ],
+        "toUint120@105": [
+          "_revertOverflow"
+        ],
+        "toUint128@111": [
+          "_revertOverflow"
+        ],
+        "toUint136@117": [
+          "_revertOverflow"
+        ],
+        "toUint144@123": [
+          "_revertOverflow"
+        ],
+        "toUint152@129": [
+          "_revertOverflow"
+        ],
+        "toUint160@135": [
+          "_revertOverflow"
+        ],
+        "toUint168@141": [
+          "_revertOverflow"
+        ],
+        "toUint16@27": [
+          "_revertOverflow"
+        ],
+        "toUint176@147": [
+          "_revertOverflow"
+        ],
+        "toUint184@153": [
+          "_revertOverflow"
+        ],
+        "toUint192@159": [
+          "_revertOverflow"
+        ],
+        "toUint200@165": [
+          "_revertOverflow"
+        ],
+        "toUint208@171": [
+          "_revertOverflow"
+        ],
+        "toUint216@177": [
+          "_revertOverflow"
+        ],
+        "toUint224@183": [
+          "_revertOverflow"
+        ],
+        "toUint232@189": [
+          "_revertOverflow"
+        ],
+        "toUint240@195": [
+          "_revertOverflow"
+        ],
+        "toUint248@201": [
+          "_revertOverflow"
+        ],
+        "toUint24@33": [
+          "_revertOverflow"
+        ],
+        "toUint256@655": [
+          "_revertOverflow"
+        ],
+        "toUint32@39": [
+          "_revertOverflow"
+        ],
+        "toUint40@45": [
+          "_revertOverflow"
+        ],
+        "toUint48@51": [
+          "_revertOverflow"
+        ],
+        "toUint56@57": [
+          "_revertOverflow"
+        ],
+        "toUint64@63": [
+          "_revertOverflow"
+        ],
+        "toUint72@69": [
+          "_revertOverflow"
+        ],
+        "toUint80@75": [
+          "_revertOverflow"
+        ],
+        "toUint88@81": [
+          "_revertOverflow"
+        ],
+        "toUint8@21": [
+          "_revertOverflow"
+        ],
+        "toUint96@87": [
+          "_revertOverflow"
+        ]
+      },
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": {
+        "_updateTail@373": [],
+        "computeAddress@46": [],
+        "encode@187": [],
+        "encode@284": [],
+        "encode@307": [],
+        "encode@320": [],
+        "encode@331": [],
+        "encodeAddress@201": [
+          "add",
+          "mstore",
+          "shl",
+          "mstore8"
+        ],
+        "encodeBytes@206": [
+          "add",
+          "mload",
+          "iszero",
+          "gt",
+          "and",
+          "eq",
+          "lt",
+          "byte",
+          "mstore8",
+          "mstore",
+          "returndatacopy",
+          "returndatasize",
+          "shr",
+          "sub",
+          "clz",
+          "shl",
+          "or"
+        ],
+        "encodeList@234": [
+          "iszero",
+          "mload",
+          "mstore8",
+          "add",
+          "and",
+          "byte",
+          "gt",
+          "encodeUint",
+          "shr",
+          "eq",
+          "encodeBytes",
+          "encodeAddress",
+          "sub",
+          "mstore"
+        ],
+        "encodeUint@190": [
+          "add",
+          "iszero",
+          "gt",
+          "mstore8",
+          "or",
+          "shl",
+          "shr",
+          "clz",
+          "sub",
+          "mstore"
+        ],
+        "p@101": [],
+        "p@104": [],
+        "p@109": [],
+        "p@114": [],
+        "p@119": [],
+        "p@124": [],
+        "p@129": [
+          "_updateTail"
+        ],
+        "p@147": [
+          "_updateTail"
+        ],
+        "p@157": [
+          "_updateTail"
+        ],
+        "p@167": [
+          "_updateTail"
+        ],
+        "p@177": [
+          "_updateTail"
+        ]
+      },
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": {
+        "constructor@36": [],
+        "fallback@47": []
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "solidity"
+}

@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "scheme/racket": {
+      "scheme/racket/cpnanopass.ss": 1218,
+      "scheme/racket/eval.c": 2447,
+      "scheme/racket/fun.c": 6117,
+      "scheme/racket/io.ss": 309,
+      "scheme/racket/schemify.rkt": 9,
+      "scheme/racket/thread.rkt": 13
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": 4,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": 7
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "scheme"
+}

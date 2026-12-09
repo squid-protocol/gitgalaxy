@@ -1,0 +1,25 @@
+{
+  "items": {
+    "embedded_python/SOURCES.md": "ff111c6ac112",
+    "embedded_python/meow_turtle/actuators.py": "f943332cdd08",
+    "embedded_python/meow_turtle/app.py": "306593607ca8",
+    "embedded_python/meow_turtle/bldc_driver.py": "345aaa38437b",
+    "embedded_python/meow_turtle/boot.py": "2797e8640b11",
+    "embedded_python/meow_turtle/diagnostics.py": "8dcd5547a7b5",
+    "embedded_python/meow_turtle/logging.py": "873c8c6933a9",
+    "embedded_python/meow_turtle/meowprotocol.py": "80b58c44e8f7",
+    "embedded_python/meow_turtle/mpu6050.py": "7d4323672fb2",
+    "embedded_python/meow_turtle/ota.py": "3d6b4b238e1c",
+    "embedded_python/meow_turtle/pio_programs.py": "95338bac9ae2",
+    "embedded_python/meow_turtle/sensors.py": "3262063ee53e",
+    "embedded_python/meow_turtle/tester.py": "7fb466d69d9a",
+    "embedded_python/meow_turtle/tsl2591.py": "a1eb1ed7a474",
+    "embedded_python/meow_turtle/vibration_driver.py": "66fb972b5944"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "embedded_python"
+}

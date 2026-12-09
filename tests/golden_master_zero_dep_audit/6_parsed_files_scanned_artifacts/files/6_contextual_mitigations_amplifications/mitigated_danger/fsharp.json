@@ -1,0 +1,13 @@
+{
+  "groups": {
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/HttpContextExtensions.fs": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Danger"
+  ],
+  "shard": "fsharp"
+}

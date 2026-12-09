@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "nix": {
+      "nix/SOURCES.md": "Markdown"
+    },
+    "nix/angular_nix": {
+      "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": "Nix",
+      "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": "Nix",
+      "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": "Nix",
+      "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": "Nix",
+      "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": "Nix",
+      "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": "Nix",
+      "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": "Nix"
+    },
+    "nix/bun": {
+      "nix/bun/LICENSE.md": "Markdown",
+      "nix/bun/flake.nix": "Nix",
+      "nix/bun/shell.nix": "Nix"
+    },
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": "Zig",
+      "nix/ghostty/default.nix": "Nix",
+      "nix/ghostty/flake.nix": "Nix",
+      "nix/ghostty/shell.nix": "Nix"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "nix"
+}

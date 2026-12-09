@@ -1,0 +1,38 @@
+{
+  "items": {
+    "erlang/cowboy_http_server/cowboy.erl": "54ac041eb26e",
+    "erlang/cowboy_http_server/cowboy_app.erl": "e907cf6256a2",
+    "erlang/cowboy_http_server/cowboy_children.erl": "39be147a883c",
+    "erlang/cowboy_http_server/cowboy_clear.erl": "ea76e183ee45",
+    "erlang/cowboy_http_server/cowboy_clock.erl": "5343f2365432",
+    "erlang/cowboy_http_server/cowboy_compress_h.erl": "1ddce21214df",
+    "erlang/cowboy_http_server/cowboy_constraints.erl": "4539646b2d49",
+    "erlang/cowboy_http_server/cowboy_decompress_h.erl": "378979476bd1",
+    "erlang/cowboy_http_server/cowboy_handler.erl": "3ef3360a897a",
+    "erlang/cowboy_http_server/cowboy_http3.erl": "e2f072e81192",
+    "erlang/cowboy_http_server/cowboy_loop.erl": "719abfbd8262",
+    "erlang/cowboy_http_server/cowboy_metrics_h.erl": "18e87e753d12",
+    "erlang/cowboy_http_server/cowboy_middleware.erl": "3358249cf574",
+    "erlang/cowboy_http_server/cowboy_quicer.erl": "63d496565e7f",
+    "erlang/cowboy_http_server/cowboy_req.erl": "b7abe05ecb01",
+    "erlang/cowboy_http_server/cowboy_router.erl": "deed203f5e18",
+    "erlang/ranch_socket_pool/ranch.erl": "dbb1d65d19e3",
+    "erlang/ranch_socket_pool/ranch_acceptor.erl": "008f676fc192",
+    "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": "c684fb977322",
+    "erlang/ranch_socket_pool/ranch_app.erl": "b9314e07a6d0",
+    "erlang/ranch_socket_pool/ranch_conns_sup.erl": "8a57d56cae6a",
+    "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": "b7f0358956a8",
+    "erlang/ranch_socket_pool/ranch_crc32c.erl": "dab382e77fba",
+    "erlang/ranch_socket_pool/ranch_embedded_sup.erl": "7ca016042c0e",
+    "erlang/ranch_socket_pool/ranch_listener_sup.erl": "b44d31df88fd",
+    "erlang/ranch_socket_pool/ranch_protocol.erl": "afd76302f0e3",
+    "erlang/ranch_socket_pool/ranch_proxy_header.erl": "92882bf01002",
+    "erlang/ranch_socket_pool/ranch_server.erl": "4a9a906015f2"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "erlang"
+}

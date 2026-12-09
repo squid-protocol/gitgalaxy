@@ -1,0 +1,85 @@
+{
+  "items": {
+    "dart": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "dart/dart_sdk_analyzer": {
+      "avg_exposures": {
+        "api_exposure": 2.21,
+        "churn": 0.0,
+        "cognitive_load": 18.19,
+        "concurrency": 8.33,
+        "dead_code": 0.94,
+        "documentation": 33.07,
+        "safety_score": 32.76,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 42.07,
+        "tech_debt": 56.24,
+        "verification": 15.35
+      },
+      "file_count": 12,
+      "total_mass": 1160.1
+    },
+    "dart/dart_sdk_language_tests": {
+      "avg_exposures": {
+        "api_exposure": 5.61,
+        "churn": 0.0,
+        "cognitive_load": 13.7,
+        "concurrency": 8.33,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 24.66,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 22.37,
+        "tech_debt": 57.56,
+        "verification": 0.0
+      },
+      "file_count": 12,
+      "total_mass": 419.74
+    },
+    "dart/flutter": {
+      "avg_exposures": {
+        "api_exposure": 3.12,
+        "churn": 0.0,
+        "cognitive_load": 24.4,
+        "concurrency": 10.67,
+        "dead_code": 0.72,
+        "documentation": 43.97,
+        "safety_score": 36.45,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 85.52,
+        "tech_debt": 36.99,
+        "verification": 13.53
+      },
+      "file_count": 7,
+      "total_mass": 16778.1
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "dart"
+}

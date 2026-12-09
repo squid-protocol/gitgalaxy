@@ -1,0 +1,133 @@
+{
+  "groups": {
+    "yaml": {
+      "yaml/SOURCES.md": {}
+    },
+    "yaml/ansible": {
+      "yaml/ansible/COPYING": {}
+    },
+    "yaml/ansible/blocks": {
+      "yaml/ansible/blocks/block_fail_tasks.yml": {},
+      "yaml/ansible/blocks/block_in_rescue.yml": {}
+    },
+    "yaml/ansible/include_import_tasks/tasks": {
+      "yaml/ansible/include_import_tasks/tasks/test_include_dupe_loop.yml": {},
+      "yaml/ansible/include_import_tasks/tasks/test_recursion.yml": {}
+    },
+    "yaml/ansible/yaml_parsing": {
+      "yaml/ansible/yaml_parsing/playbook.yml": {}
+    },
+    "yaml/ansible/yaml_parsing/tasks": {
+      "yaml/ansible/yaml_parsing/tasks/main.yml": {},
+      "yaml/ansible/yaml_parsing/tasks/unsafe.yml": {}
+    },
+    "yaml/black_action": {
+      "yaml/black_action/action.yml": {
+        "I/O & Config Routines": 1
+      }
+    },
+    "yaml/grafana_compose": {
+      "yaml/grafana_compose/docker_ha-test-unified-alerting_docker-compose.yaml": {},
+      "yaml/grafana_compose/frontend-service_docker-compose.yaml": {},
+      "yaml/grafana_compose/local_cdn_docker-compose.yaml": {}
+    },
+    "yaml/moby_workflows": {
+      "yaml/moby_workflows/arm64.yml": {
+        "I/O & Config Routines": 11
+      },
+      "yaml/moby_workflows/bin-image.yml": {},
+      "yaml/moby_workflows/buildkit.yml": {
+        "I/O & Config Routines": 17
+      },
+      "yaml/moby_workflows/ci.yml": {
+        "I/O & Config Routines": 7
+      },
+      "yaml/moby_workflows/codeql.yml": {},
+      "yaml/moby_workflows/labeler.yml": {},
+      "yaml/moby_workflows/test.yml": {
+        "I/O & Config Routines": 11,
+        "State Mutators": 1
+      },
+      "yaml/moby_workflows/validate-pr.yml": {
+        "I/O & Config Routines": 5
+      },
+      "yaml/moby_workflows/vm.yml": {},
+      "yaml/moby_workflows/windows-2022.yml": {
+        "Compute Cores": 1
+      },
+      "yaml/moby_workflows/windows-2025.yml": {
+        "Compute Cores": 1
+      }
+    },
+    "yaml/serenity_composite_actions": {
+      "yaml/serenity_composite_actions/cache-restore_action.yml": {
+        "I/O & Config Routines": 5
+      },
+      "yaml/serenity_composite_actions/cache-save_action.yml": {
+        "I/O & Config Routines": 4
+      },
+      "yaml/serenity_composite_actions/setup_action.yml": {
+        "I/O & Config Routines": 7
+      }
+    },
+    "yaml/sqlmap_openapi": {
+      "yaml/sqlmap_openapi/sqlmapapi.yaml": {}
+    },
+    "yaml/vscode_workflows": {
+      "yaml/vscode_workflows/LICENSE.txt": {},
+      "yaml/vscode_workflows/api-proposal-version-check.yml": {
+        "I/O & Config Routines": 7
+      },
+      "yaml/vscode_workflows/copilot-setup-steps.yml": {
+        "I/O & Config Routines": 9,
+        "Interface Declarations": 1
+      },
+      "yaml/vscode_workflows/monaco-editor.yml": {
+        "I/O & Config Routines": 13
+      },
+      "yaml/vscode_workflows/no-engineering-system-changes.yml": {
+        "I/O & Config Routines": 5
+      },
+      "yaml/vscode_workflows/pr-darwin-test.yml": {
+        "I/O & Config Routines": 22,
+        "Interface Declarations": 1
+      },
+      "yaml/vscode_workflows/pr-linux-cli-test.yml": {
+        "I/O & Config Routines": 5
+      },
+      "yaml/vscode_workflows/pr-linux-test.yml": {
+        "I/O & Config Routines": 24,
+        "Interface Declarations": 1
+      },
+      "yaml/vscode_workflows/pr-node-modules.yml": {
+        "I/O & Config Routines": 16,
+        "Interface Declarations": 1
+      },
+      "yaml/vscode_workflows/pr-win32-test.yml": {
+        "I/O & Config Routines": 24,
+        "Interface Declarations": 1
+      },
+      "yaml/vscode_workflows/pr.yml": {
+        "I/O & Config Routines": 7,
+        "Interface Declarations": 1
+      },
+      "yaml/vscode_workflows/screenshot-test.yml": {
+        "I/O & Config Routines": 8,
+        "Interface Declarations": 1
+      },
+      "yaml/vscode_workflows/sessions-e2e.yml": {
+        "I/O & Config Routines": 6,
+        "Interface Declarations": 1
+      },
+      "yaml/vscode_workflows/telemetry.yml": {
+        "Interface Declarations": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "yaml"
+}

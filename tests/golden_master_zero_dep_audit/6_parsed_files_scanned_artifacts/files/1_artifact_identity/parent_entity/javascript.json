@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": "EventDispatcher",
+      "javascript/threejs/GLTFLoader.js": "Loader, Interpolant, GLTFCubicSplineInterpolant"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Parent Entity"
+  ],
+  "shard": "javascript"
+}

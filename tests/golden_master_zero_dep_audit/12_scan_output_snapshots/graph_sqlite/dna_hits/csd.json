@@ -1,0 +1,20 @@
+{
+  "items": {
+    "csd/SOURCES.md": "ff111c6ac112",
+    "csd/carddemo/CARDDEMO.CSD": "3ce7aa2afcff",
+    "csd/carddemo/CRDDEMO2.csd": "8bb3a2766b20",
+    "csd/carddemo/CRDDEMOD.csd": "c136729094d8",
+    "csd/carddemo/CRDDEMOM.csd": "0ddb4310109d",
+    "csd/carddemo/PROVENANCE.md": "ff111c6ac112",
+    "csd/cbsa/BANK.csd": "bb29b4b8d1bf",
+    "csd/cbsa/PROVENANCE.md": "ff111c6ac112",
+    "csd/z_sms_gateway/PROVENANCE.md": "ff111c6ac112",
+    "csd/z_sms_gateway/ZSMSCSD.csd": "b0f2cf014660"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "csd"
+}

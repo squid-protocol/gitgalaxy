@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "fortran/fpm_fortran": {
+      "fortran/fpm_fortran/src_fpm_environment.f90": 2
+    },
+    "fortran/stdlib_fortran": {
+      "fortran/stdlib_fortran/src_system_stdlib_load_library.f90": 1
+    },
+    "fortran/wrf": {
+      "fortran/wrf/module_configure.F": 2,
+      "fortran/wrf/module_domain.F": 5,
+      "fortran/wrf/module_initialize_real.F": 13,
+      "fortran/wrf/module_physics_init.F": 2,
+      "fortran/wrf/wrf_timeseries.F": 3
+    },
+    "fortran/wrf_physics": {
+      "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F": 4
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Manual Memory Allocation (Weighted View)"
+  ],
+  "shard": "fortran"
+}

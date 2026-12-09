@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": "file_cluster_0",
+      "nim/nim_stdlib/async.nim": "file_cluster_2",
+      "nim/nim_stdlib/asyncfile.nim": "file_cluster_6",
+      "nim/nim_stdlib/asyncfutures.nim": "file_cluster_0",
+      "nim/nim_stdlib/asynchttpserver.nim": "file_cluster_16",
+      "nim/nim_stdlib/asyncmacro.nim": "file_cluster_4",
+      "nim/nim_stdlib/asyncnet.nim": "file_cluster_12",
+      "nim/nim_stdlib/asyncstreams.nim": "file_cluster_0",
+      "nim/nim_stdlib/base64.nim": "file_cluster_4",
+      "nim/nim_stdlib/bitops.nim": "file_cluster_0",
+      "nim/nim_stdlib/browsers.nim": "file_cluster_16",
+      "nim/nim_stdlib/cgi.nim": "file_cluster_11",
+      "nim/nim_stdlib/collections_chains.nim": "file_cluster_9",
+      "nim/nim_stdlib/collections_critbits.nim": "file_cluster_0",
+      "nim/nim_stdlib/collections_deques.nim": "file_cluster_5",
+      "nim/nim_stdlib/collections_hashcommon.nim": "file_cluster_16",
+      "nim/nim_stdlib/collections_heapqueue.nim": "file_cluster_0",
+      "nim/nim_stdlib/collections_intsets.nim": "file_cluster_13",
+      "nim/nim_stdlib/collections_lists.nim": "file_cluster_0",
+      "nim/nim_stdlib/collections_rtarrays.nim": "file_cluster_5",
+      "nim/nim_stdlib/collections_sequtils.nim": "file_cluster_0",
+      "nim/nim_stdlib/collections_setimpl.nim": "file_cluster_16",
+      "nim/nim_stdlib/collections_sets.nim": "file_cluster_0",
+      "nim/nim_stdlib/collections_sharedlist.nim": "file_cluster_5",
+      "nim/nim_stdlib/collections_sharedtables.nim": "file_cluster_0",
+      "nim/nim_stdlib/collections_tableimpl.nim": "file_cluster_16",
+      "nim/nim_stdlib/colors.nim": "file_cluster_16",
+      "nim/nim_stdlib/complex.nim": "file_cluster_0",
+      "nim/nim_stdlib/concurrency_atomics.nim": "file_cluster_5",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "file_cluster_12",
+      "nim/nim_stdlib/copying.txt": "Static: Literature & Documentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "nim"
+}

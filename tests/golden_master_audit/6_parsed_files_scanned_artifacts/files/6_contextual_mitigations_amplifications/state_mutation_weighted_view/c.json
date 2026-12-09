@@ -1,0 +1,43 @@
+{
+  "groups": {
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": 59
+    },
+    "c/cpython": {
+      "c/cpython/ceval.c": 832,
+      "c/cpython/compile.c": 478,
+      "c/cpython/dictobject.c": 1782,
+      "c/cpython/frameobject.c": 438,
+      "c/cpython/gc.c": 455,
+      "c/cpython/object.c": 460,
+      "c/cpython/typeobject.c": 2381
+    },
+    "c/doom": {
+      "c/doom/d_main.c": 450,
+      "c/doom/i_system.c": 10,
+      "c/doom/m_fixed.c": 4,
+      "c/doom/p_mobj.c": 521,
+      "c/doom/r_bsp.c": 232,
+      "c/doom/w_wad.c": 226,
+      "c/doom/z_zone.c": 191
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": 764,
+      "c/micropython/emitnative.c": 335,
+      "c/micropython/gc.c": 379,
+      "c/micropython/objtype.c": 275,
+      "c/micropython/vfs.c": 135,
+      "c/micropython/vm.c": 361
+    },
+    "c/sqlite": {
+      "c/sqlite/lemon.c": 4967,
+      "c/sqlite/parse.y": 850
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "c"
+}

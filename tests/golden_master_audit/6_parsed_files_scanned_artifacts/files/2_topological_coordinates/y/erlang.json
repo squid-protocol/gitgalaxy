@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "erlang": {
+      "erlang/SOURCES.md": -33.93
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": 59.32,
+      "erlang/cowboy_http_server/cowboy_app.erl": 9.43,
+      "erlang/cowboy_http_server/cowboy_children.erl": 188.26,
+      "erlang/cowboy_http_server/cowboy_clear.erl": 221.59,
+      "erlang/cowboy_http_server/cowboy_clock.erl": 157.56,
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": -13.79,
+      "erlang/cowboy_http_server/cowboy_constraints.erl": 52.57,
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": 144.4,
+      "erlang/cowboy_http_server/cowboy_handler.erl": 88.09,
+      "erlang/cowboy_http_server/cowboy_http3.erl": 105.89,
+      "erlang/cowboy_http_server/cowboy_loop.erl": -11.74,
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": 235.08,
+      "erlang/cowboy_http_server/cowboy_middleware.erl": 232.03,
+      "erlang/cowboy_http_server/cowboy_quicer.erl": 82.85,
+      "erlang/cowboy_http_server/cowboy_req.erl": 93.98,
+      "erlang/cowboy_http_server/cowboy_router.erl": 164.08
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": -14.64,
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": 34.33,
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": -24.78,
+      "erlang/ranch_socket_pool/ranch_app.erl": 16.68,
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 42.34,
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 30.61,
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": -13.67,
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 51.93,
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": -59.47,
+      "erlang/ranch_socket_pool/ranch_protocol.erl": -19.85,
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": -45.66,
+      "erlang/ranch_socket_pool/ranch_server.erl": 23.66
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "erlang"
+}

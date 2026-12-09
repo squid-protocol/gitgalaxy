@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": "Markdown"
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": "Plaintext",
+      "yacc/freebsd/config.y": "Yacc",
+      "yacc/freebsd/jailparse.y": "Yacc"
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": "Plaintext",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "Yacc",
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "Yacc",
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "Yacc",
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": "Yacc",
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "Yacc",
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "Yacc",
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "Yacc",
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "Yacc",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "Yacc",
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "Yacc",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "Yacc",
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "Yacc"
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": "Plaintext",
+      "yacc/gnucobol_cobc/cobc_pplex.l": "Yacc",
+      "yacc/gnucobol_cobc/cobc_ppparse.y": "Yacc",
+      "yacc/gnucobol_cobc/cobc_scanner.l": "Yacc"
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "Yacc",
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": "Yacc",
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "Yacc"
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": "Markdown",
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "Yacc",
+      "yacc/sqlite_lemon/test_lemon-test01.y": "Yacc"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "yacc"
+}

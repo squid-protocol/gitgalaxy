@@ -1,0 +1,12 @@
+{
+  "items": {
+    "xml/powertoys/App.xaml.cs": "7690243607b0",
+    "xml/powertoys/MainWindow.xaml.cs": "7826d9bd83e2"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "xml"
+}

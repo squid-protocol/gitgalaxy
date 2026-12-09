@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "nix": {
+      "nix/SOURCES.md": 0
+    },
+    "nix/angular_nix": {
+      "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": 0,
+      "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": 0,
+      "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": 0,
+      "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": 0,
+      "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": 0,
+      "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": 0,
+      "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": 0
+    },
+    "nix/bun": {
+      "nix/bun/LICENSE.md": 0,
+      "nix/bun/flake.nix": 0,
+      "nix/bun/shell.nix": 0
+    },
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": 1,
+      "nix/ghostty/default.nix": 0,
+      "nix/ghostty/flake.nix": 0,
+      "nix/ghostty/shell.nix": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Public / Exported Surface"
+  ],
+  "shard": "nix"
+}

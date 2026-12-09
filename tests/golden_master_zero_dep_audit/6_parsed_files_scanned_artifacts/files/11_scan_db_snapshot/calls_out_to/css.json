@@ -1,0 +1,218 @@
+{
+  "groups": {
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": {
+        "media@1734": [],
+        "media@2197": [],
+        "media@22": [],
+        "media@2660": [],
+        "media@27": [],
+        "media@283": [],
+        "media@3123": [],
+        "media@32": [],
+        "media@3586": [],
+        "media@37": [],
+        "media@4049": [],
+        "media@42": [],
+        "media@452": [],
+        "media@621": [],
+        "media@790": [],
+        "media@959": []
+      },
+      "css/bootstrap_dist/bootstrap-reboot.css": {
+        "media@189": [],
+        "media@227": [],
+        "media@236": [],
+        "media@245": [],
+        "media@254": [],
+        "media@522": []
+      },
+      "css/bootstrap_dist/bootstrap.rtl.css": {
+        "media@1015": [],
+        "media@10289": [],
+        "media@10850": [],
+        "media@11411": [],
+        "media@1184": [],
+        "media@11972": [],
+        "media@11986": [],
+        "media@1353": [],
+        "media@1522": [],
+        "media@1691": [],
+        "media@190": [],
+        "media@2057": [],
+        "media@2063": [],
+        "media@2069": [],
+        "media@2075": [],
+        "media@2081": [],
+        "media@2134": [],
+        "media@2200": [],
+        "media@228": [],
+        "media@2327": [],
+        "media@237": [],
+        "media@246": [],
+        "media@2462": [],
+        "media@2536": [],
+        "media@255": [],
+        "media@2565": [],
+        "media@2621": [],
+        "media@2986": [],
+        "media@3343": [],
+        "media@3361": [],
+        "media@3371": [],
+        "media@3467": [],
+        "media@3483": [],
+        "media@3499": [],
+        "media@3515": [],
+        "media@3531": [],
+        "media@3820": [],
+        "media@4030": [],
+        "media@4060": [],
+        "media@4107": [],
+        "media@4154": [],
+        "media@4201": [],
+        "media@4248": [],
+        "media@4505": [],
+        "media@4583": [],
+        "media@4608": [],
+        "media@4750": [],
+        "media@4963": [],
+        "media@4985": [],
+        "media@5100": [],
+        "media@5124": [],
+        "media@5148": [],
+        "media@5172": [],
+        "media@5196": [],
+        "media@523": [],
+        "media@5497": [],
+        "media@5603": [],
+        "media@5617": [],
+        "media@5623": [],
+        "media@5647": [],
+        "media@5667": [],
+        "media@5687": [],
+        "media@5707": [],
+        "media@5727": [],
+        "media@6018": [],
+        "media@6057": [],
+        "media@6083": [],
+        "media@610": [],
+        "media@6155": [],
+        "media@621": [],
+        "media@6251": [],
+        "media@6272": [],
+        "media@6288": [],
+        "media@6293": [],
+        "media@632": [],
+        "media@6332": [],
+        "media@6350": [],
+        "media@6366": [],
+        "media@6371": [],
+        "media@6410": [],
+        "media@6428": [],
+        "media@643": [],
+        "media@6444": [],
+        "media@6449": [],
+        "media@6488": [],
+        "media@6506": [],
+        "media@6522": [],
+        "media@6527": [],
+        "media@654": [],
+        "media@6566": [],
+        "media@6584": [],
+        "media@6600": [],
+        "media@6605": [],
+        "media@6644": [],
+        "media@665": [],
+        "media@6676": [],
+        "media@6974": [],
+        "media@7047": [],
+        "media@7061": [],
+        "media@7075": [],
+        "media@7089": [],
+        "media@7103": [],
+        "media@755": [],
+        "media@760": [],
+        "media@765": [],
+        "media@770": [],
+        "media@775": [],
+        "media@9167": [],
+        "media@9728": [],
+        "placeholder-glow@6788": [],
+        "placeholder-wave@6801": [],
+        "progress-bar-stripes@4929": [],
+        "spinner-border@6205": [],
+        "spinner-grow@6227": []
+      }
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/style.css": {
+        "media@905": [],
+        "media@936": [],
+        "media@980": []
+      }
+    },
+    "css/element": {
+      "css/element/common.css": {
+        "media@153": [],
+        "media@160": []
+      }
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/button.module.css": {
+        "layer@3": [],
+        "loading-animation@237": [],
+        "media@121": [],
+        "media@223": [],
+        "media@55": [],
+        "media@92": []
+      },
+      "css/gutenberg_css_modules/card.module.css": {
+        "layer@3": []
+      },
+      "css/gutenberg_css_modules/tabs.module.css": {
+        "layer@3": [],
+        "media@139": [],
+        "media@163": [],
+        "media@240": [],
+        "media@54": []
+      }
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/apihelp.css": {
+        "media@94": []
+      }
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": {
+        "media@1": []
+      }
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/preflight.css": {
+        "supports@291": []
+      },
+      "css/tailwindcss_atrules/theme.css": {
+        "bounce@463": [],
+        "ping@449": [],
+        "pulse@457": [],
+        "spin@443": []
+      }
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": {
+        "media@660": [],
+        "media@720": [],
+        "media@939": []
+      },
+      "css/threejs_app_ui/examples_main.css": {
+        "media@48": []
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "css"
+}

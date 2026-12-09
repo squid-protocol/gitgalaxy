@@ -1,0 +1,25 @@
+{
+  "items": {
+    "postgresql/pgvector_extension/vector--0.1.0--0.1.1.sql": "9cf946f429ab",
+    "postgresql/pgvector_extension/vector--0.1.1--0.1.3.sql": "34d175b57867",
+    "postgresql/pgvector_extension/vector--0.1.3--0.1.4.sql": "34d175b57867",
+    "postgresql/pgvector_extension/vector--0.1.4--0.1.5.sql": "34d175b57867",
+    "postgresql/pgvector_extension/vector--0.1.5--0.1.6.sql": "34d175b57867",
+    "postgresql/pgvector_extension/vector--0.1.6--0.1.7.sql": "8b484cdf2dcc",
+    "postgresql/pgvector_extension/vector--0.1.7--0.1.8.sql": "8b484cdf2dcc",
+    "postgresql/pgvector_extension/vector--0.1.8--0.2.0.sql": "34d175b57867",
+    "postgresql/pgvector_tests/cast.sql": "974bdddba3e6",
+    "postgresql/pgvector_tests/halfvec.sql": "7424b3fef9db",
+    "postgresql/pgvector_tests/hnsw_sparsevec.sql": "d055f0b1f445",
+    "postgresql/pgvector_tests/hnsw_vector.sql": "811ab563991f",
+    "postgresql/pgvector_tests/ivfflat_vector.sql": "b76f0e20d8b7",
+    "postgresql/pgvector_tests/sparsevec.sql": "0b0fe5f22541",
+    "postgresql/pgvector_tests/vector_type.sql": "b18b9bda2417"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "postgresql"
+}

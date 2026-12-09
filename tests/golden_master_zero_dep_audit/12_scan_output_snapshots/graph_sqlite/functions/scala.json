@@ -1,0 +1,29 @@
+{
+  "items": {
+    "scala/cobrix_scala/cobol-converters_src_test_scala_za_co_absa_cobrix_cobol_converters_extra_SerializersSpec.scala": "1dd800a8ad1e",
+    "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": "38015e1ff188",
+    "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_encoding_codepage_CodePage.scala": "634ef04d6c5c",
+    "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala": "571495061271",
+    "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_reader_FixedLenNestedReaderSpec.scala": "0770fa8e9a52",
+    "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala": "fa12b5e954d8",
+    "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": "d4ab5014fa2c",
+    "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_compilerPlugin_groovy_src_main_scala_org_gradle_sample_Test.scala": "fec1bd6bb49b",
+    "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_force_groovy_src_test_scala_org_gradle_sample_PersonSpec.scala": "157d253d8d2e",
+    "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_mixedJavaAndScala_groovy_src_main_scala_org_gradle_sample_Person.scala": "539fbc54b6af",
+    "scala/gradle_scala/platforms_documentation_docs_src_snippets_scala_zinc_kotlin_src_main_scala_org_gradle_sample_Person.scala": "8511e6ecc44c",
+    "scala/gradle_scala/platforms_jvm_scala_src_integTest_resources_org_gradle_scala_compile_IncrementalScalaCompileIntegrationTest_recompilesSourceWhenPropertiesChange_src_main_scala_PersonImpl.scala": "539fbc54b6af",
+    "scala/kafka/Kafka.scala": "f6f9db4a8c8a",
+    "scala/kafka/KafkaApis.scala": "e31e790aa044",
+    "scala/kafka/KafkaRaftManager.scala": "114f6ec726b0",
+    "scala/kafka/LogManager.scala": "7d44d2a37af4",
+    "scala/kafka/Partition.scala": "78685c67016e",
+    "scala/kafka/ReplicaManager.scala": "09a13bd703b5",
+    "scala/kafka/SocketServer.scala": "2b4e3ef660ce"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "scala"
+}

@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "typescript": {
+      "typescript/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "typescript/angular_zonejs_mocha": {
+      "typescript/angular_zonejs_mocha/mocha.ts": "Callbacks & Closures Files"
+    },
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/asconfig.json": "Data / Markup / Trivial",
+      "typescript/assemblyscript/ast.ts": "Large Core Modules (3)",
+      "typescript/assemblyscript/builtins.ts": "Parameter Forwarders Files",
+      "typescript/assemblyscript/compiler.ts": "Large Core Modules (3)",
+      "typescript/assemblyscript/package.json": "Data / Markup / Trivial",
+      "typescript/assemblyscript/parser.ts": "Compute Cores Files"
+    },
+    "typescript/effect_ai_anthropic": {
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "Large Core Modules (2)"
+    },
+    "typescript/excalibur_math": {
+      "typescript/excalibur_math/LICENSE.md": "Data / Markup / Trivial",
+      "typescript/excalibur_math/collision_colliders_separating-axis.ts": "Many-Argument Workhorses Files",
+      "typescript/excalibur_math/math_ray.ts": "Parameter Forwarders Files"
+    },
+    "typescript/excalidraw_text_wrapping": {
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": "Callbacks & Closures Files"
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": "Generic / Templated Code Files",
+      "typescript/fp-ts/HKT.ts": "Declarative / Non-Code",
+      "typescript/fp-ts/TaskEither.ts": "Generic / Templated Code Files",
+      "typescript/fp-ts/package.json": "Data / Markup / Trivial",
+      "typescript/fp-ts/pipeable.ts": "Generic / Templated Code Files"
+    },
+    "typescript/nx_util_ai": {
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": "Large Core Modules",
+      "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": "Large Core Modules (2)"
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": "State Mutators Files"
+    },
+    "typescript/playwright": {
+      "typescript/playwright/NOTICE": "Data / Markup / Trivial",
+      "typescript/playwright/README.md": "Data / Markup / Trivial",
+      "typescript/playwright/SECURITY.md": "Data / Markup / Trivial",
+      "typescript/playwright/SUPPORT.md": "Data / Markup / Trivial",
+      "typescript/playwright/api.ts": "Declarative / Non-Code",
+      "typescript/playwright/bidiConnection.ts": "Large Core Modules (3)",
+      "typescript/playwright/connection.ts": "Large Core Modules (3)",
+      "typescript/playwright/crConnection.ts": "Large Core Modules (3)",
+      "typescript/playwright/dispatcher.ts": "Large Core Modules (3)",
+      "typescript/playwright/frames.ts": "Large Core Modules (3)",
+      "typescript/playwright/protocol.ts": "Declarative / Non-Code"
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/LICENSE.txt": "Data / Markup / Trivial",
+      "typescript/typescript_compiler/binder.ts": "Large Core Modules (3)",
+      "typescript/typescript_compiler/checker.ts": "Large Core Modules (3)",
+      "typescript/typescript_compiler/emitter.ts": "State Mutators Files",
+      "typescript/typescript_compiler/package.json": "Data / Markup / Trivial",
+      "typescript/typescript_compiler/parser.ts": "Large Core Modules (3)",
+      "typescript/typescript_compiler/types.ts": "State Mutators Files"
+    },
+    "typescript/vscode": {
+      "typescript/vscode/LICENSE.txt": "Data / Markup / Trivial",
+      "typescript/vscode/async.ts": "Large Core Modules (3)",
+      "typescript/vscode/codeEditorWidget.ts": "Large Core Modules (3)",
+      "typescript/vscode/eslint.config.js": "Declarative / Non-Code",
+      "typescript/vscode/extHost.api.impl.ts": "Large Core Modules (3)",
+      "typescript/vscode/gulpfile.vscode.ts": "Callbacks & Closures Files",
+      "typescript/vscode/instantiationService.ts": "Large Core Modules (3)",
+      "typescript/vscode/ipc.ts": "Large Core Modules (3)",
+      "typescript/vscode/lifecycle.ts": "Large Core Modules (3)",
+      "typescript/vscode/package.json": "Data / Markup / Trivial",
+      "typescript/vscode/vscode.d.ts": "Large Core Modules (3)"
+    },
+    "typescript/zod": {
+      "typescript/zod/package.json": "Data / Markup / Trivial",
+      "typescript/zod/tsconfig.json": "Data / Markup / Trivial"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "typescript"
+}

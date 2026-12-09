@@ -1,0 +1,15 @@
+{
+  "items": {
+    "td/SOURCES.md": "06cf9bcd5159",
+    "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": "095d95748703",
+    "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": "b648563a954e",
+    "td/tensorflow/core/ir/dialect.td": "9aeacafd4ed7",
+    "td/tensorflow/core/ir/ops.td": "0f917d2a718e"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "td"
+}

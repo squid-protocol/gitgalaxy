@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "go": {
+      "go/SOURCES.md": "0.0%"
+    },
+    "go/core": {
+      "go/core/PATENTS": "0.0%",
+      "go/core/main.go": "18.7%",
+      "go/core/mgc.go": "18.3%",
+      "go/core/mutex.go": "0.0%",
+      "go/core/proc.go": "21.2%",
+      "go/core/server.go": "22.0%",
+      "go/core/syscall_linux.go": "18.1%",
+      "go/core/value.go": "27.7%"
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": "14.7%"
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": "15.6%",
+      "go/kubernetes/generic.go": "21.7%",
+      "go/kubernetes/kubelet.go": "9.4%",
+      "go/kubernetes/options.go": "0.0%",
+      "go/kubernetes/proxier.go": "17.0%",
+      "go/kubernetes/replica_set.go": "15.9%",
+      "go/kubernetes/scheduler.go": "11.6%"
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "4.6%"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Control Flow Ratio"
+  ],
+  "shard": "go"
+}

@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/all.lua": 65,
+      "lua/cosmopolitan/api.lua": 237,
+      "lua/cosmopolitan/attrib.lua": 100,
+      "lua/cosmopolitan/big.lua": 18,
+      "lua/cosmopolitan/binarytrees.lua": 15,
+      "lua/cosmopolitan/bitwise.lua": 31,
+      "lua/cosmopolitan/bwcoercion.lua": 12,
+      "lua/cosmopolitan/calls.lua": 86,
+      "lua/cosmopolitan/closure.lua": 84,
+      "lua/cosmopolitan/code.lua": 73,
+      "lua/cosmopolitan/constructs.lua": 104,
+      "lua/cosmopolitan/coroutine.lua": 183,
+      "lua/cosmopolitan/cstack.lua": 20,
+      "lua/cosmopolitan/db.lua": 183,
+      "lua/cosmopolitan/errors.lua": 83,
+      "lua/cosmopolitan/events.lua": 185,
+      "lua/cosmopolitan/fetch.lua": 3,
+      "lua/cosmopolitan/files.lua": 108,
+      "lua/cosmopolitan/gc.lua": 240,
+      "lua/cosmopolitan/gengc.lua": 12,
+      "lua/cosmopolitan/goto.lua": 31,
+      "lua/cosmopolitan/heavy.lua": 22,
+      "lua/cosmopolitan/hitcounter.lua": 6,
+      "lua/cosmopolitan/literals.lua": 12,
+      "lua/cosmopolitan/locals.lua": 103,
+      "lua/cosmopolitan/main.lua": 32,
+      "lua/cosmopolitan/math.lua": 89,
+      "lua/cosmopolitan/maxmind.lua": 24,
+      "lua/cosmopolitan/nextvar.lua": 387,
+      "lua/cosmopolitan/pm.lua": 81,
+      "lua/cosmopolitan/redbean-form.lua": 9,
+      "lua/cosmopolitan/sort.lua": 129,
+      "lua/cosmopolitan/strings.lua": 14,
+      "lua/cosmopolitan/tpack.lua": 8,
+      "lua/cosmopolitan/tracegc.lua": 9
+    },
+    "lua/darwin-xnu": {
+      "lua/darwin-xnu/benchmark.lua": 22,
+      "lua/darwin-xnu/bridgetime.lua": 39,
+      "lua/darwin-xnu/fault_throughput.lua": 16,
+      "lua/darwin-xnu/kqtrace.lua": 62,
+      "lua/darwin-xnu/perf_madvise.lua": 16,
+      "lua/darwin-xnu/wqtrace.lua": 76
+    },
+    "lua/freebsd-src": {
+      "lua/freebsd-src/cli.lua": 63,
+      "lua/freebsd-src/color.lua": 26,
+      "lua/freebsd-src/config.lua": 218,
+      "lua/freebsd-src/core.lua": 148,
+      "lua/freebsd-src/drawer.lua": 168,
+      "lua/freebsd-src/hook.lua": 5,
+      "lua/freebsd-src/menu.lua": 156,
+      "lua/freebsd-src/password.lua": 11
+    },
+    "lua/pandoc": {
+      "lua/pandoc/bytestring.lua": 3,
+      "lua/pandoc/count_words.lua": 40,
+      "lua/pandoc/creole.lua": 40,
+      "lua/pandoc/extract-changes.lua": 12,
+      "lua/pandoc/inlines-filter.lua": 3,
+      "lua/pandoc/manfilter.lua": 3,
+      "lua/pandoc/markdown-reader.lua": 3,
+      "lua/pandoc/math.lua": 6,
+      "lua/pandoc/pandoc-mediabag.lua": 3,
+      "lua/pandoc/sample.lua": 33
+    },
+    "lua/redis": {
+      "lua/redis/bisect.lua": 7,
+      "lua/redis/cf.lua": 3,
+      "lua/redis/factorial.lua": 7,
+      "lua/redis/fib.lua": 13,
+      "lua/redis/life.lua": 41,
+      "lua/redis/sieve.lua": 9,
+      "lua/redis/sort.lua": 22,
+      "lua/redis/strict.lua": 15,
+      "lua/redis/trace-calls.lua": 12
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "lua"
+}

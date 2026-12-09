@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "makefile": {
+      "makefile/SOURCES.md": 0
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": 0,
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": 0,
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": 0,
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": 0,
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": 0,
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": 0
+    },
+    "makefile/freebsd": {
+      "makefile/freebsd/COPYRIGHT": 0,
+      "makefile/freebsd/Makefile": 0
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/docs_Makefile": 0,
+      "makefile/micropython_make/extmod_extmod.mk": 0,
+      "makefile/micropython_make/py_dynruntime.mk": 0,
+      "makefile/micropython_make/py_mkenv.mk": 0,
+      "makefile/micropython_make/py_mkrules.mk": 0,
+      "makefile/micropython_make/py_py.mk": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Security: Invisible Unicode"
+  ],
+  "shard": "makefile"
+}

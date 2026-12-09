@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": 29
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": 4085,
+      "css/bootstrap_dist/bootstrap-reboot.css": 601,
+      "css/bootstrap_dist/bootstrap.rtl.css": 12021
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": 48,
+      "css/cytoscape_docs/solarized_dark.css": 108,
+      "css/cytoscape_docs/style.css": 989
+    },
+    "css/element": {
+      "css/element/common.css": 170,
+      "css/element/fonts-baseline.css": 40
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": 789,
+      "css/gutenberg_css_modules/block-theme-style.css": 8,
+      "css/gutenberg_css_modules/button.module.css": 246,
+      "css/gutenberg_css_modules/card.module.css": 46,
+      "css/gutenberg_css_modules/tabs.module.css": 270
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": 379,
+      "css/mediawiki_resources/apihelp.css": 127,
+      "css/mediawiki_resources/apisandbox.css": 7,
+      "css/mediawiki_resources/diff.styles.print.css": 18,
+      "css/mediawiki_resources/mediawiki.action.history.css": 9,
+      "css/mediawiki_resources/toc.css": 7
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": 28,
+      "css/odoo/icons-baseline.css": 107
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": 6,
+      "css/tailwindcss_atrules/playground_vite_index.css": 2,
+      "css/tailwindcss_atrules/preflight.css": 394,
+      "css/tailwindcss_atrules/theme.css": 511,
+      "css/tailwindcss_atrules/utilities.css": 2
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": 959,
+      "css/threejs_app_ui/examples_main.css": 92,
+      "css/threejs_app_ui/threejs-lessons.css": 70
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": 385
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "css"
+}

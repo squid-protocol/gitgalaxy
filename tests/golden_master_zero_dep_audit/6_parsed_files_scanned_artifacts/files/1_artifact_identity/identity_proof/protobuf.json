@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "protobuf": {
+      "protobuf/SOURCES.md": "Prose Extension (.md)"
+    },
+    "protobuf/baseline": {
+      "protobuf/baseline/control.proto": "Single Indicator (Ext: .proto)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "protobuf"
+}

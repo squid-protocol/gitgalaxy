@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hcl": {
+      "hcl/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "hcl/terraform_aws_vpc": {
+      "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf": "Unclassified",
+      "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": "file_cluster_2",
+      "hcl/terraform_aws_vpc/examples_complete_main.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_complete_outputs.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_complete_variables.tf": "Unclassified",
+      "hcl/terraform_aws_vpc/examples_complete_versions.tf": "file_cluster_2",
+      "hcl/terraform_aws_vpc/examples_flow-log_main.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": "Unclassified",
+      "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": "file_cluster_2",
+      "hcl/terraform_aws_vpc/examples_ipam_main.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_ipam_variables.tf": "Unclassified",
+      "hcl/terraform_aws_vpc/examples_ipam_versions.tf": "file_cluster_2",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf": "Unclassified",
+      "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": "file_cluster_2",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf": "Unclassified",
+      "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": "file_cluster_2",
+      "hcl/terraform_aws_vpc/examples_issues_main.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_issues_outputs.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_issues_variables.tf": "Unclassified",
+      "hcl/terraform_aws_vpc/examples_issues_versions.tf": "file_cluster_2",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": "file_cluster_11",
+      "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": "file_cluster_11"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "hcl"
+}

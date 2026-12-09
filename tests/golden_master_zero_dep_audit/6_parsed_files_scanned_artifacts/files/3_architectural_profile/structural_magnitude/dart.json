@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "dart": {
+      "dart/SOURCES.md": 1.0
+    },
+    "dart/dart_sdk_analyzer": {
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_analysis_rule_analysis_rule.dart": 14.12,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_diagnostic_diagnostic.dart": 13.56,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_context_builder.dart": 6.56,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": 94.56,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": 518.46,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": 105.16,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": 97.7,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": 40.04,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": 90.74,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": 39.9,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": 59.36,
+      "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart": 79.94
+    },
+    "dart/dart_sdk_language_tests": {
+      "dart/dart_sdk_language_tests/tests_language_abstract_beats_arguments_test.dart": 3.54,
+      "dart/dart_sdk_language_tests/tests_language_class_modifiers_interface_interface_class_part_test.dart": 1.38,
+      "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": 270.74,
+      "dart/dart_sdk_language_tests/tests_language_extension_methods_static_extension_import_test.dart": 2.6,
+      "dart/dart_sdk_language_tests/tests_language_identifier_built_in_identifier_test.dart": 33.1,
+      "dart/dart_sdk_language_tests/tests_language_invalid_returns_sync_invalid_return_00_test.dart": 4.54,
+      "dart/dart_sdk_language_tests/tests_language_mixin_legacy_illegal_constructor_test.dart": 24.68,
+      "dart/dart_sdk_language_tests/tests_language_nonfunction_type_aliases_generic_usage_null_test.dart": 26.12,
+      "dart/dart_sdk_language_tests/tests_language_patterns_exhaustiveness_null_type_test.dart": 29.76,
+      "dart/dart_sdk_language_tests/tests_language_regress_regress18713_legacy_test.dart": 8.88,
+      "dart/dart_sdk_language_tests/tests_language_setter_override_test.dart": 10.84,
+      "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": 3.56
+    },
+    "dart/flutter": {
+      "dart/flutter/editable_text.dart": 2661.76,
+      "dart/flutter/events.dart": 1629.98,
+      "dart/flutter/framework.dart": 1768.9,
+      "dart/flutter/navigator.dart": 1840.7,
+      "dart/flutter/object.dart": 2725.1,
+      "dart/flutter/semantics.dart": 3046.66,
+      "dart/flutter/theme_data.dart": 3105.0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Structural Magnitude"
+  ],
+  "shard": "dart"
+}

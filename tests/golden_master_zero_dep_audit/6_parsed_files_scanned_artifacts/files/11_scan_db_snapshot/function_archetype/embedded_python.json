@@ -1,0 +1,175 @@
+{
+  "groups": {
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": {
+        "__enter__@208": "Parameter Forwarders",
+        "__exit__@212": "Many-Argument Workhorses",
+        "__init__@75": "Many-Argument Workhorses",
+        "emergency_stop@290": "Defensive Guards",
+        "get_telemetry_string@258": "Compute Cores",
+        "perform_health_audit@522": "Compute Cores",
+        "safe_stop@275": "Compute Cores",
+        "set_target@229": "Many-Argument Workhorses",
+        "update@421": "Many-Argument Workhorses",
+        "update_verification@321": "Many-Argument Workhorses"
+      },
+      "embedded_python/meow_turtle/app.py": {
+        "build_status_string@340": "I/O & Config Routines",
+        "check_brownout@316": "I/O & Config Routines",
+        "clear_boot_attempts@270": "Defensive Guards",
+        "core1_task@429": "I/O & Config Routines",
+        "crit@49": "Parameter Forwarders",
+        "debug@53": "Parameter Forwarders",
+        "error@45": "Parameter Forwarders",
+        "get_cpu_temp@291": "Defensive Guards",
+        "get_mem_percent@155": "Interface Declarations",
+        "get_prio@1319": "Compute Cores",
+        "get_vsys_voltage@303": "Defensive Guards",
+        "info@37": "Parameter Forwarders",
+        "main@1006": "I/O & Config Routines",
+        "memory_guard@141": "Compute Cores",
+        "process_packet@651": "Many-Argument Workhorses",
+        "process_queue@1228": "Compute Cores",
+        "refill_lives@243": "Defensive Guards",
+        "save_config_atomic@163": "I/O & Config Routines",
+        "send_reliable@398": "Many-Argument Workhorses",
+        "warn@41": "Parameter Forwarders"
+      },
+      "embedded_python/meow_turtle/bldc_driver.py": {
+        "__init__@21": "Many-Argument Workhorses",
+        "deinit@109": "Defensive Guards",
+        "set_direction@85": "Stateful Encapsulated Methods",
+        "set_speed@59": "Compute Cores",
+        "stop@101": "Parameter Forwarders"
+      },
+      "embedded_python/meow_turtle/boot.py": {
+        "__init__@271": "Parameter Forwarders",
+        "__init__@358": "Parameter Forwarders",
+        "abort@426": "Defensive Guards",
+        "check_crash_log@132": "Defensive Guards",
+        "cleanup_temp_files@119": "Defensive Guards",
+        "commit@401": "Defensive Guards",
+        "crit@49": "Parameter Forwarders",
+        "debug@53": "Parameter Forwarders",
+        "error@45": "Parameter Forwarders",
+        "ghost_crc16@229": "Compute Cores",
+        "ghost_frame_packet@244": "Many-Argument Workhorses",
+        "info@37": "Parameter Forwarders",
+        "main@535": "I/O & Config Routines",
+        "parse_stream@279": "Compute Cores",
+        "perform_rollback@178": "I/O & Config Routines",
+        "perform_safety_lockout@100": "Defensive Guards",
+        "print_manifest@212": "Interface Declarations",
+        "read_int_file@148": "Type Conversions",
+        "run_ghost_mode@438": "I/O & Config Routines",
+        "start@362": "Defensive Guards",
+        "warn@41": "Parameter Forwarders",
+        "write@388": "Defensive Guards",
+        "write_int_file@163": "Type Conversions"
+      },
+      "embedded_python/meow_turtle/diagnostics.py": {
+        "__init__@53": "I/O & Config Routines",
+        "_parse_config@121": "Stateful Encapsulated Methods",
+        "_parse_py_header@79": "Stateful Encapsulated Methods",
+        "crit@37": "Parameter Forwarders",
+        "debug@41": "Parameter Forwarders",
+        "error@33": "Parameter Forwarders",
+        "get_report_string@156": "Parameter Forwarders",
+        "info@25": "Parameter Forwarders",
+        "scan@135": "Compute Cores",
+        "warn@29": "Parameter Forwarders"
+      },
+      "embedded_python/meow_turtle/logging.py": {
+        "__init__@36": "Parameter Forwarders",
+        "_push@45": "Stateful Encapsulated Methods",
+        "crit@105": "Parameter Forwarders",
+        "debug@89": "Parameter Forwarders",
+        "error@101": "Parameter Forwarders",
+        "has_msg@69": "Parameter Forwarders",
+        "info@93": "Parameter Forwarders",
+        "pop@78": "Parameter Forwarders",
+        "warn@97": "Parameter Forwarders"
+      },
+      "embedded_python/meow_turtle/meowprotocol.py": {
+        "__init__@133": "Parameter Forwarders",
+        "_decode_hex_frame@204": "Stateful Encapsulated Methods",
+        "build_packet@98": "Many-Argument Workhorses",
+        "crc16_ccitt@62": "Compute Cores",
+        "get_priority@86": "Compute Cores",
+        "parse_stream@140": "Compute Cores",
+        "priority_sort@78": "Compute Cores"
+      },
+      "embedded_python/meow_turtle/mpu6050.py": {
+        "__init__@45": "Many-Argument Workhorses",
+        "_read_register@76": "Encapsulated Accessors",
+        "_write_register@72": "Encapsulated Accessors",
+        "bytes_to_int@113": "Parameter Forwarders",
+        "close@92": "Defensive Guards",
+        "get_raw_values@103": "Compute Cores",
+        "get_values@128": "I/O & Config Routines",
+        "ping@80": "Defensive Guards"
+      },
+      "embedded_python/meow_turtle/ota.py": {
+        "__init__@49": "Parameter Forwarders",
+        "_ensure_path@61": "Stateful Encapsulated Methods",
+        "abort@227": "Defensive Guards",
+        "start_update@81": "Many-Argument Workhorses",
+        "verify_and_commit@153": "Defensive Guards",
+        "write_chunk@128": "Defensive Guards"
+      },
+      "embedded_python/meow_turtle/pio_programs.py": {
+        "pulse_counter_simple@18": "I/O & Config Routines",
+        "pulse_counter_with_mirror@56": "I/O & Config Routines"
+      },
+      "embedded_python/meow_turtle/sensors.py": {
+        "__enter__@440": "Parameter Forwarders",
+        "__exit__@444": "Compute Cores",
+        "__init__@123": "Many-Argument Workhorses",
+        "__init__@220": "Parameter Forwarders",
+        "__init__@387": "Many-Argument Workhorses",
+        "__init__@61": "Many-Argument Workhorses",
+        "_apply_filters@352": "Stateful Encapsulated Methods",
+        "_read_raw@83": "Stateful Encapsulated Methods",
+        "close@112": "Parameter Forwarders",
+        "close@212": "Parameter Forwarders",
+        "get_data@164": "Compute Cores",
+        "get_telemetry_string@491": "Compute Cores",
+        "read@283": "Many-Argument Workhorses",
+        "read@93": "Compute Cores",
+        "read_all@450": "Compute Cores",
+        "setup@236": "Defensive Guards",
+        "teardown@273": "Defensive Guards"
+      },
+      "embedded_python/meow_turtle/tester.py": {
+        "run_sequence@15": "Many-Argument Workhorses",
+        "wait_and_update@31": "Compute Cores"
+      },
+      "embedded_python/meow_turtle/tsl2591.py": {
+        "__init__@33": "Stateful Encapsulated Methods",
+        "_read_register@60": "Encapsulated Accessors",
+        "_write_register@56": "Encapsulated Accessors",
+        "close@87": "Defensive Guards",
+        "disable@83": "Parameter Forwarders",
+        "enable@78": "Parameter Forwarders",
+        "get_full_luminosity@123": "Parameter Forwarders",
+        "get_raw_channels@108": "Compute Cores",
+        "ping@67": "Defensive Guards",
+        "set_gain@94": "Encapsulated Accessors",
+        "set_timing@101": "Encapsulated Accessors"
+      },
+      "embedded_python/meow_turtle/vibration_driver.py": {
+        "__init__@21": "Many-Argument Workhorses",
+        "deinit@106": "Defensive Guards",
+        "set_freq@59": "Defensive Guards",
+        "set_speed@72": "Stateful Encapsulated Methods",
+        "stop@98": "Parameter Forwarders"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "embedded_python"
+}

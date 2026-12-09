@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "plaintext": {
+      "plaintext/SOURCES.md": "markdown"
+    },
+    "plaintext/ansible": {
+      "plaintext/ansible/COPYING": "plaintext",
+      "plaintext/ansible/requirements.txt": "plaintext"
+    },
+    "plaintext/cpython/Lib/test/tokenizedata": {
+      "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": "plaintext"
+    },
+    "plaintext/cpython/Tools/unittestgui": {
+      "plaintext/cpython/Tools/unittestgui/README.txt": "plaintext"
+    },
+    "plaintext/opencv/data": {
+      "plaintext/opencv/data/CMakeLists.txt": "plaintext"
+    },
+    "plaintext/opencv/include": {
+      "plaintext/opencv/include/CMakeLists.txt": "plaintext"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Folder Dominant Lang"
+  ],
+  "shard": "plaintext"
+}

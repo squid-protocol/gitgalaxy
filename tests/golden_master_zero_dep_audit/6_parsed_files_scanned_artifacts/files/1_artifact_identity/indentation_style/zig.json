@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": "Neutral / No Indentation"
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": "Neutral / No Indentation",
+      "zig/bun/MimallocArena.zig": "Spaces",
+      "zig/bun/Parser.zig": "Spaces",
+      "zig/bun/comptime_string_map.zig": "Spaces",
+      "zig/bun/napi.zig": "Spaces"
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": "Spaces",
+      "zig/mach/StringTable.zig": "Spaces",
+      "zig/mach/collision.zig": "Spaces",
+      "zig/mach/graph.zig": "Spaces",
+      "zig/mach/main.zig": "Spaces",
+      "zig/mach/module.zig": "Spaces",
+      "zig/mach/testing.zig": "Spaces",
+      "zig/mach/win32.zig": "Spaces"
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": "Spaces",
+      "zig/tigerbeetle/build.zig": "Spaces",
+      "zig/tigerbeetle/build_multiversion.zig": "Spaces",
+      "zig/tigerbeetle/cluster.zig": "Spaces",
+      "zig/tigerbeetle/config.zig": "Spaces",
+      "zig/tigerbeetle/constants.zig": "Spaces",
+      "zig/tigerbeetle/copyhound.zig": "Spaces",
+      "zig/tigerbeetle/counting_allocator.zig": "Spaces",
+      "zig/tigerbeetle/direction.zig": "Spaces",
+      "zig/tigerbeetle/download.sh": "Spaces",
+      "zig/tigerbeetle/download.win.ps1": "Spaces",
+      "zig/tigerbeetle/state_machine.zig": "Spaces"
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": "Spaces",
+      "zig/zig/InternPool.zig": "Spaces",
+      "zig/zig/Sema.zig": "Spaces",
+      "zig/zig/Type.zig": "Spaces",
+      "zig/zig/Zcu.zig": "Spaces",
+      "zig/zig/main.zig": "Spaces"
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": "Spaces"
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": "Spaces",
+      "zig/zls/DocumentStore.zig": "Spaces",
+      "zig/zls/Server.zig": "Spaces",
+      "zig/zls/analysis.zig": "Spaces",
+      "zig/zls/ast.zig": "Spaces",
+      "zig/zls/config_gen.zig": "Spaces",
+      "zig/zls/langref.html.in": "Mixed (99.8% Spaces / 0.2% Tabs)",
+      "zig/zls/print_ast.zig": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "zig"
+}

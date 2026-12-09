@@ -1,0 +1,16 @@
+{
+  "items": {
+    "blueprint/SOURCES.md": "79f61395fb51",
+    "blueprint/ghostty/command-palette.blp": "76b42003dfb8",
+    "blueprint/ghostty/imgui-widget.blp": "2469becd9ef0",
+    "blueprint/ghostty/split-tree-split.blp": "452703b0618e",
+    "blueprint/ghostty/split-tree.blp": "02cbe29e01a0",
+    "blueprint/ghostty/window.blp": "cb8335826671"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "blueprint"
+}

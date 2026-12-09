@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "objective-c": {
+      "objective-c/SOURCES.md": "Unknown Architect"
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "Unknown Architect",
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "Unknown Architect",
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": "Unknown Architect",
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "Unknown Architect",
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": "Unknown Architect",
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": "Unknown Architect",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": "Unknown Architect",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": "Unknown Architect",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "Unknown Architect",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": "Unknown Architect",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": "Unknown Architect",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": "Unknown Architect",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": "Unknown Architect",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": "Unknown Architect",
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": "Unknown Architect"
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/LICENSE.txt": "Unknown Architect",
+      "objective-c/godot_ios/device_metrics.mm": "Unknown Architect",
+      "objective-c/godot_ios/display_layer_ios.mm": "Unknown Architect",
+      "objective-c/godot_ios/display_server_ios.mm": "Unknown Architect",
+      "objective-c/godot_ios/godot_view_ios.mm": "Unknown Architect",
+      "objective-c/godot_ios/main_ios.mm": "Unknown Architect",
+      "objective-c/godot_ios/os_ios.mm": "Unknown Architect"
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": "Unknown Architect",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "Unknown Architect",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": "Unknown Architect",
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": "Unknown Architect",
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "Unknown Architect",
+      "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": "Unknown Architect",
+      "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": "Unknown Architect",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "Unknown Architect",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": "Unknown Architect",
+      "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": "Unknown Architect"
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": "Unknown Architect",
+      "objective-c/worldwideweb/HText.c": "Unknown Architect",
+      "objective-c/worldwideweb/HyperManager.m": "Unknown Architect",
+      "objective-c/worldwideweb/HyperText.h": "Unknown Architect",
+      "objective-c/worldwideweb/HyperText.m": "Unknown Architect",
+      "objective-c/worldwideweb/TcpAccess.m": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "objective-c"
+}

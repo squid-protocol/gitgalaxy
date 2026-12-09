@@ -1,0 +1,63 @@
+{
+  "groups": {
+    "hlasm": {
+      "hlasm/PROVENANCE.md": {},
+      "hlasm/SOURCES.md": {}
+    },
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": {
+        "I/O & Config Routines": 1
+      },
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": {
+        "Interface Declarations": 1
+      }
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/A.hlasm": {},
+      "hlasm/che4z_hlasm/AAAAA.hlasm": {
+        "I/O & Config Routines": 1
+      },
+      "hlasm/che4z_hlasm/B.hlasm": {},
+      "hlasm/che4z_hlasm/BBBBB.hlasm": {},
+      "hlasm/che4z_hlasm/CCCCC.hlasm": {},
+      "hlasm/che4z_hlasm/NOTICE.md": {},
+      "hlasm/che4z_hlasm/code_action_1.hlasm": {},
+      "hlasm/che4z_hlasm/code_action_2.hlasm": {},
+      "hlasm/che4z_hlasm/comments.hlasm": {},
+      "hlasm/che4z_hlasm/factorial.hlasm": {
+        "I/O & Config Routines": 1
+      },
+      "hlasm/che4z_hlasm/forward_dependency.hlasm": {},
+      "hlasm/che4z_hlasm/infinite.hlasm": {
+        "I/O & Config Routines": 1
+      },
+      "hlasm/che4z_hlasm/output.hlasm": {},
+      "hlasm/che4z_hlasm/remote.hlasm": {},
+      "hlasm/che4z_hlasm/remote2.hlasm": {},
+      "hlasm/che4z_hlasm/tutorial.hlasm": {},
+      "hlasm/che4z_hlasm/virtual_file.hlasm": {
+        "I/O & Config Routines": 1
+      }
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": {
+        "I/O & Config Routines": 1
+      },
+      "hlasm/zecs/ZECSNC.asm": {
+        "I/O & Config Routines": 1
+      }
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": {
+        "I/O & Config Routines": 1
+      },
+      "hlasm/zopeneditor_sample/REGISTRS.asm": {}
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "hlasm"
+}

@@ -1,0 +1,44 @@
+{
+  "groups": {
+    "csharp/roslyn": {
+      "csharp/roslyn/CSharpCompilation.cs": [
+        "fcall:csharp/roslyn/CSharpSyntaxTree.cs",
+        "fcall:csharp/roslyn/DiagnosticAnalyzer.cs",
+        "fcall:csharp/roslyn/LanguageParser.cs",
+        "fcall:csharp/roslyn/MethodCompiler.cs"
+      ],
+      "csharp/roslyn/CSharpSyntaxTree.cs": [
+        "fcall:csharp/roslyn/LanguageParser.cs"
+      ],
+      "csharp/roslyn/LanguageParser.cs": [
+        "fcall:csharp/roslyn/CSharpCompilation.cs"
+      ],
+      "csharp/roslyn/MethodCompiler.cs": [
+        "fcall:csharp/roslyn/CSharpCompilation.cs",
+        "fcall:csharp/roslyn/CSharpSyntaxTree.cs",
+        "fcall:csharp/roslyn/LanguageParser.cs"
+      ],
+      "csharp/roslyn/Workspace.cs": [
+        "fcall:csharp/roslyn/CSharpCompilation.cs",
+        "fcall:csharp/roslyn/CSharpSyntaxTree.cs"
+      ]
+    },
+    "csharp/runtime_linq": {
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": [
+        "fcall:csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": [
+        "fcall:csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs"
+      ],
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": [
+        "fcall:csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "csharp"
+}

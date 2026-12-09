@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": "0.0%"
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": "23.7%",
+      "php/guzzle/CurlFactory.php": "24.6%",
+      "php/guzzle/CurlMultiHandler.php": "19.4%",
+      "php/guzzle/Middleware.php": "9.7%",
+      "php/guzzle/Pool.php": "14.1%",
+      "php/guzzle/RequestException.php": "15.9%",
+      "php/guzzle/StreamHandler.php": "21.8%"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": "9.3%",
+      "php/laravel_core/BladeCompiler.php": "14.5%",
+      "php/laravel_core/Collection.php": "16.2%",
+      "php/laravel_core/Container.php": "19.4%",
+      "php/laravel_core/Facade.php": "8.2%",
+      "php/laravel_core/LICENSE.md": "0.0%",
+      "php/laravel_core/Model.php": "14.2%",
+      "php/laravel_core/Router.php": "13.8%"
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": "2.9%",
+      "php/laravel_validation_rules/LICENSE.md": "0.0%"
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": "11.8%",
+      "php/magento2/AbstractModel.php": "12.4%",
+      "php/magento2/Application.php": "13.3%",
+      "php/magento2/Http.php": "9.2%",
+      "php/magento2/Interceptor.php": "12.9%",
+      "php/magento2/LICENSE.txt": "0.0%",
+      "php/magento2/Mysql.php": "22.2%",
+      "php/magento2/ObjectManager.php": "2.8%"
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": "28.1%",
+      "php/symfony/ContainerBuilder.php": "32.2%",
+      "php/symfony/EventDispatcher.php": "48.4%",
+      "php/symfony/HttpKernel.php": "20.1%",
+      "php/symfony/Parser.php": "23.6%",
+      "php/symfony/Request.php": "28.3%",
+      "php/symfony/Router.php": "17.6%"
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": "0.0%"
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": "7.5%",
+      "php/wordpress/class-wp-query.php": "31.7%",
+      "php/wordpress/formatting.php": "19.9%",
+      "php/wordpress/functions.php": "24.9%",
+      "php/wordpress/license.txt": "0.0%",
+      "php/wordpress/plugin.php": "20.3%",
+      "php/wordpress/wp-login.php": "24.1%",
+      "php/wordpress/wp-settings.php": "6.5%"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Control Flow Ratio"
+  ],
+  "shard": "php"
+}

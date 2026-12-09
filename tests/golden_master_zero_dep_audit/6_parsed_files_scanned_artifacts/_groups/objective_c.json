@@ -1,0 +1,187 @@
+{
+  "groups": {
+    "objective-c": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "objective-c/SOURCES.md"
+      ]
+    },
+    "objective-c/afnetworking": {
+      "Average Risk Exposures": {
+        "API Exposure": "10.06%",
+        "Cognitive Load Exposure": "72.78%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "61.87%",
+        "Documentation Exposure": "99.67%",
+        "Error & Exception Exposure": "61.45%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "96.23%",
+        "Tech Debt Exposure": "55.33%",
+        "Testing Exposure": "59.33%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 3826.8,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_12": "46.7%",
+        "file_cluster_13": "6.7%",
+        "file_cluster_15": "6.7%",
+        "file_cluster_17": "13.3%",
+        "file_cluster_4": "6.7%",
+        "file_cluster_5": "6.7%",
+        "file_cluster_7": "13.3%"
+      },
+      "File Count": 15,
+      "Files": [
+        "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m",
+        "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m",
+        "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m",
+        "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m",
+        "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m",
+        "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+        "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m",
+        "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m",
+        "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m",
+        "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m",
+        "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m",
+        "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m",
+        "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m",
+        "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m",
+        "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m"
+      ]
+    },
+    "objective-c/godot_ios": {
+      "Average Risk Exposures": {
+        "API Exposure": "30.47%",
+        "Cognitive Load Exposure": "18.13%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "85.71%",
+        "Error & Exception Exposure": "33.14%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "42.86%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "39.84%",
+        "Tech Debt Exposure": "11.68%",
+        "Testing Exposure": "2.09%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 191.28,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "14.3%",
+        "file_cluster_0": "14.3%",
+        "file_cluster_11": "28.6%",
+        "file_cluster_15": "14.3%",
+        "file_cluster_2": "14.3%",
+        "file_cluster_9": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "objective-c/godot_ios/LICENSE.txt",
+        "objective-c/godot_ios/device_metrics.mm",
+        "objective-c/godot_ios/display_layer_ios.mm",
+        "objective-c/godot_ios/display_server_ios.mm",
+        "objective-c/godot_ios/godot_view_ios.mm",
+        "objective-c/godot_ios/main_ios.mm",
+        "objective-c/godot_ios/os_ios.mm"
+      ]
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.66%",
+        "Cognitive Load Exposure": "20.51%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "9.85%",
+        "Documentation Exposure": "78.7%",
+        "Error & Exception Exposure": "40.95%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "47.39%",
+        "Tech Debt Exposure": "35.63%",
+        "Testing Exposure": "17.91%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 582.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "10.0%",
+        "file_cluster_15": "30.0%",
+        "file_cluster_17": "20.0%",
+        "file_cluster_2": "20.0%",
+        "file_cluster_4": "10.0%",
+        "file_cluster_8": "10.0%"
+      },
+      "File Count": 10,
+      "Files": [
+        "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m",
+        "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m",
+        "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m",
+        "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm",
+        "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m",
+        "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m",
+        "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m",
+        "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm",
+        "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m",
+        "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m"
+      ]
+    },
+    "objective-c/worldwideweb": {
+      "Average Risk Exposures": {
+        "API Exposure": "54.78%",
+        "Cognitive Load Exposure": "59.09%",
+        "Commented Logic Exposure": "1.99%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "58.77%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "83.3%",
+        "Tech Debt Exposure": "18.28%",
+        "Testing Exposure": "67.09%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2561.4,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "16.7%",
+        "file_cluster_12": "16.7%",
+        "file_cluster_15": "33.3%",
+        "file_cluster_17": "16.7%",
+        "file_cluster_4": "16.7%"
+      },
+      "File Count": 6,
+      "Files": [
+        "objective-c/worldwideweb/Anchor.m",
+        "objective-c/worldwideweb/HText.c",
+        "objective-c/worldwideweb/HyperManager.m",
+        "objective-c/worldwideweb/HyperText.h",
+        "objective-c/worldwideweb/HyperText.m",
+        "objective-c/worldwideweb/TcpAccess.m"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "objective-c"
+}

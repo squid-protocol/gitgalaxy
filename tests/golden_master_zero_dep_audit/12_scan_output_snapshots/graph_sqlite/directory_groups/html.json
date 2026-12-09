@@ -1,0 +1,26 @@
+{
+  "items": {
+    "html": "76fbeb8c0f55",
+    "html/angular_adev_templates": "c729b299a57c",
+    "html/baseline": "236f13f6bc72",
+    "html/cesium_sandcastle": "39740cd2637e",
+    "html/cpython_jinja": "195b3d315f3b",
+    "html/html5_boilerplate": "830f3d1f88b1",
+    "html/jquery_test_fixtures": "a2fcccdda4c9",
+    "html/odoo_mako": "549aee044095",
+    "html/playwright_dom_fixtures": "66b6026dff4a",
+    "html/polyglot_emscripten": "b78352d53175",
+    "html/polyglot_odoo": "a2dde6d2b2d6",
+    "html/polyglot_vscode": "374c1ce9dc31",
+    "html/revealjs_decks": "475dfa8a88bc",
+    "html/threejs_shader_examples": "fbe6bb385c71",
+    "html/vscode_webviews": "9c14864aaed4",
+    "html/wordpress_blocks": "2b1cf66e3068"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "html"
+}

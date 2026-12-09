@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": "Unknown Architect"
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": "Unknown Architect",
+      "php/guzzle/CurlFactory.php": "Unknown Architect",
+      "php/guzzle/CurlMultiHandler.php": "Unknown Architect",
+      "php/guzzle/Middleware.php": "Unknown Architect",
+      "php/guzzle/Pool.php": "Unknown Architect",
+      "php/guzzle/RequestException.php": "Unknown Architect",
+      "php/guzzle/StreamHandler.php": "Unknown Architect"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": "Unknown Architect",
+      "php/laravel_core/BladeCompiler.php": "Unknown Architect",
+      "php/laravel_core/Collection.php": "Unknown Architect",
+      "php/laravel_core/Container.php": "Unknown Architect",
+      "php/laravel_core/Facade.php": "Unknown Architect",
+      "php/laravel_core/LICENSE.md": "Unknown Architect",
+      "php/laravel_core/Model.php": "Unknown Architect",
+      "php/laravel_core/Router.php": "Unknown Architect"
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": "Unknown Architect",
+      "php/laravel_validation_rules/LICENSE.md": "Unknown Architect"
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": "Unknown Architect",
+      "php/magento2/AbstractModel.php": "Unknown Architect",
+      "php/magento2/Application.php": "Unknown Architect",
+      "php/magento2/Http.php": "Unknown Architect",
+      "php/magento2/Interceptor.php": "Unknown Architect",
+      "php/magento2/LICENSE.txt": "Unknown Architect",
+      "php/magento2/Mysql.php": "Unknown Architect",
+      "php/magento2/ObjectManager.php": "Unknown Architect"
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": "Fabien Potencier",
+      "php/symfony/ContainerBuilder.php": "Fabien Potencier",
+      "php/symfony/EventDispatcher.php": "Guilherme Blanco",
+      "php/symfony/HttpKernel.php": "Fabien Potencier",
+      "php/symfony/Parser.php": "Fabien Potencier",
+      "php/symfony/Request.php": "Fabien Potencier",
+      "php/symfony/Router.php": "Fabien Potencier"
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": "Unknown Architect"
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": "Unknown Architect",
+      "php/wordpress/class-wp-query.php": "Unknown Architect",
+      "php/wordpress/formatting.php": "bmorel at ssi dot fr (modified)",
+      "php/wordpress/functions.php": "Unknown Architect",
+      "php/wordpress/license.txt": "Unknown Architect",
+      "php/wordpress/plugin.php": "Unknown Architect",
+      "php/wordpress/wp-login.php": "Unknown Architect",
+      "php/wordpress/wp-settings.php": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "php"
+}

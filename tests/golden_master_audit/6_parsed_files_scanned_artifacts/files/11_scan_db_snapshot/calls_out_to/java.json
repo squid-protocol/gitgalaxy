@@ -1,0 +1,2260 @@
+{
+  "groups": {
+    "java/flutter_android_editing_tests": {
+      "java/flutter_android_editing_tests/InputConnectionAdaptorTest.java": {
+        "TestImm@1397": [],
+        "TestTextInputChannel@1355": [],
+        "inputConnectionAdaptor_ReceivesEnter@100": [
+          "View",
+          "mock",
+          "spy",
+          "DartExecutor",
+          "TextInputChannel",
+          "ScribeChannel",
+          "ListenableEditingState",
+          "setSelection",
+          "EditorInfo",
+          "InputConnectionAdaptor",
+          "FakeKeyEvent",
+          "handleKeyEvent",
+          "verify",
+          "times",
+          "insert",
+          "eq",
+          "anyString"
+        ],
+        "isEmoji@1333": [
+          "hasBinaryProperty"
+        ],
+        "isEmojiModifier@1337": [
+          "hasBinaryProperty"
+        ],
+        "isEmojiModifierBase@1341": [
+          "hasBinaryProperty"
+        ],
+        "isRegionalIndicatorSymbol@1345": [
+          "hasBinaryProperty"
+        ],
+        "isVariationSelector@1349": [
+          "hasBinaryProperty"
+        ],
+        "resetStates@1419": [],
+        "sampleEditable@1282": [
+          "ListenableEditingState",
+          "View",
+          "getApplicationContext",
+          "replace",
+          "setSelection"
+        ],
+        "sampleEditable@1290": [
+          "ListenableEditingState",
+          "View",
+          "getApplicationContext",
+          "replace",
+          "setSelection"
+        ],
+        "sampleInputConnectionAdaptor@1298": [
+          "mock",
+          "sampleInputConnectionAdaptor"
+        ],
+        "sampleInputConnectionAdaptor@1303": [
+          "View",
+          "getApplicationContext",
+          "mock",
+          "when",
+          "isCodePointEmoji",
+          "anyInt",
+          "thenAnswer",
+          "isEmoji",
+          "getArguments",
+          "isCodePointEmojiModifier",
+          "isEmojiModifier",
+          "isCodePointEmojiModifierBase",
+          "isEmojiModifierBase",
+          "isCodePointVariantSelector",
+          "isVariationSelector",
+          "isCodePointRegionalIndicator",
+          "isRegionalIndicatorSymbol",
+          "InputConnectionAdaptor"
+        ],
+        "setUp@93": [
+          "openMocks",
+          "getContentResolver",
+          "shadowOf"
+        ],
+        "testCleanUpBatchEndsOnCloseConnection@1244": [
+          "sampleEditable",
+          "spy",
+          "sampleInputConnectionAdaptor",
+          "beginBatchEdit",
+          "endBatchEdit",
+          "verify",
+          "times",
+          "closeConnection"
+        ],
+        "testCommitContent@199": [
+          "View",
+          "mock",
+          "spy",
+          "DartExecutor",
+          "TextInputChannel",
+          "ScribeChannel",
+          "sampleEditable",
+          "InputConnectionAdaptor",
+          "forName",
+          "getBytes",
+          "registerInputStream",
+          "parse",
+          "ByteArrayInputStream",
+          "commitContent",
+          "InputContentInfo",
+          "ClipDescription",
+          "assertTrue",
+          "forClass",
+          "verify",
+          "times",
+          "send",
+          "capture",
+          "isNull",
+          "assertEquals",
+          "getValue",
+          "verifyMethodCall"
+        ],
+        "testCursorAnchorInfo@1152": [
+          "sampleEditable",
+          "View",
+          "InputConnectionAdaptor",
+          "mock",
+          "EditorInfo",
+          "extract",
+          "getSystemService",
+          "resetStates",
+          "requestCursorUpdates",
+          "assertNull",
+          "setSelection",
+          "assertEquals",
+          "getSelectionStart",
+          "getSelectionEnd"
+        ],
+        "testDoesNotConsumeBackButton@1233": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "FakeKeyEvent",
+          "handleKeyEvent",
+          "assertFalse"
+        ],
+        "testExtractedText_monitoring@1100": [
+          "sampleEditable",
+          "View",
+          "InputConnectionAdaptor",
+          "mock",
+          "EditorInfo",
+          "extract",
+          "getSystemService",
+          "resetStates",
+          "ExtractedTextRequest",
+          "getExtractedText",
+          "assertEquals",
+          "assertFalse",
+          "setSelection",
+          "assertNull",
+          "assertTrue"
+        ],
+        "testMethod_getExtractedText@1086": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "getExtractedText",
+          "assertEquals"
+        ],
+        "testPerformContextMenuAction_copy@162": [
+          "getSystemService",
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "assertFalse",
+          "hasText",
+          "performContextMenuAction",
+          "assertTrue",
+          "assertEquals",
+          "subSequence",
+          "getPrimaryClip",
+          "getItemAt",
+          "getText"
+        ],
+        "testPerformContextMenuAction_cut@143": [
+          "getSystemService",
+          "sampleEditable",
+          "subSequence",
+          "sampleInputConnectionAdaptor",
+          "performContextMenuAction",
+          "assertTrue",
+          "hasText",
+          "assertEquals",
+          "getPrimaryClip",
+          "getItemAt",
+          "getText",
+          "assertFalse",
+          "toString",
+          "contains"
+        ],
+        "testPerformContextMenuAction_paste@183": [
+          "getSystemService",
+          "setText",
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "performContextMenuAction",
+          "assertTrue",
+          "toString",
+          "startsWith"
+        ],
+        "testPerformContextMenuAction_selectAll@130": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "performContextMenuAction",
+          "assertTrue",
+          "assertEquals",
+          "getSelectionStart",
+          "length",
+          "getSelectionEnd"
+        ],
+        "testPerformPrivateCommand_dataIsByte@334": [
+          "View",
+          "mock",
+          "spy",
+          "DartExecutor",
+          "TextInputChannel",
+          "ScribeChannel",
+          "sampleEditable",
+          "InputConnectionAdaptor",
+          "Bundle",
+          "putByte",
+          "performPrivateCommand",
+          "forClass",
+          "verify",
+          "times",
+          "send",
+          "capture",
+          "isNull",
+          "assertEquals",
+          "getValue",
+          "verifyMethodCall"
+        ],
+        "testPerformPrivateCommand_dataIsByteArray@295": [
+          "View",
+          "mock",
+          "spy",
+          "DartExecutor",
+          "TextInputChannel",
+          "ScribeChannel",
+          "sampleEditable",
+          "InputConnectionAdaptor",
+          "Bundle",
+          "putByteArray",
+          "performPrivateCommand",
+          "forClass",
+          "verify",
+          "times",
+          "send",
+          "capture",
+          "isNull",
+          "assertEquals",
+          "getValue",
+          "verifyMethodCall"
+        ],
+        "testPerformPrivateCommand_dataIsChar@411": [
+          "View",
+          "mock",
+          "spy",
+          "DartExecutor",
+          "TextInputChannel",
+          "ScribeChannel",
+          "sampleEditable",
+          "InputConnectionAdaptor",
+          "Bundle",
+          "putChar",
+          "performPrivateCommand",
+          "forClass",
+          "verify",
+          "times",
+          "send",
+          "capture",
+          "isNull",
+          "assertEquals",
+          "getValue",
+          "verifyMethodCall"
+        ],
+        "testPerformPrivateCommand_dataIsCharArray@371": [
+          "View",
+          "mock",
+          "spy",
+          "DartExecutor",
+          "TextInputChannel",
+          "ScribeChannel",
+          "sampleEditable",
+          "InputConnectionAdaptor",
+          "Bundle",
+          "putCharArray",
+          "performPrivateCommand",
+          "forClass",
+          "verify",
+          "times",
+          "send",
+          "capture",
+          "isNull",
+          "assertEquals",
+          "getValue",
+          "verifyMethodCall"
+        ],
+        "testPerformPrivateCommand_dataIsCharSequence@489": [
+          "View",
+          "mock",
+          "spy",
+          "DartExecutor",
+          "TextInputChannel",
+          "ScribeChannel",
+          "sampleEditable",
+          "InputConnectionAdaptor",
+          "Bundle",
+          "StringBuffer",
+          "putCharSequence",
+          "performPrivateCommand",
+          "forClass",
+          "verify",
+          "times",
+          "send",
+          "capture",
+          "isNull",
+          "assertEquals",
+          "getValue",
+          "verifyMethodCall"
+        ],
+        "testPerformPrivateCommand_dataIsCharSequenceArray@448": [
+          "View",
+          "mock",
+          "spy",
+          "DartExecutor",
+          "TextInputChannel",
+          "ScribeChannel",
+          "sampleEditable",
+          "InputConnectionAdaptor",
+          "Bundle",
+          "StringBuffer",
+          "putCharSequenceArray",
+          "performPrivateCommand",
+          "forClass",
+          "verify",
+          "times",
+          "send",
+          "capture",
+          "isNull",
+          "assertEquals",
+          "getValue",
+          "verifyMethodCall"
+        ],
+        "testPerformPrivateCommand_dataIsFloat@528": [
+          "View",
+          "mock",
+          "spy",
+          "DartExecutor",
+          "TextInputChannel",
+          "ScribeChannel",
+          "sampleEditable",
+          "InputConnectionAdaptor",
+          "Bundle",
+          "putFloat",
+          "performPrivateCommand",
+          "forClass",
+          "verify",
+          "times",
+          "send",
+          "capture",
+          "isNull",
+          "assertEquals",
+          "getValue",
+          "verifyMethodCall"
+        ],
+        "testPerformPrivateCommand_dataIsFloatArray@565": [
+          "View",
+          "mock",
+          "spy",
+          "DartExecutor",
+          "TextInputChannel",
+          "ScribeChannel",
+          "sampleEditable",
+          "InputConnectionAdaptor",
+          "Bundle",
+          "putFloatArray",
+          "performPrivateCommand",
+          "forClass",
+          "verify",
+          "times",
+          "send",
+          "capture",
+          "isNull",
+          "assertEquals",
+          "getValue",
+          "verifyMethodCall"
+        ],
+        "testPerformPrivateCommand_dataIsNull@262": [
+          "View",
+          "mock",
+          "spy",
+          "DartExecutor",
+          "TextInputChannel",
+          "ScribeChannel",
+          "sampleEditable",
+          "InputConnectionAdaptor",
+          "performPrivateCommand",
+          "forClass",
+          "verify",
+          "times",
+          "send",
+          "capture",
+          "isNull",
+          "assertEquals",
+          "getValue",
+          "verifyMethodCall"
+        ],
+        "testSendKeyEvent_MovementKeysAreNopWhenNoSelection@1055": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertFalse",
+          "assertEquals",
+          "getSelectionStart",
+          "getSelectionEnd"
+        ],
+        "testSendKeyEvent_delKeyNotConsumed@1219": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertFalse",
+          "assertEquals",
+          "getSelectionStart"
+        ],
+        "testSendKeyEvent_downKeyMovesCaretDown@1040": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertTrue",
+          "getSelectionStart"
+        ],
+        "testSendKeyEvent_leftKeyExtendsSelectionLeft@776": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertTrue",
+          "assertEquals",
+          "getSelectionStart",
+          "getSelectionEnd"
+        ],
+        "testSendKeyEvent_leftKeyMovesCaretLeft@620": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertTrue",
+          "assertEquals",
+          "getSelectionStart",
+          "getSelectionEnd"
+        ],
+        "testSendKeyEvent_leftKeyMovesCaretLeftComplexEmoji@634": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertTrue",
+          "assertEquals",
+          "getSelectionStart",
+          "setSelection"
+        ],
+        "testSendKeyEvent_rightKeyExtendsSelectionRight@994": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertTrue",
+          "assertEquals",
+          "getSelectionStart",
+          "getSelectionEnd"
+        ],
+        "testSendKeyEvent_rightKeyMovesCaretRight@807": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertTrue",
+          "assertEquals",
+          "getSelectionStart",
+          "getSelectionEnd"
+        ],
+        "testSendKeyEvent_rightKeyMovesCaretRightComplexEmoji@859": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertTrue",
+          "assertEquals",
+          "getSelectionStart",
+          "setSelection"
+        ],
+        "testSendKeyEvent_rightKeyMovesCaretRightComplexRegion@821": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertTrue",
+          "assertEquals",
+          "getSelectionStart",
+          "setSelection"
+        ],
+        "testSendKeyEvent_sendHardwareKeyEvents@1205": [
+          "sampleEditable",
+          "when",
+          "handleEvent",
+          "any",
+          "thenReturn",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "sendKeyEvent",
+          "assertTrue",
+          "verify",
+          "times"
+        ],
+        "testSendKeyEvent_sendSoftKeyEvents@1193": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertFalse",
+          "verify",
+          "never",
+          "handleEvent"
+        ],
+        "testSendKeyEvent_shiftKeyUpDoesNotCancelSelection@604": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertFalse",
+          "assertEquals",
+          "getSelectionStart",
+          "getSelectionEnd"
+        ],
+        "testSendKeyEvent_shiftLeftKeyStartsSelectionLeft@791": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertTrue",
+          "assertEquals",
+          "getSelectionStart",
+          "getSelectionEnd"
+        ],
+        "testSendKeyEvent_shiftRightKeyStartsSelectionRight@1009": [
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertTrue",
+          "assertEquals",
+          "getSelectionStart",
+          "getSelectionEnd"
+        ],
+        "testSendKeyEvent_upKeyMovesCaretUp@1025": [
+          "indexOf",
+          "sampleEditable",
+          "sampleInputConnectionAdaptor",
+          "KeyEvent",
+          "handleKeyEvent",
+          "assertTrue",
+          "getSelectionStart"
+        ],
+        "updateCursorAnchorInfo@1399": [],
+        "updateEditingState@1367": [],
+        "updateExtractedText@1404": [],
+        "updateSelection@1410": [],
+        "verifyMethodCall@79": [
+          "rewind",
+          "decodeMethodCall",
+          "assertEquals",
+          "arguments",
+          "length",
+          "get",
+          "toString"
+        ]
+      }
+    },
+    "java/jenkins_cli": {
+      "java/jenkins_cli/SetBuildDescriptionCommand.java": {
+        "getShortDescription@16": [
+          "SetBuildDescriptionCommand_ShortDescription"
+        ],
+        "run@31": [
+          "getBuildByNumber",
+          "IllegalArgumentException",
+          "checkPermission",
+          "equals",
+          "toString",
+          "setDescription"
+        ]
+      }
+    },
+    "java/selenium_grid_session_queue": {
+      "java/selenium_grid_session_queue/RemoteNewSessionQueue.java": {
+        "RemoteNewSessionQueue@72": [
+          "nonNull",
+          "AddSecretFilter"
+        ],
+        "addToQueue@105": [
+          "HttpRequest",
+          "inject",
+          "getCurrentContext",
+          "setContent",
+          "asJson",
+          "with",
+          "execute"
+        ],
+        "clearQueue@184": [
+          "HttpRequest",
+          "inject",
+          "getCurrentContext",
+          "with",
+          "execute",
+          "get"
+        ],
+        "complete@162": [
+          "nonNull",
+          "isRight",
+          "HttpRequest",
+          "format",
+          "setContent",
+          "asJson",
+          "right",
+          "left",
+          "getRawMessage",
+          "inject",
+          "getCurrentContext",
+          "with",
+          "execute",
+          "get"
+        ],
+        "create@80": [
+          "LoggingOptions",
+          "getTracer",
+          "NewSessionQueueOptions",
+          "getSessionQueueUri",
+          "getSessionRequestTimeout",
+          "NetworkOptions",
+          "getHttpClientFactory",
+          "SecretOptions",
+          "getRegistrationSecret",
+          "defaultConfig",
+          "readTimeout",
+          "baseUrl",
+          "toURL",
+          "RemoteNewSessionQueue",
+          "createClient",
+          "UncheckedIOException"
+        ],
+        "getNextAvailable@145": [
+          "nonNull",
+          "HashMap",
+          "forEach",
+          "put",
+          "toJson",
+          "HttpRequest",
+          "setContent",
+          "asJson",
+          "inject",
+          "getCurrentContext",
+          "with",
+          "execute",
+          "get"
+        ],
+        "getQueueContents@193": [
+          "HttpRequest",
+          "inject",
+          "getCurrentContext",
+          "execute",
+          "get"
+        ],
+        "isReady@202": [
+          "execute",
+          "HttpRequest",
+          "isSuccessful"
+        ],
+        "peekEmpty@99": [],
+        "remove@127": [
+          "HttpRequest",
+          "inject",
+          "getCurrentContext",
+          "with",
+          "execute",
+          "isSuccessful",
+          "string",
+          "trim",
+          "isEmpty",
+          "empty",
+          "of",
+          "toType"
+        ],
+        "retryAddToQueue@113": [
+          "nonNull",
+          "HttpRequest",
+          "format",
+          "getRequestId",
+          "inject",
+          "getCurrentContext",
+          "setContent",
+          "asJson",
+          "with",
+          "execute",
+          "get"
+        ]
+      }
+    },
+    "java/springboot": {
+      "java/springboot/AutoConfigurationImportSelector.java": {
+        "AutoConfigurationEntry@547": [
+          "emptyList",
+          "emptySet"
+        ],
+        "AutoConfigurationEntry@558": [
+          "ArrayList",
+          "HashSet"
+        ],
+        "AutoConfigurationImportSelector@109": [
+          "AutoConfigurationImportSelector"
+        ],
+        "AutoConfigurationImportSelector@113": [],
+        "ConfigurationClassFilter@394": [
+          "loadMetadata"
+        ],
+        "asList@309": [
+          "asList",
+          "getStringArray"
+        ],
+        "checkExcludedClasses@212": [
+          "ArrayList",
+          "size",
+          "getClass",
+          "getClassLoader",
+          "isPresent",
+          "contains",
+          "add",
+          "isEmpty",
+          "handleInvalidExcludes"
+        ],
+        "filter@399": [
+          "nanoTime",
+          "toStringArray",
+          "match",
+          "ArrayList",
+          "add",
+          "isTraceEnabled",
+          "size",
+          "trace",
+          "toMillis"
+        ],
+        "fireAutoConfigurationImportEvents@314": [
+          "getAutoConfigurationImportListeners",
+          "isEmpty",
+          "AutoConfigurationImportEvent",
+          "invokeAwareMethods",
+          "onAutoConfigurationImportEvent"
+        ],
+        "getAnnotationClass@188": [],
+        "getAttributes@176": [
+          "getAnnotationClass",
+          "getName",
+          "fromMap",
+          "getAnnotationAttributes",
+          "state",
+          "getClassName",
+          "getShortName"
+        ],
+        "getAutoConfigurationEntry@142": [
+          "isEnabled",
+          "getAttributes",
+          "getCandidateConfigurations",
+          "removeDuplicates",
+          "getExclusions",
+          "checkExcludedClasses",
+          "removeAll",
+          "getConfigurationClassFilter",
+          "filter",
+          "fireAutoConfigurationImportEvents",
+          "AutoConfigurationEntry"
+        ],
+        "getAutoConfigurationImportFilters@278": [
+          "loadFactories"
+        ],
+        "getAutoConfigurationImportListeners@325": [
+          "loadFactories"
+        ],
+        "getAutoConfigurationMetadata@513": [
+          "loadMetadata"
+        ],
+        "getAutoConfigurationReplacements@295": [
+          "load"
+        ],
+        "getBeanClassLoader@361": [],
+        "getBeanFactory@352": [],
+        "getCandidateConfigurations@200": [
+          "load",
+          "getBeanClassLoader",
+          "getCandidates",
+          "state",
+          "isEmpty",
+          "getName"
+        ],
+        "getConfigurationClassFilter@282": [
+          "getAutoConfigurationImportFilters",
+          "invokeAwareMethods",
+          "ConfigurationClassFilter"
+        ],
+        "getConfigurations@563": [],
+        "getEntry@507": [
+          "get",
+          "state",
+          "Entry"
+        ],
+        "getEnvironment@370": [],
+        "getExcludeAutoConfigurationsProperty@263": [
+          "getEnvironment",
+          "emptyList",
+          "get",
+          "bind",
+          "map",
+          "orElse",
+          "getProperty",
+          "asList"
+        ],
+        "getExclusionFilter@127": [],
+        "getExclusions@247": [
+          "LinkedHashSet",
+          "addAll",
+          "asList",
+          "getExcludeAutoConfigurationsProperty",
+          "getAutoConfigurationReplacements",
+          "replaceAll"
+        ],
+        "getExclusions@567": [],
+        "getImportGroup@157": [],
+        "getMetadataReaderFactory@529": [
+          "getBean",
+          "CachingMetadataReaderFactory"
+        ],
+        "getOrder@383": [],
+        "getResourceLoader@379": [],
+        "handleInvalidExcludes@230": [
+          "StringBuilder",
+          "append",
+          "format",
+          "IllegalStateException"
+        ],
+        "invokeAwareMethods@329": [
+          "setBeanClassLoader",
+          "setBeanFactory",
+          "setEnvironment",
+          "setResourceLoader"
+        ],
+        "isEnabled@162": [
+          "getClass",
+          "getEnvironment",
+          "getProperty"
+        ],
+        "process@466": [
+          "state",
+          "format",
+          "getSimpleName",
+          "getClass",
+          "getName",
+          "getAutoConfigurationReplacements",
+          "equals",
+          "getAutoConfigurationEntry",
+          "add",
+          "getConfigurations",
+          "putIfAbsent"
+        ],
+        "removeDuplicates@305": [
+          "ArrayList",
+          "LinkedHashSet"
+        ],
+        "selectImports@118": [
+          "isEnabled",
+          "getAutoConfigurationEntry",
+          "toStringArray",
+          "getConfigurations"
+        ],
+        "selectImports@488": [
+          "isEmpty",
+          "emptyList",
+          "stream",
+          "map",
+          "flatMap",
+          "collect",
+          "toSet",
+          "toCollection",
+          "removeAll",
+          "sortAutoConfigurations",
+          "getAutoConfigurationMetadata",
+          "toList"
+        ],
+        "setBeanClassLoader@356": [],
+        "setBeanClassLoader@451": [],
+        "setBeanFactory@346": [
+          "isInstanceOf"
+        ],
+        "setBeanFactory@456": [],
+        "setEnvironment@365": [],
+        "setResourceLoader@374": [],
+        "setResourceLoader@461": [],
+        "shouldExclude@132": [
+          "getConfigurationClassFilter",
+          "filter",
+          "singletonList",
+          "isEmpty"
+        ],
+        "sortAutoConfigurations@520": [
+          "state",
+          "AutoConfigurationSorter",
+          "getMetadataReaderFactory",
+          "getInPriorityOrder"
+        ]
+      },
+      "java/springboot/Binder.java": {
+        "Binder@100": [
+          "Binder"
+        ],
+        "Binder@109": [
+          "Binder"
+        ],
+        "Binder@120": [
+          "Binder"
+        ],
+        "Binder@135": [
+          "Binder"
+        ],
+        "Binder@154": [
+          "Binder"
+        ],
+        "Binder@176": [
+          "singletonList",
+          "Binder"
+        ],
+        "Binder@201": [
+          "notNull",
+          "get",
+          "ValueObjectBinder",
+          "HashMap",
+          "put",
+          "of",
+          "unmodifiableMap"
+        ],
+        "Binder@86": [
+          "sourcesAsList",
+          "Binder"
+        ],
+        "bind@235": [
+          "of",
+          "bind"
+        ],
+        "bind@248": [
+          "of",
+          "bind"
+        ],
+        "bind@261": [
+          "bind"
+        ],
+        "bind@274": [
+          "of",
+          "bind"
+        ],
+        "bind@287": [
+          "of",
+          "bind"
+        ],
+        "bind@354": [
+          "notNull",
+          "Context",
+          "bind"
+        ],
+        "bind@364": [
+          "override",
+          "onStart",
+          "handleBindResult",
+          "bindObject",
+          "handleBindError"
+        ],
+        "bindAggregate@465": [
+          "isAllowRecursiveBinding",
+          "bind",
+          "withSource",
+          "withIncreasedDepth"
+        ],
+        "bindDataObject@498": [
+          "isUnbindableBean",
+          "getType",
+          "resolve",
+          "getBindMethod",
+          "isBindingDataObject",
+          "bind",
+          "append",
+          "fromDataObjectBinders",
+          "withDataObject"
+        ],
+        "bindObject@423": [
+          "findProperty",
+          "containsNoDescendantOf",
+          "getSources",
+          "getAggregateBinder",
+          "bindAggregate",
+          "bindProperty",
+          "isEmpty",
+          "getValue",
+          "bindDataObject"
+        ],
+        "bindOrCreate@303": [
+          "of",
+          "bindOrCreate"
+        ],
+        "bindOrCreate@318": [
+          "of",
+          "bindOrCreate"
+        ],
+        "bindOrCreate@334": [
+          "of",
+          "bindOrCreate"
+        ],
+        "bindOrCreate@349": [
+          "bind"
+        ],
+        "bindProperty@490": [
+          "setConfigurationProperty",
+          "getValue",
+          "resolvePlaceholders",
+          "getConverter",
+          "convert"
+        ],
+        "clearConfigurationProperty@647": [],
+        "containsNoDescendantOf@543": [
+          "containsDescendantOf"
+        ],
+        "decreaseDepth@599": [],
+        "findProperty@476": [
+          "isEmpty",
+          "hasBindRestriction",
+          "getSources",
+          "getConfigurationProperty"
+        ],
+        "fromDataObjectBinders@516": [
+          "get",
+          "state",
+          "apply"
+        ],
+        "get@559": [
+          "get"
+        ],
+        "get@572": [
+          "get",
+          "PropertySourcesPlaceholdersResolver",
+          "Binder"
+        ],
+        "getAggregateBinder@451": [
+          "getType",
+          "resolve",
+          "isAssignableFrom",
+          "MapBinder",
+          "CollectionBinder",
+          "isArray",
+          "ArrayBinder"
+        ],
+        "getBinder@675": [],
+        "getCache@671": [],
+        "getConfigurationProperty@693": [],
+        "getConverter@667": [],
+        "getDepth@680": [],
+        "getPlaceholdersResolver@663": [],
+        "getSources@685": [],
+        "handleBindError@409": [
+          "onFailure",
+          "getConverter",
+          "convert",
+          "BindException",
+          "getConfigurationProperty"
+        ],
+        "handleBindResult@383": [
+          "onSuccess",
+          "getConverter",
+          "convert",
+          "fromDataObjectBinders",
+          "getBindMethod",
+          "create",
+          "IllegalStateException",
+          "getType",
+          "get",
+          "state",
+          "forEach",
+          "onUnableToCreateInstance",
+          "onCreate",
+          "onFinish"
+        ],
+        "increaseDepth@595": [],
+        "isBindingDataObject@629": [
+          "contains"
+        ],
+        "isNestedConstructorBinding@655": [
+          "isEmpty"
+        ],
+        "isUnbindableBean@529": [
+          "getSources",
+          "containsDescendantOf",
+          "getType",
+          "resolve",
+          "isPrimitive",
+          "contains",
+          "getName",
+          "startsWith"
+        ],
+        "popConstructorBoundTypes@659": [
+          "pop"
+        ],
+        "pushConstructorBoundTypes@651": [
+          "push"
+        ],
+        "setConfigurationProperty@643": [],
+        "sourcesAsList@90": [
+          "notNull",
+          "asList"
+        ],
+        "withDataObject@619": [
+          "push",
+          "withIncreasedDepth",
+          "pop"
+        ],
+        "withIncreasedDepth@633": [
+          "increaseDepth",
+          "get",
+          "decreaseDepth"
+        ],
+        "withSource@603": [
+          "get",
+          "set"
+        ]
+      },
+      "java/springboot/JarLauncher.java": {
+        "JarLauncher@32": [],
+        "JarLauncher@35": [],
+        "main@39": [
+          "JarLauncher",
+          "launch"
+        ]
+      },
+      "java/springboot/OnClassCondition.java": {
+        "StandardOutcomesResolver@195": [],
+        "ThreadedOutcomesResolver@153": [
+          "Thread",
+          "resolveOutcomes",
+          "start"
+        ],
+        "addAll@129": [
+          "addAll"
+        ],
+        "createOutcomesResolver@79": [
+          "StandardOutcomesResolver",
+          "getBeanClassLoader",
+          "ThreadedOutcomesResolver"
+        ],
+        "getCandidates@117": [
+          "getAllAnnotationAttributes",
+          "getName",
+          "ArrayList",
+          "addAll",
+          "get"
+        ],
+        "getMatchOutcome@86": [
+          "getClassLoader",
+          "empty",
+          "getCandidates",
+          "filter",
+          "isEmpty",
+          "noMatch",
+          "forCondition",
+          "didNotFind",
+          "items",
+          "andCondition",
+          "found",
+          "match"
+        ],
+        "getOutcome@224": [
+          "contains",
+          "commaDelimitedListToStringArray",
+          "getOutcome"
+        ],
+        "getOutcome@242": [
+          "matches",
+          "noMatch",
+          "forCondition",
+          "didNotFind",
+          "items"
+        ],
+        "getOutcomes@209": [
+          "get",
+          "getOutcome"
+        ],
+        "getOutcomes@48": [
+          "getRuntime",
+          "availableProcessors",
+          "resolveOutcomesThreaded",
+          "StandardOutcomesResolver",
+          "getBeanClassLoader",
+          "resolveOutcomes"
+        ],
+        "resolveOutcomes@141": [],
+        "resolveOutcomes@165": [
+          "join",
+          "currentThread",
+          "interrupt",
+          "rethrowRuntimeException"
+        ],
+        "resolveOutcomes@204": [
+          "getOutcomes"
+        ],
+        "resolveOutcomesThreaded@64": [
+          "createOutcomesResolver",
+          "StandardOutcomesResolver",
+          "getBeanClassLoader",
+          "resolveOutcomes",
+          "arraycopy"
+        ]
+      },
+      "java/springboot/ServletWebServerApplicationContext.java": {
+        "ExistingWebApplicationScopes@302": [
+          "getRegisteredScope",
+          "put"
+        ],
+        "ServletWebServerApplicationContext@117": [],
+        "ServletWebServerApplicationContext@125": [],
+        "createWebServer@183": [
+          "getServletContext",
+          "getApplicationStartup",
+          "start",
+          "getWebServerFactory",
+          "tag",
+          "getClass",
+          "toString",
+          "getWebServer",
+          "getSelfInitializer",
+          "end",
+          "getBeanFactory",
+          "registerSingleton",
+          "WebServerGracefulShutdownLifecycle",
+          "WebServerStartStopLifecycle",
+          "onStartup",
+          "ApplicationContextException",
+          "initPropertySources"
+        ],
+        "doClose@171": [
+          "doClose",
+          "isActive",
+          "publish",
+          "destroy"
+        ],
+        "getResourceByPath@244": [
+          "getServletContext",
+          "ClassPathContextResource",
+          "getClassLoader",
+          "ServletContextResource"
+        ],
+        "getSelfInitializer@234": [
+          "WebApplicationContextInitializer"
+        ],
+        "getServerNamespace@252": [],
+        "getServletConfig@267": [],
+        "getWebServer@277": [],
+        "getWebServerFactory@214": [
+          "getBeanFactory",
+          "getBeanNamesForType",
+          "MissingWebServerFactoryBeanException",
+          "getClass",
+          "ApplicationContextException",
+          "arrayToCommaDelimitedString",
+          "getBean"
+        ],
+        "onRefresh@160": [
+          "onRefresh",
+          "createWebServer",
+          "ApplicationContextException"
+        ],
+        "postProcessBeanFactory@133": [
+          "addBeanPostProcessor",
+          "WebApplicationContextServletContextAwareProcessor",
+          "ignoreDependencyInterface",
+          "registerWebApplicationScopes"
+        ],
+        "refresh@140": [
+          "refresh",
+          "stop",
+          "destroy",
+          "addSuppressed"
+        ],
+        "registerWebApplicationScopes@238": [
+          "registerWebApplicationScopes",
+          "ExistingWebApplicationScopes",
+          "getBeanFactory",
+          "restore"
+        ],
+        "restore@312": [
+          "forEach",
+          "isInfoEnabled",
+          "info",
+          "registerScope"
+        ],
+        "setServerNamespace@257": [],
+        "setServletConfig@262": []
+      },
+      "java/springboot/SpringApplication.java": {
+        "AbandonedRunException@1627": [
+          "AbandonedRunException"
+        ],
+        "AbandonedRunException@1637": [],
+        "Augmented@1498": [
+          "copyOf"
+        ],
+        "FactoryAwareOrderSourceProvider@1849": [],
+        "NativeImageRequirementsException@1661": [],
+        "PropertySourceOrderingBeanFactoryPostProcessor@1598": [],
+        "SingleUseSpringApplicationHook@1684": [],
+        "SpringApplication@259": [
+          "SpringApplication"
+        ],
+        "SpringApplication@273": [
+          "notNull",
+          "LinkedHashSet",
+          "asList",
+          "setWebApplicationType",
+          "deduce",
+          "ArrayList",
+          "getSpringFactoriesInstances",
+          "setInitializers",
+          "setListeners",
+          "deduceMainApplicationClass"
+        ],
+        "action@1752": [],
+        "action@1802": [],
+        "action@1822": [
+          "action",
+          "restoreTime"
+        ],
+        "addAotGeneratedInitializerIfNecessary@421": [
+          "useGeneratedArtifacts",
+          "ArrayList",
+          "stream",
+          "filter",
+          "toList",
+          "isEmpty",
+          "state",
+          "getName",
+          "isPresent",
+          "getClassLoader",
+          "AotInitializerNotFoundException",
+          "add",
+          "forInitializerClasses",
+          "removeAll",
+          "addAll",
+          "inNativeImage",
+          "throwIfNotMet"
+        ],
+        "addBootstrapRegistryInitializer@1076": [
+          "notNull",
+          "addAll",
+          "asList"
+        ],
+        "addInitializers@1256": [
+          "addAll",
+          "asList"
+        ],
+        "addListeners@1283": [
+          "addAll",
+          "asList"
+        ],
+        "addPrimarySources@1149": [
+          "addAll"
+        ],
+        "afterRefresh@764": [],
+        "applyInitializers@615": [
+          "getInitializers",
+          "resolveTypeArgument",
+          "getClass",
+          "state",
+          "isInstance",
+          "initialize"
+        ],
+        "asUnmodifiableOrderedSet@1478": [
+          "ArrayList",
+          "sort",
+          "LinkedHashSet"
+        ],
+        "bindToSpringApplication@550": [
+          "get",
+          "bind",
+          "ofInstance",
+          "IllegalStateException"
+        ],
+        "callRunner@786": [
+          "run",
+          "getSourceArgs",
+          "callRunner"
+        ],
+        "callRunner@796": [
+          "throwing",
+          "IllegalStateException",
+          "getShortName",
+          "accept"
+        ],
+        "callRunners@767": [
+          "getBeanFactory",
+          "getBeanNamesForType",
+          "IdentityHashMap",
+          "put",
+          "getBean",
+          "getOrderComparator",
+          "withSourceProvider",
+          "FactoryAwareOrderSourceProvider",
+          "keySet",
+          "stream",
+          "sorted",
+          "forEach",
+          "callRunner"
+        ],
+        "close@1472": [
+          "close"
+        ],
+        "configureEnvironment@498": [
+          "setConversionService",
+          "ApplicationConversionService",
+          "configurePropertySources",
+          "configureProfiles"
+        ],
+        "configureHeadlessProperty@448": [
+          "setProperty",
+          "getProperty",
+          "toString"
+        ],
+        "configureProfiles@543": [],
+        "configurePropertySources@513": [
+          "getPropertySources",
+          "isEmpty",
+          "addOrMerge",
+          "get",
+          "CompositePropertySource",
+          "addPropertySource",
+          "SimpleCommandLinePropertySource",
+          "replace",
+          "addFirst",
+          "addLast",
+          "ApplicationInfoPropertySource"
+        ],
+        "contextLoaded@1554": [
+          "add"
+        ],
+        "create@1771": [
+          "getClassLoader",
+          "isPresent",
+          "CoordinatedRestoreAtCheckpointStartup",
+          "StandardStartup"
+        ],
+        "createApplicationContext@579": [
+          "create",
+          "getWebApplicationType",
+          "state"
+        ],
+        "createBeanDefinitionLoader@747": [
+          "BeanDefinitionLoader"
+        ],
+        "createBootstrapContext@344": [
+          "DefaultBootstrapContext",
+          "forEach",
+          "initialize"
+        ],
+        "deduceEnvironmentClass@370": [
+          "getWebApplicationType",
+          "getEnvironmentType"
+        ],
+        "deduceMainApplicationClass@286": [
+          "getInstance",
+          "walk",
+          "orElse"
+        ],
+        "exit@1396": [
+          "notNull",
+          "ExitCodeGenerators",
+          "getBeansOfType",
+          "values",
+          "addAll",
+          "getExitCode",
+          "publishEvent",
+          "ExitCodeEvent",
+          "close",
+          "printStackTrace"
+        ],
+        "findMainClass@292": [
+          "filter",
+          "equals",
+          "getMethodName",
+          "findFirst",
+          "map"
+        ],
+        "from@1432": [
+          "notNull",
+          "Augmented",
+          "emptySet"
+        ],
+        "getAdditionalProfiles@1114": [],
+        "getAllSources@1189": [
+          "LinkedHashSet",
+          "isEmpty",
+          "addAll",
+          "getSources",
+          "unmodifiableSet"
+        ],
+        "getApplicationContext@1559": [
+          "stream",
+          "filter",
+          "getParent",
+          "toList",
+          "state",
+          "isEmpty",
+          "size",
+          "get"
+        ],
+        "getApplicationContext@1586": [],
+        "getApplicationContext@1646": [],
+        "getApplicationLog@671": [
+          "getLog"
+        ],
+        "getApplicationStartup@1311": [],
+        "getBeanDefinitionRegistry@731": [
+          "getBeanFactory",
+          "IllegalStateException"
+        ],
+        "getClassLoader@715": [
+          "getClassLoader",
+          "state",
+          "getDefaultClassLoader"
+        ],
+        "getEnvironmentPrefix@1215": [],
+        "getExceptionReporters@830": [
+          "of",
+          "none",
+          "getSpringFactoriesInstances",
+          "emptyList"
+        ],
+        "getExitCodeFromException@894": [
+          "getExitCodeFromMappedException",
+          "getExitCodeFromExitCodeGeneratorException"
+        ],
+        "getExitCodeFromExitCodeGeneratorException@912": [
+          "getExitCode",
+          "getCause"
+        ],
+        "getExitCodeFromMappedException@902": [
+          "isActive",
+          "ExitCodeGenerators",
+          "getBeansOfType",
+          "values",
+          "addAll",
+          "getExitCode"
+        ],
+        "getInitializers@1265": [
+          "asUnmodifiableOrderedSet"
+        ],
+        "getListeners@1293": [
+          "asUnmodifiableOrderedSet"
+        ],
+        "getMainApplicationClass@938": [],
+        "getOrCreateEnvironment@475": [
+          "getWebApplicationType",
+          "createEnvironment",
+          "ApplicationEnvironment"
+        ],
+        "getOrder@1602": [],
+        "getOrderComparator@779": [
+          "getDependencyComparator"
+        ],
+        "getOrderSource@1854": [
+          "get",
+          "getClass",
+          "getOrderSource"
+        ],
+        "getOrderSource@1860": [
+          "getMergedBeanDefinition",
+          "getResolvedFactoryMethod",
+          "getTargetType",
+          "of",
+          "filter",
+          "toArray"
+        ],
+        "getResourceLoader@705": [],
+        "getRunListener@1688": [
+          "getRunListener",
+          "compareAndSet"
+        ],
+        "getRunListeners@453": [
+          "of",
+          "and",
+          "getSpringFactoriesInstances",
+          "get",
+          "getRunListener",
+          "ArrayList",
+          "add",
+          "SpringApplicationRunListeners"
+        ],
+        "getShutdownHandlers@1342": [
+          "getHandlers"
+        ],
+        "getSources@1163": [
+          "getSources"
+        ],
+        "getSpringBootExceptionHandler@922": [
+          "isMainThread",
+          "currentThread",
+          "forCurrentThread"
+        ],
+        "getSpringFactoriesInstances@467": [
+          "getSpringFactoriesInstances"
+        ],
+        "getSpringFactoriesInstances@471": [
+          "forDefaultResourceLocation",
+          "getClassLoader",
+          "load"
+        ],
+        "getWebApplicationType@957": [
+          "getWebApplicationType"
+        ],
+        "handleExitCode@881": [
+          "getExitCodeFromException",
+          "publishEvent",
+          "ExitCodeEvent",
+          "getSpringBootExceptionHandler",
+          "registerExitCode"
+        ],
+        "handleRunFailure@803": [
+          "handleExitCode",
+          "failed",
+          "reportFailure",
+          "getExceptionReporters",
+          "close",
+          "deregisterFailedApplicationContext",
+          "warn",
+          "IllegalStateException"
+        ],
+        "isKeepAlive@1321": [
+          "isKeepAlive"
+        ],
+        "isMainThread@929": [
+          "equals",
+          "getName",
+          "getThreadGroup"
+        ],
+        "load@683": [
+          "load",
+          "isDebugEnabled",
+          "debug",
+          "arrayToCommaDelimitedString",
+          "createBeanDefinitionLoader",
+          "getBeanDefinitionRegistry",
+          "setBeanNameGenerator",
+          "setResourceLoader",
+          "setEnvironment"
+        ],
+        "logStartupInfo@633": [
+          "getParent",
+          "StartupInfoLogger",
+          "getEnvironment",
+          "logStarting",
+          "getApplicationLog"
+        ],
+        "logStartupProfileInfo@644": [
+          "getApplicationLog",
+          "isInfoEnabled",
+          "quoteProfiles",
+          "getEnvironment",
+          "getActiveProfiles",
+          "isEmpty",
+          "getDefaultProfiles",
+          "format",
+          "size",
+          "info",
+          "collectionToDelimitedString"
+        ],
+        "main@1380": [
+          "run"
+        ],
+        "onApplicationEvent@1703": [
+          "startKeepAliveThread",
+          "stopKeepAliveThread"
+        ],
+        "postProcessApplicationContext@591": [
+          "getBeanFactory",
+          "registerSingleton",
+          "setResourceLoader",
+          "setClassLoader",
+          "getClassLoader",
+          "setConversionService",
+          "getEnvironment",
+          "getConversionService"
+        ],
+        "postProcessBeanFactory@1607": [
+          "moveToEnd",
+          "getEnvironment"
+        ],
+        "prepareContext@380": [
+          "setEnvironment",
+          "postProcessApplicationContext",
+          "addAotGeneratedInitializerIfNecessary",
+          "applyInitializers",
+          "contextPrepared",
+          "close",
+          "isLogStartupInfo",
+          "logStartupInfo",
+          "logStartupProfileInfo",
+          "getBeanFactory",
+          "registerSingleton",
+          "setAllowCircularReferences",
+          "isAllowCircularReferences",
+          "setAllowBeanDefinitionOverriding",
+          "isAllowBeanDefinitionOverriding",
+          "isLazyInitialization",
+          "addBeanFactoryPostProcessor",
+          "LazyInitializationBeanFactoryPostProcessor",
+          "isKeepAlive",
+          "addApplicationListener",
+          "KeepAlive",
+          "PropertySourceOrderingBeanFactoryPostProcessor",
+          "useGeneratedArtifacts",
+          "getAllSources",
+          "state",
+          "isEmpty",
+          "load",
+          "toArray",
+          "contextLoaded"
+        ],
+        "prepareEnvironment@350": [
+          "getOrCreateEnvironment",
+          "configureEnvironment",
+          "getSourceArgs",
+          "attach",
+          "environmentPrepared",
+          "moveToEnd",
+          "state",
+          "containsProperty",
+          "bindToSpringApplication",
+          "EnvironmentConverter",
+          "getClassLoader",
+          "convertEnvironmentIfNecessary",
+          "deduceEnvironmentClass"
+        ],
+        "printBanner@559": [
+          "getBannerMode",
+          "DefaultResourceLoader",
+          "SpringApplicationBannerPrinter",
+          "print"
+        ],
+        "processUptime@1750": [],
+        "processUptime@1792": [
+          "getRuntimeMXBean",
+          "getUptime"
+        ],
+        "processUptime@1816": [
+          "processUptime",
+          "getCRaCMXBean",
+          "getUptimeSinceRestore"
+        ],
+        "quoteProfiles@663": [
+          "stream",
+          "map",
+          "toList"
+        ],
+        "ready@1766": [
+          "currentTimeMillis",
+          "ofMillis",
+          "startTime"
+        ],
+        "refresh@755": [
+          "refresh"
+        ],
+        "refreshContext@441": [
+          "isRegisterShutdownHook",
+          "registerApplicationContext",
+          "refresh"
+        ],
+        "registerLoggedException@874": [
+          "registerLoggedException",
+          "getSpringBootExceptionHandler"
+        ],
+        "reportFailure@842": [
+          "reportException",
+          "registerLoggedException",
+          "isErrorEnabled",
+          "inNativeImage",
+          "println",
+          "printStackTrace",
+          "error"
+        ],
+        "restoreTime@1827": [
+          "getCRaCMXBean",
+          "getRestoreTime"
+        ],
+        "run@1353": [
+          "run"
+        ],
+        "run@1364": [
+          "run",
+          "SpringApplication"
+        ],
+        "run@1534": [
+          "RunListener",
+          "SingleUseSpringApplicationHook",
+          "addPrimarySources",
+          "setAdditionalProfiles",
+          "toArray",
+          "withHook",
+          "accept"
+        ],
+        "run@304": [
+          "create",
+          "isRegisterShutdownHook",
+          "enableShutdownHookAddition",
+          "createBootstrapContext",
+          "configureHeadlessProperty",
+          "getRunListeners",
+          "starting",
+          "DefaultApplicationArguments",
+          "prepareEnvironment",
+          "printBanner",
+          "createApplicationContext",
+          "setApplicationStartup",
+          "prepareContext",
+          "refreshContext",
+          "afterRefresh",
+          "started",
+          "isLogStartupInfo",
+          "StartupInfoLogger",
+          "logStarted",
+          "getApplicationLog",
+          "callRunners",
+          "handleRunFailure",
+          "isRunning",
+          "ready"
+        ],
+        "setAddCommandLineProperties@1056": [],
+        "setAddConversionService@1066": [],
+        "setAdditionalProfiles@1106": [
+          "unmodifiableSet",
+          "LinkedHashSet",
+          "asList"
+        ],
+        "setAllowBeanDefinitionOverriding@979": [
+          "setAllowBeanDefinitionOverriding"
+        ],
+        "setAllowCircularReferences@990": [
+          "setAllowCircularReferences"
+        ],
+        "setApplicationContextFactory@1237": [],
+        "setApplicationStartup@1302": [],
+        "setBanner@1029": [],
+        "setBannerMode@1038": [
+          "setBannerMode"
+        ],
+        "setBeanNameGenerator@1122": [],
+        "setDefaultProperties@1086": [],
+        "setDefaultProperties@1094": [
+          "HashMap",
+          "list",
+          "propertyNames",
+          "put",
+          "get"
+        ],
+        "setEnvironment@1131": [],
+        "setEnvironmentPrefix@1225": [],
+        "setHeadless@1009": [],
+        "setInitializers@1247": [
+          "ArrayList"
+        ],
+        "setKeepAlive@1332": [
+          "setKeepAlive"
+        ],
+        "setLazyInitialization@1000": [
+          "setLazyInitialization"
+        ],
+        "setListeners@1274": [
+          "ArrayList"
+        ],
+        "setLogStartupInfo@1047": [
+          "setLogStartupInfo"
+        ],
+        "setMainApplicationClass@948": [],
+        "setRegisterShutdownHook@1020": [
+          "setRegisterShutdownHook"
+        ],
+        "setResourceLoader@1204": [
+          "notNull"
+        ],
+        "setSources@1177": [
+          "setSources",
+          "notNull"
+        ],
+        "setWebApplicationType@967": [
+          "setWebApplicationType",
+          "notNull"
+        ],
+        "startKeepAliveThread@1713": [
+          "Thread",
+          "sleep",
+          "compareAndSet",
+          "setDaemon",
+          "setName",
+          "start"
+        ],
+        "startTime@1748": [],
+        "startTime@1787": [],
+        "startTime@1831": [
+          "startTime",
+          "restoreTime"
+        ],
+        "started@1754": [
+          "currentTimeMillis",
+          "ofMillis",
+          "startTime"
+        ],
+        "stopKeepAliveThread@1731": [
+          "getAndSet",
+          "interrupt"
+        ],
+        "throwIfNotMet@1665": [
+          "isOlderThan",
+          "NativeImageRequirementsException",
+          "formatted"
+        ],
+        "timeTakenToStarted@1760": [
+          "state"
+        ],
+        "with@1510": [
+          "LinkedHashSet",
+          "addAll",
+          "asList",
+          "Augmented"
+        ],
+        "withAdditionalProfiles@1523": [
+          "LinkedHashSet",
+          "addAll",
+          "asList",
+          "Augmented"
+        ],
+        "withHook@1445": [
+          "run",
+          "withHook"
+        ],
+        "withHook@1462": [
+          "set",
+          "get",
+          "remove"
+        ]
+      },
+      "java/springboot/WebMvcAutoConfiguration.java": {
+        "EnableWebMvcConfiguration@456": [
+          "getResources",
+          "getIfUnique"
+        ],
+        "ResourceChainResourceHandlerRegistrationCustomizer@680": [],
+        "WebMvcAutoConfigurationAdapter@222": [
+          "getResources",
+          "getIfAvailable"
+        ],
+        "addFormatters@348": [
+          "addBeans"
+        ],
+        "addResourceHandler@370": [
+          "addResourceLocations",
+          "addResourceHandler"
+        ],
+        "addResourceHandler@374": [
+          "addResourceHandler",
+          "hasMappingForPattern",
+          "accept",
+          "getSeconds",
+          "getCache",
+          "getPeriod",
+          "setCachePeriod",
+          "getCachecontrol",
+          "toHttpCacheControl",
+          "setCacheControl",
+          "setUseLastModified",
+          "isUseLastModified",
+          "customizeResourceHandlerRegistration"
+        ],
+        "addResourceHandlers@353": [
+          "isAddMappings",
+          "debug",
+          "addResourceHandler",
+          "getWebjarsPathPattern",
+          "getStaticPathPattern",
+          "addResourceLocations",
+          "getStaticLocations",
+          "ServletContextResource"
+        ],
+        "beanNameViewResolver@317": [
+          "BeanNameViewResolver",
+          "setOrder"
+        ],
+        "configureApiVersioning@404": [
+          "get",
+          "getApiversion",
+          "from",
+          "to",
+          "forEach",
+          "configureApiVersioningUse",
+          "getUse",
+          "orderedStream",
+          "ifAvailable"
+        ],
+        "configureApiVersioningUse@418": [
+          "get",
+          "from",
+          "whenHasText",
+          "to",
+          "getMediaTypeParameter",
+          "forEach"
+        ],
+        "configureAsyncSupport@254": [
+          "containsBean",
+          "getBean",
+          "setTaskExecutor",
+          "getAsync",
+          "getRequestTimeout",
+          "setDefaultTimeout",
+          "toMillis"
+        ],
+        "configureContentNegotiation@293": [
+          "getContentnegotiation",
+          "favorParameter",
+          "isFavorParameter",
+          "getParameterName",
+          "parameterName",
+          "getMediaTypes",
+          "forEach",
+          "getDefaultContentTypes",
+          "isEmpty",
+          "defaultContentType",
+          "toArray"
+        ],
+        "configureMessageConverters@248": [
+          "orderedStream",
+          "forEach",
+          "customize"
+        ],
+        "configurePathMatch@269": [
+          "getPathmatch",
+          "getMatchingStrategy",
+          "setPathMatcher",
+          "AntPathMatcher",
+          "ifAvailable",
+          "getServletUrlMapping",
+          "equals",
+          "singleDispatcherServlet",
+          "UrlPathHelper",
+          "setAlwaysUseFullPath",
+          "setUrlPathHelper"
+        ],
+        "configureResourceChain@690": [
+          "getStrategy",
+          "isCompressed",
+          "addResolver",
+          "EncodedResourceResolver",
+          "getFixed",
+          "isEnabled",
+          "getContent",
+          "getVersionResourceResolver"
+        ],
+        "create@664": [],
+        "createExceptionHandlerExceptionResolver@612": [
+          "createExceptionHandlerExceptionResolver",
+          "getExceptionHandlerExceptionResolver"
+        ],
+        "createRequestMappingHandlerAdapter@467": [
+          "createRequestMappingHandlerAdapter",
+          "getRequestMappingHandlerAdapter"
+        ],
+        "createRequestMappingHandlerMapping@590": [
+          "createRequestMappingHandlerMapping",
+          "getRequestMappingHandlerMapping"
+        ],
+        "createWelcomePageHandlerMapping@493": [
+          "TemplateAvailabilityProviders",
+          "getStaticPathPattern",
+          "create",
+          "getIndexHtmlResource",
+          "setInterceptors",
+          "getInterceptors",
+          "setCorsConfigurations",
+          "getCorsConfigurations"
+        ],
+        "customize@672": [],
+        "customize@684": [
+          "getChain",
+          "configureResourceChain",
+          "resourceChain",
+          "isCache"
+        ],
+        "customizeResourceHandlerRegistration@398": [
+          "customize"
+        ],
+        "defaultViewResolver@308": [
+          "InternalResourceViewResolver",
+          "setPrefix",
+          "getView",
+          "getPrefix",
+          "setSuffix",
+          "getSuffix"
+        ],
+        "extendHandlerExceptionResolvers@624": [
+          "extendHandlerExceptionResolvers",
+          "isLogResolvedException",
+          "setWarnLogCategory",
+          "getClass",
+          "getName"
+        ],
+        "flashMapManager@520": [
+          "flashMapManager"
+        ],
+        "formContentFilter@183": [
+          "OrderedFormContentFilter"
+        ],
+        "getConfigurableWebBindingInitializer@601": [
+          "getConfigurableWebBindingInitializer",
+          "getBean"
+        ],
+        "getIndexHtmlResource@534": [
+          "getStaticLocations",
+          "getServletContext",
+          "ServletContextResource",
+          "getIndexHtmlResource"
+        ],
+        "getIndexHtmlResource@548": [
+          "getResource",
+          "getIndexHtmlResource"
+        ],
+        "getIndexHtmlResource@552": [
+          "createRelative",
+          "exists",
+          "getURL"
+        ],
+        "getMessageCodesResolver@338": [
+          "getMessageCodesResolverFormat",
+          "DefaultMessageCodesResolver",
+          "setMessageCodeFormatter"
+        ],
+        "getSeconds@393": [
+          "getSeconds"
+        ],
+        "getVersionResourceResolver@700": [
+          "VersionResourceResolver",
+          "getFixed",
+          "isEnabled",
+          "getVersion",
+          "getPaths",
+          "state",
+          "addFixedVersionStrategy",
+          "getContent",
+          "addContentVersionStrategy"
+        ],
+        "hiddenHttpMethodFilter@176": [
+          "OrderedHiddenHttpMethodFilter"
+        ],
+        "localeResolver@506": [
+          "getLocale",
+          "getLocaleResolver",
+          "state",
+          "FixedLocaleResolver",
+          "AcceptHeaderLocaleResolver",
+          "setDefaultLocale"
+        ],
+        "mvcApiVersionStrategy@641": [
+          "mvcApiVersionStrategy"
+        ],
+        "mvcConversionService@565": [
+          "getFormat",
+          "WebConversionService",
+          "DateTimeFormatters",
+          "dateFormat",
+          "getDate",
+          "timeFormat",
+          "getTime",
+          "dateTimeFormat",
+          "getDateTime",
+          "addFormatters"
+        ],
+        "mvcValidator@577": [
+          "mvcValidator",
+          "isPresent",
+          "getClass",
+          "getClassLoader",
+          "getApplicationContext",
+          "state",
+          "get",
+          "getValidator"
+        ],
+        "problemDetailsExceptionHandler@721": [
+          "ProblemDetailsExceptionHandler"
+        ],
+        "registerHints@732": [
+          "reflection",
+          "registerType",
+          "of"
+        ],
+        "requestContextFilter@426": [
+          "OrderedRequestContextFilter"
+        ],
+        "resourceHandlerRegistrationCustomizer@653": [
+          "ResourceChainResourceHandlerRegistrationCustomizer",
+          "getResources"
+        ],
+        "setResourceLoader@636": [],
+        "setServletContext@243": [],
+        "singleDispatcherServlet@286": [
+          "stream",
+          "map",
+          "filter",
+          "count"
+        ],
+        "viewNameTranslator@527": [
+          "viewNameTranslator"
+        ],
+        "viewResolver@326": [
+          "ContentNegotiatingViewResolver",
+          "setContentNegotiationManager",
+          "getBean",
+          "setOrder"
+        ],
+        "welcomePageHandlerMapping@478": [
+          "createWelcomePageHandlerMapping"
+        ],
+        "welcomePageNotAcceptableHandlerMapping@485": [
+          "createWelcomePageHandlerMapping"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "java"
+}

@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "ada/alire": {
+      "ada/alire/alire-conditional_trees.adb": "2 instances",
+      "ada/alire/alire-crate_configuration.adb": "11 instances",
+      "ada/alire/alire-directories.adb": "18 instances",
+      "ada/alire/alire-index_on_disk-loading.adb": "13 instances",
+      "ada/alire/alire-origins.adb": "13 instances",
+      "ada/alire/alire-properties-configurations.adb": "34 instances",
+      "ada/alire/alire-publish.adb": "2 instances",
+      "ada/alire/alire-releases.adb": "9 instances",
+      "ada/alire/alire-roots-editable.adb": "3 instances",
+      "ada/alire/alire-roots.adb": "3 instances",
+      "ada/alire/alire-solutions-diffs.adb": "5 instances",
+      "ada/alire/alire-solutions.adb": "13 instances",
+      "ada/alire/alire-solver.adb": "25 instances",
+      "ada/alire/alire-test-runner.adb": "17 instances",
+      "ada/alire/alire-toml_index.adb": "10 instances",
+      "ada/alire/alire-toolchains.adb": "6 instances",
+      "ada/alire/alire-user_pins.adb": "9 instances",
+      "ada/alire/alire-vcss-git.adb": "5 instances",
+      "ada/alire/alr-commands-init.adb": "10 instances",
+      "ada/alire/alr-commands-self_update.adb": "2 instances",
+      "ada/alire/alr-commands-show.adb": "2 instances",
+      "ada/alire/alr-commands.adb": "8 instances"
+    },
+    "ada/functional": {
+      "ada/functional/functional-scoped.adb": "2 instances",
+      "ada/functional/test_try_map_to_result.adb": "2 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "ada"
+}

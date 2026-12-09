@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "abap/abap2xlsx": {
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_converter_result_wd.clas.abap": 104,
+      "abap/abap2xlsx/src_not_cloud_zcl_excel_ole.clas.locals_imp.abap": 20,
+      "abap/abap2xlsx/src_zcl_excel.clas.abap": 130,
+      "abap/abap2xlsx/src_zcl_excel_columns.clas.abap": 9,
+      "abap/abap2xlsx/src_zcl_excel_graph_line.clas.abap": 174,
+      "abap/abap2xlsx/src_zcl_excel_legacy_palette.clas.abap": 78,
+      "abap/abap2xlsx/src_zcl_excel_reader_huge_file.clas.abap": 67,
+      "abap/abap2xlsx/src_zcl_excel_style.clas.abap": 42,
+      "abap/abap2xlsx/src_zcl_excel_writer_xlsm.clas.abap": 113
+    },
+    "abap/abapGit": {
+      "abap/abapGit/zcl_abapgit_ajson.clas.abap": 251,
+      "abap/abapGit/zcl_abapgit_git_porcelain.clas.abap": 215,
+      "abap/abapGit/zcl_abapgit_http_client.clas.abap": 14,
+      "abap/abapGit/zcl_abapgit_objects.clas.abap": 306,
+      "abap/abapGit/zcl_abapgit_persistence_db.clas.abap": 37,
+      "abap/abapGit/zcl_abapgit_xml_output.clas.abap": 23
+    },
+    "abap/abapgit_objects_core": {
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.abap": 215,
+      "abap/abapgit_objects_core/zcl_abapgit_dependencies.clas.testclasses.abap": 29,
+      "abap/abapgit_objects_core/zcl_abapgit_file_deserialize.clas.abap": 109,
+      "abap/abapgit_objects_core/zcl_abapgit_filename_logic.clas.abap": 35
+    },
+    "abap/abapgit_ui_pages": {
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_code_insp.clas.abap": 90,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_codi_base.clas.abap": 148,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_runit.clas.abap": 68,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_syntax.clas.abap": 20,
+      "abap/abapgit_ui_pages/codi_zcl_abapgit_gui_page_whereused.clas.abap": 83,
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.abap": 189,
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db.clas.locals_imp.abap": 6,
+      "abap/abapgit_ui_pages/db_zcl_abapgit_gui_page_db_entry.clas.abap": 56,
+      "abap/abapgit_ui_pages/diff_zcl_abapgit_gui_page_diff_base.clas.abap": 276
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "abap"
+}

@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "cpp/NVDA": {
+      "cpp/NVDA/__init__.py": "textInfos.TextInfo, Window, EditableTextBase, UIA",
+      "cpp/NVDA/braille.py": "StrEnum, NamedTuple, object",
+      "cpp/NVDA/core.py": "Enum, wx.App, wx.Timer",
+      "cpp/NVDA/espeak.py": "SynthDriver"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Parent Entity"
+  ],
+  "shard": "cpp"
+}

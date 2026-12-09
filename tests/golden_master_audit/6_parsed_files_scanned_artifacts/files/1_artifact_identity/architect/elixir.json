@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": "Unknown Architect"
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/agent.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/agent_server.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/application.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/atom.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/base.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/behaviour.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/bitwise.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/calendar.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/calendar_date.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/calendar_date_range.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/calendar_duration.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/calendar_time.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": "Unknown Architect",
+      "elixir/elixir_stdlib/code_fragment.ex": "Unknown Architect"
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": "Unknown Architect",
+      "elixir/elixir_tests/agent_test.exs": "Unknown Architect",
+      "elixir/elixir_tests/application_test.exs": "Unknown Architect",
+      "elixir/elixir_tests/atom_test.exs": "Unknown Architect"
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": "Unknown Architect",
+      "elixir/phoenix_framework/channel.ex": "Unknown Architect",
+      "elixir/phoenix_framework/channel_server.ex": "Unknown Architect",
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": "Unknown Architect",
+      "elixir/phoenix_framework/code_reloader_proxy.ex": "Unknown Architect",
+      "elixir/phoenix_framework/code_reloader_server.ex": "Unknown Architect",
+      "elixir/phoenix_framework/config.ex": "Unknown Architect",
+      "elixir/phoenix_framework/controller_pipeline.ex": "Unknown Architect",
+      "elixir/phoenix_framework/debug.ex": "Unknown Architect",
+      "elixir/phoenix_framework/digester.ex": "Unknown Architect",
+      "elixir/phoenix_framework/digester_compressor.ex": "Unknown Architect",
+      "elixir/phoenix_framework/digester_gzip.ex": "Unknown Architect",
+      "elixir/phoenix_framework/endpoint.ex": "Unknown Architect",
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "elixir"
+}

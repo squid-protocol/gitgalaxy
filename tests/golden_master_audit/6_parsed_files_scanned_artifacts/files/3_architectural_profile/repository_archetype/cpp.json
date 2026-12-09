@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": "Static: Literature & Documentation",
+      "cpp/NVDA/__init__.py": "file_cluster_4",
+      "cpp/NVDA/braille.py": "file_cluster_4",
+      "cpp/NVDA/contributors.txt": "Static: Literature & Documentation",
+      "cpp/NVDA/copying.txt": "Static: Literature & Documentation",
+      "cpp/NVDA/core.py": "file_cluster_12",
+      "cpp/NVDA/ensureuv.ps1": "file_cluster_12",
+      "cpp/NVDA/espeak.py": "file_cluster_12",
+      "cpp/NVDA/inProcess.cpp": "file_cluster_15",
+      "cpp/NVDA/nvdaControllerInternal.cpp": "file_cluster_15",
+      "cpp/NVDA/readme.md": "Static: Literature & Documentation",
+      "cpp/NVDA/storage.cpp": "file_cluster_4"
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": "Static: Literature & Documentation",
+      "cpp/godot/DONORS.md": "Static: Literature & Documentation",
+      "cpp/godot/LICENSE.txt": "Static: Literature & Documentation",
+      "cpp/godot/editor_node.cpp": "file_cluster_4",
+      "cpp/godot/editor_node.h": "file_cluster_11",
+      "cpp/godot/gdscript_vm.cpp": "file_cluster_8",
+      "cpp/godot/main.cpp": "file_cluster_6",
+      "cpp/godot/main.h": "file_cluster_17",
+      "cpp/godot/node.cpp": "file_cluster_4",
+      "cpp/godot/node.h": "file_cluster_15",
+      "cpp/godot/object.cpp": "file_cluster_4",
+      "cpp/godot/object.h": "file_cluster_15",
+      "cpp/godot/rendering_server_default.cpp": "file_cluster_4",
+      "cpp/godot/rendering_server_default.h": "file_cluster_15",
+      "cpp/godot/variant.cpp": "file_cluster_4",
+      "cpp/godot/variant.h": "file_cluster_5"
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": "file_cluster_4",
+      "cpp/mlir/glob_lit_test.bzl": "file_cluster_7",
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": "file_cluster_15",
+      "cpp/mlir/mlir_graph_optimization_pass.cc": "file_cluster_8",
+      "cpp/mlir/stablehlo.cc": "file_cluster_2",
+      "cpp/mlir/tf_mlir_opt_main.cc": "file_cluster_2",
+      "cpp/mlir/tf_tfl_translate.cc": "file_cluster_1"
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": "file_cluster_4",
+      "cpp/powertoys/FancyZones.h": "file_cluster_17",
+      "cpp/powertoys/ImageResizerExt.cpp": "file_cluster_15",
+      "cpp/powertoys/centralized_kb_hook.cpp": "file_cluster_4",
+      "cpp/powertoys/logger.cpp": "file_cluster_15",
+      "cpp/powertoys/main.cpp": "file_cluster_4",
+      "cpp/powertoys/powertoy_module.h": "file_cluster_11"
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "file_cluster_15",
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "file_cluster_4"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "cpp"
+}

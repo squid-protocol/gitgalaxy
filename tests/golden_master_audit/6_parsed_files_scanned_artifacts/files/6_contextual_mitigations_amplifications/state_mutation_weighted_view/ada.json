@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "ada/alire": {
+      "ada/alire/alire-conditional_trees.adb": 7,
+      "ada/alire/alire-crate_configuration.adb": 38,
+      "ada/alire/alire-directories.adb": 56,
+      "ada/alire/alire-index_on_disk-loading.adb": 41,
+      "ada/alire/alire-origins.adb": 41,
+      "ada/alire/alire-properties-configurations.adb": 103,
+      "ada/alire/alire-publish.adb": 8,
+      "ada/alire/alire-releases.adb": 35,
+      "ada/alire/alire-roots-editable.adb": 11,
+      "ada/alire/alire-roots.adb": 17,
+      "ada/alire/alire-solutions-diffs.adb": 15,
+      "ada/alire/alire-solutions.adb": 42,
+      "ada/alire/alire-solver.adb": 84,
+      "ada/alire/alire-test-runner.adb": 55,
+      "ada/alire/alire-toml_index.adb": 33,
+      "ada/alire/alire-toolchains.adb": 18,
+      "ada/alire/alire-user_pins.adb": 30,
+      "ada/alire/alire-vcss-git.adb": 20,
+      "ada/alire/alr-commands-init.adb": 37,
+      "ada/alire/alr-commands-self_update.adb": 7,
+      "ada/alire/alr-commands-show.adb": 7,
+      "ada/alire/alr-commands.adb": 25
+    },
+    "ada/functional": {
+      "ada/functional/functional-scoped.adb": 6,
+      "ada/functional/test_try_map_to_result.adb": 7
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "ada"
+}

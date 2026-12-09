@@ -1,0 +1,122 @@
+{
+  "groups": {
+    "crystal": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "crystal/SOURCES.md"
+      ]
+    },
+    "crystal/crystal_stdlib_http": {
+      "Average Risk Exposures": {
+        "API Exposure": "10.78%",
+        "Cognitive Load Exposure": "55.17%",
+        "Commented Logic Exposure": "12.24%",
+        "Concurrency Exposure": "5.09%",
+        "Documentation Exposure": "94.44%",
+        "Error & Exception Exposure": "51.04%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "73.02%",
+        "Tech Debt Exposure": "31.33%",
+        "Testing Exposure": "32.45%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2752.08,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_10": "16.7%",
+        "file_cluster_12": "5.6%",
+        "file_cluster_15": "44.4%",
+        "file_cluster_16": "16.7%",
+        "file_cluster_17": "5.6%",
+        "file_cluster_2": "5.6%",
+        "file_cluster_4": "5.6%"
+      },
+      "File Count": 18,
+      "Files": [
+        "crystal/crystal_stdlib_http/client.cr",
+        "crystal/crystal_stdlib_http/client_response.cr",
+        "crystal/crystal_stdlib_http/common.cr",
+        "crystal/crystal_stdlib_http/content.cr",
+        "crystal/crystal_stdlib_http/cookie.cr",
+        "crystal/crystal_stdlib_http/cookies.cr",
+        "crystal/crystal_stdlib_http/formdata.cr",
+        "crystal/crystal_stdlib_http/formdata_builder.cr",
+        "crystal/crystal_stdlib_http/formdata_parser.cr",
+        "crystal/crystal_stdlib_http/formdata_part.cr",
+        "crystal/crystal_stdlib_http/headers.cr",
+        "crystal/crystal_stdlib_http/log.cr",
+        "crystal/crystal_stdlib_http/params.cr",
+        "crystal/crystal_stdlib_http/request.cr",
+        "crystal/crystal_stdlib_http/server.cr",
+        "crystal/crystal_stdlib_http/server_context.cr",
+        "crystal/crystal_stdlib_http/server_handler.cr",
+        "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr"
+      ]
+    },
+    "crystal/kemal_framework": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "62.72%",
+        "Commented Logic Exposure": "4.34%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "91.67%",
+        "Error & Exception Exposure": "57.04%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "82.79%",
+        "Tech Debt Exposure": "52.28%",
+        "Testing Exposure": "21.87%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 835.18,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "16.7%",
+        "file_cluster_10": "25.0%",
+        "file_cluster_11": "25.0%",
+        "file_cluster_15": "8.3%",
+        "file_cluster_16": "16.7%",
+        "file_cluster_2": "8.3%"
+      },
+      "File Count": 12,
+      "Files": [
+        "crystal/kemal_framework/kemal.cr",
+        "crystal/kemal_framework/kemal_base_log_handler.cr",
+        "crystal/kemal_framework/kemal_cli.cr",
+        "crystal/kemal_framework/kemal_config.cr",
+        "crystal/kemal_framework/kemal_dsl.cr",
+        "crystal/kemal_framework/kemal_event_stream.cr",
+        "crystal/kemal_framework/kemal_exception_handler.cr",
+        "crystal/kemal_framework/kemal_ext_context.cr",
+        "crystal/kemal_framework/kemal_ext_response.cr",
+        "crystal/kemal_framework/kemal_file_upload.cr",
+        "crystal/kemal_framework/kemal_filter_handler.cr",
+        "crystal/kemal_framework/kemal_handler.cr"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "crystal"
+}

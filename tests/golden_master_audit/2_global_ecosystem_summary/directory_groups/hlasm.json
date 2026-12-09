@@ -1,0 +1,104 @@
+{
+  "items": {
+    "hlasm": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 2,
+      "total_mass": 2.0
+    },
+    "hlasm/carddemo_hlasm": {
+      "avg_exposures": {
+        "api_exposure": 3.32,
+        "churn": 0.0,
+        "cognitive_load": 3.23,
+        "concurrency": 0.0,
+        "dead_code": 6.28,
+        "documentation": 100.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 33.74,
+        "verification": 2.34
+      },
+      "file_count": 2,
+      "total_mass": 14.6
+    },
+    "hlasm/che4z_hlasm": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 5.87,
+        "documentation": 21.47,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.06,
+        "state_flux": 0.0,
+        "tech_debt": 8.88,
+        "verification": 2.17
+      },
+      "file_count": 17,
+      "total_mass": 157.54
+    },
+    "hlasm/zecs": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 7.29,
+        "concurrency": 8.24,
+        "dead_code": 6.08,
+        "documentation": 100.0,
+        "safety_score": 60.28,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 11.56,
+        "verification": 2.37
+      },
+      "file_count": 2,
+      "total_mass": 78.04
+    },
+    "hlasm/zopeneditor_sample": {
+      "avg_exposures": {
+        "api_exposure": 1.32,
+        "churn": 0.0,
+        "cognitive_load": 2.99,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 50.0,
+        "safety_score": 25.37,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 7.69,
+        "tech_debt": 0.0,
+        "verification": 2.33
+      },
+      "file_count": 2,
+      "total_mass": 33.92
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "hlasm"
+}

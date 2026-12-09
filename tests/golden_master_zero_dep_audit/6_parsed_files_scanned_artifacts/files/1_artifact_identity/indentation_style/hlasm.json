@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "hlasm": {
+      "hlasm/PROVENANCE.md": "Neutral / No Indentation",
+      "hlasm/SOURCES.md": "Neutral / No Indentation"
+    },
+    "hlasm/carddemo_hlasm": {
+      "hlasm/carddemo_hlasm/app_asm_COBDATFT.asm": "Spaces",
+      "hlasm/carddemo_hlasm/app_asm_MVSWAIT.asm": "Spaces"
+    },
+    "hlasm/che4z_hlasm": {
+      "hlasm/che4z_hlasm/A.hlasm": "Neutral / No Indentation",
+      "hlasm/che4z_hlasm/AAAAA.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/B.hlasm": "Neutral / No Indentation",
+      "hlasm/che4z_hlasm/BBBBB.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/CCCCC.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/NOTICE.md": "Neutral / No Indentation",
+      "hlasm/che4z_hlasm/code_action_1.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/code_action_2.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/comments.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/factorial.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/forward_dependency.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/infinite.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/output.hlasm": "Neutral / No Indentation",
+      "hlasm/che4z_hlasm/remote.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/remote2.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/tutorial.hlasm": "Spaces",
+      "hlasm/che4z_hlasm/virtual_file.hlasm": "Spaces"
+    },
+    "hlasm/zecs": {
+      "hlasm/zecs/ZECS002.asm": "Spaces",
+      "hlasm/zecs/ZECSNC.asm": "Spaces"
+    },
+    "hlasm/zopeneditor_sample": {
+      "hlasm/zopeneditor_sample/ASAM1.asm": "Spaces",
+      "hlasm/zopeneditor_sample/REGISTRS.asm": "Neutral / No Indentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "hlasm"
+}

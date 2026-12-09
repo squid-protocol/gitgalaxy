@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": -4546.12
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": 3865.72,
+      "css/bootstrap_dist/bootstrap-reboot.css": 4148.96,
+      "css/bootstrap_dist/bootstrap.rtl.css": 4041.8
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": 4954.26,
+      "css/cytoscape_docs/solarized_dark.css": 4757.66,
+      "css/cytoscape_docs/style.css": 4891.07
+    },
+    "css/element": {
+      "css/element/common.css": 5963.48,
+      "css/element/fonts-baseline.css": 6160.85
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": 12423.78,
+      "css/gutenberg_css_modules/block-theme-style.css": 12640.83,
+      "css/gutenberg_css_modules/button.module.css": 12245.02,
+      "css/gutenberg_css_modules/card.module.css": 12008.8,
+      "css/gutenberg_css_modules/tabs.module.css": 12508.45
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": 10414.77,
+      "css/mediawiki_resources/apihelp.css": 10812.97,
+      "css/mediawiki_resources/apisandbox.css": 10023.28,
+      "css/mediawiki_resources/diff.styles.print.css": 10266.77,
+      "css/mediawiki_resources/mediawiki.action.history.css": 10668.32,
+      "css/mediawiki_resources/toc.css": 10442.76
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": -9839.87,
+      "css/odoo/icons-baseline.css": -9707.35
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": -11218.43,
+      "css/tailwindcss_atrules/playground_vite_index.css": -10960.43,
+      "css/tailwindcss_atrules/preflight.css": -11372.22,
+      "css/tailwindcss_atrules/theme.css": -10972.79,
+      "css/tailwindcss_atrules/utilities.css": -10751.21
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": 12828.7,
+      "css/threejs_app_ui/examples_main.css": 12849.7,
+      "css/threejs_app_ui/threejs-lessons.css": 12621.74
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": 9402.75
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "css"
+}

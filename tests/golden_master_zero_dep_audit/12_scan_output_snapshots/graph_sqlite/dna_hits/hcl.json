@@ -1,0 +1,34 @@
+{
+  "items": {
+    "hcl/SOURCES.md": "ff111c6ac112",
+    "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": "30d766cd89e0",
+    "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": "abdf15a01ed8",
+    "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": "6a673cd46830",
+    "hcl/terraform_aws_vpc/examples_complete_main.tf": "52662b5d074d",
+    "hcl/terraform_aws_vpc/examples_complete_outputs.tf": "f6e980ba9633",
+    "hcl/terraform_aws_vpc/examples_complete_versions.tf": "6a673cd46830",
+    "hcl/terraform_aws_vpc/examples_flow-log_main.tf": "eccaaeee308b",
+    "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": "5d03235e9468",
+    "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": "6a673cd46830",
+    "hcl/terraform_aws_vpc/examples_ipam_main.tf": "cd15cb38e149",
+    "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": "1a934c0e42e1",
+    "hcl/terraform_aws_vpc/examples_ipam_versions.tf": "6a673cd46830",
+    "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": "2dfea8c507ab",
+    "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": "1a934c0e42e1",
+    "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": "6a673cd46830",
+    "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": "fd9003357c5e",
+    "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": "1a934c0e42e1",
+    "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": "6a673cd46830",
+    "hcl/terraform_aws_vpc/examples_issues_main.tf": "a5106c19a333",
+    "hcl/terraform_aws_vpc/examples_issues_outputs.tf": "d75bbfa1cde6",
+    "hcl/terraform_aws_vpc/examples_issues_versions.tf": "6a673cd46830",
+    "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": "1bdc9a346acd",
+    "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": "1a934c0e42e1"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "hcl"
+}

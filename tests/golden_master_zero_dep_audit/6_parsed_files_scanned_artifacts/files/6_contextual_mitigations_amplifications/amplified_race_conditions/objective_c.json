@@ -1,0 +1,25 @@
+{
+  "groups": {
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "2 instances",
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "2 instances",
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "5 instances",
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": "2 instances",
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": "6 instances",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": "2 instances",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": "6 instances",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "7 instances",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": "2 instances",
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": "2 instances"
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "4 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Race Conditions"
+  ],
+  "shard": "objective-c"
+}

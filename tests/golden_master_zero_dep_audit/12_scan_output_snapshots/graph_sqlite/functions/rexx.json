@@ -1,0 +1,33 @@
+{
+  "items": {
+    "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": "7ddcb6cb1af7",
+    "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": "6139503037ac",
+    "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": "b89360591ab0",
+    "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "1f89b0b62cc8",
+    "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": "b235fb407c4a",
+    "rexx/hercules_hyperion/cmpsc.rexx": "f5cf4d57eebd",
+    "rexx/hercules_hyperion/hcommand.rexx": "5ebc7ba80d93",
+    "rexx/ibm_z_zos/bpxget.rexx": "882dca859764",
+    "rexx/ibm_z_zos/bpxput.rexx": "882dca859764",
+    "rexx/ibm_z_zos/bpxwtabs.rexx": "fb542860551f",
+    "rexx/ibm_z_zos/colonies.rexx": "b05b6edcf64d",
+    "rexx/ibm_z_zos/devinfo.rexx": "951729883d54",
+    "rexx/ibm_z_zos/domchk.rexx": "6917361bbe30",
+    "rexx/ibm_z_zos/ftpget.rexx": "e08a810032b2",
+    "rexx/ibm_z_zos/i.rexx": "f0cebf2d5d38",
+    "rexx/ibm_z_zos/rangelks.rexx": "f71df1e22b01",
+    "rexx/ibm_z_zos/rangelks2.rexx": "98a10f6b113f",
+    "rexx/ibm_z_zos/which.rexx": "c9c2a04cb15c",
+    "rexx/ibm_z_zos/wjsacl.rexx": "d10edf134701",
+    "rexx/ibm_z_zos/wjscrck.rexx": "e513b4191d53",
+    "rexx/ibm_z_zos/wjsdvino.rexx": "dba7870ebd6d",
+    "rexx/ibm_z_zos/wjssh.rexx": "314679d46d7e",
+    "rexx/ibm_z_zos/wjssmfr.rexx": "d1378560d1c2"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "rexx"
+}

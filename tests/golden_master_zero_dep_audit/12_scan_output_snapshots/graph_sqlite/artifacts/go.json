@@ -1,0 +1,28 @@
+{
+  "items": {
+    "go/SOURCES.md": "3532596f7990",
+    "go/core/PATENTS": "315a9104777d",
+    "go/core/main.go": "ba7daec88481",
+    "go/core/mgc.go": "bae4134ad182",
+    "go/core/mutex.go": "20497fba2b48",
+    "go/core/proc.go": "800759e250ef",
+    "go/core/server.go": "59559cec0f05",
+    "go/core/syscall_linux.go": "b3eca510ed4e",
+    "go/core/value.go": "b92eb013a377",
+    "go/go_runtime_rand/rand.go": "42cc27853be5",
+    "go/kubernetes/csi_plugin.go": "fb8b58e4ed52",
+    "go/kubernetes/generic.go": "afdea3ffa8cd",
+    "go/kubernetes/kubelet.go": "5e3bfb69b106",
+    "go/kubernetes/options.go": "e8f33fe83cb3",
+    "go/kubernetes/proxier.go": "387ea8a8864f",
+    "go/kubernetes/replica_set.go": "c698f2ff9d35",
+    "go/kubernetes/scheduler.go": "2b36e4caea50",
+    "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "fb38a48ccbae"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "go"
+}

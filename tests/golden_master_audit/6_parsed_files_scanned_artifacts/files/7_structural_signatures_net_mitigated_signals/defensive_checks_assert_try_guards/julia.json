@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "julia": {
+      "julia/SOURCES.md": 0
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": 0,
+      "julia/dataframes_jl/LICENSE.md": 0,
+      "julia/dataframes_jl/abstractdataframe_io.jl": 11,
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": 16,
+      "julia/dataframes_jl/abstractdataframe_prettytables.jl": 6,
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": 6,
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": 17,
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": 30,
+      "julia/dataframes_jl/abstractdataframe_show.jl": 3,
+      "julia/dataframes_jl/abstractdataframe_sort.jl": 20,
+      "julia/dataframes_jl/abstractdataframe_subset.jl": 31,
+      "julia/dataframes_jl/abstractdataframe_unique.jl": 3,
+      "julia/dataframes_jl/dataframe_dataframe.jl": 44,
+      "julia/dataframes_jl/dataframe_insertion.jl": 81,
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": 6,
+      "julia/dataframes_jl/dataframerow_show.jl": 0,
+      "julia/dataframes_jl/deprecated.jl": 0,
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": 3,
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": 39,
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": 19,
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": 20,
+      "julia/dataframes_jl/groupeddataframe_show.jl": 0,
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": 105,
+      "julia/dataframes_jl/groupeddataframe_utils.jl": 14,
+      "julia/dataframes_jl/join_core.jl": 35,
+      "julia/dataframes_jl/join_inplace.jl": 2,
+      "julia/dataframes_jl/other_broadcasting.jl": 18,
+      "julia/dataframes_jl/other_index.jl": 10,
+      "julia/dataframes_jl/other_metadata.jl": 5,
+      "julia/dataframes_jl/other_names.jl": 0,
+      "julia/dataframes_jl/other_precompile.jl": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Defensive Checks (assert/try/guards)"
+  ],
+  "shard": "julia"
+}

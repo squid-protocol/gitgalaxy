@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "db2_sql": {
+      "db2_sql/SOURCES.md": "Markdown"
+    },
+    "db2_sql/carddemo_ddl": {
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_AUTHFRDS.ddl": "Db2_Sql",
+      "db2_sql/carddemo_ddl/app_app-authorization-ims-db2-mq_ddl_XAUTHFRD.ddl": "Db2_Sql",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYCAT.ddl": "Db2_Sql",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_TRNTYPE.ddl": "Db2_Sql",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYCAT.ddl": "Db2_Sql",
+      "db2_sql/carddemo_ddl/app_app-transaction-type-db2_ddl_XTRNTYPE.ddl": "Db2_Sql"
+    },
+    "db2_sql/db2unit": {
+      "db2_sql/db2unit/00-Prereqs.sql": "Db2_Sql",
+      "db2_sql/db2unit/01-ObjectsAdmin.sql": "Db2_Sql",
+      "db2_sql/db2unit/02-Objects.sql": "Db2_Sql",
+      "db2_sql/db2unit/03-Headers.sql": "Db2_Sql",
+      "db2_sql/db2unit/06-AssertsNoMessage.sql": "Db2_Sql",
+      "db2_sql/db2unit/07-Version.sql": "Db2_Sql",
+      "db2_sql/db2unit/98-Clean.sql": "Db2_Sql",
+      "db2_sql/db2unit/99-CleanAdmin.sql": "Db2_Sql",
+      "db2_sql/db2unit/LICENSE.txt": "Plaintext",
+      "db2_sql/db2unit/PROVENANCE.md": "Markdown"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "db2_sql"
+}

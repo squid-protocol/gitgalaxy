@@ -1,0 +1,263 @@
+{
+  "groups": {
+    "php": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "php/SOURCES.md"
+      ]
+    },
+    "php/guzzle": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.68%",
+        "Cognitive Load Exposure": "37.53%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "6.42%",
+        "Documentation Exposure": "21.0%",
+        "Error & Exception Exposure": "65.84%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "99.97%",
+        "Tech Debt Exposure": "65.42%",
+        "Testing Exposure": "35.35%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1907.32,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_10": "14.3%",
+        "file_cluster_11": "14.3%",
+        "file_cluster_15": "14.3%",
+        "file_cluster_16": "14.3%",
+        "file_cluster_4": "42.9%"
+      },
+      "File Count": 7,
+      "Files": [
+        "php/guzzle/Client.php",
+        "php/guzzle/CurlFactory.php",
+        "php/guzzle/CurlMultiHandler.php",
+        "php/guzzle/Middleware.php",
+        "php/guzzle/Pool.php",
+        "php/guzzle/RequestException.php",
+        "php/guzzle/StreamHandler.php"
+      ]
+    },
+    "php/laravel_core": {
+      "Average Risk Exposures": {
+        "API Exposure": "6.8%",
+        "Cognitive Load Exposure": "29.92%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "1.62%",
+        "Documentation Exposure": "0.46%",
+        "Error & Exception Exposure": "54.4%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "43.75%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "87.48%",
+        "Tech Debt Exposure": "82.12%",
+        "Testing Exposure": "70.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 4945.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "12.5%",
+        "file_cluster_11": "12.5%",
+        "file_cluster_12": "12.5%",
+        "file_cluster_15": "50.0%",
+        "file_cluster_16": "12.5%"
+      },
+      "File Count": 8,
+      "Files": [
+        "php/laravel_core/Application.php",
+        "php/laravel_core/BladeCompiler.php",
+        "php/laravel_core/Collection.php",
+        "php/laravel_core/Container.php",
+        "php/laravel_core/Facade.php",
+        "php/laravel_core/LICENSE.md",
+        "php/laravel_core/Model.php",
+        "php/laravel_core/Router.php"
+      ]
+    },
+    "php/laravel_validation_rules": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.05%",
+        "Cognitive Load Exposure": "8.35%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "28.06%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "49.82%",
+        "Tech Debt Exposure": "49.8%",
+        "Testing Exposure": "1.19%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 23.88,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_11": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "php/laravel_validation_rules/Can.php",
+        "php/laravel_validation_rules/LICENSE.md"
+      ]
+    },
+    "php/magento2": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.74%",
+        "Cognitive Load Exposure": "28.11%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "5.49%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "57.37%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "43.75%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "87.5%",
+        "Tech Debt Exposure": "76.38%",
+        "Testing Exposure": "31.21%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 4348.1,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "12.5%",
+        "file_cluster_11": "25.0%",
+        "file_cluster_12": "12.5%",
+        "file_cluster_15": "12.5%",
+        "file_cluster_16": "25.0%",
+        "file_cluster_4": "12.5%"
+      },
+      "File Count": 8,
+      "Files": [
+        "php/magento2/AbstractBlock.php",
+        "php/magento2/AbstractModel.php",
+        "php/magento2/Application.php",
+        "php/magento2/Http.php",
+        "php/magento2/Interceptor.php",
+        "php/magento2/LICENSE.txt",
+        "php/magento2/Mysql.php",
+        "php/magento2/ObjectManager.php"
+      ]
+    },
+    "php/symfony": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.38%",
+        "Cognitive Load Exposure": "51.35%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "2.43%",
+        "Documentation Exposure": "42.75%",
+        "Error & Exception Exposure": "66.9%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "100.0%",
+        "Tech Debt Exposure": "55.38%",
+        "Testing Exposure": "57.88%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 5514.82,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "14.3%",
+        "file_cluster_4": "42.9%",
+        "file_cluster_6": "28.6%",
+        "file_cluster_9": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "php/symfony/Application.php",
+        "php/symfony/ContainerBuilder.php",
+        "php/symfony/EventDispatcher.php",
+        "php/symfony/HttpKernel.php",
+        "php/symfony/Parser.php",
+        "php/symfony/Request.php",
+        "php/symfony/Router.php"
+      ]
+    },
+    "php/symfony_emoji_data": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 24.92,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "php/symfony_emoji_data/emoji-ccp.php"
+      ]
+    },
+    "php/wordpress": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.18%",
+        "Cognitive Load Exposure": "26.7%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "2.42%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "60.58%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "43.75%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "80.31%",
+        "Tech Debt Exposure": "33.93%",
+        "Testing Exposure": "50.57%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 14050.32,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "12.5%",
+        "file_cluster_15": "12.5%",
+        "file_cluster_2": "25.0%",
+        "file_cluster_4": "37.5%",
+        "file_cluster_8": "12.5%"
+      },
+      "File Count": 8,
+      "Files": [
+        "php/wordpress/admin-ajax.php",
+        "php/wordpress/class-wp-query.php",
+        "php/wordpress/formatting.php",
+        "php/wordpress/functions.php",
+        "php/wordpress/license.txt",
+        "php/wordpress/plugin.php",
+        "php/wordpress/wp-login.php",
+        "php/wordpress/wp-settings.php"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "php"
+}

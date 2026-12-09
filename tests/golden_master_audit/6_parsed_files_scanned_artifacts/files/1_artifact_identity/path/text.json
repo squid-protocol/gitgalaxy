@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "text": {
+      "text/SOURCES.md": "text/SOURCES.md"
+    },
+    "text/baseline": {
+      "text/baseline/control-readme.md": "text/baseline/control-readme.md"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "text"
+}

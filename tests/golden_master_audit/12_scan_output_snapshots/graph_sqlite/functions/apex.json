@@ -1,0 +1,21 @@
+{
+  "items": {
+    "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": "271971083038",
+    "apex/apex-recipes/QueueableRecipes.cls": "c649c17cedd6",
+    "apex/apex-recipes/SOQLRecipes.cls": "8f628a3d30a5",
+    "apex/apex-recipes/SOQLRecipes_Tests.cls": "dc3af697d456",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": "170ef18fccb9",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": "51393fb06389",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "dc332a7740fa",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "c725ec33c10c",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "2334cc182189",
+    "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "5451baef11d5",
+    "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": "128f2ea61c32"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "apex"
+}

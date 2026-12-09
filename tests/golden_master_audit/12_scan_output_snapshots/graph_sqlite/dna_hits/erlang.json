@@ -1,0 +1,39 @@
+{
+  "items": {
+    "erlang/SOURCES.md": "ff111c6ac112",
+    "erlang/cowboy_http_server/cowboy.erl": "8b524a1cdf9a",
+    "erlang/cowboy_http_server/cowboy_app.erl": "3edc384fd2fa",
+    "erlang/cowboy_http_server/cowboy_children.erl": "8add6f7b9cce",
+    "erlang/cowboy_http_server/cowboy_clear.erl": "26380c93673e",
+    "erlang/cowboy_http_server/cowboy_clock.erl": "e2e4155b0f2c",
+    "erlang/cowboy_http_server/cowboy_compress_h.erl": "16d0cf5576fb",
+    "erlang/cowboy_http_server/cowboy_constraints.erl": "9da116ceb32c",
+    "erlang/cowboy_http_server/cowboy_decompress_h.erl": "9f89293d7070",
+    "erlang/cowboy_http_server/cowboy_handler.erl": "ce859c37bee0",
+    "erlang/cowboy_http_server/cowboy_http3.erl": "dfb1f1fe8772",
+    "erlang/cowboy_http_server/cowboy_loop.erl": "0a675a7fce70",
+    "erlang/cowboy_http_server/cowboy_metrics_h.erl": "33861e47cc16",
+    "erlang/cowboy_http_server/cowboy_middleware.erl": "ec3b53b060ff",
+    "erlang/cowboy_http_server/cowboy_quicer.erl": "c2a7027d052f",
+    "erlang/cowboy_http_server/cowboy_req.erl": "3dfc8d356163",
+    "erlang/cowboy_http_server/cowboy_router.erl": "4c3a015ed7af",
+    "erlang/ranch_socket_pool/ranch.erl": "3363a18bce56",
+    "erlang/ranch_socket_pool/ranch_acceptor.erl": "fb63cc32a7e5",
+    "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": "0214b47f7c07",
+    "erlang/ranch_socket_pool/ranch_app.erl": "71c983168545",
+    "erlang/ranch_socket_pool/ranch_conns_sup.erl": "ab0d9bb29189",
+    "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": "a3d7403b0cdb",
+    "erlang/ranch_socket_pool/ranch_crc32c.erl": "485c39c59dd8",
+    "erlang/ranch_socket_pool/ranch_embedded_sup.erl": "06bb09d88435",
+    "erlang/ranch_socket_pool/ranch_listener_sup.erl": "e5a281bd757e",
+    "erlang/ranch_socket_pool/ranch_protocol.erl": "aaea730c6b08",
+    "erlang/ranch_socket_pool/ranch_proxy_header.erl": "44467a477537",
+    "erlang/ranch_socket_pool/ranch_server.erl": "103f82639d95"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "erlang"
+}

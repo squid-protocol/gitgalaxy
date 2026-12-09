@@ -1,0 +1,185 @@
+{
+  "groups": {
+    "r": {
+      "r/SOURCES.md": {}
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/LICENSE.md": {},
+      "r/dplyr_package/across.R": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 7,
+        "I/O & Config Routines": 4,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 8,
+        "Type Conversions": 1
+      },
+      "r/dplyr_package/all-equal.R": {
+        "Many-Argument Workhorses": 2
+      },
+      "r/dplyr_package/arrange.R": {
+        "Compute Cores": 1,
+        "Generic / Templated Code": 1,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 3
+      },
+      "r/dplyr_package/bind-cols.R": {
+        "Compute Cores": 1
+      },
+      "r/dplyr_package/bind-rows.R": {
+        "Compute Cores": 2,
+        "Many-Argument Workhorses": 1
+      },
+      "r/dplyr_package/by.R": {
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 5
+      },
+      "r/dplyr_package/case-match.R": {
+        "Many-Argument Workhorses": 2
+      },
+      "r/dplyr_package/case-when.R": {
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 4
+      },
+      "r/dplyr_package/coalesce.R": {
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1
+      },
+      "r/dplyr_package/colwise-arrange.R": {
+        "Many-Argument Workhorses": 3
+      },
+      "r/dplyr_package/colwise-distinct.R": {
+        "Many-Argument Workhorses": 3
+      },
+      "r/dplyr_package/colwise-filter.R": {
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 3
+      },
+      "r/dplyr_package/colwise-funs.R": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 1
+      },
+      "r/dplyr_package/colwise-group-by.R": {
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 3
+      },
+      "r/dplyr_package/colwise-mutate.R": {
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 8,
+        "Parameter Forwarders": 6
+      }
+    },
+    "r/rlang_package": {
+      "r/rlang_package/LICENSE.md": {},
+      "r/rlang_package/aaa-topics.R": {
+        "Defensive Guards": 3,
+        "Parameter Forwarders": 1
+      },
+      "r/rlang_package/aaa.R": {
+        "Compute Cores": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 4
+      },
+      "r/rlang_package/arg.R": {
+        "Compute Cores": 3,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 5
+      },
+      "r/rlang_package/attr.R": {
+        "Compute Cores": 2,
+        "Defensive Guards": 3,
+        "Parameter Forwarders": 5,
+        "Type Conversions": 1
+      },
+      "r/rlang_package/bytes.R": {
+        "Compute Cores": 2,
+        "Defensive Guards": 4,
+        "Generic / Templated Code": 4,
+        "Parameter Forwarders": 8,
+        "Type Conversions": 2
+      },
+      "r/rlang_package/c-lib.R": {
+        "Compute Cores": 2,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 7,
+        "Parameter Forwarders": 62
+      },
+      "r/rlang_package/call.R": {
+        "Compute Cores": 14,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 10,
+        "Type Conversions": 1
+      },
+      "r/rlang_package/cnd-abort.R": {
+        "Compute Cores": 11,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 7,
+        "Parameter Forwarders": 8,
+        "Type Conversions": 1
+      },
+      "r/rlang_package/cnd-entrace.R": {
+        "Compute Cores": 4,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 2
+      },
+      "r/rlang_package/cnd-handlers.R": {
+        "Compute Cores": 4,
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 3
+      },
+      "r/rlang_package/cnd-last.R": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 2,
+        "Defensive Guards": 3,
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 8
+      },
+      "r/rlang_package/cnd-message.R": {
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 3,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 3,
+        "Parameter Forwarders": 14
+      },
+      "r/rlang_package/cnd-signal.R": {
+        "Compute Cores": 3,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 2,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 5
+      },
+      "r/rlang_package/cnd.R": {
+        "Compute Cores": 3,
+        "Defensive Guards": 5,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 8,
+        "Parameter Forwarders": 11
+      },
+      "r/rlang_package/deparse.R": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 17,
+        "Defensive Guards": 3,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 9,
+        "Parameter Forwarders": 31
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "r"
+}

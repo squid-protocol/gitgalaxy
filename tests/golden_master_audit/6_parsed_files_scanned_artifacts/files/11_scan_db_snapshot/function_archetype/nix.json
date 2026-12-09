@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": {
+        "build@19": "Many-Argument Workhorses"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "nix"
+}

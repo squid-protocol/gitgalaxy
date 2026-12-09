@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "plaintext": {
+      "plaintext/SOURCES.md": 0
+    },
+    "plaintext/ansible": {
+      "plaintext/ansible/COPYING": 0,
+      "plaintext/ansible/requirements.txt": 0
+    },
+    "plaintext/cpython/Lib/test/tokenizedata": {
+      "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": 0
+    },
+    "plaintext/cpython/Tools/unittestgui": {
+      "plaintext/cpython/Tools/unittestgui/README.txt": 0
+    },
+    "plaintext/opencv/data": {
+      "plaintext/opencv/data/CMakeLists.txt": 0
+    },
+    "plaintext/opencv/include": {
+      "plaintext/opencv/include/CMakeLists.txt": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Processes, IPC & RPC"
+  ],
+  "shard": "plaintext"
+}

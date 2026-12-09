@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "scheme/racket": {
+      "scheme/racket/fun.c": {
+        "Literal Sites": 2,
+        "Wrapped Sites": 6
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "panics_and_aborts"
+  ],
+  "shard": "scheme"
+}

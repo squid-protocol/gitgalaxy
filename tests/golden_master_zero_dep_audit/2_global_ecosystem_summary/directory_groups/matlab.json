@@ -1,0 +1,85 @@
+{
+  "items": {
+    "matlab": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "matlab/eeglab": {
+      "avg_exposures": {
+        "api_exposure": 3.64,
+        "churn": 0.0,
+        "cognitive_load": 59.98,
+        "concurrency": 11.52,
+        "dead_code": 3.53,
+        "documentation": 42.86,
+        "safety_score": 64.57,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 42.86,
+        "state_flux": 84.53,
+        "tech_debt": 12.14,
+        "verification": 24.26
+      },
+      "file_count": 7,
+      "total_mass": 4736.94
+    },
+    "matlab/fieldtrip_core": {
+      "avg_exposures": {
+        "api_exposure": 3.46,
+        "churn": 0.0,
+        "cognitive_load": 65.15,
+        "concurrency": 0.0,
+        "dead_code": 1.08,
+        "documentation": 90.91,
+        "safety_score": 71.52,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 45.45,
+        "state_flux": 90.89,
+        "tech_debt": 23.68,
+        "verification": 44.54
+      },
+      "file_count": 11,
+      "total_mass": 3102.34
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "avg_exposures": {
+        "api_exposure": 2.86,
+        "churn": 0.0,
+        "cognitive_load": 68.63,
+        "concurrency": 0.0,
+        "dead_code": 1.43,
+        "documentation": 92.31,
+        "safety_score": 71.24,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.15,
+        "state_flux": 92.24,
+        "tech_debt": 34.09,
+        "verification": 50.0
+      },
+      "file_count": 13,
+      "total_mass": 3282.08
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "matlab"
+}

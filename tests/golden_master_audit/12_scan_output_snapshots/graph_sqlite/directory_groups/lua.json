@@ -1,0 +1,16 @@
+{
+  "items": {
+    "lua": "bc979c43e6a3",
+    "lua/cosmopolitan": "129310773e5b",
+    "lua/darwin-xnu": "064f58885bfc",
+    "lua/freebsd-src": "e18730d0201d",
+    "lua/pandoc": "69ce28a5313b",
+    "lua/redis": "b64bfd90e153"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "lua"
+}

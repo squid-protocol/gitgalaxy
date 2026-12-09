@@ -1,0 +1,20 @@
+{
+  "items": {
+    "sqlite": "5332a832949d",
+    "sqlite/dancer2_sqlite": "8b849d743a78",
+    "sqlite/flask_tutorial_sqlite": "9a8ed38afa2e",
+    "sqlite/mediawiki_sqlite_alterpatches": "dc392bf3f6ad",
+    "sqlite/mediawiki_sqlite_tables": "ce8a6f05a65d",
+    "sqlite/prisma_sqlite_migrations": "821b5a580364",
+    "sqlite/prisma_typed_sql": "b9757fbb260c",
+    "sqlite/sqitch_sqlite_engine": "1bd10dc749a4",
+    "sqlite/sqlite_cli_scripts": "fb268262bd4a",
+    "sqlite/yii2_sqlite_schema": "3d1277e937ff"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "sqlite"
+}

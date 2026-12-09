@@ -1,0 +1,123 @@
+{
+  "items": {
+    "perl": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "perl/ack3_tests": {
+      "avg_exposures": {
+        "api_exposure": 2.45,
+        "churn": 0.0,
+        "cognitive_load": 8.11,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 25.0,
+        "safety_score": 21.93,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 44.68,
+        "tech_debt": 0.0,
+        "verification": 1.16
+      },
+      "file_count": 2,
+      "total_mass": 21.66
+    },
+    "perl/bugzilla": {
+      "avg_exposures": {
+        "api_exposure": 9.13,
+        "churn": 0.0,
+        "cognitive_load": 32.42,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 99.57,
+        "safety_score": 58.38,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 88.13,
+        "tech_debt": 45.03,
+        "verification": 80.0
+      },
+      "file_count": 5,
+      "total_mass": 5142.28
+    },
+    "perl/exiftool": {
+      "avg_exposures": {
+        "api_exposure": 5.13,
+        "churn": 0.0,
+        "cognitive_load": 45.53,
+        "concurrency": 2.03,
+        "dead_code": 1.63,
+        "documentation": 50.0,
+        "safety_score": 37.01,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 41.67,
+        "state_flux": 50.0,
+        "tech_debt": 19.78,
+        "verification": 40.77
+      },
+      "file_count": 6,
+      "total_mass": 14926.76
+    },
+    "perl/mojo": {
+      "avg_exposures": {
+        "api_exposure": 6.96,
+        "churn": 0.0,
+        "cognitive_load": 40.32,
+        "concurrency": 22.0,
+        "dead_code": 0.0,
+        "documentation": 80.0,
+        "safety_score": 46.71,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 77.99,
+        "tech_debt": 13.21,
+        "verification": 64.46
+      },
+      "file_count": 5,
+      "total_mass": 982.02
+    },
+    "perl/spamassassin": {
+      "avg_exposures": {
+        "api_exposure": 9.46,
+        "churn": 0.0,
+        "cognitive_load": 53.97,
+        "concurrency": 0.0,
+        "dead_code": 3.2,
+        "documentation": 70.96,
+        "safety_score": 65.71,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 89.02,
+        "tech_debt": 66.93,
+        "verification": 80.0
+      },
+      "file_count": 8,
+      "total_mass": 9338.74
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "perl"
+}

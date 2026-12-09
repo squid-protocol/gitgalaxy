@@ -1,0 +1,56 @@
+{
+  "groups": {
+    "ruby": {
+      "ruby/SOURCES.md": 0
+    },
+    "ruby/homebrew_ruby": {
+      "ruby/homebrew_ruby/LICENSE.txt": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": 0,
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": 0
+    },
+    "ruby/rails": {
+      "ruby/rails/MIT-LICENSE": 0,
+      "ruby/rails/Rakefile": 0,
+      "ruby/rails/base.rb": 0,
+      "ruby/rails/blob.rb": 0,
+      "ruby/rails/generator.rb": 0,
+      "ruby/rails/inbound_emails_controller.rb": 0,
+      "ruby/rails/metal.rb": 0,
+      "ruby/rails/routing.rb": 0
+    },
+    "ruby/rails_http_token_auth": {
+      "ruby/rails_http_token_auth/MIT-LICENSE": 0,
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": 0
+    },
+    "ruby/selenium_ruby": {
+      "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": 0,
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Security: Self-Copying (Worm Pattern)"
+  ],
+  "shard": "ruby"
+}

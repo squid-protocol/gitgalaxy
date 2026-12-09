@@ -1,0 +1,123 @@
+{
+  "items": {
+    "rexx": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 2,
+      "total_mass": 2.0
+    },
+    "rexx/dbb_mortgage_rexx": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 50.82,
+        "concurrency": 0.0,
+        "dead_code": 1.68,
+        "documentation": 25.0,
+        "safety_score": 76.72,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 94.71,
+        "tech_debt": 13.65,
+        "verification": 10.08
+      },
+      "file_count": 20,
+      "total_mass": 3998.04
+    },
+    "rexx/genapp_rexx": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 38.03,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 63.61,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 93.41,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 2,
+      "total_mass": 111.46
+    },
+    "rexx/hercules_390_hyperion": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 23.5,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 31.95,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 49.96,
+        "tech_debt": 0.0,
+        "verification": 1.15
+      },
+      "file_count": 2,
+      "total_mass": 28.58
+    },
+    "rexx/hercules_hyperion": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 39.92,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 28.57,
+        "safety_score": 60.86,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 42.86,
+        "state_flux": 84.4,
+        "tech_debt": 15.95,
+        "verification": 13.09
+      },
+      "file_count": 7,
+      "total_mass": 614.04
+    },
+    "rexx/ibm_z_zos": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 63.11,
+        "concurrency": 0.0,
+        "dead_code": 1.0,
+        "documentation": 39.91,
+        "safety_score": 76.01,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.37,
+        "state_flux": 92.06,
+        "tech_debt": 0.54,
+        "verification": 30.86
+      },
+      "file_count": 19,
+      "total_mass": 4172.72
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "rexx"
+}

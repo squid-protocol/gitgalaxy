@@ -1,0 +1,13 @@
+{
+  "items": {
+    "json": "6ab611eb1078",
+    "json/baseline": "1fb9cc8e2c7d",
+    "json/kafka/message": "266bd7379c9b"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "json"
+}

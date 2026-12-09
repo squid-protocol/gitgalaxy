@@ -1,0 +1,11 @@
+{
+  "items": {
+    "nix/ghostty/build.zig": "238427179e5d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "nix"
+}

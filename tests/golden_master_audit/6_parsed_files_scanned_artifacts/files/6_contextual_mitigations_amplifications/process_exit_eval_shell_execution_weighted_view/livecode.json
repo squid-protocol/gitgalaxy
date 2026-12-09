@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "livecode/livecode": {
+      "livecode/livecode/builder_utilities.livecodescript": 11,
+      "livecode/livecode/installer_utilities.livecodescript": 18,
+      "livecode/livecode/revdeploylibraryemscripten.livecodescript": 3,
+      "livecode/livecode/revdeploylibraryios.livecodescript": 11,
+      "livecode/livecode/revliburl.livecodescript": 24
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Process Exit, Eval & Shell Execution (Weighted View)"
+  ],
+  "shard": "livecode"
+}

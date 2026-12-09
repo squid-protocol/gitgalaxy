@@ -1,0 +1,123 @@
+{
+  "items": {
+    "swift": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "swift/alamofire": {
+      "avg_exposures": {
+        "api_exposure": 7.81,
+        "churn": 0.0,
+        "cognitive_load": 14.57,
+        "concurrency": 48.96,
+        "dead_code": 0.0,
+        "documentation": 12.85,
+        "safety_score": 39.8,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 57.55,
+        "tech_debt": 18.91,
+        "verification": 13.46
+      },
+      "file_count": 7,
+      "total_mass": 1269.7
+    },
+    "swift/ghostty_macos": {
+      "avg_exposures": {
+        "api_exposure": 0.81,
+        "churn": 0.0,
+        "cognitive_load": 14.94,
+        "concurrency": 8.33,
+        "dead_code": 0.0,
+        "documentation": 37.5,
+        "safety_score": 38.31,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 56.51,
+        "tech_debt": 32.99,
+        "verification": 2.34
+      },
+      "file_count": 12,
+      "total_mass": 274.0
+    },
+    "swift/swift_argument_parser": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 23.28,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 69.71,
+        "safety_score": 45.85,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.15,
+        "state_flux": 71.18,
+        "tech_debt": 41.64,
+        "verification": 20.11
+      },
+      "file_count": 13,
+      "total_mass": 955.24
+    },
+    "swift/swift_nio_core": {
+      "avg_exposures": {
+        "api_exposure": 4.42,
+        "churn": 0.0,
+        "cognitive_load": 6.98,
+        "concurrency": 24.65,
+        "dead_code": 0.0,
+        "documentation": 33.48,
+        "safety_score": 30.54,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.15,
+        "state_flux": 40.39,
+        "tech_debt": 40.06,
+        "verification": 14.12
+      },
+      "file_count": 13,
+      "total_mass": 693.42
+    },
+    "swift/vapor_sources": {
+      "avg_exposures": {
+        "api_exposure": 7.25,
+        "churn": 0.0,
+        "cognitive_load": 18.11,
+        "concurrency": 40.14,
+        "dead_code": 0.0,
+        "documentation": 35.32,
+        "safety_score": 34.73,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 46.83,
+        "tech_debt": 29.09,
+        "verification": 8.84
+      },
+      "file_count": 12,
+      "total_mass": 660.4
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "swift"
+}

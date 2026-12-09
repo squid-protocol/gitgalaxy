@@ -1,0 +1,17 @@
+{
+  "items": {
+    "plaintext/SOURCES.md": "85403775d084",
+    "plaintext/ansible/COPYING": "777ba75115f3",
+    "plaintext/ansible/requirements.txt": "adb6295038bf",
+    "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": "abb1f140f691",
+    "plaintext/cpython/Tools/unittestgui/README.txt": "9b8388f33797",
+    "plaintext/opencv/data/CMakeLists.txt": "4bfa66b8c999",
+    "plaintext/opencv/include/CMakeLists.txt": "8b4298369b8d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "plaintext"
+}

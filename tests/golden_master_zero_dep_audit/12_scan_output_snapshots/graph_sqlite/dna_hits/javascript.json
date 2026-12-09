@@ -1,0 +1,42 @@
+{
+  "items": {
+    "javascript/SOURCES.md": "ff111c6ac112",
+    "javascript/cesium_particle_emitters/CircleEmitter.js": "e783d61fec26",
+    "javascript/cesium_particle_emitters/LICENSE.md": "fadd98651d0b",
+    "javascript/javascript_algorithms_bits/fullAdder.js": "bca06cc91dea",
+    "javascript/jquery/ajax.js": "c2466ab3f150",
+    "javascript/jquery/buildFragment.js": "00686344e8b6",
+    "javascript/jquery/core.js": "5669a149c2b8",
+    "javascript/jquery/css.js": "26a0c94de4a2",
+    "javascript/jquery/deferred.js": "3b24b9520687",
+    "javascript/jquery/event.js": "370516bb29d7",
+    "javascript/jquery/tokenize.js": "8a1087176c97",
+    "javascript/node_tls_security_tests/regexp-unicode-sets.js": "53db605529fb",
+    "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "5cf049807d39",
+    "javascript/node_tls_security_tests/test-fs-lchown.js": "dbe6f7137a31",
+    "javascript/node_tls_security_tests/test-https-host-headers.js": "5e89c50d665c",
+    "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "6d6cacc45bdf",
+    "javascript/node_tls_security_tests/test-tls-psk-server.js": "f7be46b9efaf",
+    "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "bed3489e1d5d",
+    "javascript/react/BabelPlugin.ts": "051b56f5373c",
+    "javascript/react/ReactFiberBeginWork.js": "5dbf6902ec7c",
+    "javascript/react/ReactFiberWorkLoop.js": "d68cbe327fa5",
+    "javascript/react/ReactFlightServer.js": "78187d267399",
+    "javascript/react/ReactSymbols.js": "aff2a7a7d72b",
+    "javascript/react/build.js": "bef143abda30",
+    "javascript/react_error_codes/extract-errors.js": "f6e9853a4ca9",
+    "javascript/threejs/BufferGeometry.js": "f9516573128d",
+    "javascript/threejs/Editor.js": "a686609a22a0",
+    "javascript/threejs/GLTFLoader.js": "cd808e140405",
+    "javascript/threejs/Matrix4.js": "214b9bb64ffa",
+    "javascript/threejs/Nodes.js": "228847bddffa",
+    "javascript/threejs/WebGLProgram.js": "a76c5bdad3b6",
+    "javascript/threejs/WebGLRenderer.js": "70a0100d262c"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "javascript"
+}

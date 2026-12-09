@@ -1,0 +1,13 @@
+{
+  "items": {
+    "batch": "de33a4a00cb2",
+    "batch/cpython/Tools/buildbot": "624ddca4fde0",
+    "batch/cpython/Tools/msi": "7495d7eefd54"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "batch"
+}

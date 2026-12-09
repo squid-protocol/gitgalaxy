@@ -1,0 +1,20 @@
+{
+  "groups": {
+    "blueprint": {
+      "blueprint/SOURCES.md": 0.0
+    },
+    "blueprint/ghostty": {
+      "blueprint/ghostty/command-palette.blp": 1.962,
+      "blueprint/ghostty/imgui-widget.blp": 2.028,
+      "blueprint/ghostty/split-tree-split.blp": 2.078,
+      "blueprint/ghostty/split-tree.blp": 2.068,
+      "blueprint/ghostty/window.blp": 2.16
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Drift (Centroid Distance)"
+  ],
+  "shard": "blueprint"
+}

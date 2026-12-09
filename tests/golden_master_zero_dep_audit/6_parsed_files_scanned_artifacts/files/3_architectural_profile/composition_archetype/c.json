@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": "Many-Argument Workhorses Files"
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": "Large Core Modules",
+      "c/cpython/ceval.c": "Large Core Modules (3)",
+      "c/cpython/compile.c": "Large Core Modules (3)",
+      "c/cpython/dictobject.c": "Large Core Modules (3)",
+      "c/cpython/frameobject.c": "Large Core Modules (3)",
+      "c/cpython/gc.c": "Large Core Modules (3)",
+      "c/cpython/object.c": "Large Core Modules (3)",
+      "c/cpython/typeobject.c": "Large Core Modules (3)"
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": "Data / Markup / Trivial",
+      "c/doom/README.TXT": "Data / Markup / Trivial",
+      "c/doom/d_main.c": "Large Core Modules",
+      "c/doom/doomdef.h": "Declarative / Non-Code",
+      "c/doom/i_system.c": "Large Core Modules (3)",
+      "c/doom/m_fixed.c": "Type Conversions Files",
+      "c/doom/m_fixed.h": "Declarative / Non-Code",
+      "c/doom/p_mobj.c": "Compute Cores Files",
+      "c/doom/p_mobj.h": "Declarative / Non-Code",
+      "c/doom/r_bsp.c": "Compute Cores Files",
+      "c/doom/r_defs.h": "Declarative / Non-Code",
+      "c/doom/w_wad.c": "Large Core Modules (3)",
+      "c/doom/z_zone.c": "Large Core Modules (3)"
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": "State Mutators Files"
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": "Encapsulated Accessors Files",
+      "c/micropython/compile.h": "Declarative / Non-Code",
+      "c/micropython/emitnative.c": "Encapsulated Accessors Files",
+      "c/micropython/gc.c": "Large Core Modules (3)",
+      "c/micropython/gc.h": "Declarative / Non-Code",
+      "c/micropython/modmachine.c": "Encapsulated Accessors Files",
+      "c/micropython/modmachine.h": "Declarative / Non-Code",
+      "c/micropython/objtype.c": "Large Core Modules (3)",
+      "c/micropython/objtype.h": "Declarative / Non-Code",
+      "c/micropython/vfs.c": "Large Core Modules (3)",
+      "c/micropython/vfs.h": "Declarative / Non-Code",
+      "c/micropython/vm.c": "Compute Cores Files"
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": "Data / Markup / Trivial",
+      "c/sqlite/README.md": "Data / Markup / Trivial",
+      "c/sqlite/lemon.c": "Large Core Modules (3)",
+      "c/sqlite/parse.y": "Large Core Modules (3)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "c"
+}

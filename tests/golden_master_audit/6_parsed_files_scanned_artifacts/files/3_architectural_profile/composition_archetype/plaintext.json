@@ -1,0 +1,29 @@
+{
+  "groups": {
+    "plaintext": {
+      "plaintext/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "plaintext/ansible": {
+      "plaintext/ansible/COPYING": "Data / Markup / Trivial",
+      "plaintext/ansible/requirements.txt": "Data / Markup / Trivial"
+    },
+    "plaintext/cpython/Lib/test/tokenizedata": {
+      "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": "Data / Markup / Trivial"
+    },
+    "plaintext/cpython/Tools/unittestgui": {
+      "plaintext/cpython/Tools/unittestgui/README.txt": "Data / Markup / Trivial"
+    },
+    "plaintext/opencv/data": {
+      "plaintext/opencv/data/CMakeLists.txt": "Data / Markup / Trivial"
+    },
+    "plaintext/opencv/include": {
+      "plaintext/opencv/include/CMakeLists.txt": "Data / Markup / Trivial"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "plaintext"
+}

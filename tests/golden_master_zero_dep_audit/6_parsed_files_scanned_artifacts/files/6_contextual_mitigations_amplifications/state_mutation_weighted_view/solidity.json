@@ -1,0 +1,25 @@
+{
+  "groups": {
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": 7,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 9,
+      "solidity/openzeppelin/Governor.sol": 20
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 18,
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": 13,
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 12
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 3,
+      "solidity/solady_utils/src_utils_LibRLP.sol": 8,
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 8
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "solidity"
+}

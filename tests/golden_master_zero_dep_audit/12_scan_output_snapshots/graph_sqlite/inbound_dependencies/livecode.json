@@ -1,0 +1,18 @@
+{
+  "items": {
+    "livecode/livecode/assert.lcb": "e5050afcffa2",
+    "livecode/livecode/binary.lcb": "de854f53917a",
+    "livecode/livecode/datetime.livecodescript": "a8ad155c406a",
+    "livecode/livecode/file.lcb": "3a1e9098954f",
+    "livecode/livecode/iterator.lcb": "223dfcdb26b4",
+    "livecode/livecode/list.lcb": "035862dedb83",
+    "livecode/livecode/log.livecodescript": "47e6b9311d27",
+    "livecode/livecode/map.lcb": "e0a9f415e8e3"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "livecode"
+}

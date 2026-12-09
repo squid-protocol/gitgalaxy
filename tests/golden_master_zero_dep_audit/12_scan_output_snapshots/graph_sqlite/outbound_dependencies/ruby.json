@@ -1,0 +1,31 @@
+{
+  "items": {
+    "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": "be1b99f24d5d",
+    "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": "ebd36abc18bd",
+    "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": "0ba9b84bbfd9",
+    "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": "a2e5b1993cab",
+    "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "0e1cde464b88",
+    "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": "40102ea3142c",
+    "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": "280c0046d22f",
+    "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": "56989cdd1d48",
+    "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": "f12c0a877fb8",
+    "ruby/rails/Rakefile": "f0841876be01",
+    "ruby/rails/base.rb": "cf2946b4e400",
+    "ruby/rails/blob.rb": "8868c2cdbcf3",
+    "ruby/rails/generator.rb": "c36ab8965d41",
+    "ruby/rails/metal.rb": "598b30067d88",
+    "ruby/rails/routing.rb": "fb8541781487",
+    "ruby/rails_http_token_auth/http_token_authentication_test.rb": "43ed96f3a292",
+    "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": "6082f4519f7d",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": "cd885a557bf7",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": "d7368992e287",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": "ea16310af426",
+    "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": "71b856531aff"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "ruby"
+}

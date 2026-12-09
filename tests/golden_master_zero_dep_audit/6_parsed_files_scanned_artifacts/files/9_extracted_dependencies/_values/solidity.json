@@ -1,0 +1,184 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": []
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": [
+        "../utils/Context.sol",
+        "../utils/introspection/ERC165.sol",
+        "./IAccessControl.sol"
+      ],
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": [
+        "../account/utils/draft-ERC7579Utils.sol",
+        "../interfaces/draft-IERC7786.sol",
+        "../utils/Bytes.sol",
+        "./ERC7786Recipient.sol"
+      ],
+      "solidity/openzeppelin/ERC2771Forwarder.sol": [
+        "../utils/Address.sol",
+        "../utils/Errors.sol",
+        "../utils/Nonces.sol",
+        "../utils/cryptography/ECDSA.sol",
+        "../utils/cryptography/EIP712.sol",
+        "./ERC2771Context.sol"
+      ],
+      "solidity/openzeppelin/Governor.sol": [
+        "../token/ERC1155/IERC1155Receiver.sol",
+        "../token/ERC721/IERC721Receiver.sol",
+        "../utils/Address.sol",
+        "../utils/Context.sol",
+        "../utils/Nonces.sol",
+        "../utils/Strings.sol",
+        "../utils/cryptography/EIP712.sol",
+        "../utils/cryptography/SignatureChecker.sol",
+        "../utils/introspection/ERC165.sol",
+        "../utils/math/SafeCast.sol",
+        "../utils/structs/DoubleEndedQueue.sol",
+        "./IGovernor.sol"
+      ],
+      "solidity/openzeppelin/Proxy.sol": [],
+      "solidity/openzeppelin/ReentrancyGuard.sol": [
+        "./StorageSlot.sol"
+      ],
+      "solidity/openzeppelin/StorageSlot.sol": []
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": [
+        "../../../utils/Arrays.sol",
+        "../ERC1155.sol"
+      ],
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": [
+        "../../../utils/introspection/ERC165.sol",
+        "../IERC1155Receiver.sol"
+      ],
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": [
+        "../../../interfaces/IERC1363.sol",
+        "../../../utils/introspection/ERC165.sol",
+        "../ERC20.sol",
+        "../utils/ERC1363Utils.sol"
+      ],
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": [
+        "../../../utils/Pausable.sol",
+        "../ERC20.sol"
+      ],
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": [
+        "../IERC20.sol"
+      ],
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": [
+        "../../interfaces/IERC6909.sol",
+        "../../utils/Context.sol",
+        "../../utils/introspection/ERC165.sol"
+      ],
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": [
+        "../../../utils/Context.sol",
+        "../ERC721.sol"
+      ],
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": [
+        "../../../utils/introspection/ERC165.sol",
+        "../../common/ERC2981.sol",
+        "../ERC721.sol"
+      ],
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": [
+        "../IERC721.sol"
+      ],
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": [
+        "../../interfaces/IERC2981.sol",
+        "../../utils/introspection/ERC165.sol"
+      ]
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": [],
+      "solidity/solady_utils/src_Milady.sol": [
+        "./accounts/ERC1271.sol",
+        "./accounts/ERC4337.sol",
+        "./accounts/ERC4337Factory.sol",
+        "./accounts/ERC6551.sol",
+        "./accounts/ERC6551Proxy.sol",
+        "./accounts/ERC7821.sol",
+        "./accounts/LibERC6551.sol",
+        "./accounts/LibERC7579.sol",
+        "./accounts/Receiver.sol",
+        "./accounts/Timelock.sol",
+        "./auth/EnumerableRoles.sol",
+        "./auth/Ownable.sol",
+        "./auth/OwnableRoles.sol",
+        "./auth/TimedRoles.sol",
+        "./tokens/ERC1155.sol",
+        "./tokens/ERC20.sol",
+        "./tokens/ERC20Votes.sol",
+        "./tokens/ERC2981.sol",
+        "./tokens/ERC4626.sol",
+        "./tokens/ERC6909.sol",
+        "./tokens/ERC721.sol",
+        "./tokens/WETH.sol",
+        "./utils/Base58.sol",
+        "./utils/Base64.sol",
+        "./utils/BlockHashLib.sol",
+        "./utils/CREATE3.sol",
+        "./utils/CallContextChecker.sol",
+        "./utils/DateTimeLib.sol",
+        "./utils/DeploylessPredeployQueryer.sol",
+        "./utils/DynamicArrayLib.sol",
+        "./utils/DynamicBufferLib.sol",
+        "./utils/ECDSA.sol",
+        "./utils/EIP712.sol",
+        "./utils/ERC1967Factory.sol",
+        "./utils/ERC1967FactoryConstants.sol",
+        "./utils/EfficientHashLib.sol",
+        "./utils/EnumerableMapLib.sol",
+        "./utils/EnumerableSetLib.sol",
+        "./utils/FixedPointMathLib.sol",
+        "./utils/GasBurnerLib.sol",
+        "./utils/Initializable.sol",
+        "./utils/JSONParserLib.sol",
+        "./utils/LibBit.sol",
+        "./utils/LibBitmap.sol",
+        "./utils/LibCall.sol",
+        "./utils/LibClone.sol",
+        "./utils/LibMap.sol",
+        "./utils/LibPRNG.sol",
+        "./utils/LibRLP.sol",
+        "./utils/LibSort.sol",
+        "./utils/LibStorage.sol",
+        "./utils/LibString.sol",
+        "./utils/LibZip.sol",
+        "./utils/Lifebuoy.sol",
+        "./utils/MerkleProofLib.sol",
+        "./utils/MerkleTreeLib.sol",
+        "./utils/MetadataReaderLib.sol",
+        "./utils/MinHeapLib.sol",
+        "./utils/Multicallable.sol",
+        "./utils/P256.sol",
+        "./utils/RedBlackTreeLib.sol",
+        "./utils/ReentrancyGuard.sol",
+        "./utils/SSTORE2.sol",
+        "./utils/SafeCastLib.sol",
+        "./utils/SafeTransferLib.sol",
+        "./utils/SemVerLib.sol",
+        "./utils/SignatureCheckerLib.sol",
+        "./utils/UUPSUpgradeable.sol",
+        "./utils/UpgradeableBeacon.sol",
+        "./utils/WebAuthn.sol",
+        "./utils/ext/delegatexyz/DelegateCheckerLib.sol"
+      ],
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": [],
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": [
+        "./Ownable.sol"
+      ],
+      "solidity/solady_utils/src_utils_Base58.sol": [],
+      "solidity/solady_utils/src_utils_ECDSA.sol": [],
+      "solidity/solady_utils/src_utils_Initializable.sol": [],
+      "solidity/solady_utils/src_utils_LibRLP.sol": [],
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": [],
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": [],
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": [],
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "solidity"
+}

@@ -1,0 +1,2666 @@
+{
+  "groups": {
+    "lua/cosmopolitan": {
+      "lua/cosmopolitan/all.lua": {
+        "F@88": [
+          "round",
+          "format"
+        ],
+        "Message@75": [
+          "print",
+          "sub"
+        ],
+        "report@141": [
+          "print"
+        ],
+        "round@89": [
+          "format"
+        ]
+      },
+      "lua/cosmopolitan/api.lua": {
+        "B@317": [],
+        "F@516": [],
+        "O@254": [
+          "setmetatable"
+        ],
+        "check3@496": [
+          "assert",
+          "find"
+        ],
+        "check@1132": [
+          "assert"
+        ],
+        "checkerr@23": [
+          "pcall",
+          "assert",
+          "find"
+        ],
+        "checkerrnopro@506": [
+          "create",
+          "pcall",
+          "assert",
+          "find"
+        ],
+        "close@1396": [],
+        "count@319": [
+          "format",
+          "testC",
+          "B"
+        ],
+        "expand@1311": [
+          "rep",
+          "format"
+        ],
+        "f@948": [
+          "newuserdata",
+          "setmetatable"
+        ],
+        "foo@1420": [],
+        "gsub@1480": [
+          "testC",
+          "assert"
+        ],
+        "newresource@1085": [
+          "setmetatable",
+          "assert"
+        ],
+        "printlocks@768": [
+          "makeCfunc",
+          "f",
+          "print"
+        ],
+        "tcheck@17": [
+          "assert"
+        ],
+        "testalloc@1239": [
+          "collectgarbage",
+          "alloccount",
+          "testC",
+          "error",
+          "print",
+          "format"
+        ],
+        "testamem@1259": [
+          "testalloc",
+          "testbytes"
+        ],
+        "testbytes@1214": [
+          "collectgarbage",
+          "totalmem",
+          "testC",
+          "error",
+          "print",
+          "format"
+        ],
+        "to@350": [
+          "testC",
+          "format"
+        ]
+      },
+      "lua/cosmopolitan/attrib.lua": {
+        "D@87": [
+          "gsub"
+        ],
+        "DC@93": [
+          "D"
+        ],
+        "createfiles@99": [
+          "pairs",
+          "output",
+          "D",
+          "write",
+          "format",
+          "close"
+        ],
+        "f@345": [],
+        "f@406": [],
+        "foo@431": [],
+        "foo@441": [],
+        "foo@489": [],
+        "foo@500": [],
+        "foo@512": [],
+        "import@251": [],
+        "removefiles@109": [
+          "pairs",
+          "remove",
+          "D"
+        ],
+        "xuxu@321": []
+      },
+      "lua/cosmopolitan/binarytrees.lua": {
+        "BinaryTreesDemo@92": [
+          "GetMethod",
+          "WriteForm",
+          "HasParam",
+          "ServeError",
+          "GetParam",
+          "Write",
+          "setrlimit",
+          "sigaction",
+          "tonumber",
+          "clock_gettime",
+          "CheckTree",
+          "MakeTree",
+          "SetHeader"
+        ],
+        "CheckTree@36": [
+          "error"
+        ],
+        "MakeTree@23": [
+          "error"
+        ],
+        "OnSigxcpu@11": [],
+        "WriteForm@49": [
+          "Write",
+          "EscapeHtml"
+        ],
+        "main@157": [
+          "pcall",
+          "sigaction",
+          "SetHeader",
+          "Write",
+          "error",
+          "tostring"
+        ]
+      },
+      "lua/cosmopolitan/bitwise.lua": {
+        "bit.arshift@163": [],
+        "bit.band@118": [],
+        "bit.bnot@108": [],
+        "bit.bor@129": [],
+        "bit.btest@151": [
+          "band"
+        ],
+        "bit.bxor@140": [],
+        "bit.extract@191": [
+          "checkfield"
+        ],
+        "bit.lrotate@172": [],
+        "bit.lshift@155": [],
+        "bit.replace@196": [
+          "checkfield"
+        ],
+        "bit.rrotate@179": [
+          "lrotate"
+        ],
+        "bit.rshift@159": [],
+        "checkfield@183": [
+          "assert"
+        ]
+      },
+      "lua/cosmopolitan/bwcoercion.lua": {
+        "checkargs@36": [
+          "toint",
+          "trymt"
+        ],
+        "toint@10": [
+          "tonumber",
+          "tointeger"
+        ],
+        "trymt@22": [
+          "type",
+          "getmetatable",
+          "rawget",
+          "mm",
+          "error",
+          "strsub"
+        ]
+      },
+      "lua/cosmopolitan/calls.lua": {
+        "a.b.c.f1@59": [],
+        "a.b.c:f2@60": [
+          "f2"
+        ],
+        "a.y@42": [],
+        "a:add@53": [
+          "add"
+        ],
+        "a:deep@122": [
+          "deep"
+        ],
+        "a:x@41": [
+          "x"
+        ],
+        "a@219": [
+          "le",
+          "f"
+        ],
+        "cannotload@308": [
+          "assert",
+          "find"
+        ],
+        "deep@110": [],
+        "deep@119": [],
+        "dummy@98": [
+          "assert",
+          "pcall"
+        ],
+        "equaltab@260": [
+          "assert"
+        ],
+        "err_on_n@91": [
+          "error",
+          "exit"
+        ],
+        "f@19": [
+          "x"
+        ],
+        "f@240": [],
+        "f@269": [],
+        "f@67": [],
+        "fact@28": [],
+        "fat@78": [
+          "load"
+        ],
+        "foo1@128": [
+          "foo"
+        ],
+        "foo1@144": [
+          "foo"
+        ],
+        "foo2@135": [
+          "t"
+        ],
+        "foo@126": [],
+        "foo@143": [],
+        "foo@174": [],
+        "g@239": [
+          "f"
+        ],
+        "h@378": [],
+        "loop@161": [
+          "assert",
+          "pcall"
+        ],
+        "read1@299": [
+          "collectgarbage",
+          "sub"
+        ],
+        "ret2@270": [],
+        "t:_012345678901234567890123456789012345678901234567890123456789@454": [
+          "_012345678901234567890123456789012345678901234567890123456789"
+        ],
+        "unlpack@253": []
+      },
+      "lua/cosmopolitan/closure.lua": {
+        "c@223": [
+          "assert"
+        ],
+        "f@111": [
+          "error"
+        ],
+        "f@145": [],
+        "f@53": [],
+        "f@7": [],
+        "t@222": [
+          "c",
+          "assert",
+          "v",
+          "f"
+        ],
+        "v@224": [
+          "c",
+          "f"
+        ]
+      },
+      "lua/cosmopolitan/code.lua": {
+        "check@89": [
+          "listcode",
+          "match",
+          "assert"
+        ],
+        "checkF@284": [
+          "check",
+          "checkKlist",
+          "assert",
+          "func"
+        ],
+        "checkI@278": [
+          "check",
+          "checkKlist",
+          "assert",
+          "func"
+        ],
+        "checkK@272": [
+          "check",
+          "checkKlist",
+          "assert",
+          "func"
+        ],
+        "checkKlist@37": [
+          "listk",
+          "assert",
+          "type"
+        ],
+        "checkR@102": [
+          "f",
+          "assert",
+          "type",
+          "check"
+        ],
+        "checkequal@110": [
+          "listcode",
+          "assert",
+          "gsub"
+        ],
+        "f1@432": [],
+        "f@30": [],
+        "foo@45": []
+      },
+      "lua/cosmopolitan/constructs.lua": {
+        "F@305": [
+          "assert",
+          "getinfo"
+        ],
+        "check@120": [
+          "load",
+          "assert",
+          "code"
+        ],
+        "checkload@9": [
+          "assert",
+          "find",
+          "select",
+          "load"
+        ],
+        "createcases@361": [
+          "ipairs"
+        ],
+        "f@105": [],
+        "f@133": [
+          "type"
+        ],
+        "f@169": [
+          "sin"
+        ],
+        "f@205": [],
+        "f@222": [],
+        "g@212": [],
+        "g@232": [
+          "f"
+        ],
+        "g@234": [
+          "f"
+        ],
+        "g@273": [],
+        "h@277": []
+      },
+      "lua/cosmopolitan/coroutine.lua": {
+        "all@383": [
+          "yield"
+        ],
+        "apico@977": [
+          "wrap",
+          "testC",
+          "unpack"
+        ],
+        "co_func@423": [
+          "assert",
+          "running",
+          "resume",
+          "yield"
+        ],
+        "dotrace@346": [],
+        "eqtab@24": [
+          "assert"
+        ],
+        "f@310": [
+          "yield",
+          "error"
+        ],
+        "f@324": [
+          "assert",
+          "isyieldable"
+        ],
+        "f@404": [],
+        "fact@519": [
+          "assert"
+        ],
+        "filter@107": [
+          "wrap",
+          "g",
+          "fmod",
+          "yield"
+        ],
+        "foo@228": [
+          "func2close",
+          "getinfo",
+          "error"
+        ],
+        "foo@248": [
+          "func2close",
+          "error",
+          "yield",
+          "h"
+        ],
+        "foo@34": [
+          "running",
+          "assert",
+          "resume",
+          "status",
+          "isyieldable",
+          "yield",
+          "unpack"
+        ],
+        "foo@359": [
+          "assert",
+          "getinfo",
+          "yield",
+          "error"
+        ],
+        "foo@572": [],
+        "foo@74": [
+          "yield"
+        ],
+        "func2close@132": [
+          "setmetatable"
+        ],
+        "g@311": [],
+        "gen@100": [
+          "wrap",
+          "yield"
+        ],
+        "goo@366": [
+          "foo"
+        ],
+        "h@243": [],
+        "new@815": [
+          "setmetatable"
+        ],
+        "pf@87": [
+          "yield"
+        ],
+        "run@824": [
+          "wrap",
+          "c",
+          "assert"
+        ],
+        "run@913": [
+          "wrap",
+          "co"
+        ],
+        "test@551": [
+          "wrap",
+          "sethook",
+          "unpack",
+          "assert"
+        ],
+        "test@922": [
+          "setmetatable",
+          "assert"
+        ],
+        "val@774": [
+          "type"
+        ]
+      },
+      "lua/cosmopolitan/crashreport.lua": {
+        "dosomething@7": [
+          "SetStatus",
+          "SetHeader",
+          "Write"
+        ],
+        "main@23": [
+          "start"
+        ],
+        "start@18": [
+          "dosomething"
+        ]
+      },
+      "lua/cosmopolitan/cstack.lua": {
+        "body@117": [
+          "yield",
+          "wrap",
+          "f"
+        ],
+        "checkerror@15": [
+          "pcall",
+          "assert",
+          "find"
+        ],
+        "err@156": [
+          "assert",
+          "find",
+          "stacklevel"
+        ],
+        "f@167": [
+          "stacklevel",
+          "xpcall",
+          "assert"
+        ],
+        "f@36": [
+          "rep",
+          "match"
+        ],
+        "foo@135": [
+          "pcall",
+          "wrap"
+        ],
+        "foo@49": [
+          "gsub"
+        ],
+        "loop@22": [],
+        "stack@72": [
+          "wrap"
+        ]
+      },
+      "lua/cosmopolitan/db.lua": {
+        "a:f@458": [
+          "f"
+        ],
+        "aux@492": [
+          "getinfo",
+          "pairs",
+          "collectlocals",
+          "assert",
+          "next"
+        ],
+        "checkactivelines@206": [
+          "getinfo",
+          "pairs",
+          "assert",
+          "next"
+        ],
+        "checkdeep@925": [
+          "deep",
+          "match",
+          "countlines",
+          "assert",
+          "find",
+          "sub"
+        ],
+        "checktraceback@725": [
+          "traceback",
+          "gmatch",
+          "assert",
+          "find"
+        ],
+        "collectlocals@443": [
+          "getlocal",
+          "find"
+        ],
+        "countlines@913": [
+          "select",
+          "gsub"
+        ],
+        "deep@917": [
+          "traceback"
+        ],
+        "dostring@54": [
+          "load"
+        ],
+        "dostring@8": [
+          "assert",
+          "load"
+        ],
+        "eqseq@510": [
+          "assert"
+        ],
+        "f@21": [
+          "assert",
+          "remove",
+          "print"
+        ],
+        "f@302": [
+          "assert",
+          "getinfo",
+          "match",
+          "traceback",
+          "find"
+        ],
+        "f@342": [
+          "collectgarbage",
+          "getlocal",
+          "assert",
+          "setlocal",
+          "getinfo",
+          "find"
+        ],
+        "f@401": [
+          "assert",
+          "select",
+          "getlocal",
+          "setlocal"
+        ],
+        "f@427": [],
+        "f@607": [
+          "assert",
+          "getinfo",
+          "print"
+        ],
+        "f@736": [
+          "yield"
+        ],
+        "f@811": [
+          "error",
+          "yield"
+        ],
+        "f@837": [
+          "sethook",
+          "g"
+        ],
+        "f@855": [
+          "getinfo",
+          "assert"
+        ],
+        "f@886": [
+          "assert",
+          "getinfo"
+        ],
+        "f@92": [
+          "getinfo",
+          "assert"
+        ],
+        "foo1@546": [
+          "foo"
+        ],
+        "foo1@570": [],
+        "foo2@571": [],
+        "foo@255": [],
+        "foo@268": [
+          "getlocal"
+        ],
+        "foo@273": [
+          "pack",
+          "getlocal",
+          "assert",
+          "setlocal"
+        ],
+        "foo@357": [
+          "assert",
+          "getinfo"
+        ],
+        "foo@486": [],
+        "foo@545": [],
+        "foo@651": [
+          "assert",
+          "getinfo"
+        ],
+        "foo@996": [],
+        "g1@620": [
+          "g"
+        ],
+        "g@111": [
+          "x"
+        ],
+        "g@372": [
+          "sin"
+        ],
+        "g@408": [
+          "f"
+        ],
+        "g@618": [
+          "f"
+        ],
+        "g@833": [
+          "yield"
+        ],
+        "getupvalues@556": [
+          "getupvalue",
+          "assert"
+        ],
+        "h@622": [
+          "f"
+        ],
+        "hook@522": [
+          "getinfo",
+          "getlocal"
+        ],
+        "test@19": [
+          "collectgarbage",
+          "assert",
+          "remove",
+          "print",
+          "sethook",
+          "load"
+        ]
+      },
+      "lua/cosmopolitan/errors.lua": {
+        "YY@472": [
+          "collectgarbage",
+          "auxy"
+        ],
+        "auxy@471": [],
+        "checkerr@13": [
+          "pcall",
+          "assert",
+          "find"
+        ],
+        "checkmessage@27": [
+          "doit",
+          "print",
+          "assert",
+          "find"
+        ],
+        "checksize@360": [
+          "load",
+          "match",
+          "assert",
+          "len"
+        ],
+        "checkstackmessage@478": [
+          "print",
+          "find"
+        ],
+        "checksyntax@33": [
+          "doit",
+          "find",
+          "gsub",
+          "format",
+          "assert"
+        ],
+        "checksyntax@72": [
+          "load",
+          "assert",
+          "find"
+        ],
+        "doit@19": [
+          "load",
+          "pcall"
+        ],
+        "f@344": [
+          "create",
+          "resume"
+        ],
+        "f@519": [
+          "error",
+          "xpcall"
+        ],
+        "f@556": [
+          "error"
+        ],
+        "g@493": [
+          "getinfo",
+          "collectgarbage",
+          "auxy"
+        ],
+        "lineerror@376": [
+          "pcall",
+          "load",
+          "tonumber",
+          "match",
+          "assert"
+        ],
+        "loop@529": [],
+        "testrep@617": [
+          "rep",
+          "load",
+          "assert",
+          "res",
+          "find"
+        ]
+      },
+      "lua/cosmopolitan/events.lua": {
+        "Op@227": [
+          "setmetatable"
+        ],
+        "Set@259": [
+          "setmetatable",
+          "rawSet"
+        ],
+        "checkcap@145": [
+          "assert",
+          "type"
+        ],
+        "f@109": [],
+        "f@123": [],
+        "f@41": [
+          "assert",
+          "rawget"
+        ],
+        "f@55": [
+          "rawset"
+        ],
+        "rawSet@253": [
+          "pairs"
+        ],
+        "test@229": [
+          "assert",
+          "Op"
+        ]
+      },
+      "lua/cosmopolitan/fetch.lua": {
+        "WriteForm@3": [
+          "Write",
+          "EscapeHtml"
+        ],
+        "main@35": [
+          "IsPublicIp",
+          "GetClientAddr",
+          "ServeError",
+          "GetMethod",
+          "WriteForm",
+          "Fetch",
+          "GetParam",
+          "Write",
+          "GetHttpReason",
+          "pairs",
+          "EscapeHtml",
+          "VisualizeControlCodes",
+          "SetHeader"
+        ]
+      },
+      "lua/cosmopolitan/files.lua": {
+        "checkDateTable@795": [
+          "date",
+          "assert",
+          "time",
+          "format"
+        ],
+        "checkerr@21": [
+          "assert",
+          "testerr"
+        ],
+        "foo@449": [
+          "lines",
+          "gettoclose",
+          "assert",
+          "type",
+          "error"
+        ],
+        "gettoclose@428": [
+          "getlocal"
+        ],
+        "ismsg@365": [
+          "type",
+          "tonumber"
+        ],
+        "testerr@15": [
+          "pcall",
+          "find"
+        ],
+        "testloadfile@527": [
+          "output",
+          "write",
+          "close",
+          "assert",
+          "loadfile",
+          "remove"
+        ]
+      },
+      "lua/cosmopolitan/gc.lua": {
+        "GC1@57": [
+          "setmetatable",
+          "assert",
+          "tostring"
+        ],
+        "GC2@77": [
+          "setmetatable",
+          "assert",
+          "tostring"
+        ],
+        "GC@96": [
+          "GC1",
+          "GC2"
+        ],
+        "a:test@120": [
+          "test",
+          "load",
+          "format",
+          "assert",
+          "temp"
+        ],
+        "dosteps@185": [
+          "collectgarbage",
+          "gcinfo",
+          "assert"
+        ],
+        "f@531": [
+          "assert",
+          "type",
+          "setmetatable",
+          "yield"
+        ],
+        "fn@507": [
+          "yield"
+        ],
+        "foo@564": [
+          "yield",
+          "assert",
+          "gccolor"
+        ],
+        "gcinfo@23": [
+          "collectgarbage"
+        ],
+        "newproxy@402": [
+          "setmetatable",
+          "newuserdata",
+          "getmetatable"
+        ],
+        "nop@21": []
+      },
+      "lua/cosmopolitan/gengc.lua": {
+        "foo@43": [],
+        "gcf@64": [
+          "assert",
+          "gcage",
+          "collectgarbage",
+          "print",
+          "getmetatable"
+        ]
+      },
+      "lua/cosmopolitan/gensvg.lua": {
+        "rect@40": [
+          "format",
+          "random"
+        ],
+        "render@57": [
+          "format",
+          "Write",
+          "writeBlock"
+        ],
+        "writeBlock@49": [
+          "random",
+          "Write",
+          "rect"
+        ]
+      },
+      "lua/cosmopolitan/goto.lua": {
+        "errmsg@6": [
+          "load",
+          "assert",
+          "find"
+        ],
+        "foo@159": [],
+        "foo@98": [
+          "assert"
+        ],
+        "testG@223": [
+          "error"
+        ]
+      },
+      "lua/cosmopolitan/heavy.lua": {
+        "aux@92": [
+          "write",
+          "f"
+        ],
+        "controlstruct@50": [
+          "print",
+          "rep",
+          "assert",
+          "load",
+          "find"
+        ],
+        "f@35": [
+          "write"
+        ],
+        "hugeid@74": [
+          "print",
+          "loadrep",
+          "assert",
+          "find"
+        ],
+        "loadrep@31": [
+          "rep",
+          "write",
+          "load",
+          "print",
+          "collectgarbage",
+          "match",
+          "format"
+        ],
+        "loadrepfunc@90": [
+          "write",
+          "f",
+          "load",
+          "print",
+          "collectgarbage",
+          "match"
+        ],
+        "manylines@66": [
+          "print",
+          "loadrep",
+          "assert",
+          "find"
+        ],
+        "teststring@4": [
+          "print",
+          "pcall",
+          "format",
+          "assert",
+          "find"
+        ],
+        "toomanyconst@110": [
+          "print",
+          "loadrepfunc",
+          "char"
+        ],
+        "toomanyidx@147": [
+          "pcall",
+          "write",
+          "print",
+          "collectgarbage"
+        ],
+        "toomanyinst@83": [
+          "print",
+          "loadrep"
+        ],
+        "toomanystr@129": [
+          "pcall",
+          "write",
+          "pack",
+          "collectgarbage",
+          "print"
+        ]
+      },
+      "lua/cosmopolitan/literals.lua": {
+        "dostring@9": [
+          "assert",
+          "load"
+        ],
+        "foo1@220": [],
+        "foo2@221": [],
+        "foo@219": [],
+        "gen@282": [
+          "yield",
+          "pairs"
+        ],
+        "getadd@214": [
+          "format"
+        ],
+        "lexerror@80": [
+          "load",
+          "assert",
+          "find"
+        ],
+        "lexstring@34": [
+          "assert",
+          "load",
+          "f"
+        ],
+        "malformednum@335": [
+          "load",
+          "assert",
+          "find"
+        ]
+      },
+      "lua/cosmopolitan/locals.lua": {
+        "a@304": [],
+        "additems@127": [],
+        "bar@329": [
+          "func2close",
+          "foo"
+        ],
+        "check@868": [
+          "pack",
+          "wrap",
+          "co",
+          "assert"
+        ],
+        "checkro@184": [
+          "load",
+          "format",
+          "assert",
+          "find"
+        ],
+        "checktable@573": [
+          "assert"
+        ],
+        "enter@662": [
+          "stack",
+          "alloccount"
+        ],
+        "errorh@590": [
+          "assert",
+          "find",
+          "func2close"
+        ],
+        "f@13": [],
+        "f@16": [],
+        "f@19": [],
+        "f@375": [],
+        "f@46": [
+          "assert"
+        ],
+        "foo1@356": [
+          "foo",
+          "tail"
+        ],
+        "foo@159": [],
+        "foo@249": [],
+        "foo@323": [
+          "func2close",
+          "assert"
+        ],
+        "foo@349": [
+          "func2close"
+        ],
+        "foo@388": [
+          "func2close",
+          "assert",
+          "find",
+          "error",
+          "collectgarbage"
+        ],
+        "foo@423": [
+          "func2close",
+          "assert",
+          "getinfo",
+          "find",
+          "error",
+          "collectgarbage"
+        ],
+        "foo@466": [
+          "func2close",
+          "assert",
+          "find",
+          "error"
+        ],
+        "foo@487": [
+          "func2close",
+          "error"
+        ],
+        "foo@498": [
+          "exit"
+        ],
+        "foo@506": [
+          "setmetatable",
+          "getmetatable"
+        ],
+        "foo@513": [
+          "func2close",
+          "assert",
+          "find",
+          "error",
+          "setmetatable",
+          "getmetatable"
+        ],
+        "foo@532": [
+          "func2close",
+          "assert"
+        ],
+        "foo@549": [
+          "func2close",
+          "assert",
+          "error"
+        ],
+        "foo@640": [
+          "func2close",
+          "alloccount",
+          "setmetatable",
+          "error"
+        ],
+        "foo@791": [
+          "func2close",
+          "sethook"
+        ],
+        "foo@887": [
+          "func2close",
+          "assert",
+          "yield",
+          "unpack"
+        ],
+        "foo@899": [
+          "func2close"
+        ],
+        "foo@905": [
+          "func2close"
+        ],
+        "foo@912": [
+          "func2close",
+          "unpack"
+        ],
+        "foo@926": [
+          "func2close",
+          "assert",
+          "yield",
+          "error"
+        ],
+        "func2close@211": [
+          "setmetatable"
+        ],
+        "getenv@73": [
+          "getupvalue",
+          "assert"
+        ],
+        "hook@752": [
+          "getinfo"
+        ],
+        "hook@787": [
+          "getinfo"
+        ],
+        "loop@625": [],
+        "open@1140": [
+          "func2close"
+        ],
+        "overflow@584": [],
+        "stack@209": [],
+        "tail@354": [],
+        "test@373": [
+          "assert"
+        ],
+        "test@669": [
+          "enter"
+        ],
+        "test@679": [
+          "func2close",
+          "assert",
+          "error",
+          "enter"
+        ]
+      },
+      "lua/cosmopolitan/main.lua": {
+        "NoRun@68": [
+          "gsub",
+          "format",
+          "assert",
+          "execute",
+          "find",
+          "getoutput"
+        ],
+        "RUN@62": [
+          "gsub",
+          "format",
+          "assert",
+          "execute"
+        ],
+        "checkout@54": [
+          "getoutput",
+          "print",
+          "format",
+          "assert"
+        ],
+        "checkprogout@45": [
+          "assert",
+          "sub",
+          "getoutput",
+          "gmatch",
+          "find"
+        ],
+        "convert@193": [
+          "prepfile",
+          "RUN",
+          "getoutput",
+          "sub",
+          "find",
+          "gsub",
+          "assert"
+        ],
+        "getoutput@37": [
+          "input",
+          "read",
+          "close",
+          "assert",
+          "remove"
+        ],
+        "kill@515": [
+          "execute",
+          "format"
+        ],
+        "runback@521": [
+          "format",
+          "popen",
+          "read",
+          "print"
+        ]
+      },
+      "lua/cosmopolitan/math.lua": {
+        "anan@624": [
+          "assert",
+          "isNaN"
+        ],
+        "aux@945": [
+          "random",
+          "assert"
+        ],
+        "aux@977": [
+          "random",
+          "assert",
+          "max",
+          "min"
+        ],
+        "checkcompt@287": [
+          "checkerror",
+          "assert",
+          "load"
+        ],
+        "checkerror@45": [
+          "pcall",
+          "assert",
+          "find"
+        ],
+        "eq@53": [
+          "abs"
+        ],
+        "eqT@65": [
+          "type"
+        ],
+        "f2i@299": [],
+        "f@440": [
+          "select"
+        ],
+        "incd@345": [
+          "format",
+          "gsub",
+          "assert",
+          "char",
+          "byte"
+        ],
+        "isNaN@25": [],
+        "testnear@810": [
+          "abs"
+        ]
+      },
+      "lua/cosmopolitan/maxmind.lua": {
+        "Dump@219": [
+          "type",
+          "pairs",
+          "insert",
+          "sort",
+          "Write",
+          "lower",
+          "EscapeHtml",
+          "tostring"
+        ],
+        "main@254": [
+          "GetMethod",
+          "ServeError",
+          "SetHeader",
+          "HasParam",
+          "open",
+          "ParseIp",
+          "GetParam",
+          "FormatIp",
+          "lookup",
+          "get",
+          "SetStatus",
+          "Write",
+          "EscapeHtml",
+          "Dump"
+        ]
+      },
+      "lua/cosmopolitan/mymodule.lua": {
+        "mymodule.hello@3": [
+          "Write"
+        ]
+      },
+      "lua/cosmopolitan/nextvar.lua": {
+        "check@12": [
+          "querytab",
+          "print",
+          "assert"
+        ],
+        "checkerror@6": [
+          "pcall",
+          "assert",
+          "find"
+        ],
+        "checkfloat@623": [
+          "assert",
+          "type"
+        ],
+        "checkfor@678": [
+          "assert"
+        ],
+        "checkint@634": [
+          "assert",
+          "type"
+        ],
+        "checknext@308": [
+          "next"
+        ],
+        "f@743": [
+          "assert",
+          "select",
+          "unpack"
+        ],
+        "find1@251": [
+          "pairs"
+        ],
+        "find@241": [
+          "next",
+          "assert"
+        ],
+        "foo1@775": [
+          "assert"
+        ],
+        "foo@192": [
+          "check",
+          "assert",
+          "select",
+          "mp2"
+        ],
+        "foo@770": [
+          "assert"
+        ],
+        "mp2@90": [
+          "ceil",
+          "log",
+          "assert"
+        ],
+        "table.maxn@330": [
+          "pairs",
+          "type",
+          "max"
+        ],
+        "test@422": [
+          "assert",
+          "pcall",
+          "insert",
+          "remove"
+        ],
+        "test@484": [
+          "insert",
+          "assert",
+          "sort",
+          "concat",
+          "remove",
+          "unpack"
+        ]
+      },
+      "lua/cosmopolitan/pm.lua": {
+        "checkerror@6": [
+          "pcall",
+          "assert",
+          "find"
+        ],
+        "dostring@194": [
+          "load"
+        ],
+        "f1@91": [
+          "gsub",
+          "tonumber",
+          "match",
+          "sub"
+        ],
+        "f@12": [
+          "find",
+          "sub"
+        ],
+        "f@190": [
+          "gsub"
+        ],
+        "isbalanced@213": [
+          "find",
+          "gsub"
+        ],
+        "malform@361": [
+          "pcall",
+          "assert",
+          "find"
+        ],
+        "range@106": [],
+        "rev@256": [
+          "gsub"
+        ],
+        "setglobal@184": [
+          "rawset"
+        ],
+        "strset@116": [
+          "gsub"
+        ]
+      },
+      "lua/cosmopolitan/printpayload.lua": {
+        "main@1": [
+          "GetMethod",
+          "ServeError",
+          "SetHeader",
+          "SetStatus",
+          "GetHeader",
+          "Write",
+          "GetBody"
+        ]
+      },
+      "lua/cosmopolitan/redbean-form.lua": {
+        "main@3": [
+          "GetMethod",
+          "ServeError",
+          "SetHeader",
+          "SetStatus",
+          "Write",
+          "GetParam",
+          "EscapeHtml",
+          "VisualizeControlCodes",
+          "GetParams",
+          "pairs",
+          "GetHeaders",
+          "GetBody"
+        ]
+      },
+      "lua/cosmopolitan/sort.lua": {
+        "check@202": [
+          "assert",
+          "checkerror"
+        ],
+        "check@212": [
+          "assert",
+          "f"
+        ],
+        "checkerror@14": [
+          "pcall",
+          "assert",
+          "find"
+        ],
+        "checkmove@166": [
+          "setmetatable",
+          "error",
+          "pcall",
+          "assert"
+        ],
+        "eqT@96": [
+          "pairs",
+          "assert"
+        ],
+        "f@203": [
+          "assert"
+        ],
+        "perm@225": [
+          "unpack",
+          "sort",
+          "check"
+        ],
+        "timesort@251": [
+          "clock",
+          "sort",
+          "print",
+          "format",
+          "check"
+        ]
+      },
+      "lua/cosmopolitan/strings.lua": {
+        "callpfs@475": [
+          "testC",
+          "assert"
+        ],
+        "check@363": [
+          "checkerror"
+        ],
+        "checkQ@217": [
+          "format",
+          "load",
+          "assert",
+          "type"
+        ],
+        "checkerror@10": [
+          "pcall",
+          "assert",
+          "find"
+        ],
+        "matchhexa@308": [
+          "format",
+          "assert",
+          "find",
+          "tonumber"
+        ],
+        "testpfs@482": [
+          "assert",
+          "callpfs",
+          "format"
+        ],
+        "trylocale@421": [
+          "setlocale",
+          "print",
+          "format"
+        ]
+      },
+      "lua/cosmopolitan/tpack.lua": {
+        "checkerror@38": [
+          "pcall",
+          "assert",
+          "find"
+        ]
+      },
+      "lua/cosmopolitan/tracegc.lua": {
+        "M.start@25": [
+          "setmetatable"
+        ],
+        "M.stop@33": [
+          "collectgarbage"
+        ],
+        "mt.__gc@17": [
+          "write",
+          "setmetatable"
+        ]
+      }
+    },
+    "lua/darwin-xnu": {
+      "lua/darwin-xnu/benchmark.lua": {
+        "QueueTest@55": [
+          "insert"
+        ]
+      },
+      "lua/darwin-xnu/fault_throughput.lua": {
+        "QueueTest@57": [
+          "insert"
+        ]
+      },
+      "lua/darwin-xnu/kqtrace.lua": {
+        "event_prefix_string@14": [
+          "convert_timestamp_to_nanoseconds",
+          "debugid_is_start",
+          "debugid_is_end",
+          "format"
+        ],
+        "kevent_filter_string@130": [
+          "format"
+        ],
+        "kevent_process@324": [
+          "printf",
+          "event_prefix_string",
+          "kevent_filter_string",
+          "state_string"
+        ],
+        "kevent_register@311": [
+          "printf",
+          "event_prefix_string",
+          "kevent_filter_string",
+          "state_string"
+        ],
+        "processing_begin@212": [
+          "event_prefix_string",
+          "debugid_is_start",
+          "printf",
+          "qos_string",
+          "state_string"
+        ],
+        "processing_end@234": [
+          "printf",
+          "event_prefix_string",
+          "qos_string"
+        ],
+        "qos_string@40": [
+          "format"
+        ],
+        "state_string@62": [
+          "pairs"
+        ],
+        "thread_adjust@290": [
+          "printf",
+          "event_prefix_string",
+          "qos_string",
+          "state_string"
+        ],
+        "thread_request@282": [
+          "printf",
+          "event_prefix_string",
+          "qos_string",
+          "state_string"
+        ]
+      }
+    },
+    "lua/freebsd-src": {
+      "lua/freebsd-src/cli.lua": {
+        "cli.arguments@253": [
+          "popFrontTable"
+        ],
+        "cli.autoboot@118": [
+          "arguments",
+          "parseBootArgs",
+          "autoboot"
+        ],
+        "cli.boot@108": [
+          "arguments",
+          "parseBootArgs",
+          "perform",
+          "selectKernel",
+          "boot"
+        ],
+        "cli_execute@81": [
+          "command",
+          "type",
+          "cmd"
+        ],
+        "cli_execute_unparsed@102": [
+          "cli_execute",
+          "parse"
+        ],
+        "parseBootArgs@38": [
+          "ipairs",
+          "sub"
+        ],
+        "setModule@66": [
+          "enableModule",
+          "print",
+          "disableModule"
+        ]
+      },
+      "lua/freebsd-src/color.lua": {
+        "color.default@101": [
+          "escape"
+        ],
+        "color.escape@88": [],
+        "color.escapebg@74": [],
+        "color.escapefg@60": [],
+        "color.highlight@108": [],
+        "color.isEnabled@52": [
+          "getenv",
+          "lower"
+        ],
+        "color.resetbg@81": [
+          "escapebg"
+        ],
+        "color.resetfg@67": [
+          "escapefg"
+        ],
+        "recalcDisabled@34": [
+          "isEnabled"
+        ]
+      },
+      "lua/freebsd-src/config.lua": {
+        "_realCheck@213": [
+          "match"
+        ],
+        "checkNextboot@459": [
+          "getenv",
+          "readFile",
+          "match",
+          "parse",
+          "print",
+          "format",
+          "open",
+          "write",
+          "close",
+          "setenv"
+        ],
+        "checkPattern@212": [
+          "_realCheck",
+          "match",
+          "find",
+          "gsub"
+        ],
+        "config.disableModule@879": [],
+        "config.enableModule@866": [],
+        "config.getCarouselIndex@520": [],
+        "config.getModuleInfo@905": [
+          "getBlacklist"
+        ],
+        "config.isModuleEnabled@891": [
+          "getBlacklist"
+        ],
+        "config.load@818": [
+          "readConf",
+          "checkNextboot",
+          "getenv",
+          "lower",
+          "runAll"
+        ],
+        "config.loadKernel@717": [
+          "getenv",
+          "tryLoad",
+          "gmatch",
+          "perform",
+          "getModulePath",
+          "escapeName",
+          "gsub",
+          "loadBootfile",
+          "print",
+          "pairs",
+          "setenv",
+          "format"
+        ],
+        "config.loadelf@842": [
+          "getenv",
+          "print",
+          "cli_execute_unparsed",
+          "format",
+          "loadKernel",
+          "runAll",
+          "loadModule"
+        ],
+        "config.parse@585": [
+          "gmatch",
+          "match",
+          "ipairs",
+          "checkPattern",
+          "isValidComment",
+          "process",
+          "print",
+          "format"
+        ],
+        "config.processFile@531": [
+          "readFile",
+          "match",
+          "setmetatable",
+          "getmetatable",
+          "rawget",
+          "getenv",
+          "rawset",
+          "runAll",
+          "pcall",
+          "load",
+          "pairs",
+          "type",
+          "tostring",
+          "processEnv",
+          "setEnv",
+          "print",
+          "format",
+          "parse"
+        ],
+        "config.readConf@624": [
+          "next",
+          "print",
+          "setEnv",
+          "processFile",
+          "format",
+          "getEnv",
+          "gmatch",
+          "attributes",
+          "dir",
+          "match"
+        ],
+        "config.reload@835": [
+          "restoreEnv",
+          "load",
+          "runAll"
+        ],
+        "config.selectKernel@814": [],
+        "config.setCarouselIndex@524": [],
+        "escapeName@152": [
+          "gsub"
+        ],
+        "getBlacklist@364": [
+          "getenv",
+          "gmatch"
+        ],
+        "getEnv@115": [
+          "getenv"
+        ],
+        "getModulePath@732": [
+          "getenv",
+          "escapeName",
+          "gsub"
+        ],
+        "isValidComment@351": [
+          "match"
+        ],
+        "loadBootfile@747": [
+          "getenv",
+          "tryLoad"
+        ],
+        "loadModule@377": [
+          "getBlacklist",
+          "pairs",
+          "lower",
+          "print",
+          "format",
+          "printc",
+          "cli_execute_unparsed",
+          "command_error"
+        ],
+        "processEnv@504": [
+          "ipairs",
+          "match",
+          "process"
+        ],
+        "processEnvVar@156": [
+          "sub",
+          "format",
+          "match",
+          "getenv"
+        ],
+        "readFile@440": [
+          "open",
+          "print",
+          "format",
+          "read",
+          "close"
+        ],
+        "restoreEnv@84": [
+          "pairs",
+          "getenv",
+          "setenv",
+          "unsetenv"
+        ],
+        "setEnv@124": [
+          "getenv",
+          "setenv"
+        ],
+        "setKey@142": [],
+        "tryLoad@721": [
+          "gmatch",
+          "perform"
+        ]
+      },
+      "lua/freebsd-src/core.lua": {
+        "composeLoaderCmd@42": [],
+        "core.autoboot@393": [
+          "getenv",
+          "loadelf",
+          "loadEntropy",
+          "perform",
+          "composeLoaderCmd"
+        ],
+        "core.boot@402": [
+          "getenv",
+          "loadelf",
+          "loadEntropy",
+          "perform",
+          "composeLoaderCmd"
+        ],
+        "core.bootenvDefault@304": [
+          "getenv"
+        ],
+        "core.bootenvDefaultRewinded@347": [
+          "sub",
+          "bootenvDefault",
+          "tonumber",
+          "getenv"
+        ],
+        "core.bootenvList@308": [
+          "tonumber",
+          "getenv",
+          "isRewinded",
+          "bootenvDefaultRewinded",
+          "bootenvDefault"
+        ],
+        "core.changeRewindCheckpoint@369": [
+          "isRewinded"
+        ],
+        "core.clearCachedKernels@194": [],
+        "core.deepCopyTable@485": [
+          "pairs",
+          "type"
+        ],
+        "core.getACPI@147": [
+          "hasACPI",
+          "getenv",
+          "tonumber"
+        ],
+        "core.getConsoleName@520": [
+          "getenv"
+        ],
+        "core.hasACPI@135": [
+          "getenv",
+          "hasFeature"
+        ],
+        "core.hasFeature@411": [
+          "has_feature"
+        ],
+        "core.hasUnicode@559": [],
+        "core.isCheckpointed@343": [
+          "getenv"
+        ],
+        "core.isFramebufferConsole@440": [
+          "getenv",
+          "find"
+        ],
+        "core.isMenuSkipped@480": [
+          "lower",
+          "getenv"
+        ],
+        "core.isRewinded@365": [],
+        "core.isSerialBoot@466": [
+          "getenv"
+        ],
+        "core.isSerialConsole@453": [
+          "getenv",
+          "find"
+        ],
+        "core.isSingleUserBoot@420": [
+          "getenv",
+          "lower"
+        ],
+        "core.isUEFIBoot@425": [
+          "getenv"
+        ],
+        "core.isZFSBoot@431": [
+          "getenv",
+          "match"
+        ],
+        "core.kernelList@201": [
+          "getenv",
+          "gmatch",
+          "attributes",
+          "setenv",
+          "lower",
+          "dir"
+        ],
+        "core.loadEntropy@377": [
+          "isUEFIBoot",
+          "getenv",
+          "lower",
+          "perform"
+        ],
+        "core.loaderTooOld@570": [],
+        "core.nextConsoleChoice@536": [
+          "getenv",
+          "unsetenv",
+          "setenv"
+        ],
+        "core.popFrontTable@500": [
+          "ipairs"
+        ],
+        "core.setACPI@157": [
+          "enableModule",
+          "setenv",
+          "disableModule"
+        ],
+        "core.setDefaults@386": [
+          "setACPI",
+          "setSafeMode",
+          "setSingleUser",
+          "setVerbose"
+        ],
+        "core.setSafeMode@172": [
+          "setenv",
+          "unsetenv"
+        ],
+        "core.setSingleUser@122": [
+          "setenv",
+          "unsetenv"
+        ],
+        "core.setVerbose@109": [
+          "setenv",
+          "unsetenv"
+        ],
+        "recordDefaults@49": [
+          "getenv",
+          "getACPI",
+          "lower",
+          "setACPI",
+          "setSingleUser",
+          "setVerbose"
+        ],
+        "try_include@66": [
+          "sub",
+          "match",
+          "attributes",
+          "dofile"
+        ]
+      },
+      "lua/freebsd-src/drawer.lua": {
+        "adapt_fb_shim@106": [
+          "assert"
+        ],
+        "defaultframe@250": [
+          "isSerialConsole"
+        ],
+        "draw@195": [
+          "setcursor",
+          "printc"
+        ],
+        "drawbox@318": [
+          "getenv",
+          "lower",
+          "drawframe",
+          "setcursor",
+          "printc"
+        ],
+        "drawbrand@358": [
+          "tonumber",
+          "getenv",
+          "getBranddef",
+          "gfxenabled",
+          "gfxcapable",
+          "term_putimage",
+          "draw"
+        ],
+        "drawer.addBrand@551": [
+          "adapt_fb_shim"
+        ],
+        "drawer.addLogo@555": [
+          "adapt_fb_shim"
+        ],
+        "drawer.drawscreen@611": [
+          "drawitem",
+          "drawmenu"
+        ],
+        "drawframe@264": [
+          "getenv",
+          "defaultframe",
+          "gfxenabled",
+          "gfxcapable",
+          "term_drawrect",
+          "setcursor",
+          "printc"
+        ],
+        "drawitem@448": [
+          "getenv",
+          "gmatch",
+          "setenv",
+          "func"
+        ],
+        "drawlogo@391": [
+          "tonumber",
+          "getenv",
+          "isEnabled",
+          "getLogodef",
+          "gfxenabled",
+          "gfxcapable",
+          "term_putimage",
+          "draw"
+        ],
+        "drawmenu@202": [
+          "lower",
+          "getenv",
+          "type",
+          "menu_entries",
+          "ipairs",
+          "visible",
+          "setcursor",
+          "printc",
+          "menuEntryName",
+          "tostring"
+        ],
+        "getBranddef@137": [
+          "processFile",
+          "try_include",
+          "print",
+          "adapt_fb_shim"
+        ],
+        "getLogodef@166": [
+          "processFile",
+          "try_include",
+          "print",
+          "adapt_fb_shim"
+        ],
+        "gfxcapable@260": [
+          "isFramebufferConsole"
+        ],
+        "gfxenabled@257": [
+          "getenv",
+          "lower"
+        ],
+        "menuEntryName@63": [
+          "name_handler",
+          "type",
+          "name"
+        ],
+        "processFile@75": [
+          "try_include",
+          "type",
+          "pairs",
+          "addBrand",
+          "addLogo"
+        ]
+      },
+      "lua/freebsd-src/hook.lua": {
+        "hook.register@47": [
+          "print"
+        ],
+        "hook.registerType@43": [],
+        "hook.runAll@61": [
+          "print",
+          "ipairs",
+          "func"
+        ]
+      },
+      "lua/freebsd-src/menu.lua": {
+        "OnOff@45": [
+          "escapefg",
+          "resetfg"
+        ],
+        "bootenvSet@55": [
+          "setenv",
+          "reload",
+          "getenv",
+          "perform"
+        ],
+        "cli.menu@584": [
+          "run"
+        ],
+        "menu.autoboot@541": [
+          "getenv",
+          "time",
+          "setcursor",
+          "printc",
+          "defcursor",
+          "ischar",
+          "getchar",
+          "rep",
+          "delay",
+          "cli_execute_unparsed"
+        ],
+        "menu.draw@446": [
+          "clear",
+          "drawscreen",
+          "defcursor"
+        ],
+        "menu.process@456": [
+          "assert",
+          "draw",
+          "getchar",
+          "boot",
+          "char",
+          "pairs",
+          "handler"
+        ],
+        "menu.run@505": [
+          "getenv",
+          "lower",
+          "tonumber",
+          "boot",
+          "draw",
+          "autoboot",
+          "process",
+          "defcursor",
+          "print"
+        ],
+        "multiUserPrompt@64": [
+          "getenv"
+        ]
+      },
+      "lua/freebsd-src/password.lua": {
+        "clear_incorrect_text_prompt@92": [
+          "printc",
+          "rep"
+        ],
+        "compare@117": [
+          "doPrompt"
+        ],
+        "doPrompt@89": [
+          "clear_incorrect_text_prompt",
+          "printc",
+          "rep",
+          "setup_screen",
+          "defcursor",
+          "read",
+          "delay"
+        ],
+        "draw_twiddle@52": [
+          "printc",
+          "setcursor"
+        ],
+        "password.check@87": [
+          "doPrompt",
+          "clear_incorrect_text_prompt",
+          "printc",
+          "rep",
+          "setup_screen",
+          "defcursor",
+          "read",
+          "delay",
+          "compare",
+          "getenv",
+          "lower",
+          "setenv",
+          "autoboot"
+        ],
+        "password.read@48": [
+          "draw_twiddle",
+          "printc",
+          "setcursor",
+          "getchar",
+          "sub",
+          "char"
+        ],
+        "setup_screen@41": [
+          "clear",
+          "defcursor"
+        ]
+      },
+      "lua/freebsd-src/screen.lua": {
+        "screen.clear@38": [
+          "printc"
+        ],
+        "screen.defcolor@60": [
+          "printc",
+          "default"
+        ],
+        "screen.defcursor@64": [
+          "setcursor"
+        ],
+        "screen.setbackground@53": [
+          "printc",
+          "escapebg"
+        ],
+        "screen.setcursor@42": [
+          "printc"
+        ],
+        "screen.setforeground@46": [
+          "printc",
+          "escapefg"
+        ]
+      }
+    },
+    "lua/pandoc": {
+      "lua/pandoc/attr-test.lua": {
+        "Div@1": [
+          "format"
+        ]
+      },
+      "lua/pandoc/block-count.lua": {
+        "Block@3": [],
+        "Pandoc@7": [
+          "Pandoc",
+          "Para",
+          "Str"
+        ]
+      },
+      "lua/pandoc/blocks-filter.lua": {
+        "Blocks@1": [
+          "error",
+          "Plain",
+          "Str",
+          "tostring"
+        ]
+      },
+      "lua/pandoc/bytestring-reader.lua": {
+        "ByteStringReader@1": [
+          "List",
+          "insert",
+          "char",
+          "byte",
+          "Pandoc",
+          "Plain",
+          "Str",
+          "concat"
+        ]
+      },
+      "lua/pandoc/bytestring.lua": {
+        "ByteStringWriter@1": [
+          "insert",
+          "char",
+          "concat"
+        ]
+      },
+      "lua/pandoc/count_words.lua": {
+        "Pandoc@39": [
+          "walk_block",
+          "Div",
+          "Para"
+        ]
+      },
+      "lua/pandoc/creole.lua": {
+        "ListItem@23": [
+          "S",
+          "P",
+          "Ct",
+          "V",
+          "subitem",
+          "Cc",
+          "Plain"
+        ],
+        "Reader@188": [
+          "match",
+          "tostring"
+        ],
+        "trim@19": [
+          "gsub"
+        ]
+      },
+      "lua/pandoc/extensions.lua": {
+        "Writer@1": [
+          "includes",
+          "format",
+          "status"
+        ]
+      },
+      "lua/pandoc/extract-changes.lua": {
+        "Pandoc@3": [
+          "Pandoc",
+          "insert"
+        ]
+      },
+      "lua/pandoc/implicit-doc-filter.lua": {
+        "Pandoc@1": [
+          "Pandoc",
+          "Str",
+          "Space",
+          "Para"
+        ]
+      },
+      "lua/pandoc/inlines-filter.lua": {
+        "Inlines@6": [
+          "error",
+          "isWorldAfterSpace",
+          "Space"
+        ],
+        "isWorldAfterSpace@1": []
+      },
+      "lua/pandoc/manfilter.lua": {
+        "Header@5": [
+          "walk_block",
+          "Str",
+          "upper"
+        ],
+        "Link@37": [],
+        "Note@42": [],
+        "Table@16": [
+          "write",
+          "Pandoc",
+          "gsub",
+          "rep",
+          "RawBlock",
+          "CodeBlock"
+        ]
+      },
+      "lua/pandoc/sample.lua": {
+        "BlockQuote@220": [],
+        "Blocksep@74": [],
+        "BulletList@246": [
+          "pairs",
+          "insert",
+          "concat"
+        ],
+        "CaptionedImage@286": [
+          "escape"
+        ],
+        "Cite@198": [
+          "ipairs",
+          "insert",
+          "concat"
+        ],
+        "Code@154": [
+          "attributes",
+          "escape"
+        ],
+        "CodeBlock@233": [
+          "match",
+          "pipe",
+          "attributes",
+          "escape"
+        ],
+        "DefinitionList@262": [
+          "pairs",
+          "next",
+          "insert",
+          "concat"
+        ],
+        "DisplayMath@162": [
+          "escape"
+        ],
+        "Div@356": [
+          "attributes"
+        ],
+        "Doc@83": [
+          "add",
+          "insert",
+          "pairs",
+          "concat"
+        ],
+        "DoubleQuoted@170": [],
+        "Emph@120": [],
+        "Figure@298": [
+          "attributes"
+        ],
+        "Header@216": [
+          "attributes"
+        ],
+        "HorizontalRule@224": [],
+        "Image@149": [
+          "escape"
+        ],
+        "InlineMath@158": [
+          "escape"
+        ],
+        "LineBlock@228": [
+          "concat"
+        ],
+        "LineBreak@116": [],
+        "Link@144": [
+          "escape",
+          "attributes"
+        ],
+        "Note@174": [
+          "gsub",
+          "insert"
+        ],
+        "OrderedList@254": [
+          "pairs",
+          "insert",
+          "concat"
+        ],
+        "Para@211": [],
+        "Plain@207": [],
+        "RawBlock@348": [],
+        "RawInline@190": [],
+        "SingleQuoted@166": [],
+        "SmallCaps@136": [],
+        "SoftBreak@112": [],
+        "Space@108": [],
+        "Span@186": [
+          "attributes"
+        ],
+        "Str@104": [
+          "escape"
+        ],
+        "Strikeout@140": [],
+        "Strong@124": [],
+        "Subscript@128": [],
+        "Superscript@132": [],
+        "Table@307": [
+          "add",
+          "insert",
+          "escape",
+          "pairs",
+          "format",
+          "html_align",
+          "concat"
+        ],
+        "Writer@16": [
+          "loadfile",
+          "write_classic"
+        ],
+        "add@309": [
+          "insert"
+        ],
+        "add@85": [
+          "insert"
+        ],
+        "attributes@60": [
+          "pairs",
+          "insert",
+          "escape",
+          "concat"
+        ],
+        "escape@39": [
+          "gsub"
+        ],
+        "html_align@274": []
+      },
+      "lua/pandoc/writer-template.lua": {
+        "Template@5": [],
+        "Writer@1": [
+          "write"
+        ]
+      }
+    },
+    "lua/redis": {
+      "lua/redis/bisect.lua": {
+        "bisect@5": [
+          "write",
+          "abs",
+          "f"
+        ],
+        "f@22": [],
+        "solve@15": [
+          "bisect",
+          "f",
+          "write",
+          "format"
+        ]
+      },
+      "lua/redis/factorial.lua": {
+        "test@26": [
+          "write",
+          "factorial"
+        ]
+      },
+      "lua/redis/fib.lua": {
+        "cache@14": [
+          "f"
+        ],
+        "fib@4": [],
+        "test@27": [
+          "clock",
+          "f",
+          "print"
+        ]
+      },
+      "lua/redis/fibfor.lua": {
+        "generatefib@3": [
+          "wrap",
+          "yield"
+        ]
+      },
+      "lua/redis/life.lua": {
+        "ARRAY2D@16": [],
+        "CELLS@67": [
+          "ARRAY2D"
+        ],
+        "LIFE@85": [
+          "CELLS",
+          "spawn",
+          "write",
+          "evolve",
+          "draw"
+        ],
+        "_CELLS:draw@55": [
+          "draw",
+          "write"
+        ],
+        "_CELLS:evolve@39": [
+          "evolve"
+        ],
+        "_CELLS:spawn@30": [
+          "spawn"
+        ],
+        "delay@11": []
+      },
+      "lua/redis/printf.lua": {
+        "printf@3": [
+          "write",
+          "format"
+        ]
+      },
+      "lua/redis/sieve.lua": {
+        "filter@12": [
+          "wrap",
+          "g",
+          "mod",
+          "yield"
+        ],
+        "gen@5": [
+          "wrap",
+          "yield"
+        ]
+      },
+      "lua/redis/sort.lua": {
+        "qsort@5": [
+          "random",
+          "f"
+        ],
+        "selectionsort@27": [
+          "f"
+        ],
+        "show@40": [
+          "write"
+        ],
+        "testsorts@51": [
+          "show",
+          "qsort",
+          "selectionsort"
+        ]
+      },
+      "lua/redis/strict.lua": {
+        "what@19": [
+          "getinfo"
+        ]
+      },
+      "lua/redis/trace-calls.lua": {
+        "hook@6": [
+          "getinfo",
+          "write",
+          "rep"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "lua"
+}

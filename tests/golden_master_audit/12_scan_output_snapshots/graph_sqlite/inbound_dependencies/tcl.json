@@ -1,0 +1,19 @@
+{
+  "items": {
+    "tcl/macports_port_api/fetch_common.tcl": "20bb96c8c7e5",
+    "tcl/macports_port_api/portchecksum.tcl": "068fb11545f4",
+    "tcl/macports_port_api/portextract.tcl": "20bb96c8c7e5",
+    "tcl/macports_port_api/portfetch.tcl": "4dfc97d6dba6",
+    "tcl/macports_registry/portimage.tcl": "c4b60dfbfab9",
+    "tcl/macports_registry/receipt_flat.tcl": "c4b60dfbfab9",
+    "tcl/macports_registry/receipt_sqlite.tcl": "c4b60dfbfab9",
+    "tcl/macports_registry/registry.tcl": "f59b32ef0ec9",
+    "tcl/macports_registry/registry_util.tcl": "42f4d75bd2a1"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "tcl"
+}

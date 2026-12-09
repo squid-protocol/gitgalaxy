@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "ruby/homebrew_ruby": {
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": [
+        "import:hlasm/che4z_hlasm/output.hlasm"
+      ],
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": [
+        "import:livecode/livecode/engine.livecodescript"
+      ]
+    },
+    "ruby/rails": {
+      "ruby/rails/Rakefile": [
+        "import:shell/darwin-xnu/setup.sh"
+      ],
+      "ruby/rails/base.rb": [
+        "import:rust/holylang/error.rs"
+      ],
+      "ruby/rails/generator.rb": [
+        "import:fsharp/giraffe_web/Helpers.fs"
+      ],
+      "ruby/rails/metal.rb": [
+        "fcall:ruby/rails/base.rb"
+      ]
+    },
+    "ruby/selenium_ruby": {
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": [
+        "import:crystal/crystal_stdlib_http/cookies.cr",
+        "import:crystal/crystal_stdlib_http/headers.cr"
+      ],
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": [
+        "fcall:ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb"
+      ],
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": [
+        "import:blueprint/ghostty/window.blp",
+        "import:go/kubernetes/options.go",
+        "import:livecode/livecode/network.livecodescript",
+        "import:rust/holylang/error.rs"
+      ],
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": [
+        "fcall:ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "ruby"
+}

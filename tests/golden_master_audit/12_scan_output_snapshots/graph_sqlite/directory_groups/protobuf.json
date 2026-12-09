@@ -1,0 +1,12 @@
+{
+  "items": {
+    "protobuf": "3e2508a6dc4e",
+    "protobuf/baseline": "2242ea0fcc3a"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "protobuf"
+}

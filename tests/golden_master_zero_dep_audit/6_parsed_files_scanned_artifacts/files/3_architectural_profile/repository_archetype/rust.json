@@ -1,0 +1,85 @@
+{
+  "groups": {
+    "rust": {
+      "rust/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "rust/bevy": {
+      "rust/bevy/LICENSE-APACHE": "Static: Literature & Documentation",
+      "rust/bevy/LICENSE-MIT": "Static: Literature & Documentation",
+      "rust/bevy/bevy_ecs_macros.rs": "file_cluster_0",
+      "rust/bevy/bevy_ecs_query.rs": "file_cluster_0",
+      "rust/bevy/bevy_ecs_table.rs": "file_cluster_0",
+      "rust/bevy/bevy_ecs_world.rs": "file_cluster_5",
+      "rust/bevy/bevy_reflect_path.rs": "file_cluster_0",
+      "rust/bevy/bevy_render_phase.rs": "file_cluster_13",
+      "rust/bevy/bevy_schedule_graph.rs": "file_cluster_0"
+    },
+    "rust/bevy_asset_examples": {
+      "rust/bevy_asset_examples/LICENSE-APACHE": "Static: Literature & Documentation",
+      "rust/bevy_asset_examples/LICENSE-MIT": "Static: Literature & Documentation",
+      "rust/bevy_asset_examples/image_node.rs": "file_cluster_0",
+      "rust/bevy_asset_examples/rotation.rs": "file_cluster_0"
+    },
+    "rust/holylang": {
+      "rust/holylang/ast.rs": "file_cluster_0",
+      "rust/holylang/compile.rs": "file_cluster_14",
+      "rust/holylang/error.rs": "file_cluster_0",
+      "rust/holylang/main.rs": "file_cluster_14",
+      "rust/holylang/parser.rs": "file_cluster_8",
+      "rust/holylang/semantic.rs": "file_cluster_6",
+      "rust/holylang/transpiler.rs": "file_cluster_6"
+    },
+    "rust/serde": {
+      "rust/serde/LICENSE-APACHE": "Static: Literature & Documentation",
+      "rust/serde/LICENSE-MIT": "Static: Literature & Documentation",
+      "rust/serde/serde_core_de_impls.rs": "file_cluster_0",
+      "rust/serde/serde_core_de_mod.rs": "file_cluster_0",
+      "rust/serde/serde_core_macros.rs": "file_cluster_0",
+      "rust/serde/serde_derive_de.rs": "file_cluster_0",
+      "rust/serde/serde_internals_ast.rs": "file_cluster_0",
+      "rust/serde/serde_internals_attr.rs": "file_cluster_4",
+      "rust/serde/test_annotations.rs": "file_cluster_0"
+    },
+    "rust/syn": {
+      "rust/syn/LICENSE-APACHE": "Static: Literature & Documentation",
+      "rust/syn/bigint.rs": "file_cluster_16",
+      "rust/syn/buffer.rs": "file_cluster_0",
+      "rust/syn/classify.rs": "file_cluster_4",
+      "rust/syn/custom_keyword.rs": "file_cluster_13",
+      "rust/syn/custom_punctuation.rs": "file_cluster_13",
+      "rust/syn/data.rs": "file_cluster_4",
+      "rust/syn/derive.rs": "file_cluster_8"
+    },
+    "rust/tokio": {
+      "rust/tokio/addr_of.rs": "file_cluster_0",
+      "rust/tokio/block_on.rs": "file_cluster_5",
+      "rust/tokio/blocking.rs": "file_cluster_0",
+      "rust/tokio/builder.rs": "file_cluster_0",
+      "rust/tokio/config.rs": "file_cluster_0",
+      "rust/tokio/fuzz.rs": "file_cluster_2",
+      "rust/tokio/interval.rs": "file_cluster_0",
+      "rust/tokio/lib.rs": "file_cluster_13",
+      "rust/tokio/maybe_done.rs": "file_cluster_0",
+      "rust/tokio/tests.rs": "file_cluster_10",
+      "rust/tokio/tokio_mpsc_bounded.rs": "file_cluster_0",
+      "rust/tokio/tokio_named_pipe.rs": "file_cluster_0",
+      "rust/tokio/tokio_udp.rs": "file_cluster_0"
+    },
+    "rust/tokio_util_rand": {
+      "rust/tokio_util_rand/rand.rs": "file_cluster_16"
+    },
+    "rust/wasmtime": {
+      "rust/wasmtime/wasmtime_component_macro.rs": "file_cluster_13",
+      "rust/wasmtime/wasmtime_instance.rs": "file_cluster_0",
+      "rust/wasmtime/wasmtime_ir_instructions.rs": "file_cluster_5",
+      "rust/wasmtime/wasmtime_isle_parser.rs": "file_cluster_6",
+      "rust/wasmtime/wasmtime_pulley_interp.rs": "file_cluster_0"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "rust"
+}

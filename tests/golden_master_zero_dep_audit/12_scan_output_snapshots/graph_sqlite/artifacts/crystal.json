@@ -1,0 +1,41 @@
+{
+  "items": {
+    "crystal/SOURCES.md": "076755951ae9",
+    "crystal/crystal_stdlib_http/client.cr": "70595ff6e537",
+    "crystal/crystal_stdlib_http/client_response.cr": "4bd570cd39fa",
+    "crystal/crystal_stdlib_http/common.cr": "761e6afca32d",
+    "crystal/crystal_stdlib_http/content.cr": "6295b5043f73",
+    "crystal/crystal_stdlib_http/cookie.cr": "a0a063ef56ce",
+    "crystal/crystal_stdlib_http/cookies.cr": "b8a90d5272ac",
+    "crystal/crystal_stdlib_http/formdata.cr": "00aa5b134b65",
+    "crystal/crystal_stdlib_http/formdata_builder.cr": "9ef7dddcd8ff",
+    "crystal/crystal_stdlib_http/formdata_parser.cr": "cfb821ad6e3c",
+    "crystal/crystal_stdlib_http/formdata_part.cr": "9ab02ae889be",
+    "crystal/crystal_stdlib_http/headers.cr": "aca83eee8cac",
+    "crystal/crystal_stdlib_http/log.cr": "2862843763c3",
+    "crystal/crystal_stdlib_http/params.cr": "3e607720dddc",
+    "crystal/crystal_stdlib_http/request.cr": "22035c1b3c46",
+    "crystal/crystal_stdlib_http/server.cr": "5945f749070b",
+    "crystal/crystal_stdlib_http/server_context.cr": "529d55c1cae9",
+    "crystal/crystal_stdlib_http/server_handler.cr": "334217ec4344",
+    "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": "8a08c26d3e4f",
+    "crystal/kemal_framework/kemal.cr": "efdc40aced1e",
+    "crystal/kemal_framework/kemal_base_log_handler.cr": "6368f314f45e",
+    "crystal/kemal_framework/kemal_cli.cr": "058b2aab9dff",
+    "crystal/kemal_framework/kemal_config.cr": "47bba10cda4e",
+    "crystal/kemal_framework/kemal_dsl.cr": "c4dc32fd9461",
+    "crystal/kemal_framework/kemal_event_stream.cr": "4b53bad6f451",
+    "crystal/kemal_framework/kemal_exception_handler.cr": "392e7e366dc2",
+    "crystal/kemal_framework/kemal_ext_context.cr": "e7eb0b13a96d",
+    "crystal/kemal_framework/kemal_ext_response.cr": "db475bdb9341",
+    "crystal/kemal_framework/kemal_file_upload.cr": "d09952adb302",
+    "crystal/kemal_framework/kemal_filter_handler.cr": "129bfa97dd2e",
+    "crystal/kemal_framework/kemal_handler.cr": "1b7cfd95070d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "crystal"
+}

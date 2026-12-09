@@ -1,0 +1,14 @@
+{
+  "items": {
+    "batch/SOURCES.md": "e9feab2e5af8",
+    "batch/cpython/Tools/buildbot/clean.bat": "809094ad48c6",
+    "batch/cpython/Tools/msi/build.bat": "4c7bc573c3d8",
+    "batch/cpython/Tools/msi/buildrelease.bat": "12521b55c1ff"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "batch"
+}

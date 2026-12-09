@@ -1,0 +1,36 @@
+{
+  "groups": {
+    "makefile/freebsd": {
+      "makefile/freebsd/Makefile": {
+        ".PATH@4": []
+      }
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/py_dynruntime.mk": {
+        "all@208": [],
+        "clean@210": []
+      },
+      "makefile/micropython_make/py_mkenv.mk": {
+        "all@56": []
+      },
+      "makefile/micropython_make/py_mkrules.mk": {
+        "all@244": [],
+        "clean-prog@259": [],
+        "clean@258": [],
+        "clean@291": [],
+        "print-cfg@295": [],
+        "print-def@301": [],
+        "submodules@271": []
+      },
+      "makefile/micropython_make/py_py.mk": {
+        "FORCE@232": []
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "makefile"
+}

@@ -1,0 +1,27 @@
+{
+  "groups": {
+    "cobol/cics-banking-sample-application-cbsa": {
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY1.cbl": "1 instances",
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY2.cbl": "1 instances",
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY3.cbl": "1 instances",
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY4.cbl": "1 instances",
+      "cobol/cics-banking-sample-application-cbsa/CRDTAGY5.cbl": "1 instances",
+      "cobol/cics-banking-sample-application-cbsa/CREACC.cbl": "2 instances",
+      "cobol/cics-banking-sample-application-cbsa/CRECUST.cbl": "4 instances"
+    },
+    "cobol/cics-genapp": {
+      "cobol/cics-genapp/lgicvs01.cbl": "2 instances",
+      "cobol/cics-genapp/lgtestc1.cbl": "1 instances"
+    },
+    "cobol/zECS": {
+      "cobol/zECS/ZECS000.cbl": "4 instances",
+      "cobol/zECS/ZECSPLT.cbl": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Race Conditions"
+  ],
+  "shard": "cobol"
+}

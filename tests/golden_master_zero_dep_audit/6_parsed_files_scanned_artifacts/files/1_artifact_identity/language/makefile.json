@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "makefile": {
+      "makefile/SOURCES.md": "Markdown"
+    },
+    "makefile/cosmopolitan_build_mk": {
+      "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": "Makefile",
+      "makefile/cosmopolitan_build_mk/examples_BUILD.mk": "Makefile",
+      "makefile/cosmopolitan_build_mk/net_BUILD.mk": "Makefile",
+      "makefile/cosmopolitan_build_mk/test_BUILD.mk": "Makefile",
+      "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": "Makefile",
+      "makefile/cosmopolitan_build_mk/tool_BUILD.mk": "Makefile"
+    },
+    "makefile/freebsd": {
+      "makefile/freebsd/COPYRIGHT": "Plaintext",
+      "makefile/freebsd/Makefile": "Makefile"
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/docs_Makefile": "Plaintext",
+      "makefile/micropython_make/extmod_extmod.mk": "Makefile",
+      "makefile/micropython_make/py_dynruntime.mk": "Makefile",
+      "makefile/micropython_make/py_mkenv.mk": "Makefile",
+      "makefile/micropython_make/py_mkrules.mk": "Makefile",
+      "makefile/micropython_make/py_py.mk": "Makefile"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "makefile"
+}

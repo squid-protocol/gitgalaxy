@@ -1,0 +1,257 @@
+{
+  "groups": {
+    "swift": {
+      "swift/SOURCES.md": {}
+    },
+    "swift/alamofire": {
+      "swift/alamofire/AFError.swift": {
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 1
+      },
+      "swift/alamofire/Alamofire.podspec": {},
+      "swift/alamofire/Package.swift": {},
+      "swift/alamofire/ParameterEncoder.swift": {
+        "Compute Cores": 1,
+        "Defensive Guards": 3,
+        "Parameter Forwarders": 4
+      },
+      "swift/alamofire/Request.swift": {
+        "Annotated & Test Methods": 6,
+        "Callbacks & Closures": 13,
+        "Compute Cores": 2,
+        "Defensive Guards": 12,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 11
+      },
+      "swift/alamofire/Response.swift": {
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 8,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 3
+      },
+      "swift/alamofire/Session.swift": {
+        "Annotated & Test Methods": 1,
+        "Callbacks & Closures": 4,
+        "Compute Cores": 5,
+        "Defensive Guards": 8,
+        "Generic / Templated Code": 21,
+        "Interface Declarations": 5,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 6,
+        "Type Conversions": 1
+      }
+    },
+    "swift/ghostty_macos": {
+      "swift/ghostty_macos/macos_Sources_App_iOS_iOSApp.swift": {
+        "Interface Declarations": 1
+      },
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptInputTextCommand.swift": {
+        "Defensive Guards": 1
+      },
+      "swift/ghostty_macos/macos_Sources_Features_AppleScript_ScriptWindow.swift": {
+        "Callbacks & Closures": 2,
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 1,
+        "Parameter Forwarders": 4
+      },
+      "swift/ghostty_macos/macos_Sources_Features_QuickTerminal_QuickTerminalSpaceBehavior.swift": {
+        "Compute Cores": 1
+      },
+      "swift/ghostty_macos/macos_Sources_Features_Terminal_ErrorView.swift": {},
+      "swift/ghostty_macos/macos_Sources_Features_Update_UpdatePill.swift": {},
+      "swift/ghostty_macos/macos_Sources_Ghostty_GhosttyDelegate.swift": {},
+      "swift/ghostty_macos/macos_Sources_Helpers_AnySortKey.swift": {
+        "Interface Declarations": 2
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_Duration_Extension.swift": {},
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_NSMenuItem_Extension.swift": {
+        "Parameter Forwarders": 1
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_Extensions_String_Extension.swift": {
+        "Defensive Guards": 1,
+        "Parameter Forwarders": 1
+      },
+      "swift/ghostty_macos/macos_Sources_Helpers_LastWindowPosition.swift": {
+        "Defensive Guards": 2
+      }
+    },
+    "swift/swift_argument_parser": {
+      "swift/swift_argument_parser/LICENSE.txt": {},
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_BashCompletionsGenerator.swift": {
+        "Compute Cores": 1
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Completions_ZshCompletionsGenerator.swift": {
+        "Encapsulated Accessors": 3,
+        "Stateful Encapsulated Methods": 1
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ArgumentSet.swift": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 6,
+        "Parameter Forwarders": 5
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_InputOrigin.swift": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 8
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Parsing_ParsedValues.swift": {
+        "Defensive Guards": 3,
+        "Parameter Forwarders": 2
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_DumpHelpGenerator.swift": {
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 2,
+        "Stateful Encapsulated Methods": 6
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Usage_MessageInfo.swift": {
+        "Compute Cores": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Foundation.swift": {
+        "Defensive Guards": 1,
+        "Type Conversions": 1
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_SequenceExtensions.swift": {
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 1
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Utilities_Tree.swift": {
+        "Callbacks & Closures": 3,
+        "Compute Cores": 2,
+        "Generic / Templated Code": 1,
+        "Parameter Forwarders": 3
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_NonsenseFlagsValidator.swift": {
+        "Defensive Guards": 1
+      },
+      "swift/swift_argument_parser/Sources_ArgumentParser_Validators_UniqueNamesValidator.swift": {
+        "Defensive Guards": 1
+      }
+    },
+    "swift/swift_nio_core": {
+      "swift/swift_nio_core/LICENSE.txt": {},
+      "swift/swift_nio_core/Sources_NIOCore_ByteBuffer-conversions.swift": {
+        "Annotated & Test Methods": 3
+      },
+      "swift/swift_nio_core/Sources_NIOCore_FileRegion.swift": {
+        "Defensive Guards": 2,
+        "Interface Declarations": 1,
+        "Type Conversions": 1
+      },
+      "swift/swift_nio_core/Sources_NIOCore_SingleStepByteToMessageDecoder.swift": {
+        "Annotated & Test Methods": 3,
+        "Compute Cores": 4,
+        "Defensive Guards": 6
+      },
+      "swift/swift_nio_core/Sources_NIOFS_FileChunks.swift": {
+        "Callbacks & Closures": 5,
+        "Compute Cores": 3,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 5,
+        "Many-Argument Workhorses": 1,
+        "Stateful Encapsulated Methods": 2
+      },
+      "swift/swift_nio_core/Sources_NIOFoundationCompat_Exports.swift": {},
+      "swift/swift_nio_core/Sources_NIOMulticastChat_main.swift": {
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 1
+      },
+      "swift/swift_nio_core/Sources_NIOPerformanceTester_WebSocketFrameEncoderBenchmark.swift": {
+        "Encapsulated Accessors": 2,
+        "Generic / Templated Code": 1,
+        "Interface Declarations": 3,
+        "Many-Argument Workhorses": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "swift/swift_nio_core/Sources_NIOPosix_NIOPosixSendableMetatype.swift": {},
+      "swift/swift_nio_core/Sources_NIOPosix_StructuredConcurrencyHelpers.swift": {
+        "Stateful Encapsulated Methods": 1
+      },
+      "swift/swift_nio_core/Sources_NIOWebSocket_NIOWebSocketClientUpgrader.swift": {
+        "Annotated & Test Methods": 1,
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 3,
+        "Parameter Forwarders": 4,
+        "Stateful Encapsulated Methods": 2
+      },
+      "swift/swift_nio_core/Sources_NIO_Exports.swift": {},
+      "swift/swift_nio_core/Sources__NIOFileSystem_ByteCount.swift": {
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 7,
+        "Stateful Encapsulated Methods": 1
+      }
+    },
+    "swift/vapor_sources": {
+      "swift/vapor_sources/Sources_Vapor_Application.swift": {
+        "Annotated & Test Methods": 3,
+        "Callbacks & Closures": 4,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 1,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 3,
+        "Stateful Encapsulated Methods": 2
+      },
+      "swift/vapor_sources/Sources_Vapor_Client_Request_Client.swift": {},
+      "swift/vapor_sources/Sources_Vapor_Concurrency_WebSocket_Concurrency.swift": {
+        "Defensive Guards": 5,
+        "Many-Argument Workhorses": 1
+      },
+      "swift/vapor_sources/Sources_Vapor_HTTP_Headers_HTTPCookies.swift": {
+        "Callbacks & Closures": 1,
+        "Defensive Guards": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 3
+      },
+      "swift/vapor_sources/Sources_Vapor_HTTP_Server_Application_HTTP_Server.swift": {},
+      "swift/vapor_sources/Sources_Vapor_Middleware_TracingMiddleware.swift": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "Many-Argument Workhorses": 1
+      },
+      "swift/vapor_sources/Sources_Vapor_Response_ResponseCodable.swift": {
+        "Callbacks & Closures": 2,
+        "Generic / Templated Code": 6
+      },
+      "swift/vapor_sources/Sources_Vapor_Services_Req_Service.swift": {
+        "Parameter Forwarders": 1
+      },
+      "swift/vapor_sources/Sources_Vapor_Utilities_AnyResponse.swift": {
+        "Generic / Templated Code": 1,
+        "Parameter Forwarders": 1
+      },
+      "swift/vapor_sources/Sources_Vapor_Utilities_OptionalType.swift": {
+        "Compute Cores": 1,
+        "Defensive Guards": 2,
+        "Generic / Templated Code": 1
+      },
+      "swift/vapor_sources/Sources_Vapor_Validation_Validators_Count.swift": {
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 5
+      },
+      "swift/vapor_sources/Sources_Vapor__Deprecations.swift": {
+        "Annotated & Test Methods": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "swift"
+}

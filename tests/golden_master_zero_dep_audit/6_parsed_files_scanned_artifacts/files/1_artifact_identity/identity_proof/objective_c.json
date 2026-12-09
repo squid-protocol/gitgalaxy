@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "objective-c": {
+      "objective-c/SOURCES.md": "Prose Extension (.md)"
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": "Single Indicator (Internal Signature)",
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": "Single Indicator (Internal Signature)"
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/LICENSE.txt": "Prose Extension (.txt)",
+      "objective-c/godot_ios/device_metrics.mm": "Absolute Consensus (Ext + Internal Signature)",
+      "objective-c/godot_ios/display_layer_ios.mm": "Absolute Consensus (Ext + Internal Signature)",
+      "objective-c/godot_ios/display_server_ios.mm": "Absolute Consensus (Ext + Internal Signature)",
+      "objective-c/godot_ios/godot_view_ios.mm": "Absolute Consensus (Ext + Internal Signature)",
+      "objective-c/godot_ios/main_ios.mm": "Absolute Consensus (Ext + Internal Signature)",
+      "objective-c/godot_ios/os_ios.mm": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": "Single Indicator (Internal Signature)",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "Single Indicator (Internal Signature)",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": "Single Indicator (Internal Signature)",
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": "Absolute Consensus (Ext + Internal Signature)",
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "Single Indicator (Internal Signature)",
+      "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": "Single Indicator (Internal Signature)",
+      "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": "Single Indicator (Internal Signature)",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "Absolute Consensus (Ext + Internal Signature)",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": "Single Indicator (Internal Signature)",
+      "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": "Single Indicator (Internal Signature)"
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": "Single Indicator (Internal Signature)",
+      "objective-c/worldwideweb/HText.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "objective-c/worldwideweb/HyperManager.m": "Single Indicator (Internal Signature)",
+      "objective-c/worldwideweb/HyperText.h": "Sibling Anchor (.m)",
+      "objective-c/worldwideweb/HyperText.m": "Sibling Anchor (.h)",
+      "objective-c/worldwideweb/TcpAccess.m": "Single Indicator (Internal Signature)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "objective-c"
+}

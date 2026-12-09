@@ -1,0 +1,161 @@
+{
+  "items": {
+    "javascript": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "javascript/cesium_particle_emitters": {
+      "avg_exposures": {
+        "api_exposure": 1.67,
+        "churn": 0.0,
+        "cognitive_load": 19.12,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 26.92,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 49.82,
+        "tech_debt": 48.53,
+        "verification": 1.19
+      },
+      "file_count": 2,
+      "total_mass": 43.6
+    },
+    "javascript/javascript_algorithms_bits": {
+      "avg_exposures": {
+        "api_exposure": 3.24,
+        "churn": 0.0,
+        "cognitive_load": 9.21,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 53.42,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 83.2,
+        "tech_debt": 37.75,
+        "verification": 2.35
+      },
+      "file_count": 1,
+      "total_mass": 11.52
+    },
+    "javascript/jquery": {
+      "avg_exposures": {
+        "api_exposure": 14.74,
+        "churn": 0.0,
+        "cognitive_load": 74.43,
+        "concurrency": 15.18,
+        "dead_code": 0.0,
+        "documentation": 87.5,
+        "safety_score": 65.58,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 43.75,
+        "state_flux": 87.5,
+        "tech_debt": 13.42,
+        "verification": 60.32
+      },
+      "file_count": 8,
+      "total_mass": 2910.02
+    },
+    "javascript/node_tls_security_tests": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 12.42,
+        "concurrency": 18.29,
+        "dead_code": 0.0,
+        "documentation": 14.29,
+        "safety_score": 22.54,
+        "secrets_risk": 28.57,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 29.06,
+        "tech_debt": 2.03,
+        "verification": 2.3
+      },
+      "file_count": 7,
+      "total_mass": 159.5
+    },
+    "javascript/react": {
+      "avg_exposures": {
+        "api_exposure": 18.04,
+        "churn": 0.0,
+        "cognitive_load": 33.62,
+        "concurrency": 17.88,
+        "dead_code": 0.0,
+        "documentation": 91.41,
+        "safety_score": 48.24,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 67.89,
+        "tech_debt": 28.84,
+        "verification": 67.07
+      },
+      "file_count": 6,
+      "total_mass": 10416.42
+    },
+    "javascript/react_error_codes": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 69.2,
+        "concurrency": 45.47,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 64.07,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 100.0,
+        "tech_debt": 0.0,
+        "verification": 2.4
+      },
+      "file_count": 1,
+      "total_mass": 39.46
+    },
+    "javascript/threejs": {
+      "avg_exposures": {
+        "api_exposure": 4.36,
+        "churn": 0.0,
+        "cognitive_load": 54.61,
+        "concurrency": 21.68,
+        "dead_code": 1.9,
+        "documentation": 42.58,
+        "safety_score": 60.64,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 85.63,
+        "tech_debt": 53.64,
+        "verification": 68.9
+      },
+      "file_count": 7,
+      "total_mass": 8490.7
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "javascript"
+}

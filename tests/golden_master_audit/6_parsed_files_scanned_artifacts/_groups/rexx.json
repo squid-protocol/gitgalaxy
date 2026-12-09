@@ -1,0 +1,220 @@
+{
+  "groups": {
+    "rexx": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "rexx/PROVENANCE.md",
+        "rexx/SOURCES.md"
+      ]
+    },
+    "rexx/dbb_mortgage_rexx": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "50.82%",
+        "Commented Logic Exposure": "1.68%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "25.0%",
+        "Error & Exception Exposure": "76.72%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "94.71%",
+        "Tech Debt Exposure": "13.65%",
+        "Testing Exposure": "10.08%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 3998.04,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_1": "5.0%",
+        "file_cluster_15": "5.0%",
+        "file_cluster_2": "75.0%",
+        "file_cluster_3": "5.0%",
+        "file_cluster_6": "5.0%",
+        "file_cluster_9": "5.0%"
+      },
+      "File Count": 20,
+      "Files": [
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx",
+        "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx"
+      ]
+    },
+    "rexx/genapp_rexx": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "38.03%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "63.61%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "93.41%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "2.3%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 111.46,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_2": "100.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "rexx/genapp_rexx/base_exec_cust1.rexx",
+        "rexx/genapp_rexx/base_exec_mac1.rexx"
+      ]
+    },
+    "rexx/hercules_390_hyperion": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "23.5%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "31.95%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "49.96%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.15%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 28.58,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "rexx/hercules_390_hyperion/COPYRIGHT",
+        "rexx/hercules_390_hyperion/sample.rexx"
+      ]
+    },
+    "rexx/hercules_hyperion": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "39.92%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "28.57%",
+        "Error & Exception Exposure": "60.86%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "42.86%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "84.4%",
+        "Tech Debt Exposure": "15.95%",
+        "Testing Exposure": "13.09%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 614.04,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "14.3%",
+        "file_cluster_11": "14.3%",
+        "file_cluster_2": "57.1%",
+        "file_cluster_7": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "rexx/hercules_hyperion/COPYRIGHT",
+        "rexx/hercules_hyperion/cmpsc.rexx",
+        "rexx/hercules_hyperion/hbasic1.rexx",
+        "rexx/hercules_hyperion/hcommand.rexx",
+        "rexx/hercules_hyperion/hexecio.rexx",
+        "rexx/hercules_hyperion/hlinein.rexx",
+        "rexx/hercules_hyperion/hrecurs.rexx"
+      ]
+    },
+    "rexx/ibm_z_zos": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "63.11%",
+        "Commented Logic Exposure": "1.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "39.91%",
+        "Error & Exception Exposure": "76.01%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "47.37%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "92.06%",
+        "Tech Debt Exposure": "0.54%",
+        "Testing Exposure": "30.86%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 4172.72,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "5.3%",
+        "file_cluster_11": "10.5%",
+        "file_cluster_12": "10.5%",
+        "file_cluster_15": "26.3%",
+        "file_cluster_2": "10.5%",
+        "file_cluster_3": "5.3%",
+        "file_cluster_6": "10.5%",
+        "file_cluster_9": "21.1%"
+      },
+      "File Count": 19,
+      "Files": [
+        "rexx/ibm_z_zos/LICENSE.md",
+        "rexx/ibm_z_zos/bpxget.rexx",
+        "rexx/ibm_z_zos/bpxput.rexx",
+        "rexx/ibm_z_zos/bpxwtabs.rexx",
+        "rexx/ibm_z_zos/colonies.rexx",
+        "rexx/ibm_z_zos/devinfo.rexx",
+        "rexx/ibm_z_zos/domchk.rexx",
+        "rexx/ibm_z_zos/ftpget.rexx",
+        "rexx/ibm_z_zos/i.rexx",
+        "rexx/ibm_z_zos/jobwait.rexx",
+        "rexx/ibm_z_zos/rangelks.rexx",
+        "rexx/ibm_z_zos/rangelks2.rexx",
+        "rexx/ibm_z_zos/which.rexx",
+        "rexx/ibm_z_zos/wjsacl.rexx",
+        "rexx/ibm_z_zos/wjscrck.rexx",
+        "rexx/ibm_z_zos/wjsdvino.rexx",
+        "rexx/ibm_z_zos/wjssh.rexx",
+        "rexx/ibm_z_zos/wjssmfr.rexx",
+        "rexx/ibm_z_zos/wjsst92.rexx"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "rexx"
+}

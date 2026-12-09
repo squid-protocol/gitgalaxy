@@ -1,0 +1,153 @@
+{
+  "groups": {
+    "go": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "go/SOURCES.md"
+      ]
+    },
+    "go/core": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.69%",
+        "Cognitive Load Exposure": "40.94%",
+        "Commented Logic Exposure": "1.82%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "29.66%",
+        "Error & Exception Exposure": "51.04%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "43.75%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "74.91%",
+        "Tech Debt Exposure": "41.14%",
+        "Testing Exposure": "60.29%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 9689.12,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "12.5%",
+        "file_cluster_11": "12.5%",
+        "file_cluster_15": "25.0%",
+        "file_cluster_4": "37.5%",
+        "file_cluster_8": "12.5%"
+      },
+      "File Count": 8,
+      "Files": [
+        "go/core/PATENTS",
+        "go/core/main.go",
+        "go/core/mgc.go",
+        "go/core/mutex.go",
+        "go/core/proc.go",
+        "go/core/server.go",
+        "go/core/syscall_linux.go",
+        "go/core/value.go"
+      ]
+    },
+    "go/go_runtime_rand": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "40.85%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "27.78%",
+        "Error & Exception Exposure": "63.4%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "100.0%",
+        "Tech Debt Exposure": "99.57%",
+        "Testing Exposure": "80.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 114.3,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_13": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "go/go_runtime_rand/rand.go"
+      ]
+    },
+    "go/kubernetes": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.92%",
+        "Cognitive Load Exposure": "22.69%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "29.31%",
+        "Documentation Exposure": "27.11%",
+        "Error & Exception Exposure": "47.04%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "82.14%",
+        "Tech Debt Exposure": "45.24%",
+        "Testing Exposure": "68.9%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 2429.76,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "28.6%",
+        "file_cluster_2": "14.3%",
+        "file_cluster_4": "42.9%",
+        "file_cluster_6": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "go/kubernetes/csi_plugin.go",
+        "go/kubernetes/generic.go",
+        "go/kubernetes/kubelet.go",
+        "go/kubernetes/options.go",
+        "go/kubernetes/proxier.go",
+        "go/kubernetes/replica_set.go",
+        "go/kubernetes/scheduler.go"
+      ]
+    },
+    "go/kubernetes_kubectl_tls": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.43%",
+        "Cognitive Load Exposure": "7.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "47.42%",
+        "Hardcoded Payload Artifacts": "100.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "20.33%",
+        "Tech Debt Exposure": "12.73%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 33.58,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_15": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "go/kubernetes_kubectl_tls/create_secret_tls_test.go"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "go"
+}

@@ -1,0 +1,25 @@
+{
+  "items": {
+    "makefile/SOURCES.md": "2a2b78dc0fe6",
+    "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": "f5f4db8a4f19",
+    "makefile/cosmopolitan_build_mk/examples_BUILD.mk": "0f3855bff092",
+    "makefile/cosmopolitan_build_mk/net_BUILD.mk": "1220e672de88",
+    "makefile/cosmopolitan_build_mk/test_BUILD.mk": "ac0279517513",
+    "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": "b41ff63dadb8",
+    "makefile/cosmopolitan_build_mk/tool_BUILD.mk": "3263698e8595",
+    "makefile/freebsd/COPYRIGHT": "7fdd697c6d84",
+    "makefile/freebsd/Makefile": "d1a8655e6ee7",
+    "makefile/micropython_make/docs_Makefile": "93f8ff07f7c8",
+    "makefile/micropython_make/extmod_extmod.mk": "966bd77ebdb5",
+    "makefile/micropython_make/py_dynruntime.mk": "0c1a55917576",
+    "makefile/micropython_make/py_mkenv.mk": "fbe4ea9fe476",
+    "makefile/micropython_make/py_mkrules.mk": "98a4873a82fc",
+    "makefile/micropython_make/py_py.mk": "bc43de9d87b3"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "makefile"
+}

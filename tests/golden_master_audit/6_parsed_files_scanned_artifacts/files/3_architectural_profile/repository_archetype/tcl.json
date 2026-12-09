@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "tcl": {
+      "tcl/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "tcl/macports_port_api": {
+      "tcl/macports_port_api/fetch_common.tcl": "file_cluster_6",
+      "tcl/macports_port_api/library.tcl": "file_cluster_15",
+      "tcl/macports_port_api/portactivate.tcl": "file_cluster_12",
+      "tcl/macports_port_api/portbuild.tcl": "file_cluster_15",
+      "tcl/macports_port_api/portbump.tcl": "file_cluster_6",
+      "tcl/macports_port_api/portchecksum.tcl": "file_cluster_4",
+      "tcl/macports_port_api/portclean.tcl": "file_cluster_6",
+      "tcl/macports_port_api/portdeactivate.tcl": "file_cluster_12",
+      "tcl/macports_port_api/portdepends.tcl": "file_cluster_12",
+      "tcl/macports_port_api/portdestroot.tcl": "file_cluster_8",
+      "tcl/macports_port_api/portdistcheck.tcl": "file_cluster_1",
+      "tcl/macports_port_api/portdistfiles.tcl": "file_cluster_12",
+      "tcl/macports_port_api/portextract.tcl": "file_cluster_9",
+      "tcl/macports_port_api/portfetch.tcl": "file_cluster_4",
+      "tcl/macports_port_api/portinstall.tcl": "file_cluster_3",
+      "tcl/macports_port_api/portlint.tcl": "file_cluster_6",
+      "tcl/macports_port_api/portlivecheck.tcl": "file_cluster_8",
+      "tcl/macports_port_api/portload.tcl": "file_cluster_9",
+      "tcl/macports_port_api/portmain.tcl": "file_cluster_6"
+    },
+    "tcl/macports_registry": {
+      "tcl/macports_registry/common.tcl": "file_cluster_7",
+      "tcl/macports_registry/depends.tcl": "file_cluster_2",
+      "tcl/macports_registry/entry.tcl": "file_cluster_2",
+      "tcl/macports_registry/portimage.tcl": "file_cluster_6",
+      "tcl/macports_registry/portuninstall.tcl": "file_cluster_3",
+      "tcl/macports_registry/receipt_flat.tcl": "file_cluster_4",
+      "tcl/macports_registry/receipt_sqlite.tcl": "file_cluster_15",
+      "tcl/macports_registry/registry.tcl": "file_cluster_15",
+      "tcl/macports_registry/registry_util.tcl": "file_cluster_12"
+    },
+    "tcl/sqlite": {
+      "tcl/sqlite/LICENSE.md": "Static: Literature & Documentation",
+      "tcl/sqlite/README.md": "Static: Literature & Documentation",
+      "tcl/sqlite/malloc_common.tcl": "file_cluster_12",
+      "tcl/sqlite/speedtest.tcl": "file_cluster_2",
+      "tcl/sqlite/tester.tcl": "file_cluster_12",
+      "tcl/sqlite/testrunner.tcl": "file_cluster_4"
+    },
+    "tcl/sqlite_core_dml": {
+      "tcl/sqlite_core_dml/LICENSE.md": "Static: Literature & Documentation"
+    },
+    "tcl/sqlite_cte_window": {
+      "tcl/sqlite_cte_window/LICENSE.md": "Static: Literature & Documentation"
+    },
+    "tcl/sqlite_fts5": {
+      "tcl/sqlite_fts5/LICENSE.md": "Static: Literature & Documentation"
+    },
+    "tcl/sqlite_json_triggers": {
+      "tcl/sqlite_json_triggers/LICENSE.md": "Static: Literature & Documentation"
+    },
+    "tcl/sqlite_query_planner": {
+      "tcl/sqlite_query_planner/LICENSE.md": "Static: Literature & Documentation"
+    },
+    "tcl/sqlite_rtree": {
+      "tcl/sqlite_rtree/LICENSE.md": "Static: Literature & Documentation"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "tcl"
+}

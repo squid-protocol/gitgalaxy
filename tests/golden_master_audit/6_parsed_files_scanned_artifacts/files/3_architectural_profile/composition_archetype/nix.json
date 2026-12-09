@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "nix": {
+      "nix/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "nix/angular_nix": {
+      "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": "Declarative / Non-Code",
+      "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": "Declarative / Non-Code",
+      "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": "Declarative / Non-Code",
+      "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": "Declarative / Non-Code",
+      "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": "Declarative / Non-Code",
+      "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": "Declarative / Non-Code",
+      "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": "Declarative / Non-Code"
+    },
+    "nix/bun": {
+      "nix/bun/LICENSE.md": "Data / Markup / Trivial",
+      "nix/bun/flake.nix": "Declarative / Non-Code",
+      "nix/bun/shell.nix": "Declarative / Non-Code"
+    },
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": "Many-Argument Workhorses Files",
+      "nix/ghostty/default.nix": "Declarative / Non-Code",
+      "nix/ghostty/flake.nix": "Declarative / Non-Code",
+      "nix/ghostty/shell.nix": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "nix"
+}

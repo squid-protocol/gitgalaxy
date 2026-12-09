@@ -1,0 +1,4089 @@
+{
+  "groups": {
+    "haskell/aeson_core": {
+      "haskell/aeson_core/benchmarks_bench_Auto_G_BigRecord.hs": {
+        "rnf@19": []
+      },
+      "haskell/aeson_core/benchmarks_bench_Compare_BufferBuilder.hs": {
+        "toJson@19": [
+          "array"
+        ],
+        "toJson@22": [
+          "unsafeValueUtf8Builder",
+          "appendDecimalSignedInt",
+          "fromIntegral"
+        ],
+        "toJson@27": [],
+        "toJson@31": [],
+        "toJson@36": [],
+        "toJson@53": []
+      },
+      "haskell/aeson_core/benchmarks_bench_ReadFile.hs": {
+        "loop@26": [
+          "return",
+          "hGet",
+          "null"
+        ]
+      },
+      "haskell/aeson_core/examples_src_Generic.hs": {
+        "main@29": [
+          "decode",
+          "print",
+          "Coord",
+          "putStrLn",
+          "encode"
+        ]
+      },
+      "haskell/aeson_core/src_Data_Aeson_Decoding.hs": {
+        "decode@70": [
+          "unResult",
+          "toResultValue",
+          "lbsToTokens",
+          "ifromJSON",
+          "lbsSpace",
+          "Just"
+        ],
+        "decodeStrict@40": [
+          "unResult",
+          "toResultValue",
+          "bsToTokens",
+          "ifromJSON",
+          "bsSpace",
+          "Just"
+        ],
+        "decodeStrictText@104": [
+          "unResult",
+          "toResultValue",
+          "textToTokens",
+          "ifromJSON",
+          "textSpace",
+          "Just"
+        ],
+        "eitherDecode@78": [
+          "unResult",
+          "toResultValue",
+          "lbsToTokens",
+          "ifromJSON",
+          "lbsSpace",
+          "Right",
+          "Left",
+          "formatError"
+        ],
+        "eitherDecodeStrict@48": [
+          "unResult",
+          "toResultValue",
+          "bsToTokens",
+          "ifromJSON",
+          "bsSpace",
+          "Right",
+          "Left",
+          "formatError"
+        ],
+        "eitherDecodeStrictText@114": [
+          "unResult",
+          "toResultValue",
+          "textToTokens",
+          "ifromJSON",
+          "textSpace",
+          "Right",
+          "Left",
+          "formatError"
+        ],
+        "throwDecode@88": [
+          "unResult",
+          "toResultValue",
+          "lbsToTokens",
+          "ifromJSON",
+          "lbsSpace",
+          "pure",
+          "throwM",
+          "AesonException",
+          "formatError"
+        ],
+        "throwDecodeStrict@56": [
+          "unResult",
+          "toResultValue",
+          "bsToTokens",
+          "ifromJSON",
+          "bsSpace",
+          "pure",
+          "throwM",
+          "AesonException",
+          "formatError"
+        ],
+        "throwDecodeStrictText@124": [
+          "unResult",
+          "toResultValue",
+          "textToTokens",
+          "ifromJSON",
+          "textSpace",
+          "pure",
+          "throwM",
+          "AesonException",
+          "formatError"
+        ]
+      },
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString-2.hs": {
+        "liftSBS@60": [
+          "withBS",
+          "litE",
+          "integerL",
+          "fromIntegral",
+          "BytesPrimL",
+          "Bytes",
+          "fromShort",
+          "StringPrimL",
+          "unpack"
+        ],
+        "mkBS@39": [
+          "BS",
+          "PS"
+        ],
+        "unsafePackLenLiteral@76": [
+          "unsafeDupablePerformIO",
+          "createFromPtr",
+          "Ptr"
+        ],
+        "withBS@47": [
+          "kont",
+          "plusForeignPtr"
+        ]
+      },
+      "haskell/aeson_core/src_Data_Aeson_Internal_ByteString.hs": {
+        "liftSBS@60": [
+          "withBS",
+          "litE",
+          "integerL",
+          "fromIntegral",
+          "BytesPrimL",
+          "Bytes",
+          "fromShort",
+          "StringPrimL",
+          "unpack"
+        ],
+        "mkBS@39": [
+          "BS",
+          "PS"
+        ],
+        "unsafePackLenLiteral@76": [
+          "unsafeDupablePerformIO",
+          "createFromPtr",
+          "Ptr"
+        ],
+        "withBS@47": [
+          "kont",
+          "plusForeignPtr"
+        ]
+      },
+      "haskell/aeson_core/src_Data_Aeson_Parser_Time.hs": {
+        "run@21": [
+          "f",
+          "fail",
+          "return"
+        ]
+      },
+      "haskell/aeson_core/tests_PropUtils.hs": {
+        "checkValue@200": [
+          "counterexample",
+          "unpack",
+          "encode",
+          "prop"
+        ],
+        "encodeDouble@50": [
+          "isNaN",
+          "encode",
+          "isInfinite"
+        ],
+        "encodeInteger@57": [
+          "encode",
+          "pack",
+          "show"
+        ],
+        "is2ElemArray@207": [
+          "length",
+          "isString",
+          "head"
+        ],
+        "isEmptyArray'@244": [
+          "Array"
+        ],
+        "isEmptyArray@241": [
+          "checkValue"
+        ],
+        "isNullaryTaggedObject@218": [
+          "isTaggedObject'",
+          "isObjectWithSingleField"
+        ],
+        "isObjectWithSingleField@228": [
+          "size"
+        ],
+        "isString@203": [],
+        "isTaggedObject'@224": [],
+        "isTaggedObject@221": [
+          "checkValue"
+        ],
+        "isUntaggedValueETI@233": [
+          "length"
+        ],
+        "modifyFailureProp@131": [
+          "Error",
+          "const",
+          "modifyFailure",
+          "fail",
+          "parse"
+        ],
+        "parserCatchErrorProp@148": [
+          "Success",
+          "Key",
+          "parserCatchError",
+          "curry",
+          "parserThrowError",
+          "parse",
+          "const",
+          "map"
+        ],
+        "parserThrowErrorProp@139": [
+          "Error",
+          "const",
+          "parserThrowError",
+          "parse"
+        ],
+        "roundTripDecEnc@85": [
+          "encode",
+          "failure"
+        ],
+        "roundTripEnc@78": [
+          "encode",
+          "failure"
+        ],
+        "roundTripEq@110": [
+          "roundTripEnc",
+          "roundTripNoEnc",
+          "roundTripDecEnc",
+          "roundTripOmit"
+        ],
+        "roundTripKey@121": [
+          "roundTripEq"
+        ],
+        "roundTripNoEnc@92": [
+          "toJSON",
+          "failure",
+          "formatError"
+        ],
+        "roundTripOmit@99": [
+          "omitField",
+          "Just",
+          "fmap",
+          "property",
+          "counterexample",
+          "show"
+        ],
+        "roundtripReadShow@117": [
+          "readMaybe",
+          "show",
+          "Just"
+        ],
+        "sameAs1@172": [
+          "Right",
+          "toVal1",
+          "listValue",
+          "encodingToLazyByteString",
+          "toEnc1",
+          "listEncoding"
+        ],
+        "sameAs1Agree@183": [
+          "encodingToLazyByteString",
+          "toEnc",
+          "toEnc1",
+          "listEncoding"
+        ],
+        "sameAs@165": [
+          "counterexample",
+          "show",
+          "eitherDecode",
+          "Right",
+          "toVal",
+          "encodingToLazyByteString",
+          "toEnc"
+        ],
+        "toFromJSON@126": [
+          "ifromJSON",
+          "toJSON",
+          "failure",
+          "formatError"
+        ],
+        "toParseJSON1@67": [
+          "toParseJSON",
+          "parsejson1",
+          "listParser",
+          "tojson1",
+          "listValue"
+        ],
+        "toParseJSON@60": [
+          "iparse",
+          "tojson",
+          "failure",
+          "formatError"
+        ]
+      },
+      "haskell/aeson_core/tests_Regression_Issue1198.hs": {
+        "viaReadP@16": [
+          "readP_to_S",
+          "Just"
+        ]
+      }
+    },
+    "haskell/pandoc": {
+      "haskell/pandoc/App.hs": {
+        "adjustMetadata@417": [
+          "Pandoc",
+          "f"
+        ],
+        "configureCommonState@351": [
+          "setUserDataDir",
+          "setTrace",
+          "optTrace",
+          "setVerbosity",
+          "optVerbosity",
+          "setResourcePath",
+          "optResourcePath",
+          "setInputFiles",
+          "fromMaybe",
+          "optInputFiles",
+          "setOutputFile",
+          "optOutputFile",
+          "setNoCheckCertificate",
+          "optNoCheckCertificate",
+          "setRequestHeader",
+          "pack",
+          "showVersion",
+          "mapM_",
+          "uncurry",
+          "optRequestHeaders",
+          "lookupMetaString",
+          "optMetadata",
+          "setTranslations",
+          "Lang",
+          "Just",
+          "parseLang",
+          "report",
+          "InvalidLang"
+        ],
+        "convertWithOpts'@138": [
+          "configureCommonState",
+          "fromMaybe",
+          "optOutputFile",
+          "optFilters",
+          "optInputFiles",
+          "not",
+          "optIgnoreArgs",
+          "optFrom",
+          "parseFlavoredFormat",
+          "formatFromFilePaths",
+          "return",
+          "defFlavor",
+          "report",
+          "CouldNotDeduceFormat",
+          "map",
+          "sandbox'",
+          "unpack",
+          "engineLoadCustom",
+          "customReader",
+          "throwError",
+          "PandocAppError",
+          "customExtensions",
+          "applyExtensionsDiff",
+          "optSandbox",
+          "runPure",
+          "getReader",
+          "makeSandboxed",
+          "optToOutputSettings",
+          "outputFormat",
+          "outputWriter",
+          "outputWriterOptions",
+          "takeExtension",
+          "optTo",
+          "Just",
+          "isJust",
+          "writerTemplate",
+          "when",
+          "UnusualConversion",
+          "pack",
+          "isTextFormat",
+          "isNothing",
+          "Deprecated",
+          "readAbbreviations",
+          "optAbbreviations",
+          "optColumns",
+          "optTabStop",
+          "optIndentedCodeClasses",
+          "optDefaultImageExtension",
+          "optTrackChanges",
+          "optStripComments",
+          "getMetadataFromFiles",
+          "optMetadataFiles",
+          "optShiftHeadingLevelBy",
+          "headerShift",
+          "extensionEnabled",
+          "writerExtensions",
+          "writerWrapText",
+          "optIpynbOutput",
+          "filterIpynbOutput",
+          "htmlFormat",
+          "Format",
+          "any",
+          "maybe",
+          "setMeta",
+          "optCSL",
+          "optBibliography",
+          "optCitationAbbreviations",
+          "Environment",
+          "InputParameters",
+          "optFileScope",
+          "optPreserveTabs",
+          "readInput",
+          "adjustMetadata",
+          "optMetadata",
+          "applyFilters",
+          "applyTransforms",
+          "optExtractMedia",
+          "createPngFallbacks",
+          "writerDpi",
+          "f",
+          "outputPdfProgram",
+          "makePDF",
+          "optPdfEngineOpts",
+          "BinaryOutput",
+          "PandocPDFError",
+          "toStrict",
+          "decodeUtf8With",
+          "optSelfContained",
+          "optEmbedResources",
+          "makeSelfContained",
+          "TextOutput"
+        ],
+        "convertWithOpts@83": [
+          "fromMaybe",
+          "optOutputFile",
+          "optDataDir",
+          "doesDirectoryExist",
+          "return",
+          "Just",
+          "when",
+          "optDumpArgs",
+          "hPutStrLn",
+          "pack",
+          "mapM_",
+          "optInputFiles",
+          "liftIO",
+          "queryTerminal",
+          "runIO",
+          "convertWithOpts'",
+          "throwIO",
+          "optLogFile",
+          "writeFile",
+          "encodeLogMessages",
+          "optFailIfWarnings",
+          "any",
+          "optEol",
+          "takeDirectory",
+          "createDirectoryIfMissing",
+          "writerFn",
+          "writeFnBinary",
+          "null",
+          "takeExtension",
+          "createDirectory",
+          "OptDestination",
+          "optVerbosity",
+          "toArchiveOrFail",
+          "extractFilesFromArchive",
+          "PandocShouldNeverHappenError"
+        ],
+        "createPngFallbacks@380": [
+          "forM_",
+          "takeWhile",
+          "svgToPng",
+          "insertMedia",
+          "Just",
+          "report",
+          "CouldNotConvertImage",
+          "pack",
+          "tshow",
+          "return"
+        ],
+        "defFlavor@152": [
+          "FlavoredFormat"
+        ],
+        "ensureNl@329": [
+          "null",
+          "last",
+          "singleton"
+        ],
+        "getMetadataFromFiles@395": [
+          "return",
+          "forM",
+          "readMetadataFile",
+          "yamlToMeta",
+          "Just"
+        ],
+        "htmlFormat@410": [],
+        "isPandocCiteproc@270": [
+          "takeBaseName"
+        ],
+        "isTextFormat@414": [],
+        "isWarning@114": [
+          "messageVerbosity"
+        ],
+        "makeSandboxed@165": [
+          "TextReader",
+          "sandbox'",
+          "r",
+          "ByteStringReader"
+        ],
+        "readAbbreviations@372": [
+          "readDataFile",
+          "readFileStrict",
+          "fmap",
+          "filter",
+          "toTextM",
+          "fromMaybe"
+        ],
+        "writeFnBinary@420": [
+          "writeFile",
+          "encodePath"
+        ],
+        "writerFn@424": [
+          "putStrWith",
+          "writeFileWith"
+        ]
+      },
+      "haskell/pandoc/Filter.hs": {
+        "applyFilter@87": [
+          "withMessages",
+          "apply",
+          "engineApplyFilter",
+          "processCitations"
+        ],
+        "applyFilters@76": [
+          "mapM",
+          "foldM"
+        ],
+        "applyJSONFilter@112": [],
+        "expandFilterPath@104": [
+          "filterPath",
+          "return"
+        ],
+        "filterPath@109": [
+          "fromMaybe",
+          "findFileWithDataFallback"
+        ],
+        "filterWithPath@52": [
+          "maybe"
+        ],
+        "parseJSON@47": [
+          "withObject",
+          "fail",
+          "show",
+          "return",
+          "filterWithPath",
+          "withText",
+          "unpack",
+          "takeExtension",
+          "LuaFilter",
+          "JSONFilter"
+        ],
+        "toJSON@69": [
+          "object",
+          "String",
+          "pack"
+        ],
+        "toMilliseconds@101": [],
+        "withMessages@93": [
+          "when",
+          "report",
+          "RunningFilter",
+          "liftIO",
+          "FilterCompleted",
+          "toMilliseconds",
+          "return"
+        ]
+      },
+      "haskell/pandoc/Options.hs": {
+        "getExtensions@438": [
+          "writerExtensions"
+        ],
+        "getExtensions@63": [],
+        "getExtensions@80": [
+          "readerExtensions"
+        ],
+        "isEnabled@441": [
+          "getExtensions"
+        ],
+        "parseJSON@118": [
+          "withObject",
+          "return",
+          "WebTeX",
+          "fromMaybe",
+          "MathJax",
+          "KaTeX",
+          "fail",
+          "show",
+          "toStringLazy",
+          "encode"
+        ],
+        "parseJSON@163": [
+          "return",
+          "fail",
+          "toStringLazy",
+          "encode"
+        ],
+        "parseJSON@183": [
+          "return",
+          "fail",
+          "toStringLazy",
+          "encode"
+        ],
+        "parseJSON@249": [
+          "return",
+          "fail",
+          "toStringLazy",
+          "encode"
+        ],
+        "parseJSON@271": [
+          "return",
+          "fail",
+          "toStringLazy",
+          "encode"
+        ],
+        "parseJSON@295": [
+          "return",
+          "fail",
+          "toStringLazy",
+          "encode"
+        ],
+        "parseJSON@320": [
+          "return",
+          "fail",
+          "toStringLazy",
+          "encode"
+        ],
+        "parseJSON@341": [
+          "return",
+          "fail",
+          "toStringLazy",
+          "encode"
+        ],
+        "toJSON@144": [
+          "String",
+          "object"
+        ],
+        "toJSON@172": [
+          "String"
+        ],
+        "toJSON@191": [
+          "String"
+        ],
+        "toJSON@216": [
+          "String"
+        ],
+        "toJSON@260": [
+          "String"
+        ],
+        "toJSON@282": [],
+        "toJSON@308": [],
+        "toJSON@331": [],
+        "toJSON@348": []
+      },
+      "haskell/pandoc/Shared.hs": {
+        "addMetaField@686": [
+          "Meta",
+          "insertWith",
+          "toMetaValue"
+        ],
+        "addPandocAttributes@299": [
+          "addAttributes",
+          "Cm"
+        ],
+        "adjustNum@535": [],
+        "blockToInlines@794": [
+          "fromList",
+          "combineLines",
+          "codeWith",
+          "rawInline",
+          "blocksToInlines'",
+          "mconcat",
+          "map",
+          "intersperse",
+          "unTableBodies",
+          "concatMap"
+        ],
+        "blocksToInlines'@827": [
+          "blocksToInlinesWithSep"
+        ],
+        "blocksToInlines@830": [],
+        "blocksToInlinesWithSep@823": [
+          "intersperse",
+          "map"
+        ],
+        "camelCaseStrToHyphenated@224": [
+          "isLower",
+          "isUpper",
+          "toLower"
+        ],
+        "camelCaseToHyphenated@218": [],
+        "capitalize@396": [
+          "walk"
+        ],
+        "cellBody@817": [],
+        "collapseFilePath@765": [
+          "foldl'",
+          "fmap"
+        ],
+        "combine@693": [
+          "MetaList",
+          "tolist"
+        ],
+        "combineAttr@584": [
+          "null",
+          "nubOrd",
+          "foldr",
+          "lookup"
+        ],
+        "combineLines@438": [
+          "intercalate"
+        ],
+        "compactify@405": [
+          "init",
+          "last",
+          "reverse",
+          "toList",
+          "null",
+          "Para",
+          "concatMap",
+          "fromList",
+          "Plain",
+          "map",
+          "fmap"
+        ],
+        "compactifyDL@424": [
+          "reverse",
+          "map",
+          "not",
+          "any",
+          "fromList",
+          "Plain"
+        ],
+        "deNote@356": [
+          "Str"
+        ],
+        "deQuote@384": [
+          "Span",
+          "Str"
+        ],
+        "emojisToAliases@480": [],
+        "extractSpaces@330": [
+          "unMany",
+          "viewl",
+          "viewr",
+          "f",
+          "Many"
+        ],
+        "f@808": [
+          "fromList",
+          "str",
+          "mconcat",
+          "map"
+        ],
+        "figureDiv@452": [
+          "maybe",
+          "stringify",
+          "Div",
+          "not",
+          "null"
+        ],
+        "fileAndBinary@787": [
+          "findEntryByPath",
+          "Just",
+          "fromEntry"
+        ],
+        "filteredFilesFromArchive@783": [
+          "mapMaybe",
+          "fileAndBinary",
+          "filter",
+          "filesInArchive"
+        ],
+        "fixInlines@376": [
+          "Cite",
+          "Note",
+          "deQuote"
+        ],
+        "formatCode@709": [
+          "walk",
+          "concatMap",
+          "groupBy",
+          "isPlaintext"
+        ],
+        "fromMd@657": [
+          "Str"
+        ],
+        "getLevel@526": [
+          "Min"
+        ],
+        "go@261": [
+          "break",
+          "null",
+          "replicate",
+          "length",
+          "pack",
+          "drop"
+        ],
+        "go@347": [
+          "Str"
+        ],
+        "go@366": [
+          "unpack"
+        ],
+        "go@399": [
+          "Str",
+          "toUpper"
+        ],
+        "go@531": [
+          "maybe",
+          "zipWith",
+          "repeat",
+          "unless",
+          "null",
+          "put",
+          "break",
+          "headerLtEq",
+          "lookup",
+          "intercalate",
+          "map",
+          "filter",
+          "return",
+          "Div",
+          "Header",
+          "all",
+          "combineAttr"
+        ],
+        "go@719": [
+          "all",
+          "toList",
+          "codeWith",
+          "stringify"
+        ],
+        "go@751": [],
+        "go@768": [
+          "checkPathSeperator"
+        ],
+        "handleItem@680": [
+          "Plain",
+          "handleInlines",
+          "Para"
+        ],
+        "handleTaskListItem@674": [
+          "handleItem"
+        ],
+        "hasLineBreaks@614": [
+          "query",
+          "walk"
+        ],
+        "headerLtEq@592": [],
+        "inDelim@319": [],
+        "inDirectory@741": [
+          "bracket",
+          "const",
+          "setCurrentDirectory"
+        ],
+        "inlineListToIdentifier@468": [
+          "textToIdentifier"
+        ],
+        "inquotes@166": [
+          "cons",
+          "snoc"
+        ],
+        "isAllowedPunct@500": [
+          "extensionEnabled",
+          "generalCategory"
+        ],
+        "isHeaderBlock@625": [],
+        "isHeadingAttr@552": [],
+        "isLineBreak@620": [
+          "Any"
+        ],
+        "isLineBreak@639": [
+          "Any"
+        ],
+        "isPara@463": [],
+        "isPlainItem@646": [
+          "isTightList"
+        ],
+        "isPlaintext@712": [],
+        "isSimpleCell@634": [
+          "not",
+          "hasLineBreak"
+        ],
+        "isSingleton@775": [
+          "Just"
+        ],
+        "isTightList@643": [
+          "all"
+        ],
+        "isWS@179": [],
+        "linesToPara@443": [],
+        "makeCanonical@748": [
+          "foldl'"
+        ],
+        "makeSections@516": [
+          "makeSectionsWithOffsets"
+        ],
+        "makeSectionsWithOffsets@522": [
+          "evalState",
+          "go",
+          "all",
+          "getMin",
+          "query"
+        ],
+        "matchTags@734": [
+          "flip"
+        ],
+        "normalizeDate'@280": [
+          "fmap",
+          "formatTime",
+          "msum",
+          "map",
+          "parsetimeWith",
+          "parseTimeM"
+        ],
+        "normalizeDate@276": [
+          "fmap"
+        ],
+        "numIdent@610": [
+          "tshow"
+        ],
+        "onlySimpleTableCells@631": [
+          "all",
+          "query"
+        ],
+        "orderedListMarkers@307": [
+          "map",
+          "drop",
+          "cycle"
+        ],
+        "plainRowBody@816": [],
+        "plainToPara@418": [
+          "Para"
+        ],
+        "rejectBadYear@283": [
+          "toGregorian",
+          "Just"
+        ],
+        "removeFormatting@344": [
+          "query",
+          "walk"
+        ],
+        "removeNote@617": [
+          "Str"
+        ],
+        "renderTags'@728": [
+          "renderTagsOptions",
+          "matchTags"
+        ],
+        "safeRead@845": [],
+        "safeStrRead@848": [
+          "reads",
+          "all",
+          "return"
+        ],
+        "splitAt'@155": [
+          "charWidth"
+        ],
+        "splitBy@126": [
+          "break",
+          "dropWhile"
+        ],
+        "splitTextBy@133": [
+          "null",
+          "break",
+          "dropWhile"
+        ],
+        "splitTextByIndices@142": [
+          "splitTextByRelIndices",
+          "zipWith"
+        ],
+        "splitTextByRelIndices@145": [
+          "pack",
+          "splitAt'"
+        ],
+        "stringify@363": [
+          "query",
+          "walk"
+        ],
+        "stripBeginSpace@202": [
+          "null",
+          "uncons",
+          "cons",
+          "last",
+          "span"
+        ],
+        "stripFirstAndLast@210": [
+          "uncons",
+          "unsnoc"
+        ],
+        "stripTrailingNewlines@174": [
+          "dropWhileEnd"
+        ],
+        "tabFilter@256": [
+          "map"
+        ],
+        "taskListItemFromAscii@654": [
+          "handleTaskListItem"
+        ],
+        "taskListItemToAscii@664": [
+          "handleTaskListItem",
+          "RawInline",
+          "Format"
+        ],
+        "textToIdentifier@484": [
+          "extensionEnabled",
+          "dropWhile",
+          "intercalate",
+          "filter",
+          "isSpace",
+          "isAlphaNum",
+          "isAllowedPunct",
+          "map"
+        ],
+        "toMd@667": [
+          "rawMd"
+        ],
+        "toRomanNumeral@237": [],
+        "tolist@695": [],
+        "trim@187": [
+          "dropAround"
+        ],
+        "trimMath@199": [],
+        "triml@191": [
+          "dropWhile"
+        ],
+        "trimr@195": [
+          "dropWhileEnd"
+        ],
+        "tshow@170": [],
+        "unEmoji@477": [
+          "Str",
+          "replaceEmojis"
+        ],
+        "unEmojify@472": [
+          "extensionEnabled",
+          "walk"
+        ],
+        "unTableBody@818": [],
+        "uniqueIdent@599": [
+          "maybe",
+          "find",
+          "numIdent",
+          "inlineListToIdentifier"
+        ]
+      }
+    },
+    "haskell/pandoc_writers": {
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_AnnotatedTable.hs": {
+        "annotateBodySection@189": [
+          "asks",
+          "splitAt",
+          "normalizeBodySection'",
+          "clipRows"
+        ],
+        "annotateHeaderSection'@181": [
+          "annotateRowSection",
+          "repeat",
+          "HeaderRow",
+          "return",
+          "acc"
+        ],
+        "annotateHeaderSection@175": [
+          "asks",
+          "annotateHeaderSection'",
+          "clipRows"
+        ],
+        "annotateRowSection@208": [
+          "getDim",
+          "max",
+          "splitCellHang",
+          "setW",
+          "Cell",
+          "ColNumber",
+          "getColSpan"
+        ],
+        "annotateTable@148": [
+          "annotateTableHead",
+          "traverse",
+          "annotateTableFoot",
+          "return"
+        ],
+        "annotateTableBody@163": [
+          "asks",
+          "max",
+          "min",
+          "RowHeadColumns",
+          "annotateHeaderSection",
+          "annotateBodySection",
+          "return",
+          "TableBody"
+        ],
+        "annotateTableFoot@171": [
+          "TableFoot",
+          "annotateHeaderSection"
+        ],
+        "annotateTableHead@159": [
+          "TableHead",
+          "annotateHeaderSection"
+        ],
+        "fromBodyRow@299": [
+          "Row"
+        ],
+        "fromCell@303": [],
+        "fromHeaderRow@296": [
+          "Row"
+        ],
+        "fromTable@271": [
+          "fromTableHead",
+          "map",
+          "fromTableFoot"
+        ],
+        "fromTableBody@289": [
+          "TableBody"
+        ],
+        "fromTableFoot@293": [
+          "TableFoot"
+        ],
+        "fromTableHead@286": [
+          "TableHead"
+        ],
+        "getColSpan@246": [],
+        "getDim@247": [],
+        "go@263": [],
+        "normalizeBodySection'@196": [
+          "annotateRowSection",
+          "repeat",
+          "BodyRow",
+          "return",
+          "acc"
+        ],
+        "query@312": [],
+        "query@317": [],
+        "query@322": [],
+        "setW@248": [
+          "Cell"
+        ],
+        "splitCellHang@256": [
+          "go"
+        ],
+        "toTable@125": [
+          "Table",
+          "fst",
+          "evalRWS",
+          "annotateTable",
+          "length"
+        ],
+        "walkM@310": [
+          "Cell"
+        ],
+        "walkM@315": [
+          "HeaderRow"
+        ],
+        "walkM@320": [
+          "TableHead"
+        ]
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_ChunkedHTML.hs": {
+        "addContextVars@156": [
+          "maybe",
+          "defField",
+          "chunkNext",
+          "chunkPrev",
+          "chunkUp",
+          "Just",
+          "writerTableOfContents"
+        ],
+        "addMedia@112": [
+          "not",
+          "isURI",
+          "normalise",
+          "unpack",
+          "isRelative",
+          "fetchItem",
+          "pack",
+          "insertMedia",
+          "fromStrict",
+          "return"
+        ],
+        "buildTOC@123": [
+          "tocToList",
+          "writerNumberSections",
+          "writerTOCDepth"
+        ],
+        "chunkToEntry@126": [
+          "writeHtml5String",
+          "Pandoc",
+          "fromStrict",
+          "encodeUtf8",
+          "return",
+          "toEntry",
+          "chunkPath",
+          "addContextVars",
+          "writerVariables",
+          "setMeta",
+          "MetaString",
+          "stringify",
+          "chunkHeading",
+          "chunkContents"
+        ],
+        "formatHeading@171": [
+          "either",
+          "const",
+          "runPure",
+          "writeHtml5String",
+          "Pandoc",
+          "Plain",
+          "chunkHeading"
+        ],
+        "navlinks@168": [
+          "toMapVal",
+          "formatPath",
+          "formatHeading"
+        ],
+        "secInfoToContext@146": [
+          "Context",
+          "fromList",
+          "SimpleVal",
+          "literal",
+          "stringify",
+          "secTitle",
+          "maybe",
+          "secNumber",
+          "secId",
+          "secPath",
+          "tshow",
+          "secLevel"
+        ],
+        "toMediaEntry@54": [
+          "toEntry"
+        ],
+        "tocTreeToContext@139": [
+          "Context",
+          "fromList",
+          "MapVal",
+          "secInfoToContext",
+          "ListVal",
+          "map"
+        ],
+        "writeChunkedHTML@49": [
+          "walkM",
+          "Pandoc",
+          "toEntry",
+          "map",
+          "splitIntoChunks",
+          "writerChunkTemplate",
+          "Just",
+          "writerSplitLevel",
+          "Chunk",
+          "docTitle",
+          "chunkedChunks",
+          "chunkUp",
+          "chunkedTOC",
+          "Node",
+          "buildTOC",
+          "writeHtml5String",
+          "runWithDefaultPartials",
+          "compileTemplate",
+          "throwError",
+          "PandocTemplateError",
+          "pack",
+          "return",
+          "defField",
+          "writerVariables",
+          "mapM",
+          "chunkToEntry",
+          "encode",
+          "toJSON",
+          "tocTreeToContext",
+          "foldr",
+          "fromArchive"
+        ]
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DocBook.hs": {
+        "alignmentToString@347": [],
+        "authorToDocBook@66": [
+          "render",
+          "inlinesToDocBook",
+          "writerWrapText",
+          "Just",
+          "writerColumns",
+          "return",
+          "rawInline",
+          "inTags",
+          "any",
+          "break",
+          "triml",
+          "inTagsSimple",
+          "literal",
+          "escapeStringForXML",
+          "words",
+          "length",
+          "unwords",
+          "take",
+          "last"
+        ],
+        "blockToDocBook@174": [
+          "null",
+          "Para",
+          "tshow",
+          "idName",
+          "writerIdentifierPrefix",
+          "not",
+          "getStartLvl",
+          "isNothing",
+          "writerTemplate",
+          "enrichRole",
+          "filter",
+          "isSectionAttr",
+          "inlinesToDocBook",
+          "blocksToDocBook",
+          "return",
+          "inTags",
+          "inTagsSimple",
+          "Just",
+          "handleDivBody",
+          "hasLineBreaks",
+          "selfClosingTag",
+          "report",
+          "BlockNotRendered",
+          "inTagsIndented",
+          "mapM",
+          "literal",
+          "flush",
+          "escapeStringForXML",
+          "writerSyntaxMap",
+          "concatMap",
+          "isTightList",
+          "listItemsToDocBook",
+          "deflistItemsToDocBook",
+          "toLegacyTable",
+          "isEmpty",
+          "vcat",
+          "zipWith",
+          "percent",
+          "alignmentToString",
+          "all",
+          "tableRowToDocBook",
+          "length",
+          "All",
+          "getAll",
+          "query",
+          "figureDiv",
+          "blocksToInlines",
+          "pure",
+          "imageToDocBook",
+          "mconcat"
+        ],
+        "blocksToDocBook@126": [
+          "fmap",
+          "mapM",
+          "blockToDocBook"
+        ],
+        "deflistItemToDocBook@143": [
+          "inlinesToDocBook",
+          "blocksToDocBook",
+          "concatMap",
+          "map",
+          "return",
+          "inTagsIndented"
+        ],
+        "deflistItemsToDocBook@136": [
+          "mapM",
+          "uncurry",
+          "deflistItemToDocBook"
+        ],
+        "enrichRole@480": [
+          "unwords",
+          "partition",
+          "nub",
+          "filter",
+          "map"
+        ],
+        "fixNS'@419": [
+          "Just"
+        ],
+        "getStartLvl@50": [
+          "writerTopLevelDivision"
+        ],
+        "go@169": [
+          "dimension",
+          "tshow"
+        ],
+        "handleDivBody@228": [
+          "hasLineBreaks",
+          "inTags",
+          "inlinesToDocBook",
+          "blocksToDocBook",
+          "map",
+          "return",
+          "null",
+          "selfClosingTag"
+        ],
+        "idAndRole@472": [
+          "not",
+          "null",
+          "unwords"
+        ],
+        "idName@61": [],
+        "imageToDocBook@164": [
+          "selfClosingTag",
+          "idAndRole",
+          "go"
+        ],
+        "inlineToDocBook@373": [
+          "return",
+          "literal",
+          "escapeStringForXML",
+          "inTagsSimple",
+          "inlinesToDocBook",
+          "inTags",
+          "null",
+          "selfClosingTag",
+          "idName",
+          "isMathML",
+          "writerHTMLMathMethod",
+          "convertMath",
+          "pack",
+          "ppcElement",
+          "fixNS",
+          "removeAttr",
+          "texMathToInlines",
+          "useShortEmptyTags",
+          "const",
+          "everywhere",
+          "mkT",
+          "report",
+          "InlineNotRendered",
+          "stripPrefix",
+          "escapeURI",
+          "char",
+          "writerIdentifierPrefix",
+          "drop",
+          "idAndRole",
+          "inTagsIndented",
+          "stringify",
+          "imageToDocBook",
+          "blocksToDocBook"
+        ],
+        "inlinesToDocBook@369": [
+          "mapM",
+          "inlineToDocBook"
+        ],
+        "isLang@259": [
+          "toLower",
+          "map",
+          "languages"
+        ],
+        "isMathML@468": [],
+        "isSectionAttr@487": [],
+        "langsFrom@260": [
+          "isLang",
+          "languagesByExtension",
+          "toLower"
+        ],
+        "listItemToDocBook@159": [
+          "inTagsIndented",
+          "blocksToDocBook",
+          "map"
+        ],
+        "listItemsToDocBook@154": [
+          "mapM",
+          "listItemToDocBook"
+        ],
+        "percent@304": [
+          "tshow",
+          "truncate"
+        ],
+        "plainToPara@130": [
+          "Para"
+        ],
+        "removeAttr@418": [],
+        "tableItemToDocBook@361": [
+          "inTags",
+          "mapM",
+          "blockToDocBook"
+        ],
+        "tableRowToDocBook@354": [
+          "inTagsIndented",
+          "mapM",
+          "tableItemToDocBook"
+        ],
+        "writeDocBook4@90": [
+          "runReaderT",
+          "writeDocBook"
+        ],
+        "writeDocBook5@94": [
+          "runReaderT",
+          "writeDocBook"
+        ],
+        "writeDocBook@99": [
+          "ensureValidXmlIdentifiers",
+          "writerWrapText",
+          "Just",
+          "writerColumns",
+          "getStartLvl",
+          "blocksToDocBook",
+          "makeSections",
+          "mapM",
+          "authorToDocBook",
+          "docAuthors",
+          "setMeta",
+          "metaToContext",
+          "inlinesToDocBook",
+          "fromBlocks",
+          "defField",
+          "writerHTMLMathMethod",
+          "return",
+          "render",
+          "writerPreferAscii",
+          "fmap",
+          "writerTemplate",
+          "renderTemplate"
+        ]
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_DokuWiki.hs": {
+        "backSlashLineBreaks@311": [
+          "vcatBackSlash",
+          "map",
+          "intercalate"
+        ],
+        "blockListToDokuWiki@340": [
+          "asks",
+          "consolidateRawBlocks",
+          "mapM",
+          "blockToDokuWiki"
+        ],
+        "blockToDokuWiki@98": [
+          "blockListToDokuWiki",
+          "asks",
+          "return",
+          "null",
+          "inlineListToDokuWiki",
+          "replicate",
+          "linesToPara",
+          "Format",
+          "isEnabled",
+          "report",
+          "BlockNotRendered",
+          "removeFormatting",
+          "fromMaybe",
+          "lookup",
+          "local",
+          "stBlockQuoteLevel",
+          "toLegacyTable",
+          "all",
+          "zipWithM",
+          "tableItemToDokuWiki",
+          "mapM",
+          "map",
+          "maybe",
+          "transpose",
+          "renderRow",
+          "unlines",
+          "stIndent",
+          "listItemToDokuWiki",
+          "vcat",
+          "orderedListItemToDokuWiki",
+          "figureDiv",
+          "definitionListItemToDokuWiki"
+        ],
+        "checkPct@475": [],
+        "consolidateRawBlocks@351": [
+          "RawBlock"
+        ],
+        "definitionListItemToDokuWiki@260": [
+          "not",
+          "all",
+          "asks",
+          "replicate",
+          "inlineListToDokuWiki",
+          "local",
+          "mapM",
+          "blockListToDokuWiki",
+          "drop",
+          "return",
+          "vcat",
+          "intercalate"
+        ],
+        "escape@315": [],
+        "escapeString@92": [
+          "replace"
+        ],
+        "go@477": [],
+        "imageDims@471": [
+          "go",
+          "toPx",
+          "dimension",
+          "fmap",
+          "showInPixel"
+        ],
+        "inlineListToDokuWiki@358": [
+          "mapM",
+          "inlineToDokuWiki"
+        ],
+        "inlineToDokuWiki@364": [
+          "inlineListToDokuWiki",
+          "return",
+          "escapeString",
+          "Format",
+          "isEnabled",
+          "report",
+          "InlineNotRendered",
+          "asks",
+          "writerWrapText",
+          "escapeURI",
+          "isURI",
+          "uncons",
+          "imageDims",
+          "local",
+          "blockListToDokuWiki"
+        ],
+        "isPlainOrPara@300": [],
+        "isSimpleList@292": [
+          "all"
+        ],
+        "isSimpleListItem@283": [
+          "isPlainOrPara",
+          "all"
+        ],
+        "listItemToDokuWiki@220": [
+          "asks",
+          "replicate",
+          "not",
+          "isSimpleListItem",
+          "mapM",
+          "blockToDokuWiki",
+          "concat",
+          "vcat",
+          "drop",
+          "return"
+        ],
+        "mkcell@328": [],
+        "orderedListItemToDokuWiki@242": [
+          "asks",
+          "replicate",
+          "not",
+          "isSimpleListItem",
+          "local",
+          "blockListToDokuWiki",
+          "drop",
+          "return"
+        ],
+        "padTo@171": [
+          "length",
+          "replicate"
+        ],
+        "pandocToDokuWiki@76": [
+          "metaToContext",
+          "fmap",
+          "blockListToDokuWiki",
+          "inlineListToDokuWiki",
+          "defField",
+          "writerTableOfContents",
+          "return",
+          "writerTemplate",
+          "render",
+          "renderTemplate"
+        ],
+        "renderRow@181": [
+          "intercalate",
+          "zipWith",
+          "zip"
+        ],
+        "runDokuWiki@72": [
+          "flip"
+        ],
+        "tableItemToDokuWiki@322": [
+          "local",
+          "blockListToDokuWiki",
+          "return",
+          "mkcell"
+        ],
+        "vcat@306": [
+          "intercalate"
+        ],
+        "writeDokuWiki@68": [
+          "runDokuWiki",
+          "pandocToDokuWiki"
+        ]
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Ipynb.hs": {
+        "addAttachment@93": [
+          "not",
+          "isURI",
+          "fetchItem",
+          "fromMaybe",
+          "modify",
+          "insert",
+          "MimeBundle",
+          "BinaryData",
+          "return",
+          "Image"
+        ],
+        "blockToOutput@212": [
+          "return",
+          "Just",
+          "Stream",
+          "Source",
+          "breakLines",
+          "Err",
+          "fromMaybe",
+          "lookup",
+          "extractData",
+          "ExecuteResult",
+          "pairsToJSONMeta",
+          "DisplayData"
+        ],
+        "blockWriter@64": [
+          "writePlain",
+          "Pandoc"
+        ],
+        "consolidateAdjacentRawBlocks@273": [
+          "RawBlock"
+        ],
+        "extractCells@105": [
+          "return",
+          "pairsToJSONMeta",
+          "runStateT",
+          "walkM",
+          "Pandoc",
+          "writeMarkdown",
+          "uuidFrom",
+          "Cell",
+          "Source",
+          "breakLines",
+          "stripEnd",
+          "null",
+          "Just",
+          "MimeAttachments",
+          "mapM",
+          "lookup",
+          "Code",
+          "consolidateAdjacentRawBlocks",
+          "toLower",
+          "JSONMeta",
+          "insert",
+          "String",
+          "break",
+          "Div"
+        ],
+        "extractData@236": [
+          "foldM",
+          "consolidateAdjacentRawBlocks",
+          "return",
+          "MimeBundle"
+        ],
+        "go@241": [
+          "fetchItem",
+          "insert",
+          "BinaryData",
+          "pairsToJSONMeta",
+          "report",
+          "BlockNotRendered",
+          "decode",
+          "fromTextLazy",
+          "fromStrict",
+          "JsonData",
+          "return",
+          "TextualData",
+          "foldM"
+        ],
+        "inlineWriter@65": [
+          "writePlain",
+          "Pandoc",
+          "Plain"
+        ],
+        "isCodeOrDiv@189": [],
+        "isValidUUID@208": [
+          "not",
+          "null",
+          "length",
+          "all"
+        ],
+        "isValidUUIDChar@210": [
+          "isAscii",
+          "isAlphaNum"
+        ],
+        "pairsToJSONMeta@264": [
+          "JSONMeta",
+          "fromList",
+          "decode",
+          "fromTextLazy",
+          "fromStrict",
+          "String"
+        ],
+        "pandocToNotebook@59": [
+          "lookupMeta",
+          "Meta",
+          "safeRead",
+          "metaToContext'",
+          "deleteMeta",
+          "fromJSON",
+          "extractCells",
+          "return",
+          "Notebook"
+        ],
+        "uuidFrom@199": [
+          "isValidUUID",
+          "return",
+          "Just",
+          "drop"
+        ],
+        "writeIpynb@45": [
+          "pandocToNotebook",
+          "return",
+          "encodePretty'",
+          "Spaces",
+          "keyOrder"
+        ]
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Jira.hs": {
+        "addAnchor@140": [
+          "null",
+          "Para",
+          "Anchor",
+          "singleton"
+        ],
+        "blockListToJira@81": [
+          "fmap"
+        ],
+        "convertDefItem@153": [
+          "styled",
+          "mapM",
+          "return"
+        ],
+        "dropTilde@285": [
+          "uncons"
+        ],
+        "escapeSpecialChars@246": [
+          "plainText",
+          "singleton",
+          "Str"
+        ],
+        "imageToJira@251": [
+          "stringify",
+          "imageWithParams",
+          "Parameter",
+          "map",
+          "uncurry",
+          "null"
+        ],
+        "imageWithParams@255": [
+          "Image",
+          "URL"
+        ],
+        "inlineListToJira@84": [
+          "fmap"
+        ],
+        "mathToJira@289": [
+          "texMathToInlines",
+          "return"
+        ],
+        "pandocToJira@65": [
+          "metaToContext",
+          "fmap",
+          "runDefaultConverter",
+          "blockListToJira",
+          "gets",
+          "intercalate",
+          "null",
+          "defField",
+          "return",
+          "writerTemplate",
+          "render",
+          "renderTemplate"
+        ],
+        "quotedToJira@299": [
+          "Str",
+          "toJiraInlines"
+        ],
+        "rawBlockToJira@184": [
+          "toJiraRaw",
+          "return",
+          "null",
+          "singleton",
+          "Para"
+        ],
+        "registerNotes@321": [
+          "gets",
+          "length",
+          "blockListToJira",
+          "pack",
+          "show",
+          "modify",
+          "Str"
+        ],
+        "runDefaultConverter@57": [
+          "evalStateT",
+          "runReaderT",
+          "c"
+        ],
+        "singleton@236": [],
+        "spanToJira@310": [
+          "lookup",
+          "ColorInline",
+          "ColorName",
+          "toJiraInlines",
+          "Anchor"
+        ],
+        "styled@239": [
+          "fmap",
+          "Styled"
+        ],
+        "toJiraBlocks@87": [
+          "List",
+          "toJiraItems",
+          "toJiraCode",
+          "toJiraDefinitionList",
+          "toJiraPanel",
+          "toJiraHeader",
+          "singleton",
+          "linesToPara",
+          "toJiraInlines",
+          "rawBlockToJira",
+          "toLegacyTable",
+          "all",
+          "pure",
+          "toRow",
+          "mapM",
+          "return",
+          "Table",
+          "mconcat"
+        ],
+        "toJiraCode@129": [
+          "addAnchor",
+          "singleton",
+          "NoFormat",
+          "Code",
+          "Language"
+        ],
+        "toJiraDefinitionList@149": [
+          "mapM",
+          "List"
+        ],
+        "toJiraHeader@175": [
+          "Anchor",
+          "Header",
+          "toJiraInlines"
+        ],
+        "toJiraInlines@205": [
+          "singleton",
+          "Monospaced",
+          "escapeSpecialChars",
+          "styled",
+          "uncurry",
+          "imageToJira",
+          "toJiraLink",
+          "mathToJira",
+          "registerNotes",
+          "quotedToJira",
+          "toJiraRaw",
+          "asks",
+          "spanToJira",
+          "pure",
+          "mapM",
+          "return",
+          "mconcat"
+        ],
+        "toJiraItems@126": [
+          "mapM"
+        ],
+        "toJiraLink@266": [
+          "toLinkType",
+          "stringify",
+          "pure",
+          "toJiraInlines",
+          "singleton",
+          "Link",
+          "URL"
+        ],
+        "toJiraPanel@160": [
+          "gets",
+          "null",
+          "addAnchor",
+          "toJiraBlocks",
+          "modify",
+          "map",
+          "uncurry",
+          "return",
+          "singleton",
+          "Panel"
+        ],
+        "toJiraRaw@194": [
+          "singleton",
+          "Str",
+          "return"
+        ],
+        "toLinkType@278": [
+          "stripPrefix",
+          "dropTilde"
+        ],
+        "toRow@119": [
+          "mapM",
+          "fmap"
+        ],
+        "writeJira@37": [
+          "runDefaultConverter",
+          "writerWrapText",
+          "pandocToJira"
+        ]
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_LaTeX_Table.hs": {
+        "alignCommand@173": [],
+        "bodyRowCells@268": [],
+        "bodyRows@273": [
+          "map"
+        ],
+        "captionToLaTeX@193": [
+          "getCaption",
+          "labelFor",
+          "return",
+          "CaptionDocs",
+          "isEmpty",
+          "braces"
+        ],
+        "cellToLaTeX@309": [
+          "map",
+          "head",
+          "fst",
+          "gets",
+          "modify",
+          "getAny",
+          "query",
+          "not",
+          "all",
+          "blockListToLaTeX",
+          "walk",
+          "inMinipage",
+          "text",
+          "literal",
+          "alignCommand",
+          "return",
+          "braces",
+          "when",
+          "RowSpan",
+          "inMultiRow"
+        ],
+        "colAlign@180": [],
+        "colCount@219": [],
+        "colDescriptors@142": [
+          "unzip",
+          "all",
+          "replicate",
+          "length",
+          "fromIntegral",
+          "map",
+          "null",
+          "hcat",
+          "nest",
+          "zipWith",
+          "toColDescriptor"
+        ],
+        "displayMathToInline@305": [
+          "Math"
+        ],
+        "fillRow@240": [
+          "go"
+        ],
+        "fixLineBreaks'@293": [
+          "splitBy",
+          "RawInline",
+          "concatMap"
+        ],
+        "fixLineBreaks@290": [
+          "walk"
+        ],
+        "footRows@284": [
+          "map"
+        ],
+        "go@243": [
+          "map"
+        ],
+        "hasLineBreak@334": [
+          "Any"
+        ],
+        "headRows@279": [
+          "map"
+        ],
+        "headToLaTeX@212": [
+          "mapM",
+          "rowToLaTeX",
+          "return",
+          "vcat"
+        ],
+        "headerRowCells@264": [],
+        "inMinipage@423": [
+          "gets",
+          "modify",
+          "return"
+        ],
+        "inMultiColumn@358": [
+          "multicolumnDescriptor",
+          "braces",
+          "literal",
+          "tshow"
+        ],
+        "inMultiRow@376": [
+          "literal",
+          "tshow",
+          "braces"
+        ],
+        "isEmptyFoot@259": [
+          "all"
+        ],
+        "isEmptyHead@255": [
+          "all"
+        ],
+        "isLineBreak@135": [
+          "Any"
+        ],
+        "isSimpleCell@126": [
+          "not",
+          "hasLineBreak",
+          "query"
+        ],
+        "makeUnnumbered@101": [],
+        "mkEmptyCell@249": [
+          "Cell",
+          "ColNumber"
+        ],
+        "multicolumnDescriptor@388": [
+          "fromIntegral",
+          "length",
+          "sum",
+          "map",
+          "pack",
+          "printf",
+          "unpack",
+          "colAlign",
+          "alignCommand"
+        ],
+        "removeNote@63": [
+          "Span"
+        ],
+        "rowToLaTeX@227": [
+          "mapM",
+          "cellToLaTeX",
+          "fillRow",
+          "return",
+          "hsep",
+          "intersperse"
+        ],
+        "tableToLaTeX@43": [
+          "gets",
+          "captionToLaTeX",
+          "not",
+          "isEmpty",
+          "writerTableCaptionPosition",
+          "all",
+          "mconcat",
+          "headRows",
+          "concatMap",
+          "footRows",
+          "ColumnCount",
+          "length",
+          "headToLaTeX",
+          "isEmptyHead",
+          "return",
+          "mkHead",
+          "walk",
+          "mapM",
+          "rowToLaTeX",
+          "map",
+          "isEmptyFoot",
+          "vcat",
+          "modify",
+          "null",
+          "braces",
+          "colDescriptors"
+        ],
+        "toColDescriptor@162": [
+          "pack",
+          "printf",
+          "unpack",
+          "alignCommand"
+        ],
+        "toRelWidth@170": [],
+        "tohbox@300": [
+          "RawInline"
+        ]
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Markdown_Table.hs": {
+        "alignHeader@95": [],
+        "blockFor@46": [
+          "not",
+          "lblock",
+          "cblock",
+          "rblock"
+        ],
+        "pandocTable@84": [
+          "all",
+          "maybe",
+          "map",
+          "transpose",
+          "zipWith",
+          "intersperse",
+          "lblock",
+          "literal",
+          "zipWith3",
+          "makeRow",
+          "mconcat",
+          "replicate",
+          "sum",
+          "length",
+          "vsep",
+          "vcat",
+          "return"
+        ],
+        "pipeTable@29": [
+          "literal",
+          "map",
+          "max",
+          "maybe",
+          "transpose",
+          "writerColumns",
+          "length",
+          "sum",
+          "not",
+          "asks",
+          "all",
+          "fromIntegral",
+          "const",
+          "nowrap",
+          "hcat",
+          "intersperse",
+          "replicate",
+          "torow",
+          "zipWith",
+          "vcat",
+          "return"
+        ],
+        "relWidth@110": [
+          "max",
+          "floor",
+          "fromIntegral",
+          "writerColumns",
+          "writerWrapText",
+          "minNumChars",
+          "numChars"
+        ],
+        "toborder@67": [
+          "literal",
+          "replicate"
+        ],
+        "torow@63": [
+          "nowrap",
+          "literal",
+          "hcat",
+          "intersperse",
+          "zipWith3",
+          "map"
+        ]
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Muse.hs": {
+        "blockListToMuse@182": [
+          "local",
+          "not",
+          "envInsideBlock"
+        ],
+        "blockToMuse@191": [
+          "inlineListToMuse'",
+          "return",
+          "local",
+          "mapM",
+          "nowrap",
+          "vcat",
+          "map",
+          "literal",
+          "flatBlockListToMuse",
+          "nest",
+          "take",
+          "length",
+          "orderedListMarkers",
+          "zipWithM",
+          "asks",
+          "modify",
+          "maximum",
+          "gets",
+          "uniqueIdent",
+          "writerExtensions",
+          "insert",
+          "null",
+          "isEnabled",
+          "replicate",
+          "simpleTable",
+          "TableBody",
+          "gridTable",
+          "TableHead",
+          "toLegacyTable",
+          "onlySimpleTableCells",
+          "all",
+          "figureDiv"
+        ],
+        "blockToMuseWithNotes@321": [
+          "asks",
+          "writerReferenceLocation",
+          "return",
+          "hdrToMuse"
+        ],
+        "blocksToDoc@279": [
+          "local",
+          "blockListToMuse"
+        ],
+        "bulletListItemToMuse@232": [
+          "modify",
+          "hang",
+          "blockListToMuse"
+        ],
+        "catWithBlankLines@129": [
+          "blockToMuseWithNotes",
+          "flatBlockListToMuse",
+          "return",
+          "blanklines",
+          "error"
+        ],
+        "conditionalEscapeText@396": [
+          "shouldEscapeText",
+          "return",
+          "escapeText"
+        ],
+        "containsNotes@362": [],
+        "definitionListItemToMuse@242": [
+          "modify",
+          "local",
+          "inlineListToMuse'",
+          "offset'",
+          "hang",
+          "nowrap",
+          "mapM"
+        ],
+        "descriptionToMuse@249": [
+          "hang",
+          "blockListToMuse"
+        ],
+        "emphasis@569": [
+          "local",
+          "inlineListToMuse",
+          "modify",
+          "return",
+          "literal",
+          "last",
+          "head"
+        ],
+        "endsWithSpace@468": [
+          "stringEndsWithSpace"
+        ],
+        "escapeLink@680": [
+          "isImageUrl",
+          "urlEscapeBrackets"
+        ],
+        "escapeText@344": [
+          "replace"
+        ],
+        "evalMuse@84": [
+          "evalStateT",
+          "runReaderT"
+        ],
+        "f'@360": [
+          "f"
+        ],
+        "fixNotes@456": [
+          "Str"
+        ],
+        "fixOrEscape@489": [
+          "fixOrEscapeStr"
+        ],
+        "fixOrEscapeStr@492": [
+          "uncons",
+          "null",
+          "isSpace",
+          "head",
+          "isHorizontalRule",
+          "not",
+          "startsWithMarker",
+          "stringStartsWithSpace"
+        ],
+        "flatBlockListToMuse@141": [
+          "catWithBlankLines",
+          "normalizeStyle",
+          "return"
+        ],
+        "hdrToMuse@327": [
+          "blockToMuse",
+          "writerReferenceLocation",
+          "return"
+        ],
+        "hpipeBlocks@168": [
+          "hcat",
+          "intersperse",
+          "lblock",
+          "length",
+          "literal"
+        ],
+        "inlineListStartsWithAlnum@510": [
+          "shouldEscapeText",
+          "return",
+          "isAlphaNum",
+          "head"
+        ],
+        "inlineListToMuse'@561": [
+          "asks",
+          "local",
+          "not",
+          "inlineListToMuse"
+        ],
+        "inlineListToMuse@549": [
+          "preprocessInlineList",
+          "map",
+          "asks",
+          "modify",
+          "null",
+          "pure",
+          "local",
+          "renderInlineList"
+        ],
+        "inlineToMuse@578": [
+          "conditionalEscapeText",
+          "replaceNewlines",
+          "isAlphaNum",
+          "last",
+          "modify",
+          "return",
+          "literal",
+          "gets",
+          "normalizeInlineList",
+          "emphasis",
+          "null",
+          "startsWithSpace",
+          "endsWithSpace",
+          "asks",
+          "inlineListToMuse",
+          "isEnabled",
+          "Emph",
+          "throwError",
+          "PandocShouldNeverHappenError",
+          "any",
+          "isSpace",
+          "head",
+          "replace",
+          "not",
+          "escapeURI",
+          "escapeLink",
+          "local",
+          "urlEscapeBrackets",
+          "stripPrefix",
+          "Image",
+          "dimension",
+          "tshow",
+          "round",
+          "length",
+          "lookup"
+        ],
+        "isHorizontalRule@480": [
+          "length",
+          "all"
+        ],
+        "makeRow@170": [
+          "hpipeBlocks",
+          "zipWith"
+        ],
+        "normalizeInlineList@429": [
+          "Str",
+          "Emph",
+          "Strong",
+          "Strikeout",
+          "Superscript",
+          "Subscript",
+          "SmallCaps",
+          "Code",
+          "RawInline"
+        ],
+        "normalizeStyle@150": [],
+        "noteToMuse@306": [
+          "hang",
+          "length",
+          "literal",
+          "local",
+          "blockListToMuse",
+          "return",
+          "tshow"
+        ],
+        "notesToMuse@297": [
+          "gets",
+          "modify",
+          "stNoteNum",
+          "length",
+          "zipWithM"
+        ],
+        "offset'@247": [
+          "maximum",
+          "map",
+          "lines",
+          "render"
+        ],
+        "orderedListItemToMuse@223": [
+          "hang",
+          "length",
+          "literal",
+          "blockListToMuse"
+        ],
+        "p@364": [
+          "q"
+        ],
+        "pandocToMuse@106": [
+          "asks",
+          "writerWrapText",
+          "Just",
+          "writerColumns",
+          "metaToContext",
+          "fmap",
+          "blockListToMuse",
+          "defField",
+          "return",
+          "render",
+          "writerTemplate",
+          "renderTemplate"
+        ],
+        "preprocessInlineList@406": [
+          "texMathToInlines",
+          "return"
+        ],
+        "q@368": [
+          "r",
+          "p"
+        ],
+        "r@372": [
+          "p",
+          "s",
+          "q"
+        ],
+        "removeKeyValues@422": [
+          "Code"
+        ],
+        "renderInlineList@519": [
+          "pure",
+          "asks",
+          "gets",
+          "inlineListStartsWithAlnum",
+          "modify",
+          "local",
+          "null",
+          "inlineToMuse",
+          "writerWrapText",
+          "not",
+          "fixOrEscape",
+          "literal"
+        ],
+        "replaceNewlines@351": [
+          "map"
+        ],
+        "replaceSmallCaps@418": [
+          "Emph"
+        ],
+        "s@374": [
+          "p"
+        ],
+        "shouldEscapeText@380": [
+          "asks",
+          "return",
+          "null",
+          "any",
+          "containsNotes"
+        ],
+        "simpleTable@156": [
+          "asks",
+          "inlineListToMuse",
+          "mapM",
+          "maybe",
+          "map",
+          "transpose",
+          "makeRow",
+          "vcat",
+          "return",
+          "nest",
+          "null",
+          "all"
+        ],
+        "startsWithMarker@355": [
+          "uncons",
+          "dropWhile",
+          "null",
+          "isSpace",
+          "head"
+        ],
+        "startsWithSpace@462": [
+          "stringStartsWithSpace"
+        ],
+        "stringEndsWithSpace@486": [
+          "maybe"
+        ],
+        "stringStartsWithSpace@483": [
+          "maybe"
+        ],
+        "urlEscapeBrackets@475": [
+          "concatMap",
+          "singleton"
+        ],
+        "writeMuse@88": [
+          "evalMuse",
+          "pandocToMuse",
+          "WriterEnv"
+        ]
+      },
+      "haskell/pandoc_writers/src_Text_Pandoc_Writers_Org.hs": {
+        "attrHtml@442": [
+          "null",
+          "literal",
+          "unwords",
+          "map",
+          "addClassKv"
+        ],
+        "blockListToOrg@457": [
+          "mapM"
+        ],
+        "blockToOrg@131": [
+          "blockListToOrg",
+          "CodeBlock",
+          "return",
+          "prefixed",
+          "map",
+          "split",
+          "gets",
+          "isEnabled",
+          "divToOrg",
+          "inlineListToOrg",
+          "break",
+          "splitStanza",
+          "intersperse",
+          "mapM",
+          "nest",
+          "literal",
+          "isRawFormat",
+          "report",
+          "BlockNotRendered",
+          "lookup",
+          "dropWhileEnd",
+          "mconcat",
+          "text",
+          "replicate",
+          "query",
+          "cons",
+          "intercalate",
+          "null",
+          "max",
+          "offset",
+          "realLength",
+          "propertiesDrawer",
+          "nowrap",
+          "maybe",
+          "trimr",
+          "filter",
+          "Just",
+          "pandocLangToOrg",
+          "lines",
+          "chomp",
+          "toLegacyTable",
+          "transpose",
+          "zipWith",
+          "makeRow",
+          "vcat",
+          "all",
+          "border",
+          "isTightList",
+          "take",
+          "length",
+          "orderedListMarkers",
+          "repeat",
+          "zipWithM",
+          "f",
+          "pure",
+          "blocksToInlines"
+        ],
+        "border@251": [
+          "char",
+          "intersperse",
+          "map",
+          "text",
+          "replicate"
+        ],
+        "bulletListItemToOrg@292": [
+          "gets",
+          "blockListToOrg",
+          "taskListItemToOrg",
+          "chomp",
+          "return",
+          "hang",
+          "null",
+          "endsWithPlain"
+        ],
+        "definitionListItemToOrg@341": [
+          "inlineListToOrg",
+          "mapM",
+          "return",
+          "hang",
+          "isTightList"
+        ],
+        "divBlockType@378": [
+          "partition",
+          "Drawer",
+          "GreaterBlock",
+          "UnwrappedWithAnchor"
+        ],
+        "divToOrg@405": [
+          "divBlockType",
+          "isAdmonition",
+          "blockListToOrg",
+          "return",
+          "attrHtml",
+          "literal",
+          "chomp",
+          "vcat",
+          "map",
+          "text",
+          "null"
+        ],
+        "escChar@122": [
+          "afterBreak",
+          "char"
+        ],
+        "escapeString@116": [
+          "all",
+          "literal",
+          "mconcat",
+          "map",
+          "unpack"
+        ],
+        "escape_line@217": [
+          "span",
+          "isPrefixOf",
+          "cons"
+        ],
+        "expand@106": [
+          "singleton"
+        ],
+        "fixMarkers@469": [
+          "shouldFix",
+          "Str"
+        ],
+        "hpipeBlocks@242": [
+          "hcat",
+          "vfill",
+          "intersperse"
+        ],
+        "inlineListToOrg@463": [
+          "mapM",
+          "fixMarkers"
+        ],
+        "inlineToOrg@484": [
+          "return",
+          "literal",
+          "inlineListToOrg",
+          "gets",
+          "isEnabled",
+          "intersperse",
+          "mapM",
+          "citationMode",
+          "replaceSpecialStrings",
+          "escapeString",
+          "modify",
+          "elem",
+          "isPrefixOf",
+          "isRawFormat",
+          "report",
+          "InlineNotRendered",
+          "text",
+          "escapeURI",
+          "orgPath",
+          "tshow",
+          "length"
+        ],
+        "isAdmonition@396": [],
+        "isFilePath@601": [
+          "any"
+        ],
+        "isGreaterBlockClass@390": [
+          "toLower",
+          "isAdmonition"
+        ],
+        "isRawFormat@126": [
+          "Format"
+        ],
+        "isUrl@604": [
+          "break",
+          "all",
+          "isAlphaNum",
+          "any",
+          "not",
+          "null"
+        ],
+        "kvToOrgProperty@363": [
+          "text",
+          "literal"
+        ],
+        "noteToOrg@97": [
+          "blockListToOrg",
+          "show",
+          "return",
+          "hang",
+          "length",
+          "text"
+        ],
+        "notesToOrg@92": [
+          "zipWithM"
+        ],
+        "orderedListItemToOrg@308": [
+          "gets",
+          "blockListToOrg",
+          "taskListItemToOrg",
+          "chomp",
+          "maybe",
+          "literal",
+          "tshow",
+          "return",
+          "hang",
+          "length",
+          "null",
+          "endsWithPlain"
+        ],
+        "orgPath@593": [
+          "uncons",
+          "isUrl",
+          "isFilePath"
+        ],
+        "pandocLangToOrg@612": [],
+        "pandocToOrg@58": [
+          "gets",
+          "writerWrapText",
+          "Just",
+          "writerColumns",
+          "metaToContext",
+          "fmap",
+          "blockListToOrg",
+          "defField",
+          "fromList",
+          "isEnabled",
+          "not",
+          "return",
+          "render",
+          "writerTemplate",
+          "renderTemplate"
+        ],
+        "prettifyStanza@159": [
+          "mapM"
+        ],
+        "propertiesDrawer@352": [
+          "text",
+          "unwords",
+          "vcat",
+          "map"
+        ],
+        "renderCiteItem@526": [
+          "inlineListToOrg",
+          "citationPrefix",
+          "parseLocator",
+          "citationSuffix",
+          "literal",
+          "replace",
+          "locatorRaw",
+          "return",
+          "hsep",
+          "citationId"
+        ],
+        "replaceSpecialStrings@104": [
+          "concatMap"
+        ],
+        "shouldFix@476": [
+          "unsnoc",
+          "all"
+        ],
+        "splitStanza@153": [
+          "break"
+        ],
+        "tagName@173": [
+          "lookup"
+        ],
+        "taskListItemToOrg@333": [
+          "handleTaskListItem"
+        ],
+        "toOrg@336": [
+          "Str"
+        ],
+        "writeOrg@50": [
+          "WriterState",
+          "evalStateT",
+          "pandocToOrg"
+        ]
+      }
+    },
+    "haskell/xmonad_core": {
+      "haskell/xmonad_core/Main.hs": {
+        "main@19": [
+          "xmonad"
+        ]
+      },
+      "haskell/xmonad_core/src_XMonad_Core.hs": {
+        "Unknown_Block@794": [
+          "m"
+        ],
+        "allFiles@689": [
+          "map",
+          "filter",
+          "catch",
+          "getDirectoryContents",
+          "return",
+          "filterM",
+          "mapM"
+        ],
+        "andCopyFromResultDir@750": [
+          "return"
+        ],
+        "catchAny@757": [],
+        "catchIO@432": [
+          "io",
+          "hPrint",
+          "hFlush"
+        ],
+        "catchX@195": [
+          "io",
+          "runX",
+          "fromException",
+          "throw",
+          "hPrint",
+          "put",
+          "return"
+        ],
+        "checkCompileWarnings@801": [
+          "readFile",
+          "errFileName",
+          "unlines",
+          "srcFileName",
+          "lines",
+          "trace",
+          "xmessage"
+        ],
+        "cmd1@795": [
+          "pure"
+        ],
+        "compile@710": [
+          "bracket_",
+          "withFile",
+          "errFileName",
+          "runProc",
+          "fromMaybe",
+          "lookupEnv",
+          "run",
+          "binFileName",
+          "cfgDir",
+          "buildDirName"
+        ],
+        "compileFailed@816": [
+          "readFile",
+          "errFileName",
+          "unlines",
+          "srcFileName",
+          "lines",
+          "null",
+          "show",
+          "trace",
+          "xmessage"
+        ],
+        "copyBinary@721": [
+          "readProc",
+          "return",
+          "trim",
+          "copyBinaryFrom"
+        ],
+        "copyBinaryFrom@769": [
+          "copyFile",
+          "binFileName",
+          "return"
+        ],
+        "copyFromResultDir@760": [
+          "cfgDir",
+          "map",
+          "catchAny",
+          "listDirectory",
+          "return",
+          "findM",
+          "copyBinaryFrom",
+          "ExitFailure"
+        ],
+        "description@345": [],
+        "description@353": [],
+        "detectCompile@603": [
+          "buildScriptFileName",
+          "stackYamlFileName",
+          "nixFlakeFileName",
+          "nixDefaultFileName",
+          "doesFileExist",
+          "isExecutable",
+          "trace",
+          "show",
+          "pure",
+          "CompileScript",
+          "canonicalizePath",
+          "CompileStackGhc",
+          "cfgDir",
+          "listCabalFiles",
+          "intercalate"
+        ],
+        "doLayout@309": [
+          "return",
+          "pureLayout"
+        ],
+        "doLayout@350": [
+          "fmap"
+        ],
+        "emptyLayout@320": [
+          "return"
+        ],
+        "emptyLayout@351": [
+          "fmap"
+        ],
+        "extensionType@406": [],
+        "findM@754": [
+          "foldr",
+          "ifM",
+          "p",
+          "pure",
+          "Just"
+        ],
+        "fromMessage@374": [
+          "cast"
+        ],
+        "getAtom@237": [
+          "withDisplay",
+          "io",
+          "internAtom"
+        ],
+        "getDirectories@527": [],
+        "getModTime@706": [
+          "catch",
+          "getModificationTime",
+          "return"
+        ],
+        "handleMessage@333": [
+          "pureMessage"
+        ],
+        "handleMessage@352": [
+          "fmap"
+        ],
+        "ifM@423": [],
+        "io@427": [],
+        "isCabalFile@665": [
+          "splitExtension",
+          "not",
+          "null"
+        ],
+        "isExecutable@674": [
+          "catch",
+          "getPermissions",
+          "return"
+        ],
+        "isRoot@233": [
+          "asks"
+        ],
+        "listCabalFiles@662": [
+          "map",
+          "filter",
+          "listFiles"
+        ],
+        "listFiles@670": [
+          "getDirectoryContents",
+          "filterM"
+        ],
+        "mkProc@788": [
+          "hPutStrLn",
+          "unwords",
+          "hFlush",
+          "return",
+          "proc",
+          "Just",
+          "UseHandle"
+        ],
+        "pureLayout@316": [
+          "focus"
+        ],
+        "pureMessage@339": [],
+        "readProc@778": [
+          "mkProc",
+          "createProcess_",
+          "hGetContents",
+          "hPutStr",
+          "hFlush",
+          "waitForProcess",
+          "return",
+          "Right",
+          "Left"
+        ],
+        "readsLayout@256": [
+          "Layout",
+          "asTypeOf",
+          "reads"
+        ],
+        "recompile@848": [
+          "io",
+          "detectCompile",
+          "trace",
+          "shouldCompile",
+          "compile",
+          "checkCompileWarnings",
+          "compileFailed",
+          "pure"
+        ],
+        "runLayout@290": [
+          "maybe",
+          "emptyLayout",
+          "doLayout"
+        ],
+        "runLayout@349": [
+          "fmap",
+          "Workspace"
+        ],
+        "runOnWorkspaces@475": [
+          "gets",
+          "mapM",
+          "hidden",
+          "job",
+          "workspace",
+          "current",
+          "visible",
+          "modify"
+        ],
+        "runProc@773": [
+          "createProcess_",
+          "mkProc",
+          "waitForProcess"
+        ],
+        "runQuery@182": [
+          "runReaderT"
+        ],
+        "runX@190": [
+          "runStateT",
+          "runReaderT"
+        ],
+        "shouldCompile@679": [
+          "mapM",
+          "filter",
+          "allFiles",
+          "libFileName",
+          "getModTime",
+          "srcFileName",
+          "binFileName",
+          "any",
+          "trace",
+          "flip",
+          "return",
+          "stackYamlFileName"
+        ],
+        "spawn@439": [
+          "void",
+          "spawnPID"
+        ],
+        "spawnPID@443": [
+          "xfork",
+          "executeFile"
+        ],
+        "trace@874": [
+          "hPutStrLn"
+        ],
+        "trim@895": [
+          "dropWhile"
+        ],
+        "userCode@207": [
+          "catchX",
+          "return"
+        ],
+        "userCodeDef@212": [
+          "fromMaybe",
+          "userCode"
+        ],
+        "whenJust@865": [
+          "maybe",
+          "return"
+        ],
+        "whenX@869": [
+          "when"
+        ],
+        "withDisplay@219": [
+          "asks"
+        ],
+        "withWindowAttributes@227": [
+          "userCode",
+          "io",
+          "getWindowAttributes",
+          "catchX",
+          "whenJust",
+          "return"
+        ],
+        "withWindowSet@223": [
+          "gets"
+        ],
+        "xdgDirs@552": [
+          "for",
+          "getXdgDirectory",
+          "createDirectoryIfMissing"
+        ],
+        "xfork@447": [
+          "finally",
+          "openFd",
+          "dupTo",
+          "closeFd"
+        ],
+        "xmDirs@541": [
+          "getAppUserDataDirectory",
+          "doesFileExist",
+          "guard",
+          "pure"
+        ],
+        "xmEnvDirs@531": [
+          "Directories",
+          "maybe",
+          "traverse"
+        ],
+        "xmessage@463": [
+          "xfork",
+          "fromMaybe",
+          "liftIO",
+          "lookupEnv",
+          "executeFile"
+        ]
+      },
+      "haskell/xmonad_core/src_XMonad_Main.hs": {
+        "buildLaunch@118": [
+          "binFileName",
+          "takeFileName",
+          "unless",
+          "trace",
+          "concat",
+          "show",
+          "recompile",
+          "executeFile"
+        ],
+        "grab@452": [
+          "io",
+          "grabKey"
+        ],
+        "grab@459": [
+          "io",
+          "grabButton"
+        ],
+        "handle@284": [
+          "withDisplay",
+          "io",
+          "keycodeToKeysym",
+          "cleanMask",
+          "asks",
+          "userCodeDef",
+          "whenJust",
+          "lookup",
+          "withWindowAttributes",
+          "isClient",
+          "when",
+          "not",
+          "wa_override_redirect",
+          "manage",
+          "whenX",
+          "unmanage",
+          "modify",
+          "delete",
+          "mapped",
+          "waitingUnmap",
+          "broadcastMessage",
+          "gets",
+          "fromMaybe",
+          "update",
+          "refreshKeyboardMapping",
+          "ev_request",
+          "d",
+          "fromIntegral",
+          "isRoot",
+          "ev_state",
+          "act",
+          "ev_subwindow",
+          "focus",
+          "unless",
+          "allowEvents",
+          "ev_mode",
+          "queryPointer",
+          "ev_window",
+          "ev_same_screen",
+          "setFocusX",
+          "member",
+          "floating",
+          "configureWindow",
+          "ev_value_mask",
+          "WindowChanges",
+          "ev_x",
+          "ev_y",
+          "ev_width",
+          "ev_height",
+          "ev_above",
+          "ev_detail",
+          "float",
+          "allocaXEvent",
+          "setEventType",
+          "setConfigureEvent",
+          "wa_x",
+          "wa_y",
+          "wa_width",
+          "wa_height",
+          "ev_border_width",
+          "sendEvent",
+          "sync",
+          "getAtom",
+          "restart"
+        ],
+        "handleWithHook@269": [
+          "asks",
+          "whenX",
+          "userCodeDef",
+          "evHook",
+          "handle"
+        ],
+        "launch'@67": [
+          "catchIO",
+          "buildLaunch",
+          "Layout",
+          "handleExtraArgs",
+          "layoutHook",
+          "withArgs",
+          "launch"
+        ],
+        "launch@154": [
+          "setLocale",
+          "Just",
+          "Layout",
+          "layoutHook",
+          "openDisplay",
+          "defaultScreen",
+          "rootWindow",
+          "selectInput",
+          "rootMask",
+          "sync",
+          "getCleanedScreenInfo",
+          "initColor",
+          "normalBorderColor",
+          "return",
+          "fromMaybe",
+          "focusedBorderColor",
+          "hSetBuffering",
+          "length",
+          "new",
+          "padToLen",
+          "workspaces",
+          "map",
+          "XConf",
+          "keys",
+          "mouseBindings",
+          "XState",
+          "allocaXEvent",
+          "runX",
+          "asks",
+          "io",
+          "doesFileExist",
+          "readStateFile",
+          "maybe",
+          "modify",
+          "scan",
+          "foldr",
+          "allWindows",
+          "mapM_",
+          "userCode",
+          "startupHook",
+          "xrrQueryExtension",
+          "when",
+          "isJust",
+          "forever",
+          "nextEvent",
+          "rrUpdate",
+          "getEvent"
+        ],
+        "mpred@320": [
+          "Just",
+          "pred"
+        ],
+        "ok@434": [
+          "getWindowAttributes",
+          "internAtom",
+          "getWindowProperty32",
+          "return",
+          "not",
+          "wa_override_redirect",
+          "wa_map_state"
+        ],
+        "padToLen@191": [
+          "take",
+          "max",
+          "length",
+          "repeat"
+        ],
+        "prehandle@259": [
+          "guard",
+          "ev_event_type",
+          "return",
+          "fromIntegral",
+          "ev_x_root",
+          "ev_y_root",
+          "local",
+          "Just",
+          "handleWithHook"
+        ],
+        "scan@428": [
+          "queryTree",
+          "filterM",
+          "ok"
+        ],
+        "skip@443": [
+          "return"
+        ],
+        "usage@89": [
+          "unlines"
+        ],
+        "xmonad@62": [
+          "recompile",
+          "flip",
+          "putStrLn",
+          "unwords",
+          "launch'",
+          "showVersion",
+          "show"
+        ]
+      },
+      "haskell/xmonad_core/src_XMonad_Operations.hs": {
+        "adjust@114": [
+          "RationalRect"
+        ],
+        "applyAspectHint@884": [
+          "or"
+        ],
+        "applyMaxSizeHint@897": [
+          "min"
+        ],
+        "applyResizeIncHint@892": [],
+        "applySizeHints'@875": [
+          "maybe",
+          "sh_max_size",
+          "sh_base_size",
+          "sh_resize_inc",
+          "sh_aspect"
+        ],
+        "applySizeHints@863": [
+          "tmap",
+          "applySizeHintsContents",
+          "subtract",
+          "fromIntegral"
+        ],
+        "applySizeHintsContents@870": [
+          "applySizeHints'",
+          "fromIntegral",
+          "max"
+        ],
+        "broadcastMessage@516": [
+          "withWindowSet",
+          "current",
+          "map",
+          "visible",
+          "hidden",
+          "mapM_",
+          "sendMessageWithNoRefresh"
+        ],
+        "cleanMask@629": [
+          "gets",
+          "return",
+          "complement"
+        ],
+        "clearEvents@319": [
+          "withDisplay",
+          "io",
+          "sync",
+          "allocaXEvent",
+          "fix",
+          "checkMaskEvent",
+          "when"
+        ],
+        "containedIn@341": [
+          "and",
+          "fromIntegral"
+        ],
+        "event_time@437": [
+          "ev_event_type",
+          "ev_time"
+        ],
+        "f@118": [
+          "float",
+          "adjust",
+          "insertUp",
+          "view",
+          "tag",
+          "workspace",
+          "current"
+        ],
+        "fallback@274": [
+          "setWindowBorder"
+        ],
+        "fi@755": [],
+        "float@773": [
+          "floatLocation",
+          "windows",
+          "fromMaybe",
+          "findTag",
+          "guard",
+          "map",
+          "screens",
+          "peek",
+          "lookupWorkspace",
+          "return",
+          "focusWindow",
+          "shiftWin"
+        ],
+        "floatLocation@719": [
+          "catchX",
+          "gets",
+          "return",
+          "screen",
+          "RationalRect",
+          "withDisplay",
+          "io",
+          "getWMNormalHints",
+          "getWindowAttributes",
+          "pointScreen",
+          "fi",
+          "wa_x",
+          "wa_y",
+          "isClient",
+          "fmap",
+          "fromMaybe",
+          "current",
+          "Just",
+          "screenDetail",
+          "rect_x",
+          "rect_width",
+          "rect_y",
+          "rect_height",
+          "applySizeHintsContents",
+          "wa_width",
+          "wa_height"
+        ],
+        "focus@397": [
+          "local",
+          "withWindowSet",
+          "stag",
+          "current",
+          "maybe",
+          "return",
+          "fmap",
+          "uncurry",
+          "asks",
+          "member",
+          "peek",
+          "Just",
+          "windows",
+          "focusWindow",
+          "view"
+        ],
+        "getCleanedScreenInfo@356": [
+          "fmap"
+        ],
+        "hide@278": [
+          "whenX",
+          "gets",
+          "member",
+          "withDisplay",
+          "asks",
+          "io",
+          "selectInput",
+          "complement",
+          "unmapWindow",
+          "setWMState",
+          "modify",
+          "insertWith",
+          "waitingUnmap",
+          "delete",
+          "mapped"
+        ],
+        "initColor@639": [
+          "handle",
+          "return",
+          "allocNamedColor",
+          "defaultColormap",
+          "defaultScreen"
+        ],
+        "isClient@618": [
+          "withWindowSet",
+          "member"
+        ],
+        "isFixedSizeOrTransient@93": [
+          "io",
+          "getWMNormalHints",
+          "isJust",
+          "sh_min_size",
+          "sh_max_size",
+          "getTransientForHint",
+          "return"
+        ],
+        "keysymToKeycodes@470": [
+          "findWithDefault"
+        ],
+        "killWindow@138": [
+          "withDisplay",
+          "io",
+          "getWMProtocols",
+          "allocaXEvent",
+          "setEventType",
+          "setClientMessageEvent",
+          "sendEvent",
+          "void",
+          "killClient"
+        ],
+        "manage@107": [
+          "whenX",
+          "isClient",
+          "withDisplay",
+          "isFixedSizeOrTransient",
+          "floatLocation",
+          "asks",
+          "userCodeDef",
+          "Endo",
+          "runQuery",
+          "windows"
+        ],
+        "maybeRead@697": [
+          "reads'",
+          "Just"
+        ],
+        "maybeShow@656": [
+          "Just",
+          "show"
+        ],
+        "mkAdjust@851": [
+          "withDisplay",
+          "liftIO",
+          "getWMNormalHints",
+          "try",
+          "getWindowAttributes",
+          "return",
+          "fromIntegral",
+          "wa_border_width",
+          "applySizeHints"
+        ],
+        "mkGrabs@458": [
+          "withDisplay",
+          "displayKeycodes",
+          "fromIntegral",
+          "forM",
+          "io",
+          "keycodeToKeysym",
+          "delete",
+          "fromListWith",
+          "zip",
+          "pure",
+          "keysymToKeycodes"
+        ],
+        "modifyWindowSet@233": [
+          "modify",
+          "f",
+          "windowset"
+        ],
+        "motion@808": [
+          "f",
+          "clearEvents",
+          "return"
+        ],
+        "mouseDrag@787": [
+          "mouseDragCursor"
+        ],
+        "mouseDragCursor@792": [
+          "gets",
+          "return",
+          "io",
+          "maybe",
+          "pure",
+          "createFontCursor",
+          "grabPointer",
+          "modify",
+          "Just",
+          "withDisplay",
+          "flip"
+        ],
+        "mouseMoveWindow@813": [
+          "whenX",
+          "isClient",
+          "withDisplay",
+          "io",
+          "getWindowAttributes",
+          "queryPointer",
+          "fromIntegral",
+          "mouseDragCursor",
+          "Just",
+          "moveWindow",
+          "wa_x",
+          "wa_y",
+          "float"
+        ],
+        "mouseResizeWindow@829": [
+          "whenX",
+          "isClient",
+          "withDisplay",
+          "io",
+          "getWindowAttributes",
+          "getWMNormalHints",
+          "warpPointer",
+          "fromIntegral",
+          "wa_width",
+          "wa_height",
+          "mouseDragCursor",
+          "Just",
+          "resizeWindow",
+          "applySizeHintsContents",
+          "wa_x",
+          "wa_y",
+          "float"
+        ],
+        "nubScreens@351": [
+          "filter",
+          "not",
+          "any"
+        ],
+        "pointScreen@759": [
+          "withWindowSet",
+          "find",
+          "pointWithin"
+        ],
+        "pointWithin@766": [
+          "rect_x",
+          "fromIntegral",
+          "rect_width",
+          "rect_y",
+          "rect_height"
+        ],
+        "readStateFile@669": [
+          "asks",
+          "io",
+          "withFile",
+          "return",
+          "maybeRead",
+          "removeFile",
+          "join",
+          "ensureTags",
+          "workspaces",
+          "mapLayout",
+          "fromMaybe",
+          "sfWins",
+          "map",
+          "second",
+          "sfExt",
+          "Layout",
+          "layoutHook",
+          "readsLayout"
+        ],
+        "readStrict@701": [
+          "hGetContents",
+          "length",
+          "return"
+        ],
+        "replace@567": [
+          "internAtom",
+          "show",
+          "xGetSelectionOwner",
+          "when",
+          "selectInput",
+          "allocaSetWindowAttributes",
+          "set_override_redirect",
+          "set_event_mask",
+          "defaultScreenOfDisplay",
+          "defaultVisualOfScreen",
+          "createWindow",
+          "xSetSelectionOwner",
+          "fix",
+          "allocaXEvent",
+          "windowEvent",
+          "get_EventType"
+        ],
+        "restart@707": [
+          "broadcastMessage",
+          "asks",
+          "when",
+          "catchIO",
+          "executeFile"
+        ],
+        "reveal@292": [
+          "withDisplay",
+          "setWMState",
+          "io",
+          "mapWindow",
+          "whenX",
+          "isClient",
+          "modify",
+          "insert",
+          "mapped"
+        ],
+        "scale@257": [
+          "floor",
+          "toRational"
+        ],
+        "scaleRationalRect@254": [
+          "Rectangle",
+          "scale"
+        ],
+        "screenWorkspace@603": [
+          "withWindowSet",
+          "lookupWorkspace"
+        ],
+        "sendMessage@505": [
+          "windowBracket_",
+          "gets",
+          "handleMessage",
+          "layout",
+          "SomeMessage",
+          "return",
+          "whenJust",
+          "modifyWindowSet",
+          "current",
+          "workspace",
+          "Any",
+          "isJust"
+        ],
+        "sendMessageWithNoRefresh@529": [
+          "handleMessage",
+          "layout",
+          "SomeMessage",
+          "return",
+          "updateLayout",
+          "tag"
+        ],
+        "sendReplace@559": [
+          "openDisplay",
+          "defaultScreen",
+          "rootWindow",
+          "replace"
+        ],
+        "sendRestart@547": [
+          "openDisplay",
+          "rootWindow",
+          "defaultScreen",
+          "internAtom",
+          "allocaXEvent",
+          "setEventType",
+          "setClientMessageEvent'",
+          "sendEvent",
+          "sync"
+        ],
+        "setButtonGrab@376": [
+          "asks",
+          "clickJustFocuses",
+          "config",
+          "withDisplay",
+          "io",
+          "forM_",
+          "grabButton",
+          "ungrabButton"
+        ],
+        "setFocusX@411": [
+          "withWindowSet",
+          "asks",
+          "forM_",
+          "current",
+          "visible",
+          "index",
+          "view",
+          "tag",
+          "workspace",
+          "setButtonGrab",
+          "whenX",
+          "isRoot",
+          "io",
+          "getWMHints",
+          "getWMProtocols",
+          "wmh_flags",
+          "when",
+          "wmh_input",
+          "not",
+          "setInputFocus",
+          "allocaXEvent",
+          "setEventType",
+          "setClientMessageEvent",
+          "maybe",
+          "sendEvent"
+        ],
+        "setInitialProperties@299": [
+          "asks",
+          "withDisplay",
+          "setWMState",
+          "selectInput",
+          "io",
+          "setWindowBorderWidth",
+          "setWindowBorder"
+        ],
+        "setLayout@540": [
+          "gets",
+          "handleMessage",
+          "layout",
+          "SomeMessage",
+          "windows",
+          "const"
+        ],
+        "setPixelSolid@635": [],
+        "setWMState@260": [
+          "withDisplay",
+          "io",
+          "changeProperty32",
+          "fromIntegral"
+        ],
+        "setWindowBorderWithFallback@267": [
+          "io",
+          "handle",
+          "getWindowAttributes",
+          "allocNamedColor",
+          "wa_colormap",
+          "setWindowBorder"
+        ],
+        "tileWindow@328": [
+          "withDisplay",
+          "withWindowAttributes",
+          "fromIntegral",
+          "wa_border_width",
+          "io",
+          "moveResizeWindow",
+          "rect_x",
+          "rect_y",
+          "least",
+          "rect_width",
+          "rect_height"
+        ],
+        "tmap@867": [
+          "f"
+        ],
+        "unmanage@129": [],
+        "updateLayout@535": [
+          "whenJust",
+          "runOnWorkspaces",
+          "return",
+          "tag"
+        ],
+        "windowBracket@238": [
+          "withWindowSet",
+          "when",
+          "p",
+          "modifyWindowSet",
+          "const",
+          "windows",
+          "return"
+        ],
+        "windowBracket_@250": [
+          "windowBracket"
+        ],
+        "windows@158": [
+          "concatMap",
+          "current",
+          "visible",
+          "allWindows",
+          "f",
+          "mapM_",
+          "whenJust",
+          "peek",
+          "asks",
+          "setWindowBorderWithFallback",
+          "modify",
+          "map",
+          "filter",
+          "flip",
+          "hidden",
+          "sendMessageWithNoRefresh",
+          "screens",
+          "scanl",
+          "fmap",
+          "forM",
+          "zip",
+          "workspace",
+          "view",
+          "tag",
+          "floating",
+          "screenRect",
+          "screenDetail",
+          "runLayout",
+          "Layout",
+          "updateLayout",
+          "scaleRationalRect",
+          "index",
+          "lookup",
+          "io",
+          "restackWindows",
+          "return",
+          "uncurry",
+          "nub",
+          "unless",
+          "clearEvents",
+          "userCodeDef"
+        ],
+        "withFocused@607": [
+          "withWindowSet",
+          "whenJust",
+          "peek"
+        ],
+        "withUnfocused@611": [
+          "withWindowSet",
+          "whenJust",
+          "peek",
+          "filter",
+          "index",
+          "mapM_"
+        ]
+      },
+      "haskell/xmonad_core/tests_Instances.hs": {
+        "arbitraryTag@115": [
+          "tags",
+          "choose",
+          "length",
+          "return"
+        ],
+        "arbitraryWindow@135": [
+          "allWindows",
+          "choose",
+          "length",
+          "return"
+        ]
+      },
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": {
+        "workspaces@31": [
+          "sortBy",
+          "tag",
+          "workspace",
+          "current",
+          "map",
+          "visible",
+          "hidden"
+        ]
+      },
+      "haskell/xmonad_core/tests_Properties_Stack.hs": {
+        "format@76": [
+          "lawsTypeclass",
+          "lawsProperties"
+        ],
+        "traverse@71": [
+          "fmap"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "haskell"
+}

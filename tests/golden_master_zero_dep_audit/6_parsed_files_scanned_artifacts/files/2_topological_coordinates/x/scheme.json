@@ -1,0 +1,35 @@
+{
+  "groups": {
+    "scheme": {
+      "scheme/SOURCES.md": 8378.28
+    },
+    "scheme/racket": {
+      "scheme/racket/LICENSE.txt": 12456.39,
+      "scheme/racket/cpnanopass.ss": 12687.71,
+      "scheme/racket/eval.c": 12360.53,
+      "scheme/racket/fun.c": 12643.23,
+      "scheme/racket/io.ss": 12979.31,
+      "scheme/racket/schemify.rkt": 12122.44,
+      "scheme/racket/thread.rkt": 13184.63
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/LICENSE.txt": -7683.0,
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": -6837.01,
+      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": -7258.94,
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": -7113.6,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": -6818.67,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": -7003.97,
+      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": -6672.11,
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": -7366.75,
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": -6557.76,
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": -7278.04,
+      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": -7567.5
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "scheme"
+}

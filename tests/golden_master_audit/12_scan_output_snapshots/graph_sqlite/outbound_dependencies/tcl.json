@@ -1,0 +1,40 @@
+{
+  "items": {
+    "tcl/macports_port_api/fetch_common.tcl": "0e2284a528dc",
+    "tcl/macports_port_api/library.tcl": "8687e7d9c2db",
+    "tcl/macports_port_api/portactivate.tcl": "9be5e0311957",
+    "tcl/macports_port_api/portbuild.tcl": "7021eb7de9f0",
+    "tcl/macports_port_api/portbump.tcl": "7c885bab4f49",
+    "tcl/macports_port_api/portchecksum.tcl": "9be5e0311957",
+    "tcl/macports_port_api/portclean.tcl": "f0536a9461bd",
+    "tcl/macports_port_api/portdeactivate.tcl": "9be5e0311957",
+    "tcl/macports_port_api/portdepends.tcl": "9be5e0311957",
+    "tcl/macports_port_api/portdestroot.tcl": "2eef86b1656a",
+    "tcl/macports_port_api/portdistcheck.tcl": "4e808df59c84",
+    "tcl/macports_port_api/portdistfiles.tcl": "19fa386fa0d4",
+    "tcl/macports_port_api/portextract.tcl": "6b096096bfff",
+    "tcl/macports_port_api/portfetch.tcl": "4f2d41c30212",
+    "tcl/macports_port_api/portinstall.tcl": "6f4b4f2bf0db",
+    "tcl/macports_port_api/portlint.tcl": "7c885bab4f49",
+    "tcl/macports_port_api/portlivecheck.tcl": "453bce71ca94",
+    "tcl/macports_port_api/portload.tcl": "9be5e0311957",
+    "tcl/macports_port_api/portmain.tcl": "9be5e0311957",
+    "tcl/macports_registry/depends.tcl": "42a5feab43a3",
+    "tcl/macports_registry/entry.tcl": "42a5feab43a3",
+    "tcl/macports_registry/portimage.tcl": "b6958de68a7f",
+    "tcl/macports_registry/portuninstall.tcl": "c6fd21f6c7f6",
+    "tcl/macports_registry/receipt_flat.tcl": "78b2b2b99151",
+    "tcl/macports_registry/receipt_sqlite.tcl": "6a9915f50f21",
+    "tcl/macports_registry/registry.tcl": "f2f0413c9d17",
+    "tcl/macports_registry/registry_util.tcl": "27670de8a401",
+    "tcl/sqlite/README.md": "50b75f47b12b",
+    "tcl/sqlite/tester.tcl": "d95763b64282",
+    "tcl/sqlite/testrunner.tcl": "0af792171e95"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "tcl"
+}

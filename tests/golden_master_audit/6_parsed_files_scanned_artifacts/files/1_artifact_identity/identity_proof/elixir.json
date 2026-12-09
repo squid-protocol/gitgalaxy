@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": "Prose Extension (.md)"
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/agent.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/agent_server.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/application.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/atom.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/base.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/behaviour.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/bitwise.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/calendar.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/calendar_date.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/calendar_date_range.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/calendar_duration.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/calendar_time.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": "Single Indicator (Ext: .ex)",
+      "elixir/elixir_stdlib/code_fragment.ex": "Single Indicator (Ext: .ex)"
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": "Single Indicator (Ext: .exs)",
+      "elixir/elixir_tests/agent_test.exs": "Single Indicator (Ext: .exs)",
+      "elixir/elixir_tests/application_test.exs": "Single Indicator (Ext: .exs)",
+      "elixir/elixir_tests/atom_test.exs": "Single Indicator (Ext: .exs)"
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": "Prose Extension (.md)",
+      "elixir/phoenix_framework/channel.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/channel_server.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/code_reloader_proxy.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/code_reloader_server.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/config.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/controller_pipeline.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/debug.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/digester.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/digester_compressor.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/digester_gzip.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/endpoint.ex": "Single Indicator (Ext: .ex)",
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "Single Indicator (Ext: .ex)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "elixir"
+}

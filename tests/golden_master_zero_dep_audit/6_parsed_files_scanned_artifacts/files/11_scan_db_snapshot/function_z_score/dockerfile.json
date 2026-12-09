@@ -1,0 +1,606 @@
+{
+  "groups": {
+    "dockerfile/moby/builder/dockerfile": {
+      "dockerfile/moby/builder/dockerfile/buildargs.go": {
+        "AddArg@96": -0.839,
+        "AddMetaArg@91": -0.839,
+        "Clone@49": -0.187,
+        "FilterAllowed@134": 0.466,
+        "GetAllAllowed@111": -0.839,
+        "GetAllMeta@116": -0.839,
+        "IsReferencedOrNotBuiltin@104": -0.187,
+        "MergeReferencedArgs@61": -0.187,
+        "NewBuildArgs@39": -0.839,
+        "ResetAllowed@86": -0.839,
+        "WarnOnUnusedBuildArgs@69": 1.772,
+        "getAllFromMapping@120": 0.466,
+        "getBuildArg@146": 2.425,
+        "keysFromMaps@162": 0.466
+      },
+      "dockerfile/moby/builder/dockerfile/buildargs_test.go": {
+        "TestGetAllAllowed@16": 0.0,
+        "TestGetAllMeta@49": 0.0,
+        "TestIsUnreferencedBuiltin@90": 0.0,
+        "TestWarnOnUnusedBuildArgs@71": 0.0,
+        "strPtr@12": 0.0
+      },
+      "dockerfile/moby/builder/dockerfile/builder.go": {
+        "Build@65": 0.362,
+        "BuildFromConfig@322": 1.177,
+        "NewBuildManager@55": -0.996,
+        "build@185": 0.634,
+        "buildLabelOptions@169": -0.453,
+        "convertKVStringsToMap@381": -0.724,
+        "convertMapToEnvList@372": -0.724,
+        "dispatchDockerfileWithCancellation@249": 2.535,
+        "emitImageID@220": -0.453,
+        "newBuilder@130": 0.091,
+        "printCommand@243": -0.996,
+        "processMetaArg@227": -0.453
+      },
+      "dockerfile/moby/builder/dockerfile/builder_unix.go": {
+        "defaultShellForOS@5": 0.0
+      },
+      "dockerfile/moby/builder/dockerfile/builder_windows.go": {
+        "defaultShellForOS@9": 0.0,
+        "isAbs@24": 0.0
+      },
+      "dockerfile/moby/builder/dockerfile/containerbackend.go": {
+        "Create@31": -0.395,
+        "Error@115": -0.395,
+        "RemoveAll@127": 0.158,
+        "Run@46": 2.368,
+        "StatusCode@122": -0.671,
+        "logCancellationError@104": -0.395,
+        "newContainerManager@23": -0.671
+      },
+      "dockerfile/moby/builder/dockerfile/copy.go": {
+        "Cleanup@160": -0.5,
+        "calcCopyInfo@172": 2.648,
+        "copierFromDispatchRequest@86": -0.919,
+        "copyDirectory@507": -0.29,
+        "copyFile@522": 0.34,
+        "copyInfoForFile@280": -0.08,
+        "copyWithWildcards@247": 0.34,
+        "createCopyInstruction@98": -0.29,
+        "downloadSource@368": 2.228,
+        "errOnSourceDownload@343": -0.919,
+        "fullPath@48": -0.919,
+        "getCopyInfoForSourcePath@133": -0.08,
+        "getCopyInfosForSourcePaths@117": -0.29,
+        "getFilenameForDownload@347": 0.759,
+        "isExistingDirectory@543": -0.29,
+        "newCopyInfoFromSource@52": -0.919,
+        "newCopyInfos@56": -0.919,
+        "newRemoteSourceDownloader@337": -0.919,
+        "performCopyForInfo@461": 1.389,
+        "storeInPathCache@241": -0.709,
+        "walkSource@301": 0.34
+      },
+      "dockerfile/moby/builder/dockerfile/copy_test.go": {
+        "TestGetFilenameForDownload@50": 0.0,
+        "TestIsExistingDirectory@13": 0.0
+      },
+      "dockerfile/moby/builder/dockerfile/copy_unix.go": {
+        "containsWildcards@60": 0.651,
+        "fixPermissions@12": 1.172,
+        "normalizeDest@46": -0.391,
+        "validateCopySourcePath@73": -1.432
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers.go": {
+        "dispatchAdd@95": -0.615,
+        "dispatchArg@737": -0.313,
+        "dispatchCmd@439": 0.292,
+        "dispatchCopy@116": 0.595,
+        "dispatchEntrypoint@488": 0.897,
+        "dispatchEnv@43": -0.01,
+        "dispatchExpose@517": 0.292,
+        "dispatchHealthcheck@469": -0.313,
+        "dispatchLabel@78": -0.615,
+        "dispatchMaintainer@70": -1.22,
+        "dispatchOnbuild@288": -1.22,
+        "dispatchRun@338": 2.107,
+        "dispatchShell@758": -1.22,
+        "dispatchStopSignal@723": -0.918,
+        "dispatchTriggeredOnBuild@196": 0.897,
+        "dispatchUser@699": -1.22,
+        "dispatchVolume@707": -0.313,
+        "dispatchWorkdir@296": 0.292,
+        "getExpandedString@227": -0.615,
+        "getFromImage@274": -0.615,
+        "getImageMount@141": -0.313,
+        "getImageOrStage@240": 0.897,
+        "initializeStage@160": 0.897,
+        "parsePortSpec@576": 3.317,
+        "parsePortSpecs@550": 0.292,
+        "prependEnvOnCmd@421": -0.615,
+        "splitParts@650": 0.292,
+        "splitProtoPort@673": -0.615,
+        "validateProto@685": -0.313
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_test.go": {
+        "TestArg@390": -0.516,
+        "TestCmd@250": -0.181,
+        "TestDispatchUnsupportedOptions@587": -0.348,
+        "TestEntrypoint@305": -0.181,
+        "TestEnv2Variables@50": -0.516,
+        "TestEnvValueWithExistingRunConfigEnv@69": -0.516,
+        "TestExpose@327": -0.516,
+        "TestFromMultiStageWithNamedStage@205": -0.516,
+        "TestFromScratch@115": -0.348,
+        "TestFromWithArg@136": -0.516,
+        "TestFromWithArgButBuildArgsNotGiven@168": -0.516,
+        "TestFromWithUndefinedArg@184": -0.516,
+        "TestHealthcheckCmd@289": -0.516,
+        "TestHealthcheckNone@274": -0.516,
+        "TestLabel@97": -0.516,
+        "TestMaintainer@87": -0.516,
+        "TestOnbuild@222": -0.516,
+        "TestParseNetworkOptsNegativePorts@1094": -0.013,
+        "TestParseNetworkOptsPrivateOnly@1007": 1.159,
+        "TestParseNetworkOptsPublic@1043": 1.159,
+        "TestParseNetworkOptsPublicNoPort@1079": -0.013,
+        "TestParseNetworkOptsSctp@1145": 1.159,
+        "TestParseNetworkOptsUdp@1109": 1.159,
+        "TestParsePortSpecEmptyContainerPort@749": -0.013,
+        "TestParsePortSpecFull@782": -0.181,
+        "TestParsePortSpecs@634": 3.671,
+        "TestParsePortSpecsWithRange@905": 3.671,
+        "TestPartPortSpecIPV6@813": -0.013,
+        "TestPrependEnvOnCmd@418": -0.516,
+        "TestRunIgnoresHealthcheck@516": -0.516,
+        "TestRunWithBuildArgs@431": -0.181,
+        "TestShell@404": -0.516,
+        "TestSplitProtoPort@1181": -0.013,
+        "TestStopSignal@372": -0.348,
+        "TestUser@344": -0.516,
+        "TestVolume@356": -0.516,
+        "TestWorkdir@233": -0.348,
+        "newBuilderWithMockBackend@27": -0.516
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix.go": {
+        "normalizeWorkdir@16": 0.0,
+        "resolveCmdLine@30": 0.0
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_unix_test.go": {
+        "TestNormalizeWorkdir@10": 0.0
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows.go": {
+        "normalizeWorkdir@20": -0.707,
+        "normalizeWorkdirUnix@32": -0.707,
+        "normalizeWorkdirWindows@46": 1.414
+      },
+      "dockerfile/moby/builder/dockerfile/dispatchers_windows_test.go": {
+        "TestNormalizeWorkdir@7": 0.0
+      },
+      "dockerfile/moby/builder/dockerfile/evaluator.go": {
+        "beginStage@216": 0.0,
+        "checkStageNameAvailable@165": -0.161,
+        "commitStage@174": -0.161,
+        "commitStage@185": -0.482,
+        "dispatch@38": 3.536,
+        "get@151": 0.0,
+        "getByName@136": -0.482,
+        "hasFromImage@212": -0.161,
+        "newDispatchRequest@197": -0.482,
+        "newDispatchState@119": -0.482,
+        "newStagesBuildResults@130": -0.482,
+        "setDefaultPath@239": -0.161,
+        "updateRunConfig@207": -0.482,
+        "validateIndex@141": 0.0
+      },
+      "dockerfile/moby/builder/dockerfile/evaluator_test.go": {
+        "TestDispatch@31": 1.0,
+        "TestMain@24": -1.0
+      },
+      "dockerfile/moby/builder/dockerfile/imagecontext.go": {
+        "Add@74": 2.1,
+        "Get@50": 0.271,
+        "Image@122": -0.948,
+        "ImageID@130": -0.948,
+        "NewRWLayer@126": -0.948,
+        "Unmount@64": 0.271,
+        "newImageMount@106": -0.948,
+        "newImageSources@26": 0.88,
+        "unmount@111": 0.271
+      },
+      "dockerfile/moby/builder/dockerfile/imagecontext_test.go": {
+        "TestAddFromScratchDoesNotModifyArgPlatform@70": -0.632,
+        "TestAddFromScratchPopulatesPlatform@43": 1.581,
+        "TestAddFromScratchPopulatesPlatformIfNil@86": 1.581,
+        "TestAddScratchImageAddsToMounts@33": -0.632,
+        "TestImageSourceGetAddsToMounts@102": -0.632,
+        "getMockImageMount@26": -0.632,
+        "getMockImageSource@16": -0.632
+      },
+      "dockerfile/moby/builder/dockerfile/imageprobe.go": {
+        "Probe@55": 1.543,
+        "Probe@78": -1.029,
+        "Reset@43": -0.171,
+        "Reset@74": -1.029,
+        "newImageProber@27": 0.686
+      },
+      "dockerfile/moby/builder/dockerfile/internals.go": {
+        "commit@35": 0.91,
+        "commitContainer@52": -0.268,
+        "copyRunConfig@282": -0.268,
+        "create@328": 0.125,
+        "createDestInfo@187": -0.268,
+        "exportImage@70": 0.91,
+        "getArchiver@31": -0.66,
+        "getPlatform@378": 0.125,
+        "getShell@301": -0.268,
+        "getSourceHashFromInfos@200": 0.125,
+        "hashStringSlice@211": -0.66,
+        "hostConfigFromOptions@343": 0.125,
+        "performCopy@123": 4.05,
+        "probeAndCreate@321": 0.125,
+        "probeCache@308": 0.125,
+        "withArgsEscaped@225": -0.66,
+        "withCmd@219": -0.66,
+        "withCmdComment@233": -0.66,
+        "withCmdCommentString@243": -0.66,
+        "withEntrypointOverride@262": -0.268,
+        "withEnv@249": -0.66,
+        "withoutHealthcheck@274": -0.66
+      },
+      "dockerfile/moby/builder/dockerfile/internals_linux.go": {
+        "lookupGroup@71": -0.707,
+        "lookupUser@52": -0.707,
+        "parseChownFlag@14": 1.414
+      },
+      "dockerfile/moby/builder/dockerfile/internals_linux_test.go": {
+        "TestChownFlagParsing@14": 0.0
+      },
+      "dockerfile/moby/builder/dockerfile/internals_test.go": {
+        "Commit@178": -0.393,
+        "ContentStoreDigest@188": -0.393,
+        "DiffID@191": -0.393,
+        "NewRWLayer@190": -0.393,
+        "Release@176": -0.393,
+        "Release@189": -0.393,
+        "Root@177": -0.393,
+        "TestCopyRunConfig@86": 0.943,
+        "TestDeepCopyRunConfig@158": -0.393,
+        "TestDockerfileOutsideTheBuildContext@44": 0.943,
+        "TestEmptyDockerfile@24": -0.393,
+        "TestExportImage@197": -0.393,
+        "TestNonExistingDockerfile@55": -0.393,
+        "TestSymlinkDockerfile@30": -0.393,
+        "fullMutableRunConfig@136": -0.393,
+        "getMockBuildBackend@193": -0.393,
+        "readAndCheckDockerfile@61": 3.614
+      },
+      "dockerfile/moby/builder/dockerfile/internals_windows.go": {
+        "getAccountIdentity@41": 1.313,
+        "lookupNTAccount@72": -0.202,
+        "parseChownFlag@32": -1.111
+      },
+      "dockerfile/moby/builder/dockerfile/internals_windows_test.go": {
+        "TestNormalizeDest@13": 0.0
+      },
+      "dockerfile/moby/builder/dockerfile/metrics.go": {
+        "init@25": 0.0
+      },
+      "dockerfile/moby/builder/dockerfile/mockbackend_test.go": {
+        "Commit@142": -0.527,
+        "CommitBuildStep@43": 1.897,
+        "ContainerAttachRaw@28": -0.527,
+        "ContainerCreateIgnoreImagesArgsEscaped@32": 1.897,
+        "ContainerCreateWorkdir@58": -0.527,
+        "ContainerRm@39": -0.527,
+        "ContainerStart@50": -0.527,
+        "ContainerWait@54": -0.527,
+        "ContentStoreDigest@120": -0.527,
+        "CopyOnBuild@62": -0.527,
+        "CreateImage@81": -0.527,
+        "DiffID@132": -0.527,
+        "GetCache@111": 1.897,
+        "GetImageAndReleasableLayer@66": 1.897,
+        "ImageID@90": -0.527,
+        "MakeImageCache@74": 1.897,
+        "MarshalJSON@102": -0.527,
+        "NewRWLayer@128": -0.527,
+        "OperatingSystem@98": -0.527,
+        "Release@124": -0.527,
+        "Release@138": -0.527,
+        "Root@146": -0.527,
+        "RunConfig@94": -0.527
+      },
+      "dockerfile/moby/builder/dockerfile/utils_test.go": {
+        "createTestSymlink@22": 0.0,
+        "createTestTempFile@11": 0.0
+      }
+    },
+    "dockerfile/moby/builder/remotecontext": {
+      "dockerfile/moby/builder/remotecontext/archive.go": {
+        "Close@22": -0.936,
+        "FromArchive@50": 2.043,
+        "Hash@98": 0.851,
+        "Remove@90": -0.341,
+        "Root@86": -0.936,
+        "convertPathError@26": -0.341,
+        "normalize@119": -0.341
+      },
+      "dockerfile/moby/builder/remotecontext/detect.go": {
+        "Detect@31": 1.161,
+        "FullPath@177": -0.559,
+        "StatAt@168": -0.989,
+        "newArchiveRemote@47": -0.989,
+        "newGitRemote@88": -0.989,
+        "newURLRemote@96": 0.731,
+        "openAt@159": -0.989,
+        "readAndParseDockerfile@142": -0.129,
+        "removeDockerfile@116": 1.591,
+        "withDockerfileFromContext@57": 1.161
+      },
+      "dockerfile/moby/builder/remotecontext/detect_test.go": {
+        "Close@110": -0.5,
+        "Hash@102": -0.5,
+        "Remove@114": -0.5,
+        "Root@106": -0.5,
+        "TestProcessNoDockerignore@74": -0.5,
+        "TestProcessShouldLeaveAllFiles@85": -0.5,
+        "TestProcessShouldRemoveDockerfileDockerignore@62": -0.5,
+        "checkDirectory@32": 2.833,
+        "executeProcess@53": 0.333,
+        "extractFilenames@22": 0.333
+      },
+      "dockerfile/moby/builder/remotecontext/filehash.go": {
+        "NewFileHash@14": 1.0,
+        "Reset@41": -1.0
+      },
+      "dockerfile/moby/builder/remotecontext/git.go": {
+        "MakeGitContext@15": 0.0
+      },
+      "dockerfile/moby/builder/remotecontext/lazycontext.go": {
+        "Close@32": -0.816,
+        "Hash@36": 1.225,
+        "NewLazySource@16": -0.816,
+        "Root@28": -0.816,
+        "prepareHash@65": 1.225
+      },
+      "dockerfile/moby/builder/remotecontext/mimetype.go": {
+        "detectContentType@20": 0.0
+      },
+      "dockerfile/moby/builder/remotecontext/mimetype_test.go": {
+        "TestDetectContentType@10": 0.0
+      },
+      "dockerfile/moby/builder/remotecontext/remote.go": {
+        "GetWithStatusError@46": 1.271,
+        "downloadRemote@26": -0.762,
+        "inspectResponse@88": 0.661,
+        "selectAcceptableMIME@126": -1.169
+      },
+      "dockerfile/moby/builder/remotecontext/remote_test.go": {
+        "TestDownloadRemote@174": -1.842,
+        "TestGetWithStatusError@196": -0.167,
+        "TestInspectEmptyResponse@51": 0.391,
+        "TestInspectResponseBinary@70": 1.507,
+        "TestInspectResponseEmptyContentType@135": 0.391,
+        "TestInspectResponseTextSimple@115": 0.391,
+        "TestResponseUnsupportedContentType@94": 0.391,
+        "TestSelectAcceptableMIME@18": 0.391,
+        "TestUnknownContentLength@154": 0.391,
+        "readBody@236": -1.842
+      },
+      "dockerfile/moby/builder/remotecontext/tarsum_test.go": {
+        "TestCloseRootDirectory@28": -0.655,
+        "TestHashFile@41": 0.0,
+        "TestHashSubdir@64": 1.309,
+        "TestMain@21": -1.309,
+        "TestRemoveDirectory@98": 1.309,
+        "makeTestArchiveContext@130": -0.655
+      },
+      "dockerfile/moby/builder/remotecontext/utils_test.go": {
+        "createTestTempFile@11": 0.0
+      }
+    },
+    "dockerfile/moby/builder/remotecontext/git": {
+      "dockerfile/moby/builder/remotecontext/git/gitutils.go": {
+        "Clone@36": -0.447,
+        "WithIsolatedConfig@28": -1.102,
+        "checkout@175": 0.863,
+        "clone@49": 1.191,
+        "fetchArgs@130": -0.774,
+        "getRefAndSubdir@122": -0.774,
+        "getScheme@238": -0.774,
+        "gitWithinDir@204": -0.774,
+        "isGitTransport@223": -0.119,
+        "parseRemoteURL@92": 0.536,
+        "supportsShallowClone@142": 2.174
+      },
+      "dockerfile/moby/builder/remotecontext/git/gitutils_test.go": {
+        "TestCheckoutGit@173": 2.545,
+        "TestCloneArgsDumbHttp@141": -0.587,
+        "TestCloneArgsGit@157": -0.587,
+        "TestCloneArgsSmartHttp@124": -0.587,
+        "TestGitInvalidRef@366": -0.364,
+        "TestParseRemoteURL@22": -0.364,
+        "TestValidGitTransport@339": 0.308,
+        "gitGetConfig@163": -0.364
+      }
+    },
+    "dockerfile/moby/builder/remotecontext/internal/tarsum": {
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context.go": {
+        "Remove@13": 0.0
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/builder_context_test.go": {
+        "TestTarSumRemove@40": 0.0,
+        "TestTarSumRemoveNonExistent@10": 0.0
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums.go": {
+        "GetAllFile@56": 0.625,
+        "GetDuplicatePaths@67": 1.298,
+        "GetFile@43": 2.643,
+        "Len@81": -0.721,
+        "Less@110": -0.048,
+        "Less@123": 0.625,
+        "Less@133": -0.721,
+        "Name@27": -0.721,
+        "Pos@35": -0.721,
+        "SortByNames@92": -0.721,
+        "SortByPos@87": -0.721,
+        "SortBySums@97": 0.625,
+        "Sum@31": -0.721,
+        "Swap@84": -0.721
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/fileinfosums_test.go": {
+        "TestSortFileInfoSums@16": 1.0,
+        "newFileInfoSums@5": -1.0
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum.go": {
+        "GetSums@296": -0.455,
+        "Hash@116": -0.455,
+        "Hash@155": -0.455,
+        "Name@154": -0.455,
+        "NewTHash@131": -0.455,
+        "NewTarSum@47": -0.455,
+        "NewTarSumForLabel@64": 0.025,
+        "NewTarSumHash@53": -0.295,
+        "Read@191": 3.378,
+        "Sum@283": -0.135,
+        "Version@120": -0.455,
+        "encodeHeader@157": 0.184,
+        "initTarSum@171": 0.025
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/tarsum_test.go": {
+        "Benchmark1kFilesTar@638": -0.84,
+        "Benchmark1kFilesTarGzip@643": -0.84,
+        "Benchmark1mbSingleFileTar@628": -0.84,
+        "Benchmark1mbSingleFileTarGzip@633": -0.84,
+        "Benchmark9kTar@565": -0.061,
+        "Benchmark9kTarGzip@596": -0.061,
+        "TestEmptyTar@236": 0.524,
+        "TestIteration@417": -0.256,
+        "TestNewTarSumForLabel@210": -0.256,
+        "TestNewTarSumForLabelInvalid@195": -0.256,
+        "TestTarSums@328": 3.252,
+        "TestTarSumsReadSize@301": -0.061,
+        "benchmarkTar@647": -0.256,
+        "emptyTarSum@180": -0.84,
+        "renderSumForHeader@530": 0.718,
+        "sizedTar@135": 0.913
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning.go": {
+        "GetVersionFromTarsum@71": -0.077,
+        "GetVersions@45": -0.077,
+        "String@66": -0.767,
+        "VersionLabelForChecksum@35": -0.077,
+        "WriteV1Header@26": -0.077,
+        "getTarHeaderSelector@159": -0.077,
+        "selectHeaders@95": -0.767,
+        "v0TarHeaderSelect@99": -0.767,
+        "v1TarHeaderSelect@116": 2.684
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/versioning_test.go": {
+        "TestGetVersion@54": 0.834,
+        "TestGetVersions@84": 0.834,
+        "TestSelectXattrsV1@103": -1.043,
+        "TestVersion@34": 0.209,
+        "TestVersionLabelForChecksum@15": 0.834,
+        "containsVersion@99": -1.668
+      },
+      "dockerfile/moby/builder/remotecontext/internal/tarsum/writercloser.go": {
+        "Close@16": 0.0,
+        "Flush@20": 0.0
+      }
+    },
+    "dockerfile/moby/builder/remotecontext/urlutil": {
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil.go": {
+        "IsGitURL@77": 1.0,
+        "IsURL@21": -1.0
+      },
+      "dockerfile/moby/builder/remotecontext/urlutil/urlutil_test.go": {
+        "TestIsGIT@24": 0.0
+      }
+    },
+    "dockerfile/moby/test_targets": {
+      "dockerfile/moby/test_targets/daemon.Dockerfile": {
+        "ENTRYPOINT@439": -0.85,
+        "ENTRYPOINT@449": -0.85,
+        "RUN@101": -0.85,
+        "RUN@113": -0.125,
+        "RUN@119": -0.125,
+        "RUN@124": -0.85,
+        "RUN@138": -0.125,
+        "RUN@146": -0.125,
+        "RUN@152": -0.125,
+        "RUN@157": -0.125,
+        "RUN@163": 3.501,
+        "RUN@183": -0.125,
+        "RUN@191": -0.125,
+        "RUN@198": -0.125,
+        "RUN@204": -0.125,
+        "RUN@214": 1.325,
+        "RUN@227": 0.6,
+        "RUN@237": -0.125,
+        "RUN@243": -0.125,
+        "RUN@248": -0.125,
+        "RUN@256": 1.325,
+        "RUN@273": -0.125,
+        "RUN@277": -0.125,
+        "RUN@281": -0.125,
+        "RUN@285": -0.85,
+        "RUN@291": -0.85,
+        "RUN@308": -0.125,
+        "RUN@310": -0.125,
+        "RUN@315": -0.125,
+        "RUN@322": 2.051,
+        "RUN@340": -0.125,
+        "RUN@354": 2.776,
+        "RUN@378": -0.125,
+        "RUN@380": -0.125,
+        "RUN@385": -0.85,
+        "RUN@390": -0.85,
+        "RUN@442": -0.125,
+        "RUN@454": -0.125,
+        "RUN@460": -0.85,
+        "RUN@461": 0.6,
+        "RUN@465": -0.85,
+        "RUN@467": -0.85,
+        "RUN@468": -0.85,
+        "RUN@471": -0.85,
+        "RUN@474": -0.125,
+        "RUN@507": -0.125,
+        "RUN@523": -0.125,
+        "RUN@531": -0.85,
+        "RUN@553": -0.125,
+        "RUN@559": 3.501,
+        "RUN@57": -0.85,
+        "RUN@597": -0.85,
+        "RUN@68": 0.6,
+        "RUN@69": -0.85,
+        "RUN@70": -0.125,
+        "RUN@75": 2.051,
+        "RUN@85": -0.125,
+        "RUN@91": -0.125
+      },
+      "dockerfile/moby/test_targets/generate-files.Dockerfile": {
+        "RUN@14": -0.655,
+        "RUN@25": -0.655,
+        "RUN@35": -0.655,
+        "RUN@50": -0.655,
+        "RUN@61": 1.964,
+        "RUN@9": 0.655
+      },
+      "dockerfile/moby/test_targets/syscall.Dockerfile": {
+        "RUN@12": 1.389,
+        "RUN@20": -0.463,
+        "RUN@6": -0.926
+      },
+      "dockerfile/moby/test_targets/windows.Dockerfile": {
+        "ENTRYPOINT@307": -1.0,
+        "RUN@189": -1.0,
+        "RUN@278": 1.0,
+        "RUN@292": 1.0
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Z-Score"
+  ],
+  "shard": "dockerfile"
+}

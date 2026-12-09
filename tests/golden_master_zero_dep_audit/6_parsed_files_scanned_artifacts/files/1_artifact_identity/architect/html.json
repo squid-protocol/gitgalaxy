@@ -1,0 +1,107 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": "Unknown Architect"
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": "Unknown Architect",
+      "html/angular_adev_templates/app.component.html": "Unknown Architect",
+      "html/angular_adev_templates/navigation.component.html": "Unknown Architect",
+      "html/angular_adev_templates/playground.component.html": "Unknown Architect",
+      "html/angular_adev_templates/update.component.html": "Unknown Architect"
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": "Unknown Architect",
+      "html/baseline/control_standard.html": "Unknown Architect"
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": "Unknown Architect",
+      "html/cesium_sandcastle/HelloWorld.html": "Unknown Architect",
+      "html/cesium_sandcastle/LICENSE.md": "Unknown Architect",
+      "html/cesium_sandcastle/bucket.html": "Unknown Architect",
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "Unknown Architect"
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": "Unknown Architect",
+      "html/cpython_jinja/download.html": "Unknown Architect",
+      "html/cpython_jinja/layout.html": "Unknown Architect",
+      "html/cpython_jinja/search.html": "Unknown Architect"
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": "Unknown Architect",
+      "html/html5_boilerplate/dist_404.html": "Unknown Architect",
+      "html/html5_boilerplate/dist_index.html": "Unknown Architect",
+      "html/html5_boilerplate/src_404.html": "Unknown Architect",
+      "html/html5_boilerplate/src_index.html": "Unknown Architect"
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": "Unknown Architect",
+      "html/jquery_test_fixtures/csp-nonce.html": "Unknown Architect",
+      "html/jquery_test_fixtures/iframe.html": "Unknown Architect",
+      "html/jquery_test_fixtures/name.html": "Unknown Architect",
+      "html/jquery_test_fixtures/qunit-fixture.html": "Unknown Architect",
+      "html/jquery_test_fixtures/table.html": "Unknown Architect",
+      "html/jquery_test_fixtures/trusted-html.html": "Unknown Architect"
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": "Unknown Architect",
+      "html/odoo_mako/mako_footer.html": "Unknown Architect",
+      "html/odoo_mako/mako_header.html": "Unknown Architect",
+      "html/odoo_mako/status_display.html": "Unknown Architect"
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": "Unknown Architect",
+      "html/playwright_dom_fixtures/dynamic-oopif.html": "Unknown Architect",
+      "html/playwright_dom_fixtures/headings.html": "Unknown Architect",
+      "html/playwright_dom_fixtures/historyapi.html": "Unknown Architect",
+      "html/playwright_dom_fixtures/overflow-large.html": "Unknown Architect",
+      "html/playwright_dom_fixtures/window-stop.html": "Unknown Architect"
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": "Unknown Architect",
+      "html/polyglot_emscripten/pyrepl_index.html": "Unknown Architect"
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": "Unknown Architect",
+      "html/polyglot_odoo/database_manager.qweb.html": "Unknown Architect"
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": "Unknown Architect",
+      "html/polyglot_vscode/vscode_builtin.html": "Unknown Architect"
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": "Unknown Architect",
+      "html/revealjs_decks/auto-animate.html": "Unknown Architect",
+      "html/revealjs_decks/barebones.html": "Unknown Architect",
+      "html/revealjs_decks/demo.html": "Unknown Architect",
+      "html/revealjs_decks/math.html": "Unknown Architect"
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": "Unknown Architect",
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": "Unknown Architect",
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": "Unknown Architect",
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": "Unknown Architect",
+      "html/threejs_shader_examples/webgl_custom_attributes.html": "Unknown Architect"
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": "Unknown Architect",
+      "html/vscode_webviews/build_builtin_index.html": "Unknown Architect",
+      "html/vscode_webviews/github_auth_media_index.html": "Unknown Architect",
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "Unknown Architect",
+      "html/vscode_webviews/webview_pre_index.html": "Unknown Architect",
+      "html/vscode_webviews/workbench.html": "Unknown Architect"
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": "Unknown Architect",
+      "html/wordpress_blocks/index.html": "Unknown Architect",
+      "html/wordpress_blocks/page.html": "Unknown Architect",
+      "html/wordpress_blocks/search.html": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "html"
+}

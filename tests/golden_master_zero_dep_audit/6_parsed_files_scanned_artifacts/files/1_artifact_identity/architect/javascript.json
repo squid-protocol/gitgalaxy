@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": "Unknown Architect"
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": "Unknown Architect",
+      "javascript/cesium_particle_emitters/LICENSE.md": "Unknown Architect"
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": "Unknown Architect"
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": "Unknown Architect",
+      "javascript/jquery/ajax.js": "Unknown Architect",
+      "javascript/jquery/buildFragment.js": "Unknown Architect",
+      "javascript/jquery/core.js": "Unknown Architect",
+      "javascript/jquery/css.js": "Unknown Architect",
+      "javascript/jquery/deferred.js": "Unknown Architect",
+      "javascript/jquery/event.js": "Unknown Architect",
+      "javascript/jquery/tokenize.js": "Unknown Architect"
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": "Unknown Architect",
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "Unknown Architect",
+      "javascript/node_tls_security_tests/test-fs-lchown.js": "Unknown Architect",
+      "javascript/node_tls_security_tests/test-https-host-headers.js": "Unknown Architect",
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "Unknown Architect",
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": "Unknown Architect",
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "Unknown Architect"
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": "Unknown Architect",
+      "javascript/react/ReactFiberBeginWork.js": "Unknown Architect",
+      "javascript/react/ReactFiberWorkLoop.js": "Unknown Architect",
+      "javascript/react/ReactFlightServer.js": "Unknown Architect",
+      "javascript/react/ReactSymbols.js": "Unknown Architect",
+      "javascript/react/build.js": "Unknown Architect"
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": "Unknown Architect"
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": "Unknown Architect",
+      "javascript/threejs/Editor.js": "Unknown Architect",
+      "javascript/threejs/GLTFLoader.js": "Unknown Architect",
+      "javascript/threejs/Matrix4.js": "Unknown Architect",
+      "javascript/threejs/Nodes.js": "Unknown Architect",
+      "javascript/threejs/WebGLProgram.js": "Unknown Architect",
+      "javascript/threejs/WebGLRenderer.js": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "javascript"
+}

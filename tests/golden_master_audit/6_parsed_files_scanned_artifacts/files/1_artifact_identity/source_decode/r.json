@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "r": {
+      "r/SOURCES.md": "utf-8"
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/LICENSE.md": "utf-8",
+      "r/dplyr_package/across.R": "utf-8",
+      "r/dplyr_package/all-equal.R": "utf-8",
+      "r/dplyr_package/arrange.R": "utf-8",
+      "r/dplyr_package/bind-cols.R": "utf-8",
+      "r/dplyr_package/bind-rows.R": "utf-8",
+      "r/dplyr_package/by.R": "utf-8",
+      "r/dplyr_package/case-match.R": "utf-8",
+      "r/dplyr_package/case-when.R": "utf-8",
+      "r/dplyr_package/coalesce.R": "utf-8",
+      "r/dplyr_package/colwise-arrange.R": "utf-8",
+      "r/dplyr_package/colwise-distinct.R": "utf-8",
+      "r/dplyr_package/colwise-filter.R": "utf-8",
+      "r/dplyr_package/colwise-funs.R": "utf-8",
+      "r/dplyr_package/colwise-group-by.R": "utf-8",
+      "r/dplyr_package/colwise-mutate.R": "utf-8"
+    },
+    "r/rlang_package": {
+      "r/rlang_package/LICENSE.md": "utf-8",
+      "r/rlang_package/aaa-topics.R": "utf-8",
+      "r/rlang_package/aaa.R": "utf-8",
+      "r/rlang_package/arg.R": "utf-8",
+      "r/rlang_package/attr.R": "utf-8",
+      "r/rlang_package/bytes.R": "utf-8",
+      "r/rlang_package/c-lib.R": "utf-8",
+      "r/rlang_package/call.R": "utf-8",
+      "r/rlang_package/cnd-abort.R": "utf-8",
+      "r/rlang_package/cnd-entrace.R": "utf-8",
+      "r/rlang_package/cnd-handlers.R": "utf-8",
+      "r/rlang_package/cnd-last.R": "utf-8",
+      "r/rlang_package/cnd-message.R": "utf-8",
+      "r/rlang_package/cnd-signal.R": "utf-8",
+      "r/rlang_package/cnd.R": "utf-8",
+      "r/rlang_package/deparse.R": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "r"
+}

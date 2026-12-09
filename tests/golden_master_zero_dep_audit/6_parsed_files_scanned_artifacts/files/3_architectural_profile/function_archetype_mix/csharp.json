@@ -1,0 +1,240 @@
+{
+  "groups": {
+    "csharp": {
+      "csharp/SOURCES.md": {}
+    },
+    "csharp/powershell_commands_utility": {
+      "csharp/powershell_commands_utility/LICENSE.txt": {},
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_AddMember.cs": {
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 10,
+        "I/O & Config Routines": 2,
+        "Stateful Encapsulated Methods": 9
+      },
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Disable-PSBreakpoint.cs": {
+        "Stateful Encapsulated Methods": 1
+      },
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-file_Out-File.cs": {
+        "Encapsulated Accessors": 2,
+        "I/O & Config Routines": 2,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 3
+      },
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_FormatAndOutput_out-string_Out-String.cs": {
+        "Encapsulated Accessors": 2,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 3
+      },
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Get-PSCallStack.cs": {
+        "Encapsulated Accessors": 1
+      },
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_Import-LocalizedData.cs": {
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 2
+      },
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_NewTemporaryFileCommand.cs": {
+        "Stateful Encapsulated Methods": 1
+      },
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_RemoveEventCommand.cs": {
+        "I/O & Config Routines": 1
+      },
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_ShowCommand_ShowCommandParameterInfo.cs": {
+        "Defensive Guards": 2
+      },
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_Common_BasicHtmlWebResponseObject.Common.cs": {
+        "Encapsulated Accessors": 1,
+        "State Mutators": 2,
+        "Stateful Encapsulated Methods": 3
+      },
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_WebCmdlet_FormObjectCollection.cs": {},
+      "csharp/powershell_commands_utility/src_Microsoft.PowerShell.Commands.Utility_commands_utility_trace_MshHostTraceListener.cs": {
+        "Defensive Guards": 1,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 2
+      }
+    },
+    "csharp/powertoys_common": {
+      "csharp/powertoys_common/src_common_Common.Search_FuzzSearch_MatchOption.cs": {},
+      "csharp/powertoys_common/src_common_Common.UI.Controls_Controls_ShortcutWithTextLabelControl_ShortcutWithTextLabelControl.xaml.cs": {
+        "Encapsulated Accessors": 1,
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "csharp/powertoys_common/src_common_FilePreviewCommon_BgcodeHelper.cs": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Stateful Encapsulated Methods": 1
+      },
+      "csharp/powertoys_common/src_common_FilePreviewCommon_GcodeThumbnailFormat.cs": {},
+      "csharp/powertoys_common/src_common_LanguageModelProvider_FoundryLocal_FoundryCatalogModel.cs": {},
+      "csharp/powertoys_common/src_common_LanguageModelProvider_ModelDetails.cs": {},
+      "csharp/powertoys_common/src_common_ManagedCommon_OSVersionHelper.cs": {
+        "Interface Declarations": 3
+      },
+      "csharp/powertoys_common/src_common_ManagedCsWin32_CLSID.cs": {},
+      "csharp/powertoys_common/src_common_ManagedTelemetry_Telemetry_Events_EventBase.cs": {
+        "Encapsulated Accessors": 1
+      },
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_ComboBox.cs": {
+        "Generic / Templated Code": 2,
+        "State Mutators": 1
+      },
+      "csharp/powertoys_common/src_common_UITestAutomation_Element_Tab.cs": {
+        "Many-Argument Workhorses": 1,
+        "State Mutators": 2
+      },
+      "csharp/powertoys_common/src_common_UITestAutomation_ModuleConfigData.cs": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "State Mutators": 2,
+        "Stateful Encapsulated Methods": 1
+      }
+    },
+    "csharp/roslyn": {
+      "csharp/roslyn/CSharpCompilation.cs": {
+        "Compute Cores": 8,
+        "Defensive Guards": 19,
+        "Encapsulated Accessors": 73,
+        "Generic / Templated Code": 17,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 1,
+        "Many-Argument Workhorses": 16,
+        "Parameter Forwarders": 7,
+        "State Mutators": 6,
+        "Stateful Encapsulated Methods": 73,
+        "Type Conversions": 8
+      },
+      "csharp/roslyn/CSharpSyntaxTree.cs": {
+        "Annotated & Test Methods": 1,
+        "Callbacks & Closures": 1,
+        "Compute Cores": 2,
+        "Defensive Guards": 3,
+        "Encapsulated Accessors": 13,
+        "Generic / Templated Code": 6,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 5,
+        "Parameter Forwarders": 3,
+        "State Mutators": 8,
+        "Stateful Encapsulated Methods": 11,
+        "Type Conversions": 1
+      },
+      "csharp/roslyn/DiagnosticAnalyzer.cs": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 2
+      },
+      "csharp/roslyn/LanguageParser.cs": {
+        "Callbacks & Closures": 15,
+        "Compute Cores": 37,
+        "Defensive Guards": 14,
+        "Encapsulated Accessors": 138,
+        "Generic / Templated Code": 12,
+        "I/O & Config Routines": 48,
+        "Interface Declarations": 7,
+        "Many-Argument Workhorses": 45,
+        "State Mutators": 6,
+        "Stateful Encapsulated Methods": 152
+      },
+      "csharp/roslyn/License.txt": {},
+      "csharp/roslyn/MethodCompiler.cs": {
+        "Compute Cores": 4,
+        "Defensive Guards": 4,
+        "Encapsulated Accessors": 10,
+        "Many-Argument Workhorses": 10,
+        "Parameter Forwarders": 7,
+        "State Mutators": 5,
+        "Stateful Encapsulated Methods": 15
+      },
+      "csharp/roslyn/Workspace.cs": {
+        "Compute Cores": 6,
+        "Encapsulated Accessors": 94,
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 1,
+        "Many-Argument Workhorses": 4,
+        "State Mutators": 6,
+        "Stateful Encapsulated Methods": 34
+      }
+    },
+    "csharp/runtime_linq": {
+      "csharp/runtime_linq/LICENSE.TXT": {},
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_AggregateBy.cs": {
+        "Generic / Templated Code": 5,
+        "Many-Argument Workhorses": 1
+      },
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Cast.cs": {
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 2,
+        "I/O & Config Routines": 1
+      },
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_CountBy.cs": {
+        "Generic / Templated Code": 1,
+        "Stateful Encapsulated Methods": 2
+      },
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Distinct.SpeedOpt.cs": {
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 3,
+        "State Mutators": 1
+      },
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Grouping.SpeedOpt.cs": {
+        "Generic / Templated Code": 12
+      },
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Iterator.SpeedOpt.cs": {
+        "Generic / Templated Code": 3,
+        "State Mutators": 6
+      },
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Max.cs": {
+        "Compute Cores": 3,
+        "Defensive Guards": 3,
+        "Generic / Templated Code": 13,
+        "Many-Argument Workhorses": 4,
+        "State Mutators": 9,
+        "Stateful Encapsulated Methods": 4
+      },
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_OrderedEnumerable.cs": {
+        "Compute Cores": 1,
+        "Encapsulated Accessors": 24,
+        "Generic / Templated Code": 3,
+        "I/O & Config Routines": 2,
+        "Many-Argument Workhorses": 2,
+        "State Mutators": 3,
+        "Stateful Encapsulated Methods": 13
+      },
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Repeat.SpeedOpt.cs": {
+        "Compute Cores": 2,
+        "Defensive Guards": 1,
+        "Generic / Templated Code": 4,
+        "Parameter Forwarders": 2,
+        "State Mutators": 2
+      },
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SelectMany.cs": {
+        "Defensive Guards": 2,
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 2,
+        "Stateful Encapsulated Methods": 4
+      },
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_Shuffle.cs": {
+        "Encapsulated Accessors": 1,
+        "Generic / Templated Code": 2,
+        "I/O & Config Routines": 1,
+        "State Mutators": 1
+      },
+      "csharp/runtime_linq/src_libraries_System.Linq_src_System_Linq_SkipTake.SpeedOpt.cs": {
+        "Compute Cores": 5,
+        "Defensive Guards": 1,
+        "Encapsulated Accessors": 5,
+        "Generic / Templated Code": 10,
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 1,
+        "State Mutators": 3,
+        "Stateful Encapsulated Methods": 4
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "csharp"
+}

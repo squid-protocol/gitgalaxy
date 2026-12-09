@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "r": {
+      "r/SOURCES.md": "SOURCES.md"
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/LICENSE.md": "LICENSE.md",
+      "r/dplyr_package/across.R": "across.R",
+      "r/dplyr_package/all-equal.R": "all-equal.R",
+      "r/dplyr_package/arrange.R": "arrange.R",
+      "r/dplyr_package/bind-cols.R": "bind-cols.R",
+      "r/dplyr_package/bind-rows.R": "bind-rows.R",
+      "r/dplyr_package/by.R": "by.R",
+      "r/dplyr_package/case-match.R": "case-match.R",
+      "r/dplyr_package/case-when.R": "case-when.R",
+      "r/dplyr_package/coalesce.R": "coalesce.R",
+      "r/dplyr_package/colwise-arrange.R": "colwise-arrange.R",
+      "r/dplyr_package/colwise-distinct.R": "colwise-distinct.R",
+      "r/dplyr_package/colwise-filter.R": "colwise-filter.R",
+      "r/dplyr_package/colwise-funs.R": "colwise-funs.R",
+      "r/dplyr_package/colwise-group-by.R": "colwise-group-by.R",
+      "r/dplyr_package/colwise-mutate.R": "colwise-mutate.R"
+    },
+    "r/rlang_package": {
+      "r/rlang_package/LICENSE.md": "LICENSE.md",
+      "r/rlang_package/aaa-topics.R": "aaa-topics.R",
+      "r/rlang_package/aaa.R": "aaa.R",
+      "r/rlang_package/arg.R": "arg.R",
+      "r/rlang_package/attr.R": "attr.R",
+      "r/rlang_package/bytes.R": "bytes.R",
+      "r/rlang_package/c-lib.R": "c-lib.R",
+      "r/rlang_package/call.R": "call.R",
+      "r/rlang_package/cnd-abort.R": "cnd-abort.R",
+      "r/rlang_package/cnd-entrace.R": "cnd-entrace.R",
+      "r/rlang_package/cnd-handlers.R": "cnd-handlers.R",
+      "r/rlang_package/cnd-last.R": "cnd-last.R",
+      "r/rlang_package/cnd-message.R": "cnd-message.R",
+      "r/rlang_package/cnd-signal.R": "cnd-signal.R",
+      "r/rlang_package/cnd.R": "cnd.R",
+      "r/rlang_package/deparse.R": "deparse.R"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "r"
+}

@@ -1,0 +1,106 @@
+{
+  "groups": {
+    "scheme": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "scheme/SOURCES.md"
+      ]
+    },
+    "scheme/racket": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.52%",
+        "Cognitive Load Exposure": "35.27%",
+        "Commented Logic Exposure": "2.08%",
+        "Concurrency Exposure": "1.95%",
+        "Documentation Exposure": "85.48%",
+        "Error & Exception Exposure": "53.81%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "42.86%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "51.87%",
+        "Tech Debt Exposure": "14.9%",
+        "Testing Exposure": "68.57%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 22371.86,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "14.3%",
+        "file_cluster_10": "42.9%",
+        "file_cluster_4": "28.6%",
+        "file_cluster_6": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "scheme/racket/LICENSE.txt",
+        "scheme/racket/cpnanopass.ss",
+        "scheme/racket/eval.c",
+        "scheme/racket/fun.c",
+        "scheme/racket/io.ss",
+        "scheme/racket/schemify.rkt",
+        "scheme/racket/thread.rkt"
+      ]
+    },
+    "scheme/racket_scheme": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.21%",
+        "Cognitive Load Exposure": "11.71%",
+        "Commented Logic Exposure": "8.93%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "45.45%",
+        "Error & Exception Exposure": "21.72%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "45.45%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "10.25%",
+        "Tech Debt Exposure": "20.81%",
+        "Testing Exposure": "9.19%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 288.86,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "9.1%",
+        "file_cluster_10": "63.6%",
+        "file_cluster_17": "9.1%",
+        "file_cluster_2": "9.1%",
+        "file_cluster_4": "9.1%"
+      },
+      "File Count": 11,
+      "Files": [
+        "scheme/racket_scheme/LICENSE.txt",
+        "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss",
+        "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss",
+        "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss",
+        "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss",
+        "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss",
+        "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss",
+        "scheme/racket_scheme/racket_src_cs_demo_expander.ss",
+        "scheme/racket_scheme/racket_src_cs_main_eval-all.ss",
+        "scheme/racket_scheme/racket_src_cs_rumble_check.ss",
+        "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "scheme"
+}

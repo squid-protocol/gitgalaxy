@@ -1,0 +1,52 @@
+{
+  "groups": {
+    "xml": {
+      "xml/SOURCES.md": "utf-8"
+    },
+    "xml/apex": {
+      "xml/apex/CanTheUser_Tests.cls": "utf-8",
+      "xml/apex/CanTheUser_Tests.cls-meta.xml": "utf-8",
+      "xml/apex/IterationRecipes_Tests.cls": "utf-8",
+      "xml/apex/IterationRecipes_Tests.cls-meta.xml": "utf-8",
+      "xml/apex/LICENSE.md": "utf-8",
+      "xml/apex/ListSortingRecipes_Tests.cls": "utf-8",
+      "xml/apex/ListSortingRecipes_Tests.cls-meta.xml": "utf-8"
+    },
+    "xml/jenkins": {
+      "xml/jenkins/LICENSE.txt": "utf-8",
+      "xml/jenkins/XStreamDOMTest.data1.xml": "utf-8",
+      "xml/jenkins/XStreamDOMTest.data2.xml": "utf-8",
+      "xml/jenkins/excludesFilter.xml": "utf-8"
+    },
+    "xml/odoo": {
+      "xml/odoo/__manifest__.py": "utf-8"
+    },
+    "xml/odoo/views": {
+      "xml/odoo/views/menu.xml": "utf-8",
+      "xml/odoo/views/test_orm_views.xml": "utf-8",
+      "xml/odoo/views/views.xml": "utf-8"
+    },
+    "xml/powertoys": {
+      "xml/powertoys/App.xaml.cs": "utf-8",
+      "xml/powertoys/MainWindow.xaml.cs": "utf-8"
+    },
+    "xml/springboot": {
+      "xml/springboot/LICENSE.txt": "utf-8"
+    },
+    "xml/springboot/build-info": {
+      "xml/springboot/build-info/pom.xml": "utf-8"
+    },
+    "xml/springboot/getting-started": {
+      "xml/springboot/getting-started/pom.xml": "utf-8"
+    },
+    "xml/springboot/resources": {
+      "xml/springboot/resources/pom.xml": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "xml"
+}

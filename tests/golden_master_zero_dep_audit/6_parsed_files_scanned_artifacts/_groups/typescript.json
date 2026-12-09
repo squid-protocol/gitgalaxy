@@ -1,0 +1,396 @@
+{
+  "groups": {
+    "typescript": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "typescript/SOURCES.md"
+      ]
+    },
+    "typescript/angular_zonejs_mocha": {
+      "Average Risk Exposures": {
+        "API Exposure": "2.63%",
+        "Cognitive Load Exposure": "90.4%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "80.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "99.93%",
+        "Tech Debt Exposure": "85.64%",
+        "Testing Exposure": "80.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 110.2,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_7": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "typescript/angular_zonejs_mocha/mocha.ts"
+      ]
+    },
+    "typescript/assemblyscript": {
+      "Average Risk Exposures": {
+        "API Exposure": "30.22%",
+        "Cognitive Load Exposure": "30.07%",
+        "Commented Logic Exposure": "0.87%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "44.87%",
+        "Error & Exception Exposure": "40.35%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "41.67%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "56.98%",
+        "Tech Debt Exposure": "10.22%",
+        "Testing Exposure": "53.72%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 19512.48,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "16.7%",
+        "file_cluster_15": "16.7%",
+        "file_cluster_2": "16.7%",
+        "file_cluster_4": "16.7%",
+        "file_cluster_8": "33.3%"
+      },
+      "File Count": 6,
+      "Files": [
+        "typescript/assemblyscript/asconfig.json",
+        "typescript/assemblyscript/ast.ts",
+        "typescript/assemblyscript/builtins.ts",
+        "typescript/assemblyscript/compiler.ts",
+        "typescript/assemblyscript/package.json",
+        "typescript/assemblyscript/parser.ts"
+      ]
+    },
+    "typescript/effect_ai_anthropic": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.34%",
+        "Cognitive Load Exposure": "3.21%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "33.33%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "81.76%",
+        "Testing Exposure": "2.42%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 19.72,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_10": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "typescript/effect_ai_anthropic/AnthropicTokenizer.ts"
+      ]
+    },
+    "typescript/excalibur_math": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.48%",
+        "Cognitive Load Exposure": "12.71%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "33.45%",
+        "Error & Exception Exposure": "40.1%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "33.33%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "50.0%",
+        "Tech Debt Exposure": "45.4%",
+        "Testing Exposure": "1.64%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 133.16,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "33.3%",
+        "file_cluster_15": "33.3%",
+        "file_cluster_9": "33.3%"
+      },
+      "File Count": 3,
+      "Files": [
+        "typescript/excalibur_math/LICENSE.md",
+        "typescript/excalibur_math/collision_colliders_separating-axis.ts",
+        "typescript/excalibur_math/math_ray.ts"
+      ]
+    },
+    "typescript/excalidraw_text_wrapping": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.42%",
+        "Cognitive Load Exposure": "29.62%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "6.25%",
+        "Error & Exception Exposure": "60.29%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "99.96%",
+        "Tech Debt Exposure": "11.54%",
+        "Testing Exposure": "80.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 271.54,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "typescript/excalidraw_text_wrapping/textWrapping.ts"
+      ]
+    },
+    "typescript/fp-ts": {
+      "Average Risk Exposures": {
+        "API Exposure": "35.3%",
+        "Cognitive Load Exposure": "3.49%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "4.28%",
+        "Documentation Exposure": "24.47%",
+        "Error & Exception Exposure": "46.84%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "40.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "3.48%",
+        "Tech Debt Exposure": "4.84%",
+        "Testing Exposure": "48.46%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1704.16,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "20.0%",
+        "file_cluster_0": "20.0%",
+        "file_cluster_14": "20.0%",
+        "file_cluster_5": "40.0%"
+      },
+      "File Count": 5,
+      "Files": [
+        "typescript/fp-ts/Either.ts",
+        "typescript/fp-ts/HKT.ts",
+        "typescript/fp-ts/TaskEither.ts",
+        "typescript/fp-ts/package.json",
+        "typescript/fp-ts/pipeable.ts"
+      ]
+    },
+    "typescript/nx_util_ai": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.24%",
+        "Cognitive Load Exposure": "9.75%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "71.53%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "24.73%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "31.44%",
+        "Testing Exposure": "2.32%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 21.98,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_12": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts",
+        "typescript/nx_util_ai/util-ai_src_lib_moderation.ts"
+      ]
+    },
+    "typescript/pixijs_examples": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "89.66%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "99.85%",
+        "Documentation Exposure": "100.0%",
+        "Error & Exception Exposure": "67.13%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "100.0%",
+        "Tech Debt Exposure": "18.24%",
+        "Testing Exposure": "2.4%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 41.18,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_12": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "typescript/pixijs_examples/events_dragging.ts"
+      ]
+    },
+    "typescript/playwright": {
+      "Average Risk Exposures": {
+        "API Exposure": "5.82%",
+        "Cognitive Load Exposure": "43.12%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "46.26%",
+        "Documentation Exposure": "22.73%",
+        "Error & Exception Exposure": "36.39%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "31.82%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "45.41%",
+        "Tech Debt Exposure": "39.63%",
+        "Testing Exposure": "36.78%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 3228.68,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "36.4%",
+        "file_cluster_12": "9.1%",
+        "file_cluster_2": "9.1%",
+        "file_cluster_4": "9.1%",
+        "file_cluster_5": "27.3%",
+        "file_cluster_7": "9.1%"
+      },
+      "File Count": 11,
+      "Files": [
+        "typescript/playwright/NOTICE",
+        "typescript/playwright/README.md",
+        "typescript/playwright/SECURITY.md",
+        "typescript/playwright/SUPPORT.md",
+        "typescript/playwright/api.ts",
+        "typescript/playwright/bidiConnection.ts",
+        "typescript/playwright/connection.ts",
+        "typescript/playwright/crConnection.ts",
+        "typescript/playwright/dispatcher.ts",
+        "typescript/playwright/frames.ts",
+        "typescript/playwright/protocol.ts"
+      ]
+    },
+    "typescript/typescript_compiler": {
+      "Average Risk Exposures": {
+        "API Exposure": "18.14%",
+        "Cognitive Load Exposure": "32.48%",
+        "Commented Logic Exposure": "3.73%",
+        "Concurrency Exposure": "3.42%",
+        "Documentation Exposure": "60.23%",
+        "Error & Exception Exposure": "40.48%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "35.71%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "54.01%",
+        "Tech Debt Exposure": "25.72%",
+        "Testing Exposure": "57.14%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 78174.33,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "28.6%",
+        "file_cluster_0": "14.3%",
+        "file_cluster_4": "42.9%",
+        "file_cluster_6": "14.3%"
+      },
+      "File Count": 7,
+      "Files": [
+        "typescript/typescript_compiler/LICENSE.txt",
+        "typescript/typescript_compiler/binder.ts",
+        "typescript/typescript_compiler/checker.ts",
+        "typescript/typescript_compiler/emitter.ts",
+        "typescript/typescript_compiler/package.json",
+        "typescript/typescript_compiler/parser.ts",
+        "typescript/typescript_compiler/types.ts"
+      ]
+    },
+    "typescript/vscode": {
+      "Average Risk Exposures": {
+        "API Exposure": "7.25%",
+        "Cognitive Load Exposure": "29.46%",
+        "Commented Logic Exposure": "0.48%",
+        "Concurrency Exposure": "33.01%",
+        "Documentation Exposure": "54.25%",
+        "Error & Exception Exposure": "47.01%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "40.91%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "58.91%",
+        "Tech Debt Exposure": "49.75%",
+        "Testing Exposure": "58.39%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 8180.02,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "18.2%",
+        "file_cluster_12": "9.1%",
+        "file_cluster_15": "9.1%",
+        "file_cluster_2": "9.1%",
+        "file_cluster_5": "45.5%",
+        "file_cluster_6": "9.1%"
+      },
+      "File Count": 11,
+      "Files": [
+        "typescript/vscode/LICENSE.txt",
+        "typescript/vscode/async.ts",
+        "typescript/vscode/codeEditorWidget.ts",
+        "typescript/vscode/eslint.config.js",
+        "typescript/vscode/extHost.api.impl.ts",
+        "typescript/vscode/gulpfile.vscode.ts",
+        "typescript/vscode/instantiationService.ts",
+        "typescript/vscode/ipc.ts",
+        "typescript/vscode/lifecycle.ts",
+        "typescript/vscode/package.json",
+        "typescript/vscode/vscode.d.ts"
+      ]
+    },
+    "typescript/zod": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.15%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 17.92,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "typescript/zod/package.json",
+        "typescript/zod/tsconfig.json"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "typescript"
+}

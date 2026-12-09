@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": "Prose Extension (.md)"
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": "Ecosystem Consensus Lock (100% Local Dominance)"
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": "Prefix Anchor (Makefile)",
+      "c/cpython/ceval.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/cpython/compile.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/cpython/dictobject.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/cpython/frameobject.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/cpython/gc.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/cpython/object.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/cpython/typeobject.c": "Ecosystem Consensus Lock (100% Local Dominance)"
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": "Prose Extension (.txt)",
+      "c/doom/README.TXT": "Prose Extension (.txt)",
+      "c/doom/d_main.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/doom/doomdef.h": "Ecosystem Consensus Lock (70% Local Dominance)",
+      "c/doom/i_system.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/doom/m_fixed.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/doom/m_fixed.h": "Sibling Anchor (.c)",
+      "c/doom/p_mobj.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/doom/p_mobj.h": "Sibling Anchor (.c)",
+      "c/doom/r_bsp.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/doom/r_defs.h": "Ecosystem Consensus Lock (70% Local Dominance)",
+      "c/doom/w_wad.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/doom/z_zone.c": "Ecosystem Consensus Lock (100% Local Dominance)"
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": "Ecosystem Consensus Lock (100% Local Dominance)"
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/micropython/compile.h": "Sibling Anchor (.c)",
+      "c/micropython/emitnative.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/micropython/gc.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/micropython/gc.h": "Sibling Anchor (.c)",
+      "c/micropython/modmachine.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/micropython/modmachine.h": "Sibling Anchor (.c)",
+      "c/micropython/objtype.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/micropython/objtype.h": "Sibling Anchor (.c)",
+      "c/micropython/vfs.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/micropython/vfs.h": "Sibling Anchor (.c)",
+      "c/micropython/vm.c": "Ecosystem Consensus Lock (100% Local Dominance)"
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": "Prose Extension (.md)",
+      "c/sqlite/README.md": "Prose Extension (.md)",
+      "c/sqlite/lemon.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "c/sqlite/parse.y": "Single Indicator (Internal Signature)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "c"
+}

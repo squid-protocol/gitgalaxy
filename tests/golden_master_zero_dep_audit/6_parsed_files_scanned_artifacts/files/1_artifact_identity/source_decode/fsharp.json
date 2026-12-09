@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "fsharp": {
+      "fsharp/SOURCES.md": "utf-8"
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Auth.fs": "utf-8",
+      "fsharp/giraffe_web/ComputationExpressions.fs": "utf-8",
+      "fsharp/giraffe_web/Core.fs": "utf-8",
+      "fsharp/giraffe_web/Csrf.fs": "utf-8",
+      "fsharp/giraffe_web/DateTimeExtensions.fs": "utf-8",
+      "fsharp/giraffe_web/EndpointRouting.fs": "utf-8",
+      "fsharp/giraffe_web/FormatExpressions.fs": "utf-8",
+      "fsharp/giraffe_web/Helpers.fs": "utf-8",
+      "fsharp/giraffe_web/HttpContextExtensions.fs": "utf-8",
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": "utf-8",
+      "fsharp/giraffe_web/Json.fs": "utf-8",
+      "fsharp/giraffe_web/Middleware.fs": "utf-8",
+      "fsharp/giraffe_web/ModelParser.fs": "utf-8",
+      "fsharp/giraffe_web/ModelValidation.fs": "utf-8",
+      "fsharp/giraffe_web/Negotiation.fs": "utf-8",
+      "fsharp/giraffe_web/Preconditional.fs": "utf-8",
+      "fsharp/giraffe_web/RequestLimitation.fs": "bom",
+      "fsharp/giraffe_web/ResponseCaching.fs": "utf-8",
+      "fsharp/giraffe_web/Routing.fs": "utf-8",
+      "fsharp/giraffe_web/ShortGuid.fs": "utf-8",
+      "fsharp/giraffe_web/Streaming.fs": "utf-8",
+      "fsharp/giraffe_web/Xml.fs": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "fsharp"
+}

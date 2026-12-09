@@ -1,0 +1,110 @@
+{
+  "groups": {
+    "sqlite": {
+      "sqlite/SOURCES.md": 0
+    },
+    "sqlite/dancer2_sqlite": {
+      "sqlite/dancer2_sqlite/entries.sql": 0,
+      "sqlite/dancer2_sqlite/users.sql": 0
+    },
+    "sqlite/flask_tutorial_sqlite": {
+      "sqlite/flask_tutorial_sqlite/LICENSE.txt": 0,
+      "sqlite/flask_tutorial_sqlite/data.sql": 0,
+      "sqlite/flask_tutorial_sqlite/schema.sql": 0
+    },
+    "sqlite/mediawiki_sqlite_alterpatches": {
+      "sqlite/mediawiki_sqlite_alterpatches/COPYING": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-archive-drop-ar_sha1.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-cl_timestamp_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-drop-cl_to-cl_collation.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-pk.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-categorylinks-target_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-change_tag-ct_rc_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-drop-cl_collation_ext.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-drop-el_to.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_default.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-externallinks-el_to_path.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-filearchive-fa_size_to_bigint.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-image-img_size_to_bigint.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-add-il_target_id.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-imagelinks-pk.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-iwlinks-drop-iwl_prefix_from_title.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-objectcache-drop-modtoken.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-oldimage-oi_size_to_bigint.sql": 0,
+      "sqlite/mediawiki_sqlite_alterpatches/patch-pagelinks-drop-pl_title.sql": 0
+    },
+    "sqlite/mediawiki_sqlite_tables": {
+      "sqlite/mediawiki_sqlite_tables/COPYING": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-block_target.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-collation.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-existencelinks.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-file.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-user-user_is_temp.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-user_autocreate_serial-uas_year.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/patch-watchlist_label.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/searchindex-fts3.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/searchindex-no-fts.sql": 0,
+      "sqlite/mediawiki_sqlite_tables/tables-generated.sql": 0
+    },
+    "sqlite/prisma_sqlite_migrations": {
+      "sqlite/prisma_sqlite_migrations/provider-switch-postgresql-to-sqlite__20210215145936_hello.sql": 0,
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-db-exists__20240527130802_init.sql": 0,
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-migration-exists__20240527130802_init.sql": 0,
+      "sqlite/prisma_sqlite_migrations/schema-folder-sqlite-migration-failed__20240527130802_init.sql": 0
+    },
+    "sqlite/prisma_typed_sql": {
+      "sqlite/prisma_typed_sql/findBigInt.sql": 0,
+      "sqlite/prisma_typed_sql/findBytes.sql": 0,
+      "sqlite/prisma_typed_sql/findDateTime.sql": 0,
+      "sqlite/prisma_typed_sql/findDecimal.sql": 0,
+      "sqlite/prisma_typed_sql/findDouble.sql": 0,
+      "sqlite/prisma_typed_sql/findInt.sql": 0,
+      "sqlite/prisma_typed_sql/findJson.sql": 0,
+      "sqlite/prisma_typed_sql/findString.sql": 0,
+      "sqlite/prisma_typed_sql/getBigInt.sql": 0,
+      "sqlite/prisma_typed_sql/getBytes.sql": 0,
+      "sqlite/prisma_typed_sql/getDateTime.sql": 0,
+      "sqlite/prisma_typed_sql/getDecimal.sql": 0,
+      "sqlite/prisma_typed_sql/getDouble.sql": 0,
+      "sqlite/prisma_typed_sql/getInt.sql": 0,
+      "sqlite/prisma_typed_sql/getJson.sql": 0,
+      "sqlite/prisma_typed_sql/getString.sql": 0
+    },
+    "sqlite/sqitch_sqlite_engine": {
+      "sqlite/sqitch_sqlite_engine/LICENSE.md": 0,
+      "sqlite/sqitch_sqlite_engine/engine_sqlite.sql": 0,
+      "sqlite/sqitch_sqlite_engine/t_upgradable_registry.sql": 0,
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.0.sql": 0,
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.1.sql": 0
+    },
+    "sqlite/sqlite_cli_scripts": {
+      "sqlite/sqlite_cli_scripts/LICENSE.md": 0,
+      "sqlite/sqlite_cli_scripts/dblwidth-a.sql": 0,
+      "sqlite/sqlite_cli_scripts/dotcmd01.sql": 0,
+      "sqlite/sqlite_cli_scripts/fptest01.sql": 0,
+      "sqlite/sqlite_cli_scripts/import01.sql": 0,
+      "sqlite/sqlite_cli_scripts/imposter1.sql": 0,
+      "sqlite/sqlite_cli_scripts/intck01.sql": 0,
+      "sqlite/sqlite_cli_scripts/modeA.sql": 0,
+      "sqlite/sqlite_cli_scripts/regexp1.sql": 0,
+      "sqlite/sqlite_cli_scripts/vt100-a.sql": 0,
+      "sqlite/sqlite_cli_scripts/wasm_000-mandelbrot.sql": 0,
+      "sqlite/sqlite_cli_scripts/wasm_001-sudoku.sql": 0
+    },
+    "sqlite/yii2_sqlite_schema": {
+      "sqlite/yii2_sqlite_schema/LICENSE.md": 0,
+      "sqlite/yii2_sqlite_schema/framework_caching_schema-sqlite.sql": 0,
+      "sqlite/yii2_sqlite_schema/framework_i18n_schema-sqlite.sql": 0,
+      "sqlite/yii2_sqlite_schema/framework_log_schema-sqlite.sql": 0,
+      "sqlite/yii2_sqlite_schema/framework_rbac_schema-sqlite.sql": 0,
+      "sqlite/yii2_sqlite_schema/framework_web_schema-sqlite.sql": 0,
+      "sqlite/yii2_sqlite_schema/tests_data_sqlite.sql": 0
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Mocks, Stubs & Skipped Tests"
+  ],
+  "shard": "sqlite"
+}

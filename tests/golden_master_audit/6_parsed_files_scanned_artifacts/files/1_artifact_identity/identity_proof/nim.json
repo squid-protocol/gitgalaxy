@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "nim": {
+      "nim/SOURCES.md": "Prose Extension (.md)"
+    },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/async.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/asyncfile.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/asyncfutures.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/asynchttpserver.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/asyncmacro.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/asyncnet.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/asyncstreams.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/base64.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/bitops.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/browsers.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/cgi.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_chains.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_critbits.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_deques.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_hashcommon.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_heapqueue.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_intsets.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_lists.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_rtarrays.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_sequtils.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_setimpl.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_sets.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_sharedlist.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_sharedtables.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/collections_tableimpl.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/colors.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/complex.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/concurrency_atomics.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/concurrency_cpuinfo.nim": "Single Indicator (Ext: .nim)",
+      "nim/nim_stdlib/copying.txt": "Prose Extension (.txt)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "nim"
+}

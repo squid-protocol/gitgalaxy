@@ -1,0 +1,351 @@
+{
+  "items": {
+    "cobol": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.48
+    },
+    "cobol/CICS-Cobol": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 5.3,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 57.84,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 44.73,
+        "tech_debt": 2.7,
+        "verification": 2.34
+      },
+      "file_count": 50,
+      "total_mass": 362.38
+    },
+    "cobol/Z-SMS-Gateway": {
+      "avg_exposures": {
+        "api_exposure": 0.66,
+        "churn": 0.0,
+        "cognitive_load": 59.69,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 60.01,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 99.73,
+        "tech_debt": 0.0,
+        "verification": 2.36
+      },
+      "file_count": 4,
+      "total_mass": 489.5
+    },
+    "cobol/aws-mainframe-modernization-carddemo": {
+      "avg_exposures": {
+        "api_exposure": 1.57,
+        "churn": 0.0,
+        "cognitive_load": 28.58,
+        "concurrency": 0.0,
+        "dead_code": 0.7,
+        "documentation": 18.67,
+        "safety_score": 27.7,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 48.0,
+        "state_flux": 38.56,
+        "tech_debt": 1.24,
+        "verification": 19.84
+      },
+      "file_count": 75,
+      "total_mass": 10182.67
+    },
+    "cobol/cash-account-cobol": {
+      "avg_exposures": {
+        "api_exposure": 0.82,
+        "churn": 0.0,
+        "cognitive_load": 30.4,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 33.33,
+        "safety_score": 22.25,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 33.33,
+        "tech_debt": 0.0,
+        "verification": 2.32
+      },
+      "file_count": 3,
+      "total_mass": 133.67
+    },
+    "cobol/che-che4z-lsp-for-cobol": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 9.97,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 30.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 1.38
+      },
+      "file_count": 5,
+      "total_mass": 24.51
+    },
+    "cobol/che-che4z_lsp_project_fixtures": {
+      "avg_exposures": {
+        "api_exposure": 0.24,
+        "churn": 0.0,
+        "cognitive_load": 5.34,
+        "concurrency": 0.0,
+        "dead_code": 3.28,
+        "documentation": 38.57,
+        "safety_score": 33.77,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 49.29,
+        "state_flux": 31.89,
+        "tech_debt": 11.34,
+        "verification": 1.7
+      },
+      "file_count": 70,
+      "total_mass": 612.53
+    },
+    "cobol/che-che4z_nist_ccvs85": {
+      "avg_exposures": {
+        "api_exposure": 0.51,
+        "churn": 0.0,
+        "cognitive_load": 66.19,
+        "concurrency": 0.0,
+        "dead_code": 2.87,
+        "documentation": 49.34,
+        "safety_score": 71.48,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 49.67,
+        "state_flux": 82.92,
+        "tech_debt": 88.93,
+        "verification": 57.37
+      },
+      "file_count": 151,
+      "total_mass": 46987.34
+    },
+    "cobol/cics-banking-sample-application-cbsa": {
+      "avg_exposures": {
+        "api_exposure": 8.6,
+        "churn": 0.0,
+        "cognitive_load": 37.8,
+        "concurrency": 6.55,
+        "dead_code": 0.69,
+        "documentation": 45.45,
+        "safety_score": 28.95,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 41.4,
+        "tech_debt": 12.17,
+        "verification": 22.32
+      },
+      "file_count": 66,
+      "total_mass": 9606.97
+    },
+    "cobol/cics-genapp": {
+      "avg_exposures": {
+        "api_exposure": 1.48,
+        "churn": 0.0,
+        "cognitive_load": 58.35,
+        "concurrency": 3.07,
+        "dead_code": 0.15,
+        "documentation": 34.44,
+        "safety_score": 45.22,
+        "secrets_risk": 2.2,
+        "spec_match": 0.0,
+        "stability": 48.89,
+        "state_flux": 66.98,
+        "tech_debt": 10.51,
+        "verification": 5.47
+      },
+      "file_count": 45,
+      "total_mass": 3255.36
+    },
+    "cobol/cics-java-jcics-samples": {
+      "avg_exposures": {
+        "api_exposure": 1.45,
+        "churn": 0.0,
+        "cognitive_load": 65.26,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 53.07,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 87.77,
+        "tech_debt": 13.37,
+        "verification": 2.35
+      },
+      "file_count": 2,
+      "total_mass": 50.68
+    },
+    "cobol/cobol-check": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 12.57,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 35.56,
+        "safety_score": 19.29,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 25.82,
+        "tech_debt": 23.14,
+        "verification": 2.21
+      },
+      "file_count": 45,
+      "total_mass": 925.48
+    },
+    "cobol/cobol-programming-course": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 42.56,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 60.58,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 99.14,
+        "tech_debt": 15.99,
+        "verification": 2.37
+      },
+      "file_count": 7,
+      "total_mass": 337.54
+    },
+    "cobol/cobrix": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 2.14,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.3
+      },
+      "file_count": 31,
+      "total_mass": 419.31
+    },
+    "cobol/gnucobol": {
+      "avg_exposures": {
+        "api_exposure": 0.28,
+        "churn": 0.0,
+        "cognitive_load": 11.52,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 44.44,
+        "safety_score": 27.06,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 44.44,
+        "state_flux": 33.16,
+        "tech_debt": 0.0,
+        "verification": 2.06
+      },
+      "file_count": 9,
+      "total_mass": 313.02
+    },
+    "cobol/gnucobol_internals": {
+      "avg_exposures": {
+        "api_exposure": 5.02,
+        "churn": 0.0,
+        "cognitive_load": 56.99,
+        "concurrency": 0.0,
+        "dead_code": 0.69,
+        "documentation": 70.8,
+        "safety_score": 52.42,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 42.86,
+        "state_flux": 71.43,
+        "tech_debt": 13.49,
+        "verification": 57.47
+      },
+      "file_count": 7,
+      "total_mass": 37032.9
+    },
+    "cobol/zECS": {
+      "avg_exposures": {
+        "api_exposure": 1.17,
+        "churn": 0.0,
+        "cognitive_load": 50.38,
+        "concurrency": 27.49,
+        "dead_code": 0.0,
+        "documentation": 66.67,
+        "safety_score": 42.5,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 59.09,
+        "tech_debt": 2.79,
+        "verification": 28.23
+      },
+      "file_count": 6,
+      "total_mass": 520.58
+    },
+    "cobol/zopeneditor-sample": {
+      "avg_exposures": {
+        "api_exposure": 0.34,
+        "churn": 0.0,
+        "cognitive_load": 17.2,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 25.0,
+        "safety_score": 18.55,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 25.0,
+        "tech_debt": 1.06,
+        "verification": 12.03
+      },
+      "file_count": 8,
+      "total_mass": 399.74
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "cobol"
+}

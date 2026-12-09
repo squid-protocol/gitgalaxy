@@ -1,0 +1,23 @@
+{
+  "items": {
+    "makefile/SOURCES.md": "ff111c6ac112",
+    "makefile/cosmopolitan_build_mk/ctl_BUILD.mk": "5fa54bdf7dc6",
+    "makefile/cosmopolitan_build_mk/examples_BUILD.mk": "5e2e7a99d612",
+    "makefile/cosmopolitan_build_mk/net_BUILD.mk": "9d4626ab3c51",
+    "makefile/cosmopolitan_build_mk/test_BUILD.mk": "7d9a83d3ee2e",
+    "makefile/cosmopolitan_build_mk/third_party_BUILD.mk": "97cc048e7f3e",
+    "makefile/cosmopolitan_build_mk/tool_BUILD.mk": "e3df0eddcc46",
+    "makefile/freebsd/Makefile": "face4c161188",
+    "makefile/micropython_make/extmod_extmod.mk": "668cdacbb57a",
+    "makefile/micropython_make/py_dynruntime.mk": "e9341e758648",
+    "makefile/micropython_make/py_mkenv.mk": "6a80e1520666",
+    "makefile/micropython_make/py_mkrules.mk": "668026f51f3f",
+    "makefile/micropython_make/py_py.mk": "51512322666f"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "makefile"
+}

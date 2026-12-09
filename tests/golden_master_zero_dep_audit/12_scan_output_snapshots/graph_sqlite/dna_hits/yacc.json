@@ -1,0 +1,34 @@
+{
+  "items": {
+    "yacc/SOURCES.md": "ff111c6ac112",
+    "yacc/freebsd/config.y": "ff13304bf71c",
+    "yacc/freebsd/jailparse.y": "ce6185f1b201",
+    "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "0e5f59993aa4",
+    "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "ae6e8fb3082b",
+    "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "2d8572359534",
+    "yacc/freebsd_yacc_lex/sbin_devd_token.l": "9d69b3cc85fa",
+    "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "8b322d22267e",
+    "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "7d88168cac85",
+    "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "a9f8b4e47f4d",
+    "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "3adb88ff648b",
+    "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "d6b76f9f2c5a",
+    "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "4fc45ab3b251",
+    "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "883f7fe0701d",
+    "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "b6dfc220a4a6",
+    "yacc/gnucobol_cobc/cobc_pplex.l": "fe77c3a31998",
+    "yacc/gnucobol_cobc/cobc_ppparse.y": "e5e666e9cad8",
+    "yacc/gnucobol_cobc/cobc_scanner.l": "16ed0a1a6d8a",
+    "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": "0423cc596a84",
+    "yacc/prometheus_goyacc/model_textparse_promlex.l": "ba6668f9f5c1",
+    "yacc/prometheus_goyacc/promql_parser_generated_parser.y": "38b7486bbf91",
+    "yacc/sqlite_lemon/LICENSE.md": "2ac38d45a381",
+    "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "ecd7966faba6",
+    "yacc/sqlite_lemon/test_lemon-test01.y": "54c0ed3a5c40"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "yacc"
+}

@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "objective-c": {
+      "objective-c/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "objective-c/afnetworking": {
+      "objective-c/afnetworking/AFNetworking_AFHTTPSessionManager.m": "Type Conversions Files",
+      "objective-c/afnetworking/AFNetworking_AFNetworkReachabilityManager.m": "Type Conversions Files",
+      "objective-c/afnetworking/AFNetworking_AFSecurityPolicy.m": "Type Conversions Files",
+      "objective-c/afnetworking/AFNetworking_AFURLRequestSerialization.m": "Type Conversions Files",
+      "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": "Type Conversions Files",
+      "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m": "Type Conversions Files",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFAutoPurgingImageCache.m": "Type Conversions Files",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFImageDownloader.m": "Type Conversions Files",
+      "objective-c/afnetworking/UIKit_AFNetworking_AFNetworkActivityIndicatorManager.m": "Type Conversions Files",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIActivityIndicatorView_AFNetworking.m": "Type Conversions Files",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIButton_AFNetworking.m": "Type Conversions Files",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIImageView_AFNetworking.m": "Type Conversions Files",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIProgressView_AFNetworking.m": "Type Conversions Files",
+      "objective-c/afnetworking/UIKit_AFNetworking_UIRefreshControl_AFNetworking.m": "Type Conversions Files",
+      "objective-c/afnetworking/UIKit_AFNetworking_WKWebView_AFNetworking.m": "Large Core Modules (3)"
+    },
+    "objective-c/godot_ios": {
+      "objective-c/godot_ios/LICENSE.txt": "Data / Markup / Trivial",
+      "objective-c/godot_ios/device_metrics.mm": "Large Core Modules",
+      "objective-c/godot_ios/display_layer_ios.mm": "Large Core Modules",
+      "objective-c/godot_ios/display_server_ios.mm": "Large Core Modules (3)",
+      "objective-c/godot_ios/godot_view_ios.mm": "Compute Cores Files",
+      "objective-c/godot_ios/main_ios.mm": "Large Core Modules",
+      "objective-c/godot_ios/os_ios.mm": "Declarative / Non-Code"
+    },
+    "objective-c/tensorflow_lite_objc": {
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_AppDelegate.m": "Data / Markup / Trivial",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_ViewController.m": "Large Core Modules",
+      "objective-c/tensorflow_lite_objc/apps_TestApp_TestApp_main.m": "Data / Markup / Trivial",
+      "objective-c/tensorflow_lite_objc/sources_TFLCommonUtil.mm": "Compute Cores Files",
+      "objective-c/tensorflow_lite_objc/sources_TFLCoreMLDelegate.m": "Large Core Modules (3)",
+      "objective-c/tensorflow_lite_objc/sources_TFLDelegate.m": "Data / Markup / Trivial",
+      "objective-c/tensorflow_lite_objc/sources_TFLErrorUtil.m": "Type Conversions Files",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreter.mm": "Type Conversions Files",
+      "objective-c/tensorflow_lite_objc/sources_TFLInterpreterOptions.m": "Type Conversions Files",
+      "objective-c/tensorflow_lite_objc/sources_TFLMetalDelegate.m": "Type Conversions Files"
+    },
+    "objective-c/worldwideweb": {
+      "objective-c/worldwideweb/Anchor.m": "Large Core Modules (3)",
+      "objective-c/worldwideweb/HText.c": "Parameter Forwarders Files",
+      "objective-c/worldwideweb/HyperManager.m": "Large Core Modules (3)",
+      "objective-c/worldwideweb/HyperText.h": "Type Conversions Files",
+      "objective-c/worldwideweb/HyperText.m": "Large Core Modules (3)",
+      "objective-c/worldwideweb/TcpAccess.m": "Large Core Modules (3)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "objective-c"
+}

@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": {
+        "build@19": 9e-06
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "PageRank"
+  ],
+  "shard": "nix"
+}

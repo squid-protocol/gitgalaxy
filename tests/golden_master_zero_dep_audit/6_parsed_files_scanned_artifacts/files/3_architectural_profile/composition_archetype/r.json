@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "r": {
+      "r/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "r/dplyr_package": {
+      "r/dplyr_package/LICENSE.md": "Data / Markup / Trivial",
+      "r/dplyr_package/across.R": "Large Core Modules (3)",
+      "r/dplyr_package/all-equal.R": "Many-Argument Workhorses Files",
+      "r/dplyr_package/arrange.R": "Large Core Modules (3)",
+      "r/dplyr_package/bind-cols.R": "Compute Cores Files",
+      "r/dplyr_package/bind-rows.R": "Compute Cores Files",
+      "r/dplyr_package/by.R": "Parameter Forwarders Files",
+      "r/dplyr_package/case-match.R": "Many-Argument Workhorses Files",
+      "r/dplyr_package/case-when.R": "Many-Argument Workhorses Files",
+      "r/dplyr_package/coalesce.R": "Many-Argument Workhorses Files",
+      "r/dplyr_package/colwise-arrange.R": "Many-Argument Workhorses Files",
+      "r/dplyr_package/colwise-distinct.R": "Many-Argument Workhorses Files",
+      "r/dplyr_package/colwise-filter.R": "Large Core Modules (3)",
+      "r/dplyr_package/colwise-funs.R": "Large Core Modules (3)",
+      "r/dplyr_package/colwise-group-by.R": "Many-Argument Workhorses Files",
+      "r/dplyr_package/colwise-mutate.R": "Many-Argument Workhorses Files"
+    },
+    "r/rlang_package": {
+      "r/rlang_package/LICENSE.md": "Data / Markup / Trivial",
+      "r/rlang_package/aaa-topics.R": "Large Core Modules (2)",
+      "r/rlang_package/aaa.R": "Parameter Forwarders Files",
+      "r/rlang_package/arg.R": "Large Core Modules (3)",
+      "r/rlang_package/attr.R": "Parameter Forwarders Files",
+      "r/rlang_package/bytes.R": "Large Core Modules (3)",
+      "r/rlang_package/c-lib.R": "Parameter Forwarders Files",
+      "r/rlang_package/call.R": "Large Core Modules (3)",
+      "r/rlang_package/cnd-abort.R": "Large Core Modules (3)",
+      "r/rlang_package/cnd-entrace.R": "Large Core Modules (3)",
+      "r/rlang_package/cnd-handlers.R": "Large Core Modules (3)",
+      "r/rlang_package/cnd-last.R": "Parameter Forwarders Files",
+      "r/rlang_package/cnd-message.R": "Parameter Forwarders Files",
+      "r/rlang_package/cnd-signal.R": "Large Core Modules (3)",
+      "r/rlang_package/cnd.R": "Large Core Modules (3)",
+      "r/rlang_package/deparse.R": "Large Core Modules (3)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "r"
+}

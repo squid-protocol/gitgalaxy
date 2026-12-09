@@ -1,0 +1,25 @@
+{
+  "items": {
+    "nix/SOURCES.md": "67ab79ab1609",
+    "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": "4a0bffd44add",
+    "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": "1864fa388afc",
+    "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": "871d85b6551d",
+    "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": "531a000e4bf2",
+    "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": "b97867eabbc8",
+    "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": "4380eb061cc6",
+    "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": "8b50be40a4b6",
+    "nix/bun/LICENSE.md": "d9dc81842f72",
+    "nix/bun/flake.nix": "1f2678a92ae3",
+    "nix/bun/shell.nix": "690887a99953",
+    "nix/ghostty/build.zig": "fc5a9039496e",
+    "nix/ghostty/default.nix": "9e3ade4f146f",
+    "nix/ghostty/flake.nix": "926ec3c93170",
+    "nix/ghostty/shell.nix": "4539d8585de4"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "nix"
+}

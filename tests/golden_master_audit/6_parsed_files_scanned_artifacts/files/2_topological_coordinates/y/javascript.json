@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "javascript": {
+      "javascript/SOURCES.md": 209.11
+    },
+    "javascript/cesium_particle_emitters": {
+      "javascript/cesium_particle_emitters/CircleEmitter.js": -76.94,
+      "javascript/cesium_particle_emitters/LICENSE.md": -82.25
+    },
+    "javascript/javascript_algorithms_bits": {
+      "javascript/javascript_algorithms_bits/fullAdder.js": -147.08
+    },
+    "javascript/jquery": {
+      "javascript/jquery/LICENSE.txt": 206.99,
+      "javascript/jquery/ajax.js": 187.58,
+      "javascript/jquery/buildFragment.js": 202.37,
+      "javascript/jquery/core.js": 206.19,
+      "javascript/jquery/css.js": 212.66,
+      "javascript/jquery/deferred.js": 245.8,
+      "javascript/jquery/event.js": 225.57,
+      "javascript/jquery/tokenize.js": 155.8
+    },
+    "javascript/node_tls_security_tests": {
+      "javascript/node_tls_security_tests/regexp-unicode-sets.js": 275.21,
+      "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": 287.87,
+      "javascript/node_tls_security_tests/test-fs-lchown.js": 224.88,
+      "javascript/node_tls_security_tests/test-https-host-headers.js": 251.95,
+      "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": 232.35,
+      "javascript/node_tls_security_tests/test-tls-psk-server.js": 194.34,
+      "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": 218.29
+    },
+    "javascript/react": {
+      "javascript/react/BabelPlugin.ts": -249.32,
+      "javascript/react/ReactFiberBeginWork.js": -96.58,
+      "javascript/react/ReactFiberWorkLoop.js": -175.26,
+      "javascript/react/ReactFlightServer.js": -49.48,
+      "javascript/react/ReactSymbols.js": 11.21,
+      "javascript/react/build.js": 33.88
+    },
+    "javascript/react_error_codes": {
+      "javascript/react_error_codes/extract-errors.js": 224.07
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": -162.44,
+      "javascript/threejs/Editor.js": -11.31,
+      "javascript/threejs/GLTFLoader.js": -115.06,
+      "javascript/threejs/Matrix4.js": -77.0,
+      "javascript/threejs/Nodes.js": -90.15,
+      "javascript/threejs/WebGLProgram.js": -88.15,
+      "javascript/threejs/WebGLRenderer.js": -55.44
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "Y"
+  ],
+  "shard": "javascript"
+}

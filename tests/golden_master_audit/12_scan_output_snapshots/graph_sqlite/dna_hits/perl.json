@@ -1,0 +1,35 @@
+{
+  "items": {
+    "perl/SOURCES.md": "ff111c6ac112",
+    "perl/ack3_tests/file-permission.t": "0bef6eef8d42",
+    "perl/bugzilla/Auth.pm": "c3239c12d302",
+    "perl/bugzilla/Bug.pm": "bf594460d989",
+    "perl/bugzilla/CGI.pm": "d0135560736f",
+    "perl/bugzilla/DB.pm": "c4a9b227ad9e",
+    "perl/bugzilla/Requirements.pm": "c1dce402c82a",
+    "perl/exiftool/ExifTool.pm": "3bef12a2dc0b",
+    "perl/exiftool/META.json": "a58bcaf88cae",
+    "perl/exiftool/Makefile.PL": "bd758aa0aae7",
+    "perl/exiftool/RandomAccess.pm": "d84c100a27d5",
+    "perl/exiftool/exiftool": "1003ebb8d190",
+    "perl/mojo/IOLoop.pm": "efc560d86d68",
+    "perl/mojo/Makefile.PL": "cdb25c6beb53",
+    "perl/mojo/Promise.pm": "0b5110746bb0",
+    "perl/mojo/Template.pm": "9391790e256a",
+    "perl/mojo/WebSocket.pm": "c92b1b4b88a2",
+    "perl/spamassassin/AsyncLoop.pm": "2d5023876ba1",
+    "perl/spamassassin/Bayes.pm": "d80bc3a6f600",
+    "perl/spamassassin/HTML.pm": "aa2db8d80302",
+    "perl/spamassassin/Makefile.PL": "ab09af4daece",
+    "perl/spamassassin/Message.pm": "b25c7ddac54f",
+    "perl/spamassassin/Parser.pm": "ce9807bbbc83",
+    "perl/spamassassin/PerMsgStatus.pm": "27d4672065ed",
+    "perl/spamassassin/SpamAssassin.pm": "2a035feb4f70"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "perl"
+}

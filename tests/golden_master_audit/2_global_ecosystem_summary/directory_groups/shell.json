@@ -1,0 +1,294 @@
+{
+  "items": {
+    "shell": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.02
+    },
+    "shell/ansible": {
+      "avg_exposures": {
+        "api_exposure": 1.3,
+        "churn": 0.0,
+        "cognitive_load": 9.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 9.52,
+        "safety_score": 26.49,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.62,
+        "state_flux": 30.71,
+        "tech_debt": 7.37,
+        "verification": 9.62
+      },
+      "file_count": 21,
+      "total_mass": 386.86
+    },
+    "shell/brew": {
+      "avg_exposures": {
+        "api_exposure": 4.57,
+        "churn": 0.0,
+        "cognitive_load": 34.59,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 75.51,
+        "safety_score": 34.77,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 44.44,
+        "state_flux": 55.53,
+        "tech_debt": 19.89,
+        "verification": 28.02
+      },
+      "file_count": 9,
+      "total_mass": 1912.98
+    },
+    "shell/curl": {
+      "avg_exposures": {
+        "api_exposure": 1.32,
+        "churn": 0.0,
+        "cognitive_load": 35.6,
+        "concurrency": 2.46,
+        "dead_code": 0.24,
+        "documentation": 26.09,
+        "safety_score": 46.52,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.83,
+        "state_flux": 59.11,
+        "tech_debt": 7.25,
+        "verification": 9.06
+      },
+      "file_count": 23,
+      "total_mass": 1488.24
+    },
+    "shell/darwin-xnu": {
+      "avg_exposures": {
+        "api_exposure": 0.14,
+        "churn": 0.0,
+        "cognitive_load": 38.55,
+        "concurrency": 0.0,
+        "dead_code": 0.69,
+        "documentation": 36.84,
+        "safety_score": 69.91,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 84.25,
+        "tech_debt": 1.07,
+        "verification": 22.82
+      },
+      "file_count": 19,
+      "total_mass": 1825.76
+    },
+    "shell/freebsd-src": {
+      "avg_exposures": {
+        "api_exposure": 1.02,
+        "churn": 0.0,
+        "cognitive_load": 21.08,
+        "concurrency": 13.72,
+        "dead_code": 0.18,
+        "documentation": 82.76,
+        "safety_score": 53.57,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 48.28,
+        "state_flux": 47.67,
+        "tech_debt": 67.38,
+        "verification": 3.26
+      },
+      "file_count": 29,
+      "total_mass": 1802.96
+    },
+    "shell/freebsd_sysbuild": {
+      "avg_exposures": {
+        "api_exposure": 1.06,
+        "churn": 0.0,
+        "cognitive_load": 31.21,
+        "concurrency": 0.0,
+        "dead_code": 3.46,
+        "documentation": 50.0,
+        "safety_score": 41.87,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 25.0,
+        "state_flux": 50.0,
+        "tech_debt": 0.0,
+        "verification": 40.0
+      },
+      "file_count": 2,
+      "total_mass": 355.6
+    },
+    "shell/haiku": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 25.68,
+        "concurrency": 4.99,
+        "dead_code": 1.61,
+        "documentation": 15.79,
+        "safety_score": 64.65,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.83,
+        "state_flux": 72.76,
+        "tech_debt": 3.5,
+        "verification": 2.27
+      },
+      "file_count": 23,
+      "total_mass": 659.6
+    },
+    "shell/illumos-gate": {
+      "avg_exposures": {
+        "api_exposure": 0.4,
+        "churn": 0.0,
+        "cognitive_load": 28.02,
+        "concurrency": 0.69,
+        "dead_code": 0.92,
+        "documentation": 24.0,
+        "safety_score": 65.66,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 65.15,
+        "tech_debt": 0.0,
+        "verification": 8.62
+      },
+      "file_count": 25,
+      "total_mass": 937.68
+    },
+    "shell/kubernetes": {
+      "avg_exposures": {
+        "api_exposure": 1.55,
+        "churn": 0.0,
+        "cognitive_load": 28.07,
+        "concurrency": 16.44,
+        "dead_code": 0.0,
+        "documentation": 47.75,
+        "safety_score": 49.6,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 71.73,
+        "tech_debt": 28.96,
+        "verification": 11.0
+      },
+      "file_count": 27,
+      "total_mass": 3396.84
+    },
+    "shell/linux": {
+      "avg_exposures": {
+        "api_exposure": 0.14,
+        "churn": 0.0,
+        "cognitive_load": 17.78,
+        "concurrency": 0.95,
+        "dead_code": 0.0,
+        "documentation": 13.04,
+        "safety_score": 63.03,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 47.83,
+        "state_flux": 51.08,
+        "tech_debt": 0.0,
+        "verification": 5.66
+      },
+      "file_count": 23,
+      "total_mass": 586.0
+    },
+    "shell/moby": {
+      "avg_exposures": {
+        "api_exposure": 0.9,
+        "churn": 0.0,
+        "cognitive_load": 43.51,
+        "concurrency": 10.79,
+        "dead_code": 0.34,
+        "documentation": 50.0,
+        "safety_score": 58.25,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 69.45,
+        "tech_debt": 11.8,
+        "verification": 21.79
+      },
+      "file_count": 16,
+      "total_mass": 1278.18
+    },
+    "shell/reactos": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 24.75,
+        "concurrency": 0.0,
+        "dead_code": 1.27,
+        "documentation": 26.67,
+        "safety_score": 48.29,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.67,
+        "state_flux": 58.78,
+        "tech_debt": 3.73,
+        "verification": 2.07
+      },
+      "file_count": 15,
+      "total_mass": 393.14
+    },
+    "shell/serenity": {
+      "avg_exposures": {
+        "api_exposure": 1.07,
+        "churn": 0.0,
+        "cognitive_load": 13.25,
+        "concurrency": 5.34,
+        "dead_code": 0.0,
+        "documentation": 66.67,
+        "safety_score": 58.86,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 89.48,
+        "tech_debt": 42.73,
+        "verification": 2.35
+      },
+      "file_count": 24,
+      "total_mass": 514.46
+    },
+    "shell/sqlite": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 23.16,
+        "concurrency": 0.0,
+        "dead_code": 2.45,
+        "documentation": 3.57,
+        "safety_score": 47.58,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 46.43,
+        "state_flux": 42.26,
+        "tech_debt": 0.0,
+        "verification": 7.75
+      },
+      "file_count": 14,
+      "total_mass": 340.42
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "shell"
+}

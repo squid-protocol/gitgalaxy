@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": "Parameter Forwarders Files",
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "Large Core Modules (3)",
+      "solidity/openzeppelin/ERC2771Forwarder.sol": "Large Core Modules (2)",
+      "solidity/openzeppelin/Governor.sol": "Large Core Modules (3)",
+      "solidity/openzeppelin/Proxy.sol": "Encapsulated Accessors Files",
+      "solidity/openzeppelin/ReentrancyGuard.sol": "Encapsulated Accessors Files",
+      "solidity/openzeppelin/StorageSlot.sol": "Encapsulated Accessors Files"
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "Parameter Forwarders Files",
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "Parameter Forwarders Files",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "Parameter Forwarders Files",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "Encapsulated Accessors Files",
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "Data / Markup / Trivial",
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "Parameter Forwarders Files",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "Type Conversions Files",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "Parameter Forwarders Files",
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "Data / Markup / Trivial",
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "Encapsulated Accessors Files"
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": "Data / Markup / Trivial",
+      "solidity/solady_utils/src_Milady.sol": "Declarative / Non-Code",
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": "Encapsulated Accessors Files",
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": "Large Core Modules (2)",
+      "solidity/solady_utils/src_utils_Base58.sol": "Compute Cores Files",
+      "solidity/solady_utils/src_utils_ECDSA.sol": "Encapsulated Accessors Files",
+      "solidity/solady_utils/src_utils_Initializable.sol": "Encapsulated Accessors Files",
+      "solidity/solady_utils/src_utils_LibRLP.sol": "Encapsulated Accessors Files",
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "Encapsulated Accessors Files",
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": "Encapsulated Accessors Files",
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": "Encapsulated Accessors Files",
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "State Mutators Files"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "solidity"
+}

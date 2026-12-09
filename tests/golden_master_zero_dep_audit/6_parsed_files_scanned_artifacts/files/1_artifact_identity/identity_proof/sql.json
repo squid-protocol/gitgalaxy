@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "sql": {
+      "sql/SOURCES.md": "Prose Extension (.md)"
+    },
+    "sql/baseline": {
+      "sql/baseline/schema.php": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "sql/mediawiki_mysql": {
+      "sql/mediawiki_mysql/COPYING": "Metadata Anchor (COPYING)",
+      "sql/mediawiki_mysql/blobs.sql": "Ecosystem Consensus Lock (75% Local Dominance)"
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/COPYING": "Metadata Anchor (COPYING)",
+      "sql/mediawiki_postgresql/tables.sql": "Single Indicator (Internal Signature)"
+    },
+    "sql/spamassassin_mysql": {
+      "sql/spamassassin_mysql/NOTICE": "Metadata Anchor (NOTICE)",
+      "sql/spamassassin_mysql/neural_mysql.sql": "Ecosystem Consensus Lock (75% Local Dominance)"
+    },
+    "sql/sqlite": {
+      "sql/sqlite/000-mandelbrot.sql": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "sql/sqlite/001-sudoku.sql": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "sql/sqlite/LICENSE.md": "Prose Extension (.md)",
+      "sql/sqlite/dotcmd01.sql": "Single Indicator (Shebang)"
+    },
+    "sql/sqlmap_postgresql": {
+      "sql/sqlmap_postgresql/dns_request.sql": "Single Indicator (Internal Signature)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "sql"
+}

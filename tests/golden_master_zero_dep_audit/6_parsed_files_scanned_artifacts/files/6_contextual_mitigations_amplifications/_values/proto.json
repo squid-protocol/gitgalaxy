@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "proto": {
+      "proto/SOURCES.md": "None Detected"
+    },
+    "proto/tensorflow/framework": {
+      "proto/tensorflow/framework/dataset.proto": "None Detected",
+      "proto/tensorflow/framework/graph.proto": "None Detected",
+      "proto/tensorflow/framework/tensor.proto": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "proto"
+}

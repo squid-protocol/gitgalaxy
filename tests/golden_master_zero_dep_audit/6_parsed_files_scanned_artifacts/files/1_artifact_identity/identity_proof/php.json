@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "php": {
+      "php/SOURCES.md": "Prose Extension (.md)"
+    },
+    "php/guzzle": {
+      "php/guzzle/Client.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/guzzle/CurlFactory.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/guzzle/CurlMultiHandler.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/guzzle/Middleware.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/guzzle/Pool.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/guzzle/RequestException.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/guzzle/StreamHandler.php": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "php/laravel_core": {
+      "php/laravel_core/Application.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/laravel_core/BladeCompiler.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/laravel_core/Collection.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/laravel_core/Container.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/laravel_core/Facade.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/laravel_core/LICENSE.md": "Prose Extension (.md)",
+      "php/laravel_core/Model.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/laravel_core/Router.php": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "php/laravel_validation_rules": {
+      "php/laravel_validation_rules/Can.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/laravel_validation_rules/LICENSE.md": "Prose Extension (.md)"
+    },
+    "php/magento2": {
+      "php/magento2/AbstractBlock.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/magento2/AbstractModel.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/magento2/Application.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/magento2/Http.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/magento2/Interceptor.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/magento2/LICENSE.txt": "Prose Extension (.txt)",
+      "php/magento2/Mysql.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/magento2/ObjectManager.php": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "php/symfony": {
+      "php/symfony/Application.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/symfony/ContainerBuilder.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/symfony/EventDispatcher.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/symfony/HttpKernel.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/symfony/Parser.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/symfony/Request.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/symfony/Router.php": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "php/symfony_emoji_data": {
+      "php/symfony_emoji_data/emoji-ccp.php": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "php/wordpress": {
+      "php/wordpress/admin-ajax.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/wordpress/class-wp-query.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/wordpress/formatting.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/wordpress/functions.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/wordpress/license.txt": "Prose Extension (.txt)",
+      "php/wordpress/plugin.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/wordpress/wp-login.php": "Absolute Consensus (Ext + Internal Signature)",
+      "php/wordpress/wp-settings.php": "Absolute Consensus (Ext + Internal Signature)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "php"
+}

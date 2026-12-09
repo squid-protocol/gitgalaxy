@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "fsharp": {
+      "fsharp/SOURCES.md": 0
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Auth.fs": 2,
+      "fsharp/giraffe_web/ComputationExpressions.fs": 0,
+      "fsharp/giraffe_web/Core.fs": 1,
+      "fsharp/giraffe_web/Csrf.fs": 3,
+      "fsharp/giraffe_web/DateTimeExtensions.fs": 6,
+      "fsharp/giraffe_web/EndpointRouting.fs": 8,
+      "fsharp/giraffe_web/FormatExpressions.fs": 0,
+      "fsharp/giraffe_web/Helpers.fs": 1,
+      "fsharp/giraffe_web/HttpContextExtensions.fs": 39,
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": 1,
+      "fsharp/giraffe_web/Json.fs": 1,
+      "fsharp/giraffe_web/Middleware.fs": 6,
+      "fsharp/giraffe_web/ModelParser.fs": 0,
+      "fsharp/giraffe_web/ModelValidation.fs": 1,
+      "fsharp/giraffe_web/Negotiation.fs": 4,
+      "fsharp/giraffe_web/Preconditional.fs": 5,
+      "fsharp/giraffe_web/RequestLimitation.fs": 1,
+      "fsharp/giraffe_web/ResponseCaching.fs": 1,
+      "fsharp/giraffe_web/Routing.fs": 3,
+      "fsharp/giraffe_web/ShortGuid.fs": 2,
+      "fsharp/giraffe_web/Streaming.fs": 6,
+      "fsharp/giraffe_web/Xml.fs": 2
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Decorators, Annotations & Attributes"
+  ],
+  "shard": "fsharp"
+}

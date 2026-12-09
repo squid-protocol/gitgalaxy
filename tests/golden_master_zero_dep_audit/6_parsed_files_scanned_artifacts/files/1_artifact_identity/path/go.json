@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "go": {
+      "go/SOURCES.md": "go/SOURCES.md"
+    },
+    "go/core": {
+      "go/core/PATENTS": "go/core/PATENTS",
+      "go/core/main.go": "go/core/main.go",
+      "go/core/mgc.go": "go/core/mgc.go",
+      "go/core/mutex.go": "go/core/mutex.go",
+      "go/core/proc.go": "go/core/proc.go",
+      "go/core/server.go": "go/core/server.go",
+      "go/core/syscall_linux.go": "go/core/syscall_linux.go",
+      "go/core/value.go": "go/core/value.go"
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": "go/go_runtime_rand/rand.go"
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": "go/kubernetes/csi_plugin.go",
+      "go/kubernetes/generic.go": "go/kubernetes/generic.go",
+      "go/kubernetes/kubelet.go": "go/kubernetes/kubelet.go",
+      "go/kubernetes/options.go": "go/kubernetes/options.go",
+      "go/kubernetes/proxier.go": "go/kubernetes/proxier.go",
+      "go/kubernetes/replica_set.go": "go/kubernetes/replica_set.go",
+      "go/kubernetes/scheduler.go": "go/kubernetes/scheduler.go"
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "go/kubernetes_kubectl_tls/create_secret_tls_test.go"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "go"
+}

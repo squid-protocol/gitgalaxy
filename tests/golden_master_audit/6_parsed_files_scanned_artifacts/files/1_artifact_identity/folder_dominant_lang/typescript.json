@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "typescript": {
+      "typescript/SOURCES.md": "markdown"
+    },
+    "typescript/angular_zonejs_mocha": {
+      "typescript/angular_zonejs_mocha/mocha.ts": "typescript"
+    },
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/asconfig.json": "typescript",
+      "typescript/assemblyscript/ast.ts": "typescript",
+      "typescript/assemblyscript/builtins.ts": "typescript",
+      "typescript/assemblyscript/compiler.ts": "typescript",
+      "typescript/assemblyscript/package.json": "typescript",
+      "typescript/assemblyscript/parser.ts": "typescript"
+    },
+    "typescript/effect_ai_anthropic": {
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "typescript"
+    },
+    "typescript/excalibur_math": {
+      "typescript/excalibur_math/LICENSE.md": "typescript",
+      "typescript/excalibur_math/collision_colliders_separating-axis.ts": "typescript",
+      "typescript/excalibur_math/math_ray.ts": "typescript"
+    },
+    "typescript/excalidraw_text_wrapping": {
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": "typescript"
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": "typescript",
+      "typescript/fp-ts/HKT.ts": "typescript",
+      "typescript/fp-ts/TaskEither.ts": "typescript",
+      "typescript/fp-ts/package.json": "typescript",
+      "typescript/fp-ts/pipeable.ts": "typescript"
+    },
+    "typescript/nx_util_ai": {
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": "typescript",
+      "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": "typescript"
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": "typescript"
+    },
+    "typescript/playwright": {
+      "typescript/playwright/NOTICE": "typescript",
+      "typescript/playwright/README.md": "typescript",
+      "typescript/playwright/SECURITY.md": "typescript",
+      "typescript/playwright/SUPPORT.md": "typescript",
+      "typescript/playwright/api.ts": "typescript",
+      "typescript/playwright/bidiConnection.ts": "typescript",
+      "typescript/playwright/connection.ts": "typescript",
+      "typescript/playwright/crConnection.ts": "typescript",
+      "typescript/playwright/dispatcher.ts": "typescript",
+      "typescript/playwright/frames.ts": "typescript",
+      "typescript/playwright/protocol.ts": "typescript"
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/LICENSE.txt": "typescript",
+      "typescript/typescript_compiler/binder.ts": "typescript",
+      "typescript/typescript_compiler/checker.ts": "typescript",
+      "typescript/typescript_compiler/emitter.ts": "typescript",
+      "typescript/typescript_compiler/package.json": "typescript",
+      "typescript/typescript_compiler/parser.ts": "typescript",
+      "typescript/typescript_compiler/types.ts": "typescript"
+    },
+    "typescript/vscode": {
+      "typescript/vscode/LICENSE.txt": "typescript",
+      "typescript/vscode/async.ts": "typescript",
+      "typescript/vscode/codeEditorWidget.ts": "typescript",
+      "typescript/vscode/eslint.config.js": "typescript",
+      "typescript/vscode/extHost.api.impl.ts": "typescript",
+      "typescript/vscode/gulpfile.vscode.ts": "typescript",
+      "typescript/vscode/instantiationService.ts": "typescript",
+      "typescript/vscode/ipc.ts": "typescript",
+      "typescript/vscode/lifecycle.ts": "typescript",
+      "typescript/vscode/package.json": "typescript",
+      "typescript/vscode/vscode.d.ts": "typescript"
+    },
+    "typescript/zod": {
+      "typescript/zod/package.json": "plaintext",
+      "typescript/zod/tsconfig.json": "plaintext"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Folder Dominant Lang"
+  ],
+  "shard": "typescript"
+}

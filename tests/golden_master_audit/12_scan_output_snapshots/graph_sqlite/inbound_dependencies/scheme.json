@@ -1,0 +1,11 @@
+{
+  "items": {
+    "scheme/racket/io.ss": "4e7519cb1b01"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "scheme"
+}

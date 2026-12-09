@@ -1,0 +1,142 @@
+{
+  "items": {
+    "jcl": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "jcl/cash-account-cobol": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 39.16,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.34
+      },
+      "file_count": 3,
+      "total_mass": 15.76
+    },
+    "jcl/cics-banking-sample-application-cbsa": {
+      "avg_exposures": {
+        "api_exposure": 0.13,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 3.07,
+        "documentation": 98.99,
+        "safety_score": 22.19,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 1.17,
+        "tech_debt": 0.0,
+        "verification": 2.32
+      },
+      "file_count": 99,
+      "total_mass": 286.88
+    },
+    "jcl/cics-genapp": {
+      "avg_exposures": {
+        "api_exposure": 0.21,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 53.74,
+        "safety_score": 7.66,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 48.33,
+        "state_flux": 0.34,
+        "tech_debt": 0.0,
+        "verification": 2.26
+      },
+      "file_count": 30,
+      "total_mass": 263.84
+    },
+    "jcl/cics-java-jcics-samples": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.32
+      },
+      "file_count": 1,
+      "total_mass": 3.12
+    },
+    "jcl/cobol-programming-course": {
+      "avg_exposures": {
+        "api_exposure": 0.49,
+        "churn": 0.0,
+        "cognitive_load": 2.26,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 11.62,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 2.34
+      },
+      "file_count": 43,
+      "total_mass": 181.1
+    },
+    "jcl/zopeneditor-sample": {
+      "avg_exposures": {
+        "api_exposure": 0.35,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 90.0,
+        "safety_score": 45.86,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 38.85,
+        "tech_debt": 0.0,
+        "verification": 2.33
+      },
+      "file_count": 10,
+      "total_mass": 98.88
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "jcl"
+}

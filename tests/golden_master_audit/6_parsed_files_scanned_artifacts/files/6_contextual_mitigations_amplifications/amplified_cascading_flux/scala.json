@@ -1,0 +1,24 @@
+{
+  "groups": {
+    "scala/cobrix_scala": {
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_parser_decoders_StringDecoders.scala": "27 instances",
+      "scala/cobrix_scala/cobol-parser_src_main_scala_za_co_absa_cobrix_cobol_processor_impl_StreamProcessor.scala": "2 instances",
+      "scala/cobrix_scala/cobol-parser_src_test_scala_za_co_absa_cobrix_cobol_parser_decoders_BinaryNumbersSpec.scala": "1 instances",
+      "scala/cobrix_scala/examples_examples-collection_src_main_scala_com_example_spark_cobol_examples_parser_generators_TestDataGen1Transactions.scala": "1 instances",
+      "scala/cobrix_scala/spark-cobol_src_main_scala_za_co_absa_cobrix_spark_cobol_reader_SparkCobolRowType.scala": "1 instances"
+    },
+    "scala/kafka": {
+      "scala/kafka/KafkaApis.scala": "97 instances",
+      "scala/kafka/LogManager.scala": "26 instances",
+      "scala/kafka/Partition.scala": "23 instances",
+      "scala/kafka/ReplicaManager.scala": "38 instances",
+      "scala/kafka/SocketServer.scala": "33 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "scala"
+}

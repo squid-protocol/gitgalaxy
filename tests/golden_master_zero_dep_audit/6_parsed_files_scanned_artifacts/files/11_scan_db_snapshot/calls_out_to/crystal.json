@@ -1,0 +1,2123 @@
+{
+  "groups": {
+    "crystal/crystal_stdlib_http": {
+      "crystal/crystal_stdlib_http/client.cr": {
+        "around_exec@934": [],
+        "around_exec@953": [
+          "args",
+          "size",
+          "first",
+          "id",
+          "body"
+        ],
+        "basic_auth@262": [
+          "strict_encode",
+          "before_request",
+          "headers"
+        ],
+        "before_request@397": [
+          "of"
+        ],
+        "check_host_only@161": [
+          "parse",
+          "scheme",
+          "host",
+          "port",
+          "query",
+          "user",
+          "password",
+          "path",
+          "includes?",
+          "raise_invalid_host"
+        ],
+        "close@820": [],
+        "connect_timeout=@327": [
+          "connect_timeout",
+          "seconds"
+        ],
+        "def_around_exec@952": [
+          "args",
+          "size",
+          "first",
+          "id",
+          "body"
+        ],
+        "default_one_shot_headers@743": [
+          "new"
+        ],
+        "dns_timeout=@362": [
+          "dns_timeout",
+          "seconds"
+        ],
+        "exec@575": [
+          "around_exec",
+          "exec_internal"
+        ],
+        "exec@620": [
+          "around_exec",
+          "exec_internal"
+        ],
+        "exec@763": [],
+        "exec@778": [
+          "new_request"
+        ],
+        "exec@793": [
+          "exec",
+          "default_one_shot_headers"
+        ],
+        "exec@810": [
+          "exec",
+          "default_one_shot_headers"
+        ],
+        "exec@869": [
+          "parse",
+          "scheme",
+          "host"
+        ],
+        "exec@914": [
+          "tls_flag",
+          "validate_host",
+          "port",
+          "request_target",
+          "user",
+          "password",
+          "new",
+          "basic_auth"
+        ],
+        "exec_internal@581": [
+          "implicit_compression?",
+          "set_defaults",
+          "run_before_request_callbacks",
+          "retry_once",
+          "exec_internal_single",
+          "new",
+          "handle_response"
+        ],
+        "exec_internal@628": [
+          "implicit_compression?",
+          "set_defaults",
+          "run_before_request_callbacks",
+          "retry_once",
+          "exec_internal_single",
+          "handle_response",
+          "new"
+        ],
+        "exec_internal_single@599": [
+          "send_request",
+          "from_io?",
+          "ignore_body?"
+        ],
+        "exec_internal_single@706": [
+          "send_request",
+          "from_io?",
+          "ignore_body?"
+        ],
+        "handle_response@604": [
+          "keep_alive?"
+        ],
+        "handle_response@713": [
+          "body_io?",
+          "keep_alive?"
+        ],
+        "host_header@861": [],
+        "implicit_compression?@734": [
+          "flag?",
+          "compress?",
+          "headers",
+          "has_key?"
+        ],
+        "initialize@129": [
+          "check_host_only",
+          "flag?",
+          "new"
+        ],
+        "initialize@157": [],
+        "io@832": [
+          "starts_with?",
+          "ends_with?",
+          "new",
+          "read_timeout",
+          "write_timeout",
+          "sync",
+          "flag?",
+          "rchop",
+          "close"
+        ],
+        "new@200": [
+          "tls_flag",
+          "validate_host",
+          "port"
+        ],
+        "new@230": [
+          "tls_flag",
+          "validate_host",
+          "port",
+          "close"
+        ],
+        "new@251": [
+          "close"
+        ],
+        "new_request@828": [
+          "new"
+        ],
+        "raise_invalid_host@172": [
+          "new",
+          "inspect"
+        ],
+        "read_timeout=@283": [
+          "read_timeout",
+          "seconds"
+        ],
+        "retry_once@684": [
+          "nil?",
+          "should_retry_request?"
+        ],
+        "run_before_request_callbacks@749": [],
+        "self@443": [
+          "id",
+          "upcase"
+        ],
+        "self@457": [
+          "id",
+          "upcase"
+        ],
+        "self@539": [
+          "id",
+          "exec"
+        ],
+        "self@556": [
+          "id",
+          "exec"
+        ],
+        "send_request@720": [
+          "to_io",
+          "flush"
+        ],
+        "set_defaults@725": [
+          "headers",
+          "implicit_compression?"
+        ],
+        "should_retry_request?@666": [
+          "nil?",
+          "os_error",
+          "in?",
+          "replayable?"
+        ],
+        "tls_flag@882": [
+          "scheme",
+          "new",
+          "flag?"
+        ],
+        "validate_host@907": [
+          "host",
+          "presence",
+          "new"
+        ],
+        "write_timeout=@305": [
+          "write_timeout",
+          "seconds"
+        ]
+      },
+      "crystal/crystal_stdlib_http/client_response.cr": {
+        "body?@33": [
+          "String?"
+        ],
+        "body@29": [],
+        "charset@61": [
+          "String?"
+        ],
+        "consume_body_io@79": [
+          "gets_to_end"
+        ],
+        "content_type@52": [
+          "String?"
+        ],
+        "cookies@44": [
+          "from_server_headers"
+        ],
+        "from_io?@102": [
+          "self?",
+          "consume_body_io"
+        ],
+        "from_io?@126": [
+          "gets",
+          "split",
+          "size",
+          "validate_version",
+          "to_i?",
+          "new",
+          "chomp",
+          "mandatory_body?",
+          "parse_headers_and_body"
+        ],
+        "from_io@113": [
+          "from_io?"
+        ],
+        "from_io@94": [
+          "from_io?"
+        ],
+        "initialize@13": [
+          "String?",
+          "new",
+          "IO?",
+          "description",
+          "mandatory_body?",
+          "code"
+        ],
+        "keep_alive?@48": [
+          "keep_alive?"
+        ],
+        "mandatory_body?@86": [
+          "informational?",
+          "no_content?",
+          "not_modified?"
+        ],
+        "mime_type@65": [
+          "presence",
+          "parse"
+        ],
+        "new@25": [
+          "new",
+          "String?",
+          "IO?"
+        ],
+        "status_code@57": [
+          "code"
+        ],
+        "success?@38": [
+          "success?"
+        ],
+        "supports_chunked?@90": [],
+        "to_io@71": [
+          "code",
+          "add_response_headers",
+          "serialize_headers_and_body"
+        ]
+      },
+      "crystal/crystal_stdlib_http/common.cr": {
+        "check_content_type_charset@148": [
+          "parse?",
+          "set_encoding"
+        ],
+        "content_length@333": [
+          "UInt64?",
+          "get?",
+          "size",
+          "any?",
+          "new",
+          "in?",
+          "to_u64?"
+        ],
+        "dequote_string@418": [
+          "to_slice",
+          "index",
+          "ord",
+          "build",
+          "write",
+          "unsafe_chr"
+        ],
+        "expect_continue?@372": [],
+        "format_time@405": [
+          "format"
+        ],
+        "header_name@260": [
+          "size",
+          "new"
+        ],
+        "keep_alive?@355": [
+          "version",
+          "headers",
+          "get?",
+          "downcase",
+          "split",
+          "strip"
+        ],
+        "parse_header@164": [
+          "to_slice"
+        ],
+        "parse_header@169": [
+          "to_unsafe",
+          "size",
+          "index",
+          "ord",
+          "to_u8",
+          "header_name",
+          "in?",
+          "new"
+        ],
+        "parse_headers_and_body@29": [
+          "new",
+          "read_header_line",
+          "prohibited?",
+          "content_length",
+          "mandatory?",
+          "is_a?",
+          "expect_continue?",
+          "expects_continue",
+          "flag?",
+          "delete",
+          "check_content_type_charset",
+          "bytesize",
+          "add?",
+          "name",
+          "value"
+        ],
+        "parse_time@387": [
+          "Time?",
+          "parse"
+        ],
+        "quote_string@448": [
+          "each_char",
+          "new",
+          "inspect"
+        ],
+        "quote_string@473": [
+          "build"
+        ],
+        "read_header_line@102": [
+          "peek",
+          "empty?",
+          "index",
+          "ord",
+          "to_u8",
+          "skip",
+          "new",
+          "parse_header",
+          "gets",
+          "bytesize"
+        ],
+        "serialize_chunked_body@321": [
+          "read",
+          "to_slice",
+          "to_s",
+          "write"
+        ],
+        "serialize_headers@316": [
+          "serialize"
+        ],
+        "serialize_headers_and_body@271": [
+          "String?",
+          "IO?",
+          "serialize_headers_and_string_body",
+          "content_length",
+          "serialize",
+          "copy",
+          "new",
+          "is_a?",
+          "to_slice",
+          "pos",
+          "bytesize",
+          "write",
+          "supports_chunked?",
+          "serialize_chunked_body",
+          "gets_to_end",
+          "has_key?"
+        ],
+        "serialize_headers_and_string_body@308": [
+          "bytesize",
+          "to_s",
+          "serialize"
+        ],
+        "valid_token?@543": [
+          "empty?",
+          "to_slice",
+          "any?"
+        ],
+        "validate_content_length@348": [
+          "new"
+        ],
+        "validate_resource@566": [
+          "empty?",
+          "to_slice",
+          "any?",
+          "new",
+          "inspect"
+        ],
+        "validate_token@548": [
+          "valid_token?",
+          "new"
+        ],
+        "validate_version@557": [
+          "includes?",
+          "new"
+        ]
+      },
+      "crystal/crystal_stdlib_http/content.cr": {
+        "close@11": [],
+        "closed?@375": [],
+        "crlf?@207": [
+          "size",
+          "ord"
+        ],
+        "ensure_send_continue@16": [
+          "flush"
+        ],
+        "initialize@110": [],
+        "initialize@58": [],
+        "next_chunk@179": [
+          "read_chunk_size?",
+          "new"
+        ],
+        "peek@151": [
+          "Bytes?",
+          "empty",
+          "peek",
+          "size",
+          "new"
+        ],
+        "peek@39": [
+          "Bytes?"
+        ],
+        "peek@71": [
+          "Bytes?",
+          "peek"
+        ],
+        "read@115": [
+          "read",
+          "size",
+          "min",
+          "to_i32",
+          "new"
+        ],
+        "read@29": [],
+        "read@61": [
+          "read",
+          "to_i32"
+        ],
+        "read_byte@137": [
+          "UInt8?",
+          "read_byte",
+          "new"
+        ],
+        "read_byte@34": [
+          "UInt8?"
+        ],
+        "read_byte@66": [
+          "UInt8?",
+          "read_byte"
+        ],
+        "read_chunk_size?@213": [
+          "Int32?",
+          "read_line",
+          "bytesize",
+          "crlf?",
+          "to_slice",
+          "read_chunk_size_impl",
+          "first?",
+          "ord",
+          "skip_chunk_ext?"
+        ],
+        "read_chunk_size_impl@236": [
+          "each",
+          "ord",
+          "to_i32!"
+        ],
+        "read_crlf@198": [
+          "read_fully",
+          "to_slice",
+          "crlf?",
+          "new"
+        ],
+        "read_quoted_string@313": [
+          "each_with_index",
+          "ord"
+        ],
+        "read_token@304": [
+          "each_with_index",
+          "to_unsafe",
+          "empty"
+        ],
+        "read_trailer@350": [
+          "read_line",
+          "size",
+          "crlf?",
+          "to_slice",
+          "bytesize",
+          "parse_header",
+          "present?",
+          "add",
+          "new"
+        ],
+        "skip@167": [
+          "skip"
+        ],
+        "skip@44": [],
+        "skip@76": [
+          "skip"
+        ],
+        "skip_chunk_ext?@264": [
+          "skip_whitespace",
+          "first?",
+          "ord",
+          "read_token",
+          "empty?",
+          "size",
+          "read_quoted_string"
+        ],
+        "skip_whitespace@334": [
+          "first?",
+          "ord"
+        ],
+        "write@371": [
+          "new"
+        ],
+        "write@49": [
+          "new"
+        ],
+        "write@81": [
+          "new"
+        ]
+      },
+      "crystal/crystal_stdlib_http/cookie.cr": {
+        "check_prefix@233": [
+          "starts_with?",
+          "nil?"
+        ],
+        "expiration_time@188": [
+          "Time?"
+        ],
+        "expire@256": [
+          "value",
+          "expires",
+          "max_age",
+          "zero"
+        ],
+        "expired?@200": [
+          "utc",
+          "expiration_time"
+        ],
+        "initialize@38": [
+          "String?",
+          "Time?",
+          "Bool?",
+          "SameSite?",
+          "utc",
+          "validate_name",
+          "validate_value",
+          "new",
+          "zero",
+          "check_prefix",
+          "validate!"
+        ],
+        "inspect@114": [
+          "inspect"
+        ],
+        "name=@64": [
+          "validate_name",
+          "check_prefix"
+        ],
+        "parse_cookies@297": [
+          "scan",
+          "each",
+          "starts_with?",
+          "ends_with?",
+          "byte_slice",
+          "bytesize",
+          "strip",
+          "new"
+        ],
+        "parse_cookies@310": [
+          "Array"
+        ],
+        "parse_set_cookie@316": [
+          "Cookie?",
+          "match",
+          "parse_time",
+          "seconds",
+          "starts_with?",
+          "ends_with?",
+          "byte_slice",
+          "bytesize",
+          "strip",
+          "new",
+          "parse?"
+        ],
+        "parse_time@344": [
+          "parse_time"
+        ],
+        "secure=@58": [],
+        "secure@54": [],
+        "to_cookie_header@174": [
+          "build",
+          "bytesize"
+        ],
+        "to_cookie_header@181": [],
+        "to_s@129": [
+          "to_set_cookie_header"
+        ],
+        "to_set_cookie_header@140": [
+          "build"
+        ],
+        "to_set_cookie_header@147": [
+          "to_cookie_header",
+          "format_time",
+          "to_i"
+        ],
+        "valid?@213": [
+          "valid_secure_prefix?",
+          "valid_host_prefix?"
+        ],
+        "valid_host_prefix?@229": [
+          "starts_with?",
+          "secure",
+          "nil?"
+        ],
+        "valid_secure_prefix?@225": [
+          "secure",
+          "starts_with?"
+        ],
+        "validate!@218": [
+          "new",
+          "valid_secure_prefix?",
+          "valid_host_prefix?"
+        ],
+        "validate_name@71": [
+          "new",
+          "empty?",
+          "each_byte",
+          "in?"
+        ],
+        "validate_value@95": [
+          "each_byte",
+          "in?",
+          "new"
+        ],
+        "value=@90": [
+          "validate_value"
+        ]
+      },
+      "crystal/crystal_stdlib_http/cookies.cr": {
+        "<<@140": [
+          "name"
+        ],
+        "[]=@80": [
+          "new"
+        ],
+        "[]=@94": [
+          "name",
+          "new"
+        ],
+        "[]?@121": [
+          "Cookie?"
+        ],
+        "[]@107": [],
+        "add_request_headers@181": [
+          "empty?",
+          "delete",
+          "sum",
+          "name",
+          "bytesize",
+          "value",
+          "build",
+          "join"
+        ],
+        "add_response_headers@198": [
+          "delete",
+          "each",
+          "add",
+          "to_set_cookie_header"
+        ],
+        "clear@145": [
+          "Hash",
+          "clear"
+        ],
+        "delete@152": [
+          "delete",
+          "Cookie?"
+        ],
+        "each@157": [
+          "each_value"
+        ],
+        "each@164": [
+          "Iterator",
+          "each_value"
+        ],
+        "empty?@174": [
+          "empty?"
+        ],
+        "fill_from_client_headers@37": [
+          "get?",
+          "each",
+          "parse_cookies"
+        ],
+        "fill_from_headers@23": [
+          "fill_from_client_headers",
+          "fill_from_server_headers"
+        ],
+        "fill_from_server_headers@54": [
+          "get?",
+          "each",
+          "parse_set_cookie"
+        ],
+        "from_client_headers@32": [
+          "new",
+          "tap"
+        ],
+        "from_headers@16": [
+          "new",
+          "tap"
+        ],
+        "from_server_headers@49": [
+          "new",
+          "tap"
+        ],
+        "has_key?@130": [
+          "has_key?"
+        ],
+        "initialize@64": [],
+        "inspect@230": [
+          "to_s"
+        ],
+        "pretty_print@235": [
+          "list",
+          "text",
+          "to_set_cookie_header",
+          "inspect"
+        ],
+        "size@169": [
+          "size"
+        ],
+        "to_h@208": [
+          "Hash",
+          "dup"
+        ],
+        "to_s@223": [
+          "join",
+          "to_set_cookie_header",
+          "inspect"
+        ]
+      },
+      "crystal/crystal_stdlib_http/formdata.cr": {
+        "build@189": [
+          "generate_boundary",
+          "new",
+          "finish"
+        ],
+        "build@215": [
+          "generate_boundary",
+          "new",
+          "finish",
+          "headers",
+          "content_type"
+        ],
+        "parse@118": [
+          "body",
+          "new",
+          "headers",
+          "parse_boundary"
+        ],
+        "parse@95": [
+          "new",
+          "has_next?",
+          "next"
+        ],
+        "parse_content_disposition@133": [
+          "split",
+          "shift?",
+          "new",
+          "each",
+          "partition",
+          "strip",
+          "dequote_string",
+          "parse_time",
+          "to_u64"
+        ]
+      },
+      "crystal/crystal_stdlib_http/formdata_builder.cr": {
+        "content_type@38": [
+          "build",
+          "quote_string"
+        ],
+        "fail@125": [
+          "new"
+        ],
+        "field@48": [
+          "new",
+          "file",
+          "to_s"
+        ],
+        "file@56": [
+          "new",
+          "fail",
+          "finished?",
+          "generate_content_disposition",
+          "start?",
+          "each",
+          "copy"
+        ],
+        "finish@77": [
+          "start?",
+          "fail",
+          "finished?",
+          "field?"
+        ],
+        "generate_content_disposition@89": [
+          "build",
+          "quote_string",
+          "filename",
+          "creation_time",
+          "to_s",
+          "modification_time",
+          "read_time",
+          "size"
+        ],
+        "initialize@26": [
+          "generate_boundary"
+        ]
+      },
+      "crystal/crystal_stdlib_http/formdata_parser.cr": {
+        "has_next?@41": [
+          "has_next?"
+        ],
+        "initialize@4": [
+          "new"
+        ],
+        "next@30": [
+          "new",
+          "has_next?",
+          "next"
+        ]
+      },
+      "crystal/crystal_stdlib_http/formdata_part.cr": {
+        "initialize@13": [
+          "get?",
+          "new",
+          "parse_content_disposition",
+          "filename",
+          "creation_time",
+          "modification_time",
+          "read_time",
+          "size"
+        ]
+      },
+      "crystal/crystal_stdlib_http/headers.cr": {
+        "==@21": [
+          "name",
+          "bytesize",
+          "to_unsafe",
+          "times",
+          "normalize_byte"
+        ],
+        "==@220": [
+          "size",
+          "each",
+          "fetch",
+          "unsafe_fetch"
+        ],
+        "[]=@68": [
+          "check_invalid_header_name",
+          "check_invalid_header_content",
+          "wrap"
+        ],
+        "[]=@75": [
+          "Array",
+          "check_invalid_header_name",
+          "each",
+          "wrap"
+        ],
+        "[]?@87": [
+          "String?",
+          "fetch"
+        ],
+        "[]@82": [
+          "wrap",
+          "concat"
+        ],
+        "add?@159": [
+          "valid_name?",
+          "valid_value?",
+          "unsafe_add"
+        ],
+        "add?@166": [
+          "Array",
+          "valid_name?",
+          "each",
+          "valid_value?",
+          "unsafe_add"
+        ],
+        "add@145": [
+          "check_invalid_header_name",
+          "check_invalid_header_content",
+          "unsafe_add"
+        ],
+        "add@152": [
+          "Array",
+          "check_invalid_header_name",
+          "each",
+          "unsafe_add"
+        ],
+        "cast@423": [],
+        "cast@427": [
+          "Array"
+        ],
+        "check_invalid_header_content@450": [
+          "invalid_value_char",
+          "new",
+          "inspect"
+        ],
+        "check_invalid_header_name@446": [
+          "validate_token"
+        ],
+        "clear@381": [
+          "clear"
+        ],
+        "clone@289": [],
+        "concat@431": [],
+        "concat@435": [
+          "Array",
+          "size",
+          "first",
+          "join"
+        ],
+        "delete@190": [
+          "delete",
+          "String?",
+          "wrap",
+          "concat"
+        ],
+        "dup@281": [
+          "new",
+          "each"
+        ],
+        "each@262": [
+          "each",
+          "name",
+          "cast"
+        ],
+        "empty?@186": [
+          "empty?"
+        ],
+        "fetch@173": [
+          "String?",
+          "wrap"
+        ],
+        "fetch@177": [
+          "wrap",
+          "concat"
+        ],
+        "get?@277": [
+          "Array",
+          "wrap",
+          "cast"
+        ],
+        "get@268": [
+          "Array",
+          "cast",
+          "wrap"
+        ],
+        "get@273": [
+          "Array",
+          "cast"
+        ],
+        "has_key?@182": [
+          "has_key?",
+          "wrap"
+        ],
+        "hash@14": [
+          "hash",
+          "each_byte",
+          "normalize_byte"
+        ],
+        "hash@240": [
+          "hash",
+          "result",
+          "each",
+          "is_a?"
+        ],
+        "includes_word?@100": [
+          "empty?",
+          "wrap",
+          "includes_word_in_header_value?",
+          "downcase",
+          "any?"
+        ],
+        "includes_word_in_header_value?@117": [
+          "index",
+          "size",
+          "ascii_alphanumeric?"
+        ],
+        "initialize@61": [
+          "new"
+        ],
+        "inspect@317": [
+          "to_s"
+        ],
+        "invalid_value_char@467": [
+          "each_byte",
+          "valid_char?",
+          "unsafe_chr"
+        ],
+        "merge!@199": [
+          "each"
+        ],
+        "merge@195": [
+          "merge!"
+        ],
+        "normalize_byte@42": [
+          "unsafe_chr",
+          "ascii_lowercase?",
+          "ascii_uppercase?",
+          "ord"
+        ],
+        "object_id@385": [
+          "object_id"
+        ],
+        "pretty_print@321": [
+          "pretty_print",
+          "list",
+          "keys",
+          "sort_by!",
+          "group",
+          "name",
+          "text",
+          "nest",
+          "breakable",
+          "get",
+          "size",
+          "first"
+        ],
+        "same?@293": [
+          "object_id"
+        ],
+        "serialize@350": [
+          "build"
+        ],
+        "serialize@357": [
+          "each"
+        ],
+        "to_json@365": [
+          "to_json"
+        ],
+        "to_json_object_key@52": [],
+        "to_s@297": [
+          "each_with_index",
+          "name",
+          "inspect",
+          "size",
+          "first"
+        ],
+        "to_yaml@369": [
+          "to_yaml"
+        ],
+        "to_yaml@56": [
+          "to_yaml"
+        ],
+        "unsafe_add@389": [
+          "wrap",
+          "is_a?"
+        ],
+        "unsafe_add@403": [
+          "Array",
+          "wrap",
+          "is_a?",
+          "concat"
+        ],
+        "valid_char?@456": [],
+        "valid_name?@373": [
+          "valid_token?"
+        ],
+        "valid_value?@377": [
+          "invalid_value_char",
+          "nil?"
+        ],
+        "wrap@419": [
+          "is_a?",
+          "new"
+        ]
+      },
+      "crystal/crystal_stdlib_http/log.cr": {
+        "emit_log@11": [
+          "debug",
+          "method",
+          "resource"
+        ]
+      },
+      "crystal/crystal_stdlib_http/request.cr": {
+        "body=@142": [
+          "new"
+        ],
+        "body=@147": [
+          "new"
+        ],
+        "body=@152": [],
+        "body=@155": [],
+        "consume_etag@450": [
+          "pos",
+          "current_char",
+          "next_char",
+          "has_next?",
+          "string",
+          "byte_slice"
+        ],
+        "content_length=@133": [
+          "validate_content_length",
+          "to_s"
+        ],
+        "content_length@138": [
+          "Int64?",
+          "content_length"
+        ],
+        "cookies@88": [
+          "from_client_headers"
+        ],
+        "form_params?@101": [
+          "body",
+          "parse?",
+          "media_type",
+          "set_encoding",
+          "parse",
+          "gets_to_end"
+        ],
+        "form_params@116": [
+          "form_params?",
+          "new"
+        ],
+        "from_io@170": [
+          "parse_request_line",
+          "is_a?",
+          "parse_headers_and_body",
+          "new",
+          "method",
+          "resource",
+          "http_version",
+          "responds_to?",
+          "remote_address",
+          "local_address"
+        ],
+        "host_with_port@358": [
+          "String?"
+        ],
+        "hostname@319": [
+          "String?",
+          "get?",
+          "size",
+          "first",
+          "starts_with?",
+          "byte_index",
+          "byte_slice",
+          "bytesize",
+          "byte_at",
+          "index",
+          "empty?",
+          "to_i?",
+          "valid_port?"
+        ],
+        "if_match@402": [
+          "Array",
+          "parse_etags"
+        ],
+        "if_none_match@406": [
+          "Array",
+          "parse_etags"
+        ],
+        "ignore_body?@129": [],
+        "initialize@70": [
+          "Headers?",
+          "validate_token",
+          "validate_resource",
+          "new",
+          "validate_version",
+          "body"
+        ],
+        "keep_alive?@125": [
+          "keep_alive?"
+        ],
+        "method=@78": [
+          "validate_token"
+        ],
+        "new@65": [
+          "Headers?"
+        ],
+        "parse_etags@410": [
+          "new",
+          "has_next?",
+          "current_char",
+          "next_char",
+          "consume_etag"
+        ],
+        "parse_request_line@195": [
+          "peek",
+          "empty?",
+          "index",
+          "ord",
+          "to_u8",
+          "skip",
+          "gets",
+          "bytesize"
+        ],
+        "parse_request_line@231": [
+          "to_slice"
+        ],
+        "parse_request_line@235": [
+          "index",
+          "ord",
+          "to_u8",
+          "find",
+          "to_slice",
+          "new",
+          "size"
+        ],
+        "path=@295": [
+          "path"
+        ],
+        "path@290": [
+          "path",
+          "presence"
+        ],
+        "query=@306": [
+          "String?",
+          "query"
+        ],
+        "query@300": [
+          "String?",
+          "query"
+        ],
+        "query_params@94": [
+          "query_params"
+        ],
+        "replayable?@395": [
+          "nil?",
+          "in?",
+          "has_key?"
+        ],
+        "resource@120": [],
+        "to_io@158": [
+          "add_request_headers",
+          "serialize_headers_and_body",
+          "in?"
+        ],
+        "update_query_params@369": [
+          "query_params"
+        ],
+        "update_uri@374": [
+          "query",
+          "to_s"
+        ],
+        "uri@365": [
+          "new",
+          "parse_request_target",
+          "uri"
+        ],
+        "version=@82": [
+          "validate_version"
+        ]
+      },
+      "crystal/crystal_stdlib_http/server.cr": {
+        "addresses@420": [
+          "Array",
+          "each_address"
+        ],
+        "bind@380": [
+          "parse"
+        ],
+        "bind@385": [
+          "scheme",
+          "bind_tcp",
+          "parse",
+          "bind_unix",
+          "flag?",
+          "from_hash",
+          "query_params",
+          "bind_tls",
+          "new"
+        ],
+        "bind@406": [
+          "listening?",
+          "closed?"
+        ],
+        "bind_tcp@212": [
+          "new",
+          "bind",
+          "close",
+          "local_address"
+        ],
+        "bind_tcp@237": [],
+        "bind_tcp@254": [
+          "address",
+          "port"
+        ],
+        "bind_tls@319": [
+          "new",
+          "start_immediately",
+          "bind",
+          "close",
+          "local_address"
+        ],
+        "bind_tls@347": [],
+        "bind_tls@364": [
+          "address",
+          "port"
+        ],
+        "bind_unix@280": [
+          "new",
+          "bind",
+          "close",
+          "local_address"
+        ],
+        "bind_unix@301": [
+          "path"
+        ],
+        "bind_unused_port@268": [
+          "bind_tcp"
+        ],
+        "build_middleware@540": [
+          "Indexable",
+          "new",
+          "empty?",
+          "upto",
+          "size",
+          "next",
+          "last",
+          "first"
+        ],
+        "close@489": [
+          "closed?",
+          "close",
+          "each",
+          "clear"
+        ],
+        "dispatch@450": [
+          "spawn",
+          "handle_client"
+        ],
+        "each_address@414": [
+          "each",
+          "local_address"
+        ],
+        "handle_client@505": [
+          "is_a?",
+          "sync",
+          "flag?",
+          "accept",
+          "debug"
+        ],
+        "handle_exception@532": [
+          "error"
+        ],
+        "initialize@161": [
+          "new"
+        ],
+        "listen@432": [
+          "bind_tcp"
+        ],
+        "listen@442": [
+          "bind_tcp"
+        ],
+        "listen@455": [
+          "closed?",
+          "empty?",
+          "listening?",
+          "new",
+          "each",
+          "spawn",
+          "accept?",
+          "handle_exception",
+          "dispatch",
+          "send",
+          "size",
+          "times",
+          "receive"
+        ],
+        "max_headers_size=@196": [
+          "max_headers_size"
+        ],
+        "max_headers_size@191": [
+          "max_headers_size"
+        ],
+        "max_request_line_size=@178": [
+          "max_request_line_size"
+        ],
+        "max_request_line_size@173": [
+          "max_request_line_size"
+        ],
+        "new@145": [],
+        "new@151": [
+          "Indexable",
+          "build_middleware"
+        ],
+        "new@156": [
+          "Indexable",
+          "build_middleware"
+        ]
+      },
+      "crystal/crystal_stdlib_http/server_context.cr": {
+        "initialize@41": []
+      },
+      "crystal/crystal_stdlib_http/server_handler.cr": {
+        "call_next@28": [
+          "call",
+          "response",
+          "respond_with_status"
+        ]
+      },
+      "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": {
+        "call@13": [
+          "flag?",
+          "call_next",
+          "response",
+          "output",
+          "new"
+        ],
+        "check_output@45": [
+          "response",
+          "wrote_headers?",
+          "headers",
+          "has_key?",
+          "request",
+          "includes_word?",
+          "delete",
+          "new"
+        ],
+        "close@41": [
+          "close"
+        ],
+        "flush@37": [
+          "flush"
+        ],
+        "initialize@24": [],
+        "read@28": [
+          "new"
+        ],
+        "write@32": [
+          "write"
+        ]
+      }
+    },
+    "crystal/kemal_framework": {
+      "crystal/kemal_framework/kemal.cr": {
+        "display_startup_message@83": [
+          "env",
+          "addresses",
+          "join",
+          "scheme",
+          "info",
+          "app_name"
+        ],
+        "run@16": [
+          "Int32?"
+        ],
+        "run@21": [],
+        "run@26": [],
+        "run@39": [
+          "Int32?",
+          "new",
+          "config",
+          "setup",
+          "port",
+          "env",
+          "server",
+          "handlers",
+          "running",
+          "each_address",
+          "flag?",
+          "bind_tcp",
+          "host_binding",
+          "ssl",
+          "bind_tls"
+        ],
+        "setup_404@121": [
+          "config",
+          "error_handlers",
+          "has_key?",
+          "error"
+        ],
+        "setup_trap_signal@129": [
+          "on_terminate",
+          "config",
+          "running",
+          "info",
+          "app_name",
+          "shutdown_message",
+          "stop"
+        ],
+        "stop@94": [
+          "config",
+          "app_name",
+          "running",
+          "server",
+          "close",
+          "closed?"
+        ],
+        "wait_for_in_flight_requests@107": [
+          "shutdown_timeout",
+          "in_flight",
+          "zero?",
+          "zero",
+          "warn",
+          "sleep"
+        ]
+      },
+      "crystal/kemal_framework/kemal_cli.cr": {
+        "configure_ssl@62": [
+          "flag?",
+          "abort",
+          "empty?",
+          "new",
+          "key_file",
+          "cert_file",
+          "config",
+          "ssl",
+          "context"
+        ],
+        "initialize@9": [
+          "config",
+          "parse"
+        ],
+        "parse@20": [
+          "parse",
+          "Array",
+          "invalid_option",
+          "abort",
+          "missing_option",
+          "on",
+          "host_binding",
+          "port",
+          "parse_port",
+          "puts",
+          "exit",
+          "extra_options"
+        ],
+        "parse_port@56": [
+          "to_i?",
+          "includes?",
+          "abort",
+          "inspect",
+          "begin",
+          "end"
+        ]
+      },
+      "crystal/kemal_framework/kemal_config.cr": {
+        "add_error_handler@195": [
+          "call",
+          "to_s"
+        ],
+        "add_exception_handler@205": [
+          "call",
+          "to_s"
+        ],
+        "add_filter_handler@185": [],
+        "add_handler@177": [],
+        "add_handler@181": [],
+        "clear@144": [
+          "seconds",
+          "clear"
+        ],
+        "config@277": [],
+        "config@281": [],
+        "error_handlers@190": [],
+        "exception_handlers@200": [],
+        "extra_options@209": [],
+        "handlers=@172": [
+          "Array",
+          "replace"
+        ],
+        "handlers@168": [],
+        "initialize@91": [
+          "seconds"
+        ],
+        "logger=@128": [],
+        "logger?@123": [],
+        "logger@118": [
+          "new"
+        ],
+        "scheme@132": [],
+        "setup@212": [
+          "insert",
+          "size"
+        ],
+        "setup_custom_handlers@262": [
+          "each",
+          "insert"
+        ],
+        "setup_error_handler@247": [
+          "new",
+          "insert"
+        ],
+        "setup_filter_handlers@270": [
+          "each",
+          "insert"
+        ],
+        "setup_head_request_handler@242": [
+          "insert"
+        ],
+        "setup_init_handler@228": [
+          "insert"
+        ],
+        "setup_log_handler@233": [
+          "new",
+          "insert"
+        ],
+        "setup_static_file_handler@255": [
+          "is_a?",
+          "insert",
+          "new"
+        ],
+        "show_exceptions?@136": [
+          "nil?"
+        ]
+      },
+      "crystal/kemal_framework/kemal_dsl.cr": {
+        "error@103": [
+          "config",
+          "add_error_handler",
+          "code"
+        ],
+        "error@123": [
+          "config",
+          "add_exception_handler"
+        ],
+        "error@92": [
+          "config",
+          "add_error_handler"
+        ],
+        "mount@241": [
+          "register_routes"
+        ],
+        "mount@260": [
+          "register_routes"
+        ],
+        "sse@78": [
+          "new",
+          "path_starts_with_slash?",
+          "add_route",
+          "serve"
+        ],
+        "use@190": [
+          "config",
+          "add_handler"
+        ],
+        "use@199": [
+          "config",
+          "add_handler"
+        ],
+        "use@215": [
+          "config",
+          "add_handler",
+          "new"
+        ],
+        "use@224": [
+          "Enumerable",
+          "each"
+        ],
+        "ws@61": [
+          "new",
+          "path_starts_with_slash?",
+          "add_route"
+        ]
+      },
+      "crystal/kemal_framework/kemal_event_stream.cr": {
+        "close@67": [
+          "close"
+        ],
+        "comment@56": [
+          "each_sse_line",
+          "print"
+        ],
+        "each_sse_line@78": [
+          "gsub",
+          "includes?",
+          "each_line"
+        ],
+        "flush@63": [
+          "flush"
+        ],
+        "initialize@9": [],
+        "send@32": [
+          "String?",
+          "Int?",
+          "validate_single_line!",
+          "puts",
+          "to_s",
+          "negative?",
+          "total_milliseconds",
+          "to_u64",
+          "each_sse_line"
+        ],
+        "serve@20": [
+          "new",
+          "response",
+          "request",
+          "method"
+        ],
+        "setup_headers@83": [
+          "content_type",
+          "headers",
+          "has_key?"
+        ],
+        "validate_single_line!@71": [
+          "includes?",
+          "new"
+        ]
+      },
+      "crystal/kemal_framework/kemal_exception_handler.cr": {
+        "call@7": [
+          "call_next",
+          "call_fixed_status",
+          "call_method_not_allowed",
+          "call_exception_with_status_code",
+          "response",
+          "status_code",
+          "error",
+          "message",
+          "end_connection_if_sent?",
+          "config",
+          "exception_handlers",
+          "each",
+          "call_exception_with_exception",
+          "error_handlers",
+          "has_key?",
+          "render_500",
+          "show_exceptions?"
+        ],
+        "call_default_exception@107": [
+          "end_connection_if_sent?",
+          "response",
+          "discard_unsent_body",
+          "content_type",
+          "status_code",
+          "print",
+          "message"
+        ],
+        "call_exception_with_exception@53": [
+          "context",
+          "exception",
+          "handler",
+          "Proc",
+          "status_code",
+          "response",
+          "discard_unsent_body",
+          "content_type",
+          "headers",
+          "has_key?",
+          "print",
+          "call"
+        ],
+        "call_exception_with_status_code@67": [
+          "end_connection_if_sent?",
+          "response",
+          "discard_unsent_body",
+          "config",
+          "error_handlers",
+          "empty?",
+          "has_key?",
+          "content_type",
+          "headers",
+          "status_code",
+          "print",
+          "call"
+        ],
+        "call_fixed_status@97": [
+          "config",
+          "error_handlers",
+          "has_key?",
+          "call_exception_with_status_code",
+          "call_default_exception"
+        ],
+        "call_method_not_allowed@81": [
+          "allowed_methods",
+          "empty?",
+          "response",
+          "closed?",
+          "headers_sent?",
+          "headers",
+          "join",
+          "call_fixed_status"
+        ],
+        "end_connection_if_sent?@141": [
+          "response",
+          "closed?",
+          "headers_sent?",
+          "headers",
+          "has_key?"
+        ]
+      },
+      "crystal/kemal_framework/kemal_ext_context.cr": {
+        "effective_route_method@89": [
+          "method",
+          "lookup_route",
+          "path",
+          "found?",
+          "payload"
+        ],
+        "finished@11": [
+          "Union",
+          "splat"
+        ],
+        "get?@113": [],
+        "get@105": [],
+        "html@180": [
+          "content_type"
+        ],
+        "invalidate_route_cache@56": [
+          "lookup_route",
+          "method",
+          "path",
+          "update_url_params",
+          "params"
+        ],
+        "json@167": [
+          "content_type",
+          "to_json"
+        ],
+        "params?@77": [],
+        "params@20": [
+          "found?",
+          "new",
+          "params"
+        ],
+        "redirect@33": [
+          "String?",
+          "headers",
+          "to_s",
+          "status_code",
+          "print",
+          "close"
+        ],
+        "route@40": [
+          "payload"
+        ],
+        "route_found?@66": [
+          "found?"
+        ],
+        "route_lookup@50": [
+          "lookup_route",
+          "method",
+          "path"
+        ],
+        "set@109": [],
+        "status@128": [
+          "status_code"
+        ],
+        "status@144": [
+          "status"
+        ],
+        "text@193": [
+          "content_type"
+        ],
+        "websocket@44": [
+          "payload"
+        ],
+        "ws_route_found?@101": [
+          "found?"
+        ],
+        "ws_route_lookup@97": [
+          "lookup_ws_route",
+          "path"
+        ],
+        "xml@206": [
+          "content_type"
+        ]
+      },
+      "crystal/kemal_framework/kemal_ext_response.cr": {
+        "close@30": [
+          "wrote_headers?",
+          "headers",
+          "has_key?",
+          "content_length"
+        ],
+        "discard_unsent_body@14": [
+          "headers_sent?",
+          "reset"
+        ],
+        "headers_sent?@5": [
+          "wrote_headers?"
+        ]
+      },
+      "crystal/kemal_framework/kemal_file_upload.cr": {
+        "cleanup@61": [
+          "delete",
+          "exists?"
+        ],
+        "initialize@26": [
+          "tempfile",
+          "path",
+          "copy",
+          "body",
+          "to_u64",
+          "close",
+          "filename",
+          "headers",
+          "creation_time",
+          "modification_time",
+          "read_time"
+        ],
+        "open@48": [
+          "open"
+        ],
+        "tempfile@57": [
+          "open"
+        ]
+      },
+      "crystal/kemal_framework/kemal_filter_handler.cr": {
+        "_add_route_filter@137": [
+          "new"
+        ],
+        "_add_route_filter@142": [
+          "includes?",
+          "filter_key",
+          "radix_path",
+          "new",
+          "add",
+          "index",
+          "size",
+          "rchop",
+          "Array"
+        ],
+        "after@181": [
+          "_add_route_filter"
+        ],
+        "before@174": [
+          "_add_route_filter"
+        ],
+        "call@295": [
+          "call"
+        ],
+        "call@72": [
+          "handshake?",
+          "route_found?",
+          "call_block_for_path_type",
+          "request",
+          "path",
+          "unrouted_filters",
+          "call_next",
+          "method",
+          "effective_route_method",
+          "websocket",
+          "filters",
+          "response",
+          "headers",
+          "route",
+          "config",
+          "error_handlers",
+          "has_key?",
+          "status_code",
+          "new"
+        ],
+        "call_block_for_path_type@228": [
+          "String?",
+          "ScopedFilters?",
+          "halted?",
+          "filter_key",
+          "run_filters",
+          "radix_path",
+          "each",
+          "starts_with?",
+          "find",
+          "found?",
+          "payload",
+          "shared?",
+          "includes?",
+          "call"
+        ],
+        "filter_key@281": [
+          "String?"
+        ],
+        "halted?@272": [
+          "response",
+          "closed?"
+        ],
+        "initialize@291": [
+          "call",
+          "to_s"
+        ],
+        "initialize@62": [
+          "new",
+          "Hash",
+          "Array",
+          "config",
+          "add_filter_handler"
+        ],
+        "radix_path@276": [
+          "String?"
+        ],
+        "register@188": [
+          "config",
+          "add_filter_handler",
+          "includes?"
+        ],
+        "register_router_filters@194": [],
+        "run_filters@265": [
+          "Array",
+          "each",
+          "halted?",
+          "call"
+        ],
+        "tree=@53": [
+          "Array",
+          "new",
+          "Hash"
+        ],
+        "tree@49": [],
+        "unrouted_filters@202": [
+          "ScopedFilters?",
+          "route_on_path",
+          "request",
+          "path",
+          "filters",
+          "ws_route_found?",
+          "websocket"
+        ]
+      },
+      "crystal/kemal_framework/kemal_handler.cr": {
+        "__add_handler_routes@77": [
+          "radix_method",
+          "each",
+          "ends_with?",
+          "add"
+        ],
+        "call@94": [
+          "call_next"
+        ],
+        "exclude@72": [
+          "__add_handler_routes",
+          "stringify"
+        ],
+        "exclude_match?@136": [
+          "matches_scoped_routes?"
+        ],
+        "included@34": [
+          "new",
+          "Array"
+        ],
+        "matches_scoped_routes?@140": [
+          "Hash",
+          "Array",
+          "request",
+          "path",
+          "method",
+          "routable?",
+          "find",
+          "radix_path",
+          "found?",
+          "matches_verb?",
+          "effective_route_method"
+        ],
+        "matches_verb?@167": [
+          "Hash",
+          "Array",
+          "find",
+          "radix_path",
+          "found?",
+          "to_s",
+          "any?",
+          "matches_path_prefix?"
+        ],
+        "only@59": [
+          "__add_handler_routes",
+          "stringify"
+        ],
+        "only_match?@115": [
+          "matches_scoped_routes?"
+        ],
+        "radix_method@43": [],
+        "radix_path@179": []
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "crystal"
+}

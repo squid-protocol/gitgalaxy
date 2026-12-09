@@ -1,0 +1,50 @@
+{
+  "groups": {
+    "matlab": {
+      "matlab/SOURCES.md": "utf-8"
+    },
+    "matlab/eeglab": {
+      "matlab/eeglab/README.md": "utf-8",
+      "matlab/eeglab/eeg_eval.m": "utf-8",
+      "matlab/eeglab/eeglab.m": "utf-8",
+      "matlab/eeglab/eegobj.m": "utf-8",
+      "matlab/eeglab/pop_loadset.m": "utf-8",
+      "matlab/eeglab/runica.m": "utf-8",
+      "matlab/eeglab/supergui.m": "utf-8"
+    },
+    "matlab/fieldtrip_core": {
+      "matlab/fieldtrip_core/COPYING": "utf-8",
+      "matlab/fieldtrip_core/ft_analysispipeline.m": "utf-8",
+      "matlab/fieldtrip_core/ft_annotate.m": "utf-8",
+      "matlab/fieldtrip_core/ft_anonymizedata.m": "utf-8",
+      "matlab/fieldtrip_core/ft_appenddata.m": "utf-8",
+      "matlab/fieldtrip_core/ft_appendfreq.m": "utf-8",
+      "matlab/fieldtrip_core/ft_appendlayout.m": "utf-8",
+      "matlab/fieldtrip_core/ft_appendsens.m": "utf-8",
+      "matlab/fieldtrip_core/ft_appendsource.m": "utf-8",
+      "matlab/fieldtrip_core/ft_appendspike.m": "utf-8",
+      "matlab/fieldtrip_core/ft_appendtimelock.m": "utf-8"
+    },
+    "matlab/fieldtrip_plotting_utils": {
+      "matlab/fieldtrip_plotting_utils/COPYING": "utf-8",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": "utf-8",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": "utf-8",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": "utf-8",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": "utf-8",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": "utf-8",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": "utf-8",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": "utf-8",
+      "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": "utf-8",
+      "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": "utf-8",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": "utf-8",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": "utf-8",
+      "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "matlab"
+}

@@ -1,0 +1,55 @@
+{
+  "groups": {
+    "bms": {
+      "bms/SOURCES.md": 0
+    },
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": 62,
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": 27,
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": 40,
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": 15,
+      "bms/carddemo_bms/app_bms_COACTUP.bms": 54,
+      "bms/carddemo_bms/app_bms_COACTVW.bms": 37,
+      "bms/carddemo_bms/app_bms_COADM01.bms": 20,
+      "bms/carddemo_bms/app_bms_COBIL00.bms": 10,
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": 45,
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": 15,
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": 17,
+      "bms/carddemo_bms/app_bms_COMEN01.bms": 20,
+      "bms/carddemo_bms/app_bms_CORPT00.bms": 17,
+      "bms/carddemo_bms/app_bms_COSGN00.bms": 11,
+      "bms/carddemo_bms/app_bms_COTRN00.bms": 59,
+      "bms/carddemo_bms/app_bms_COTRN01.bms": 21,
+      "bms/carddemo_bms/app_bms_COTRN02.bms": 21,
+      "bms/carddemo_bms/app_bms_COUSR00.bms": 59,
+      "bms/carddemo_bms/app_bms_COUSR01.bms": 12,
+      "bms/carddemo_bms/app_bms_COUSR02.bms": 12,
+      "bms/carddemo_bms/app_bms_COUSR03.bms": 11
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": 5,
+      "bms/cbsa/BNK1CAM.bms": 20,
+      "bms/cbsa/BNK1CCM.bms": 19,
+      "bms/cbsa/BNK1CDM.bms": 9,
+      "bms/cbsa/BNK1DAM.bms": 21,
+      "bms/cbsa/BNK1DCM.bms": 17,
+      "bms/cbsa/BNK1MAI.bms": 4,
+      "bms/cbsa/BNK1TFM.bms": 14,
+      "bms/cbsa/BNK1UAM.bms": 21,
+      "bms/cbsa/PROVENANCE.md": 0
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": 46,
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": 9
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": 84
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Calls & Signatures With Arguments"
+  ],
+  "shard": "bms"
+}

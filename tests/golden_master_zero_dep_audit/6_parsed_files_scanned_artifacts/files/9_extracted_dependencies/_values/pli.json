@@ -1,0 +1,167 @@
+{
+  "groups": {
+    "pli": {
+      "pli/SOURCES.md": []
+    },
+    "pli/dsf_cics_admin": {
+      "pli/dsf_cics_admin/LICENSE.md": [],
+      "pli/dsf_cics_admin/PROVENANCE.md": [],
+      "pli/dsf_cics_admin/R0010301.pli": [
+        "DFHBMSCA",
+        "P0019906",
+        "P0019908",
+        "P0019910",
+        "P0019912",
+        "P0019990",
+        "R0019904",
+        "R0019998",
+        "R0019999",
+        "S00101",
+        "S0010R",
+        "S00115",
+        "S00118",
+        "S00123",
+        "S001A0",
+        "S001I1",
+        "S001I4",
+        "S001S1",
+        "S001S3",
+        "S001V0"
+      ],
+      "pli/dsf_cics_admin/R0010420.pli": [
+        "P0019906",
+        "P0019908",
+        "P0019910",
+        "P0019912",
+        "P0019921",
+        "S00101",
+        "S001A0"
+      ],
+      "pli/dsf_cics_admin/R0010421.pli": [
+        "P0019906",
+        "P0019908",
+        "P0019910",
+        "P0019912",
+        "S001A1"
+      ],
+      "pli/dsf_cics_admin/R0010422.pli": [
+        "DFHBMSCA",
+        "P0019906",
+        "P0019908",
+        "P0019910",
+        "P0019912",
+        "S001A2"
+      ],
+      "pli/dsf_cics_admin/R0010423.pli": [
+        "DFHBMSCA",
+        "P0019906",
+        "P0019908",
+        "P0019910",
+        "P0019912",
+        "S001A3"
+      ],
+      "pli/dsf_cics_admin/R0010424.pli": [
+        "DFHBMSCA",
+        "P0019906",
+        "P0019908",
+        "P0019910",
+        "P0019912",
+        "S001A4"
+      ],
+      "pli/dsf_cics_admin/R0010425.pli": [
+        "DFHBMSCA",
+        "P0019906",
+        "P0019908",
+        "P0019910",
+        "P0019912",
+        "S001A5"
+      ],
+      "pli/dsf_cics_admin/R0010426.pli": [
+        "P0019906",
+        "P0019908",
+        "P0019910",
+        "P0019912",
+        "S0019A",
+        "S001A6"
+      ],
+      "pli/dsf_cics_admin/R0010427.pli": [
+        "P0019906",
+        "P0019908",
+        "P0019910",
+        "P0019912",
+        "S001A0",
+        "S001A7"
+      ],
+      "pli/dsf_cics_admin/R001TK62.pli": [
+        "DFHBMSCA",
+        "P001TK03",
+        "S001T2"
+      ]
+    },
+    "pli/dsf_pli_more": {
+      "pli/dsf_pli_more/LICENSE.md": [],
+      "pli/dsf_pli_more/src_A0010301.pli": [
+        "DFHBMSCA",
+        "P0019906",
+        "P0019908",
+        "P0019910",
+        "P0019912",
+        "R0019904",
+        "R0019998",
+        "R0019999",
+        "S00101",
+        "S0010R",
+        "S00115",
+        "S00118",
+        "S001A0",
+        "S001I1",
+        "S001I4",
+        "S001S1",
+        "S001S3",
+        "S001V0"
+      ],
+      "pli/dsf_pli_more/src_GML_R0011121.pli": [],
+      "pli/dsf_pli_more/src_GML_R0014155.pli": [],
+      "pli/dsf_pli_more/src_GML_R0015314.pli": [
+        "P0011401"
+      ],
+      "pli/dsf_pli_more/src_GML_R0019056.pli": [],
+      "pli/dsf_pli_more/src_GML_R001N522.pli": [
+        "P0019925"
+      ],
+      "pli/dsf_pli_more/src_GML_R001U821.pli": [],
+      "pli/dsf_pli_more/src_R0011203.pli": [],
+      "pli/dsf_pli_more/src_R0014153.pli": [
+        "P0014001",
+        "R0014165"
+      ],
+      "pli/dsf_pli_more/src_R0015308.pli": [
+        "P0010801"
+      ],
+      "pli/dsf_pli_more/src_R0019934.pli": [],
+      "pli/dsf_pli_more/src_R001N802.pli": []
+    },
+    "pli/zopeneditor_sample": {
+      "pli/zopeneditor_sample/PROVENANCE.md": [],
+      "pli/zopeneditor_sample/PSAM1.pli": [
+        "BALSTATS",
+        "CUSTPLI"
+      ],
+      "pli/zopeneditor_sample/PSAM1LIB.pli": [
+        "BALSTATS",
+        "CUSTPLI",
+        "DATETIME",
+        "REPTTOTL"
+      ],
+      "pli/zopeneditor_sample/PSAM2.pli": [
+        "BALSTATS",
+        "CUSTPLI"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "pli"
+}

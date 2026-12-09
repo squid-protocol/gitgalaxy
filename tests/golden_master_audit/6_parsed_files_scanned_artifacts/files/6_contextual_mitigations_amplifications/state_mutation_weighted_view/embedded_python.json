@@ -1,0 +1,25 @@
+{
+  "groups": {
+    "embedded_python/meow_turtle": {
+      "embedded_python/meow_turtle/actuators.py": 312,
+      "embedded_python/meow_turtle/app.py": 842,
+      "embedded_python/meow_turtle/bldc_driver.py": 49,
+      "embedded_python/meow_turtle/boot.py": 168,
+      "embedded_python/meow_turtle/diagnostics.py": 34,
+      "embedded_python/meow_turtle/logging.py": 33,
+      "embedded_python/meow_turtle/meowprotocol.py": 125,
+      "embedded_python/meow_turtle/mpu6050.py": 46,
+      "embedded_python/meow_turtle/ota.py": 69,
+      "embedded_python/meow_turtle/sensors.py": 284,
+      "embedded_python/meow_turtle/tester.py": 42,
+      "embedded_python/meow_turtle/tsl2591.py": 46,
+      "embedded_python/meow_turtle/vibration_driver.py": 40
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "State Mutation (Weighted View)"
+  ],
+  "shard": "embedded_python"
+}

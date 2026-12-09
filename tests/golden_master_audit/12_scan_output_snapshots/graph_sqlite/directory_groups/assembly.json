@@ -1,0 +1,27 @@
+{
+  "items": {
+    "assembly": "121ce49d20f9",
+    "assembly/blst_generated_asm": "09fd31775bf9",
+    "assembly/bootos": "18cc4f805d05",
+    "assembly/cosmopolitan": "3f866100c467",
+    "assembly/cosmopolitan_runtime": "74433cbe0537",
+    "assembly/cosmopolitan_syscalls": "72f56fe3261e",
+    "assembly/cpm65_6502": "2da9524fb6e5",
+    "assembly/freebsd_kernel_arch": "6805d1185aab",
+    "assembly/freebsd_libc_string": "03223fb10144",
+    "assembly/hellosilicon": "17af34bb77c9",
+    "assembly/hellosilicon_aarch64": "90d59e839dbf",
+    "assembly/linux_1_0_kernel": "35c022386e1e",
+    "assembly/nasm_testsuite": "ac75f48e5075",
+    "assembly/os_tutorial_x86": "cd01719e0a49",
+    "assembly/rpi_smartstart_baremetal": "0b22604a52a0",
+    "assembly/x86_bare_metal": "48b3a8440087",
+    "assembly/xv6_x86_kernel": "30f3752927b9"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "assembly"
+}

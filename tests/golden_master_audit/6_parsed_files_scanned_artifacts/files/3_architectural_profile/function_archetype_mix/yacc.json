@@ -1,0 +1,111 @@
+{
+  "groups": {
+    "yacc": {
+      "yacc/SOURCES.md": {}
+    },
+    "yacc/freebsd": {
+      "yacc/freebsd/COPYRIGHT": {},
+      "yacc/freebsd/config.y": {
+        "Compute Cores": 3,
+        "I/O & Config Routines": 9,
+        "State Mutators": 7,
+        "Stateful Encapsulated Methods": 1
+      },
+      "yacc/freebsd/jailparse.y": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 1,
+        "State Mutators": 4,
+        "Stateful Encapsulated Methods": 1
+      }
+    },
+    "yacc/freebsd_yacc_lex": {
+      "yacc/freebsd_yacc_lex/COPYRIGHT": {},
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": {
+        "Compute Cores": 1,
+        "I/O & Config Routines": 2,
+        "State Mutators": 3,
+        "Stateful Encapsulated Methods": 1
+      },
+      "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": {},
+      "yacc/freebsd_yacc_lex/sbin_devd_parse.y": {
+        "I/O & Config Routines": 7,
+        "State Mutators": 10
+      },
+      "yacc/freebsd_yacc_lex/sbin_devd_token.l": {
+        "Interface Declarations": 1
+      },
+      "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": {
+        "Compute Cores": 14,
+        "I/O & Config Routines": 11,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 1,
+        "State Mutators": 5
+      },
+      "yacc/freebsd_yacc_lex/sbin_hastd_token.l": {},
+      "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": {
+        "Compute Cores": 15,
+        "I/O & Config Routines": 9,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 4,
+        "State Mutators": 4
+      },
+      "yacc/freebsd_yacc_lex/sbin_setkey_token.l": {},
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": {},
+      "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": {
+        "I/O & Config Routines": 12,
+        "State Mutators": 9,
+        "Stateful Encapsulated Methods": 1
+      },
+      "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": {
+        "Compute Cores": 1,
+        "State Mutators": 1
+      },
+      "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": {}
+    },
+    "yacc/gnucobol_cobc": {
+      "yacc/gnucobol_cobc/COPYING": {},
+      "yacc/gnucobol_cobc/cobc_pplex.l": {
+        "I/O & Config Routines": 2
+      },
+      "yacc/gnucobol_cobc/cobc_ppparse.y": {
+        "Compute Cores": 3,
+        "Generic / Templated Code": 1,
+        "I/O & Config Routines": 27,
+        "State Mutators": 23
+      },
+      "yacc/gnucobol_cobc/cobc_scanner.l": {
+        "I/O & Config Routines": 6
+      }
+    },
+    "yacc/prometheus_goyacc": {
+      "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": {
+        "Generic / Templated Code": 1
+      },
+      "yacc/prometheus_goyacc/model_textparse_promlex.l": {
+        "Generic / Templated Code": 1
+      },
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": {
+        "Compute Cores": 19,
+        "I/O & Config Routines": 14,
+        "Parameter Forwarders": 1,
+        "State Mutators": 144
+      }
+    },
+    "yacc/sqlite_lemon": {
+      "yacc/sqlite_lemon/LICENSE.md": {},
+      "yacc/sqlite_lemon/ext_fts5_fts5parse.y": {
+        "Type Conversions": 1
+      },
+      "yacc/sqlite_lemon/test_lemon-test01.y": {
+        "State Mutators": 1,
+        "Stateful Encapsulated Methods": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "yacc"
+}

@@ -1,0 +1,11 @@
+{
+  "items": {
+    "dockerfile/moby/builder/dockerfile/copy.go": "4cc5dbba07c1"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "dockerfile"
+}

@@ -1,0 +1,153 @@
+{
+  "groups": {
+    "ruby": {
+      "ruby/SOURCES.md": {}
+    },
+    "ruby/homebrew_ruby": {
+      "ruby/homebrew_ruby/LICENSE.txt": {},
+      "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": {
+        "Defensive Guards": 4,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 1
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": {},
+      "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": {
+        "Interface Declarations": 4
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": {
+        "Defensive Guards": 2,
+        "Parameter Forwarders": 3
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
+        "I/O & Config Routines": 1,
+        "Parameter Forwarders": 2
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": {
+        "Interface Declarations": 1
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": {},
+      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": {},
+      "ruby/homebrew_ruby/Library_Homebrew_test_support_fixtures_cask_Casks_missing-name.rb": {},
+      "ruby/homebrew_ruby/Library_Homebrew_test_unpack_strategy_cvs_spec.rb": {},
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_base64-0.3.0_lib_base64.rb": {
+        "Compute Cores": 1,
+        "Parameter Forwarders": 5
+      },
+      "ruby/homebrew_ruby/Library_Homebrew_vendor_bundle_ruby_4.0.0_gems_concurrent-ruby-1.3.6_lib_concurrent-ruby_concurrent_utility_native_extension_loader.rb": {
+        "Compute Cores": 1,
+        "Defensive Guards": 2,
+        "Interface Declarations": 5
+      }
+    },
+    "ruby/rails": {
+      "ruby/rails/MIT-LICENSE": {},
+      "ruby/rails/Rakefile": {},
+      "ruby/rails/base.rb": {
+        "Compute Cores": 3,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 11,
+        "Parameter Forwarders": 9
+      },
+      "ruby/rails/blob.rb": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 2,
+        "Defensive Guards": 7,
+        "I/O & Config Routines": 2,
+        "Interface Declarations": 10,
+        "Many-Argument Workhorses": 2,
+        "Parameter Forwarders": 17
+      },
+      "ruby/rails/generator.rb": {
+        "Callbacks & Closures": 4,
+        "Compute Cores": 5,
+        "I/O & Config Routines": 4,
+        "Interface Declarations": 7,
+        "Many-Argument Workhorses": 1,
+        "Parameter Forwarders": 2
+      },
+      "ruby/rails/inbound_emails_controller.rb": {
+        "Callbacks & Closures": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 7,
+        "Type Conversions": 1
+      },
+      "ruby/rails/metal.rb": {
+        "Callbacks & Closures": 5,
+        "Compute Cores": 3,
+        "Interface Declarations": 7,
+        "Parameter Forwarders": 9,
+        "Type Conversions": 1
+      },
+      "ruby/rails/routing.rb": {}
+    },
+    "ruby/rails_http_token_auth": {
+      "ruby/rails_http_token_auth/MIT-LICENSE": {},
+      "ruby/rails_http_token_auth/http_token_authentication_test.rb": {
+        "Callbacks & Closures": 4,
+        "Interface Declarations": 4,
+        "Parameter Forwarders": 3
+      }
+    },
+    "ruby/selenium_ruby": {
+      "ruby/selenium_ruby/rb_lib_selenium_devtools.rb": {
+        "Defensive Guards": 1,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_bidi_network_intercepted_response.rb": {
+        "I/O & Config Routines": 2,
+        "Parameter Forwarders": 7
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_chromium_options.rb": {
+        "Callbacks & Closures": 2,
+        "Compute Cores": 4,
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 6
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common.rb": {},
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_has_context.rb": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_driver_extensions_prints_page.rb": {
+        "Callbacks & Closures": 1,
+        "Type Conversions": 1
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_interactions_key_input.rb": {
+        "Parameter Forwarders": 3
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_keys.rb": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 2
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_common_virtual_authenticator_virtual_authenticator.rb": {
+        "Callbacks & Closures": 1,
+        "Interface Declarations": 3,
+        "Parameter Forwarders": 4
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_edge_features.rb": {
+        "Interface Declarations": 1,
+        "Parameter Forwarders": 1
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_ie_driver.rb": {
+        "Callbacks & Closures": 1,
+        "Interface Declarations": 1
+      },
+      "ruby/selenium_ruby/rb_lib_selenium_webdriver_remote_http_common.rb": {
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
+        "Defensive Guards": 1,
+        "I/O & Config Routines": 1,
+        "Interface Declarations": 5,
+        "Many-Argument Workhorses": 1
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "ruby"
+}

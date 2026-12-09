@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "julia": {
+      "julia/SOURCES.md": "utf-8"
+    },
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/DataFrames.jl": "utf-8",
+      "julia/dataframes_jl/LICENSE.md": "utf-8",
+      "julia/dataframes_jl/abstractdataframe_io.jl": "utf-8",
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": "utf-8",
+      "julia/dataframes_jl/abstractdataframe_prettytables.jl": "utf-8",
+      "julia/dataframes_jl/abstractdataframe_prettytables_v2.jl": "utf-8",
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": "utf-8",
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": "utf-8",
+      "julia/dataframes_jl/abstractdataframe_show.jl": "utf-8",
+      "julia/dataframes_jl/abstractdataframe_sort.jl": "utf-8",
+      "julia/dataframes_jl/abstractdataframe_subset.jl": "utf-8",
+      "julia/dataframes_jl/abstractdataframe_unique.jl": "utf-8",
+      "julia/dataframes_jl/dataframe_dataframe.jl": "utf-8",
+      "julia/dataframes_jl/dataframe_insertion.jl": "utf-8",
+      "julia/dataframes_jl/dataframerow_dataframerow.jl": "utf-8",
+      "julia/dataframes_jl/dataframerow_show.jl": "utf-8",
+      "julia/dataframes_jl/deprecated.jl": "utf-8",
+      "julia/dataframes_jl/groupeddataframe_callprocessing.jl": "utf-8",
+      "julia/dataframes_jl/groupeddataframe_complextransforms.jl": "utf-8",
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "utf-8",
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "utf-8",
+      "julia/dataframes_jl/groupeddataframe_show.jl": "utf-8",
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "utf-8",
+      "julia/dataframes_jl/groupeddataframe_utils.jl": "utf-8",
+      "julia/dataframes_jl/join_core.jl": "utf-8",
+      "julia/dataframes_jl/join_inplace.jl": "utf-8",
+      "julia/dataframes_jl/other_broadcasting.jl": "utf-8",
+      "julia/dataframes_jl/other_index.jl": "utf-8",
+      "julia/dataframes_jl/other_metadata.jl": "utf-8",
+      "julia/dataframes_jl/other_names.jl": "utf-8",
+      "julia/dataframes_jl/other_precompile.jl": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "julia"
+}

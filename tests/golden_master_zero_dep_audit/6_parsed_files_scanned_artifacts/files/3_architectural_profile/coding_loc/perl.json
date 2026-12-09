@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "perl": {
+      "perl/SOURCES.md": 0
+    },
+    "perl/ack3_tests": {
+      "perl/ack3_tests/LICENSE.md": 0,
+      "perl/ack3_tests/file-permission.t": 53
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": 375,
+      "perl/bugzilla/Bug.pm": 3529,
+      "perl/bugzilla/CGI.pm": 498,
+      "perl/bugzilla/DB.pm": 1800,
+      "perl/bugzilla/Requirements.pm": 707
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": 8290,
+      "perl/exiftool/META.json": 55,
+      "perl/exiftool/Makefile.PL": 51,
+      "perl/exiftool/README": 0,
+      "perl/exiftool/RandomAccess.pm": 320,
+      "perl/exiftool/exiftool": 6627
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": 353,
+      "perl/mojo/Makefile.PL": 32,
+      "perl/mojo/Promise.pm": 379,
+      "perl/mojo/Template.pm": 422,
+      "perl/mojo/WebSocket.pm": 275
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": 591,
+      "perl/spamassassin/Bayes.pm": 93,
+      "perl/spamassassin/HTML.pm": 878,
+      "perl/spamassassin/Makefile.PL": 700,
+      "perl/spamassassin/Message.pm": 908,
+      "perl/spamassassin/Parser.pm": 1248,
+      "perl/spamassassin/PerMsgStatus.pm": 2500,
+      "perl/spamassassin/SpamAssassin.pm": 1709
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Coding LOC"
+  ],
+  "shard": "perl"
+}

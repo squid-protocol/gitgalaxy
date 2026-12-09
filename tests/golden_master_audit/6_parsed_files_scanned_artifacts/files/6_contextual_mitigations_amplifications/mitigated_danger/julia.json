@@ -1,0 +1,25 @@
+{
+  "groups": {
+    "julia/dataframes_jl": {
+      "julia/dataframes_jl/abstractdataframe_iteration.jl": "6 instances",
+      "julia/dataframes_jl/abstractdataframe_reshape.jl": "9 instances",
+      "julia/dataframes_jl/abstractdataframe_selectionfast.jl": "3 instances",
+      "julia/dataframes_jl/abstractdataframe_sort.jl": "1 instances",
+      "julia/dataframes_jl/abstractdataframe_subset.jl": "9 instances",
+      "julia/dataframes_jl/abstractdataframe_unique.jl": "1 instances",
+      "julia/dataframes_jl/dataframe_dataframe.jl": "28 instances",
+      "julia/dataframes_jl/dataframe_insertion.jl": "39 instances",
+      "julia/dataframes_jl/groupeddataframe_fastaggregates.jl": "1 instances",
+      "julia/dataframes_jl/groupeddataframe_groupeddataframe.jl": "18 instances",
+      "julia/dataframes_jl/groupeddataframe_splitapplycombine.jl": "2 instances",
+      "julia/dataframes_jl/other_index.jl": "9 instances",
+      "julia/dataframes_jl/other_metadata.jl": "23 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Danger"
+  ],
+  "shard": "julia"
+}

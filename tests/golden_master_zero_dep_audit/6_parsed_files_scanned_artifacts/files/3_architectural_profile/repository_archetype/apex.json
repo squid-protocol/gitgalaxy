@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "apex": {
+      "apex/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "apex/apex-recipes": {
+      "apex/apex-recipes/AuraEnabledRecipes_Tests.cls": "file_cluster_7",
+      "apex/apex-recipes/LICENSE.md": "Static: Literature & Documentation",
+      "apex/apex-recipes/QueueableRecipes.cls": "file_cluster_0",
+      "apex/apex-recipes/SOQLRecipes.cls": "file_cluster_0",
+      "apex/apex-recipes/SOQLRecipes.cls-meta.xml": "Unclassified",
+      "apex/apex-recipes/SOQLRecipes_Tests.cls": "file_cluster_13",
+      "apex/apex-recipes/project-scratch-def.json": "file_cluster_2",
+      "apex/apex-recipes/sfdx-project.json": "file_cluster_2"
+    },
+    "apex/fflib_apex_common": {
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls": "file_cluster_5",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls": "file_cluster_0",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls": "file_cluster_0",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls": "file_cluster_0",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls": "file_cluster_0",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls": "file_cluster_2",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls": "file_cluster_0",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls": "file_cluster_0",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls": "file_cluster_15",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls": "file_cluster_5",
+      "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls": "file_cluster_0",
+      "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls": "file_cluster_0"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "apex"
+}

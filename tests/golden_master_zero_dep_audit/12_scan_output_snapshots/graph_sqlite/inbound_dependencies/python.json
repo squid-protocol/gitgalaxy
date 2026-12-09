@@ -1,0 +1,18 @@
+{
+  "items": {
+    "python/fastapi/CONTRIBUTING.md": "0078ad0c4284",
+    "python/fastapi/fastapi/requests.py": "f58aae6a7c6c",
+    "python/homeassistant_ble_integrations/utils.py": "62c0a193930a",
+    "python/numpy/genapi.py": "689255d28df2",
+    "python/numpy/numpy_api.py": "689255d28df2",
+    "python/numpy/ufunc_docstrings.py": "6e721aa764bb",
+    "python/twisted/http.py": "702a384077cb",
+    "python/twisted/reflect.py": "1621cd088d11"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "python"
+}

@@ -1,0 +1,47 @@
+{
+  "groups": {
+    "javascript/jquery": {
+      "javascript/jquery/ajax.js": [
+        "import:javascript/jquery/core.js",
+        "import:javascript/jquery/deferred.js"
+      ],
+      "javascript/jquery/buildFragment.js": [
+        "import:javascript/jquery/core.js"
+      ],
+      "javascript/jquery/css.js": [
+        "import:javascript/jquery/core.js"
+      ],
+      "javascript/jquery/deferred.js": [
+        "import:javascript/jquery/core.js"
+      ],
+      "javascript/jquery/event.js": [
+        "import:javascript/jquery/core.js"
+      ],
+      "javascript/jquery/tokenize.js": [
+        "import:javascript/jquery/core.js"
+      ]
+    },
+    "javascript/react": {
+      "javascript/react/ReactFiberBeginWork.js": [
+        "import:javascript/react/ReactFiberWorkLoop.js"
+      ],
+      "javascript/react/ReactFiberWorkLoop.js": [
+        "import:javascript/react/ReactFiberBeginWork.js"
+      ]
+    },
+    "javascript/threejs": {
+      "javascript/threejs/BufferGeometry.js": [
+        "import:javascript/threejs/Matrix4.js"
+      ],
+      "javascript/threejs/WebGLRenderer.js": [
+        "import:javascript/threejs/Matrix4.js"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "javascript"
+}

@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy_clear.erl": [
+        "import:erlang/ranch_socket_pool/ranch_protocol.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_handler.erl": [
+        "import:erlang/cowboy_http_server/cowboy_middleware.erl"
+      ],
+      "erlang/cowboy_http_server/cowboy_router.erl": [
+        "import:erlang/cowboy_http_server/cowboy_middleware.erl"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "erlang"
+}

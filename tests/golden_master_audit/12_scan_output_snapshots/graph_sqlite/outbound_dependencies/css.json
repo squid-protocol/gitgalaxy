@@ -1,0 +1,12 @@
+{
+  "items": {
+    "css/tailwindcss_atrules/index.css": "221699ad68dd",
+    "css/tailwindcss_atrules/playground_vite_index.css": "fdba9bef5a27"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "css"
+}

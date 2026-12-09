@@ -1,0 +1,21 @@
+{
+  "items": {
+    "postgresql/SOURCES.md": "ff111c6ac112",
+    "postgresql/pgvector_extension/vector--0.1.0--0.1.1.sql": "903af25bf4da",
+    "postgresql/pgvector_extension/vector--0.1.6--0.1.7.sql": "36648a9b765f",
+    "postgresql/pgvector_extension/vector--0.1.7--0.1.8.sql": "36648a9b765f",
+    "postgresql/pgvector_tests/cast.sql": "3070188ce695",
+    "postgresql/pgvector_tests/halfvec.sql": "b526639c3474",
+    "postgresql/pgvector_tests/hnsw_sparsevec.sql": "0f6e8223d9d9",
+    "postgresql/pgvector_tests/hnsw_vector.sql": "8b15720ff220",
+    "postgresql/pgvector_tests/ivfflat_vector.sql": "7ec10af787ac",
+    "postgresql/pgvector_tests/sparsevec.sql": "78fddb29b90c",
+    "postgresql/pgvector_tests/vector_type.sql": "6998bebc0a27"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "postgresql"
+}

@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "solidity": {
+      "solidity/SOURCES.md": 0.0
+    },
+    "solidity/openzeppelin": {
+      "solidity/openzeppelin/AccessControl.sol": 0.309,
+      "solidity/openzeppelin/CrosschainRemoteExecutor.sol": 0.339,
+      "solidity/openzeppelin/ERC2771Forwarder.sol": 0.444,
+      "solidity/openzeppelin/Governor.sol": 0.314,
+      "solidity/openzeppelin/Proxy.sol": 0.0,
+      "solidity/openzeppelin/ReentrancyGuard.sol": 0.058,
+      "solidity/openzeppelin/StorageSlot.sol": 0.0
+    },
+    "solidity/openzeppelin_tokens": {
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": 1.127,
+      "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": 0.02,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": 0.08,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": 0.0,
+      "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": 0.0,
+      "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": 0.35,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": 0.0,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": 0.0,
+      "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": 0.0,
+      "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": 0.492
+    },
+    "solidity/solady_utils": {
+      "solidity/solady_utils/LICENSE.txt": 0.0,
+      "solidity/solady_utils/src_Milady.sol": 0.0,
+      "solidity/solady_utils/src_accounts_LibEIP7702.sol": 0.683,
+      "solidity/solady_utils/src_auth_OwnableRoles.sol": 0.175,
+      "solidity/solady_utils/src_utils_Base58.sol": 0.304,
+      "solidity/solady_utils/src_utils_ECDSA.sol": 0.445,
+      "solidity/solady_utils/src_utils_Initializable.sol": 0.485,
+      "solidity/solady_utils/src_utils_LibRLP.sol": 0.509,
+      "solidity/solady_utils/src_utils_MetadataReaderLib.sol": 0.393,
+      "solidity/solady_utils/src_utils_SafeCastLib.sol": 0.221,
+      "solidity/solady_utils/src_utils_clz_LibRLP.sol": 0.526,
+      "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": 0.6
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Raw Cognitive Density"
+  ],
+  "shard": "solidity"
+}

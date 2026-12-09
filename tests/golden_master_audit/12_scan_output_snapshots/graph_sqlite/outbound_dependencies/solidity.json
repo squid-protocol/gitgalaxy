@@ -1,0 +1,27 @@
+{
+  "items": {
+    "solidity/openzeppelin/AccessControl.sol": "66fe22081d20",
+    "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "e03f14e3f399",
+    "solidity/openzeppelin/ERC2771Forwarder.sol": "508612596cb9",
+    "solidity/openzeppelin/Governor.sol": "b1ececd2d5f8",
+    "solidity/openzeppelin/ReentrancyGuard.sol": "ad7b82a89583",
+    "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "bc85fcb2e868",
+    "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "0a3a694f006e",
+    "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "9db6458e07a0",
+    "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "a9c161524d24",
+    "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "9135b36fc550",
+    "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "a13cad249eac",
+    "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "0407d27c6f25",
+    "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "889c8d66a16c",
+    "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "c17f56a0acf1",
+    "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "8257b301d4fe",
+    "solidity/solady_utils/src_Milady.sol": "0a0974b90e73",
+    "solidity/solady_utils/src_auth_OwnableRoles.sol": "017fe05ea148"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "solidity"
+}

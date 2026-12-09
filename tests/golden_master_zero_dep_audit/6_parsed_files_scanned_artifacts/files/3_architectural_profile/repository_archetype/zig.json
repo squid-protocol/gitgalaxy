@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": "Static: Literature & Documentation"
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": "Static: Literature & Documentation",
+      "zig/bun/MimallocArena.zig": "file_cluster_12",
+      "zig/bun/Parser.zig": "file_cluster_6",
+      "zig/bun/comptime_string_map.zig": "file_cluster_4",
+      "zig/bun/napi.zig": "file_cluster_12"
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": "file_cluster_12",
+      "zig/mach/StringTable.zig": "file_cluster_7",
+      "zig/mach/collision.zig": "file_cluster_4",
+      "zig/mach/graph.zig": "file_cluster_12",
+      "zig/mach/main.zig": "file_cluster_2",
+      "zig/mach/module.zig": "file_cluster_5",
+      "zig/mach/testing.zig": "file_cluster_0",
+      "zig/mach/win32.zig": "file_cluster_12"
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": "file_cluster_4",
+      "zig/tigerbeetle/build.zig": "file_cluster_15",
+      "zig/tigerbeetle/build_multiversion.zig": "file_cluster_12",
+      "zig/tigerbeetle/cluster.zig": "file_cluster_6",
+      "zig/tigerbeetle/config.zig": "file_cluster_15",
+      "zig/tigerbeetle/constants.zig": "file_cluster_2",
+      "zig/tigerbeetle/copyhound.zig": "file_cluster_9",
+      "zig/tigerbeetle/counting_allocator.zig": "file_cluster_7",
+      "zig/tigerbeetle/direction.zig": "file_cluster_0",
+      "zig/tigerbeetle/download.sh": "file_cluster_7",
+      "zig/tigerbeetle/download.win.ps1": "file_cluster_7",
+      "zig/tigerbeetle/state_machine.zig": "file_cluster_4"
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": "file_cluster_4",
+      "zig/zig/InternPool.zig": "file_cluster_12",
+      "zig/zig/Sema.zig": "file_cluster_6",
+      "zig/zig/Type.zig": "file_cluster_12",
+      "zig/zig/Zcu.zig": "file_cluster_12",
+      "zig/zig/main.zig": "file_cluster_6"
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": "file_cluster_15"
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": "file_cluster_12",
+      "zig/zls/DocumentStore.zig": "file_cluster_4",
+      "zig/zls/Server.zig": "file_cluster_4",
+      "zig/zls/analysis.zig": "file_cluster_4",
+      "zig/zls/ast.zig": "file_cluster_4",
+      "zig/zls/config_gen.zig": "file_cluster_6",
+      "zig/zls/langref.html.in": "file_cluster_2",
+      "zig/zls/print_ast.zig": "file_cluster_12"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Archetype"
+  ],
+  "shard": "zig"
+}

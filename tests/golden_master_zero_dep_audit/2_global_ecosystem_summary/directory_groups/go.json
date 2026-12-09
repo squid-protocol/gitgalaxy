@@ -1,0 +1,104 @@
+{
+  "items": {
+    "go": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 0.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 0.0,
+        "safety_score": 0.0,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 0.0,
+        "state_flux": 0.0,
+        "tech_debt": 0.0,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 1.0
+    },
+    "go/core": {
+      "avg_exposures": {
+        "api_exposure": 3.69,
+        "churn": 0.0,
+        "cognitive_load": 40.94,
+        "concurrency": 0.0,
+        "dead_code": 1.82,
+        "documentation": 29.66,
+        "safety_score": 51.04,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 43.75,
+        "state_flux": 74.91,
+        "tech_debt": 41.14,
+        "verification": 60.29
+      },
+      "file_count": 8,
+      "total_mass": 9689.12
+    },
+    "go/go_runtime_rand": {
+      "avg_exposures": {
+        "api_exposure": 0.0,
+        "churn": 0.0,
+        "cognitive_load": 40.85,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 27.78,
+        "safety_score": 63.4,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 100.0,
+        "tech_debt": 99.57,
+        "verification": 80.0
+      },
+      "file_count": 1,
+      "total_mass": 114.3
+    },
+    "go/kubernetes": {
+      "avg_exposures": {
+        "api_exposure": 4.92,
+        "churn": 0.0,
+        "cognitive_load": 22.69,
+        "concurrency": 29.31,
+        "dead_code": 0.0,
+        "documentation": 27.11,
+        "safety_score": 47.04,
+        "secrets_risk": 0.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 82.14,
+        "tech_debt": 45.24,
+        "verification": 68.9
+      },
+      "file_count": 7,
+      "total_mass": 2429.76
+    },
+    "go/kubernetes_kubectl_tls": {
+      "avg_exposures": {
+        "api_exposure": 0.43,
+        "churn": 0.0,
+        "cognitive_load": 7.0,
+        "concurrency": 0.0,
+        "dead_code": 0.0,
+        "documentation": 100.0,
+        "safety_score": 47.42,
+        "secrets_risk": 100.0,
+        "spec_match": 0.0,
+        "stability": 50.0,
+        "state_flux": 20.33,
+        "tech_debt": 12.73,
+        "verification": 0.0
+      },
+      "file_count": 1,
+      "total_mass": 33.58
+    }
+  },
+  "path": [
+    "2. Global Ecosystem Summary",
+    "directory_groups"
+  ],
+  "shard": "go"
+}

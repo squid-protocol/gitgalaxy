@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "shell/brew": {
+      "shell/brew/brew.rb": "Homebrew::Bundle::PackageType, Hash",
+      "shell/brew/download_strategy.rb": "AbstractDownloadStrategy, AbstractFileDownloadStrategy, CurlDownloadStrategy"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Parent Entity"
+  ],
+  "shard": "shell"
+}

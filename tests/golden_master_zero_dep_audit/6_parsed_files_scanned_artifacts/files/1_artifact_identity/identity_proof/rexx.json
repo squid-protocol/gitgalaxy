@@ -1,0 +1,74 @@
+{
+  "groups": {
+    "rexx": {
+      "rexx/PROVENANCE.md": "Prose Extension (.md)",
+      "rexx/SOURCES.md": "Prose Extension (.md)"
+    },
+    "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzabout.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzadd.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcnvrt.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcomit.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcommp.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzconf.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzedit.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzencod.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgetpr.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzgit.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzhilit.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzinit.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzmain.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzprefs.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzstart.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "rexx/genapp_rexx": {
+      "rexx/genapp_rexx/base_exec_cust1.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/genapp_rexx/base_exec_mac1.rexx": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "rexx/hercules_390_hyperion": {
+      "rexx/hercules_390_hyperion/COPYRIGHT": "Metadata Anchor (COPYRIGHT)",
+      "rexx/hercules_390_hyperion/sample.rexx": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "rexx/hercules_hyperion": {
+      "rexx/hercules_hyperion/COPYRIGHT": "Metadata Anchor (COPYRIGHT)",
+      "rexx/hercules_hyperion/cmpsc.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/hercules_hyperion/hbasic1.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/hercules_hyperion/hcommand.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/hercules_hyperion/hexecio.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/hercules_hyperion/hlinein.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/hercules_hyperion/hrecurs.rexx": "Absolute Consensus (Ext + Internal Signature)"
+    },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/LICENSE.md": "Prose Extension (.md)",
+      "rexx/ibm_z_zos/bpxget.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/bpxput.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/bpxwtabs.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/colonies.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/devinfo.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/domchk.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/ftpget.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/i.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/jobwait.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/rangelks.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/rangelks2.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/which.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/wjsacl.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/wjscrck.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/wjsdvino.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/wjssh.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/wjssmfr.rexx": "Absolute Consensus (Ext + Internal Signature)",
+      "rexx/ibm_z_zos/wjsst92.rexx": "Absolute Consensus (Ext + Internal Signature)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "rexx"
+}

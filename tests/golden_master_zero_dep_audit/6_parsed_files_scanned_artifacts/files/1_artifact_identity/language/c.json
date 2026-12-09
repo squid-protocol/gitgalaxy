@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": "Markdown"
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": "C"
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": "Makefile",
+      "c/cpython/ceval.c": "C",
+      "c/cpython/compile.c": "C",
+      "c/cpython/dictobject.c": "C",
+      "c/cpython/frameobject.c": "C",
+      "c/cpython/gc.c": "C",
+      "c/cpython/object.c": "C",
+      "c/cpython/typeobject.c": "C"
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": "Plaintext",
+      "c/doom/README.TXT": "Plaintext",
+      "c/doom/d_main.c": "C",
+      "c/doom/doomdef.h": "C",
+      "c/doom/i_system.c": "C",
+      "c/doom/m_fixed.c": "C",
+      "c/doom/m_fixed.h": "C",
+      "c/doom/p_mobj.c": "C",
+      "c/doom/p_mobj.h": "C",
+      "c/doom/r_bsp.c": "C",
+      "c/doom/r_defs.h": "C",
+      "c/doom/w_wad.c": "C",
+      "c/doom/z_zone.c": "C"
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": "C"
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": "C",
+      "c/micropython/compile.h": "C",
+      "c/micropython/emitnative.c": "C",
+      "c/micropython/gc.c": "C",
+      "c/micropython/gc.h": "C",
+      "c/micropython/modmachine.c": "C",
+      "c/micropython/modmachine.h": "C",
+      "c/micropython/objtype.c": "C",
+      "c/micropython/objtype.h": "C",
+      "c/micropython/vfs.c": "C",
+      "c/micropython/vfs.h": "C",
+      "c/micropython/vm.c": "C"
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": "Markdown",
+      "c/sqlite/README.md": "Markdown",
+      "c/sqlite/lemon.c": "C",
+      "c/sqlite/parse.y": "Yacc"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "c"
+}

@@ -1,0 +1,15 @@
+{
+  "items": {
+    "objective-c": "bbbc4fc62899",
+    "objective-c/afnetworking": "ade183504ad9",
+    "objective-c/godot_ios": "d3bbe2552a12",
+    "objective-c/tensorflow_lite_objc": "1d0d3315fd82",
+    "objective-c/worldwideweb": "f2251cda9269"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "objective-c"
+}

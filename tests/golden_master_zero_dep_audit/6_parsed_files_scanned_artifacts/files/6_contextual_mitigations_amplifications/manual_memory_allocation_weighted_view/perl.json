@@ -1,0 +1,26 @@
+{
+  "groups": {
+    "perl/bugzilla": {
+      "perl/bugzilla/Bug.pm": 83
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": 127,
+      "perl/exiftool/exiftool": 21
+    },
+    "perl/mojo": {
+      "perl/mojo/WebSocket.pm": 1
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/HTML.pm": 1,
+      "perl/spamassassin/Message.pm": 3,
+      "perl/spamassassin/PerMsgStatus.pm": 24,
+      "perl/spamassassin/SpamAssassin.pm": 2
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Manual Memory Allocation (Weighted View)"
+  ],
+  "shard": "perl"
+}

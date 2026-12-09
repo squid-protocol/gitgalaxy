@@ -1,0 +1,39 @@
+{
+  "items": {
+    "erlang/SOURCES.md": "815204c32b87",
+    "erlang/cowboy_http_server/cowboy.erl": "d8c4254fbf8a",
+    "erlang/cowboy_http_server/cowboy_app.erl": "d84dccfab98e",
+    "erlang/cowboy_http_server/cowboy_children.erl": "ef0ded0e0f90",
+    "erlang/cowboy_http_server/cowboy_clear.erl": "23caccb9873a",
+    "erlang/cowboy_http_server/cowboy_clock.erl": "a8c36c8cd36c",
+    "erlang/cowboy_http_server/cowboy_compress_h.erl": "932fb3aeb944",
+    "erlang/cowboy_http_server/cowboy_constraints.erl": "b0bc38d58e87",
+    "erlang/cowboy_http_server/cowboy_decompress_h.erl": "16360b260330",
+    "erlang/cowboy_http_server/cowboy_handler.erl": "f30ba2395e57",
+    "erlang/cowboy_http_server/cowboy_http3.erl": "97337413018b",
+    "erlang/cowboy_http_server/cowboy_loop.erl": "2f1c132793be",
+    "erlang/cowboy_http_server/cowboy_metrics_h.erl": "6f98f5307c4a",
+    "erlang/cowboy_http_server/cowboy_middleware.erl": "50931d39b5d3",
+    "erlang/cowboy_http_server/cowboy_quicer.erl": "2c98a3ca8474",
+    "erlang/cowboy_http_server/cowboy_req.erl": "4665ed34b0d1",
+    "erlang/cowboy_http_server/cowboy_router.erl": "7c1df57bffc1",
+    "erlang/ranch_socket_pool/ranch.erl": "1f39e4e3ff78",
+    "erlang/ranch_socket_pool/ranch_acceptor.erl": "68611fa6ec10",
+    "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": "edaf5819436e",
+    "erlang/ranch_socket_pool/ranch_app.erl": "3575c4a80147",
+    "erlang/ranch_socket_pool/ranch_conns_sup.erl": "c3bbadc999e8",
+    "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": "215727778ec2",
+    "erlang/ranch_socket_pool/ranch_crc32c.erl": "49799cc4a256",
+    "erlang/ranch_socket_pool/ranch_embedded_sup.erl": "1cad9c4f008e",
+    "erlang/ranch_socket_pool/ranch_listener_sup.erl": "e6b827bd55c7",
+    "erlang/ranch_socket_pool/ranch_protocol.erl": "370b91ca1a5d",
+    "erlang/ranch_socket_pool/ranch_proxy_header.erl": "597922b2680b",
+    "erlang/ranch_socket_pool/ranch_server.erl": "bf14c8ec9180"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "erlang"
+}

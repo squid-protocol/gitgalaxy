@@ -1,0 +1,45 @@
+{
+  "groups": {
+    "erlang": {
+      "erlang/SOURCES.md": 0
+    },
+    "erlang/cowboy_http_server": {
+      "erlang/cowboy_http_server/cowboy.erl": 28,
+      "erlang/cowboy_http_server/cowboy_app.erl": 0,
+      "erlang/cowboy_http_server/cowboy_children.erl": 13,
+      "erlang/cowboy_http_server/cowboy_clear.erl": 4,
+      "erlang/cowboy_http_server/cowboy_clock.erl": 17,
+      "erlang/cowboy_http_server/cowboy_compress_h.erl": 35,
+      "erlang/cowboy_http_server/cowboy_constraints.erl": 22,
+      "erlang/cowboy_http_server/cowboy_decompress_h.erl": 46,
+      "erlang/cowboy_http_server/cowboy_handler.erl": 2,
+      "erlang/cowboy_http_server/cowboy_http3.erl": 208,
+      "erlang/cowboy_http_server/cowboy_loop.erl": 1,
+      "erlang/cowboy_http_server/cowboy_metrics_h.erl": 125,
+      "erlang/cowboy_http_server/cowboy_middleware.erl": 0,
+      "erlang/cowboy_http_server/cowboy_quicer.erl": 14,
+      "erlang/cowboy_http_server/cowboy_req.erl": 95,
+      "erlang/cowboy_http_server/cowboy_router.erl": 44
+    },
+    "erlang/ranch_socket_pool": {
+      "erlang/ranch_socket_pool/ranch.erl": 110,
+      "erlang/ranch_socket_pool/ranch_acceptor.erl": 7,
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": 17,
+      "erlang/ranch_socket_pool/ranch_app.erl": 2,
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 74,
+      "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 10,
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": 2,
+      "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 6,
+      "erlang/ranch_socket_pool/ranch_listener_sup.erl": 14,
+      "erlang/ranch_socket_pool/ranch_protocol.erl": 0,
+      "erlang/ranch_socket_pool/ranch_proxy_header.erl": 349,
+      "erlang/ranch_socket_pool/ranch_server.erl": 41
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "Variable Declarations"
+  ],
+  "shard": "erlang"
+}

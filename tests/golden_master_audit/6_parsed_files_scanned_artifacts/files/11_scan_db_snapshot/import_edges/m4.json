@@ -1,0 +1,28 @@
+{
+  "groups": {
+    "m4/nasm_autoconf_macros": {
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4": [
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_lang_foreach.m4"
+      ],
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_endian.m4": [
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4",
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4"
+      ],
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_flags.m4": [
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_add_flags.m4"
+      ],
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_find_func.m4": [
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4"
+      ],
+      "m4/nasm_autoconf_macros/autoconf_m4_pa_have_func.m4": [
+        "fcall:m4/nasm_autoconf_macros/autoconf_m4_pa_csym.m4"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "m4"
+}

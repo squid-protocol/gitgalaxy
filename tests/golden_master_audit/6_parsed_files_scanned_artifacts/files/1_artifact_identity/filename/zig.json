@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "zig": {
+      "zig/SOURCES.md": "SOURCES.md"
+    },
+    "zig/bun": {
+      "zig/bun/LICENSE.md": "LICENSE.md",
+      "zig/bun/MimallocArena.zig": "MimallocArena.zig",
+      "zig/bun/Parser.zig": "Parser.zig",
+      "zig/bun/comptime_string_map.zig": "comptime_string_map.zig",
+      "zig/bun/napi.zig": "napi.zig"
+    },
+    "zig/mach": {
+      "zig/mach/Core.zig": "Core.zig",
+      "zig/mach/StringTable.zig": "StringTable.zig",
+      "zig/mach/collision.zig": "collision.zig",
+      "zig/mach/graph.zig": "graph.zig",
+      "zig/mach/main.zig": "main.zig",
+      "zig/mach/module.zig": "module.zig",
+      "zig/mach/testing.zig": "testing.zig",
+      "zig/mach/win32.zig": "win32.zig"
+    },
+    "zig/tigerbeetle": {
+      "zig/tigerbeetle/aof.zig": "aof.zig",
+      "zig/tigerbeetle/build.zig": "build.zig",
+      "zig/tigerbeetle/build_multiversion.zig": "build_multiversion.zig",
+      "zig/tigerbeetle/cluster.zig": "cluster.zig",
+      "zig/tigerbeetle/config.zig": "config.zig",
+      "zig/tigerbeetle/constants.zig": "constants.zig",
+      "zig/tigerbeetle/copyhound.zig": "copyhound.zig",
+      "zig/tigerbeetle/counting_allocator.zig": "counting_allocator.zig",
+      "zig/tigerbeetle/direction.zig": "direction.zig",
+      "zig/tigerbeetle/download.sh": "download.sh",
+      "zig/tigerbeetle/download.win.ps1": "download.win.ps1",
+      "zig/tigerbeetle/state_machine.zig": "state_machine.zig"
+    },
+    "zig/zig": {
+      "zig/zig/Compilation.zig": "Compilation.zig",
+      "zig/zig/InternPool.zig": "InternPool.zig",
+      "zig/zig/Sema.zig": "Sema.zig",
+      "zig/zig/Type.zig": "Type.zig",
+      "zig/zig/Zcu.zig": "Zcu.zig",
+      "zig/zig/main.zig": "main.zig"
+    },
+    "zig/zig_std_linux_mips": {
+      "zig/zig_std_linux_mips/mips.zig": "mips.zig"
+    },
+    "zig/zls": {
+      "zig/zls/DocumentScope.zig": "DocumentScope.zig",
+      "zig/zls/DocumentStore.zig": "DocumentStore.zig",
+      "zig/zls/Server.zig": "Server.zig",
+      "zig/zls/analysis.zig": "analysis.zig",
+      "zig/zls/ast.zig": "ast.zig",
+      "zig/zls/config_gen.zig": "config_gen.zig",
+      "zig/zls/langref.html.in": "langref.html.in",
+      "zig/zls/print_ast.zig": "print_ast.zig"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "zig"
+}

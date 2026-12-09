@@ -1,0 +1,64 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": 0
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": 21
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": 0,
+      "c/cpython/ceval.c": 332,
+      "c/cpython/compile.c": 164,
+      "c/cpython/dictobject.c": 640,
+      "c/cpython/frameobject.c": 160,
+      "c/cpython/gc.c": 203,
+      "c/cpython/object.c": 172,
+      "c/cpython/typeobject.c": 853
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": 0,
+      "c/doom/README.TXT": 0,
+      "c/doom/d_main.c": 160,
+      "c/doom/doomdef.h": 5,
+      "c/doom/i_system.c": 6,
+      "c/doom/m_fixed.c": 2,
+      "c/doom/m_fixed.h": 0,
+      "c/doom/p_mobj.c": 187,
+      "c/doom/p_mobj.h": 1,
+      "c/doom/r_bsp.c": 84,
+      "c/doom/r_defs.h": 0,
+      "c/doom/w_wad.c": 82,
+      "c/doom/z_zone.c": 79
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": 1
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": 282,
+      "c/micropython/compile.h": 0,
+      "c/micropython/emitnative.c": 143,
+      "c/micropython/gc.c": 155,
+      "c/micropython/gc.h": 0,
+      "c/micropython/modmachine.c": 0,
+      "c/micropython/modmachine.h": 4,
+      "c/micropython/objtype.c": 99,
+      "c/micropython/objtype.h": 0,
+      "c/micropython/vfs.c": 53,
+      "c/micropython/vfs.h": 0,
+      "c/micropython/vm.c": 175
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": 0,
+      "c/sqlite/README.md": 0,
+      "c/sqlite/lemon.c": 1735,
+      "c/sqlite/parse.y": 420
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "7. Structural Signatures (Net Mitigated Signals)",
+    "State Mutation"
+  ],
+  "shard": "c"
+}

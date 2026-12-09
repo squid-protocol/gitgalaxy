@@ -1,0 +1,29 @@
+{
+  "items": {
+    "yacc/freebsd/config.y": "f55c022ac3b8",
+    "yacc/freebsd/jailparse.y": "d672b83c3d39",
+    "yacc/freebsd_yacc_lex/lib_libipsec_policy_parse.y": "2e17f09ad967",
+    "yacc/freebsd_yacc_lex/lib_libipsec_policy_token.l": "3947eda6353c",
+    "yacc/freebsd_yacc_lex/sbin_devd_parse.y": "1c4f5e000cdb",
+    "yacc/freebsd_yacc_lex/sbin_devd_token.l": "d5340d4db1b8",
+    "yacc/freebsd_yacc_lex/sbin_hastd_parse.y": "869124aa31b3",
+    "yacc/freebsd_yacc_lex/sbin_hastd_token.l": "f1b2b8f2c18e",
+    "yacc/freebsd_yacc_lex/sbin_setkey_parse.y": "3225deca5101",
+    "yacc/freebsd_yacc_lex/sbin_setkey_token.l": "bec6abe9c1e5",
+    "yacc/freebsd_yacc_lex/usr.bin_ar_acplex.l": "09bc33613f7e",
+    "yacc/freebsd_yacc_lex/usr.bin_ar_acpyacc.y": "bdeaa8bd6ad1",
+    "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": "8e9863e22201",
+    "yacc/freebsd_yacc_lex/usr.bin_m4_tokenizer.l": "74923d4e6e0e",
+    "yacc/gnucobol_cobc/cobc_pplex.l": "9737dc98b73a",
+    "yacc/gnucobol_cobc/cobc_ppparse.y": "8e9b0b56c017",
+    "yacc/gnucobol_cobc/cobc_scanner.l": "2f2ca9733b4f",
+    "yacc/sqlite_lemon/ext_fts5_fts5parse.y": "47d250cc535e",
+    "yacc/sqlite_lemon/test_lemon-test01.y": "dcdd99d5d78d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "yacc"
+}

@@ -1,0 +1,36 @@
+{
+  "groups": {
+    "makefile/freebsd": {
+      "makefile/freebsd/Makefile": {
+        ".PATH@4": "I/O & Config Routines"
+      }
+    },
+    "makefile/micropython_make": {
+      "makefile/micropython_make/py_dynruntime.mk": {
+        "all@208": "State Mutators",
+        "clean@210": "I/O & Config Routines"
+      },
+      "makefile/micropython_make/py_mkenv.mk": {
+        "all@56": "Defensive Guards"
+      },
+      "makefile/micropython_make/py_mkrules.mk": {
+        "all@244": "I/O & Config Routines",
+        "clean-prog@259": "Interface Declarations",
+        "clean@258": "State Mutators",
+        "clean@291": "I/O & Config Routines",
+        "print-cfg@295": "I/O & Config Routines",
+        "print-def@301": "I/O & Config Routines",
+        "submodules@271": "I/O & Config Routines"
+      },
+      "makefile/micropython_make/py_py.mk": {
+        "FORCE@232": "I/O & Config Routines"
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Archetype"
+  ],
+  "shard": "makefile"
+}

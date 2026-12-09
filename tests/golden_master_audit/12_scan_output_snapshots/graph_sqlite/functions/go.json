@@ -1,0 +1,25 @@
+{
+  "items": {
+    "go/core/main.go": "e41f551f292f",
+    "go/core/mgc.go": "0a16aa39160a",
+    "go/core/mutex.go": "bfff9ca09c01",
+    "go/core/proc.go": "5fe11e32e9c8",
+    "go/core/server.go": "99ad725eedc4",
+    "go/core/syscall_linux.go": "af2f5aa9584a",
+    "go/core/value.go": "4844c1f8d751",
+    "go/go_runtime_rand/rand.go": "6fbc05cced3f",
+    "go/kubernetes/csi_plugin.go": "dd9758398fd7",
+    "go/kubernetes/generic.go": "fe3f383672bf",
+    "go/kubernetes/kubelet.go": "21752b71a3ac",
+    "go/kubernetes/proxier.go": "e8b987aac600",
+    "go/kubernetes/replica_set.go": "5a0d6a489270",
+    "go/kubernetes/scheduler.go": "afb3e53652b3",
+    "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "2476fd416e76"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Functions"
+  ],
+  "shard": "go"
+}

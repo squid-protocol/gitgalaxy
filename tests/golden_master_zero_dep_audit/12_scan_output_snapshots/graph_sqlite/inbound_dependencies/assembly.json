@@ -1,0 +1,11 @@
+{
+  "items": {
+    "assembly/bootos/os.asm": "ddfee7b7baf1"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Inbound Dependencies"
+  ],
+  "shard": "assembly"
+}

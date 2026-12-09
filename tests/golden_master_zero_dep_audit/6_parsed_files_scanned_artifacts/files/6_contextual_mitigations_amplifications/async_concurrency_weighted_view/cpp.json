@@ -1,0 +1,17 @@
+{
+  "groups": {
+    "cpp/NVDA": {
+      "cpp/NVDA/braille.py": 13,
+      "cpp/NVDA/core.py": 22
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": 6
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Async & Concurrency (Weighted View)"
+  ],
+  "shard": "cpp"
+}

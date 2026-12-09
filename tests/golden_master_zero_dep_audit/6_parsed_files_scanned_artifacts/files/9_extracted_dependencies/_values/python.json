@@ -1,0 +1,2246 @@
+{
+  "groups": {
+    "python": {
+      "python/SOURCES.md": [
+        "../embedded_python/SOURCES.md"
+      ]
+    },
+    "python/airflow": {
+      "python/airflow/NOTICE": [],
+      "python/airflow/dag.py": [
+        "__future__",
+        "airflow",
+        "airflow._shared.timezones",
+        "airflow.assets.evaluation",
+        "airflow.configuration",
+        "airflow.exceptions",
+        "airflow.models.asset",
+        "airflow.models.base",
+        "airflow.models.dagbundle",
+        "airflow.models.dagrun",
+        "airflow.models.serialized_dag",
+        "airflow.models.team",
+        "airflow.sdk",
+        "airflow.serialization.definitions.assets",
+        "airflow.serialization.definitions.dag",
+        "airflow.serialization.encoders",
+        "airflow.serialization.enums",
+        "airflow.serialization.serialized_objects",
+        "airflow.timetables.base",
+        "airflow.timetables.interval",
+        "airflow.timetables.simple",
+        "airflow.utils.deprecation_tools",
+        "airflow.utils.session",
+        "airflow.utils.sqlalchemy",
+        "airflow.utils.state",
+        "airflow.utils.types",
+        "collections",
+        "collections.abc",
+        "datetime",
+        "dateutil.relativedelta",
+        "pendulum",
+        "sqlalchemy",
+        "sqlalchemy.ext.associationproxy",
+        "sqlalchemy.ext.hybrid",
+        "sqlalchemy.orm",
+        "sqlalchemy.sql",
+        "structlog",
+        "typing",
+        "warnings"
+      ],
+      "python/airflow/s3.py": [
+        "__future__",
+        "aiobotocore.client",
+        "airflow.exceptions",
+        "airflow.providers.amazon.aws.exceptions",
+        "airflow.providers.amazon.aws.hooks.base_aws",
+        "airflow.providers.amazon.aws.utils.tags",
+        "airflow.providers.amazon.version_compat",
+        "airflow.providers.common.compat.connection",
+        "airflow.providers.common.compat.lineage.hook",
+        "airflow.providers.common.compat.sdk",
+        "airflow.utils.helpers",
+        "asyncio",
+        "boto3.s3.transfer",
+        "botocore.exceptions",
+        "collections.abc",
+        "contextlib",
+        "copy",
+        "datetime",
+        "fnmatch",
+        "functools",
+        "gzip",
+        "inspect",
+        "io",
+        "logging",
+        "mypy_boto3_s3.service_resource",
+        "os",
+        "pathlib",
+        "re",
+        "shutil",
+        "tempfile",
+        "time",
+        "typing",
+        "urllib.parse",
+        "uuid",
+        "warnings"
+      ],
+      "python/airflow/scheduler_job_runner.py": [
+        "__future__",
+        "airflow",
+        "airflow._shared.logging.types",
+        "airflow._shared.observability.metrics.dual_stats_manager",
+        "airflow._shared.observability.metrics.stats",
+        "airflow._shared.timezones",
+        "airflow.api_fastapi.execution_api.datamodels.taskinstance",
+        "airflow.assets.evaluation",
+        "airflow.callbacks.callback_requests",
+        "airflow.callbacks.database_callback_sink",
+        "airflow.configuration",
+        "airflow.dag_processing.bundles.base",
+        "airflow.exceptions",
+        "airflow.executors",
+        "airflow.executors.base_executor",
+        "airflow.executors.executor_loader",
+        "airflow.executors.executor_utils",
+        "airflow.executors.workloads.types",
+        "airflow.jobs.base_job_runner",
+        "airflow.jobs.job",
+        "airflow.models",
+        "airflow.models.asset",
+        "airflow.models.backfill",
+        "airflow.models.callback",
+        "airflow.models.dag",
+        "airflow.models.dag_version",
+        "airflow.models.dagbag",
+        "airflow.models.dagbundle",
+        "airflow.models.dagrun",
+        "airflow.models.dagwarning",
+        "airflow.models.pool",
+        "airflow.models.serialized_dag",
+        "airflow.models.taskinstance",
+        "airflow.models.taskinstancekey",
+        "airflow.models.team",
+        "airflow.models.trigger",
+        "airflow.observability.metrics",
+        "airflow.serialization.definitions.assets",
+        "airflow.serialization.definitions.dag",
+        "airflow.serialization.definitions.notset",
+        "airflow.ti_deps.dependencies_states",
+        "airflow.timetables.simple",
+        "airflow.utils.db",
+        "airflow.utils.event_scheduler",
+        "airflow.utils.log.logging_mixin",
+        "airflow.utils.retries",
+        "airflow.utils.session",
+        "airflow.utils.sqlalchemy",
+        "airflow.utils.state",
+        "airflow.utils.types",
+        "collections",
+        "collections.abc",
+        "contextlib",
+        "datetime",
+        "functools",
+        "itertools",
+        "logging",
+        "multiprocessing",
+        "operator",
+        "os",
+        "pendulum.datetime",
+        "signal",
+        "sqlalchemy",
+        "sqlalchemy.engine",
+        "sqlalchemy.exc",
+        "sqlalchemy.orm",
+        "sqlalchemy.orm.interfaces",
+        "sqlalchemy.sql",
+        "sqlalchemy.sql.selectable",
+        "sys",
+        "threading",
+        "time",
+        "traceback",
+        "tracemalloc",
+        "types",
+        "typing"
+      ]
+    },
+    "python/airflow_ai_providers": {
+      "python/airflow_ai_providers/NOTICE": [],
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": [
+        "__future__",
+        "airflow.providers.common.compat.sdk",
+        "airflow.providers.openai.exceptions",
+        "enum",
+        "functools",
+        "openai",
+        "openai.types",
+        "openai.types.batch",
+        "openai.types.beta",
+        "openai.types.beta.threads",
+        "openai.types.chat",
+        "openai.types.vector_stores",
+        "time",
+        "typing"
+      ],
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": [
+        "__future__",
+        "airflow.models.connection",
+        "airflow.providers.common.compat.sdk",
+        "flask_appbuilder.fieldwidgets",
+        "flask_babel",
+        "functools",
+        "itertools",
+        "multiprocessing.pool",
+        "os",
+        "pinecone",
+        "pinecone.core.openapi.db_data.models",
+        "pinecone.db_data",
+        "pinecone.db_data.dataclasses.sparse_values",
+        "pinecone.db_data.types",
+        "typing",
+        "wtforms"
+      ],
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_operators_pinecone.py": [
+        "__future__",
+        "airflow.providers.common.compat.sdk",
+        "airflow.providers.pinecone.hooks.pinecone",
+        "airflow.sdk",
+        "collections.abc",
+        "functools",
+        "pinecone",
+        "pinecone.db_data.types",
+        "typing"
+      ],
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": [
+        "__future__",
+        "airflow",
+        "airflow.decorators",
+        "airflow.providers.cohere.operators.embedding",
+        "airflow.providers.pinecone.hooks.pinecone",
+        "airflow.providers.pinecone.operators.pinecone",
+        "airflow.sdk",
+        "datetime",
+        "os",
+        "pinecone.db_data.types",
+        "tests_common.test_utils.system_tests",
+        "typing"
+      ]
+    },
+    "python/airflow_opsgenie_tests": {
+      "python/airflow_opsgenie_tests/NOTICE": [],
+      "python/airflow_opsgenie_tests/test_opsgenie.py": [
+        "__future__",
+        "airflow.models",
+        "airflow.providers.opsgenie.hooks.opsgenie",
+        "opsgenie_sdk",
+        "opsgenie_sdk.exceptions",
+        "pytest",
+        "unittest"
+      ]
+    },
+    "python/cython": {
+      "python/cython/COPYING.txt": [],
+      "python/cython/CodeGeneration.py": [
+        ".Nodes",
+        ".Visitor"
+      ],
+      "python/cython/LICENSE.txt": [],
+      "python/cython/MemoryView.pxd": [],
+      "python/cython/MemoryView.pyx": [
+        "__future__",
+        "collections.abc",
+        "struct"
+      ],
+      "python/cython/Nodes.py": [
+        "..Utils",
+        ".Buffer",
+        ".Builtin",
+        ".Code",
+        ".DebugFlags",
+        ".Errors",
+        ".ExprNodes",
+        ".Future",
+        ".MemoryView",
+        ".ModuleNode",
+        ".Naming",
+        ".Options",
+        ".ParseTreeTransforms",
+        ".PyrexTypes",
+        ".Pythran",
+        ".StringEncoding",
+        ".Symtab",
+        ".TypeSlots",
+        ".UtilNodes",
+        "copy",
+        "cython",
+        "enum",
+        "itertools",
+        "types"
+      ]
+    },
+    "python/django_db_tests": {
+      "python/django_db_tests/test_iterator.py": [
+        ".models",
+        "datetime",
+        "django.db",
+        "django.db.models.sql.compiler",
+        "django.test",
+        "unittest"
+      ],
+      "python/django_db_tests/test_utils.py": [
+        "decimal",
+        "django.db",
+        "django.db.backends.utils",
+        "django.test"
+      ]
+    },
+    "python/fastapi": {
+      "python/fastapi/CONTRIBUTING.md": [],
+      "python/fastapi/README.md": [],
+      "python/fastapi/SECURITY.md": []
+    },
+    "python/fastapi/fastapi": {
+      "python/fastapi/fastapi/__init__.py": [
+        ".applications",
+        ".background",
+        ".datastructures",
+        ".exceptions",
+        ".param_functions",
+        ".requests",
+        ".responses",
+        ".routing",
+        ".websockets",
+        "starlette"
+      ],
+      "python/fastapi/fastapi/__main__.py": [
+        "fastapi.cli"
+      ],
+      "python/fastapi/fastapi/applications.py": [
+        "annotated_doc",
+        "collections.abc",
+        "enum",
+        "fastapi",
+        "fastapi.datastructures",
+        "fastapi.exception_handlers",
+        "fastapi.exceptions",
+        "fastapi.logger",
+        "fastapi.middleware.asyncexitstack",
+        "fastapi.openapi.docs",
+        "fastapi.openapi.utils",
+        "fastapi.params",
+        "fastapi.types",
+        "fastapi.utils",
+        "starlette.applications",
+        "starlette.datastructures",
+        "starlette.exceptions",
+        "starlette.middleware",
+        "starlette.middleware.base",
+        "starlette.middleware.errors",
+        "starlette.middleware.exceptions",
+        "starlette.requests",
+        "starlette.responses",
+        "starlette.routing",
+        "starlette.types",
+        "typing",
+        "typing_extensions"
+      ],
+      "python/fastapi/fastapi/background.py": [
+        "annotated_doc",
+        "collections.abc",
+        "starlette.background",
+        "typing",
+        "typing_extensions"
+      ],
+      "python/fastapi/fastapi/cli.py": [
+        "fastapi_cli.cli"
+      ],
+      "python/fastapi/fastapi/concurrency.py": [
+        "anyio",
+        "anyio.to_thread",
+        "collections.abc",
+        "contextlib",
+        "starlette.concurrency",
+        "typing"
+      ],
+      "python/fastapi/fastapi/datastructures.py": [
+        "._compat.v2",
+        "annotated_doc",
+        "collections.abc",
+        "pydantic",
+        "starlette.datastructures",
+        "typing"
+      ],
+      "python/fastapi/fastapi/encoders.py": [
+        "._compat",
+        "annotated_doc",
+        "collections",
+        "collections.abc",
+        "dataclasses",
+        "datetime",
+        "decimal",
+        "enum",
+        "fastapi.exceptions",
+        "fastapi.types",
+        "ipaddress",
+        "pathlib",
+        "pydantic",
+        "pydantic.color",
+        "pydantic.networks",
+        "pydantic.types",
+        "pydantic_core",
+        "re",
+        "types",
+        "typing",
+        "uuid"
+      ],
+      "python/fastapi/fastapi/exception_handlers.py": [
+        "fastapi.encoders",
+        "fastapi.exceptions",
+        "fastapi.utils",
+        "fastapi.websockets",
+        "starlette.exceptions",
+        "starlette.requests",
+        "starlette.responses",
+        "starlette.status"
+      ],
+      "python/fastapi/fastapi/exceptions.py": [
+        "annotated_doc",
+        "collections.abc",
+        "pydantic",
+        "starlette.exceptions",
+        "typing"
+      ],
+      "python/fastapi/fastapi/logger.py": [
+        "logging"
+      ],
+      "python/fastapi/fastapi/param_functions.py": [
+        "annotated_doc",
+        "collections.abc",
+        "fastapi",
+        "fastapi._compat",
+        "fastapi.datastructures",
+        "fastapi.openapi.models",
+        "pydantic",
+        "typing",
+        "typing_extensions"
+      ],
+      "python/fastapi/fastapi/params.py": [
+        "._compat",
+        ".datastructures",
+        "collections.abc",
+        "dataclasses",
+        "enum",
+        "fastapi.exceptions",
+        "fastapi.openapi.models",
+        "pydantic",
+        "pydantic.fields",
+        "typing",
+        "typing_extensions",
+        "warnings"
+      ],
+      "python/fastapi/fastapi/requests.py": [
+        "starlette.requests"
+      ],
+      "python/fastapi/fastapi/responses.py": [
+        "fastapi.exceptions",
+        "fastapi.sse",
+        "orjson",
+        "starlette.responses",
+        "typing",
+        "typing_extensions",
+        "ujson"
+      ],
+      "python/fastapi/fastapi/routing.py": [
+        "annotated_doc",
+        "anyio",
+        "anyio.abc",
+        "collections.abc",
+        "contextlib",
+        "email.message",
+        "enum",
+        "fastapi",
+        "fastapi._compat",
+        "fastapi.datastructures",
+        "fastapi.dependencies.models",
+        "fastapi.dependencies.utils",
+        "fastapi.encoders",
+        "fastapi.exceptions",
+        "fastapi.sse",
+        "fastapi.types",
+        "fastapi.utils",
+        "functools",
+        "inspect",
+        "json",
+        "starlette",
+        "starlette._exception_handler",
+        "starlette._utils",
+        "starlette.concurrency",
+        "starlette.datastructures",
+        "starlette.exceptions",
+        "starlette.requests",
+        "starlette.responses",
+        "starlette.routing",
+        "starlette.types",
+        "starlette.websockets",
+        "types",
+        "typing",
+        "typing_extensions"
+      ],
+      "python/fastapi/fastapi/sse.py": [
+        "annotated_doc",
+        "pydantic",
+        "starlette.responses",
+        "typing"
+      ],
+      "python/fastapi/fastapi/staticfiles.py": [
+        "starlette.staticfiles"
+      ],
+      "python/fastapi/fastapi/templating.py": [
+        "starlette.templating"
+      ],
+      "python/fastapi/fastapi/testclient.py": [
+        "starlette.testclient"
+      ],
+      "python/fastapi/fastapi/types.py": [
+        "collections.abc",
+        "enum",
+        "pydantic",
+        "pydantic.main",
+        "types",
+        "typing"
+      ],
+      "python/fastapi/fastapi/utils.py": [
+        "._compat",
+        ".routing",
+        "fastapi",
+        "fastapi._compat",
+        "fastapi.datastructures",
+        "fastapi.exceptions",
+        "pydantic.fields",
+        "re",
+        "typing",
+        "warnings"
+      ],
+      "python/fastapi/fastapi/websockets.py": [
+        "starlette.websockets"
+      ]
+    },
+    "python/fastapi/tests": {
+      "python/fastapi/tests/__init__.py": [],
+      "python/fastapi/tests/main.py": [
+        "fastapi",
+        "http"
+      ],
+      "python/fastapi/tests/test_additional_properties.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_additional_properties_bool.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_additional_response_extra.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_additional_responses_bad.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_additional_responses_custom_model_in_callback.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "starlette.responses"
+      ],
+      "python/fastapi/tests/test_additional_responses_custom_validationerror.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_additional_responses_default_validationerror.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_additional_responses_response_class.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_additional_responses_router.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_additional_responses_union_duplicate_anyof.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_allow_inf_nan_in_enforcing.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_ambiguous_params.py": [
+        "fastapi",
+        "fastapi.param_functions",
+        "fastapi.testclient",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_annotated.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_application.py": [
+        ".main",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_arbitrary_types.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_callable_endpoint.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "functools"
+      ],
+      "python/fastapi/tests/test_compat.py": [
+        "fastapi",
+        "fastapi._compat",
+        "fastapi._compat.shared",
+        "fastapi.testclient",
+        "pydantic",
+        "pydantic.fields",
+        "typing"
+      ],
+      "python/fastapi/tests/test_computed_fields.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_custom_middleware_exception.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "pathlib"
+      ],
+      "python/fastapi/tests/test_custom_route_class.py": [
+        "fastapi",
+        "fastapi.routing",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pytest",
+        "starlette.routing"
+      ],
+      "python/fastapi/tests/test_custom_schema_fields.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic",
+        "typing"
+      ],
+      "python/fastapi/tests/test_custom_swagger_ui_redirect.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_datastructures.py": [
+        "fastapi",
+        "fastapi.datastructures",
+        "fastapi.testclient",
+        "io",
+        "pathlib",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_datetime_custom_encoder.py": [
+        "datetime",
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_default_response_class.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "orjson",
+        "typing"
+      ],
+      "python/fastapi/tests/test_default_response_class_router.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_dependencies_utils.py": [
+        "fastapi.dependencies.utils"
+      ],
+      "python/fastapi/tests/test_dependency_after_yield_raise.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_dependency_after_yield_streaming.py": [
+        "collections.abc",
+        "contextlib",
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_dependency_after_yield_websockets.py": [
+        "collections.abc",
+        "contextlib",
+        "fastapi",
+        "fastapi.testclient",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_dependency_cache.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_dependency_class.py": [
+        "collections.abc",
+        "fastapi",
+        "fastapi.testclient",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_dependency_contextmanager.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "json",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_dependency_contextvars.py": [
+        "collections.abc",
+        "contextvars",
+        "fastapi",
+        "fastapi.testclient",
+        "typing"
+      ],
+      "python/fastapi/tests/test_dependency_duplicates.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_dependency_overrides.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_dependency_paramless.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "typing"
+      ],
+      "python/fastapi/tests/test_dependency_partial.py": [
+        "collections.abc",
+        "fastapi",
+        "fastapi.testclient",
+        "functools",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_dependency_pep695.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "typing",
+        "typing_extensions"
+      ],
+      "python/fastapi/tests/test_dependency_security_overrides.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_dependency_wrapped.py": [
+        "asyncio",
+        "collections.abc",
+        "fastapi",
+        "fastapi.concurrency",
+        "fastapi.testclient",
+        "functools",
+        "inspect",
+        "pytest",
+        "sys"
+      ],
+      "python/fastapi/tests/test_dependency_yield_except_httpexception.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_dependency_yield_scope.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "json",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_dependency_yield_scope_websockets.py": [
+        "contextvars",
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_depends_hashable.py": [
+        "fastapi"
+      ],
+      "python/fastapi/tests/test_deprecated_openapi_prefix.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_deprecated_responses.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "pydantic",
+        "pytest",
+        "warnings"
+      ],
+      "python/fastapi/tests/test_dump_json_fast_path.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "json",
+        "pydantic",
+        "unittest.mock"
+      ],
+      "python/fastapi/tests/test_duplicate_models_openapi.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_empty_router.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_enforce_once_required_parameter.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_exception_handlers.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "pytest",
+        "starlette.responses"
+      ],
+      "python/fastapi/tests/test_extra_routes.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_fastapi_cli.py": [
+        "fastapi.cli",
+        "os",
+        "pytest",
+        "subprocess",
+        "sys",
+        "unittest.mock"
+      ],
+      "python/fastapi/tests/test_file_and_form_order_issue_9116.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pathlib",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_filter_pydantic_sub_model_pv2.py": [
+        "dirty_equals",
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_form_default.py": [
+        "fastapi",
+        "starlette.testclient",
+        "typing"
+      ],
+      "python/fastapi/tests/test_forms_from_non_typing_sequences.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_forms_single_model.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic",
+        "typing"
+      ],
+      "python/fastapi/tests/test_forms_single_param.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "typing"
+      ],
+      "python/fastapi/tests/test_generate_unique_id_function.py": [
+        "fastapi",
+        "fastapi.routing",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "warnings"
+      ],
+      "python/fastapi/tests/test_generic_parameterless_depends.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "typing"
+      ],
+      "python/fastapi/tests/test_get_model_definitions_formfeed_escape.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_get_request_body.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_http_connection_injection.py": [
+        "fastapi",
+        "fastapi.requests",
+        "fastapi.testclient",
+        "starlette.websockets"
+      ],
+      "python/fastapi/tests/test_include_route.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_include_router_defaults_overrides.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pytest",
+        "warnings"
+      ],
+      "python/fastapi/tests/test_infer_param_optionality.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_inherited_custom_class.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic",
+        "pytest",
+        "uuid"
+      ],
+      "python/fastapi/tests/test_invalid_path_param.py": [
+        "fastapi",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_invalid_sequence_param.py": [
+        "fastapi",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_json_type.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "json",
+        "pydantic",
+        "typing"
+      ],
+      "python/fastapi/tests/test_jsonable_encoder.py": [
+        "collections",
+        "dataclasses",
+        "datetime",
+        "decimal",
+        "enum",
+        "fastapi._compat",
+        "fastapi.encoders",
+        "fastapi.exceptions",
+        "math",
+        "pathlib",
+        "pydantic",
+        "pytest",
+        "typing",
+        "warnings"
+      ],
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": [
+        "anyio",
+        "fastapi",
+        "fastapi.testclient",
+        "pytest",
+        "starlette.datastructures",
+        "typing"
+      ],
+      "python/fastapi/tests/test_local_docs.py": [
+        "fastapi.openapi.docs",
+        "inspect"
+      ],
+      "python/fastapi/tests/test_multi_body_errors.py": [
+        "decimal",
+        "dirty_equals",
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_multi_query_errors.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_multipart_installation.py": [
+        "fastapi",
+        "fastapi.dependencies.utils",
+        "pytest",
+        "warnings"
+      ],
+      "python/fastapi/tests/test_no_schema_split.py": [
+        "enum",
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_no_swagger_ui_redirect.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_openapi_cache_root_path.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_openapi_examples.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_openapi_model_description_trim_on_formfeed.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_openapi_query_parameter_extension.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_openapi_route_extensions.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_openapi_schema_type.py": [
+        "fastapi.openapi.models",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_openapi_separate_input_output_schemas.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_openapi_servers.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_operations_signatures.py": [
+        "fastapi",
+        "inspect"
+      ],
+      "python/fastapi/tests/test_optional_file_list.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_orjson_response_class.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "sqlalchemy.sql.elements",
+        "warnings"
+      ],
+      "python/fastapi/tests/test_param_class.py": [
+        "fastapi",
+        "fastapi.params",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_param_in_path_and_dependency.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_param_include_in_schema.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_params_repr.py": [
+        "fastapi.params",
+        "typing"
+      ],
+      "python/fastapi/tests/test_path.py": [
+        ".main",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_put_no_body.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_pydantic_v1_error.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "pydantic.v1",
+        "pytest",
+        "sys",
+        "tests.utils",
+        "warnings"
+      ],
+      "python/fastapi/tests/test_pydanticv2_dataclasses_uuid_stringified_annotations.py": [
+        "__future__",
+        "dataclasses",
+        "dirty_equals",
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "uuid"
+      ],
+      "python/fastapi/tests/test_query.py": [
+        ".main",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_query_cookie_header_model_extra_params.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_read_with_orm_mode.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic",
+        "typing"
+      ],
+      "python/fastapi/tests/test_regex_deprecated_body.py": [
+        ".utils",
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_regex_deprecated_params.py": [
+        ".utils",
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_repeated_cookie_headers.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_repeated_dependency_schema.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_repeated_parameter_alias.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_reponse_set_reponse_code_empty.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "typing"
+      ],
+      "python/fastapi/tests/test_request_body_parameters_media_type.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_request_param_model_by_alias.py": [
+        "dirty_equals",
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_required_noneable.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_response_by_alias.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_response_change_status_code.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_response_class_no_mediatype.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_response_code_no_body.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_response_dependency.py": [
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "typing"
+      ],
+      "python/fastapi/tests/test_response_model_as_return_annotation.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.responses",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_response_model_data_filter.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_response_model_data_filter_no_inheritance.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_response_model_default_factory.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_response_model_include_exclude.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_response_model_invalid.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_response_model_sub_types.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_return_none_stringified_annotations.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "http"
+      ],
+      "python/fastapi/tests/test_route_scope.py": [
+        "fastapi",
+        "fastapi.routing",
+        "fastapi.testclient",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_router_circular_import.py": [
+        "fastapi",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_router_events.py": [
+        "collections.abc",
+        "contextlib",
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_router_prefix_with_template.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_router_redirect_slashes.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_schema_compat_pydantic_v2.py": [
+        "dirty_equals",
+        "enum",
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest",
+        "tests.utils"
+      ],
+      "python/fastapi/tests/test_schema_extra_examples.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_schema_ref_pydantic_v2.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_security_api_key_cookie.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_api_key_cookie_description.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_api_key_cookie_optional.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_api_key_header.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_api_key_header_description.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_api_key_header_optional.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_api_key_query.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_api_key_query_description.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_api_key_query_optional.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_http_base.py": [
+        "fastapi",
+        "fastapi.security.http",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_http_base_description.py": [
+        "fastapi",
+        "fastapi.security.http",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_http_base_optional.py": [
+        "fastapi",
+        "fastapi.security.http",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_http_basic_optional.py": [
+        "base64",
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_http_basic_realm.py": [
+        "base64",
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_http_basic_realm_description.py": [
+        "base64",
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_http_bearer.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_http_bearer_description.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_http_bearer_optional.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_http_digest.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_http_digest_description.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_http_digest_optional.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_oauth2.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_description.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_scopes_openapi.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "typing"
+      ],
+      "python/fastapi/tests/test_security_oauth2_authorization_code_bearer_scopes_openapi_simple.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "typing"
+      ],
+      "python/fastapi/tests/test_security_oauth2_optional.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_security_oauth2_optional_description.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_security_oauth2_password_bearer_optional.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_oauth2_password_bearer_optional_description.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_security_openid_connect.py": [
+        "fastapi",
+        "fastapi.security.open_id_connect_url",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_openid_connect_description.py": [
+        "fastapi",
+        "fastapi.security.open_id_connect_url",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_openid_connect_optional.py": [
+        "fastapi",
+        "fastapi.security.open_id_connect_url",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_security_scopes.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_security_scopes_dont_propagate.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "typing"
+      ],
+      "python/fastapi/tests/test_security_scopes_sub_dependency.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_serialize_response.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_serialize_response_dataclass.py": [
+        "dataclasses",
+        "datetime",
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_serialize_response_model.py": [
+        "fastapi",
+        "pydantic",
+        "starlette.testclient"
+      ],
+      "python/fastapi/tests/test_skip_defaults.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_sse.py": [
+        "asyncio",
+        "collections.abc",
+        "fastapi",
+        "fastapi.responses",
+        "fastapi.routing",
+        "fastapi.sse",
+        "fastapi.testclient",
+        "pydantic",
+        "pytest",
+        "time"
+      ],
+      "python/fastapi/tests/test_starlette_exception.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "starlette.exceptions"
+      ],
+      "python/fastapi/tests/test_starlette_urlconvertors.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_stream_bare_type.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "json",
+        "pydantic",
+        "typing"
+      ],
+      "python/fastapi/tests/test_stream_cancellation.py": [
+        "anyio",
+        "collections.abc",
+        "fastapi",
+        "fastapi.responses",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_stream_json_validation_error.py": [
+        "collections.abc",
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_strict_content_type_app_level.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_strict_content_type_nested.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_strict_content_type_router_level.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_stringified_annotation_dependency.py": [
+        "__future__",
+        "collections.abc",
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_stringified_annotation_dependency_py314.py": [
+        ".utils",
+        "fastapi",
+        "fastapi.testclient",
+        "typing"
+      ],
+      "python/fastapi/tests/test_stringified_annotations_simple.py": [
+        ".utils",
+        "__future__",
+        "fastapi",
+        "fastapi.testclient",
+        "typing"
+      ],
+      "python/fastapi/tests/test_swagger_ui_escape.py": [
+        "fastapi.openapi.docs"
+      ],
+      "python/fastapi/tests/test_swagger_ui_init_oauth.py": [
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_top_level_security_scheme_in_openapi.py": [
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot"
+      ],
+      "python/fastapi/tests/test_tuples.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_typing_python39.py": [
+        ".utils",
+        "fastapi",
+        "fastapi.testclient"
+      ],
+      "python/fastapi/tests/test_union_body.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_union_body_discriminator.py": [
+        "dirty_equals",
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "typing"
+      ],
+      "python/fastapi/tests/test_union_body_discriminator_annotated.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_union_forms.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "typing"
+      ],
+      "python/fastapi/tests/test_union_inherited_body.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_validate_response.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "pydantic",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_validate_response_dataclass.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "pydantic.dataclasses",
+        "pytest"
+      ],
+      "python/fastapi/tests/test_validation_error_context.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "fastapi.testclient",
+        "pydantic"
+      ],
+      "python/fastapi/tests/test_vibe.py": [
+        "fastapi",
+        "fastapi.exceptions",
+        "pytest",
+        "typing"
+      ],
+      "python/fastapi/tests/test_webhooks_security.py": [
+        "datetime",
+        "fastapi",
+        "fastapi.security",
+        "fastapi.testclient",
+        "inline_snapshot",
+        "pydantic",
+        "typing"
+      ],
+      "python/fastapi/tests/test_wrapped_method_forward_reference.py": [
+        ".forward_reference_type",
+        "fastapi",
+        "fastapi.testclient",
+        "functools"
+      ],
+      "python/fastapi/tests/test_ws_dependencies.py": [
+        "fastapi",
+        "fastapi.testclient",
+        "json",
+        "typing"
+      ],
+      "python/fastapi/tests/test_ws_router.py": [
+        "fastapi",
+        "fastapi.middleware",
+        "fastapi.testclient",
+        "functools",
+        "pytest"
+      ],
+      "python/fastapi/tests/utils.py": [
+        "pytest",
+        "sys"
+      ]
+    },
+    "python/homeassistant_anthropic": {
+      "python/homeassistant_anthropic/LICENSE.md": [],
+      "python/homeassistant_anthropic/coordinator.py": [
+        ".const",
+        "__future__",
+        "anthropic",
+        "datetime",
+        "homeassistant.config_entries",
+        "homeassistant.const",
+        "homeassistant.core",
+        "homeassistant.exceptions",
+        "homeassistant.helpers.httpx_client",
+        "homeassistant.helpers.update_coordinator"
+      ]
+    },
+    "python/homeassistant_ble_integrations": {
+      "python/homeassistant_ble_integrations/LICENSE.md": [],
+      "python/homeassistant_ble_integrations/aranet___init__.py": [
+        "__future__",
+        "aranet4.client",
+        "homeassistant.components.bluetooth",
+        "homeassistant.components.bluetooth.models",
+        "homeassistant.components.bluetooth.passive_update_processor",
+        "homeassistant.config_entries",
+        "homeassistant.const",
+        "homeassistant.core",
+        "logging"
+      ],
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": [
+        ".const",
+        ".coordinator",
+        ".util",
+        "__future__",
+        "asyncio",
+        "bleak.backends.device",
+        "gardena_bluetooth.client",
+        "gardena_bluetooth.const",
+        "gardena_bluetooth.exceptions",
+        "gardena_bluetooth.parse",
+        "homeassistant.components",
+        "homeassistant.const",
+        "homeassistant.core",
+        "homeassistant.exceptions",
+        "homeassistant.helpers",
+        "homeassistant.helpers.device_registry",
+        "homeassistant.util",
+        "logging"
+      ],
+      "python/homeassistant_ble_integrations/utils.py": [
+        "__future__",
+        "contextlib",
+        "homeassistant.helpers.device_registry",
+        "huawei_lte_api.Session",
+        "re",
+        "requests",
+        "urllib.parse",
+        "urllib3.exceptions",
+        "warnings"
+      ]
+    },
+    "python/langchain_agents": {
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": [
+        "__future__",
+        "collections.abc",
+        "langchain.agents.middleware.types",
+        "langchain.chat_models",
+        "langchain_core.language_models.chat_models",
+        "langchain_core.messages",
+        "typing"
+      ],
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": [
+        "__future__",
+        "collections.abc",
+        "langchain.agents.middleware.types",
+        "langchain.chat_models.base",
+        "langchain.tools",
+        "langchain_core.language_models.chat_models",
+        "langchain_core.messages",
+        "langgraph.types",
+        "typing"
+      ],
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": [
+        "langchain.chat_models",
+        "langchain_core.language_models",
+        "langchain_core.messages",
+        "langchain_core.prompts",
+        "langchain_core.runnables",
+        "langchain_tests.integration_tests",
+        "pydantic",
+        "pytest",
+        "typing"
+      ]
+    },
+    "python/micropython_usb_tls": {
+      "python/micropython_usb_tls/ssl_verify_callback.py": [
+        "io",
+        "socket",
+        "tls"
+      ],
+      "python/micropython_usb_tls/tls_dtls.py": [
+        "io",
+        "tls"
+      ],
+      "python/micropython_usb_tls/usb_simple_host_pyusb.py": [
+        "sys",
+        "usb.core",
+        "usb.util"
+      ]
+    },
+    "python/numpy": {
+      "python/numpy/LICENSE.txt": [],
+      "python/numpy/__init__.py": [],
+      "python/numpy/_linalg.py": [
+        "functools",
+        "numpy",
+        "numpy._core",
+        "numpy._globals",
+        "numpy._typing",
+        "numpy._utils",
+        "numpy.lib._twodim_base_impl",
+        "numpy.lib.array_utils",
+        "numpy.linalg",
+        "operator",
+        "typing",
+        "warnings"
+      ],
+      "python/numpy/cfuncs.py": [
+        ".__version__",
+        ".capi_maps",
+        "copy",
+        "sys"
+      ],
+      "python/numpy/core.py": [
+        "builtins",
+        "copy",
+        "datetime",
+        "functools",
+        "inspect",
+        "numpy",
+        "numpy._core",
+        "numpy._core.numeric",
+        "numpy._core.numerictypes",
+        "numpy._core.umath",
+        "numpy._utils",
+        "operator",
+        "re",
+        "textwrap",
+        "warnings"
+      ],
+      "python/numpy/crackfortran.py": [
+        ".__version__",
+        ".auxfuncs",
+        ".symbolic",
+        "charset_normalizer",
+        "codecs",
+        "copy",
+        "fileinput",
+        "os",
+        "pathlib",
+        "platform",
+        "re",
+        "string",
+        "sys"
+      ],
+      "python/numpy/cversions.txt": [],
+      "python/numpy/func2subr.py": [
+        "._isocbind",
+        ".auxfuncs",
+        "copy"
+      ],
+      "python/numpy/genapi.py": [
+        "hashlib",
+        "importlib.util",
+        "io",
+        "os",
+        "os.path",
+        "re",
+        "sys",
+        "textwrap"
+      ],
+      "python/numpy/generate_numpy_api.py": [
+        "argparse",
+        "genapi",
+        "numpy_api",
+        "os"
+      ],
+      "python/numpy/generate_ufunc_api.py": [
+        "argparse",
+        "genapi",
+        "numpy_api",
+        "os"
+      ],
+      "python/numpy/generate_umath.py": [
+        "argparse",
+        "os",
+        "re",
+        "string",
+        "textwrap"
+      ],
+      "python/numpy/generate_umath_doc.py": [
+        "argparse",
+        "os",
+        "sys",
+        "textwrap",
+        "ufunc_docstrings"
+      ],
+      "python/numpy/lapack_litemodule.c": [
+        "Python.h",
+        "npy_cblas.h",
+        "numpy/arrayobject.h"
+      ],
+      "python/numpy/numpy_api.py": [
+        "importlib.util",
+        "os"
+      ],
+      "python/numpy/symbolic.py": [
+        "enum",
+        "math",
+        "re",
+        "warnings"
+      ],
+      "python/numpy/testutils.py": [
+        ".core",
+        "numpy",
+        "numpy._core.umath",
+        "numpy.testing",
+        "operator",
+        "unittest"
+      ],
+      "python/numpy/ufunc_docstrings.py": [
+        "textwrap"
+      ],
+      "python/numpy/verify_c_api_version.py": [
+        "argparse",
+        "genapi",
+        "numpy_api",
+        "os",
+        "sys"
+      ]
+    },
+    "python/opencv_dnn_conversion": {
+      "python/opencv_dnn_conversion/py_to_py_resnet50_onnx.py": [
+        "os",
+        "torch",
+        "torch.autograd",
+        "torch.onnx",
+        "torchvision"
+      ]
+    },
+    "python/pip_vendored_requests": {
+      "python/pip_vendored_requests/LICENSE.txt": [],
+      "python/pip_vendored_requests/packages.py": [
+        ".compat",
+        "sys"
+      ]
+    },
+    "python/scikit-learn_examples": {
+      "python/scikit-learn_examples/COPYING": [],
+      "python/scikit-learn_examples/linear_model_plot_nnls.py": [
+        "matplotlib.pyplot",
+        "numpy",
+        "sklearn.linear_model",
+        "sklearn.metrics",
+        "sklearn.model_selection"
+      ],
+      "python/scikit-learn_examples/svm_plot_custom_kernel.py": [
+        "matplotlib.pyplot",
+        "numpy",
+        "sklearn",
+        "sklearn.inspection"
+      ]
+    },
+    "python/tensorflow_ml_ops": {
+      "python/tensorflow_ml_ops/core_tfrt_saved_model_tests_gen_matmul_gpu.py": [
+        "absl",
+        "tensorflow.python.compat",
+        "tensorflow.python.eager",
+        "tensorflow.python.framework",
+        "tensorflow.python.module",
+        "tensorflow.python.ops",
+        "tensorflow.python.saved_model"
+      ],
+      "python/tensorflow_ml_ops/lite_testing_op_tests_einsum.py": [
+        "tensorflow",
+        "tensorflow.lite.testing.zip_test_utils",
+        "tensorflow.python.framework"
+      ]
+    },
+    "python/tensorflow_model_fixtures": {
+      "python/tensorflow_model_fixtures/lite_testdata_multi_add.pb": [],
+      "python/tensorflow_model_fixtures/python_compiler_mlir_multi_add.tflite": []
+    },
+    "python/thealgorithms_machine_learning": {
+      "python/thealgorithms_machine_learning/LICENSE.md": [],
+      "python/thealgorithms_machine_learning/logistic_regression.py": [
+        "doctest",
+        "matplotlib",
+        "numpy",
+        "sklearn"
+      ],
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": [
+        "keras.layers",
+        "keras.models",
+        "numpy",
+        "pandas",
+        "sklearn.preprocessing"
+      ]
+    },
+    "python/twisted": {
+      "python/twisted/defer.py": [
+        "__future__",
+        "abc",
+        "asyncio",
+        "attr",
+        "contextvars",
+        "enum",
+        "functools",
+        "incremental",
+        "inspect",
+        "sys",
+        "traceback",
+        "twisted.internet",
+        "twisted.internet.interfaces",
+        "twisted.logger",
+        "twisted.python",
+        "twisted.python.compat",
+        "twisted.python.deprecate",
+        "twisted.python.failure",
+        "types",
+        "typing",
+        "typing_extensions",
+        "warnings"
+      ],
+      "python/twisted/http.py": [
+        "__future__",
+        "base64",
+        "binascii",
+        "calendar",
+        "collections",
+        "email",
+        "email.message",
+        "incremental",
+        "io",
+        "math",
+        "os",
+        "re",
+        "tempfile",
+        "time",
+        "twisted.internet",
+        "twisted.internet._producer_helpers",
+        "twisted.internet.defer",
+        "twisted.internet.interfaces",
+        "twisted.logger",
+        "twisted.protocols",
+        "twisted.python",
+        "twisted.python.compat",
+        "twisted.python.components",
+        "twisted.python.deprecate",
+        "twisted.python.failure",
+        "twisted.web._abnf",
+        "twisted.web._http2",
+        "twisted.web._responses",
+        "twisted.web.http_headers",
+        "twisted.web.iweb",
+        "typing",
+        "urllib.parse",
+        "warnings",
+        "zope.interface"
+      ],
+      "python/twisted/reflect.py": [
+        "__future__",
+        "collections",
+        "io",
+        "os",
+        "pickle",
+        "re",
+        "sys",
+        "traceback",
+        "twisted.python.compat",
+        "twisted.python.deprecate",
+        "types",
+        "weakref"
+      ],
+      "python/twisted/transport.py": [
+        "__future__",
+        "binascii",
+        "cryptography.exceptions",
+        "cryptography.hazmat.backends",
+        "cryptography.hazmat.decrepit.ciphers.algorithms",
+        "cryptography.hazmat.primitives",
+        "cryptography.hazmat.primitives.asymmetric",
+        "cryptography.hazmat.primitives.ciphers",
+        "cryptography.hazmat.primitives.ciphers.algorithms",
+        "hashlib",
+        "hmac",
+        "struct",
+        "twisted",
+        "twisted.conch.ssh",
+        "twisted.conch.ssh.common",
+        "twisted.conch.ssh.factory",
+        "twisted.conch.ssh.service",
+        "twisted.internet",
+        "twisted.logger",
+        "twisted.python",
+        "twisted.python.compat",
+        "twisted.python.failure",
+        "types",
+        "typing",
+        "zlib"
+      ]
+    },
+    "python/wtfpython": {
+      "python/wtfpython/2_tricky_strings.py": [],
+      "python/wtfpython/README.md": [
+        "/CONTRIBUTING.md",
+        "/mixed_tabs_and_spaces.py"
+      ],
+      "python/wtfpython/insert_ids.py": [
+        "uuid"
+      ],
+      "python/wtfpython/mixed_tabs_and_spaces.py": [],
+      "python/wtfpython/notebook_generator.py": [
+        "json",
+        "os",
+        "pprint"
+      ],
+      "python/wtfpython/noxfile.py": [
+        "nox",
+        "nox.sessions",
+        "typing"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "python"
+}

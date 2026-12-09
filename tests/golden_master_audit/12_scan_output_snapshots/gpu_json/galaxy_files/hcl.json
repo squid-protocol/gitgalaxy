@@ -1,0 +1,41 @@
+{
+  "items": {
+    "hcl/SOURCES.md": "aa7de9760fdb",
+    "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": "f16b4f30ab90",
+    "hcl/terraform_aws_vpc/examples_block-public-access_outputs.tf": "4d3b92323e52",
+    "hcl/terraform_aws_vpc/examples_block-public-access_variables.tf": "0f22f356f472",
+    "hcl/terraform_aws_vpc/examples_block-public-access_versions.tf": "4d124550b3b7",
+    "hcl/terraform_aws_vpc/examples_complete_main.tf": "d6bc55272f46",
+    "hcl/terraform_aws_vpc/examples_complete_outputs.tf": "413237cfb765",
+    "hcl/terraform_aws_vpc/examples_complete_variables.tf": "3905bfd5f451",
+    "hcl/terraform_aws_vpc/examples_complete_versions.tf": "ab092d54ec20",
+    "hcl/terraform_aws_vpc/examples_flow-log_main.tf": "3e9163e80e28",
+    "hcl/terraform_aws_vpc/examples_flow-log_outputs.tf": "75fc528ba30f",
+    "hcl/terraform_aws_vpc/examples_flow-log_variables.tf": "3ef803f06dbc",
+    "hcl/terraform_aws_vpc/examples_flow-log_versions.tf": "6a96339757db",
+    "hcl/terraform_aws_vpc/examples_ipam_main.tf": "38964891d0ec",
+    "hcl/terraform_aws_vpc/examples_ipam_outputs.tf": "df61634c291c",
+    "hcl/terraform_aws_vpc/examples_ipam_variables.tf": "93fbf7c14bc4",
+    "hcl/terraform_aws_vpc/examples_ipam_versions.tf": "f53ff709bb07",
+    "hcl/terraform_aws_vpc/examples_ipv6-dualstack_main.tf": "0b6e5972c708",
+    "hcl/terraform_aws_vpc/examples_ipv6-dualstack_outputs.tf": "7f81a7964b07",
+    "hcl/terraform_aws_vpc/examples_ipv6-dualstack_variables.tf": "8eee8af7f492",
+    "hcl/terraform_aws_vpc/examples_ipv6-dualstack_versions.tf": "6eb253a06f1d",
+    "hcl/terraform_aws_vpc/examples_ipv6-only_main.tf": "43c6154351d9",
+    "hcl/terraform_aws_vpc/examples_ipv6-only_outputs.tf": "3165a2fde80b",
+    "hcl/terraform_aws_vpc/examples_ipv6-only_variables.tf": "bcb461377671",
+    "hcl/terraform_aws_vpc/examples_ipv6-only_versions.tf": "5ee09a8f5402",
+    "hcl/terraform_aws_vpc/examples_issues_main.tf": "c5ef5897f7f1",
+    "hcl/terraform_aws_vpc/examples_issues_outputs.tf": "a4ff0cdd6296",
+    "hcl/terraform_aws_vpc/examples_issues_variables.tf": "936abf441a43",
+    "hcl/terraform_aws_vpc/examples_issues_versions.tf": "2b23efdb4f19",
+    "hcl/terraform_aws_vpc/examples_manage-default-vpc_main.tf": "a2c4b77d81ef",
+    "hcl/terraform_aws_vpc/examples_manage-default-vpc_outputs.tf": "9d3464c21d1f"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "hcl"
+}

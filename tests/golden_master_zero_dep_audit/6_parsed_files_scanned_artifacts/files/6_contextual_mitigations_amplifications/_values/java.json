@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "java": {
+      "java/SOURCES.md": "None Detected"
+    },
+    "java/jenkins_cli": {
+      "java/jenkins_cli/LICENSE.txt": "None Detected"
+    },
+    "java/selenium_grid_session_queue": {
+      "java/selenium_grid_session_queue/NOTICE": "None Detected"
+    },
+    "java/springboot": {
+      "java/springboot/JarLauncher.java": "None Detected",
+      "java/springboot/LICENSE.txt": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "java"
+}

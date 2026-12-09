@@ -1,0 +1,40 @@
+{
+  "items": {
+    "solidity/SOURCES.md": "2a83eb4d6a63",
+    "solidity/openzeppelin/AccessControl.sol": "f1cd74a4e894",
+    "solidity/openzeppelin/CrosschainRemoteExecutor.sol": "b0f5c458b6d9",
+    "solidity/openzeppelin/ERC2771Forwarder.sol": "ff3fe8c717e0",
+    "solidity/openzeppelin/Governor.sol": "30ee0419b535",
+    "solidity/openzeppelin/Proxy.sol": "e877a3e11fd0",
+    "solidity/openzeppelin/ReentrancyGuard.sol": "131b86f83ac1",
+    "solidity/openzeppelin/StorageSlot.sol": "535f58a1fbf3",
+    "solidity/openzeppelin_tokens/contracts_token_ERC1155_extensions_ERC1155Supply.sol": "ee874a1dfed6",
+    "solidity/openzeppelin_tokens/contracts_token_ERC1155_utils_ERC1155Holder.sol": "2a79912b8ba0",
+    "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC1363.sol": "b66ac085d4c2",
+    "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_ERC20Pausable.sol": "d306a93745b0",
+    "solidity/openzeppelin_tokens/contracts_token_ERC20_extensions_IERC20Metadata.sol": "426a185bee2c",
+    "solidity/openzeppelin_tokens/contracts_token_ERC6909_ERC6909.sol": "98a55a839959",
+    "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Burnable.sol": "08e2686ac6bc",
+    "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_ERC721Royalty.sol": "6429e94932bc",
+    "solidity/openzeppelin_tokens/contracts_token_ERC721_extensions_IERC721Metadata.sol": "c8cb30368bff",
+    "solidity/openzeppelin_tokens/contracts_token_common_ERC2981.sol": "397419268f1d",
+    "solidity/solady_utils/LICENSE.txt": "a8ba59f7b59b",
+    "solidity/solady_utils/src_Milady.sol": "96b7c2badf6e",
+    "solidity/solady_utils/src_accounts_LibEIP7702.sol": "09b8c2f7b056",
+    "solidity/solady_utils/src_auth_OwnableRoles.sol": "1b669836c55a",
+    "solidity/solady_utils/src_utils_Base58.sol": "60057cd2b37b",
+    "solidity/solady_utils/src_utils_ECDSA.sol": "44d127fc8130",
+    "solidity/solady_utils/src_utils_Initializable.sol": "c7f2e04be9e3",
+    "solidity/solady_utils/src_utils_LibRLP.sol": "9ad7afe90bb1",
+    "solidity/solady_utils/src_utils_MetadataReaderLib.sol": "799732117b88",
+    "solidity/solady_utils/src_utils_SafeCastLib.sol": "bee379488df4",
+    "solidity/solady_utils/src_utils_clz_LibRLP.sol": "5dc5249e98bf",
+    "solidity/solady_utils/src_utils_ext_zksync_ERC1967Proxy.sol": "10d5ff0870ef"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "solidity"
+}

@@ -1,0 +1,41 @@
+{
+  "items": {
+    "css/SOURCES.md": "8baed1b0a872",
+    "css/bootstrap_dist/bootstrap-grid.css": "33b546b1e901",
+    "css/bootstrap_dist/bootstrap-reboot.css": "d3440371c8dc",
+    "css/bootstrap_dist/bootstrap.rtl.css": "ae42990b8327",
+    "css/cytoscape_docs/reset.css": "3e64b794b67d",
+    "css/cytoscape_docs/solarized_dark.css": "f8f6a2a2edfe",
+    "css/cytoscape_docs/style.css": "25ed102ba7da",
+    "css/element/common.css": "d795c114ca1f",
+    "css/element/fonts-baseline.css": "39e7ae266388",
+    "css/gutenberg_css_modules/LICENSE.md": "58591a166fde",
+    "css/gutenberg_css_modules/block-theme-style.css": "b9cb995d1292",
+    "css/gutenberg_css_modules/button.module.css": "c7fbdd970335",
+    "css/gutenberg_css_modules/card.module.css": "f74d9d05e967",
+    "css/gutenberg_css_modules/tabs.module.css": "71c940235787",
+    "css/mediawiki_resources/COPYING": "23933f31b418",
+    "css/mediawiki_resources/apihelp.css": "64594b7240fb",
+    "css/mediawiki_resources/apisandbox.css": "a790b326d28e",
+    "css/mediawiki_resources/diff.styles.print.css": "a0e10bc8d64b",
+    "css/mediawiki_resources/mediawiki.action.history.css": "f91699b6a3b6",
+    "css/mediawiki_resources/toc.css": "21da6fa6dc57",
+    "css/odoo/control_panel_mobile.css": "b30641dccca6",
+    "css/odoo/icons-baseline.css": "4420827aa563",
+    "css/tailwindcss_atrules/index.css": "fc763a5d34c1",
+    "css/tailwindcss_atrules/playground_vite_index.css": "d40af40decdc",
+    "css/tailwindcss_atrules/preflight.css": "cd4ef575420b",
+    "css/tailwindcss_atrules/theme.css": "3f99b4c54a94",
+    "css/tailwindcss_atrules/utilities.css": "4a90bf38c107",
+    "css/threejs_app_ui/editor_main.css": "1a45d96acf11",
+    "css/threejs_app_ui/examples_main.css": "7c098c8101cc",
+    "css/threejs_app_ui/threejs-lessons.css": "153ad68b12bb",
+    "css/wordpress/LICENSE.txt": "f6f0c330b09a"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "css"
+}

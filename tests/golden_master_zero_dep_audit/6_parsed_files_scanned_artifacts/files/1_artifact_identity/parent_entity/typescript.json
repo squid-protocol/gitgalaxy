@@ -1,0 +1,41 @@
+{
+  "groups": {
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/ast.ts": "Node, TypeNode, Expression",
+      "typescript/assemblyscript/compiler.ts": "DiagnosticEmitter",
+      "typescript/assemblyscript/parser.ts": "DiagnosticEmitter"
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": "_, ReadonlyArray",
+      "typescript/fp-ts/HKT.ts": "HKT, HKT2, HKT3",
+      "typescript/fp-ts/TaskEither.ts": "Task, _",
+      "typescript/fp-ts/pipeable.ts": "PipeableFunctor, PipeableFunctor1, PipeableFunctor2"
+    },
+    "typescript/playwright": {
+      "typescript/playwright/bidiConnection.ts": "EventEmitter",
+      "typescript/playwright/connection.ts": "ChannelOwner, EventEmitter",
+      "typescript/playwright/crConnection.ts": "SdkObject",
+      "typescript/playwright/dispatcher.ts": "EventEmitter implements channels, Dispatcher",
+      "typescript/playwright/frames.ts": "Error, SdkObject"
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/checker.ts": "Type, SyntacticTypeNodeBuilderContext, SymbolTracker",
+      "typescript/typescript_compiler/parser.ts": "NodeArray",
+      "typescript/typescript_compiler/types.ts": "ReadonlyTextRange, Node, Array"
+    },
+    "typescript/vscode": {
+      "typescript/vscode/async.ts": "Promise, IDisposable, Barrier",
+      "typescript/vscode/codeEditorWidget.ts": "Disposable implements editorBrowser, Disposable, Emitter",
+      "typescript/vscode/instantiationService.ts": "Error, IInstantiationService",
+      "typescript/vscode/ipc.ts": "IReader, IWriter, IChannelServer",
+      "typescript/vscode/lifecycle.ts": "IDisposableTracker, IDisposable, IReference",
+      "typescript/vscode/vscode.d.ts": "Range, ThemableDecorationRenderOptions, ThemableDecorationInstanceRenderOptions"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Parent Entity"
+  ],
+  "shard": "typescript"
+}

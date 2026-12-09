@@ -1,0 +1,18 @@
+{
+  "items": {
+    "tabular/SOURCES.md": "6d30ad245b1a",
+    "tabular/baseline/control_standard.csv": "b60dd8fd5c0e",
+    "tabular/baseline/control_standard.tsv": "50c0fd24efa0",
+    "tabular/csv_erp/LICENSE.txt": "a7c302db9baa",
+    "tabular/csv_erp/ir.model.access.csv": "5d4e97cf73f8",
+    "tabular/csv_erp/test.translation.import.model1-translated.csv": "c628d07be4d6",
+    "tabular/devsecops_payloads/weaponized_export.csv": "9511455dcd0e",
+    "tabular/tsv_genomics/B.cell_eQTL.tsv": "890a8cfabd7d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "tabular"
+}

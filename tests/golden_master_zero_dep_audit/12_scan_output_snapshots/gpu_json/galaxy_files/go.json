@@ -1,0 +1,28 @@
+{
+  "items": {
+    "go/SOURCES.md": "2a16337cd94d",
+    "go/core/PATENTS": "ddcb012291c2",
+    "go/core/main.go": "7f4f7e1a18a8",
+    "go/core/mgc.go": "14f8030aaa08",
+    "go/core/mutex.go": "4724f9285c1e",
+    "go/core/proc.go": "cda4ff4a9864",
+    "go/core/server.go": "7d22621a12a0",
+    "go/core/syscall_linux.go": "c5c9023de80e",
+    "go/core/value.go": "0198f12e602a",
+    "go/go_runtime_rand/rand.go": "82c7208292c4",
+    "go/kubernetes/csi_plugin.go": "1e68ccf2c563",
+    "go/kubernetes/generic.go": "631f5e22a207",
+    "go/kubernetes/kubelet.go": "58f50a3de52f",
+    "go/kubernetes/options.go": "2a3e5c878890",
+    "go/kubernetes/proxier.go": "ed4e615b7fc3",
+    "go/kubernetes/replica_set.go": "85244e7d1f0c",
+    "go/kubernetes/scheduler.go": "3c41821adfca",
+    "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "949bbcafbd99"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "go"
+}

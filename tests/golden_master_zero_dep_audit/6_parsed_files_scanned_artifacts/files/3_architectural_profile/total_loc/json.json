@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": 11
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": 152
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": 53,
+      "json/kafka/message/SaslAuthenticateRequest.json": 30,
+      "json/kafka/message/VoteRequest.json": 59
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Total LOC"
+  ],
+  "shard": "json"
+}

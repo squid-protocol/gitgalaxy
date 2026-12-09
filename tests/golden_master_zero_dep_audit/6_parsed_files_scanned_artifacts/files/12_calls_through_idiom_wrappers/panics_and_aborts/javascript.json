@@ -1,0 +1,16 @@
+{
+  "groups": {
+    "javascript/react": {
+      "javascript/react/ReactFlightServer.js": {
+        "Literal Sites": 33,
+        "Wrapped Sites": 6
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "12. Calls Through Idiom Wrappers",
+    "panics_and_aborts"
+  ],
+  "shard": "javascript"
+}

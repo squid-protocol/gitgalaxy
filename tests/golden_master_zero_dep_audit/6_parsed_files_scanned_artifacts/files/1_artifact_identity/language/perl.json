@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "perl": {
+      "perl/SOURCES.md": "Markdown"
+    },
+    "perl/ack3_tests": {
+      "perl/ack3_tests/LICENSE.md": "Markdown",
+      "perl/ack3_tests/file-permission.t": "Perl"
+    },
+    "perl/bugzilla": {
+      "perl/bugzilla/Auth.pm": "Perl",
+      "perl/bugzilla/Bug.pm": "Perl",
+      "perl/bugzilla/CGI.pm": "Perl",
+      "perl/bugzilla/DB.pm": "Perl",
+      "perl/bugzilla/Requirements.pm": "Perl"
+    },
+    "perl/exiftool": {
+      "perl/exiftool/ExifTool.pm": "Perl",
+      "perl/exiftool/META.json": "Json",
+      "perl/exiftool/Makefile.PL": "Perl",
+      "perl/exiftool/README": "Markdown",
+      "perl/exiftool/RandomAccess.pm": "Perl",
+      "perl/exiftool/exiftool": "Perl"
+    },
+    "perl/mojo": {
+      "perl/mojo/IOLoop.pm": "Perl",
+      "perl/mojo/Makefile.PL": "Perl",
+      "perl/mojo/Promise.pm": "Perl",
+      "perl/mojo/Template.pm": "Perl",
+      "perl/mojo/WebSocket.pm": "Perl"
+    },
+    "perl/spamassassin": {
+      "perl/spamassassin/AsyncLoop.pm": "Perl",
+      "perl/spamassassin/Bayes.pm": "Perl",
+      "perl/spamassassin/HTML.pm": "Perl",
+      "perl/spamassassin/Makefile.PL": "Perl",
+      "perl/spamassassin/Message.pm": "Perl",
+      "perl/spamassassin/Parser.pm": "Perl",
+      "perl/spamassassin/PerMsgStatus.pm": "Perl",
+      "perl/spamassassin/SpamAssassin.pm": "Perl"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Language"
+  ],
+  "shard": "perl"
+}

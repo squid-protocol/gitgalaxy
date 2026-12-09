@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": "SOURCES.md"
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": "bootstrap-grid.css",
+      "css/bootstrap_dist/bootstrap-reboot.css": "bootstrap-reboot.css",
+      "css/bootstrap_dist/bootstrap.rtl.css": "bootstrap.rtl.css"
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": "reset.css",
+      "css/cytoscape_docs/solarized_dark.css": "solarized_dark.css",
+      "css/cytoscape_docs/style.css": "style.css"
+    },
+    "css/element": {
+      "css/element/common.css": "common.css",
+      "css/element/fonts-baseline.css": "fonts-baseline.css"
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": "LICENSE.md",
+      "css/gutenberg_css_modules/block-theme-style.css": "block-theme-style.css",
+      "css/gutenberg_css_modules/button.module.css": "button.module.css",
+      "css/gutenberg_css_modules/card.module.css": "card.module.css",
+      "css/gutenberg_css_modules/tabs.module.css": "tabs.module.css"
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": "COPYING",
+      "css/mediawiki_resources/apihelp.css": "apihelp.css",
+      "css/mediawiki_resources/apisandbox.css": "apisandbox.css",
+      "css/mediawiki_resources/diff.styles.print.css": "diff.styles.print.css",
+      "css/mediawiki_resources/mediawiki.action.history.css": "mediawiki.action.history.css",
+      "css/mediawiki_resources/toc.css": "toc.css"
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": "control_panel_mobile.css",
+      "css/odoo/icons-baseline.css": "icons-baseline.css"
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": "index.css",
+      "css/tailwindcss_atrules/playground_vite_index.css": "playground_vite_index.css",
+      "css/tailwindcss_atrules/preflight.css": "preflight.css",
+      "css/tailwindcss_atrules/theme.css": "theme.css",
+      "css/tailwindcss_atrules/utilities.css": "utilities.css"
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": "editor_main.css",
+      "css/threejs_app_ui/examples_main.css": "examples_main.css",
+      "css/threejs_app_ui/threejs-lessons.css": "threejs-lessons.css"
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": "LICENSE.txt"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "css"
+}

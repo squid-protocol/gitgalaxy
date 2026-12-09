@@ -1,0 +1,14 @@
+{
+  "groups": {
+    "cobol/gnucobol_internals": {
+      "cobol/gnucobol_internals/fileio.c": "1 instances",
+      "cobol/gnucobol_internals/numeric.c": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Mitigated Memory Allocs"
+  ],
+  "shard": "cobol"
+}

@@ -1,0 +1,35 @@
+{
+  "groups": {
+    "scheme": {
+      "scheme/SOURCES.md": "Prose Extension (.md)"
+    },
+    "scheme/racket": {
+      "scheme/racket/LICENSE.txt": "Prose Extension (.txt)",
+      "scheme/racket/cpnanopass.ss": "Single Indicator (Ext: .ss)",
+      "scheme/racket/eval.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "scheme/racket/fun.c": "Ecosystem Consensus Lock (100% Local Dominance)",
+      "scheme/racket/io.ss": "Single Indicator (Ext: .ss)",
+      "scheme/racket/schemify.rkt": "Single Indicator (Ext: .rkt)",
+      "scheme/racket/thread.rkt": "Single Indicator (Ext: .rkt)"
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/LICENSE.txt": "Prose Extension (.txt)",
+      "scheme/racket_scheme/pkgs_compiler-test_tests_compiler_embed_embed-me12-rd.ss": "Single Indicator (Ext: .ss)",
+      "scheme/racket_scheme/racket_src_ChezScheme_examples_macro.ss": "Single Indicator (Ext: .ss)",
+      "scheme/racket_scheme/racket_src_ChezScheme_nanopass_nanopass_meta-parser.ss": "Single Indicator (Ext: .ss)",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_back.ss": "Single Indicator (Ext: .ss)",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_foreign.ss": "Single Indicator (Ext: .ss)",
+      "scheme/racket_scheme/racket_src_ChezScheme_s_target-fixnum.ss": "Single Indicator (Ext: .ss)",
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": "Single Indicator (Ext: .ss)",
+      "scheme/racket_scheme/racket_src_cs_main_eval-all.ss": "Single Indicator (Ext: .ss)",
+      "scheme/racket_scheme/racket_src_cs_rumble_check.ss": "Single Indicator (Ext: .ss)",
+      "scheme/racket_scheme/racket_src_cs_rumble_keyword.ss": "Single Indicator (Ext: .ss)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "scheme"
+}

@@ -1,0 +1,42 @@
+{
+  "items": {
+    "matlab/SOURCES.md": "ae594d6b3c6e",
+    "matlab/eeglab/README.md": "f977e0f96161",
+    "matlab/eeglab/eeg_eval.m": "13e8ab0186cb",
+    "matlab/eeglab/eeglab.m": "d2518cbc140c",
+    "matlab/eeglab/eegobj.m": "c2c12bba2039",
+    "matlab/eeglab/pop_loadset.m": "0070f8060a59",
+    "matlab/eeglab/runica.m": "f098bc951b3c",
+    "matlab/eeglab/supergui.m": "ea3e1d385157",
+    "matlab/fieldtrip_core/COPYING": "ae99224a3b6f",
+    "matlab/fieldtrip_core/ft_analysispipeline.m": "f561ffa28d43",
+    "matlab/fieldtrip_core/ft_annotate.m": "9b73ee7f3169",
+    "matlab/fieldtrip_core/ft_anonymizedata.m": "6a077d94cea0",
+    "matlab/fieldtrip_core/ft_appenddata.m": "b37a3e18ac90",
+    "matlab/fieldtrip_core/ft_appendfreq.m": "d6989b26953c",
+    "matlab/fieldtrip_core/ft_appendlayout.m": "ef7688c791c8",
+    "matlab/fieldtrip_core/ft_appendsens.m": "a6f56b67f58a",
+    "matlab/fieldtrip_core/ft_appendsource.m": "118ef917fbab",
+    "matlab/fieldtrip_core/ft_appendspike.m": "075e6f005b19",
+    "matlab/fieldtrip_core/ft_appendtimelock.m": "f0bd0abb5888",
+    "matlab/fieldtrip_plotting_utils/COPYING": "f77ee8e22be2",
+    "matlab/fieldtrip_plotting_utils/plotting_ft_colormap.m": "d51c5f6e9973",
+    "matlab/fieldtrip_plotting_utils/plotting_ft_plot_cloud.m": "6adce07538cf",
+    "matlab/fieldtrip_plotting_utils/plotting_ft_plot_headshape.m": "349fb5d030d9",
+    "matlab/fieldtrip_plotting_utils/plotting_ft_plot_mesh_interactive.m": "8a85ee6638ac",
+    "matlab/fieldtrip_plotting_utils/plotting_ft_plot_patch.m": "f42ef7491285",
+    "matlab/fieldtrip_plotting_utils/plotting_ft_plot_topo3d.m": "2d866d5298b6",
+    "matlab/fieldtrip_plotting_utils/plotting_ft_select_channel.m": "20536dd34c2f",
+    "matlab/fieldtrip_plotting_utils/plotting_ft_select_voxel.m": "9e6361f0fbcc",
+    "matlab/fieldtrip_plotting_utils/utilities_dccnpath.m": "9bfe498ec3e6",
+    "matlab/fieldtrip_plotting_utils/utilities_ft_cfg2keyval.m": "65ea21344a48",
+    "matlab/fieldtrip_plotting_utils/utilities_ft_checkopt.m": "31181b167b85",
+    "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": "f2ea36387e15"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Artifacts"
+  ],
+  "shard": "matlab"
+}

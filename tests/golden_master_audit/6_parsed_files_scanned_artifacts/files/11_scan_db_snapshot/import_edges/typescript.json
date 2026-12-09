@@ -1,0 +1,101 @@
+{
+  "groups": {
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/ast.ts": [
+        "import:embedded_python/meow_turtle/diagnostics.py",
+        "import:shell/kubernetes/util.sh",
+        "import:zig/mach/module.zig"
+      ],
+      "typescript/assemblyscript/builtins.ts": [
+        "import:embedded_python/meow_turtle/diagnostics.py",
+        "import:shell/kubernetes/util.sh",
+        "import:typescript/assemblyscript/ast.ts",
+        "import:typescript/assemblyscript/compiler.ts",
+        "import:zig/mach/module.zig"
+      ],
+      "typescript/assemblyscript/compiler.ts": [
+        "import:embedded_python/meow_turtle/diagnostics.py",
+        "import:shell/kubernetes/util.sh",
+        "import:typescript/assemblyscript/ast.ts",
+        "import:typescript/assemblyscript/builtins.ts",
+        "import:zig/mach/module.zig"
+      ],
+      "typescript/assemblyscript/parser.ts": [
+        "import:embedded_python/meow_turtle/diagnostics.py",
+        "import:shell/kubernetes/util.sh",
+        "import:typescript/assemblyscript/ast.ts"
+      ]
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": [
+        "import:typescript/fp-ts/HKT.ts"
+      ],
+      "typescript/fp-ts/TaskEither.ts": [
+        "import:typescript/fp-ts/Either.ts"
+      ],
+      "typescript/fp-ts/pipeable.ts": [
+        "import:typescript/fp-ts/Either.ts",
+        "import:typescript/fp-ts/HKT.ts"
+      ]
+    },
+    "typescript/playwright": {
+      "typescript/playwright/api.ts": [
+        "import:html/wordpress_blocks/page.html",
+        "import:livecode/livecode/network.livecodescript",
+        "import:lua/cosmopolitan/errors.lua",
+        "import:lua/cosmopolitan/fetch.lua",
+        "import:shell/curl/coverage.sh"
+      ],
+      "typescript/playwright/bidiConnection.ts": [
+        "import:python/twisted/transport.py"
+      ],
+      "typescript/playwright/connection.ts": [
+        "import:html/wordpress_blocks/page.html",
+        "import:livecode/livecode/network.livecodescript",
+        "import:lua/cosmopolitan/errors.lua",
+        "import:lua/cosmopolitan/fetch.lua"
+      ],
+      "typescript/playwright/crConnection.ts": [
+        "import:python/twisted/transport.py",
+        "import:typescript/playwright/protocol.ts"
+      ],
+      "typescript/playwright/dispatcher.ts": [
+        "import:elixir/phoenix_framework/debug.ex",
+        "import:lua/cosmopolitan/errors.lua"
+      ],
+      "typescript/playwright/frames.ts": [
+        "import:html/wordpress_blocks/page.html",
+        "import:livecode/livecode/network.livecodescript",
+        "import:lua/cosmopolitan/errors.lua"
+      ]
+    },
+    "typescript/vscode": {
+      "typescript/vscode/async.ts": [
+        "import:javascript/jquery/event.js",
+        "import:typescript/vscode/lifecycle.ts"
+      ],
+      "typescript/vscode/codeEditorWidget.ts": [
+        "fcall:typescript/vscode/lifecycle.ts",
+        "import:javascript/jquery/css.js",
+        "import:javascript/jquery/event.js"
+      ],
+      "typescript/vscode/extHost.api.impl.ts": [
+        "import:javascript/jquery/event.js"
+      ],
+      "typescript/vscode/instantiationService.ts": [
+        "fcall:typescript/vscode/lifecycle.ts",
+        "import:javascript/jquery/event.js"
+      ],
+      "typescript/vscode/ipc.ts": [
+        "fcall:typescript/vscode/lifecycle.ts",
+        "import:javascript/jquery/event.js"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "typescript"
+}

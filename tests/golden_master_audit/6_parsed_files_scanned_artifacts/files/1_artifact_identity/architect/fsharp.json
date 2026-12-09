@@ -1,0 +1,37 @@
+{
+  "groups": {
+    "fsharp": {
+      "fsharp/SOURCES.md": "Unknown Architect"
+    },
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/Auth.fs": "Unknown Architect",
+      "fsharp/giraffe_web/ComputationExpressions.fs": "Unknown Architect",
+      "fsharp/giraffe_web/Core.fs": "Unknown Architect",
+      "fsharp/giraffe_web/Csrf.fs": "Unknown Architect",
+      "fsharp/giraffe_web/DateTimeExtensions.fs": "Unknown Architect",
+      "fsharp/giraffe_web/EndpointRouting.fs": "Unknown Architect",
+      "fsharp/giraffe_web/FormatExpressions.fs": "Unknown Architect",
+      "fsharp/giraffe_web/Helpers.fs": "Unknown Architect",
+      "fsharp/giraffe_web/HttpContextExtensions.fs": "Unknown Architect",
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": "Unknown Architect",
+      "fsharp/giraffe_web/Json.fs": "Unknown Architect",
+      "fsharp/giraffe_web/Middleware.fs": "Unknown Architect",
+      "fsharp/giraffe_web/ModelParser.fs": "Unknown Architect",
+      "fsharp/giraffe_web/ModelValidation.fs": "Unknown Architect",
+      "fsharp/giraffe_web/Negotiation.fs": "Unknown Architect",
+      "fsharp/giraffe_web/Preconditional.fs": "Unknown Architect",
+      "fsharp/giraffe_web/RequestLimitation.fs": "Unknown Architect",
+      "fsharp/giraffe_web/ResponseCaching.fs": "Unknown Architect",
+      "fsharp/giraffe_web/Routing.fs": "Unknown Architect",
+      "fsharp/giraffe_web/ShortGuid.fs": "Unknown Architect",
+      "fsharp/giraffe_web/Streaming.fs": "Unknown Architect",
+      "fsharp/giraffe_web/Xml.fs": "Unknown Architect"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Architect"
+  ],
+  "shard": "fsharp"
+}

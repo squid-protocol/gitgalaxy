@@ -1,0 +1,31 @@
+{
+  "groups": {
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": "36 instances",
+      "nim/nim_stdlib/asyncfile.nim": "14 instances",
+      "nim/nim_stdlib/asyncfutures.nim": "15 instances",
+      "nim/nim_stdlib/asynchttpserver.nim": "17 instances",
+      "nim/nim_stdlib/asyncmacro.nim": "7 instances",
+      "nim/nim_stdlib/asyncnet.nim": "15 instances",
+      "nim/nim_stdlib/base64.nim": "7 instances",
+      "nim/nim_stdlib/bitops.nim": "2 instances",
+      "nim/nim_stdlib/collections_critbits.nim": "13 instances",
+      "nim/nim_stdlib/collections_deques.nim": "8 instances",
+      "nim/nim_stdlib/collections_heapqueue.nim": "6 instances",
+      "nim/nim_stdlib/collections_lists.nim": "17 instances",
+      "nim/nim_stdlib/collections_sequtils.nim": "30 instances",
+      "nim/nim_stdlib/collections_setimpl.nim": "6 instances",
+      "nim/nim_stdlib/collections_sets.nim": "16 instances",
+      "nim/nim_stdlib/collections_sharedlist.nim": "3 instances",
+      "nim/nim_stdlib/collections_sharedtables.nim": "1 instances",
+      "nim/nim_stdlib/collections_tableimpl.nim": "6 instances",
+      "nim/nim_stdlib/concurrency_atomics.nim": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "nim"
+}

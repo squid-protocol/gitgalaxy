@@ -1,0 +1,14 @@
+{
+  "items": {
+    "kotlin": "c4fb31d0ea62",
+    "kotlin/okhttp": "9924316f9595",
+    "kotlin/retrofit_kotlin": "a6e05f60c60a",
+    "kotlin/spring_boot_kotlin": "f28903dfe66e"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "kotlin"
+}

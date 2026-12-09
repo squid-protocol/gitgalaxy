@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "scheme/racket": {
+      "scheme/racket/fun.c": [
+        {
+          "Call Sites": 6,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "ASSERT_SUSPEND_BREAK_ZERO",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    },
+    "scheme/racket_scheme": {
+      "scheme/racket_scheme/racket_src_cs_demo_expander.ss": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "show",
+          "Rule": "debug_prints",
+          "Via": "primitive"
+        }
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Idiom Wrappers"
+  ],
+  "shard": "scheme"
+}

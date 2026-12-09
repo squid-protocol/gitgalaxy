@@ -1,0 +1,32 @@
+{
+  "groups": {
+    "postgresql": {
+      "postgresql/SOURCES.md": "utf-8"
+    },
+    "postgresql/pgvector_extension": {
+      "postgresql/pgvector_extension/vector--0.1.0--0.1.1.sql": "utf-8",
+      "postgresql/pgvector_extension/vector--0.1.1--0.1.3.sql": "utf-8",
+      "postgresql/pgvector_extension/vector--0.1.3--0.1.4.sql": "utf-8",
+      "postgresql/pgvector_extension/vector--0.1.4--0.1.5.sql": "utf-8",
+      "postgresql/pgvector_extension/vector--0.1.5--0.1.6.sql": "utf-8",
+      "postgresql/pgvector_extension/vector--0.1.6--0.1.7.sql": "utf-8",
+      "postgresql/pgvector_extension/vector--0.1.7--0.1.8.sql": "utf-8",
+      "postgresql/pgvector_extension/vector--0.1.8--0.2.0.sql": "utf-8"
+    },
+    "postgresql/pgvector_tests": {
+      "postgresql/pgvector_tests/cast.sql": "utf-8",
+      "postgresql/pgvector_tests/halfvec.sql": "utf-8",
+      "postgresql/pgvector_tests/hnsw_sparsevec.sql": "utf-8",
+      "postgresql/pgvector_tests/hnsw_vector.sql": "utf-8",
+      "postgresql/pgvector_tests/ivfflat_vector.sql": "utf-8",
+      "postgresql/pgvector_tests/sparsevec.sql": "utf-8",
+      "postgresql/pgvector_tests/vector_type.sql": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Decode"
+  ],
+  "shard": "postgresql"
+}

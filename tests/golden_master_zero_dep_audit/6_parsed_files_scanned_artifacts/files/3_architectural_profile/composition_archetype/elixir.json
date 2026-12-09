@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "elixir": {
+      "elixir/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "elixir/elixir_stdlib": {
+      "elixir/elixir_stdlib/access.ex": "Large Core Modules (2)",
+      "elixir/elixir_stdlib/agent.ex": "Parameter Forwarders Files",
+      "elixir/elixir_stdlib/agent_server.ex": "Encapsulated Accessors Files",
+      "elixir/elixir_stdlib/application.ex": "Large Core Modules (2)",
+      "elixir/elixir_stdlib/atom.ex": "Parameter Forwarders Files",
+      "elixir/elixir_stdlib/base.ex": "Encapsulated Accessors Files",
+      "elixir/elixir_stdlib/behaviour.ex": "Encapsulated Accessors Files",
+      "elixir/elixir_stdlib/bitwise.ex": "Parameter Forwarders Files",
+      "elixir/elixir_stdlib/calendar.ex": "Encapsulated Accessors Files",
+      "elixir/elixir_stdlib/calendar_date.ex": "Parameter Forwarders Files",
+      "elixir/elixir_stdlib/calendar_date_range.ex": "Encapsulated Accessors Files",
+      "elixir/elixir_stdlib/calendar_duration.ex": "Encapsulated Accessors Files",
+      "elixir/elixir_stdlib/calendar_naive_datetime.ex": "Large Core Modules (2)",
+      "elixir/elixir_stdlib/calendar_time.ex": "Large Core Modules (3)",
+      "elixir/elixir_stdlib/calendar_time_zone_database.ex": "Large Core Modules (2)",
+      "elixir/elixir_stdlib/code_fragment.ex": "Encapsulated Accessors Files"
+    },
+    "elixir/elixir_tests": {
+      "elixir/elixir_tests/access_test.exs": "Declarative / Non-Code",
+      "elixir/elixir_tests/agent_test.exs": "Encapsulated Accessors Files",
+      "elixir/elixir_tests/application_test.exs": "Encapsulated Accessors Files",
+      "elixir/elixir_tests/atom_test.exs": "Declarative / Non-Code"
+    },
+    "elixir/phoenix_framework": {
+      "elixir/phoenix_framework/LICENSE.md": "Data / Markup / Trivial",
+      "elixir/phoenix_framework/channel.ex": "Parameter Forwarders Files",
+      "elixir/phoenix_framework/channel_server.ex": "Large Core Modules (3)",
+      "elixir/phoenix_framework/code_reloader_mix_listener.ex": "Parameter Forwarders Files",
+      "elixir/phoenix_framework/code_reloader_proxy.ex": "Encapsulated Accessors Files",
+      "elixir/phoenix_framework/code_reloader_server.ex": "Encapsulated Accessors Files",
+      "elixir/phoenix_framework/config.ex": "Parameter Forwarders Files",
+      "elixir/phoenix_framework/controller_pipeline.ex": "Encapsulated Accessors Files",
+      "elixir/phoenix_framework/debug.ex": "Large Core Modules (2)",
+      "elixir/phoenix_framework/digester.ex": "Encapsulated Accessors Files",
+      "elixir/phoenix_framework/digester_compressor.ex": "Declarative / Non-Code",
+      "elixir/phoenix_framework/digester_gzip.ex": "Large Core Modules (2)",
+      "elixir/phoenix_framework/endpoint.ex": "Large Core Modules (3)",
+      "elixir/phoenix_framework/endpoint_cowboy2_adapter.ex": "Encapsulated Accessors Files"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "elixir"
+}

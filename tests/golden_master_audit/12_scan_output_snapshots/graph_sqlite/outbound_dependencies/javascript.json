@@ -1,0 +1,38 @@
+{
+  "items": {
+    "javascript/cesium_particle_emitters/CircleEmitter.js": "f59a18749d13",
+    "javascript/javascript_algorithms_bits/fullAdder.js": "2028378929a0",
+    "javascript/jquery/ajax.js": "ba7682628caf",
+    "javascript/jquery/buildFragment.js": "62f9c626873a",
+    "javascript/jquery/core.js": "b84112ecb8c8",
+    "javascript/jquery/css.js": "54ac43446c8f",
+    "javascript/jquery/deferred.js": "62fed7edbc46",
+    "javascript/jquery/event.js": "fc719238cce5",
+    "javascript/jquery/tokenize.js": "29aa6dc0ae14",
+    "javascript/node_tls_security_tests/test-crypto-dh-modp2.js": "2d6103ebbbaf",
+    "javascript/node_tls_security_tests/test-fs-lchown.js": "953bf9d17a05",
+    "javascript/node_tls_security_tests/test-https-host-headers.js": "9cabfc94c8a4",
+    "javascript/node_tls_security_tests/test-tls-cert-ext-encoding.js": "d109f02447ee",
+    "javascript/node_tls_security_tests/test-tls-psk-server.js": "9db00ffc5890",
+    "javascript/node_tls_security_tests/test-tls-use-after-free-regression.js": "4c09a5a54d49",
+    "javascript/react/BabelPlugin.ts": "c764cc380bd8",
+    "javascript/react/ReactFiberBeginWork.js": "c236f6216737",
+    "javascript/react/ReactFiberWorkLoop.js": "a27a58126092",
+    "javascript/react/ReactFlightServer.js": "201d18946596",
+    "javascript/react/build.js": "c837b2c7d95d",
+    "javascript/react_error_codes/extract-errors.js": "876b0d5f6c4e",
+    "javascript/threejs/BufferGeometry.js": "e94954b903df",
+    "javascript/threejs/Editor.js": "408d804a4f7b",
+    "javascript/threejs/GLTFLoader.js": "50a63de455c9",
+    "javascript/threejs/Matrix4.js": "186f3fc3b760",
+    "javascript/threejs/Nodes.js": "7c82eeda290f",
+    "javascript/threejs/WebGLProgram.js": "59cf4979e292",
+    "javascript/threejs/WebGLRenderer.js": "83ced5d80911"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "javascript"
+}

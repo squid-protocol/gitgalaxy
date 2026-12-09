@@ -1,0 +1,179 @@
+{
+  "groups": {
+    "sql/baseline": {
+      "sql/baseline/schema.php": {
+        "install_network@980": [
+          "defined",
+          "define",
+          "dbDelta",
+          "wp_get_db_schema"
+        ],
+        "populate_network@1008": [
+          "do_action",
+          "WP_Error",
+          "add",
+          "__",
+          "is_multisite",
+          "get_network",
+          "get_var",
+          "prepare",
+          "is_email",
+          "has_errors",
+          "insert",
+          "populate_network_meta",
+          "wp_next_scheduled",
+          "wp_clear_scheduled_hook",
+          "stdClass",
+          "ucfirst",
+          "current_time",
+          "update_user_meta",
+          "set_permalink_structure",
+          "flush_rewrite_rules",
+          "substr",
+          "md5",
+          "time",
+          "wp_remote_get",
+          "is_wp_error",
+          "get_error_message",
+          "wp_remote_retrieve_response_code",
+          "sprintf"
+        ],
+        "populate_network_meta@1234": [
+          "get_user_by",
+          "wp_get_current_user",
+          "get_option",
+          "wp_get_theme",
+          "exists",
+          "get_core_default_theme",
+          "get_stylesheet",
+          "function_exists",
+          "clean_network_cache",
+          "wp_cache_delete",
+          "is_multisite",
+          "get_users",
+          "array_unique",
+          "get_site_option",
+          "__",
+          "get_allowed_mime_types",
+          "array_push",
+          "explode",
+          "implode",
+          "get_locale",
+          "wp_parse_args",
+          "apply_filters",
+          "is_array",
+          "serialize",
+          "prepare",
+          "query"
+        ],
+        "populate_options@362": [
+          "wp_guess_url",
+          "do_action",
+          "wp_get_theme",
+          "exists",
+          "get_core_default_theme",
+          "get_stylesheet",
+          "get_template",
+          "_x",
+          "is_numeric",
+          "in_array",
+          "timezone_identifiers_list",
+          "__",
+          "time",
+          "is_multisite",
+          "wp_parse_args",
+          "implode",
+          "array_keys",
+          "get_col",
+          "maybe_serialize",
+          "sanitize_option",
+          "prepare",
+          "query",
+          "__get_option",
+          "update_option",
+          "delete_option",
+          "delete_expired_transients"
+        ],
+        "populate_roles@722": [
+          "wp_roles",
+          "populate_roles_160",
+          "populate_roles_210",
+          "populate_roles_230",
+          "populate_roles_250",
+          "populate_roles_260",
+          "populate_roles_270",
+          "populate_roles_280",
+          "populate_roles_300",
+          "update_option"
+        ],
+        "populate_roles_160@753": [
+          "add_role",
+          "get_role",
+          "add_cap"
+        ],
+        "populate_roles_210@845": [
+          "get_role",
+          "add_cap"
+        ],
+        "populate_roles_230@893": [
+          "get_role",
+          "add_cap"
+        ],
+        "populate_roles_250@906": [
+          "get_role",
+          "add_cap"
+        ],
+        "populate_roles_260@919": [
+          "get_role",
+          "add_cap"
+        ],
+        "populate_roles_270@933": [
+          "get_role",
+          "add_cap"
+        ],
+        "populate_roles_280@947": [
+          "get_role",
+          "add_cap"
+        ],
+        "populate_roles_300@960": [
+          "get_role",
+          "add_cap"
+        ],
+        "populate_site_meta@1388": [
+          "is_site_meta_supported",
+          "apply_filters",
+          "is_array",
+          "serialize",
+          "prepare",
+          "query",
+          "wp_cache_delete",
+          "wp_cache_set_sites_last_changed"
+        ],
+        "wp_get_db_schema@36": [
+          "get_charset_collate",
+          "set_blog_id",
+          "is_multisite",
+          "defined"
+        ]
+      }
+    },
+    "sql/mediawiki_postgresql": {
+      "sql/mediawiki_postgresql/tables.sql": {
+        "ts2_page_text@32": [],
+        "ts2_page_text@44": [
+          "ts2_page_text"
+        ],
+        "ts2_page_title@15": [],
+        "ts2_page_title@27": [
+          "ts2_page_title"
+        ]
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Calls Out To"
+  ],
+  "shard": "sql"
+}

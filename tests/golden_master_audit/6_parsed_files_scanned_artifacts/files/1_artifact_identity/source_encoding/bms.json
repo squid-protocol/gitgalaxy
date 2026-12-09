@@ -1,0 +1,55 @@
+{
+  "groups": {
+    "bms": {
+      "bms/SOURCES.md": "utf-8"
+    },
+    "bms/carddemo_bms": {
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU00.bms": "utf-8",
+      "bms/carddemo_bms/app_app-authorization-ims-db2-mq_bms_COPAU01.bms": "utf-8",
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTLI.bms": "utf-8",
+      "bms/carddemo_bms/app_app-transaction-type-db2_bms_COTRTUP.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COACTUP.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COACTVW.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COADM01.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COBIL00.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COCRDLI.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COCRDSL.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COCRDUP.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COMEN01.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_CORPT00.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COSGN00.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COTRN00.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COTRN01.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COTRN02.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COUSR00.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COUSR01.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COUSR02.bms": "utf-8",
+      "bms/carddemo_bms/app_bms_COUSR03.bms": "utf-8"
+    },
+    "bms/cbsa": {
+      "bms/cbsa/BNK1ACC.bms": "utf-8",
+      "bms/cbsa/BNK1CAM.bms": "utf-8",
+      "bms/cbsa/BNK1CCM.bms": "utf-8",
+      "bms/cbsa/BNK1CDM.bms": "utf-8",
+      "bms/cbsa/BNK1DAM.bms": "utf-8",
+      "bms/cbsa/BNK1DCM.bms": "utf-8",
+      "bms/cbsa/BNK1MAI.bms": "utf-8",
+      "bms/cbsa/BNK1TFM.bms": "utf-8",
+      "bms/cbsa/BNK1UAM.bms": "utf-8",
+      "bms/cbsa/PROVENANCE.md": "utf-8"
+    },
+    "bms/dbb_mortgage_bms": {
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmlis.bms": "utf-8",
+      "bms/dbb_mortgage_bms/zBuilder_MortgageApplication_bms_epsmort.bms": "utf-8"
+    },
+    "bms/genapp": {
+      "bms/genapp/ssmap.bms": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "bms"
+}

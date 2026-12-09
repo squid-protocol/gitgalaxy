@@ -1,0 +1,200 @@
+{
+  "groups": {
+    "fortran": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "fortran/SOURCES.md"
+      ]
+    },
+    "fortran/fpm_fortran": {
+      "Average Risk Exposures": {
+        "API Exposure": "1.81%",
+        "Cognitive Load Exposure": "8.78%",
+        "Commented Logic Exposure": "0.54%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "85.58%",
+        "Error & Exception Exposure": "24.29%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "32.62%",
+        "Tech Debt Exposure": "30.9%",
+        "Testing Exposure": "2.15%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 572.98,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "8.3%",
+        "file_cluster_11": "41.7%",
+        "file_cluster_2": "33.3%",
+        "file_cluster_4": "8.3%",
+        "file_cluster_9": "8.3%"
+      },
+      "File Count": 12,
+      "Files": [
+        "fortran/fpm_fortran/app_main.f90",
+        "fortran/fpm_fortran/example_packages_auto_with_nondefault_main_app_non_default_name.f90",
+        "fortran/fpm_fortran/example_packages_features_with_dependency_app_main.f90",
+        "fortran/fpm_fortran/example_packages_hello_complex_tests_greet_greet_test.f90",
+        "fortran/fpm_fortran/example_packages_hello_world_app_main.f90",
+        "fortran/fpm_fortran/example_packages_many_targets_app_run2.f90",
+        "fortran/fpm_fortran/example_packages_metapackage_netcdf_app_main.f90",
+        "fortran/fpm_fortran/example_packages_preprocess_per_dependency_app_main.f90",
+        "fortran/fpm_fortran/example_packages_submodule_tree_shake_src_parent_unused.f90",
+        "fortran/fpm_fortran/example_packages_with_examples_demo_prog.f90",
+        "fortran/fpm_fortran/src_fpm_environment.f90",
+        "fortran/fpm_fortran/src_fpm_manifest_fortran.f90"
+      ]
+    },
+    "fortran/stdlib_fortran": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.79%",
+        "Cognitive Load Exposure": "4.18%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "93.33%",
+        "Error & Exception Exposure": "41.61%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "37.91%",
+        "Tech Debt Exposure": "34.61%",
+        "Testing Exposure": "2.32%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 391.46,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_11": "16.7%",
+        "file_cluster_15": "16.7%",
+        "file_cluster_2": "58.3%",
+        "file_cluster_9": "8.3%"
+      },
+      "File Count": 12,
+      "Files": [
+        "fortran/stdlib_fortran/example_ansi_example_ansi_color.f90",
+        "fortran/stdlib_fortran/example_bitsets_example_bitsets_read_bitset.f90",
+        "fortran/stdlib_fortran/example_hashmaps_example_hashmaps_fnv_1_hasher.f90",
+        "fortran/stdlib_fortran/example_linalg_example_blas_gemv.f90",
+        "fortran/stdlib_fortran/example_linalg_example_is_symmetric.f90",
+        "fortran/stdlib_fortran/example_linalg_example_state1.f90",
+        "fortran/stdlib_fortran/example_quadrature_example_simps_weights.f90",
+        "fortran/stdlib_fortran/example_specialmatrices_example_specialmatrices_dp_spmv.f90",
+        "fortran/stdlib_fortran/example_string_type_example_constructor_logical.f90",
+        "fortran/stdlib_fortran/example_stringlist_type_example_stringlist_type_constructor.f90",
+        "fortran/stdlib_fortran/example_system_example_make_directory.f90",
+        "fortran/stdlib_fortran/src_system_stdlib_load_library.f90"
+      ]
+    },
+    "fortran/wrf": {
+      "Average Risk Exposures": {
+        "API Exposure": "13.82%",
+        "Cognitive Load Exposure": "43.13%",
+        "Commented Logic Exposure": "7.98%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "76.91%",
+        "Error & Exception Exposure": "71.73%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "46.67%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "66.45%",
+        "Tech Debt Exposure": "5.7%",
+        "Testing Exposure": "59.15%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 49929.4,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "6.7%",
+        "file_cluster_1": "26.7%",
+        "file_cluster_14": "6.7%",
+        "file_cluster_3": "13.3%",
+        "file_cluster_4": "13.3%",
+        "file_cluster_6": "13.3%",
+        "file_cluster_7": "13.3%",
+        "file_cluster_8": "6.7%"
+      },
+      "File Count": 15,
+      "Files": [
+        "fortran/wrf/LICENSE.txt",
+        "fortran/wrf/cleanCMake.sh",
+        "fortran/wrf/configure_reader.py",
+        "fortran/wrf/gen_be_wrapper.ksh",
+        "fortran/wrf/module_configure.F",
+        "fortran/wrf/module_domain.F",
+        "fortran/wrf/module_initialize_real.F",
+        "fortran/wrf/module_physics_init.F",
+        "fortran/wrf/module_sf_noahdrv.F",
+        "fortran/wrf/regtest.csh",
+        "fortran/wrf/regtest_hwrf.csh",
+        "fortran/wrf/regtest_nmmnest.csh",
+        "fortran/wrf/run_convert_e2c.ksh",
+        "fortran/wrf/sourcetree.py",
+        "fortran/wrf/wrf_timeseries.F"
+      ]
+    },
+    "fortran/wrf_physics": {
+      "Average Risk Exposures": {
+        "API Exposure": "3.7%",
+        "Cognitive Load Exposure": "50.34%",
+        "Commented Logic Exposure": "3.67%",
+        "Concurrency Exposure": "10.28%",
+        "Documentation Exposure": "81.82%",
+        "Error & Exception Exposure": "57.85%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "45.45%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "81.81%",
+        "Tech Debt Exposure": "11.34%",
+        "Testing Exposure": "44.54%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 6702.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "9.1%",
+        "file_cluster_1": "9.1%",
+        "file_cluster_17": "9.1%",
+        "file_cluster_2": "9.1%",
+        "file_cluster_3": "18.2%",
+        "file_cluster_4": "9.1%",
+        "file_cluster_8": "18.2%",
+        "file_cluster_9": "18.2%"
+      },
+      "File Count": 11,
+      "Files": [
+        "fortran/wrf_physics/LICENSE.txt",
+        "fortran/wrf_physics/phys_ccpp_kind_types.F",
+        "fortran/wrf_physics/phys_module_bl_qnsepbl.F",
+        "fortran/wrf_physics/phys_module_cam_mp_modal_aero_initialize_data_phys.F",
+        "fortran/wrf_physics/phys_module_cu_camzm_driver.F",
+        "fortran/wrf_physics/phys_module_diag_pld.F",
+        "fortran/wrf_physics/phys_module_firebrand_spotting_mpi.F",
+        "fortran/wrf_physics/phys_module_ltng_cpmpr92z.F",
+        "fortran/wrf_physics/phys_module_ra_clWRF_support.F",
+        "fortran/wrf_physics/phys_module_sf_myjsfc.F",
+        "fortran/wrf_physics/phys_module_sf_sfcdiags.F"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "fortran"
+}

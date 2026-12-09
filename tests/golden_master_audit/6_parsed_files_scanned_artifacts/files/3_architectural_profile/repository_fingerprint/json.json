@@ -1,0 +1,97 @@
+{
+  "groups": {
+    "json": {
+      "json/SOURCES.md": {}
+    },
+    "json/baseline": {
+      "json/baseline/control-package.json": {
+        "file_cluster_0": 8.673,
+        "file_cluster_1": 100.55,
+        "file_cluster_10": 6.585,
+        "file_cluster_11": 6.498,
+        "file_cluster_12": 8.903,
+        "file_cluster_13": 6.246,
+        "file_cluster_14": 20.19,
+        "file_cluster_15": 6.332,
+        "file_cluster_16": 7.093,
+        "file_cluster_17": 4.935,
+        "file_cluster_2": 2.037,
+        "file_cluster_3": 53.302,
+        "file_cluster_4": 11.829,
+        "file_cluster_5": 13.012,
+        "file_cluster_6": 19.5,
+        "file_cluster_7": 12.183,
+        "file_cluster_8": 31.864,
+        "file_cluster_9": 10.876
+      }
+    },
+    "json/kafka/message": {
+      "json/kafka/message/DescribeTransactionsResponse.json": {
+        "file_cluster_0": 8.681,
+        "file_cluster_1": 100.555,
+        "file_cluster_10": 6.607,
+        "file_cluster_11": 6.489,
+        "file_cluster_12": 8.966,
+        "file_cluster_13": 6.234,
+        "file_cluster_14": 20.193,
+        "file_cluster_15": 6.368,
+        "file_cluster_16": 7.156,
+        "file_cluster_17": 4.882,
+        "file_cluster_2": 1.995,
+        "file_cluster_3": 53.316,
+        "file_cluster_4": 11.923,
+        "file_cluster_5": 13.042,
+        "file_cluster_6": 19.553,
+        "file_cluster_7": 12.183,
+        "file_cluster_8": 31.892,
+        "file_cluster_9": 10.901
+      },
+      "json/kafka/message/SaslAuthenticateRequest.json": {
+        "file_cluster_0": 8.709,
+        "file_cluster_1": 100.561,
+        "file_cluster_10": 6.649,
+        "file_cluster_11": 6.52,
+        "file_cluster_12": 9.029,
+        "file_cluster_13": 6.263,
+        "file_cluster_14": 20.201,
+        "file_cluster_15": 6.428,
+        "file_cluster_16": 7.236,
+        "file_cluster_17": 4.93,
+        "file_cluster_2": 2.101,
+        "file_cluster_3": 53.329,
+        "file_cluster_4": 12.005,
+        "file_cluster_5": 13.075,
+        "file_cluster_6": 19.599,
+        "file_cluster_7": 12.195,
+        "file_cluster_8": 31.916,
+        "file_cluster_9": 10.933
+      },
+      "json/kafka/message/VoteRequest.json": {
+        "file_cluster_0": 8.68,
+        "file_cluster_1": 100.555,
+        "file_cluster_10": 6.606,
+        "file_cluster_11": 6.489,
+        "file_cluster_12": 8.962,
+        "file_cluster_13": 6.235,
+        "file_cluster_14": 20.193,
+        "file_cluster_15": 6.365,
+        "file_cluster_16": 7.151,
+        "file_cluster_17": 4.881,
+        "file_cluster_2": 1.993,
+        "file_cluster_3": 53.315,
+        "file_cluster_4": 11.916,
+        "file_cluster_5": 13.04,
+        "file_cluster_6": 19.549,
+        "file_cluster_7": 12.184,
+        "file_cluster_8": 31.89,
+        "file_cluster_9": 10.9
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Repository Fingerprint"
+  ],
+  "shard": "json"
+}

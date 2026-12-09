@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": -2242.95
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": -5304.09,
+      "cpp/NVDA/__init__.py": -5871.42,
+      "cpp/NVDA/braille.py": -5605.89,
+      "cpp/NVDA/contributors.txt": -6139.58,
+      "cpp/NVDA/copying.txt": -5002.65,
+      "cpp/NVDA/core.py": -5217.07,
+      "cpp/NVDA/ensureuv.ps1": -5727.45,
+      "cpp/NVDA/espeak.py": -6113.53,
+      "cpp/NVDA/inProcess.cpp": -5094.01,
+      "cpp/NVDA/nvdaControllerInternal.cpp": -5887.71,
+      "cpp/NVDA/readme.md": -5377.69,
+      "cpp/NVDA/storage.cpp": -5514.55
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": 6551.26,
+      "cpp/godot/DONORS.md": 5417.53,
+      "cpp/godot/LICENSE.txt": 5700.15,
+      "cpp/godot/editor_node.cpp": 5795.49,
+      "cpp/godot/editor_node.h": 6149.62,
+      "cpp/godot/gdscript_vm.cpp": 5318.66,
+      "cpp/godot/main.cpp": 5543.73,
+      "cpp/godot/main.h": 5161.42,
+      "cpp/godot/node.cpp": 5884.78,
+      "cpp/godot/node.h": 6441.87,
+      "cpp/godot/object.cpp": 6356.73,
+      "cpp/godot/object.h": 5241.77,
+      "cpp/godot/rendering_server_default.cpp": 5697.02,
+      "cpp/godot/rendering_server_default.h": 6086.11,
+      "cpp/godot/variant.cpp": 6156.33,
+      "cpp/godot/variant.h": 5586.08
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": 8347.03,
+      "cpp/mlir/glob_lit_test.bzl": 8600.26,
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": 7804.39,
+      "cpp/mlir/mlir_graph_optimization_pass.cc": 8002.6,
+      "cpp/mlir/stablehlo.cc": 8192.78,
+      "cpp/mlir/tf_mlir_opt_main.cc": 8771.8,
+      "cpp/mlir/tf_tfl_translate.cc": 8359.82
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": 9906.02,
+      "cpp/powertoys/FancyZones.h": 10376.6,
+      "cpp/powertoys/ImageResizerExt.cpp": 9362.84,
+      "cpp/powertoys/centralized_kb_hook.cpp": 9920.39,
+      "cpp/powertoys/logger.cpp": 10195.96,
+      "cpp/powertoys/main.cpp": 9650.99,
+      "cpp/powertoys/powertoy_module.h": 9794.16
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": -11650.3,
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": -11408.63
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "cpp"
+}

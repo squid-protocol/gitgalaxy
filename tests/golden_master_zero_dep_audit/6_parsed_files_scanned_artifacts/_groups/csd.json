@@ -1,0 +1,118 @@
+{
+  "groups": {
+    "csd": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "csd/SOURCES.md"
+      ]
+    },
+    "csd/carddemo": {
+      "Average Risk Exposures": {
+        "API Exposure": "6.18%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "54.56%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "33.33%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.56%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 116.3,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "33.3%",
+        "file_cluster_2": "66.7%"
+      },
+      "File Count": 6,
+      "Files": [
+        "csd/carddemo/CARDDEMO.CSD",
+        "csd/carddemo/CRDDEMO2.csd",
+        "csd/carddemo/CRDDEMOD.csd",
+        "csd/carddemo/CRDDEMOM.csd",
+        "csd/carddemo/NOTICE",
+        "csd/carddemo/PROVENANCE.md"
+      ]
+    },
+    "csd/cbsa": {
+      "Average Risk Exposures": {
+        "API Exposure": "6.21%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "43.93%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.17%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 80.28,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "csd/cbsa/BANK.csd",
+        "csd/cbsa/PROVENANCE.md"
+      ]
+    },
+    "csd/z_sms_gateway": {
+      "Average Risk Exposures": {
+        "API Exposure": "4.57%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "44.98%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "25.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "1.18%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 13.14,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "50.0%",
+        "file_cluster_2": "50.0%"
+      },
+      "File Count": 2,
+      "Files": [
+        "csd/z_sms_gateway/PROVENANCE.md",
+        "csd/z_sms_gateway/ZSMSCSD.csd"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "csd"
+}

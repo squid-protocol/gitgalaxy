@@ -1,0 +1,116 @@
+{
+  "groups": {
+    "python/airflow": {
+      "python/airflow/dag.py": "51 instances",
+      "python/airflow/s3.py": "169 instances",
+      "python/airflow/scheduler_job_runner.py": "213 instances"
+    },
+    "python/airflow_ai_providers": {
+      "python/airflow_ai_providers/openai_src_airflow_providers_openai_hooks_openai.py": "2 instances",
+      "python/airflow_ai_providers/pinecone_src_airflow_providers_pinecone_hooks_pinecone.py": "14 instances",
+      "python/airflow_ai_providers/pinecone_tests_system_pinecone_example_pinecone_cohere.py": "4 instances"
+    },
+    "python/cython": {
+      "python/cython/MemoryView.pyx": "194 instances",
+      "python/cython/Nodes.py": "1476 instances"
+    },
+    "python/fastapi/fastapi": {
+      "python/fastapi/fastapi/applications.py": "17 instances",
+      "python/fastapi/fastapi/cli.py": "2 instances",
+      "python/fastapi/fastapi/encoders.py": "15 instances",
+      "python/fastapi/fastapi/exception_handlers.py": "1 instances",
+      "python/fastapi/fastapi/exceptions.py": "5 instances",
+      "python/fastapi/fastapi/params.py": "18 instances",
+      "python/fastapi/fastapi/routing.py": "145 instances",
+      "python/fastapi/fastapi/sse.py": "8 instances",
+      "python/fastapi/fastapi/utils.py": "4 instances"
+    },
+    "python/fastapi/tests": {
+      "python/fastapi/tests/test_custom_middleware_exception.py": "6 instances",
+      "python/fastapi/tests/test_custom_route_class.py": "2 instances",
+      "python/fastapi/tests/test_dependency_after_yield_websockets.py": "2 instances",
+      "python/fastapi/tests/test_dependency_wrapped.py": "1 instances",
+      "python/fastapi/tests/test_generate_unique_id_function.py": "1 instances",
+      "python/fastapi/tests/test_include_router_defaults_overrides.py": "26 instances",
+      "python/fastapi/tests/test_list_bytes_file_order_preserved_issue_14811.py": "2 instances",
+      "python/fastapi/tests/test_openapi_cache_root_path.py": "16 instances",
+      "python/fastapi/tests/test_operations_signatures.py": "5 instances",
+      "python/fastapi/tests/test_optional_file_list.py": "1 instances",
+      "python/fastapi/tests/test_regex_deprecated_body.py": "1 instances",
+      "python/fastapi/tests/test_regex_deprecated_params.py": "1 instances",
+      "python/fastapi/tests/test_security_api_key_cookie_optional.py": "1 instances",
+      "python/fastapi/tests/test_security_api_key_header_optional.py": "2 instances",
+      "python/fastapi/tests/test_security_api_key_query_optional.py": "2 instances",
+      "python/fastapi/tests/test_security_oauth2_optional.py": "2 instances",
+      "python/fastapi/tests/test_security_oauth2_optional_description.py": "2 instances",
+      "python/fastapi/tests/test_security_oauth2_password_bearer_optional.py": "1 instances",
+      "python/fastapi/tests/test_security_oauth2_password_bearer_optional_description.py": "1 instances",
+      "python/fastapi/tests/test_security_openid_connect_optional.py": "2 instances",
+      "python/fastapi/tests/test_sse.py": "15 instances",
+      "python/fastapi/tests/test_starlette_exception.py": "3 instances",
+      "python/fastapi/tests/test_stream_bare_type.py": "2 instances",
+      "python/fastapi/tests/test_stream_cancellation.py": "7 instances",
+      "python/fastapi/tests/test_typing_python39.py": "1 instances",
+      "python/fastapi/tests/utils.py": "1 instances"
+    },
+    "python/homeassistant_anthropic": {
+      "python/homeassistant_anthropic/coordinator.py": "2 instances"
+    },
+    "python/homeassistant_ble_integrations": {
+      "python/homeassistant_ble_integrations/gardena_bluetooth___init__.py": "2 instances",
+      "python/homeassistant_ble_integrations/utils.py": "2 instances"
+    },
+    "python/langchain_agents": {
+      "python/langchain_agents/langchain_agents_middleware_model_fallback.py": "5 instances",
+      "python/langchain_agents/langchain_agents_middleware_tool_emulator.py": "14 instances",
+      "python/langchain_agents/tests_integration_tests_chat_models_test_base.py": "3 instances"
+    },
+    "python/micropython_usb_tls": {
+      "python/micropython_usb_tls/ssl_verify_callback.py": "1 instances",
+      "python/micropython_usb_tls/tls_dtls.py": "5 instances",
+      "python/micropython_usb_tls/usb_simple_host_pyusb.py": "6 instances"
+    },
+    "python/numpy": {
+      "python/numpy/_linalg.py": "247 instances",
+      "python/numpy/cfuncs.py": "35 instances",
+      "python/numpy/core.py": "833 instances",
+      "python/numpy/crackfortran.py": "1037 instances",
+      "python/numpy/func2subr.py": "83 instances",
+      "python/numpy/genapi.py": "110 instances",
+      "python/numpy/generate_numpy_api.py": "23 instances",
+      "python/numpy/generate_ufunc_api.py": "15 instances",
+      "python/numpy/generate_umath.py": "106 instances",
+      "python/numpy/generate_umath_doc.py": "2 instances",
+      "python/numpy/lapack_litemodule.c": "3 instances",
+      "python/numpy/symbolic.py": "295 instances",
+      "python/numpy/testutils.py": "20 instances",
+      "python/numpy/ufunc_docstrings.py": "4 instances",
+      "python/numpy/verify_c_api_version.py": "2 instances"
+    },
+    "python/pip_vendored_requests": {
+      "python/pip_vendored_requests/packages.py": "6 instances"
+    },
+    "python/thealgorithms_machine_learning": {
+      "python/thealgorithms_machine_learning/logistic_regression.py": "11 instances",
+      "python/thealgorithms_machine_learning/lstm_lstm_prediction.py": "15 instances"
+    },
+    "python/twisted": {
+      "python/twisted/defer.py": "128 instances",
+      "python/twisted/http.py": "262 instances",
+      "python/twisted/reflect.py": "37 instances",
+      "python/twisted/transport.py": "143 instances"
+    },
+    "python/wtfpython": {
+      "python/wtfpython/insert_ids.py": "3 instances",
+      "python/wtfpython/mixed_tabs_and_spaces.py": "2 instances",
+      "python/wtfpython/notebook_generator.py": "86 instances",
+      "python/wtfpython/noxfile.py": "1 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "python"
+}

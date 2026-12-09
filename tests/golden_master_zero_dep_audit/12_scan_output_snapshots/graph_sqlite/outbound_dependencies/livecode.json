@@ -1,0 +1,38 @@
+{
+  "items": {
+    "livecode/livecode/arithmetic.lcb": "2e23df7de3c6",
+    "livecode/livecode/array.lcb": "2e23df7de3c6",
+    "livecode/livecode/assign-ops.lcb": "2e23df7de3c6",
+    "livecode/livecode/binary.lcb": "2e23df7de3c6",
+    "livecode/livecode/bitwise.lcb": "2e23df7de3c6",
+    "livecode/livecode/builder_tool.livecodescript": "ca58a2cd6e99",
+    "livecode/livecode/builder_utilities.livecodescript": "724b921bdd7a",
+    "livecode/livecode/byte.lcb": "2e23df7de3c6",
+    "livecode/livecode/char.lcb": "2e23df7de3c6",
+    "livecode/livecode/codeunit.lcb": "2e23df7de3c6",
+    "livecode/livecode/date.lcb": "2e23df7de3c6",
+    "livecode/livecode/docs_builder.livecodescript": "2a119751ccab",
+    "livecode/livecode/docsparser.livecodescript": "5b93cc220997",
+    "livecode/livecode/dynamic-call.lcb": "2e23df7de3c6",
+    "livecode/livecode/ext-urls.livecodescript": "95066dc11e3c",
+    "livecode/livecode/foreign-aggregate.lcb": "2e23df7de3c6",
+    "livecode/livecode/foreign-binding.lcb": "576be35f3927",
+    "livecode/livecode/item.lcb": "2e23df7de3c6",
+    "livecode/livecode/java.lcb": "2e23df7de3c6",
+    "livecode/livecode/line.lcb": "2e23df7de3c6",
+    "livecode/livecode/list.lcb": "2e23df7de3c6",
+    "livecode/livecode/logic.lcb": "2e23df7de3c6",
+    "livecode/livecode/math-foundation.lcb": "2e23df7de3c6",
+    "livecode/livecode/math.lcb": "2e23df7de3c6",
+    "livecode/livecode/stdlib__assert.lcb": "cd7f890c0d66",
+    "livecode/livecode/stdlib__bitwise.lcb": "144cecdee0c7",
+    "livecode/livecode/stdlib__byte.lcb": "844902878bc4",
+    "livecode/livecode/testlib.lcb": "cd7f890c0d66"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "livecode"
+}

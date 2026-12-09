@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "postgresql": {
+      "postgresql/SOURCES.md": []
+    },
+    "postgresql/pgvector_extension": {
+      "postgresql/pgvector_extension/vector--0.1.0--0.1.1.sql": [
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 8,
+          "Function Name": "vector_send",
+          "Has Header Comment": 0,
+          "Input Parameters": 2,
+          "Is Documented": 0,
+          "Is Public": 0,
+          "Lines of Code (LOC)": 2,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 7,
+          "Structural Impact": 1.8
+        }
+      ],
+      "postgresql/pgvector_extension/vector--0.1.1--0.1.3.sql": [],
+      "postgresql/pgvector_extension/vector--0.1.3--0.1.4.sql": [],
+      "postgresql/pgvector_extension/vector--0.1.4--0.1.5.sql": [],
+      "postgresql/pgvector_extension/vector--0.1.5--0.1.6.sql": [],
+      "postgresql/pgvector_extension/vector--0.1.6--0.1.7.sql": [],
+      "postgresql/pgvector_extension/vector--0.1.7--0.1.8.sql": [],
+      "postgresql/pgvector_extension/vector--0.1.8--0.2.0.sql": []
+    },
+    "postgresql/pgvector_tests": {
+      "postgresql/pgvector_tests/cast.sql": [],
+      "postgresql/pgvector_tests/halfvec.sql": [],
+      "postgresql/pgvector_tests/hnsw_sparsevec.sql": [],
+      "postgresql/pgvector_tests/hnsw_vector.sql": [],
+      "postgresql/pgvector_tests/ivfflat_vector.sql": [],
+      "postgresql/pgvector_tests/sparsevec.sql": [],
+      "postgresql/pgvector_tests/vector_type.sql": []
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "5. Function Analysis"
+  ],
+  "shard": "postgresql"
+}

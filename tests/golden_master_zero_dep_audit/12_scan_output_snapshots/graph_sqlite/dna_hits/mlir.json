@@ -1,0 +1,14 @@
+{
+  "items": {
+    "mlir/SOURCES.md": "ff111c6ac112",
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/mlrt/tpu_conversions.mlir": "8f5449eedf92",
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": "05a7c2da93e6",
+    "mlir/tensorflow/compiler/mlir/tfrt/tests/xla_rewrite.mlir": "308dfa7dff51"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "mlir"
+}

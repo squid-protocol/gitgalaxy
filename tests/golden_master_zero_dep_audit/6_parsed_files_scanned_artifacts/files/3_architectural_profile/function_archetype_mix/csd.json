@@ -1,0 +1,41 @@
+{
+  "groups": {
+    "csd": {
+      "csd/SOURCES.md": {}
+    },
+    "csd/carddemo": {
+      "csd/carddemo/CARDDEMO.CSD": {
+        "State Mutators": 18
+      },
+      "csd/carddemo/CRDDEMO2.csd": {
+        "State Mutators": 3
+      },
+      "csd/carddemo/CRDDEMOD.csd": {
+        "State Mutators": 2
+      },
+      "csd/carddemo/CRDDEMOM.csd": {
+        "State Mutators": 2
+      },
+      "csd/carddemo/NOTICE": {},
+      "csd/carddemo/PROVENANCE.md": {}
+    },
+    "csd/cbsa": {
+      "csd/cbsa/BANK.csd": {
+        "State Mutators": 14
+      },
+      "csd/cbsa/PROVENANCE.md": {}
+    },
+    "csd/z_sms_gateway": {
+      "csd/z_sms_gateway/PROVENANCE.md": {},
+      "csd/z_sms_gateway/ZSMSCSD.csd": {
+        "State Mutators": 3
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Function Archetype Mix"
+  ],
+  "shard": "csd"
+}

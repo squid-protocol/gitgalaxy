@@ -1,0 +1,88 @@
+{
+  "groups": {
+    "typescript": {
+      "typescript/SOURCES.md": "Neutral / No Indentation"
+    },
+    "typescript/angular_zonejs_mocha": {
+      "typescript/angular_zonejs_mocha/mocha.ts": "Spaces"
+    },
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/asconfig.json": "Spaces",
+      "typescript/assemblyscript/ast.ts": "Spaces",
+      "typescript/assemblyscript/builtins.ts": "Spaces",
+      "typescript/assemblyscript/compiler.ts": "Spaces",
+      "typescript/assemblyscript/package.json": "Neutral / No Indentation",
+      "typescript/assemblyscript/parser.ts": "Spaces"
+    },
+    "typescript/effect_ai_anthropic": {
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "Spaces"
+    },
+    "typescript/excalibur_math": {
+      "typescript/excalibur_math/LICENSE.md": "Neutral / No Indentation",
+      "typescript/excalibur_math/collision_colliders_separating-axis.ts": "Spaces",
+      "typescript/excalibur_math/math_ray.ts": "Spaces"
+    },
+    "typescript/excalidraw_text_wrapping": {
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": "Spaces"
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/Either.ts": "Spaces",
+      "typescript/fp-ts/HKT.ts": "Spaces",
+      "typescript/fp-ts/TaskEither.ts": "Spaces",
+      "typescript/fp-ts/package.json": "Neutral / No Indentation",
+      "typescript/fp-ts/pipeable.ts": "Spaces"
+    },
+    "typescript/nx_util_ai": {
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": "Spaces",
+      "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": "Spaces"
+    },
+    "typescript/pixijs_examples": {
+      "typescript/pixijs_examples/events_dragging.ts": "Spaces"
+    },
+    "typescript/playwright": {
+      "typescript/playwright/NOTICE": "Neutral / No Indentation",
+      "typescript/playwright/README.md": "Neutral / No Indentation",
+      "typescript/playwright/SECURITY.md": "Neutral / No Indentation",
+      "typescript/playwright/SUPPORT.md": "Neutral / No Indentation",
+      "typescript/playwright/api.ts": "Neutral / No Indentation",
+      "typescript/playwright/bidiConnection.ts": "Spaces",
+      "typescript/playwright/connection.ts": "Spaces",
+      "typescript/playwright/crConnection.ts": "Spaces",
+      "typescript/playwright/dispatcher.ts": "Spaces",
+      "typescript/playwright/frames.ts": "Spaces",
+      "typescript/playwright/protocol.ts": "Spaces"
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/LICENSE.txt": "Neutral / No Indentation",
+      "typescript/typescript_compiler/binder.ts": "Spaces",
+      "typescript/typescript_compiler/checker.ts": "Spaces",
+      "typescript/typescript_compiler/emitter.ts": "Spaces",
+      "typescript/typescript_compiler/package.json": "Neutral / No Indentation",
+      "typescript/typescript_compiler/parser.ts": "Spaces",
+      "typescript/typescript_compiler/types.ts": "Spaces"
+    },
+    "typescript/vscode": {
+      "typescript/vscode/LICENSE.txt": "Neutral / No Indentation",
+      "typescript/vscode/async.ts": "Tabs",
+      "typescript/vscode/codeEditorWidget.ts": "Tabs",
+      "typescript/vscode/eslint.config.js": "Tabs",
+      "typescript/vscode/extHost.api.impl.ts": "Tabs",
+      "typescript/vscode/gulpfile.vscode.ts": "Tabs",
+      "typescript/vscode/instantiationService.ts": "Tabs",
+      "typescript/vscode/ipc.ts": "Tabs",
+      "typescript/vscode/lifecycle.ts": "Tabs",
+      "typescript/vscode/package.json": "Neutral / No Indentation",
+      "typescript/vscode/vscode.d.ts": "Tabs"
+    },
+    "typescript/zod": {
+      "typescript/zod/package.json": "Neutral / No Indentation",
+      "typescript/zod/tsconfig.json": "Spaces"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Indentation Style"
+  ],
+  "shard": "typescript"
+}

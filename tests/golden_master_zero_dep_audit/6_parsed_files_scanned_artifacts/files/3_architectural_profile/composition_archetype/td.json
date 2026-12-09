@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "td": {
+      "td/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "td/tensorflow/compiler/mlir/tfrt": {
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_ops.td": "Declarative / Non-Code",
+      "td/tensorflow/compiler/mlir/tfrt/tf_mlrt_tpu_ops.td": "Declarative / Non-Code"
+    },
+    "td/tensorflow/core/ir": {
+      "td/tensorflow/core/ir/dialect.td": "Declarative / Non-Code",
+      "td/tensorflow/core/ir/ops.td": "Declarative / Non-Code"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "td"
+}

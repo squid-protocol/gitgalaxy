@@ -1,0 +1,33 @@
+{
+  "groups": {
+    "nix": {
+      "nix/SOURCES.md": -249.35
+    },
+    "nix/angular_nix": {
+      "nix/angular_nix/adev_src_content_tutorials_deferrable-views_common_idx_dev.nix": -10811.22,
+      "nix/angular_nix/adev_src_content_tutorials_first-app_common_idx_dev.nix": -11102.26,
+      "nix/angular_nix/adev_src_content_tutorials_homepage_idx_dev.nix": -10770.39,
+      "nix/angular_nix/adev_src_content_tutorials_learn-angular_common_idx_dev.nix": -10551.66,
+      "nix/angular_nix/adev_src_content_tutorials_playground_common_idx_dev.nix": -11251.76,
+      "nix/angular_nix/adev_src_content_tutorials_signal-forms_common_idx_dev.nix": -10465.08,
+      "nix/angular_nix/adev_src_content_tutorials_signals_common_idx_dev.nix": -10981.07
+    },
+    "nix/bun": {
+      "nix/bun/LICENSE.md": 12230.72,
+      "nix/bun/flake.nix": 12192.05,
+      "nix/bun/shell.nix": 11974.9
+    },
+    "nix/ghostty": {
+      "nix/ghostty/build.zig": 6180.74,
+      "nix/ghostty/default.nix": 6226.42,
+      "nix/ghostty/flake.nix": 5895.05,
+      "nix/ghostty/shell.nix": 6391.46
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "2. Topological Coordinates",
+    "X"
+  ],
+  "shard": "nix"
+}

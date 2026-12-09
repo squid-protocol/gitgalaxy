@@ -1,0 +1,23 @@
+{
+  "items": {
+    "sql/SOURCES.md": "f20f36cc2ca9",
+    "sql/baseline/schema.php": "3a8a3579393e",
+    "sql/mediawiki_mysql/COPYING": "0dca0460072b",
+    "sql/mediawiki_mysql/blobs.sql": "79684d955c57",
+    "sql/mediawiki_postgresql/COPYING": "5d6a82e14861",
+    "sql/mediawiki_postgresql/tables.sql": "83699bd9ef1c",
+    "sql/spamassassin_mysql/NOTICE": "ba242088c757",
+    "sql/spamassassin_mysql/neural_mysql.sql": "6615623b2792",
+    "sql/sqlite/000-mandelbrot.sql": "82ae4e3ad7ba",
+    "sql/sqlite/001-sudoku.sql": "06b7f5638133",
+    "sql/sqlite/LICENSE.md": "f1ad35e0aeb3",
+    "sql/sqlite/dotcmd01.sql": "7a79c3f6149d",
+    "sql/sqlmap_postgresql/dns_request.sql": "8aa1e33d511d"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "GPU JSON",
+    "Galaxy Files"
+  ],
+  "shard": "sql"
+}

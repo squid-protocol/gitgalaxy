@@ -1,0 +1,46 @@
+{
+  "groups": {
+    "ocaml": {
+      "ocaml/SOURCES.md": "utf-8"
+    },
+    "ocaml/janestreet_base": {
+      "ocaml/janestreet_base/LICENSE.md": "utf-8",
+      "ocaml/janestreet_base/applicative.ml": "utf-8",
+      "ocaml/janestreet_base/applicative.mli": "utf-8",
+      "ocaml/janestreet_base/applicative_intf.ml": "utf-8",
+      "ocaml/janestreet_base/array.ml": "utf-8",
+      "ocaml/janestreet_base/array.mli": "utf-8",
+      "ocaml/janestreet_base/array0.ml": "utf-8",
+      "ocaml/janestreet_base/array0.mli": "utf-8",
+      "ocaml/janestreet_base/array_intf.ml": "utf-8",
+      "ocaml/janestreet_base/array_permute.ml": "utf-8",
+      "ocaml/janestreet_base/array_permute.mli": "utf-8",
+      "ocaml/janestreet_base/avltree.ml": "utf-8",
+      "ocaml/janestreet_base/avltree.mli": "utf-8",
+      "ocaml/janestreet_base/backtrace.ml": "utf-8",
+      "ocaml/janestreet_base/backtrace.mli": "utf-8",
+      "ocaml/janestreet_base/base.ml": "utf-8",
+      "ocaml/janestreet_base/binary_search.ml": "utf-8",
+      "ocaml/janestreet_base/binary_search.mli": "utf-8",
+      "ocaml/janestreet_base/binary_searchable.ml": "utf-8",
+      "ocaml/janestreet_base/binary_searchable.mli": "utf-8",
+      "ocaml/janestreet_base/binary_searchable_intf.ml": "utf-8",
+      "ocaml/janestreet_base/blit.ml": "utf-8",
+      "ocaml/janestreet_base/blit.mli": "utf-8",
+      "ocaml/janestreet_base/blit_intf.ml": "utf-8",
+      "ocaml/janestreet_base/bool.ml": "utf-8",
+      "ocaml/janestreet_base/bool.mli": "utf-8",
+      "ocaml/janestreet_base/bool0.ml": "utf-8",
+      "ocaml/janestreet_base/bool0.mli": "utf-8",
+      "ocaml/janestreet_base/buffer.ml": "utf-8",
+      "ocaml/janestreet_base/buffer.mli": "utf-8",
+      "ocaml/janestreet_base/buffer_intf.ml": "utf-8"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Source Encoding"
+  ],
+  "shard": "ocaml"
+}

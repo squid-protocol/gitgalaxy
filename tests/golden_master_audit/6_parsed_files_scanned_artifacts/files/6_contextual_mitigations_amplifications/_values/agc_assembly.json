@@ -1,0 +1,24 @@
+{
+  "groups": {
+    "agc_assembly": {
+      "agc_assembly/SOURCES.md": "None Detected"
+    },
+    "agc_assembly/apollo-11": {
+      "agc_assembly/apollo-11/CONTRIBUTING.md": "None Detected",
+      "agc_assembly/apollo-11/LICENSE.md": "None Detected"
+    },
+    "agc_assembly/apollo-11_comanche055_cm": {
+      "agc_assembly/apollo-11_comanche055_cm/INTER-BANK_COMMUNICATION.agc": "None Detected",
+      "agc_assembly/apollo-11_comanche055_cm/LICENSE.md": "None Detected"
+    },
+    "agc_assembly/apollo-11_luminary099_lm": {
+      "agc_assembly/apollo-11_luminary099_lm/GENERAL_LAMBERT_AIMPOINT_GUIDANCE.agc": "None Detected",
+      "agc_assembly/apollo-11_luminary099_lm/LICENSE.md": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "agc_assembly"
+}

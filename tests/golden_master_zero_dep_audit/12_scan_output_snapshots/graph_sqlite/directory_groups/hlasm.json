@@ -1,0 +1,15 @@
+{
+  "items": {
+    "hlasm": "efe2f48950dd",
+    "hlasm/carddemo_hlasm": "4d8ee55c1d64",
+    "hlasm/che4z_hlasm": "37c2800a8780",
+    "hlasm/zecs": "046802a7b2f6",
+    "hlasm/zopeneditor_sample": "f140909f1413"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Directory Groups"
+  ],
+  "shard": "hlasm"
+}

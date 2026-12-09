@@ -1,0 +1,408 @@
+{
+  "groups": {
+    "c": {
+      "c/SOURCES.md": []
+    },
+    "c/cosmopolitan_intrin": {
+      "c/cosmopolitan_intrin/countbits.c": [
+        "libc/assert.h",
+        "libc/dce.h",
+        "libc/nexgen32e/x86feature.h"
+      ]
+    },
+    "c/cpython": {
+      "c/cpython/Makefile.pre.in": [],
+      "c/cpython/ceval.c": [
+        "ceval.h",
+        "ceval_macros.h",
+        "emscripten/stack.h",
+        "executor_cases.c.h",
+        "generated_cases.c.h",
+        "opcode_targets.h",
+        "pycore_long.h"
+      ],
+      "c/cpython/compile.c": [
+        "Python.h",
+        "cpython/code.h",
+        "pycore_ast.h",
+        "pycore_code.h",
+        "pycore_compile.h",
+        "pycore_flowgraph.h",
+        "pycore_pystate.h",
+        "pycore_runtime.h",
+        "pycore_setobject.h",
+        "pycore_stats.h",
+        "pycore_tuple.h",
+        "pycore_unicodeobject.h",
+        "stdbool.h"
+      ],
+      "c/cpython/dictobject.c": [
+        "Python.h",
+        "clinic/dictobject.c.h",
+        "pycore_bitutils.h",
+        "pycore_call.h",
+        "pycore_ceval.h",
+        "pycore_code.h",
+        "pycore_critical_section.h",
+        "pycore_dict.h",
+        "pycore_freelist.h",
+        "pycore_gc.h",
+        "pycore_object.h",
+        "pycore_pyatomic_ft_wrappers.h",
+        "pycore_pyerrors.h",
+        "pycore_pystate.h",
+        "pycore_setobject.h",
+        "pycore_tuple.h",
+        "pycore_unicodeobject.h",
+        "stdbool.h",
+        "stringlib/eq.h"
+      ],
+      "c/cpython/frameobject.c": [
+        "Python.h",
+        "clinic/frameobject.c.h",
+        "frameobject.h",
+        "opcode.h",
+        "pycore_cell.h",
+        "pycore_ceval.h",
+        "pycore_code.h",
+        "pycore_dict.h",
+        "pycore_frame.h",
+        "pycore_function.h",
+        "pycore_genobject.h",
+        "pycore_interpframe.h",
+        "pycore_modsupport.h",
+        "pycore_object.h",
+        "pycore_opcode_metadata.h",
+        "pycore_optimizer.h",
+        "pycore_tuple.h",
+        "pycore_unicodeobject.h"
+      ],
+      "c/cpython/gc.c": [
+        "Python.h",
+        "pycore_ceval.h",
+        "pycore_dict.h",
+        "pycore_initconfig.h",
+        "pycore_interp.h",
+        "pycore_interpframe.h",
+        "pycore_object_alloc.h",
+        "pycore_pystate.h",
+        "pycore_tuple.h",
+        "pycore_weakref.h",
+        "pydtrace.h"
+      ],
+      "c/cpython/object.c": [
+        "Python.h",
+        "pycore_brc.h",
+        "pycore_call.h",
+        "pycore_ceval.h",
+        "pycore_context.h",
+        "pycore_critical_section.h",
+        "pycore_descrobject.h",
+        "pycore_dict.h",
+        "pycore_floatobject.h",
+        "pycore_freelist.h",
+        "pycore_function.h",
+        "pycore_genobject.h",
+        "pycore_hamt.h",
+        "pycore_initconfig.h",
+        "pycore_instruction_sequence.h",
+        "pycore_interpframe.h",
+        "pycore_interpolation.h",
+        "pycore_lazyimportobject.h",
+        "pycore_list.h",
+        "pycore_long.h",
+        "pycore_memoryobject.h",
+        "pycore_namespace.h",
+        "pycore_object.h",
+        "pycore_optimizer.h",
+        "pycore_pyerrors.h",
+        "pycore_pymem.h",
+        "pycore_pystate.h",
+        "pycore_stackref.h",
+        "pycore_symtable.h",
+        "pycore_template.h",
+        "pycore_tuple.h",
+        "pycore_typeobject.h",
+        "pycore_typevarobject.h",
+        "pycore_unionobject.h"
+      ],
+      "c/cpython/typeobject.c": [
+        "Python.h",
+        "clinic/typeobject.c.h",
+        "opcode.h",
+        "pycore_abstract.h",
+        "pycore_call.h",
+        "pycore_cell.h",
+        "pycore_code.h",
+        "pycore_descrobject.h",
+        "pycore_dict.h",
+        "pycore_function.h",
+        "pycore_interpframe.h",
+        "pycore_lock.h",
+        "pycore_long.h",
+        "pycore_memoryobject.h",
+        "pycore_modsupport.h",
+        "pycore_moduleobject.h",
+        "pycore_object.h",
+        "pycore_object_alloc.h",
+        "pycore_pyatomic_ft_wrappers.h",
+        "pycore_pyerrors.h",
+        "pycore_pystate.h",
+        "pycore_stats.h",
+        "pycore_symtable.h",
+        "pycore_tuple.h",
+        "pycore_typeobject.h",
+        "pycore_unicodeobject.h",
+        "pycore_unionobject.h",
+        "pycore_weakref.h",
+        "stddef.h",
+        "typeslots.inc"
+      ]
+    },
+    "c/doom": {
+      "c/doom/LICENSE.TXT": [],
+      "c/doom/README.TXT": [],
+      "c/doom/d_main.c": [
+        "am_map.h",
+        "d_main.h",
+        "doomdef.h",
+        "doomstat.h",
+        "dstrings.h",
+        "f_finale.h",
+        "f_wipe.h",
+        "fcntl.h",
+        "g_game.h",
+        "hu_stuff.h",
+        "i_sound.h",
+        "i_system.h",
+        "i_video.h",
+        "m_argv.h",
+        "m_menu.h",
+        "m_misc.h",
+        "p_setup.h",
+        "r_local.h",
+        "s_sound.h",
+        "sounds.h",
+        "st_stuff.h",
+        "stdio.h",
+        "stdlib.h",
+        "sys/stat.h",
+        "sys/types.h",
+        "unistd.h",
+        "v_video.h",
+        "w_wad.h",
+        "wi_stuff.h",
+        "z_zone.h"
+      ],
+      "c/doom/doomdef.h": [
+        "stdio.h",
+        "string.h"
+      ],
+      "c/doom/i_system.c": [
+        "d_net.h",
+        "doomdef.h",
+        "g_game.h",
+        "i_sound.h",
+        "i_system.h",
+        "i_video.h",
+        "m_misc.h",
+        "stdarg.h",
+        "stdio.h",
+        "stdlib.h",
+        "string.h",
+        "sys/time.h",
+        "unistd.h"
+      ],
+      "c/doom/m_fixed.c": [
+        "doomtype.h",
+        "i_system.h",
+        "m_fixed.h",
+        "stdlib.h"
+      ],
+      "c/doom/m_fixed.h": [],
+      "c/doom/p_mobj.c": [
+        "doomdef.h",
+        "doomstat.h",
+        "hu_stuff.h",
+        "i_system.h",
+        "m_random.h",
+        "p_local.h",
+        "s_sound.h",
+        "sounds.h",
+        "st_stuff.h",
+        "z_zone.h"
+      ],
+      "c/doom/p_mobj.h": [
+        "d_think.h",
+        "doomdata.h",
+        "info.h",
+        "m_fixed.h",
+        "tables.h"
+      ],
+      "c/doom/r_bsp.c": [
+        "doomdef.h",
+        "doomstat.h",
+        "i_system.h",
+        "m_bbox.h",
+        "r_main.h",
+        "r_plane.h",
+        "r_state.h",
+        "r_things.h"
+      ],
+      "c/doom/r_defs.h": [
+        "d_think.h",
+        "doomdef.h",
+        "m_fixed.h",
+        "p_mobj.h"
+      ],
+      "c/doom/w_wad.c": [
+        "alloca.h",
+        "ctype.h",
+        "doomtype.h",
+        "fcntl.h",
+        "i_system.h",
+        "m_swap.h",
+        "malloc.h",
+        "string.h",
+        "sys/stat.h",
+        "sys/types.h",
+        "unistd.h",
+        "w_wad.h",
+        "z_zone.h"
+      ],
+      "c/doom/z_zone.c": [
+        "doomdef.h",
+        "i_system.h",
+        "z_zone.h"
+      ]
+    },
+    "c/freebsd_openpam": {
+      "c/freebsd_openpam/pam_acct_mgmt.c": [
+        "config.h",
+        "openpam_impl.h",
+        "security/pam_appl.h",
+        "sys/param.h"
+      ]
+    },
+    "c/micropython": {
+      "c/micropython/compile.c": [
+        "assert.h",
+        "py/asmbase.h",
+        "py/compile.h",
+        "py/emit.h",
+        "py/grammar.h",
+        "py/nativeglue.h",
+        "py/persistentcode.h",
+        "py/runtime.h",
+        "py/scope.h",
+        "py/smallint.h",
+        "stdbool.h",
+        "stdint.h",
+        "stdio.h",
+        "string.h"
+      ],
+      "c/micropython/compile.h": [
+        "py/emitglue.h",
+        "py/lexer.h",
+        "py/parse.h"
+      ],
+      "c/micropython/emitnative.c": [
+        "assert.h",
+        "py/emit.h",
+        "py/nativeglue.h",
+        "py/objfun.h",
+        "py/objstr.h",
+        "stdio.h",
+        "string.h"
+      ],
+      "c/micropython/gc.c": [
+        "assert.h",
+        "py/gc.h",
+        "py/runtime.h",
+        "stdio.h",
+        "string.h",
+        "valgrind/memcheck.h"
+      ],
+      "c/micropython/gc.h": [
+        "py/mpprint.h",
+        "stdbool.h",
+        "stddef.h"
+      ],
+      "c/micropython/modmachine.c": [
+        "drivers/dht/dht.h",
+        "extmod/modmachine.h",
+        "py/builtin.h",
+        "py/runtime.h",
+        "shared/runtime/pyexec.h"
+      ],
+      "c/micropython/modmachine.h": [
+        "drivers/bus/spi.h",
+        "py/mphal.h",
+        "py/obj.h"
+      ],
+      "c/micropython/objtype.c": [
+        "assert.h",
+        "py/objtype.h",
+        "py/runtime.h",
+        "stddef.h",
+        "stdio.h",
+        "string.h"
+      ],
+      "c/micropython/objtype.h": [
+        "py/obj.h"
+      ],
+      "c/micropython/vfs.c": [
+        "extmod/vfs.h",
+        "extmod/vfs_fat.h",
+        "extmod/vfs_lfs.h",
+        "extmod/vfs_posix.h",
+        "extmod/vfs_rom.h",
+        "py/mperrno.h",
+        "py/objstr.h",
+        "py/runtime.h",
+        "stdint.h",
+        "string.h"
+      ],
+      "c/micropython/vfs.h": [
+        "py/builtin.h",
+        "py/obj.h"
+      ],
+      "c/micropython/vm.c": [
+        "assert.h",
+        "py/bc0.h",
+        "py/emitglue.h",
+        "py/objfun.h",
+        "py/objtype.h",
+        "py/profile.h",
+        "py/runtime.h",
+        "py/vmentrytable.h",
+        "stdio.h",
+        "string.h"
+      ]
+    },
+    "c/sqlite": {
+      "c/sqlite/LICENSE.md": [],
+      "c/sqlite/README.md": [
+        "./doc/lemon.html",
+        "doc/compile-for-windows.md"
+      ],
+      "c/sqlite/lemon.c": [
+        "assert.h",
+        "ctype.h",
+        "stdarg.h",
+        "stdio.h",
+        "stdlib.h",
+        "string.h",
+        "unistd.h"
+      ],
+      "c/sqlite/parse.y": [
+        "sqliteInt.h"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "9. Extracted Dependencies"
+  ],
+  "shard": "c"
+}

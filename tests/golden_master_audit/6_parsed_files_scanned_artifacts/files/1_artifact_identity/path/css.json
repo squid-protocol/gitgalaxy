@@ -1,0 +1,61 @@
+{
+  "groups": {
+    "css": {
+      "css/SOURCES.md": "css/SOURCES.md"
+    },
+    "css/bootstrap_dist": {
+      "css/bootstrap_dist/bootstrap-grid.css": "css/bootstrap_dist/bootstrap-grid.css",
+      "css/bootstrap_dist/bootstrap-reboot.css": "css/bootstrap_dist/bootstrap-reboot.css",
+      "css/bootstrap_dist/bootstrap.rtl.css": "css/bootstrap_dist/bootstrap.rtl.css"
+    },
+    "css/cytoscape_docs": {
+      "css/cytoscape_docs/reset.css": "css/cytoscape_docs/reset.css",
+      "css/cytoscape_docs/solarized_dark.css": "css/cytoscape_docs/solarized_dark.css",
+      "css/cytoscape_docs/style.css": "css/cytoscape_docs/style.css"
+    },
+    "css/element": {
+      "css/element/common.css": "css/element/common.css",
+      "css/element/fonts-baseline.css": "css/element/fonts-baseline.css"
+    },
+    "css/gutenberg_css_modules": {
+      "css/gutenberg_css_modules/LICENSE.md": "css/gutenberg_css_modules/LICENSE.md",
+      "css/gutenberg_css_modules/block-theme-style.css": "css/gutenberg_css_modules/block-theme-style.css",
+      "css/gutenberg_css_modules/button.module.css": "css/gutenberg_css_modules/button.module.css",
+      "css/gutenberg_css_modules/card.module.css": "css/gutenberg_css_modules/card.module.css",
+      "css/gutenberg_css_modules/tabs.module.css": "css/gutenberg_css_modules/tabs.module.css"
+    },
+    "css/mediawiki_resources": {
+      "css/mediawiki_resources/COPYING": "css/mediawiki_resources/COPYING",
+      "css/mediawiki_resources/apihelp.css": "css/mediawiki_resources/apihelp.css",
+      "css/mediawiki_resources/apisandbox.css": "css/mediawiki_resources/apisandbox.css",
+      "css/mediawiki_resources/diff.styles.print.css": "css/mediawiki_resources/diff.styles.print.css",
+      "css/mediawiki_resources/mediawiki.action.history.css": "css/mediawiki_resources/mediawiki.action.history.css",
+      "css/mediawiki_resources/toc.css": "css/mediawiki_resources/toc.css"
+    },
+    "css/odoo": {
+      "css/odoo/control_panel_mobile.css": "css/odoo/control_panel_mobile.css",
+      "css/odoo/icons-baseline.css": "css/odoo/icons-baseline.css"
+    },
+    "css/tailwindcss_atrules": {
+      "css/tailwindcss_atrules/index.css": "css/tailwindcss_atrules/index.css",
+      "css/tailwindcss_atrules/playground_vite_index.css": "css/tailwindcss_atrules/playground_vite_index.css",
+      "css/tailwindcss_atrules/preflight.css": "css/tailwindcss_atrules/preflight.css",
+      "css/tailwindcss_atrules/theme.css": "css/tailwindcss_atrules/theme.css",
+      "css/tailwindcss_atrules/utilities.css": "css/tailwindcss_atrules/utilities.css"
+    },
+    "css/threejs_app_ui": {
+      "css/threejs_app_ui/editor_main.css": "css/threejs_app_ui/editor_main.css",
+      "css/threejs_app_ui/examples_main.css": "css/threejs_app_ui/examples_main.css",
+      "css/threejs_app_ui/threejs-lessons.css": "css/threejs_app_ui/threejs-lessons.css"
+    },
+    "css/wordpress": {
+      "css/wordpress/LICENSE.txt": "css/wordpress/LICENSE.txt"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Path"
+  ],
+  "shard": "css"
+}

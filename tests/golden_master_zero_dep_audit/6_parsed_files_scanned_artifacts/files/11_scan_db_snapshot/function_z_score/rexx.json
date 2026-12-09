@@ -1,0 +1,198 @@
+{
+  "groups": {
+    "rexx/dbb_mortgage_rexx": {
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzbranc.rexx": {
+        "GetBrCMD@395": 0.0
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzcmd.rexx": {
+        "BuildDYN@109": -0.589,
+        "DispPanel@140": -0.849,
+        "Fit2Line@162": -0.676,
+        "GenShadowLine@487": 0.017,
+        "ProcessColorCode@554": 0.191,
+        "ReadASCII@154": -0.849,
+        "ReadOutput@301": 1.837,
+        "Scroll@188": 1.924,
+        "runShell@73": -0.243,
+        "setsize@178": -0.763
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzdbbub.rexx": {
+        "GetPMCMD@488": -0.124,
+        "getDeps@517": 1.612,
+        "getMetaData@598": -1.116,
+        "startDaemon@633": -0.372
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzrepos.rexx": {
+        "GetCMD@623": 0.0
+      },
+      "rexx/dbb_mortgage_rexx/IDE_GitISPFClient_sbgzexec_bgzuslst.rexx": {
+        "DISPUSS@65": 1.897,
+        "GetLSinf@816": -0.618,
+        "GetUDCMD@899": -0.224,
+        "Getuss@623": -0.073,
+        "XLATBITS@879": -0.982
+      }
+    },
+    "rexx/hercules_hyperion": {
+      "rexx/hercules_hyperion/cmpsc.rexx": {
+        "defsym_filename@579": -0.502,
+        "defsym_value@572": -0.502,
+        "delfile@623": -0.502,
+        "dirnamefmt@629": 0.281,
+        "do_test@376": 1.586,
+        "fullpath@614": -0.241,
+        "help@645": 0.542,
+        "herror@677": -0.763,
+        "hfailure@683": -0.763,
+        "isnum@610": -0.763,
+        "logmsg@605": -0.763,
+        "panel_command@592": -0.241,
+        "test_wait@490": 2.629
+      },
+      "rexx/hercules_hyperion/hcommand.rexx": {
+        "herror@177": -0.289,
+        "hfailure@182": -0.289,
+        "show_results@165": 3.464,
+        "technique_10@158": -0.289,
+        "technique_1@107": -0.289,
+        "technique_2@113": -0.289,
+        "technique_3@119": -0.289,
+        "technique_4@125": -0.289,
+        "technique_5@131": -0.289,
+        "technique_6@137": -0.289,
+        "technique_7@143": -0.289,
+        "technique_8@148": -0.289,
+        "technique_9@153": -0.289
+      }
+    },
+    "rexx/ibm_z_zos": {
+      "rexx/ibm_z_zos/bpxget.rexx": {
+        "err@94": -0.768,
+        "makepath@107": 0.988,
+        "makevpath@124": 0.988,
+        "msg@101": -1.207
+      },
+      "rexx/ibm_z_zos/bpxput.rexx": {
+        "err@117": -0.768,
+        "makepath@130": 0.988,
+        "makevpath@147": 0.988,
+        "msg@124": -1.207
+      },
+      "rexx/ibm_z_zos/bpxwtabs.rexx": {
+        "exptabs@70": 1.0,
+        "instabs@99": -1.0
+      },
+      "rexx/ibm_z_zos/colonies.rexx": {
+        "fetch@91": 1.0,
+        "ofs@86": -1.0
+      },
+      "rexx/ibm_z_zos/devinfo.rexx": {
+        "Channel_Summary@526": 0.309,
+        "DEVINW@66": 0.905,
+        "Find_Specific_DDs@613": -1.081,
+        "GetPhysical_Chp@410": 0.408,
+        "GetSSID_Info@845": -0.287,
+        "Get_Cmd_Output@640": -0.883,
+        "Getdev_Info@668": 1.997,
+        "Initialize@246": 0.011,
+        "Issue_Command@623": -1.379
+      },
+      "rexx/ibm_z_zos/domchk.rexx": {
+        "LOGMSGS@317": -0.894,
+        "PROCESS_DOM_MAIN@148": 1.521,
+        "Process_DOM_Check_End@113": -1.431,
+        "Process_DOM_Check_Parms@126": -0.358,
+        "Process_DOM_Check_Report@218": 0.447,
+        "Process_DOM_Check_Start@68": 0.716
+      },
+      "rexx/ibm_z_zos/ftpget.rexx": {
+        "ftpcleanup@149": -0.777,
+        "ftperr@110": 0.68,
+        "help@154": -0.777,
+        "say@158": -0.777,
+        "senddata@124": 1.651
+      },
+      "rexx/ibm_z_zos/i.rexx": {
+        "halt@81": -0.707,
+        "nosu@106": -0.707,
+        "su@89": 1.414
+      },
+      "rexx/ibm_z_zos/rangelks.rexx": {
+        "dump@351": -0.15,
+        "fetch@329": 0.12,
+        "getofs@242": -1.226,
+        "loadgfs@247": -0.688,
+        "loadsysnames@264": 0.389,
+        "loadvfs@310": -0.419,
+        "ofs@237": -1.226,
+        "runvnodes@116": 1.735,
+        "testlk@63": 1.465
+      },
+      "rexx/ibm_z_zos/rangelks2.rexx": {
+        "dump@281": -0.491,
+        "dumplocks@73": 1.965,
+        "fetch@256": -0.409,
+        "loadsysnames@178": -0.246,
+        "ofs@173": -0.819
+      },
+      "rexx/ibm_z_zos/which.rexx": {
+        "ISMEMBER@84": 0.0
+      },
+      "rexx/ibm_z_zos/wjsacl.rexx": {
+        "copyacl@303": 1.098,
+        "help@410": -1.298,
+        "listacl@371": 1.897,
+        "listacls@350": -0.499,
+        "optflag@225": -0.765,
+        "say@216": -0.765,
+        "setdir@239": 0.033,
+        "setfile@275": 0.3
+      },
+      "rexx/ibm_z_zos/wjscrck.rexx": {
+        "ckerr@269": -0.609,
+        "config@279": 0.228,
+        "dump@328": 0.228,
+        "fsp@234": 0.647,
+        "gotrecord@224": -0.609,
+        "put@308": -1.028,
+        "rpt@316": -1.028,
+        "say@120": 1.066,
+        "server@143": 2.322,
+        "start@79": -0.19,
+        "stop@102": -1.028
+      },
+      "rexx/ibm_z_zos/wjsdvino.rexx": {
+        "say@74": 0.0
+      },
+      "rexx/ibm_z_zos/wjssh.rexx": {
+        "brstem@71": 0.0
+      },
+      "rexx/ibm_z_zos/wjssmfr.rexx": {
+        "brout@147": -0.189,
+        "brstem@524": -0.189,
+        "buildpan@558": -0.189,
+        "checksel@248": 1.51,
+        "cleanup@612": -0.806,
+        "done@142": -0.961,
+        "dump@499": -0.189,
+        "formatrec@286": -0.189,
+        "formatsec@301": 1.355,
+        "getargs@362": 3.208,
+        "gethdr@198": -0.343,
+        "getsrc@591": -0.034,
+        "loadmaps@169": -0.497,
+        "mkmem@580": -0.806,
+        "put@482": -0.652,
+        "queryfilt@220": -0.189,
+        "queryloop@235": -0.343,
+        "todcvt@351": -0.497
+      }
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Function Z-Score"
+  ],
+  "shard": "rexx"
+}

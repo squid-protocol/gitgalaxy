@@ -1,0 +1,107 @@
+{
+  "groups": {
+    "html": {
+      "html/SOURCES.md": "Prose Extension (.md)"
+    },
+    "html/angular_adev_templates": {
+      "html/angular_adev_templates/api-reference-list.component.html": "Single Indicator (Ext: .html)",
+      "html/angular_adev_templates/app.component.html": "Single Indicator (Ext: .html)",
+      "html/angular_adev_templates/navigation.component.html": "Single Indicator (Ext: .html)",
+      "html/angular_adev_templates/playground.component.html": "Single Indicator (Ext: .html)",
+      "html/angular_adev_templates/update.component.html": "Single Indicator (Ext: .html)"
+    },
+    "html/baseline": {
+      "html/baseline/control_polyglot.html": "Single Indicator (Ext: .html)",
+      "html/baseline/control_standard.html": "Single Indicator (Ext: .html)"
+    },
+    "html/cesium_sandcastle": {
+      "html/cesium_sandcastle/CesiumViewer_index.html": "Single Indicator (Ext: .html)",
+      "html/cesium_sandcastle/HelloWorld.html": "Single Indicator (Ext: .html)",
+      "html/cesium_sandcastle/LICENSE.md": "Prose Extension (.md)",
+      "html/cesium_sandcastle/bucket.html": "Single Indicator (Ext: .html)",
+      "html/cesium_sandcastle/gallery_cylinders_and_cones.html": "Single Indicator (Ext: .html)"
+    },
+    "html/cpython_jinja": {
+      "html/cpython_jinja/LICENSE.txt": "Prose Extension (.txt)",
+      "html/cpython_jinja/download.html": "Single Indicator (Ext: .html)",
+      "html/cpython_jinja/layout.html": "Single Indicator (Ext: .html)",
+      "html/cpython_jinja/search.html": "Single Indicator (Ext: .html)"
+    },
+    "html/html5_boilerplate": {
+      "html/html5_boilerplate/LICENSE.txt": "Prose Extension (.txt)",
+      "html/html5_boilerplate/dist_404.html": "Single Indicator (Ext: .html)",
+      "html/html5_boilerplate/dist_index.html": "Single Indicator (Ext: .html)",
+      "html/html5_boilerplate/src_404.html": "Single Indicator (Ext: .html)",
+      "html/html5_boilerplate/src_index.html": "Single Indicator (Ext: .html)"
+    },
+    "html/jquery_test_fixtures": {
+      "html/jquery_test_fixtures/LICENSE.txt": "Prose Extension (.txt)",
+      "html/jquery_test_fixtures/csp-nonce.html": "Single Indicator (Ext: .html)",
+      "html/jquery_test_fixtures/iframe.html": "Single Indicator (Ext: .html)",
+      "html/jquery_test_fixtures/name.html": "Single Indicator (Ext: .html)",
+      "html/jquery_test_fixtures/qunit-fixture.html": "Single Indicator (Ext: .html)",
+      "html/jquery_test_fixtures/table.html": "Single Indicator (Ext: .html)",
+      "html/jquery_test_fixtures/trusted-html.html": "Single Indicator (Ext: .html)"
+    },
+    "html/odoo_mako": {
+      "html/odoo_mako/LICENSE.txt": "Prose Extension (.txt)",
+      "html/odoo_mako/mako_footer.html": "Single Indicator (Ext: .html)",
+      "html/odoo_mako/mako_header.html": "Single Indicator (Ext: .html)",
+      "html/odoo_mako/status_display.html": "Single Indicator (Ext: .html)"
+    },
+    "html/playwright_dom_fixtures": {
+      "html/playwright_dom_fixtures/csp.html": "Single Indicator (Ext: .html)",
+      "html/playwright_dom_fixtures/dynamic-oopif.html": "Single Indicator (Ext: .html)",
+      "html/playwright_dom_fixtures/headings.html": "Single Indicator (Ext: .html)",
+      "html/playwright_dom_fixtures/historyapi.html": "Single Indicator (Ext: .html)",
+      "html/playwright_dom_fixtures/overflow-large.html": "Single Indicator (Ext: .html)",
+      "html/playwright_dom_fixtures/window-stop.html": "Single Indicator (Ext: .html)"
+    },
+    "html/polyglot_emscripten": {
+      "html/polyglot_emscripten/LICENSE.txt": "Prose Extension (.txt)",
+      "html/polyglot_emscripten/pyrepl_index.html": "Single Indicator (Ext: .html)"
+    },
+    "html/polyglot_odoo": {
+      "html/polyglot_odoo/LICENSE.txt": "Prose Extension (.txt)",
+      "html/polyglot_odoo/database_manager.qweb.html": "Single Indicator (Ext: .html)"
+    },
+    "html/polyglot_vscode": {
+      "html/polyglot_vscode/LICENSE.txt": "Prose Extension (.txt)",
+      "html/polyglot_vscode/vscode_builtin.html": "Single Indicator (Ext: .html)"
+    },
+    "html/revealjs_decks": {
+      "html/revealjs_decks/500-slides.html": "Single Indicator (Ext: .html)",
+      "html/revealjs_decks/auto-animate.html": "Single Indicator (Ext: .html)",
+      "html/revealjs_decks/barebones.html": "Single Indicator (Ext: .html)",
+      "html/revealjs_decks/demo.html": "Single Indicator (Ext: .html)",
+      "html/revealjs_decks/math.html": "Single Indicator (Ext: .html)"
+    },
+    "html/threejs_shader_examples": {
+      "html/threejs_shader_examples/webgl_buffergeometry_custom_attributes_particles.html": "Single Indicator (Ext: .html)",
+      "html/threejs_shader_examples/webgl_buffergeometry_instancing_billboards.html": "Single Indicator (Ext: .html)",
+      "html/threejs_shader_examples/webgl_buffergeometry_rawshader.html": "Single Indicator (Ext: .html)",
+      "html/threejs_shader_examples/webgl_buffergeometry_selective_draw.html": "Single Indicator (Ext: .html)",
+      "html/threejs_shader_examples/webgl_custom_attributes.html": "Single Indicator (Ext: .html)"
+    },
+    "html/vscode_webviews": {
+      "html/vscode_webviews/LICENSE.txt": "Prose Extension (.txt)",
+      "html/vscode_webviews/build_builtin_index.html": "Single Indicator (Ext: .html)",
+      "html/vscode_webviews/github_auth_media_index.html": "Single Indicator (Ext: .html)",
+      "html/vscode_webviews/webWorkerExtensionHostIframe.html": "Single Indicator (Ext: .html)",
+      "html/vscode_webviews/webview_pre_index.html": "Single Indicator (Ext: .html)",
+      "html/vscode_webviews/workbench.html": "Single Indicator (Ext: .html)"
+    },
+    "html/wordpress_blocks": {
+      "html/wordpress_blocks/LICENSE.txt": "Prose Extension (.txt)",
+      "html/wordpress_blocks/index.html": "Metadata Anchor (index.html)",
+      "html/wordpress_blocks/page.html": "Single Indicator (Ext: .html)",
+      "html/wordpress_blocks/search.html": "Single Indicator (Ext: .html)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Identity Proof"
+  ],
+  "shard": "html"
+}

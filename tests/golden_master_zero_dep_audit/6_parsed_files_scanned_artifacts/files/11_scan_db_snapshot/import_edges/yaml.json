@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "yaml/vscode_workflows": {
+      "yaml/vscode_workflows/pr.yml": [
+        "import:yaml/vscode_workflows/pr-darwin-test.yml",
+        "import:yaml/vscode_workflows/pr-linux-cli-test.yml",
+        "import:yaml/vscode_workflows/pr-linux-test.yml",
+        "import:yaml/vscode_workflows/pr-win32-test.yml"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "11. Scan DB Snapshot",
+    "Import Edges"
+  ],
+  "shard": "yaml"
+}

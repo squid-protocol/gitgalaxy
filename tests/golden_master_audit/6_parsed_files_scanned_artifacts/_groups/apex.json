@@ -1,0 +1,109 @@
+{
+  "groups": {
+    "apex": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "0.0%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "0.0%",
+        "Error & Exception Exposure": "0.0%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "0.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "0.0%",
+        "Tech Debt Exposure": "0.0%",
+        "Testing Exposure": "0.0%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 1.0,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "100.0%"
+      },
+      "File Count": 1,
+      "Files": [
+        "apex/SOURCES.md"
+      ]
+    },
+    "apex/apex-recipes": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "3.71%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "3.53%",
+        "Documentation Exposure": "11.88%",
+        "Error & Exception Exposure": "22.85%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "43.75%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "31.01%",
+        "Tech Debt Exposure": "46.72%",
+        "Testing Exposure": "2.02%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 197.54,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "Static: Literature & Documentation": "12.5%",
+        "Unclassified": "12.5%",
+        "file_cluster_0": "25.0%",
+        "file_cluster_13": "12.5%",
+        "file_cluster_2": "25.0%",
+        "file_cluster_7": "12.5%"
+      },
+      "File Count": 8,
+      "Files": [
+        "apex/apex-recipes/AuraEnabledRecipes_Tests.cls",
+        "apex/apex-recipes/LICENSE.md",
+        "apex/apex-recipes/QueueableRecipes.cls",
+        "apex/apex-recipes/SOQLRecipes.cls",
+        "apex/apex-recipes/SOQLRecipes.cls-meta.xml",
+        "apex/apex-recipes/SOQLRecipes_Tests.cls",
+        "apex/apex-recipes/project-scratch-def.json",
+        "apex/apex-recipes/sfdx-project.json"
+      ]
+    },
+    "apex/fflib_apex_common": {
+      "Average Risk Exposures": {
+        "API Exposure": "0.0%",
+        "Cognitive Load Exposure": "8.33%",
+        "Commented Logic Exposure": "0.0%",
+        "Concurrency Exposure": "0.0%",
+        "Documentation Exposure": "32.21%",
+        "Error & Exception Exposure": "31.14%",
+        "Hardcoded Payload Artifacts": "0.0%",
+        "Instability Exposure": "50.0%",
+        "Specification Exposure": "0.0%",
+        "State Flux Exposure": "38.09%",
+        "Tech Debt Exposure": "42.46%",
+        "Testing Exposure": "28.24%",
+        "Volatility Exposure": "0.0%"
+      },
+      "Directory Group Magnitude": 854.34,
+      "Ecosystem Fingerprint (Archetypes)": {
+        "file_cluster_0": "66.7%",
+        "file_cluster_15": "8.3%",
+        "file_cluster_2": "8.3%",
+        "file_cluster_5": "16.7%"
+      },
+      "File Count": 12,
+      "Files": [
+        "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Application.cls",
+        "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IDomainConstructor.cls",
+        "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IObjects.cls",
+        "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjectSelector.cls",
+        "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_ISObjects.cls",
+        "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_IServiceFactory.cls",
+        "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_Objects.cls",
+        "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectDescribe.cls",
+        "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjectSelector.cls",
+        "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_SObjects.cls",
+        "apex/fflib_apex_common/sfdx-source_apex-common_main_classes_fflib_StringBuilder.cls",
+        "apex/fflib_apex_common/sfdx-source_apex-common_test_classes_fflib_ObjectsTest.cls"
+      ]
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)"
+  ],
+  "shard": "apex"
+}

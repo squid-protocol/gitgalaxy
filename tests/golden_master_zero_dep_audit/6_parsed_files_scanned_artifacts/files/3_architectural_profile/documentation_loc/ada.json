@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "ada": {
+      "ada/PROVENANCE.md": 14,
+      "ada/SOURCES.md": 7
+    },
+    "ada/alire": {
+      "ada/alire/LICENSE.txt": 553,
+      "ada/alire/alire-conditional_trees.adb": 153,
+      "ada/alire/alire-crate_configuration.adb": 134,
+      "ada/alire/alire-dependencies-states.ads": 141,
+      "ada/alire/alire-directories.adb": 227,
+      "ada/alire/alire-index_on_disk-loading.adb": 99,
+      "ada/alire/alire-origins.adb": 199,
+      "ada/alire/alire-properties-configurations.adb": 100,
+      "ada/alire/alire-publish.adb": 292,
+      "ada/alire/alire-releases.adb": 269,
+      "ada/alire/alire-releases.ads": 101,
+      "ada/alire/alire-roots-editable.adb": 107,
+      "ada/alire/alire-roots.adb": 430,
+      "ada/alire/alire-roots.ads": 171,
+      "ada/alire/alire-solutions-diffs.adb": 101,
+      "ada/alire/alire-solutions.adb": 298,
+      "ada/alire/alire-solutions.ads": 167,
+      "ada/alire/alire-solver.adb": 556,
+      "ada/alire/alire-test-runner.adb": 195,
+      "ada/alire/alire-toml_index.adb": 90,
+      "ada/alire/alire-toolchains.adb": 143,
+      "ada/alire/alire-user_pins.adb": 112,
+      "ada/alire/alire-vcss-git.adb": 156,
+      "ada/alire/alr-commands-init.adb": 61,
+      "ada/alire/alr-commands-self_update.adb": 71,
+      "ada/alire/alr-commands-show.adb": 41,
+      "ada/alire/alr-commands.adb": 142
+    },
+    "ada/functional": {
+      "ada/functional/functional-either.adb": 24,
+      "ada/functional/functional-either.ads": 65,
+      "ada/functional/functional-option.adb": 29,
+      "ada/functional/functional-option.ads": 89,
+      "ada/functional/functional-result.adb": 34,
+      "ada/functional/functional-result.ads": 103,
+      "ada/functional/functional-scoped.adb": 28,
+      "ada/functional/functional-scoped.ads": 50,
+      "ada/functional/functional-try-map_to_result.adb": 23,
+      "ada/functional/functional-try-map_to_result.ads": 69,
+      "ada/functional/functional-try-map_to_result_with_param.adb": 17,
+      "ada/functional/functional-try-map_to_result_with_param.ads": 70,
+      "ada/functional/functional-try-to_option.adb": 9,
+      "ada/functional/functional-try-to_option.ads": 24,
+      "ada/functional/functional-try-to_result.adb": 9,
+      "ada/functional/functional-try-to_result.ads": 23,
+      "ada/functional/functional-try.adb": 35,
+      "ada/functional/functional-try.ads": 93,
+      "ada/functional/functional.ads": 21,
+      "ada/functional/functional_tests_config.ads": 1,
+      "ada/functional/test_framework.adb": 15,
+      "ada/functional/test_framework.ads": 18,
+      "ada/functional/test_try_map_to_result.adb": 36
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Documentation LOC"
+  ],
+  "shard": "ada"
+}

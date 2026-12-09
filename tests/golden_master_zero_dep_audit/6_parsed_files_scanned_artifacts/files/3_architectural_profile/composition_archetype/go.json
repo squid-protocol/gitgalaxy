@@ -1,0 +1,38 @@
+{
+  "groups": {
+    "go": {
+      "go/SOURCES.md": "Data / Markup / Trivial"
+    },
+    "go/core": {
+      "go/core/PATENTS": "Data / Markup / Trivial",
+      "go/core/main.go": "Large Core Modules (2)",
+      "go/core/mgc.go": "Large Core Modules",
+      "go/core/mutex.go": "State Mutators Files",
+      "go/core/proc.go": "Large Core Modules (3)",
+      "go/core/server.go": "Large Core Modules (3)",
+      "go/core/syscall_linux.go": "Large Core Modules (3)",
+      "go/core/value.go": "Large Core Modules (3)"
+    },
+    "go/go_runtime_rand": {
+      "go/go_runtime_rand/rand.go": "Large Core Modules"
+    },
+    "go/kubernetes": {
+      "go/kubernetes/csi_plugin.go": "Large Core Modules (2)",
+      "go/kubernetes/generic.go": "Large Core Modules (3)",
+      "go/kubernetes/kubelet.go": "Large Core Modules (3)",
+      "go/kubernetes/options.go": "Declarative / Non-Code",
+      "go/kubernetes/proxier.go": "Large Core Modules (3)",
+      "go/kubernetes/replica_set.go": "Large Core Modules (3)",
+      "go/kubernetes/scheduler.go": "Callbacks & Closures Files"
+    },
+    "go/kubernetes_kubectl_tls": {
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": "Large Core Modules (2)"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "3. Architectural Profile",
+    "Composition Archetype"
+  ],
+  "shard": "go"
+}

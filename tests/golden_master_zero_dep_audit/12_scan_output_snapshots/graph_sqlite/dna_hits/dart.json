@@ -1,0 +1,42 @@
+{
+  "items": {
+    "dart/SOURCES.md": "ff111c6ac112",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_analysis_rule_analysis_rule.dart": "aecf9b0dbcd1",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_diagnostic_diagnostic.dart": "d8d88c0afdef",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_context_builder.dart": "3ea96896fa22",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_analysis_status.dart": "03045e97664c",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_element_replacement_visitor.dart": "b863e03dacc5",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_dart_resolver_function_expression_resolver.dart": "e513da3b0d64",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_diagnostic_diagnostic_factory.dart": "c5b0ab37bd5a",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_error_null_safe_api_verifier.dart": "ca67f3568ff3",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_generated_sdk.dart": "b50c65fe509b",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_pubspec_validators_workspace_validator.dart": "39ad6bc8b636",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_summary2_super_constructor_resolver.dart": "2e508e40c1e2",
+    "dart/dart_sdk_analyzer/pkg_analyzer_lib_src_utilities_dot_shorthands.dart": "b5ed7aac7d88",
+    "dart/dart_sdk_language_tests/tests_language_abstract_beats_arguments_test.dart": "1cf970a76708",
+    "dart/dart_sdk_language_tests/tests_language_class_modifiers_interface_interface_class_part_test.dart": "2ef17d090b7a",
+    "dart/dart_sdk_language_tests/tests_language_control_flow_collections_for_await_test.dart": "a518eb2a5ce3",
+    "dart/dart_sdk_language_tests/tests_language_extension_methods_static_extension_import_test.dart": "fc103505b3d2",
+    "dart/dart_sdk_language_tests/tests_language_identifier_built_in_identifier_test.dart": "4e7cb105fdb0",
+    "dart/dart_sdk_language_tests/tests_language_invalid_returns_sync_invalid_return_00_test.dart": "8343aa399466",
+    "dart/dart_sdk_language_tests/tests_language_mixin_legacy_illegal_constructor_test.dart": "93211fca8e43",
+    "dart/dart_sdk_language_tests/tests_language_nonfunction_type_aliases_generic_usage_null_test.dart": "8b5c4f9eb94f",
+    "dart/dart_sdk_language_tests/tests_language_patterns_exhaustiveness_null_type_test.dart": "d206ece862c6",
+    "dart/dart_sdk_language_tests/tests_language_regress_regress18713_legacy_test.dart": "c200e45fba6e",
+    "dart/dart_sdk_language_tests/tests_language_setter_override_test.dart": "a4f95932a9a2",
+    "dart/dart_sdk_language_tests/tests_language_type_object_constant_type_literal_test.dart": "9656e5c42550",
+    "dart/flutter/editable_text.dart": "806ce4181e90",
+    "dart/flutter/events.dart": "eceadda889e8",
+    "dart/flutter/framework.dart": "bbd1e0814970",
+    "dart/flutter/navigator.dart": "e69dce14634c",
+    "dart/flutter/object.dart": "746203b10923",
+    "dart/flutter/semantics.dart": "a15c2eb73336",
+    "dart/flutter/theme_data.dart": "2dbb8701c2bc"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "DNA Hits"
+  ],
+  "shard": "dart"
+}

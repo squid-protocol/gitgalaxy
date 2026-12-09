@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "fsharp/giraffe_web": {
+      "fsharp/giraffe_web/FormatExpressions.fs": "7 instances",
+      "fsharp/giraffe_web/Negotiation.fs": "3 instances",
+      "fsharp/giraffe_web/ResponseCaching.fs": "4 instances"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications",
+    "Amplified Cascading Flux"
+  ],
+  "shard": "fsharp"
+}

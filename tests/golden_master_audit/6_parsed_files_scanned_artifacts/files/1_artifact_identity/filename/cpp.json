@@ -1,0 +1,67 @@
+{
+  "groups": {
+    "cpp": {
+      "cpp/SOURCES.md": "SOURCES.md"
+    },
+    "cpp/NVDA": {
+      "cpp/NVDA/CODE_OF_CONDUCT.md": "CODE_OF_CONDUCT.md",
+      "cpp/NVDA/__init__.py": "__init__.py",
+      "cpp/NVDA/braille.py": "braille.py",
+      "cpp/NVDA/contributors.txt": "contributors.txt",
+      "cpp/NVDA/copying.txt": "copying.txt",
+      "cpp/NVDA/core.py": "core.py",
+      "cpp/NVDA/ensureuv.ps1": "ensureuv.ps1",
+      "cpp/NVDA/espeak.py": "espeak.py",
+      "cpp/NVDA/inProcess.cpp": "inProcess.cpp",
+      "cpp/NVDA/nvdaControllerInternal.cpp": "nvdaControllerInternal.cpp",
+      "cpp/NVDA/readme.md": "readme.md",
+      "cpp/NVDA/storage.cpp": "storage.cpp"
+    },
+    "cpp/godot": {
+      "cpp/godot/AUTHORS.md": "AUTHORS.md",
+      "cpp/godot/DONORS.md": "DONORS.md",
+      "cpp/godot/LICENSE.txt": "LICENSE.txt",
+      "cpp/godot/editor_node.cpp": "editor_node.cpp",
+      "cpp/godot/editor_node.h": "editor_node.h",
+      "cpp/godot/gdscript_vm.cpp": "gdscript_vm.cpp",
+      "cpp/godot/main.cpp": "main.cpp",
+      "cpp/godot/main.h": "main.h",
+      "cpp/godot/node.cpp": "node.cpp",
+      "cpp/godot/node.h": "node.h",
+      "cpp/godot/object.cpp": "object.cpp",
+      "cpp/godot/object.h": "object.h",
+      "cpp/godot/rendering_server_default.cpp": "rendering_server_default.cpp",
+      "cpp/godot/rendering_server_default.h": "rendering_server_default.h",
+      "cpp/godot/variant.cpp": "variant.cpp",
+      "cpp/godot/variant.h": "variant.h"
+    },
+    "cpp/mlir": {
+      "cpp/mlir/flatbuffer_export.cc": "flatbuffer_export.cc",
+      "cpp/mlir/glob_lit_test.bzl": "glob_lit_test.bzl",
+      "cpp/mlir/mlir_bridge_rollout_policy.cc": "mlir_bridge_rollout_policy.cc",
+      "cpp/mlir/mlir_graph_optimization_pass.cc": "mlir_graph_optimization_pass.cc",
+      "cpp/mlir/stablehlo.cc": "stablehlo.cc",
+      "cpp/mlir/tf_mlir_opt_main.cc": "tf_mlir_opt_main.cc",
+      "cpp/mlir/tf_tfl_translate.cc": "tf_tfl_translate.cc"
+    },
+    "cpp/powertoys": {
+      "cpp/powertoys/FancyZones.cpp": "FancyZones.cpp",
+      "cpp/powertoys/FancyZones.h": "FancyZones.h",
+      "cpp/powertoys/ImageResizerExt.cpp": "ImageResizerExt.cpp",
+      "cpp/powertoys/centralized_kb_hook.cpp": "centralized_kb_hook.cpp",
+      "cpp/powertoys/logger.cpp": "logger.cpp",
+      "cpp/powertoys/main.cpp": "main.cpp",
+      "cpp/powertoys/powertoy_module.h": "powertoy_module.h"
+    },
+    "cpp/serenity_ak_siphash_cpu": {
+      "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "CPUFeatures.cpp",
+      "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "SipHash.cpp"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "1. Artifact Identity",
+    "Filename"
+  ],
+  "shard": "cpp"
+}

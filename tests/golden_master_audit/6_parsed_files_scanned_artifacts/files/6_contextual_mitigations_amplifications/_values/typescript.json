@@ -1,0 +1,53 @@
+{
+  "groups": {
+    "typescript": {
+      "typescript/SOURCES.md": "None Detected"
+    },
+    "typescript/assemblyscript": {
+      "typescript/assemblyscript/asconfig.json": "None Detected",
+      "typescript/assemblyscript/package.json": "None Detected"
+    },
+    "typescript/effect_ai_anthropic": {
+      "typescript/effect_ai_anthropic/AnthropicTokenizer.ts": "None Detected"
+    },
+    "typescript/excalibur_math": {
+      "typescript/excalibur_math/LICENSE.md": "None Detected",
+      "typescript/excalibur_math/math_ray.ts": "None Detected"
+    },
+    "typescript/fp-ts": {
+      "typescript/fp-ts/HKT.ts": "None Detected",
+      "typescript/fp-ts/package.json": "None Detected"
+    },
+    "typescript/nx_util_ai": {
+      "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": "None Detected",
+      "typescript/nx_util_ai/util-ai_src_lib_moderation.ts": "None Detected"
+    },
+    "typescript/playwright": {
+      "typescript/playwright/NOTICE": "None Detected",
+      "typescript/playwright/README.md": "None Detected",
+      "typescript/playwright/SECURITY.md": "None Detected",
+      "typescript/playwright/SUPPORT.md": "None Detected",
+      "typescript/playwright/api.ts": "None Detected",
+      "typescript/playwright/protocol.ts": "None Detected"
+    },
+    "typescript/typescript_compiler": {
+      "typescript/typescript_compiler/LICENSE.txt": "None Detected",
+      "typescript/typescript_compiler/package.json": "None Detected",
+      "typescript/typescript_compiler/types.ts": "None Detected"
+    },
+    "typescript/vscode": {
+      "typescript/vscode/LICENSE.txt": "None Detected",
+      "typescript/vscode/eslint.config.js": "None Detected",
+      "typescript/vscode/package.json": "None Detected"
+    },
+    "typescript/zod": {
+      "typescript/zod/package.json": "None Detected",
+      "typescript/zod/tsconfig.json": "None Detected"
+    }
+  },
+  "path": [
+    "6. Parsed Files (Scanned Artifacts)",
+    "6. Contextual Mitigations & Amplifications"
+  ],
+  "shard": "typescript"
+}

@@ -1,0 +1,13 @@
+{
+  "items": {
+    "makefile/micropython_make/extmod_extmod.mk": "de0fa64ebf7a",
+    "makefile/micropython_make/py_mkenv.mk": "e9188febd208",
+    "makefile/micropython_make/py_mkrules.mk": "0a3782daa3aa"
+  },
+  "path": [
+    "12. Scan Output Snapshots",
+    "Graph SQLite",
+    "Outbound Dependencies"
+  ],
+  "shard": "makefile"
+}

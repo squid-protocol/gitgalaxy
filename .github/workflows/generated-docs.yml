@@ -204,7 +204,6 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: main
           persist-credentials: true  # the publish step pushes to `generated` with this token; no PR code runs here
 
       - name: Setup Python
@@ -213,26 +212,24 @@ jobs:
           python-version: "3.12"
           cache: "pip"
           cache-dependency-path: |
-            main/pyproject.toml
-            main/ci/requirements/*.txt
+            pyproject.toml
+            ci/requirements/*.txt
 
       - name: Install GitGalaxy (+ the translator's parser, read by cics_spec_status)
         run: |
-          main/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r main/ci/requirements/bootstrap.txt
-          main/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r main/ci/requirements/treesitter.txt
-          main/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e ./main
+          tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r ci/requirements/bootstrap.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r ci/requirements/treesitter.txt
+          tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e .
 
       - name: Render the pages into the checkout (must succeed and be deterministic)
         env:
           GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # the issue counts of progress.md
         run: |
-          cd main
           PYTHONPATH="$PWD" python tests/tools/generated_docs.py check --out .
 
       - name: Publish the pages to the generated branch
         run: |
-          cd main
           python tests/tools/generated_branch.py publish --stamp generated-docs \
             --message "generated docs as of main $GITHUB_SHA" \
             docs/language_status/oracle_assumptions.md \

@@ -1,5 +1,9 @@
 package __PACKAGE__.cobolrt;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -8,14 +12,32 @@ import java.util.concurrent.atomic.LongAdder;
 /**
  * Optional, low-overhead runtime rule/quirk telemetry (#4713, #4716).
  *
- * <p>Off by default ({@link #isEnabled()} is {@code false}): when off, {@link #hit(String)} is a single volatile
- * read and returns immediately with zero allocations. When enabled, records execution counts keyed by
- * {@code cobolrt_rules.json} rule IDs so evidence reports (#4713) can list exercised rules and exit-route reports
- * (#4716) can identify COBOL quirks that never fired.
+ * <p>Off by default ({@link #isEnabled()} is {@code false} unless {@code -Dcobolrt.telemetry=true} is set): when off,
+ * {@link #hit(String)} is a single volatile read and returns immediately with zero allocations. When enabled, records
+ * execution counts keyed by {@code cobolrt_rules.json} rule IDs so evidence reports (#4713) can list exercised rules
+ * and exit-route reports (#4716) can identify COBOL quirks that never fired. If {@code -Dcobolrt.telemetry.dump=PATH}
+ * is also set, the JSON snapshot is written to {@code PATH} on JVM shutdown.
  */
 public final class RuleTelemetry {
-    private static volatile boolean enabled = false;
+    private static volatile boolean enabled = Boolean.getBoolean("cobolrt.telemetry");
     private static final ConcurrentHashMap<String, LongAdder> COUNTS = new ConcurrentHashMap<>();
+
+    static {
+        String dumpPath = System.getProperty("cobolrt.telemetry.dump");
+        if (dumpPath != null && !dumpPath.isEmpty()) {
+            enabled = true;
+            Path target = Path.of(dumpPath);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    Path parent = target.getParent();
+                    if (parent != null) Files.createDirectories(parent);
+                    Files.writeString(target, toJson() + System.lineSeparator(), StandardCharsets.UTF_8);
+                } catch (IOException ignored) {
+                    // Best-effort telemetry dump on JVM exit; never fail shutdown.
+                }
+            }, "cobolrt-telemetry-dump"));
+        }
+    }
 
     private RuleTelemetry() {}
 

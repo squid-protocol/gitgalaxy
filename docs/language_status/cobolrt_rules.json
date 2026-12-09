@@ -127,6 +127,7 @@
    "done": true,
    "about": "MOVE, arithmetic stores and intermediates, comparisons, class tests, DISPLAY, STRING / UNSTRING / INSPECT, the LINK COMMAREA.",
    "plumbing": [
+    "cmpSlices",
     "decimalComma",
     "group",
     "array",
@@ -248,6 +249,7 @@
    "done": true,
    "about": "Numeric-edited PICTUREs.",
    "plumbing": [
+    "parsePic",
     "expandPic",
     "expand",
     "categoryName",

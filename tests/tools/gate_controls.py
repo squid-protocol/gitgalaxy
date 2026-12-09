@@ -380,6 +380,7 @@ NOT_GATES.update(
         "doc-drift.yml": "files documentation issues from the doc-refs backlog, never fails a change",
         "engine-coverage-map.yml": "records which test covers which module, for the suite plan",
         "evidence-pages.yml": "renders evidence pages from committed records",
+        "family-validity-refresh.yml": "post-merge bot: re-measures the derived family-validity rows on main and opens an auto-merge PR (#8863); the PR gate is test_family_validity_refresh.py",
         "flake-history.yml": "refreshes the learned-flake cache",
         "graph-comparison-history.yml": "appends measurements to the generated branch",
         "java-base-generation.yml": "seeds a cache for java-compile",

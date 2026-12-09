@@ -193,9 +193,6 @@ def _mutations():
     def gpu_sing(s):
         s["singularity"]["sizes"] = [10]
 
-    def gpu_summary(s):
-        s["global_summary"]["summary"]["total_files"] = 3
-
     return {
         "sarif": ("sarif", sarif, gos.SARIF_KEY),
         "sbom": ("sbom", sbom, gos.SBOM_KEY),
@@ -203,7 +200,6 @@ def _mutations():
         "gpu-loc": ("gpu", gpu_loc, gos.GPU_KEY),
         "gpu-edge": ("gpu", gpu_edge, gos.GPU_KEY),
         "gpu-singularity": ("gpu", gpu_sing, gos.GPU_KEY),
-        "gpu-summary": ("gpu", gpu_summary, gos.GPU_KEY),
     }
 
 
@@ -217,6 +213,26 @@ def test_each_output_catches_a_deliberate_change(tmp_path):
         other = _snap(tmp_path, name, **{kw: mutated})
         assert golden_diff.deep_compare(base, other), f"{name}: mutation not detected"
         assert golden_diff.deep_compare(base[key], other[key]), f"{name}: wrong section"
+
+
+def test_gpu_column_change_fails_on_that_files_row(tmp_path):
+    """A change to one column of one file drifts exactly that file's row digest."""
+    gpu = copy.deepcopy(GPU)
+    gpu["galaxy"]["hits_flat"][3] = 99  # b.c's second hit
+    base, other = _snap(tmp_path, "a")[gos.GPU_KEY], _snap(tmp_path, "b", gpu=gpu)[gos.GPU_KEY]
+    changed = {p for p in base["Galaxy Files"] if base["Galaxy Files"][p] != other["Galaxy Files"][p]}
+    assert changed == {"b.c"}
+
+
+def test_gpu_whole_repo_restatements_are_not_snapshotted(tmp_path):
+    """global_summary, per-column digests and the file count restate values another
+    check already fails on (audit section 2; the row digests), so they are left out."""
+    snap = _snap(tmp_path, "a")[gos.GPU_KEY]
+    assert set(snap) == {"Meta", "Story", "Galaxy Files", "Singularity"}
+    gpu = copy.deepcopy(GPU)
+    gpu["global_summary"]["summary"]["total_files"] = 3
+    other = _snap(tmp_path, "b", gpu=gpu)[gos.GPU_KEY]
+    assert golden_diff.deep_compare(snap, other) == []
 
 
 def test_graph_sqlite_catches_a_deliberate_change(tmp_path):

@@ -290,6 +290,7 @@ ai_agent_jobs/ports/POSTIT/attempts/002_work/prompt.md	tests/cobol_mainframe
 alphafold_teardown.html	tests/core_engine
 answer.md	gitgalaxy
 b.md	tests/extraction,tests/security_auditing,tests/tools/test_doc_drift_issues.py,tests/tools/test_rebless_batch.py
+backlog.md	tests/cobol_mainframe
 blind1_run_b_causes.md	tests/cobol_mainframe
 blob/main/docs/language_status/cics_field_testing.md	tests/tools/publish_examples.py
 blocker_report.anon.md	tests/cobol_mainframe,tests/tools/blocker_report.py,tests/tools/test_blocker_report.py

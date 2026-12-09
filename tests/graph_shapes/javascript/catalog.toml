@@ -2038,3 +2038,37 @@ expect = []
 [case.files]
 "app.js" = "const s = \"new Worker(new URL('./worker', import.meta.url))\";\n"
 "worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-063"
+kind = "import"
+title = "importScripts with several arguments"
+shape = "call:name"
+status = "supported"
+expect = ["app.js -> worker.js", "app.js -> other.js"]
+[case.files]
+"app.js" = "importScripts('./worker', \"./other\");\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+"other.js" = "export function other() {\n  return 2;\n}\n"
+
+[[case]]
+id = "IMP-JS-064"
+kind = "import"
+title = "createRequire(...)('./x') called immediately"
+shape = "call:other"
+status = "supported"
+expect = ["app.js -> worker.js"]
+[case.files]
+"app.js" = "const x = createRequire(import.meta.url)('./worker');\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-065"
+kind = "import"
+title = "createRequire(...) call inside a string"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const s = \"createRequire(u)('./worker')\";\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"

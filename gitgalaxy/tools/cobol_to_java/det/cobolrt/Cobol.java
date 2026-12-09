@@ -533,10 +533,36 @@ public final class Cobol {
     }
 
     public static void move(String nonnumericLiteral, Field to, Charset cs) {
+        if (cat(to) == ALNUM && !to.justRight && cs instanceof Lossless ll) {
+            byte[] dst = to.st.bytes;
+            int off = to.at();
+            int len = to.len;
+            int sLen = nonnumericLiteral.length();
+            int copy = Math.min(len, sLen);
+            for (int i = 0; i < copy; i++) {
+                dst[off + i] = ll.encodeChar(nonnumericLiteral.charAt(i));
+            }
+            if (copy < len) {
+                Arrays.fill(dst, off + copy, off + len, Codec.space(cs));
+            }
+            return;
+        }
         move(temp(nonnumericLiteral.getBytes(cs)), to, cs);
     }
 
     public static void move(BigDecimal numericLiteral, Field to, Charset cs) {
+        if (cat(to) == NUMERIC && to.kind != Field.Kind.NUMERIC_FLOAT) {
+            BigDecimal scaled = numericLiteral.scale() == to.scale
+                    ? numericLiteral
+                    : numericLiteral.setScale(to.scale, RoundingMode.DOWN);
+            Codec.write(to, scaled.unscaledValue().abs(), numericLiteral.signum() < 0, cs);
+            return;
+        }
+        if (cat(to) == NUM_EDITED) {
+            BigDecimal v = numericLiteral.scale() < 0 ? numericLiteral.setScale(0) : numericLiteral;
+            edit(to, new Codec.Num(v.unscaledValue().abs(), v.scale(), v.signum() < 0), cs);
+            return;
+        }
         move(fill(literalField(numericLiteral), numericLiteral, cs), to, cs);
     }
 
@@ -995,14 +1021,36 @@ public final class Cobol {
         return compare(a, b, cs, null);
     }
 
+    private static int cmpSlices(byte[] a, int aOff, int aLen, byte[] b, int bOff, int bLen, Charset cs) {
+        byte sp = Codec.space(cs);
+        int n = Math.max(aLen, bLen);
+        boolean trackExtremes = RuleTelemetry.isEnabled();
+        boolean sawExtreme = false;
+        for (int i = 0; i < n; i++) {
+            int x = (i < aLen ? a[aOff + i] : sp) & 0xFF;
+            int y = (i < bLen ? b[bOff + i] : sp) & 0xFF;
+            if (trackExtremes && !sawExtreme && (x == 0x00 || y == 0x00 || x == 0xFF || y == 0xFF)) {
+                RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+                sawExtreme = true;
+            }
+            if (x != y) return x < y ? -1 : 1;
+        }
+        return 0;
+    }
+
     /** As {@link #compare(Field, Field, Charset)}; a nonnumeric comparison under `coll` (PROGRAM COLLATING
      *  SEQUENCE), a numeric one by value whatever the sequence. */
     public static int compare(Field a, Field b, Charset cs, Sort.Collating coll) {
-        if (cat(a) == NUMERIC && cat(b) == NUMERIC) {
+        int ca = cat(a);
+        int cb = cat(b);
+        if (ca == NUMERIC && cb == NUMERIC) {
             if (a.kind == Field.Kind.NUMERIC_FLOAT || b.kind == Field.Kind.NUMERIC_FLOAT) {
                 return Integer.signum(floatOperand(a, cs).compareTo(floatOperand(b, cs)));
             }
             return Integer.signum(cmpNum(a, cs).compareTo(cmpNum(b, cs)));
+        }
+        if (coll == null && ca != NUMERIC && cb != NUMERIC) {
+            return cmpSlices(a.st.bytes, a.at(), a.len, b.st.bytes, b.at(), b.len, cs);
         }
         return cmpBytes(operand(a, b, cs), operand(b, a, cs), cs, coll);
     }
@@ -1171,6 +1219,20 @@ public final class Cobol {
     }
 
     public static int compare(Field a, String nonnumericLiteral, Charset cs, Sort.Collating coll) {
+        if (coll == null && cs instanceof Lossless ll) {
+            byte sp = Codec.space(cs);
+            byte[] ab = a.st.bytes;
+            int aOff = a.at();
+            int aLen = a.len;
+            int sLen = nonnumericLiteral.length();
+            int n = Math.max(aLen, sLen);
+            for (int i = 0; i < n; i++) {
+                int x = (i < aLen ? ab[aOff + i] : sp) & 0xFF;
+                int y = (i < sLen ? ll.encodeChar(nonnumericLiteral.charAt(i)) : sp) & 0xFF;
+                if (x != y) return x < y ? -1 : 1;
+            }
+            return 0;
+        }
         return cmpBytes(a.raw(), nonnumericLiteral.getBytes(cs), cs, coll);
     }
 
@@ -1227,6 +1289,22 @@ public final class Cobol {
         if (f == Figurative.ZEROS && cat(a) == NUMERIC) return Integer.signum(cmpNum(a, cs).signum());
         if (RuleTelemetry.isEnabled() && a.len == 0 && (f == Figurative.LOW_VALUES || f == Figurative.HIGH_VALUES)) {
             RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+        }
+        if (coll == null) {
+            int fb = figByte(f, cs) & 0xFF;
+            byte[] ab = a.st.bytes;
+            int aOff = a.at();
+            boolean trackExtremes = RuleTelemetry.isEnabled();
+            boolean sawExtreme = false;
+            for (int i = 0; i < a.len; i++) {
+                int x = ab[aOff + i] & 0xFF;
+                if (trackExtremes && !sawExtreme && (x == 0x00 || fb == 0x00 || x == 0xFF || fb == 0xFF)) {
+                    RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+                    sawExtreme = true;
+                }
+                if (x != fb) return x < fb ? -1 : 1;
+            }
+            return 0;
         }
         byte[] b = new byte[a.len];
         Arrays.fill(b, figByte(f, cs));

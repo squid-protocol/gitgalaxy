@@ -5373,6 +5373,18 @@ class GalaxyIR:
                             mine_ps = [r for r in over if (r.step_name or "").upper() == (ps.step_name or "").upper()]
                             rows_ = [row(pf, job.name, st.step_name, ps.step_name, st.step_ordinal, r, values)
                                      for r in theirs.get(id(ps), [])]  # fmt: skip
+                            # #10086: a procedure's sysout DD reaches only an OUTPUT statement of the procedure that
+                            # precedes it (JCL Reference, DD OUTPUT "Location in the JCL"), never the calling job's
+                            pjf = rows if pf is f else pf.job_flow
+                            for d_, r in zip(rows_, theirs.get(id(ps), []), strict=True):
+                                if r.kind == "SYSOUT" and r.output_refs:
+                                    here = {(o.name or "").upper() for o in pjf if o.kind == "OUTPUT" and o.name
+                                            and (o.in_proc or "").upper() == (r.in_proc or "").upper()
+                                            and o.line < r.line}  # fmt: skip
+                                    none = [x for x in r.output_refs if x.startswith("*.") and x.count(".") == 1
+                                            and x[2:].upper() not in here]  # fmt: skip
+                                    if none:
+                                        d_["output_unresolved"] = none
                             out += overlaid(
                                 rows_,
                                 [row(f, job.name, st.step_name, ps.step_name, st.step_ordinal, r) for r in mine_ps],

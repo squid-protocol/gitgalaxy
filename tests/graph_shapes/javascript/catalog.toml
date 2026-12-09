@@ -1900,7 +1900,7 @@ expect = ["app.js:<module> -> helpers.js:tag", "app.js:main -> helpers.js:tag [d
 id = "IMP-JS-050"
 kind = "import"
 title = "dynamic import with a magic comment"
-shape = "import:dynamic+comment+relative"
+shape = "import:dynamic+computed"
 status = "supported"
 expect = ["app.js -> helpers.js"]
 [case.files]
@@ -1911,7 +1911,7 @@ expect = ["app.js -> helpers.js"]
 id = "IMP-JS-051"
 kind = "import"
 title = "require with a comment before the specifier"
-shape = "import:require+comment+relative"
+shape = "import:require+computed"
 status = "supported"
 expect = ["app.js -> helpers.js"]
 [case.files]
@@ -1922,7 +1922,7 @@ expect = ["app.js -> helpers.js"]
 id = "IMP-JS-052"
 kind = "import"
 title = "optional module.require"
-shape = "call:attribute"
+shape = "call:attribute+optional"
 status = "supported"
 expect = ["app.js -> helpers.js"]
 [case.files]
@@ -1933,7 +1933,7 @@ expect = ["app.js -> helpers.js"]
 id = "IMP-JS-053"
 kind = "import"
 title = "require.main.require"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = ["app.js -> helpers.js"]
 [case.files]

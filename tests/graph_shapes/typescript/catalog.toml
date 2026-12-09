@@ -1706,7 +1706,7 @@ expect = ["app.ts:main -> helpers.ts:run"]
 id = "IMP-TS-032"
 kind = "import"
 title = "dynamic import with a magic comment"
-shape = "import:dynamic+comment+relative"
+shape = "import:dynamic+computed"
 status = "supported"
 expect = ["app.ts -> helpers.ts"]
 [case.files]
@@ -1717,7 +1717,7 @@ expect = ["app.ts -> helpers.ts"]
 id = "IMP-TS-033"
 kind = "import"
 title = "require with a comment before the specifier"
-shape = "import:require+comment+relative"
+shape = "import:require+computed"
 status = "supported"
 expect = ["app.ts -> helpers.ts"]
 [case.files]
@@ -1728,7 +1728,7 @@ expect = ["app.ts -> helpers.ts"]
 id = "IMP-TS-034"
 kind = "import"
 title = "optional module.require"
-shape = "call:attribute"
+shape = "call:attribute+optional"
 status = "supported"
 expect = ["app.ts -> helpers.ts"]
 [case.files]
@@ -1739,7 +1739,7 @@ expect = ["app.ts -> helpers.ts"]
 id = "IMP-TS-035"
 kind = "import"
 title = "require.main.require"
-shape = "call:attribute"
+shape = "call:dotted-attribute"
 status = "supported"
 expect = ["app.ts -> helpers.ts"]
 [case.files]
@@ -1757,6 +1757,7 @@ expect = []
 "app.ts" = "const r = loader.require(/* c */ './helpers');\n"
 "helpers.ts" = "export function run() {\n  return 1;\n}\n"
 
+[[case]]
 id = "CALL-TS-124"
 kind = "call"
 title = "for-of loop keyword before a parenthesized iterable is not a call of `of`"

@@ -815,7 +815,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 54 | 54 | 0 | `call:new+block+in-block+parenthesized` | receiver-qualified-call | CALL-RB-128 |
 | 51 | 51 | 0 | `call:constant+in-block+no-parens` | other-call-shape | **UNCOVERED** |
 | 50 | 50 | 0 | `call:local+block+no-parens` | other-call-shape | **UNCOVERED** |
-| 47 | 47 | 0 | `call:constant+no-parens` | other-call-shape | CALL-RB-011, CALL-RB-151, CALL-RB-153, CALL-RB-154, CALL-RB-155 |
+| 47 | 47 | 0 | `call:constant+no-parens` | other-call-shape | CALL-RB-011, CALL-RB-151, CALL-RB-153, CALL-RB-154, CALL-RB-155, CALL-RB-157 |
 | 46 | 46 | 0 | `call:ivar+in-block+no-parens` | other-call-shape | **UNCOVERED** |
 | 46 | 46 | 0 | `call:local+in-interpolation+no-parens` | other-call-shape | CALL-RB-056 |
 | 43 | 43 | 0 | `call:ivar+block+no-parens` | other-call-shape | **UNCOVERED** |
@@ -827,8 +827,8 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 37 | 37 | 0 | `call:scoped+parenthesized` | receiver-qualified-call | CALL-RB-054 |
 | 36 | 36 | 0 | `call:name+block+parenthesized` | bare-name-call | **UNCOVERED** |
 | 34 | 34 | 0 | `call:local+bang+parenthesized` | receiver-qualified-call | **UNCOVERED** |
-| 34 | 25 | 0 | `call:self+no-parens` | other-call-shape | CALL-RB-017, CALL-RB-022, CALL-RB-135 |
-| 33 | 33 | 0 | `call:new+no-parens` | other-call-shape | CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099, CALL-RB-141, CALL-RB-148 |
+| 34 | 25 | 0 | `call:self+no-parens` | other-call-shape | CALL-RB-017, CALL-RB-022, CALL-RB-135, CALL-RB-158 |
+| 33 | 33 | 0 | `call:new+no-parens` | other-call-shape | CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099, CALL-RB-141, CALL-RB-148, CALL-RB-156 |
 | 33 | 33 | 0 | `call:writer` | callee-not-written | CALL-RB-032, CALL-RB-102, CALL-RB-103, CALL-RB-104, CALL-RB-105, CALL-RB-107, CALL-RB-113 |
 | 32 | 32 | 0 | `call:expression-attribute+block+in-block+no-parens` | other-call-shape | **UNCOVERED** |
 | 32 | 32 | 0 | `call:new+command+in-block` | constructor-call | **UNCOVERED** |
@@ -4392,3 +4392,47 @@ Source: `language-crucible@v1.9.0`, `giraffe-fsharp/Giraffe@41d056027cba1b889732
 tags.scm call references with no shape: 0.
 
 Import and decorator tokens with no shape: 0.
+
+## r
+
+Source: `language-crucible@v1.9.0`, `r-lib/testthat@54c0edc932018079a8925845f7e278097d19c786` (296 files).
+
+26 shapes, 24 uncovered; 9963 of 13901 occurrences (71.7%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 9939 | 0 | 0 | `call:name` | bare-name-call | CALL-R-001, CALL-R-002 |
+| 1649 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 696 | 0 | 0 | `call:name+in-lambda` | bare-name-call | **UNCOVERED** |
+| 533 | 0 | 0 | `call:qualified` | scoped-call | **UNCOVERED** |
+| 419 | 0 | 0 | `call:method` | callee-not-written | **UNCOVERED** |
+| 314 | 0 | 0 | `call:method+in-lambda` | callee-not-written | **UNCOVERED** |
+| 126 | 0 | 0 | `call:qualified+multiline` | scoped-call | **UNCOVERED** |
+| 64 | 0 | 0 | `call:qualified+in-lambda` | scoped-call | **UNCOVERED** |
+| 56 | 0 | 0 | `call:name+in-lambda+multiline` | bare-name-call | **UNCOVERED** |
+| 24 | 0 | 24 | `import:library+bare` | bare-name | IMP-R-003, IMP-R-008 |
+| 18 | 0 | 0 | `call:qualified+in-lambda+multiline` | scoped-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:name+piped` | bare-name-call | **UNCOVERED** |
+| 13 | 0 | 0 | `call:method+in-lambda+multiline` | callee-not-written | **UNCOVERED** |
+| 10 | 0 | 0 | `call:expression` | bare-name-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:method+multiline` | callee-not-written | **UNCOVERED** |
+| 3 | 0 | 0 | `call:qualified+internal` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:source+computed+in-function` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 0 | `call:expression+in-lambda` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:library+bare+character-only+in-function` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:library+bare+character-only+in-function+in-if` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:library+bare+in-function` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:library+character-only+computed+in-call+in-function` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:require+bare+character-only+in-function` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:requireNamespace+computed+in-function+in-if` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:requireNamespace+in-function` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:requireNamespace+in-if` | bare-name | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 5.
+
+| count | node structure | why |
+|---:|---|---|
+| 3 | `source/argument` | `source` is named, not called |
+| 2 | `source/binary_operator` | `source` is named, not called |

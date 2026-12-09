@@ -2178,7 +2178,7 @@
       "haskell/xmonad_core/tests_Properties_Stack.hs": -939.85
     },
     "hcl": {
-      "hcl/SOURCES.md": 8469.82
+      "hcl/SOURCES.md": 8469.8
     },
     "hcl/terraform_aws_vpc": {
       "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": 4408.03,
@@ -2321,8 +2321,8 @@
       "html/polyglot_odoo/database_manager.qweb.html": 301.65
     },
     "html/polyglot_vscode": {
-      "html/polyglot_vscode/LICENSE.txt": 7811.55,
-      "html/polyglot_vscode/vscode_builtin.html": 8093.05
+      "html/polyglot_vscode/LICENSE.txt": 7811.54,
+      "html/polyglot_vscode/vscode_builtin.html": 8093.04
     },
     "html/revealjs_decks": {
       "html/revealjs_decks/500-slides.html": 12553.59,
@@ -2410,7 +2410,7 @@
       "javascript/react/ReactFiberBeginWork.js": 2555.97,
       "javascript/react/ReactFiberWorkLoop.js": 3116.9,
       "javascript/react/ReactFlightServer.js": 2830.78,
-      "javascript/react/ReactSymbols.js": 2486.59,
+      "javascript/react/ReactSymbols.js": 2486.61,
       "javascript/react/build.js": 3254.46
     },
     "javascript/react_error_codes": {
@@ -4751,7 +4751,7 @@
       "tabular/tsv_genomics/B.cell_eQTL.tsv": -4261.97
     },
     "tcl": {
-      "tcl/SOURCES.md": 7983.5
+      "tcl/SOURCES.md": 7983.49
     },
     "tcl/macports_port_api": {
       "tcl/macports_port_api/fetch_common.tcl": 7403.93,
@@ -4854,10 +4854,10 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 4081.94
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 7826.7,
-      "typescript/fp-ts/HKT.ts": 7971.51,
-      "typescript/fp-ts/TaskEither.ts": 7321.21,
-      "typescript/fp-ts/package.json": 7474.5,
+      "typescript/fp-ts/Either.ts": 7826.02,
+      "typescript/fp-ts/HKT.ts": 7971.5,
+      "typescript/fp-ts/TaskEither.ts": 7321.31,
+      "typescript/fp-ts/package.json": 7474.49,
       "typescript/fp-ts/pipeable.ts": 7475.56
     },
     "typescript/nx_util_ai": {
@@ -4933,8 +4933,8 @@
       "xml/odoo/views/views.xml": -2679.75
     },
     "xml/powertoys": {
-      "xml/powertoys/App.xaml.cs": 8397.77,
-      "xml/powertoys/MainWindow.xaml.cs": 8390.14
+      "xml/powertoys/App.xaml.cs": 8397.76,
+      "xml/powertoys/MainWindow.xaml.cs": 8390.13
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 9922.8

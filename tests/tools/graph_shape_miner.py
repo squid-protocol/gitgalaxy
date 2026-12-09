@@ -5296,9 +5296,8 @@ def _cob_tokens(source: bytes) -> list[_CobTok]:
         continued = indicator == b"-"
         if continued:
             skip = len(code) - len(code.lstrip())
-            if open_quote and code[skip : skip + 1] == open_quote:
+            if open_quote and code[skip : skip + 1] == open_quote and tokens and tokens[-1].kind == "lit":
                 skip += 1
-                code = code[:skip - 1] + b" " + code[skip:]
                 rest = code.find(open_quote, skip)
                 close = len(code) if rest < 0 else rest + 1
                 before = tokens[-1]
@@ -5364,7 +5363,12 @@ def _cob_call_features(tokens: list[_CobTok], i: int) -> set[str]:
 def _cob_perform(tokens: list[_CobTok], i: int) -> set[str] | None:
     """The phrases of the out-of-line PERFORM at `i`, or None when it is inline and names no paragraph."""
     name = _cob_word(tokens, i + 1)
-    if not name or name in _COB_NOT_A_PARAGRAPH or _cob_word(tokens, i + 2) == "TIMES" or _cob_word(tokens, i - 1) == "EXIT":
+    if (
+        not name
+        or name in _COB_NOT_A_PARAGRAPH
+        or _cob_word(tokens, i + 2) == "TIMES"
+        or _cob_word(tokens, i - 1) == "EXIT"
+    ):
         return None
     features = _cob_qualified(tokens, i + 1)
     j = i + (4 if features else 2)

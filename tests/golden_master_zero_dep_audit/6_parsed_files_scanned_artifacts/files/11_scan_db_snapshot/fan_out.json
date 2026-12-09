@@ -58536,7 +58536,7 @@
         "getNodeCheckFlags@50919": 0,
         "getNodeCount@1611": 0,
         "getNodeId@1460": 0,
-        "getNodeLinks@2938": 1,
+        "getNodeLinks@2938": 2,
         "getNonArrayRestType@38627": 3,
         "getNonInheritedProperties@47695": 2,
         "getNonMissingTypeOfSymbol@12984": 2,

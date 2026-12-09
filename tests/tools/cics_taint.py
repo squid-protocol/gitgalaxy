@@ -34,6 +34,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO))
 
+from gitgalaxy.core.source_text import decode_bytes  # noqa: E402
 from gitgalaxy.standards import cics_security as model  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det import layout, source  # noqa: E402
 from gitgalaxy.tools.cobol_to_java.det.cics import COPY as SHIPPED_COPY  # noqa: E402
@@ -377,7 +378,7 @@ class Estate:
         out: dict[str, str] = {}
         if path.is_file():
             for m in re.finditer(
-                r"DEFINE\s+TRANSACTION\((\w+)\)[^D]*?PROGRAM\((\w+)\)", path.read_text(errors="replace")
+                r"DEFINE\s+TRANSACTION\((\w+)\)[^D]*?PROGRAM\((\w+)\)", decode_bytes(path.read_bytes())
             ):
                 out[m.group(1).upper()] = m.group(2).upper()
         return out

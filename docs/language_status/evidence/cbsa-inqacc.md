@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-08T20:32:59Z, harness `46b93befaae92360c14f47e65d8f3e8594110545+uncommitted` |
-| inputs digest | `b7011fdbff4e66fbb83856f3bb196c56bffd58eaa3d61d0595325f00215fe362` |
+| proof | proven at 2026-12-09T01:41:13Z, harness `2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted` |
+| inputs digest | `8a9ecd79afe299fa0639ecb4827d8430b183c4713e3346e0d958a4d0287b6145` |
 | port | 2 files `79755803d19000ce` |
 | case | 3 files `efd54996573f9c4f` |
 | corpus | cics-banking-sample-application-cbsa @ `417334533178ab6e753cc64b0e0e5cf0b4952704` `7a4c86e6d6688f15` |
@@ -17,10 +17,10 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `8ca112619bacfa8a` |
 | runtime options | `150386a124b56e8e` (cics 5, db2 8, le 3): cics.program_definition.CONCURRENCY=THREADSAFE, cics.program_definition.EXECKEY=USER, cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS('SP,EDF') via the program's CBL card, db2.bind.ACTION=REPLACE, db2.bind.ISOLATION=UR, db2.ccsid.SQLCCSID=NO, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (CICS + SQL on the compile PARM / CBL cards), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `3fb9a52d3da63e71` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=OPT |
-| harness | 27 files `7ff115e108ade7ea` |
-| oracle | 60 files `bae6742cd156fa24` |
-| generator | 154 files `ef3bff2d344fab5e` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:a6c512871faa` (matches pin: True) |
+| harness | 27 files `9afe172d55506d40` |
+| oracle | 60 files `9debbd5ce5d60c89` |
+| generator | 154 files `d4861ef35cee8354` |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:9cdcf03fee55` (matches pin: True) |
 | written by | the det translator (no committed port) |
 
 ## Proof outputs

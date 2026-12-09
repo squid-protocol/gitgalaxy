@@ -196,15 +196,15 @@
 <text class="n" x="324" y="257">n=328 imports</text>
 <text class="n" x="324" y="269">repos 1 · files 361</text>
 </g>
-<g><title>crystal callee names: precision 88.5% of 1,036, recall 92.5% of 1,003 (raw 88.0% / 90.9%; 1 shapes without a verdict)</title>
+<g><title>crystal callee names: precision 88.3% of 1,040, recall 92.6% of 1,003 (raw 87.8% / 91.0%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="256.5">Precision</text>
 <rect class="track" x="472" y="249" width="110" height="8" rx="2"/>
-<rect x="472" y="249" width="97.3" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="257">88.5%*</text>
+<rect x="472" y="249" width="97.1" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="257">88.3%*</text>
 <text class="pr" x="426" y="268.5">Recall</text>
 <rect class="track" x="472" y="261" width="110" height="8" rx="2"/>
-<rect x="472" y="261" width="101.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="269">92.5%</text>
+<rect x="472" y="261" width="101.9" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="269">92.6%</text>
 <text class="n" x="630" y="257">n=1,003 calls</text>
 <text class="n" x="630" y="269">functions 393</text>
 </g>
@@ -560,15 +560,15 @@
 <text class="n" x="324" y="597">n=1,233 imports</text>
 <text class="n" x="324" y="609">repos 1 · files 635</text>
 </g>
-<g><title>groovy callee names: precision 99.9% of 787, recall 96.9% of 737</title>
+<g><title>groovy callee names: precision 99.9% of 788, recall 97.0% of 737</title>
 <text class="pr" x="426" y="596.5">Precision</text>
 <rect class="track" x="472" y="589" width="110" height="8" rx="2"/>
 <rect x="472" y="589" width="109.9" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="597">99.9%</text>
 <text class="pr" x="426" y="608.5">Recall</text>
 <rect class="track" x="472" y="601" width="110" height="8" rx="2"/>
-<rect x="472" y="601" width="106.6" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="609">96.9%</text>
+<rect x="472" y="601" width="106.7" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="609">97.0%</text>
 <text class="n" x="630" y="597">n=737 calls</text>
 <text class="n" x="630" y="609">functions 355</text>
 </g>
@@ -1128,15 +1128,15 @@
 <text class="n" x="324" y="1141">n=84 imports</text>
 <text class="n" x="324" y="1153">repos 1 · files 264</text>
 </g>
-<g><title>powershell callee names: precision 98.3% of 2,722, recall 96.9% of 2,747</title>
+<g><title>powershell callee names: precision 98.3% of 2,725, recall 97.0% of 2,747</title>
 <text class="pr" x="426" y="1140.5">Precision</text>
 <rect class="track" x="472" y="1133" width="110" height="8" rx="2"/>
 <rect x="472" y="1133" width="108.1" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="1141">98.3%</text>
 <text class="pr" x="426" y="1152.5">Recall</text>
 <rect class="track" x="472" y="1145" width="110" height="8" rx="2"/>
-<rect x="472" y="1145" width="106.6" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1153">96.9%</text>
+<rect x="472" y="1145" width="106.7" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1153">97.0%</text>
 <text class="n" x="630" y="1141">n=2,747 calls</text>
 <text class="n" x="630" y="1153">functions 492</text>
 </g>
@@ -1277,11 +1277,11 @@
 <text class="n" x="324" y="1277">n=814 imports</text>
 <text class="n" x="324" y="1289">repos 2 · files 173</text>
 </g>
-<g><title>rust callee names: precision 99.9% of 7,849, recall 100.0% of 7,570</title>
+<g><title>rust callee names: precision 100.0% of 7,842, recall 100.0% of 7,570</title>
 <text class="pr" x="426" y="1276.5">Precision</text>
 <rect class="track" x="472" y="1269" width="110" height="8" rx="2"/>
-<rect x="472" y="1269" width="109.9" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1277">99.9%</text>
+<rect x="472" y="1269" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1277">100.0%</text>
 <text class="pr" x="426" y="1288.5">Recall</text>
 <rect class="track" x="472" y="1281" width="110" height="8" rx="2"/>
 <rect x="472" y="1281" width="110.0" height="8" rx="2" fill="#eda100"/>
@@ -1325,15 +1325,15 @@
 <text class="n" x="324" y="1311">n=529 imports</text>
 <text class="n" x="324" y="1323">repos 1 · files 234</text>
 </g>
-<g><title>scala callee names: precision 98.9% of 3,506, recall 99.9% of 3,466 (raw 98.8% / 99.9%; 3 shapes without a verdict)</title>
+<g><title>scala callee names: precision 98.9% of 3,507, recall 100.0% of 3,466 (raw 98.8% / 100.0%; 3 shapes without a verdict)</title>
 <text class="pr" x="426" y="1310.5">Precision</text>
 <rect class="track" x="472" y="1303" width="110" height="8" rx="2"/>
 <rect x="472" y="1303" width="108.8" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="587" y="1311">98.9%*</text>
 <text class="pr" x="426" y="1322.5">Recall</text>
 <rect class="track" x="472" y="1315" width="110" height="8" rx="2"/>
-<rect x="472" y="1315" width="109.9" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="1323">99.9%</text>
+<rect x="472" y="1315" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="1323">100.0%</text>
 <text class="n" x="630" y="1311">n=3,466 calls</text>
 <text class="n" x="630" y="1323">functions 575</text>
 </g>
@@ -1577,11 +1577,11 @@
 <text class="n" x="324" y="1549">n=1,011 imports</text>
 <text class="n" x="324" y="1561">repos 1 · files 514</text>
 </g>
-<g><title>typescript callee names: precision 99.8% of 27,516, recall 99.8% of 27,530</title>
+<g><title>typescript callee names: precision 99.9% of 27,488, recall 99.8% of 27,530</title>
 <text class="pr" x="426" y="1548.5">Precision</text>
 <rect class="track" x="472" y="1541" width="110" height="8" rx="2"/>
-<rect x="472" y="1541" width="109.8" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="1549">99.8%</text>
+<rect x="472" y="1541" width="109.9" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="1549">99.9%</text>
 <text class="pr" x="426" y="1560.5">Recall</text>
 <rect class="track" x="472" y="1553" width="110" height="8" rx="2"/>
 <rect x="472" y="1553" width="109.8" height="8" rx="2" fill="#eda100"/>

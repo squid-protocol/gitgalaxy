@@ -18,8 +18,21 @@
   "sysid": "HCAZ",
   "why": "a deployment fact: HCAZERRS ASSIGNs SYSID into the message it writes; the corpus names no region"
  },
- "programs": [],
- "notes": "The example-health-apis medication REST wrapper HCMRESTW, started with a channel (no COMMAREA): GET CONTAINER DFHHTTPMETHOD picks GET, PUT or POST, and the DFHWS-URIMAPPATH, DFHWS-URI-QUERY, DFHWS-URI-RESID and DFHWS-DATA containers carry the request. The scenarios are the paths that end before any LINK of HCM1BI01 / HCM1BA01 / HCM1BU01 or a PUT of DFHWS-DATA / DFHRESPONSE: a LINK to a program the case does not run refuses the case, HCM1BU01 is not in the estate, and a PUT of a DFH container other than DFHREQUEST / DFH-BODY / DFH-DATA is refused by name (X42). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived. DISPLAY output is not compared (sysout false): the Java side of a CICS run of an estate with no batch package writes it to stdout, not to the task's .sysout file (P128).",
+ "programs": [
+  {
+   "program": "HCM1BI01",
+   "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1BI01.cbl"
+  },
+  {
+   "program": "HCIMDB01",
+   "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIMDB01.cbl"
+  },
+  {
+   "program": "HCAZERRS",
+   "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl"
+  }
+ ],
+ "notes": "The example-health-apis medication REST wrapper HCMRESTW, started with a channel (no COMMAREA): GET CONTAINER DFHHTTPMETHOD picks GET, PUT or POST, and the DFHWS-URIMAPPATH, DFHWS-URI-QUERY, DFHWS-URI-RESID and DFHWS-DATA containers carry the request. The scenarios are the abend paths and a GET of a patient without a medication (one with a medication row is listed in bounds_refused, never proven) through HCM1BI01 / HCIMDB01 against the seeded Db2 tables; the POST and PUT paths past their body check stay open: HCM1BA01 and HCM1BU01 are not in the estate (#9631). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived. DISPLAY output is not compared (sysout false): the Java side of a CICS run of an estate with no batch package writes it to stdout, not to the task's .sysout file (P128).",
  "scenarios": [
   {
    "name": "unsupported-method",
@@ -105,7 +118,58 @@
     }
    },
    "why": "PUT without DFHWS-DATA: PUT-DATA runs GET-RESID, then GET-REQUEST-ROOT-DATA is not NORMAL, GENERIC-ABEND ERRS (before the LINK of the update program the estate does not hold)"
+  },
+  {
+   "name": "get-found",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcm/medication/*medication"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000003"
+     }
+    }
+   },
+   "why": "GET of patient 3, who holds one seeded MEDICATION row: GET-RESID, LINK HCM1BI01 (LENGTH 32500 over the working-storage COMMAREA, X80) reads the row, but its store is past the ODO count; refused by name (bounds_refused), never proven"
+  },
+  {
+   "name": "get-no-medication",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcm/medication/*medication"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000001"
+     }
+    }
+   },
+   "why": "GET of patient 1, no MEDICATION row: CA-NUM-MEDICATIONS stays 0, the loop is skipped, the response is still written"
   }
  ],
- "sysout": false
+ "sysout": false,
+ "db2": {
+  "ddl": [
+   "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl"
+  ],
+  "seed": "@case/seed.sql",
+  "qualifier": "HCZMSA1",
+  "compare": [
+   "HCZMSA1.MEDICATION"
+  ]
+ },
+ "bounds_refused": {
+  "get-found": "patient 3 has one MEDICATION row: HCIMDB01's LOAD-COMMAREA stores entry 1 while the caller's CA-NUM-MEDICATIONS is 0 (HCMRESTW passes HCM1BI01 a working-storage area with the ODO count at 0, line 177, and no input sets it), a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8); refused by name, never proven"
+ }
 }

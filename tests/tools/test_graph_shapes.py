@@ -1916,6 +1916,7 @@ def test_crystal_load_words_that_load_nothing_have_no_import_shape():
 
 CALL_FIXTURES = {
     "hcl": b'module "a" {\n  source = "./a"\n}\n',  # no calls: the source of a module block stands in
+    "cobol": b"       CALL 'a'.\n",
     "nim": b"proc r() =\n  a(1)\n  b.c(2)\n  d 3\n  g(1).h(2)\n  i(\n    5)\n",
     "ada": b"package body P is\n  procedure R is\n  begin\n    A;\n    B (1);\n    Q.C;\n    X := E (3) + Q.F (4);\n    G (1,\n      2);\n  end R;\nend P;\n",
     "matlab": b"function f(o)\n  a(1);\n  o.b(2);\n  p.q.c(3);\n  d(1).e(2);\n  g = @(t) h(t);\n  j(1, ...\n    2);\nend\n",

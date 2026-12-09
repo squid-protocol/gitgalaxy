@@ -5158,6 +5158,96 @@ def _ada_reason(word: str, node: Any, ancestors: list[Any]) -> str:
     return "a generic formal or other `with` form: no unit is loaded"
 
 
+# ------------------------------------------------------------------------------------------------ hcl
+
+_HCL_LOADS = frozenset({"module"})  # the only import: a top-level `module` block's `source` (calls are unsupported)
+
+
+def _hcl_module_source(block: Any) -> tuple[Any | None, set[str]]:
+    """(the `source` attribute of a module block, the features of how it is placed), or (None, {})."""
+    body = next((c for c in block.named_children if c.type == "body"), None)
+    if body is None:
+        return None, set()
+    features: set[str] = set()
+    for attr in body.named_children:
+        if attr.type != "attribute":
+            features.add("after-block")
+            continue
+        if _text(attr.named_children[0]) == "source":
+            return attr, features
+        value = attr.named_children[-1]
+        features.add("after-nested" if any(n.type == "object" for n, _a in _walk(value)) else "after-attrs")
+    return None, set()
+
+
+def _hcl_literal(attr: Any) -> tuple[str | None, bool]:
+    """(the literal text of a `source` value or None, whether it holds an interpolation or is a heredoc)."""
+    holes = False
+    parts: list[str] = []
+    for node, _ancestors in _walk(attr.named_children[-1]):
+        if node.type in ("template_interpolation", "template_directive", "heredoc_template"):
+            holes = True
+        elif node.type == "template_literal":
+            parts.append(_text(node))
+    return ("".join(parts) if parts else None), holes
+
+
+def _hcl_kind(token: str) -> str:
+    """How a module source is spelled: the engine draws edges only for the path forms."""
+    if token in (".", ".."):
+        return "dot"
+    if token.startswith("./"):
+        return "local"
+    if token.startswith("../"):
+        return "parent"
+    if token.startswith(("git::", "git@", "hg::")):
+        return "git"
+    if token.startswith(("github.com/", "bitbucket.org/")):
+        return "host"
+    if token.startswith(("http://", "https://")) or "::" in token:
+        return "url"
+    return "registry"
+
+
+def hcl_shapes(source: bytes) -> list[Shape]:
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "hcl")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if node.type != "block" or len(ancestors) != 2 or ancestors[0].type != "config_file":
+            continue  # a module call is a top-level block
+        if not node.named_children or _text(node.named_children[0]) != "module":
+            continue
+        attr, features = _hcl_module_source(node)
+        if attr is None:
+            continue
+        token, holes = _hcl_literal(attr)
+        if holes:
+            features.add("interpolated")
+        if token is None:
+            continue
+        if not holes:
+            features.add(_hcl_kind(token))
+        shapes.append(
+            Shape(_key("import", "module", features), import_shape(token), attr.start_point[0] + 1, anchor=_span(node))
+        )
+    return shapes
+
+
+def _hcl_reason(node: Any, ancestors: list[Any]) -> str:
+    """Why an HCL `module` word heads no import, or UNSEEN."""
+    parent = ancestors[-1]
+    if len(ancestors) != 3:
+        return "a module block nested in another block: no module is called"
+    body = next((c for c in parent.named_children if c.type == "body"), None)
+    if body is None or not any(
+        a.type == "attribute" and _text(a.named_children[0]) == "source" for a in body.named_children
+    ):
+        return "a module block with no `source`: nothing is named"
+    return "UNSEEN"
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -5199,6 +5289,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "crystal": ((".cr",), crystal_shapes),
     "matlab": ((".m",), matlab_shapes),
     "ada": ((".adb", ".ads", ".ada"), ada_shapes),
+    "hcl": ((".tf", ".tfvars", ".hcl"), hcl_shapes),
 }
 
 
@@ -5342,6 +5433,7 @@ _HEAD_WORDS = {
     "fsharp": _FS_HEAD_WORDS,  # the anonymous `open` leaf
     "r": _R_LOADS,  # `@` is a slot access, never a decorator
     "groovy": _GV_LOADS,  # `@Annotation` is no import
+    "hcl": _HCL_LOADS,  # a `module` identifier; `@` is no HCL token
     "ada": _ADA_LOADS,  # `@` is no Ada token
     "matlab": _MAT_LOADS,  # `@` is a function handle, never a decorator
     "crystal": _CR_LOADS,  # `@[Annotation]` is metadata, never a decorator here
@@ -5388,6 +5480,10 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         if lang == "haskell":  # the keyword leaf only: the declaration node has the same type name
             if not node.is_named and node.type in words:
                 found.append((node.type, node, ancestors))
+            continue
+        if lang == "hcl":  # the identifier that heads a block: `module` as an attribute or a traversal is no block
+            if node.type == "identifier" and _text(node) in words and ancestors[-1].type == "block":
+                found.append((_text(node), node, ancestors))
             continue
         if lang == "ada":  # the keyword leaf only: `with` also heads an aspect, a type extension and a generic formal
             if not node.is_named and node.type in words:
@@ -5609,6 +5705,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _gv_reason(word, node, ancestors)
     if lang == "ada":
         return _ada_reason(word, node, ancestors)
+    if lang == "hcl":
+        return _hcl_reason(node, ancestors)
     if lang == "matlab":
         return _mat_reason(node, ancestors)
     if lang == "crystal":

@@ -945,8 +945,7 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
         "(`tests/tools/job_class.py`, #10208). **The rungs are cumulative** like L0-L5: a job is at S2 only if it is also",
         f"wired at S1 (owner ruling 2026-12-07). Source: {source}.",
         "",
-        "| Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) "
-        "| S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |",
+        "| Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |",  # fmt: skip
         "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     ahead: list[str] = []

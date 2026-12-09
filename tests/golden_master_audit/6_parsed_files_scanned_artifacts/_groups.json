@@ -14664,11 +14664,11 @@
         "Instability Exposure": "40.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "3.48%",
-        "Tech Debt Exposure": "4.31%",
+        "Tech Debt Exposure": "4.84%",
         "Testing Exposure": "48.46%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1698.06,
+      "Directory Group Magnitude": 1704.16,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "20.0%",
         "file_cluster_0": "20.0%",

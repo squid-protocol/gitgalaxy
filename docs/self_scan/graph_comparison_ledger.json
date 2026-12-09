@@ -7052,7 +7052,7 @@
       "status": "validated",
       "still_reproduces": false,
       "symbol_type": "import",
-      "verdict": "Tree-sitter right (correcting #3799): BsonWriterTests.cs, XmlNodeConverterTest.cs, and 100+ test files inherit or declare `using Newtonsoft.Json.Utilities.LinqBridge;` under `#if NET20`, and tree-sitter DOES read `#if NET20` \u2014 it returns an empty target set because `LinqBridge.cs` declares `namespace Newtonsoft.Json.Utilities.LinqBridge` (containing `ExtensionAttribute`, `Enumerable`, `Func<...>`, `Action<...>`, `Tuple<...>`), not a type `LinqBridge`. Per Import Contract C7, a whole-namespace `using` draws no file edge; fixed by C# namespace + type declaration resolution (no longer reproduces)."
+      "verdict": "Tree-sitter right (correcting #3799): BsonWriterTests.cs, XmlNodeConverterTest.cs, and 100+ test files inherit or declare `using Newtonsoft.Json.Utilities.LinqBridge;` under `#if NET20`, and tree-sitter DOES read `#if NET20` — it returns an empty target set because `LinqBridge.cs` declares `namespace Newtonsoft.Json.Utilities.LinqBridge` (containing `ExtensionAttribute`, `Enumerable`, `Func<...>`, `Action<...>`, `Tuple<...>`), not a type `LinqBridge`. Per Import Contract C7, a whole-namespace `using` draws no file edge; fixed by C# namespace + type declaration resolution (no longer reproduces)."
     },
     "css/import/capture-none-in-file/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -32872,7 +32872,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -32902,7 +32902,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -32966,7 +32966,7 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -32998,7 +32998,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33030,31 +33030,23 @@
       "investigated_at": "2026-10-24T08:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
-      "last_seen_count": 6,
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_seen_count": 4,
       "last_seen_examples": [
         {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "traverse -> of",
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> reduce",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 691
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "sequence -> of",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 717
+            "tree_sitter": 1628
           }
         },
         {
           "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> head",
+          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> isLeft",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1641
+            "tree_sitter": 1631
           }
         },
         {
@@ -33067,10 +33059,10 @@
         },
         {
           "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> reduce",
+          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> head",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1628
+            "tree_sitter": 1641
           }
         }
       ],
@@ -33094,7 +33086,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -33140,7 +33132,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33170,7 +33162,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -33224,7 +33216,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -33288,47 +33280,47 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
-      "last_seen_count": 34,
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_seen_count": 26,
       "last_seen_examples": [
         {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "traverse -> map",
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "taskify -> concat",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 691
+            "tree_sitter": 1488
           }
         },
         {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "traverse -> f",
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "taskify -> apply",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 691
+            "tree_sitter": 1488
           }
         },
         {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "traverse -> left",
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> map",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 691
+            "tree_sitter": 1641
           }
         },
         {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "traverse -> isLeft",
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> then",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 691
+            "tree_sitter": 1630
           }
         },
         {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "sequence -> map",
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> f",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 717
+            "tree_sitter": 1633
           }
         }
       ],
@@ -33350,7 +33342,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -33412,22 +33404,22 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 5,
       "last_seen_examples": [
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTypeChecker -> parseIsolatedEntityName",
-          "readings": {
-            "gitgalaxy": 2447,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "typescript/typescript_compiler/checker.ts",
           "name": "createTypeChecker -> get",
           "readings": {
             "gitgalaxy": 2428,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createTypeChecker -> getLocalJsxNamespace",
+          "readings": {
+            "gitgalaxy": 2460,
             "tree_sitter": null
           }
         },
@@ -33441,9 +33433,9 @@
         },
         {
           "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTypeChecker -> getLocalJsxNamespace",
+          "name": "createTypeChecker -> parseIsolatedEntityName",
           "readings": {
-            "gitgalaxy": 2460,
+            "gitgalaxy": 2447,
             "tree_sitter": null
           }
         },
@@ -33474,7 +33466,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -33528,7 +33520,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -33574,7 +33566,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33606,7 +33598,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33638,7 +33630,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33668,7 +33660,7 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -33730,7 +33722,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33760,7 +33752,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -33822,7 +33814,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33852,7 +33844,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -33914,7 +33906,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T10:44:37Z",
+      "last_reconciled_at": "2026-12-09T11:31:45Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -33951,7 +33943,7 @@
         },
         {
           "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "cbResolver -> apply",
+          "name": "cbResolver -> concat",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null

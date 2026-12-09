@@ -4654,3 +4654,19 @@ Import and decorator tokens with no shape: 9932.
 | 16 | `with/extension_aggregate` | a generic formal or other `with` form: no unit is loaded |
 | 12 | `with/raise_expression` | a generic formal or other `with` form: no unit is loaded |
 | 6 | `with/formal_package_declaration` | a generic formal or other `with` form: no unit is loaded |
+
+## hcl
+
+Source: `language-crucible@v1.9.0`, `terraform-aws-modules/terraform-aws-eks@91b8a8d944e3cf169483108acd12d5b1e47856f7` (120 files).
+
+3 shapes, 0 uncovered; 118 of 118 occurrences (100.0%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 88 | 0 | 88 | `import:module+parent` | relative-path | IMP-HCL-002 |
+| 27 | 0 | 27 | `import:module+registry` | path-with-dirs | IMP-HCL-004 |
+| 3 | 0 | 3 | `import:module+local` | relative-path | IMP-HCL-001, IMP-HCL-008 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.

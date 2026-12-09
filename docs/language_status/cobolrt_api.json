@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 149, "types_public": 113, "members": 1363, "members_public": 873, "members_internal": 490},
+  "summary": {"types": 149, "types_public": 113, "members": 1365, "members_public": 873, "members_internal": 492},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -1547,6 +1547,8 @@
       {"id": "cobolrt.mq.QueueManager.<init>(Path,Sink,String,String)", "kind": "constructor", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.mq.QueueManager.end()", "kind": "method", "returns": "Map<String, List<String>>", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "cobolrt.mq.QueueManager.mqclose(Ref,Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.mq.QueueManager.mqconn(Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.mq.QueueManager.mqdisc(Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.QueueManager.mqget(Ref,Ref,Ref,Ref,Ref,Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.QueueManager.mqopen(Ref,Ref,Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.mq.QueueManager.mqput(Ref,Ref,Ref,Ref,Ref,Ref,Ref,Ref)", "kind": "method", "returns": "void", "visibility": "internal", "evidence": ["harness"]},

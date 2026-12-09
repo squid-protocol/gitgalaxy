@@ -30,5 +30,5 @@ Other open subject milestones keep their subject: Eagle Eye (structure-signal ac
 2. A live **campaign** milestone (currently Training Montage 2, #33, Blind Draw 2 prep) takes an issue only when the owner's focus names it. Still add the `area:` label, so the issue shows up in the subject's full history.
 3. **Gap Atlas** (#30) is the last resort: use it only for a frontier issue no subject milestone fits.
 4. Never file into a closed milestone.
-5. Each subject milestone's description links to its `area:` label search ("Full history"). Closed issues from before 2026-12-09 keep their old milestone and carry the `area:` label instead.
+5. Closed issues from before 2026-12-09 were folded into these milestones (2026-12-09) so the progress bar counts them. Issues in a milestone still open at the time (Training Montage 2, Blind Playthrough 1, Night Shift) kept that milestone and carry only the `area:` label. The "Full history" link in each description is the `area:` label search, which covers both.
 6. Renaming a milestone means updating the verbatim citations (see `.claude/agents/issue-triage.md` step 5).

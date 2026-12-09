@@ -84,14 +84,14 @@
       {
         "doc": 100.0,
         "path": "python/fastapi/fastapi/exceptions.py",
-        "pr": 5.437,
-        "score": 543.7
+        "pr": 5.436,
+        "score": 543.6
       },
       {
         "doc": 100.0,
         "path": "rust/tokio/lib.rs",
-        "pr": 5.092,
-        "score": 509.2
+        "pr": 5.091,
+        "score": 509.1
       },
       {
         "doc": 100.0,

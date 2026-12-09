@@ -230,6 +230,8 @@ not echoed, an overridden DD shows as `+/`); a substituted statement past column
 default; a PROC statement parameter that no statement references gave `IEF657I SYMBOL NOT DEFINED IN PROCEDURE` in every trial (not
 isolated further: the scenarios reference all of theirs).
 
+The forged Spring Batch job is checked against every `resolve` and `flow` entry of the same `scenarios.json` by `tests/cobol_mainframe/test_jcl_forged_job_proc.py`: each either agrees or is refused by name (`RESOLVE_REFUSED`, pinned in `test_jcl_forged_job_proc_refusals_4891.py` and `test_jcl_forged_job_proc_refused_answers_4891.py`; `test_jcl_proc_case.py` runs the case itself).
+
 ## Probe run (#8414): data flow
 
 `probe.py flow --printer FILE` runs the six `tests/equivalence/jcl/dataflow` scenarios (concatenation, `&&` temporaries with

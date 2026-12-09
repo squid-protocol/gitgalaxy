@@ -509,6 +509,19 @@ javac half is not:
   kept classes with a fresh compile byte for byte. It saves the ~10 s only where the whole project is unchanged (a
   re-run of one case's port); two cases still compile their differing ports, and the partial reuse is not done.
 
+**A two-case batch, measured with the project and class caches in place (2026-12-09, #8599).** `det_mutation.py run
+cbsa-updcust cbsa-inqcust --sample 10 --seed 1 --jobs 2`, nyx, load about 1, n=1. Translating both (239 scenarios) is
+one `det_port.py run --translate-only` call and the estate scan is the once-per-corpus `equivalence_cache.refactor`, so
+neither repeats per case. The two baseline proofs (47 s and 28 s wall) each spent `java_javac` 12.0 / 12.2 s,
+`java_direct` 8.6 / 8.6 s (two runs), `cobol_cics` 1.7 / 2.1 s and `java_generate` 0.2 / 0.2 s (a hit on the entry the
+first case built). So what a batch still repeats per case is javac of the whole project (the class cache cannot hit:
+each case's three services differ) and two `java_direct` JVM starts, about 20 of ~28 s. Sharing the baseline proof
+across cases is therefore not a driver change: it needs `equivalence.py run` to judge several cases from one build
+(a harness change, which stales proof records) or javac of only the files that differ, which needs the equal-output
+proof above. Neither was built and no default moved, so no `compare` gate applied. The checklist line stays open for
+that harness form. (The run was cut at 10 min by the tool's limit during INQCUST's mutants; the figures above are the
+baselines' own `phases.json`.)
+
 ## Scores
 
 After #4056 (SYSOUT compared) and #4053 (SEND MAP attributes compared), on 2026-10-01:

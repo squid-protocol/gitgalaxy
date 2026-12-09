@@ -1169,7 +1169,8 @@ def run_maven(project: Path, work: Path, inputs: Path, env: dict[str, str] | Non
     props = f"{jvm_args(env or environment('default'))} {props}".strip()
     shell = dict(os.environ, JAVA_HOME=jtm._jdk(17))
     shell["PATH"] = str(Path(shell["JAVA_HOME"]) / "bin") + os.pathsep + shell["PATH"]
-    argline = f"{JVM_SHORT_RUN_FLAGS} -Dequivalence.in={inputs} -Dequivalence.out={out} -Dequivalence.datasets={datasets} {props}"  # fmt: skip
+    telemetry_arg = f"-Dcobolrt.telemetry.dump={out / 'RUNTIME-RULES'}" if session is None else ""
+    argline = f"{JVM_SHORT_RUN_FLAGS} -Dequivalence.in={inputs} -Dequivalence.out={out} -Dequivalence.datasets={datasets} {telemetry_arg} {props}".strip()  # fmt: skip
     maven_argline = (
         f"{JVM_UTF8_FLAGS} {argline}"  # #5161: surefire's fork names its charset; an env's own file.encoding follows
     )

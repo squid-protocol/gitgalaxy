@@ -78,3 +78,19 @@ def test_prtcatbl_edit_mask_is_modelled_since_10564():
     assert outrec[-2:] == (dfsort.Edit(18, 11, "TTTTTTTTT.TT"), dfsort.Fill(9, False))
     with pytest.raises(dfsort.Refused, match="only a pattern of T digit places"):
         dfsort.parse(sysin.replace("TTTTTTTTT.TT", "IIIIIIIII.TT"), symnames)
+
+
+def test_prtcatbl_outrec_builds_41_bytes_against_sortout_lrecl_40():
+    # Precondition for leaving PRTCATBL without a job case: app/jcl/PRTCATBL.jcl's SORTOUT DD says LRECL=40, and the
+    # OUTREC as written builds 11+1+2+1+4+1+12+9 = 41. ICE043A reason 9 (F4) is the OUTREC *shorter* than LRECL case;
+    # no IBM result is cited for a longer one, so no `ibm_stops` declaration or proof is written. If this test fails,
+    # the model's build length moved: re-read the blocker (P138) before touching the case.
+    symnames = "TRANCAT-ACCT-ID,1,11,ZD\nTRANCAT-TYPE-CD,12,2,CH\nTRANCAT-CD,14,4,ZD\nTRAN-CAT-BAL,18,11,ZD\n"
+    sysin = (
+        " SORT FIELDS=(TRANCAT-ACCT-ID,A,TRANCAT-TYPE-CD,A,TRANCAT-CD,A)\n"
+        " OUTREC FIELDS=(TRANCAT-ACCT-ID,X,TRANCAT-TYPE-CD,X,TRANCAT-CD,X,\n"
+        "   TRAN-CAT-BAL,EDIT=(TTTTTTTTT.TT),9X)\n"
+    )
+    outrec = dfsort.parse(sysin, symnames).outrec
+    sortout_lrecl = 40
+    assert sum(dfsort._out_len(item) for item in outrec) == 41 > sortout_lrecl

@@ -2087,7 +2087,7 @@
       "fixed_by": null,
       "refused_by_name": true,
       "new_class": false,
-      "summary": "CardDemo PRTCATBL has no job case (#10497 batch). Its SORT step's OUTREC converts a ZD balance with EDIT=(TTTTTTTTT.TT), which det/dfsort.py models since #10564 (ZD EDIT=(T.. pattern), no case yet). The OUTREC fields as written also build 41 bytes against SORTOUT LRECL=40; what DFSORT does then needs an IBM citation (register F4) before any case."
+      "summary": "CardDemo PRTCATBL has no job case (#10497 batch). The EDIT=(TTTTTTTTT.TT) mask is modelled (det/dfsort.py, #10564), so it no longer blocks. What does: the OUTREC builds 41 bytes against SORTOUT LRECL=40 (pinned in test_job_case_utilities_10497.py), and the only cited IBM rule (ICE043A reason 9, register F4) is an OUTREC shorter than the LRECL. No IBM citation for a longer OUTREC, so no case is written."
     },
     {
       "id": "P139",

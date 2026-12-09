@@ -82,6 +82,7 @@ from gitgalaxy.core.spatial_correlation import (
     correlate_signals as _correlate_signals_impl,
 )
 from gitgalaxy.core.template_holes import import_view
+from gitgalaxy.core.ts_call_spellings import read_typed_calls
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import (
     COMPILED_HANDSHAKE_REGISTRY,
@@ -15461,6 +15462,8 @@ class StructuralExtractor:
             # #10123: ruby / crystal literal text the shield would read as code is blanked first
             text = template_holes.blank_literal_text(text, self.primary_lang_id)
             text = template_holes.expose_string_holes(text, self.primary_lang_id)
+        if self._call_lang() == "typescript":  # #10128: `f<A | B>(` and `(x as T)(` call `f` and `x`
+            text = read_typed_calls(text)
         # #6770: dead branches (`#if 0`, `#if defined(X)` of a toggle nothing defines) are no calls. Blanked BEFORE the
         # shield, which reads every directive line as a comment and drops it.
         unset = _C_REPO_UNSET_TOGGLES if self.primary_lang_id in _UNSET_TOGGLE_LANGS else frozenset()

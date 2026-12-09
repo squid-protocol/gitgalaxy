@@ -220572,7 +220572,8 @@
           "right"
         ],
         "chainTaskOptionKW@408": [
-          "flatMap"
+          "flatMap",
+          "fromTaskOptionK"
         ],
         "filter@758": [
           "pipe",
@@ -220670,6 +220671,7 @@
         ],
         "traverseReadonlyNonEmptyArrayWithIndexSeq@1624": [
           "tail",
+          "reduce",
           "then",
           "isLeft",
           "f",
@@ -221308,7 +221310,8 @@
           "resolve",
           "assert",
           "then",
-          "_eventListener"
+          "_eventListener",
+          "emit"
         ],
         "_onMessage@77": [
           "_onMessage",
@@ -225697,6 +225700,7 @@
           "isOmittedExpression"
         ],
         "checkGrammarNamedImportsOrExports@53615": [
+          "forEach",
           "grammarErrorOnFirstToken"
         ],
         "checkGrammarNumericLiteral@53529": [
@@ -227440,6 +227444,7 @@
         "checkTypeForDuplicateIndexSignatures@42380": [
           "getSymbolOfDeclaration",
           "getIndexSymbol",
+          "Map",
           "isIndexSignatureDeclaration",
           "forEachType",
           "getTypeFromTypeNode",
@@ -228295,6 +228300,7 @@
           "setEmitFlags",
           "createIdentifier",
           "setIdentifierTypeArguments",
+          "createNodeArray",
           "fail",
           "createQualifiedName"
         ],
@@ -228474,6 +228480,7 @@
           "setEmitFlags",
           "createIdentifier",
           "setIdentifierTypeArguments",
+          "createNodeArray",
           "createQualifiedName"
         ],
         "createErasedSignature@16606": [
@@ -228499,6 +228506,7 @@
           "setEmitFlags",
           "createIdentifier",
           "setIdentifierTypeArguments",
+          "createNodeArray",
           "createPropertyAccessExpression",
           "substring",
           "stripQuotes",
@@ -248166,6 +248174,7 @@
           "getNodePos",
           "nextToken",
           "token",
+          "parseTokenNode",
           "parseLiteralLikeNode",
           "finishNode",
           "createPrefixUnaryExpression",
@@ -248175,6 +248184,7 @@
           "getNodePos",
           "parseExpected",
           "token",
+          "parseTokenNode",
           "parseMappedTypeParameter",
           "parseOptional",
           "parseType",

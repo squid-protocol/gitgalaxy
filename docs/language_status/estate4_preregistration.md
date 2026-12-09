@@ -48,6 +48,29 @@ Amendment 2). Either could be quoted after the data was in. From 2026-11-19:
 - **Enforced:** `trial.py start` refuses without `--forecast FIGURE=LOW-HIGH` for all four figures; `trial.py check`
   fails a trial with no forecast, with two, or with one not made over its declared eligible set.
 
+## Amendment 5 (2026-12-09, #10651, before the Blind 2 draw): three comparison legs, registered up front
+
+Made before any Blind 2 target is drawn, so it amends this registration. The legs are recorded in the trial's frozen
+`system.legs` (`tests/cobol_mainframe/trials.json`); `legs_hash` covers the declaration plus the legs, so a leg changed
+after the draw fails `trial.py check`.
+
+- **Three legs, each meeting the drawn estate for the first time:** `det` (the deterministic port, no prompt),
+  `scaffold` (a model given our full port ticket: rules, verified facts, worklist, runtime helpers) and `bare`
+  (the same model given the COBOL source, the class to fill and the classes it imports: `port_runner --prompt bare`).
+- **Why `bare` still gets the API classes:** the harness cannot run a port that does not compile against them. The
+  `bare` leg therefore measures a model without our ticket knowledge, not a model without the runtime's API.
+- **Samples:** `det` 1 (deterministic); each model leg 3. The chart reports the spread across samples.
+- **Model settings:** one model, its exact version recorded per leg; `max_tokens` at least 64000 with streaming (the
+  2026-12-09 rehearsal's two cut-offs both stopped at `max_tokens` 32000); effort left at the model default and
+  recorded as such.
+- **Forecast:** one `first_try_proof` range per leg (`forecast.legs`), alongside the trial's per-figure forecast.
+- **Refusals:** `trial.py run --leg X --sample N` refuses a leg or sample the trial did not register, and `--backend`
+  on a trial that registered legs.
+- **Still to do before the draw (recorded here, not done by this amendment):** two independent design reviews (Gemini
+  and Claude) reconciled in a dated amendment; the `count_tokens` price check with the owner's approval of the spend;
+  streaming in `port_runner`'s anthropic backend; closing #10645.
+- No claim about z/OS; trial-001 and its figures are unchanged.
+
 ## Amendment 3 (owner, 2026-11-08): the proof phase on the first blind estate
 
 The owner's exception to rule 2 (`.claude/rules/mainframe-evidence-policy.md`: no cases on an estate that is not

@@ -341,7 +341,7 @@ _JS_BEFORE_QUOTE = _JS_REGEX_KEYWORDS | frozenset(
 )
 # #10124: `new Worker(new URL(...` and `importScripts(` are loads too.
 _JS_IMPORT_WORD = re.compile(
-    r"(?<![\w$./@-])(?:import|export|from|require|importScripts|(?:Shared)?Worker)(?![\w$./-])"
+    r"(?<![\w$./@-])(?:import|export|from|require|createRequire|importScripts|(?:Shared)?Worker)(?![\w$./-])"
 )
 # #10124: the test framework's loaders (`jest.requireActual(`, `vi.importActual(`) are loads too.
 _JS_IMPORT_WORD = re.compile(
@@ -417,7 +417,9 @@ def blank_import_text(text: str) -> str:
     """`text` (JS / TS, comments already removed) as the import scans read it: a literal that spells an import
     statement or a loader call is blanked, offsets and lines kept (#10124). Every other literal stays, because the
     module specifiers are literals."""
-    if not any(word in text for word in ("import", "export", "from", "require", "importScripts", "Worker")):
+    if not any(
+        word in text for word in ("import", "export", "from", "require", "createRequire", "importScripts", "Worker")
+    ):
         return text
     out: list[str] = []
     copied = 0

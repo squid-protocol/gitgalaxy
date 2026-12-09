@@ -13,7 +13,13 @@ from typing import Any
 from gitgalaxy.standards.language_standards import _lazy_re as re  # #3914: compiled on first use
 from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
 
-from .._shared_patterns import CALLS_OUT_RUBY, GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT, commented_keyword_statement
+from .._shared_patterns import (
+    CALLS_OUT_RUBY,
+    GLOBAL_FRAGILE_DEBT,
+    GLOBAL_PLANNED_DEBT,
+    commented_keyword_statement,
+    ruby_blank_loop_do,
+)
 
 _NAME = r"[^\W\d][" + ID_CONTINUE + r"]*"
 _PATH = _NAME + r"(?:::" + _NAME + r")*"
@@ -39,7 +45,8 @@ _GENERIC_RECEIVER = re.compile(
 def crystal_blank_generic_args(text: str) -> str:
     """Crystal's `_calls_out_rewrite` (#10123): same-length blanking of a generic receiver's `(...)` type arguments, the
     name moved to the end so it still touches the `.` or `::` after it."""
-    return _GENERIC_RECEIVER.sub(lambda m: " " * (len(m.group(0)) - len(m.group(1))) + m.group(1), text)
+    text = _GENERIC_RECEIVER.sub(lambda m: " " * (len(m.group(0)) - len(m.group(1))) + m.group(1), text)
+    return ruby_blank_loop_do(text)  # #10123: `while a && b do`, the header's own `do`
 
 
 # A method name: an identifier with an optional `=` / `?` / `!`, or an operator method (`def [](i)`, `def <=>(o)`).

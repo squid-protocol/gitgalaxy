@@ -214,3 +214,103 @@ def test_unscanned_risk_vector_fallback(recorder, mock_pipeline_state):
     assert all(val == -10 for val in risks_flat), (
         "FATAL: Recorder injected 0.0 instead of -10 for missing risk vectors!"
     )
+
+
+# ==============================================================================
+# TEST 7: THE GPU-ONLY TRANSFORMS (the golden snapshot keeps only per-file rows)
+# ==============================================================================
+# The golden master stores one digest per GPU file row and no longer the
+# whole-repo restatements (global_summary, per-column digests). These tests pin
+# the transforms the recorder adds on top of values the audit already checks.
+
+
+def _file(path, **kw):
+    rec = {"path": path, "name": path.rsplit("/", 1)[-1], "lang_id": "python", "telemetry": {}, "functions": []}
+    rec.update(kw)
+    return rec
+
+
+def test_archetype_pair_and_quantised_distances(recorder):
+    """Primary archetype always; the runner-up only within MIXED_RESPONSIBILITY_GAP (#4106)."""
+    from gitgalaxy.recorders.gpu_recorder import _MIXED_GAP
+
+    near = 1.0 + _MIXED_GAP / 2
+    files = [
+        _file("a.py", telemetry={"archetype_fingerprint": {"Hub": 1.0, "Leaf": near, "Far": 3.0}}),
+        _file("b.py", telemetry={"archetype_fingerprint": {"Hub": 0.5, "Leaf": 0.9}}),
+        _file("c.py", telemetry={"archetype": "Solo"}),
+    ]
+    result = recorder.record_mission(files, [], {}, "t")
+    g, names = result["galaxy"], result["meta"]["schemas"]["lookups"]["archetypes"]
+    row = {p: ([names[i] for i in ids], d) for p, ids, d in zip(g["paths"], g["a_ids"], g["a_dists"], strict=True)}
+    assert row["a.py"] == (["Hub", "Leaf"], [1000, round(near * 1000)])
+    assert row["b.py"] == (["Hub"], [500])
+    assert row["c.py"] == (["Solo"], [0])
+
+
+def test_scalar_columns_are_quantised(recorder):
+    tel = {
+        "author_distribution": 0.25,
+        "ownership_entropy": 0.5,
+        "raw_churn_freq": 0.125,
+        "densities": {"cog_raw": 1.5},
+        "control_flow_ratio": 0.333,
+        "identity_lock_tier": 2,
+        "popularity": 7,
+    }
+    f = _file("a.py", total_loc=30, coding_loc=20, doc_loc=5, file_impact=4.56, telemetry=tel)
+    g = recorder.record_mission([f], [], {}, "t")["galaxy"]
+    got = {c: g[c][0] for c in ("locs", "m_locs", "d_locs", "mass", "author_distribution", "ownership_entropy")}
+    assert got == {
+        "locs": 30,
+        "m_locs": 20,
+        "d_locs": 5,
+        "mass": 46,
+        "author_distribution": 250,
+        "ownership_entropy": 500,
+    }
+    got = {c: g[c][0] for c in ("raw_churn_freq", "cog_raw", "tel_cfr", "tel_lt", "tel_pop")}
+    assert got == {"raw_churn_freq": 125, "cog_raw": 1500, "tel_cfr": 333, "tel_lt": 2, "tel_pop": 7}
+
+
+def test_edges_resolve_by_path_name_and_stem_never_self(recorder):
+    """The recorder resolves imports itself (path, file name or stem): no other golden checks this."""
+    files = [
+        _file("lib/util.py"),
+        _file("pkg/config.json"),
+        _file("app/main.py", raw_imports=["util", "config.json", "main", "missing"]),
+    ]
+    g = recorder.record_mission(files, [], {}, "t")["galaxy"]
+    idx = {p: i for i, p in enumerate(g["paths"])}
+    main = idx["app/main.py"]
+    assert sorted(g["paths"][i] for i in g["outbound_edges"][main]) == ["lib/util.py", "pkg/config.json"]
+    assert g["edges"][idx["lib/util.py"]] == [main]
+    assert g["edges"][idx["pkg/config.json"]] == [main]
+    assert g["edges"][main] == []
+
+
+def test_summary_breakdown_and_singularity_rows(recorder):
+    """global_summary is the audit's summary plus a flattened unparsable breakdown."""
+    summary = {
+        "summary": {"total_files": 1},
+        "unparsable_files": {
+            "binary": 2,
+            "composition_by_extension_and_reason": {".png": {"binary": 2}, "no_extension": {"size": 1}, ".x": {}},
+        },
+    }
+    excluded = [{"path": "img/logo.PNG", "reason": "binary", "size_bytes": 9, "identity_confidence": 0.4567}]
+    result = recorder.record_mission([_file("a.py")], excluded, summary, "t")
+    gs = result["global_summary"]
+    assert gs["summary"] == {"total_files": 1}
+    assert gs["unparsable_files"]["breakdown"] == {
+        "binary": 2,
+        "unparsable": 0,
+        "no_extension": 0,
+        "size_limit": 0,
+        "os_permissions": 0,
+        "Format [.png]": {"count": 2, "details": {"binary": 2}},
+        "Format [unknown]": {"count": 1, "details": {"size": 1}},
+    }
+    s, lk = result["singularity"], result["meta"]["schemas"]["lookups"]
+    row = (s["paths"][0], lk["exts"][s["exts"][0]], lk["reasons"][s["reasons"][0]], s["sizes"][0], s["confidences"][0])
+    assert row == ("img/logo.PNG", ".png", "binary", 9, 457)

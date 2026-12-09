@@ -778,7 +778,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 348 | 345 | 0 | `call:chained+in-block+no-parens` | other-call-shape | CALL-RB-050 |
 | 331 | 331 | 0 | `call:chained+in-block+multiline+parenthesized` | bare-name-call | CALL-RB-065 |
 | 309 | 309 | 0 | `call:name+command` | other-call-shape | CALL-RB-002 |
-| 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150 |
+| 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150, CALL-RB-166, CALL-RB-167, CALL-RB-168 |
 | 249 | 249 | 0 | `call:name+command+in-block` | other-call-shape | CALL-RB-047 |
 | 239 | 238 | 0 | `call:local+no-parens` | other-call-shape | CALL-RB-007, CALL-RB-112, CALL-RB-142, CALL-RB-152 |
 | 206 | 206 | 0 | `call:name+block+command` | other-call-shape | CALL-RB-028 |
@@ -4654,6 +4654,22 @@ Import and decorator tokens with no shape: 9932.
 | 16 | `with/extension_aggregate` | a generic formal or other `with` form: no unit is loaded |
 | 12 | `with/raise_expression` | a generic formal or other `with` form: no unit is loaded |
 | 6 | `with/formal_package_declaration` | a generic formal or other `with` form: no unit is loaded |
+
+## hcl
+
+Source: `language-crucible@v1.9.0`, `terraform-aws-modules/terraform-aws-eks@91b8a8d944e3cf169483108acd12d5b1e47856f7` (120 files).
+
+3 shapes, 0 uncovered; 118 of 118 occurrences (100.0%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 88 | 0 | 88 | `import:module+parent` | relative-path | IMP-HCL-002 |
+| 27 | 0 | 27 | `import:module+registry` | path-with-dirs | IMP-HCL-004 |
+| 3 | 0 | 3 | `import:module+local` | relative-path | IMP-HCL-001, IMP-HCL-008 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.
 
 ## nim
 

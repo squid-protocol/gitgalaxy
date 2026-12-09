@@ -2573,3 +2573,69 @@ expect = ["app.rb:main -> helpers.rb:run"]
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\nclass App\n  prepend Helpers\n\n  def run\n    2\n  end\n\n  def main\n    run()\n  end\nend\n"
 "helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-169"
+kind = "call"
+title = "bare name taking a block after a block's closing |x|"
+shape = "call:name+block+in-block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.each do |x| wrap do\n    x\n  end\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-170"
+kind = "call"
+title = "bare name taking a block after `(`"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.map(wrap do\n    1\n  end)\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-171"
+kind = "call"
+title = "bare name taking a block after `&&`"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs && wrap do\n    1\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-172"
+kind = "call"
+title = "bare name taking a block after `then`"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  if xs then wrap do\n    1\n  end\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-173"
+kind = "call"
+title = "bare name taking a block after another `do` on the same line"
+shape = "call:name+block+in-block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  1.times do wrap do\n    1\n  end\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-174"
+kind = "call"
+title = "decoy: a loop header's own `do` after `&&` is not a block call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  while xs && wrap do\n    xs = nil\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"

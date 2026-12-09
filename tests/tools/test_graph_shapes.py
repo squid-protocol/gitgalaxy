@@ -1539,7 +1539,64 @@ def test_r_quoted_code_and_text_that_only_looks_like_a_call_has_no_shape():
     assert _r_keys(source) == ["call:name", "call:name"]
 
 
+def _groovy_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.groovy_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_groovy_import_forms_have_their_own_shapes():
+    source = (
+        b"import a.B\nimport static a.C.d\nimport a.E as F\nimport static a.G.h as i\n"
+        b'evaluate(new File("j.groovy"))\nloadScript(new File("k.groovy"))\nrunScript(new File("l.groovy"))\n'
+        b"load 'm.groovy'\napply from: 'n.gradle'\nimport a.o.*\n"
+    )
+    assert [k for k in _groovy_keys(source) if k.startswith("import:")] == [
+        "import:import",
+        "import:import+static",
+        "import:import+as",
+        "import:import+as+static",
+        "import:evaluate+new-file",
+        "import:loadScript+new-file",
+        "import:runScript+new-file",
+        "import:load",
+        "import:apply+from",
+        "import:import+star",
+    ]
+
+
+def test_groovy_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"class K {\n  def f(x) {\n    a(1)\n    this.b(2)\n    P.q.c(3)\n    d(1).e(2)\n    new G(4)\n"
+        b"    x.each { h(it) }\n    y.each { P.i(it) }\n    j(\n      5)\n  }\n}\n"
+    )
+    assert _groovy_keys(source) == [
+        "call:name",
+        "call:method+this",
+        "call:method+dotted",
+        "call:name",
+        "call:method+chained",
+        "call:constructor",
+        "call:name+in-closure",
+        "call:method+in-closure",
+        "call:name+multiline",
+    ]
+
+
+def test_groovy_declarations_keywords_and_text_that_only_looks_like_a_call_have_no_shape():
+    source = (
+        b"class K {\n  K() { this(1) }\n  def f(x) { if (x) { return 1 } }\n  String g() { 2 }\n"
+        b'  static void h() { }\n}\n// i(1)\ndef s = "j(2)"\ndef k = 1\n'
+    )
+    assert _groovy_keys(source) == []
+
+
+def test_groovy_load_words_that_load_nothing_have_no_import_shape():
+    source = b"def load = 1\nx.load('a.groovy')\nevaluate(\"b\")\nimportant()\n// import a.B\n"
+    assert [k for k in _groovy_keys(source) if k.startswith("import:")] == []
+
+
 CALL_FIXTURES = {
+    "groovy": b"class K {\n  def f() {\n    a(1)\n    this.b(2)\n    P.c(3)\n    new D(4)\n    x.each { e(it) }\n    g(\n      5)\n  }\n}\n",
     "r": b"f <- function() {\n  a(1)\n  B::c(2)\n  x$d(3)\n  y |> e()\n  library(g)\n  h(\n    4)\n}\n",
     "fsharp": b"let f () =\n  a 1 2\n  B.c 2\n  3 |> d\n  new E(1)\n  g\n    4\n",
     "ocaml": b"let f () =\n  a 1;\n  B.c 2;\n  3 |> d;\n  e ~x:1 2;\n  g\n    4\n",
@@ -1658,6 +1715,11 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "groovy": (
+        b'import a.B\nimport static a.C.d\nimport a.E as F\n// import a.G\ndef s = "import a.H"\n'
+        b'evaluate(new File("j.groovy"))\nloadScript(new File("k.groovy"))\nrunScript(new File("l.groovy"))\n'
+        b"load 'm.groovy'\napply from: 'n.gradle'\ndef important = 1\nimport a.o.*\n"
+    ),
     "r": (
         b'library(a)\nlibrary("b")\nbase::require(c)\nrequireNamespace("d")\nloadNamespace("e")\n'
         b'source("f.R")\nlibrary(g, character.only = TRUE)\nsource("h.R", local = TRUE)\n'
@@ -1919,6 +1981,7 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "using/using_statement",
             "a `using` statement or declaration disposes a resource, loads no file",
         ),
+        ("groovy", b"def load = 1\n", "load/unit", "`load` loads a file only as a statement with a literal path"),
         ("r", b"library <- 1\n", "library/binary_operator", "`library` is named, not called"),
         ("r", b"f(source = 2)\n", "source/argument", "`source` is named, not called"),
         ("r", b"x$require\n", "require/extract_operator", "`require` is named, not called"),
@@ -2015,6 +2078,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("groovy", b"// import a.B\ns = \"load 'b.groovy'\"\nimporter = 1\n"),
         ("r", b'# library(a)\ns <- "source(b)"\nopened <- 1\n'),
         ("fsharp", b'// open A\n(* open B *)\nlet s = "open C"\nlet opened = 1\n'),
         ("ocaml", b'(* open A *)\nlet s = "include B"\nlet o = {|open C|}\nlet opened = 1\n'),

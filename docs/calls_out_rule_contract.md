@@ -404,3 +404,5 @@ detector's `splice()` over every crucible file of each language. It tallied `cal
 for each raw capture, the word before it. That preceding-word table is what separates `def:`,
 `function:`, `@` and `->`/`.` contexts. Keyword candidates were checked against a reserved-word
 list and read by hand, because most list hits (`get`, `open`, `next`) are ordinary method names.
+
+A Ruby/Crystal `Const.new` (also `::Const.new`, `Const::new`) where no repository class or module carries the leaf constant (`Hash`, `Set`, `Struct`, `Net::HTTP`, an undefined name), or a local bound by it, is a library constructor and draws no edge, even when the repository defines some `new` method (#10123, CALL-RB-164, 165). A reopened or nested repository class of that name keeps its resolution (CALL-RB-159); a receiver that is not a constant (`x.new`) is unchanged.

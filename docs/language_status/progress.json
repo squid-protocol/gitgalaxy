@@ -1,5 +1,5 @@
 {
- "commit": "06751b284",
+ "commit": "cbacc7805",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T19:50:40Z",
+  "as_of": "2026-12-09T20:09:06Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1148,9 +1148,9 @@
   },
   "eta": "28 days",
   "frontier": {
-   "closed": 156,
+   "closed": 157,
    "found_last_window": 8,
-   "open": 80,
+   "open": 79,
    "total": 236
   },
   "frontier_milestone": {
@@ -1447,9 +1447,9 @@
     "total": 0
    },
    {
-    "closed": 142,
+    "closed": 143,
     "number": 44,
-    "open": 25,
+    "open": 24,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
     "total": 167
    },

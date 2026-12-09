@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="514" viewBox="0 0 980 514" role="img" aria-label="lua graph shape coverage">
+<style>
+  .surface { fill: #0f1117; }
+  .title { font: 600 15px system-ui, sans-serif; fill: #f0efec; }
+  .sub { font: 11px system-ui, sans-serif; fill: #c3c2b7; }
+  .head { font: 600 12px system-ui, sans-serif; fill: #f0efec; }
+  .small { font: 10px system-ui, sans-serif; fill: #c3c2b7; }
+  .axis { font: 9px system-ui, sans-serif; fill: #8f8e86; }
+  .seg { font: 600 10px system-ui, sans-serif; fill: #0f1117; }
+  .grid { stroke: #22252e; stroke-width: 1; }
+  .base { stroke: #3a3d46; stroke-width: 1; }
+</style>
+<rect class="surface" width="980" height="514"/>
+<text class="title" x="20" y="28">lua: call and import shapes in real code, and what the shape catalog covers</text>
+<text class="sub" x="20" y="46">293 files in 17 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/lua/catalog.toml.</text>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<text class="small" x="34.0" y="68.0">Supported</text>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<text class="small" x="113.8" y="68.0">Partly supported</text>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<text class="small" x="237.0" y="68.0">Known gap</text>
+<rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
+<text class="small" x="316.8" y="68.0">Out of contract</text>
+<rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
+<text class="small" x="433.8" y="68.0">Untested</text>
+<text class="head" x="20" y="96">Calls: 54 shapes, 21,451 uses. Supported 57.8%, partly 0.0%, known gap 8.4%, untested 33.8%</text>
+<rect x="64.0" y="104.0" width="514.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 12,408 of 21,451 uses (57.8%), 7 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">57.8%</text>
+<rect x="580.0" y="104.0" width="72.9" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 1,802 of 21,451 uses (8.4%), 3 shapes</title></rect>
+<text class="seg" x="584.0" y="116.0">8.4%</text>
+<rect x="654.9" y="104.0" width="299.1" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 7,241 of 21,451 uses (33.8%), 44 shapes</title></rect>
+<text class="small" x="658.9" y="116.0">33.8%</text>
+<line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
+<text class="axis" x="60" y="285.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="244.5" y2="244.5"/>
+<text class="axis" x="60" y="247.5" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="207.0" y2="207.0"/>
+<text class="axis" x="60" y="210.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="169.5" y2="169.5"/>
+<text class="axis" x="60" y="172.5" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
+<text class="axis" x="60" y="135.0" text-anchor="end">10,000</text>
+<rect x="64.0" y="135.0" width="14.5" height="147.0" rx="2" fill="#0aac23"><title>call:name: 8,327 uses in 14 repos (bare-name-call); Supported; CALL-LUA-011</title></rect>
+<rect x="80.5" y="153.2" width="14.5" height="128.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector: 2,721 uses in 15 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="97.0" y="154.7" width="14.5" height="127.3" rx="2" fill="#0aac23"><title>call:name+in-function: 2,486 uses in 11 repos (bare-name-call); Supported; CALL-LUA-001</title></rect>
+<rect x="113.6" y="164.1" width="14.5" height="117.9" rx="2" fill="#0aac23"><title>call:selector+in-function: 1,390 uses in 12 repos (receiver-qualified-call); Supported; CALL-LUA-002, CALL-LUA-005</title></rect>
+<rect x="130.1" y="167.1" width="14.5" height="114.9" rx="2" fill="#f18a59"><title>call:name+in-closure: 1,157 uses in 10 repos (bare-name-call); Known gap; CALL-LUA-010</title></rect>
+<rect x="146.6" y="167.4" width="14.5" height="114.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-closure: 1,140 uses in 9 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="163.1" y="172.5" width="14.5" height="109.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 833 uses in 6 repos (bare-name-call); Untested</title></rect>
+<rect x="179.6" y="178.2" width="14.5" height="103.8" rx="2" fill="#f18a59"><title>call:method+in-function: 587 uses in 10 repos (bare-name-call); Known gap; CALL-LUA-003</title></rect>
+<rect x="196.1" y="184.3" width="14.5" height="97.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+string-arg: 403 uses in 5 repos (other-call-shape); Untested</title></rect>
+<rect x="212.7" y="188.4" width="14.5" height="93.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method: 313 uses in 9 repos (bare-name-call); Untested</title></rect>
+<rect x="229.2" y="199.1" width="14.5" height="82.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+table-arg: 162 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="245.7" y="199.6" width="14.5" height="82.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-closure+multiline: 158 uses in 7 repos (bare-name-call); Untested</title></rect>
+<rect x="262.2" y="200.4" width="14.5" height="81.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-closure: 150 uses in 8 repos (bare-name-call); Untested</title></rect>
+<rect x="278.7" y="201.3" width="14.5" height="80.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+multiline: 142 uses in 6 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="295.3" y="201.6" width="14.5" height="80.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other: 139 uses in 5 repos (bare-name-call); Untested</title></rect>
+<rect x="311.8" y="203.1" width="14.5" height="78.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-closure+table-arg: 127 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="328.3" y="203.5" width="14.5" height="78.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-closure+string-arg: 124 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="344.8" y="203.8" width="14.5" height="78.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-function+multiline: 122 uses in 9 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="361.3" y="204.3" width="14.5" height="77.7" rx="2" fill="#0aac23"><title>call:name+in-function+multiline: 118 uses in 6 repos (bare-name-call); Supported; CALL-LUA-009</title></rect>
+<rect x="377.9" y="206.8" width="14.5" height="75.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-closure+multiline: 101 uses in 6 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="394.4" y="209.1" width="14.5" height="72.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+table-arg: 88 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="410.9" y="211.9" width="14.5" height="70.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-function+multiline: 74 uses in 3 repos (bare-name-call); Untested</title></rect>
+<rect x="427.4" y="215.9" width="14.5" height="66.1" rx="2" fill="#f18a59"><title>call:self+in-function: 58 uses in 4 repos (bare-name-call); Known gap; CALL-LUA-004</title></rect>
+<rect x="443.9" y="218.3" width="14.5" height="63.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-closure+table-arg: 50 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="460.4" y="218.3" width="14.5" height="63.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+string-arg: 50 uses in 5 repos (other-call-shape); Untested</title></rect>
+<rect x="477.0" y="220.0" width="14.5" height="62.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained: 45 uses in 3 repos (bare-name-call); Untested</title></rect>
+<rect x="493.5" y="220.4" width="14.5" height="61.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+in-closure: 44 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="510.0" y="222.3" width="14.5" height="59.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-closure+table-arg: 39 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="526.5" y="223.6" width="14.5" height="58.4" rx="2" fill="#0aac23"><title>call:chained+in-function: 36 uses in 5 repos (bare-name-call); Supported; CALL-LUA-006</title></rect>
+<rect x="543.0" y="224.6" width="14.5" height="57.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-function: 34 uses in 4 repos (bare-name-call); Untested</title></rect>
+<rect x="559.6" y="227.2" width="14.5" height="54.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-closure: 29 uses in 5 repos (other-call-shape); Untested</title></rect>
+<rect x="576.1" y="227.7" width="14.5" height="54.3" rx="2" fill="#0aac23"><title>call:name+in-function+table-arg: 28 uses in 3 repos (other-call-shape); Supported; CALL-LUA-007</title></rect>
+<rect x="592.6" y="228.3" width="14.5" height="53.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+table-arg: 27 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="609.1" y="230.9" width="14.5" height="51.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+multiline: 23 uses in 6 repos (bare-name-call); Untested</title></rect>
+<rect x="625.6" y="230.9" width="14.5" height="51.1" rx="2" fill="#0aac23"><title>call:name+in-function+string-arg: 23 uses in 3 repos (other-call-shape); Supported; CALL-LUA-008</title></rect>
+<rect x="642.1" y="236.8" width="14.5" height="45.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-function+table-arg: 16 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="658.7" y="240.2" width="14.5" height="41.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-closure+string-arg: 13 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="675.2" y="244.5" width="14.5" height="37.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-closure: 10 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="691.7" y="246.2" width="14.5" height="35.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+table-arg: 9 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="708.2" y="246.2" width="14.5" height="35.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+in-closure+table-arg: 9 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="724.7" y="248.1" width="14.5" height="33.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+string-arg: 8 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="741.3" y="250.3" width="14.5" height="31.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:selector+in-function+string-arg: 7 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="757.8" y="252.8" width="14.5" height="29.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-closure+string-arg: 6 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="774.3" y="259.4" width="14.5" height="22.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-function+string-arg: 4 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="790.8" y="264.1" width="14.5" height="17.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-function+multiline: 3 uses in 1 repos (bare-name-call); Untested</title></rect>
+<rect x="807.3" y="264.1" width="14.5" height="17.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-closure+multiline: 3 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="823.9" y="264.1" width="14.5" height="17.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-function+table-arg: 3 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="840.4" y="264.1" width="14.5" height="17.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+in-function+multiline: 3 uses in 1 repos (bare-name-call); Untested</title></rect>
+<rect x="856.9" y="270.7" width="14.5" height="11.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-closure+multiline: 2 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="873.4" y="270.7" width="14.5" height="11.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-closure+table-arg: 2 uses in 1 repos (bare-name-call); Untested</title></rect>
+<rect x="889.9" y="270.7" width="14.5" height="11.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+multiline: 2 uses in 1 repos (bare-name-call); Untested</title></rect>
+<rect x="906.4" y="280.5" width="14.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+multiline: 1 uses in 1 repos (chained-call); Untested</title></rect>
+<rect x="923.0" y="280.5" width="14.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+string-arg: 1 uses in 1 repos (callee-not-written); Untested</title></rect>
+<rect x="939.5" y="280.5" width="14.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+in-closure+multiline: 1 uses in 1 repos (bare-name-call); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="282" y2="282"/>
+<text class="small" x="64" y="298">All 54 shapes drawn.</text>
+<text class="head" x="20" y="332">Imports: 7 shapes, 267 uses. Supported 35.6%, partly 23.6%, known gap 0.7%, untested 40.1%</text>
+<rect x="64.0" y="340.0" width="315.4" height="16.0" rx="0" fill="#0aac23"><title>Supported: 95 of 267 uses (35.6%), 3 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">35.6%</text>
+<rect x="381.4" y="340.0" width="208.5" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 63 of 267 uses (23.6%), 1 shapes</title></rect>
+<text class="seg" x="385.4" y="352.0">23.6%</text>
+<rect x="591.9" y="340.0" width="4.7" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 2 of 267 uses (0.7%), 1 shapes</title></rect>
+<rect x="598.5" y="340.0" width="355.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 107 of 267 uses (40.1%), 2 shapes</title></rect>
+<text class="small" x="602.5" y="352.0">40.1%</text>
+<line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
+<text class="axis" x="60" y="461.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="428.0" y2="428.0"/>
+<text class="axis" x="60" y="431.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="398.0" y2="398.0"/>
+<text class="axis" x="60" y="401.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
+<text class="axis" x="60" y="371.0" text-anchor="end">1,000</text>
+<rect x="64.0" y="397.2" width="42.6" height="60.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+bare: 106 uses in 5 repos (bare-name); Untested</title></rect>
+<rect x="108.6" y="404.0" width="42.6" height="54.0" rx="2" fill="#fbb315"><title>import:require: 63 uses in 5 repos (bare-name); Partly supported; IMP-LUA-003, IMP-LUA-004</title></rect>
+<rect x="153.2" y="410.6" width="42.6" height="47.4" rx="2" fill="#0aac23"><title>import:require+dotted: 38 uses in 1 repos (dotted-module); Supported; IMP-LUA-001</title></rect>
+<rect x="197.8" y="411.3" width="42.6" height="46.7" rx="2" fill="#0aac23"><title>import:require+bare+dotted: 36 uses in 4 repos (dotted-module); Supported; IMP-LUA-002</title></rect>
+<rect x="242.4" y="418.3" width="42.6" height="39.7" rx="2" fill="#0aac23"><title>import:dofile: 21 uses in 1 repos (dotted-module); Supported; IMP-LUA-005</title></rect>
+<rect x="287.0" y="449.0" width="42.6" height="9.0" rx="2" fill="#f18a59"><title>import:loadfile: 2 uses in 1 repos (dotted-module); Known gap; IMP-LUA-006</title></rect>
+<rect x="331.6" y="456.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:loadfile+bare: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="458" y2="458"/>
+<text class="small" x="64" y="474">All 7 shapes drawn.</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+</svg>

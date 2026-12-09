@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="514" viewBox="0 0 980 514" role="img" aria-label="elixir graph shape coverage">
+<style>
+  .surface { fill: #0f1117; }
+  .title { font: 600 15px system-ui, sans-serif; fill: #f0efec; }
+  .sub { font: 11px system-ui, sans-serif; fill: #c3c2b7; }
+  .head { font: 600 12px system-ui, sans-serif; fill: #f0efec; }
+  .small { font: 10px system-ui, sans-serif; fill: #c3c2b7; }
+  .axis { font: 9px system-ui, sans-serif; fill: #8f8e86; }
+  .seg { font: 600 10px system-ui, sans-serif; fill: #0f1117; }
+  .grid { stroke: #22252e; stroke-width: 1; }
+  .base { stroke: #3a3d46; stroke-width: 1; }
+</style>
+<rect class="surface" width="980" height="514"/>
+<text class="title" x="20" y="28">elixir: call and import shapes in real code, and what the shape catalog covers</text>
+<text class="sub" x="20" y="46">812 files in 7 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/elixir/catalog.toml.</text>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<text class="small" x="34.0" y="68.0">Supported</text>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<text class="small" x="113.8" y="68.0">Partly supported</text>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<text class="small" x="237.0" y="68.0">Known gap</text>
+<rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
+<text class="small" x="316.8" y="68.0">Out of contract</text>
+<rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
+<text class="small" x="433.8" y="68.0">Untested</text>
+<text class="head" x="20" y="96">Calls: 249 shapes, 133,328 uses. Supported 2.5%, partly 0.0%, known gap 32.6%, untested 65.0%</text>
+<rect x="64.0" y="104.0" width="20.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 3,292 of 133,328 uses (2.5%), 3 shapes</title></rect>
+<rect x="86.0" y="104.0" width="288.4" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 43,403 of 133,328 uses (32.6%), 12 shapes</title></rect>
+<text class="seg" x="90.0" y="116.0">32.6%</text>
+<rect x="376.4" y="104.0" width="577.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 86,633 of 133,328 uses (65.0%), 234 shapes</title></rect>
+<text class="small" x="380.4" y="116.0">65.0%</text>
+<line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
+<text class="axis" x="60" y="285.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
+<text class="axis" x="60" y="255.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="222.0" y2="222.0"/>
+<text class="axis" x="60" y="225.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="192.0" y2="192.0"/>
+<text class="axis" x="60" y="195.0" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="162.0" y2="162.0"/>
+<text class="axis" x="60" y="165.0" text-anchor="end">10,000</text>
+<line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
+<text class="axis" x="60" y="135.0" text-anchor="end">100,000</text>
+<rect x="64.0" y="144.9" width="9.2" height="137.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-test: 37,240 uses in 3 repos (bare-name-call); Untested</title></rect>
+<rect x="75.2" y="150.7" width="9.2" height="131.3" rx="2" fill="#f18a59"><title>call:name: 23,882 uses in 7 repos (bare-name-call); Known gap; CALL-EX-001, CALL-EX-004</title></rect>
+<rect x="86.3" y="159.2" width="9.2" height="122.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-test: 12,389 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="97.5" y="162.7" width="9.2" height="119.3" rx="2" fill="#f18a59"><title>call:remote: 9,494 uses in 6 repos (receiver-qualified-call); Known gap; CALL-EX-002, CALL-EX-003</title></rect>
+<rect x="108.6" y="164.1" width="9.2" height="117.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-test+multiline: 8,529 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="119.8" y="166.8" width="9.2" height="115.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-test: 6,907 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="130.9" y="171.6" width="9.2" height="110.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn+in-test: 4,791 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="142.1" y="175.8" width="9.2" height="106.2" rx="2" fill="#f18a59"><title>call:name+in-guard: 3,466 uses in 5 repos (bare-name-call); Known gap; CALL-EX-013</title></rect>
+<rect x="153.2" y="181.7" width="9.2" height="100.3" rx="2" fill="#0aac23"><title>call:erlang: 2,199 uses in 4 repos (receiver-qualified-call); Supported; CALL-EX-016</title></rect>
+<rect x="164.4" y="185.8" width="9.2" height="96.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-test+multiline: 1,612 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="175.5" y="185.8" width="9.2" height="96.2" rx="2" fill="#f18a59"><title>call:remote+in-pipe: 1,612 uses in 6 repos (receiver-qualified-call); Known gap; CALL-EX-005</title></rect>
+<rect x="186.7" y="185.9" width="9.2" height="96.1" rx="2" fill="#f18a59"><title>call:name+in-do-keyword: 1,599 uses in 4 repos (bare-name-call); Known gap; CALL-EX-012</title></rect>
+<rect x="197.8" y="187.2" width="9.2" height="94.8" rx="2" fill="#f18a59"><title>call:name+in-fn: 1,448 uses in 5 repos (bare-name-call); Known gap; CALL-EX-014</title></rect>
+<rect x="209.0" y="187.9" width="9.2" height="94.1" rx="2" fill="#f18a59"><title>call:name+in-interpolation: 1,365 uses in 5 repos (bare-name-call); Known gap; CALL-EX-015</title></rect>
+<rect x="220.1" y="189.6" width="9.2" height="92.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-pipe+in-test: 1,200 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="231.2" y="190.0" width="9.2" height="92.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-pipe: 1,167 uses in 4 repos (bare-name-call); Untested</title></rect>
+<rect x="242.4" y="191.1" width="9.2" height="90.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn: 1,068 uses in 5 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="253.6" y="191.5" width="9.2" height="90.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+multiline: 1,037 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="264.7" y="197.0" width="9.2" height="85.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-pipe+in-test: 681 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="275.9" y="197.2" width="9.2" height="84.8" rx="2" fill="#0aac23"><title>call:anonymous: 670 uses in 5 repos (other-call-shape); Supported; CALL-EX-018</title></rect>
+<rect x="287.0" y="197.5" width="9.2" height="84.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn+in-test+multiline: 657 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="298.1" y="200.6" width="9.2" height="81.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained: 518 uses in 3 repos (bare-name-call); Untested</title></rect>
+<rect x="309.3" y="200.6" width="9.2" height="81.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-test+multiline: 517 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="320.4" y="201.2" width="9.2" height="80.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-do-keyword: 495 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="331.6" y="201.7" width="9.2" height="80.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:erlang+in-test: 475 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="342.8" y="201.9" width="9.2" height="80.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 469 uses in 5 repos (bare-name-call); Untested</title></rect>
+<rect x="353.9" y="203.2" width="9.2" height="78.8" rx="2" fill="#0aac23"><title>call:variable-module: 423 uses in 6 repos (receiver-qualified-call); Supported; CALL-EX-017</title></rect>
+<rect x="365.1" y="204.5" width="9.2" height="77.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-quote: 384 uses in 4 repos (bare-name-call); Untested</title></rect>
+<rect x="376.2" y="204.6" width="9.2" height="77.4" rx="2" fill="#f18a59"><title>call:capture: 380 uses in 4 repos (other-call-shape); Known gap; CALL-EX-007, CALL-EX-008</title></rect>
+<rect x="387.4" y="207.1" width="9.2" height="74.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-quote: 313 uses in 5 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="398.5" y="207.3" width="9.2" height="74.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:anonymous+in-test: 310 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="409.7" y="209.2" width="9.2" height="72.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-interpolation: 267 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="420.8" y="210.1" width="9.2" height="71.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:erlang+in-fn+in-test: 250 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="431.9" y="211.9" width="9.2" height="70.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:capture+in-test: 217 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="443.1" y="212.7" width="9.2" height="69.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:anonymous+in-fn: 204 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="454.2" y="213.9" width="9.2" height="68.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:erlang+in-fn: 186 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="465.4" y="214.0" width="9.2" height="68.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-interpolation: 185 uses in 3 repos (bare-name-call); Untested</title></rect>
+<rect x="476.6" y="214.0" width="9.2" height="68.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn+in-pipe+in-test: 185 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="487.7" y="214.6" width="9.2" height="67.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-do-keyword+in-quote+in-test: 177 uses in 1 repos (bare-name-call); Untested</title></rect>
+<rect x="498.9" y="216.0" width="9.2" height="66.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:erlang+in-do-keyword: 159 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="510.0" y="217.0" width="9.2" height="65.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-interpolation+in-test: 147 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="521.2" y="217.4" width="9.2" height="64.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-guard: 142 uses in 3 repos (bare-name-call); Untested</title></rect>
+<rect x="532.3" y="218.9" width="9.2" height="63.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-attribute: 127 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="543.5" y="219.0" width="9.2" height="63.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:anonymous+in-fn+in-test: 126 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="554.6" y="219.1" width="9.2" height="62.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-pipe+multiline: 125 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="565.8" y="219.5" width="9.2" height="62.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-pipe+in-test: 121 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="576.9" y="220.2" width="9.2" height="61.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-guard+in-test: 115 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="588.1" y="220.4" width="9.2" height="61.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:erlang+multiline: 113 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="599.2" y="220.9" width="9.2" height="61.1" rx="2" fill="#f18a59"><title>call:delegate: 109 uses in 4 repos (other-call-shape); Known gap; CALL-EX-011</title></rect>
+<rect x="610.4" y="222.0" width="9.2" height="60.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:variable-module+in-test: 100 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="621.5" y="222.4" width="9.2" height="59.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn+in-pipe: 97 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="632.6" y="222.5" width="9.2" height="59.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-quote: 96 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="643.8" y="222.8" width="9.2" height="59.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-do-keyword+in-test: 94 uses in 1 repos (bare-name-call); Untested</title></rect>
+<rect x="655.0" y="223.2" width="9.2" height="58.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:erlang+in-pipe: 91 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="666.1" y="223.4" width="9.2" height="58.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+multiline: 90 uses in 4 repos (chained-call); Untested</title></rect>
+<rect x="677.2" y="223.7" width="9.2" height="58.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-pipe: 88 uses in 3 repos (bare-name-call); Untested</title></rect>
+<rect x="688.4" y="224.0" width="9.2" height="58.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-interpolation+in-pipe: 86 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="699.6" y="224.1" width="9.2" height="57.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn+multiline: 85 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="710.7" y="224.3" width="9.2" height="57.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-quote+in-test: 84 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="721.9" y="225.4" width="9.2" height="56.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:variable-module+in-fn: 77 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="733.0" y="227.0" width="9.2" height="55.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:anonymous+in-do-keyword: 68 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="744.1" y="228.2" width="9.2" height="53.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:erlang+in-quote: 62 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="755.3" y="228.7" width="9.2" height="53.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-do-keyword+in-quote+in-test: 60 uses in 1 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="766.5" y="229.8" width="9.2" height="52.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-attribute: 55 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="777.6" y="230.0" width="9.2" height="52.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-interpolation+in-test: 54 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="788.8" y="230.5" width="9.2" height="51.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-interpolation+in-test: 52 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="799.9" y="231.3" width="9.2" height="50.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-do-keyword+in-quote: 49 uses in 4 repos (bare-name-call); Untested</title></rect>
+<rect x="811.1" y="231.3" width="9.2" height="50.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-pipe+in-test+multiline: 49 uses in 1 repos (bare-name-call); Untested</title></rect>
+<rect x="822.2" y="232.4" width="9.2" height="49.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-do-keyword+in-interpolation: 45 uses in 2 repos (bare-name-call); Untested</title></rect>
+<rect x="833.4" y="233.3" width="9.2" height="48.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-quote+multiline: 42 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="844.5" y="233.9" width="9.2" height="48.1" rx="2" fill="#f18a59"><title>call:apply: 40 uses in 3 repos (bare-name-call); Known gap; CALL-EX-010</title></rect>
+<rect x="855.6" y="233.9" width="9.2" height="48.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-do-keyword+in-quote: 40 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="866.8" y="234.6" width="9.2" height="47.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+multiline: 38 uses in 3 repos (bare-name-call); Untested</title></rect>
+<rect x="878.0" y="235.0" width="9.2" height="47.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-do-keyword+in-pipe: 37 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="889.1" y="235.7" width="9.2" height="46.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-quote: 35 uses in 4 repos (chained-call); Untested</title></rect>
+<rect x="900.2" y="236.4" width="9.2" height="45.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:capture+in-do-keyword: 33 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="911.4" y="236.4" width="9.2" height="45.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-do-keyword+in-fn+in-quote+in-test: 33 uses in 1 repos (bare-name-call); Untested</title></rect>
+<rect x="922.6" y="236.8" width="9.2" height="45.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-fn+in-guard+in-test: 32 uses in 1 repos (bare-name-call); Untested</title></rect>
+<rect x="933.7" y="237.3" width="9.2" height="44.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:remote+in-fn+in-quote: 31 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="944.9" y="237.7" width="9.2" height="44.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-guard+in-quote: 30 uses in 3 repos (bare-name-call); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="282" y2="282"/>
+<text class="small" x="64" y="298">Not drawn: 169 rarer shapes, 0.9% of uses (2 known gap, 167 untested).</text>
+<text class="head" x="20" y="332">Imports: 67 shapes, 1,538 uses. Supported 87.0%, partly 0.0%, known gap 3.3%, untested 9.8%</text>
+<rect x="64.0" y="340.0" width="774.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 1,338 of 1,538 uses (87.0%), 10 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">87.0%</text>
+<rect x="840.0" y="340.0" width="27.0" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 50 of 1,538 uses (3.3%), 2 shapes</title></rect>
+<rect x="869.0" y="340.0" width="85.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 150 of 1,538 uses (9.8%), 55 shapes</title></rect>
+<text class="small" x="873.0" y="352.0">9.8%</text>
+<line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
+<text class="axis" x="60" y="461.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="428.0" y2="428.0"/>
+<text class="axis" x="60" y="431.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="398.0" y2="398.0"/>
+<text class="axis" x="60" y="401.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
+<text class="axis" x="60" y="371.0" text-anchor="end">1,000</text>
+<rect x="64.0" y="378.4" width="11.3" height="79.6" rx="2" fill="#0aac23"><title>import:use: 451 uses in 6 repos (dotted-module); Supported; IMP-EX-004</title></rect>
+<rect x="77.3" y="381.6" width="11.3" height="76.4" rx="2" fill="#0aac23"><title>import:use+opts: 353 uses in 4 repos (dotted-module); Supported; IMP-EX-009</title></rect>
+<rect x="90.6" y="385.9" width="11.3" height="72.1" rx="2" fill="#0aac23"><title>import:import: 253 uses in 5 repos (dotted-module); Supported; IMP-EX-002</title></rect>
+<rect x="103.9" y="396.8" width="11.3" height="61.2" rx="2" fill="#0aac23"><title>import:alias: 110 uses in 3 repos (dotted-module); Supported; IMP-EX-001</title></rect>
+<rect x="117.3" y="405.6" width="11.3" height="52.4" rx="2" fill="#0aac23"><title>import:require: 56 uses in 3 repos (bare-name); Supported; IMP-EX-003</title></rect>
+<rect x="130.6" y="408.4" width="11.3" height="49.6" rx="2" fill="#f18a59"><title>import:alias+multi: 45 uses in 3 repos (dotted-module); Known gap; IMP-EX-005</title></rect>
+<rect x="143.9" y="411.3" width="11.3" height="46.7" rx="2" fill="#0aac23"><title>import:import+except: 36 uses in 4 repos (bare-name); Supported; IMP-EX-008</title></rect>
+<rect x="157.2" y="415.1" width="11.3" height="42.9" rx="2" fill="#0aac23"><title>import:import+only: 27 uses in 2 repos (bare-name); Supported; IMP-EX-007</title></rect>
+<rect x="170.5" y="416.1" width="11.3" height="41.9" rx="2" fill="#0aac23"><title>import:import+in-function+in-quote: 25 uses in 3 repos (dotted-module); Supported; IMP-EX-011</title></rect>
+<rect x="183.8" y="420.3" width="11.3" height="37.7" rx="2" fill="#0aac23"><title>import:alias+as: 18 uses in 2 repos (bare-name); Supported; IMP-EX-006</title></rect>
+<rect x="197.1" y="423.6" width="11.3" height="34.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+multiline+opts: 14 uses in 2 repos (dotted-module); Untested</title></rect>
+<rect x="210.4" y="428.0" width="11.3" height="30.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+in-function+in-quote: 10 uses in 4 repos (bare-name); Untested</title></rect>
+<rect x="223.8" y="429.4" width="11.3" height="28.6" rx="2" fill="#0aac23"><title>import:import+dynamic+in-function+in-quote: 9 uses in 4 repos (bare-name); Supported; IMP-EX-012</title></rect>
+<rect x="237.1" y="429.4" width="11.3" height="28.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+in-quote: 9 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="250.4" y="432.6" width="11.3" height="25.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+erlang+except: 7 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="263.7" y="432.6" width="11.3" height="25.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+except+in-function+in-quote: 7 uses in 2 repos (bare-name); Untested</title></rect>
+<rect x="277.0" y="434.7" width="11.3" height="23.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+as+opts: 6 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="290.3" y="434.7" width="11.3" height="23.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+in-function+in-quote+only: 6 uses in 3 repos (dotted-module); Untested</title></rect>
+<rect x="303.6" y="437.0" width="11.3" height="21.0" rx="2" fill="#f18a59"><title>import:alias+module-self: 5 uses in 2 repos (dotted-module); Known gap; IMP-EX-010</title></rect>
+<rect x="317.0" y="437.0" width="11.3" height="21.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+multi: 5 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="330.3" y="437.0" width="11.3" height="21.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+as: 5 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="343.6" y="439.9" width="11.3" height="18.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+as+erlang+in-quote: 4 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="356.9" y="439.9" width="11.3" height="18.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+dynamic+in-quote: 4 uses in 2 repos (bare-name); Untested</title></rect>
+<rect x="370.2" y="439.9" width="11.3" height="18.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+opts: 4 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="383.5" y="439.9" width="11.3" height="18.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+in-quote: 4 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="396.8" y="443.7" width="11.3" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+as+erlang: 3 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="410.1" y="443.7" width="11.3" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+in-quote+multi: 3 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="423.5" y="443.7" width="11.3" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+erlang: 3 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="436.8" y="443.7" width="11.3" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+erlang+only: 3 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="450.1" y="443.7" width="11.3" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+only+opts: 3 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="463.4" y="443.7" width="11.3" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+dynamic+in-function+in-quote: 3 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="476.7" y="443.7" width="11.3" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+in-quote: 3 uses in 2 repos (dotted-module); Untested</title></rect>
+<rect x="490.0" y="449.0" width="11.3" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+as+in-function+in-quote: 2 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="503.3" y="449.0" width="11.3" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+except+in-function: 2 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="516.7" y="449.0" width="11.3" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+except+only: 2 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="530.0" y="449.0" width="11.3" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+in-function: 2 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="543.3" y="449.0" width="11.3" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+multiline+only: 2 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="556.6" y="449.0" width="11.3" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+in-function: 2 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="569.9" y="449.0" width="11.3" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+in-function+in-quote: 2 uses in 2 repos (dotted-module); Untested</title></rect>
+<rect x="583.2" y="449.0" width="11.3" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+in-function+in-quote+multiline+opts: 2 uses in 2 repos (dotted-module); Untested</title></rect>
+<rect x="596.5" y="449.0" width="11.3" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+in-function+in-quote+opts: 2 uses in 2 repos (dotted-module); Untested</title></rect>
+<rect x="609.9" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+as+dynamic: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="623.2" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+as+erlang+in-quote+opts: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="636.5" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+as+in-function: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="649.8" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+as+in-quote: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="663.1" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+as+in-quote+multi: 1 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="676.4" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+dynamic+in-function: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="689.7" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+dynamic+in-quote: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="703.0" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+dynamic+multi: 1 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="716.4" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+erlang+in-quote: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="729.7" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+in-function: 1 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="743.0" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+in-function+in-quote: 1 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="756.3" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+in-quote+opts: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="769.6" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+module-self+multi: 1 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="782.9" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:alias+opts: 1 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="796.2" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+dynamic+in-function: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="809.6" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+dynamic+multi: 1 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="822.9" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+erlang+in-quote+opts: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="836.2" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+erlang+opts: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="849.5" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+except+in-quote+only: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="862.8" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+except+multiline: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="876.1" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+multi+only: 1 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="889.4" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+dynamic+in-function: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="902.7" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+dynamic+in-quote: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="916.1" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+in-quote+opts: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="929.4" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+opts: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="942.7" y="456.5" width="11.3" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:use+dynamic+in-function+in-quote: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="458" y2="458"/>
+<text class="small" x="64" y="474">All 67 shapes drawn.</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+</svg>

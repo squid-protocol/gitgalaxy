@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="514" viewBox="0 0 980 514" role="img" aria-label="ada graph shape coverage">
+<style>
+  .surface { fill: #0f1117; }
+  .title { font: 600 15px system-ui, sans-serif; fill: #f0efec; }
+  .sub { font: 11px system-ui, sans-serif; fill: #c3c2b7; }
+  .head { font: 600 12px system-ui, sans-serif; fill: #f0efec; }
+  .small { font: 10px system-ui, sans-serif; fill: #c3c2b7; }
+  .axis { font: 9px system-ui, sans-serif; fill: #8f8e86; }
+  .seg { font: 600 10px system-ui, sans-serif; fill: #0f1117; }
+  .grid { stroke: #22252e; stroke-width: 1; }
+  .base { stroke: #3a3d46; stroke-width: 1; }
+</style>
+<rect class="surface" width="980" height="514"/>
+<text class="title" x="20" y="28">ada: call and import shapes in real code, and what the shape catalog covers</text>
+<text class="sub" x="20" y="46">524 files in 5 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/ada/catalog.toml.</text>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<text class="small" x="34.0" y="68.0">Supported</text>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<text class="small" x="113.8" y="68.0">Partly supported</text>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<text class="small" x="237.0" y="68.0">Known gap</text>
+<rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
+<text class="small" x="316.8" y="68.0">Out of contract</text>
+<rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
+<text class="small" x="433.8" y="68.0">Untested</text>
+<text class="head" x="20" y="96">Calls: 12 shapes, 11,815 uses. Supported 9.4%, partly 0.0%, known gap 28.9%, untested 61.7%</text>
+<rect x="64.0" y="104.0" width="81.7" height="16.0" rx="0" fill="#0aac23"><title>Supported: 1,109 of 11,815 uses (9.4%), 2 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">9.4%</text>
+<rect x="147.7" y="104.0" width="255.7" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 3,413 of 11,815 uses (28.9%), 2 shapes</title></rect>
+<text class="seg" x="151.7" y="116.0">28.9%</text>
+<rect x="405.4" y="104.0" width="548.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 7,293 of 11,815 uses (61.7%), 8 shapes</title></rect>
+<text class="small" x="409.4" y="116.0">61.7%</text>
+<line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
+<text class="axis" x="60" y="285.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="244.5" y2="244.5"/>
+<text class="axis" x="60" y="247.5" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="207.0" y2="207.0"/>
+<text class="axis" x="60" y="210.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="169.5" y2="169.5"/>
+<text class="axis" x="60" y="172.5" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
+<text class="axis" x="60" y="135.0" text-anchor="end">10,000</text>
+<rect x="64.0" y="150.9" width="42.6" height="131.1" rx="2" fill="#f18a59"><title>call:qualified: 3,142 uses in 3 repos (receiver-qualified-call); Known gap; CALL-ADA-003</title></rect>
+<rect x="108.6" y="154.1" width="42.6" height="127.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name: 2,578 uses in 5 repos (bare-name-call); Untested</title></rect>
+<rect x="153.2" y="164.9" width="42.6" height="117.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+statement: 1,325 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="197.8" y="166.6" width="42.6" height="115.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+multiline: 1,195 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="242.4" y="167.6" width="42.6" height="114.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+statement: 1,126 uses in 5 repos (bare-name-call); Untested</title></rect>
+<rect x="287.0" y="172.4" width="42.6" height="109.6" rx="2" fill="#0aac23"><title>call:name+multiline+statement: 835 uses in 3 repos (other-call-shape); Supported; CALL-ADA-004</title></rect>
+<rect x="331.6" y="173.9" width="42.6" height="108.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+multiline+statement: 761 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="376.2" y="190.0" width="42.6" height="92.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 284 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="420.8" y="190.6" width="42.6" height="91.4" rx="2" fill="#0aac23"><title>call:name+no-parens+statement: 274 uses in 5 repos (other-call-shape); Supported; CALL-ADA-001, CALL-ADA-005</title></rect>
+<rect x="465.4" y="190.8" width="42.6" height="91.2" rx="2" fill="#f18a59"><title>call:qualified+no-parens+statement: 271 uses in 3 repos (other-call-shape); Known gap; CALL-ADA-002</title></rect>
+<rect x="510.0" y="230.9" width="42.6" height="51.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+multiline+no-parens+statement: 23 uses in 1 repos (callee-not-written); Untested</title></rect>
+<rect x="554.6" y="280.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline+no-parens+statement: 1 uses in 1 repos (other-call-shape); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="282" y2="282"/>
+<text class="small" x="64" y="298">All 12 shapes drawn.</text>
+<text class="head" x="20" y="332">Imports: 5 shapes, 1,848 uses. Supported 95.5%, partly 0.0%, known gap 0.0%, untested 4.5%</text>
+<rect x="64.0" y="340.0" width="849.9" height="16.0" rx="0" fill="#0aac23"><title>Supported: 1,765 of 1,848 uses (95.5%), 3 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">95.5%</text>
+<rect x="915.9" y="340.0" width="38.1" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 83 of 1,848 uses (4.5%), 2 shapes</title></rect>
+<line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
+<text class="axis" x="60" y="461.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="435.5" y2="435.5"/>
+<text class="axis" x="60" y="438.5" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="413.0" y2="413.0"/>
+<text class="axis" x="60" y="416.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="390.5" y2="390.5"/>
+<text class="axis" x="60" y="393.5" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
+<text class="axis" x="60" y="371.0" text-anchor="end">10,000</text>
+<rect x="64.0" y="385.7" width="42.6" height="72.3" rx="2" fill="#0aac23"><title>import:with+dotted: 1,636 uses in 4 repos (dotted-module); Supported; IMP-ADA-002</title></rect>
+<rect x="108.6" y="411.1" width="42.6" height="46.9" rx="2" fill="#0aac23"><title>import:with: 121 uses in 4 repos (bare-name); Supported; IMP-ADA-001, IMP-ADA-006, IMP-ADA-007</title></rect>
+<rect x="153.2" y="415.9" width="42.6" height="42.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:with+dotted+private: 74 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="197.8" y="436.5" width="42.6" height="21.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:with+dotted+limited: 9 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="242.4" y="437.7" width="42.6" height="20.3" rx="2" fill="#0aac23"><title>import:with+private: 8 uses in 1 repos (bare-name); Supported; IMP-ADA-005</title></rect>
+<line class="base" x1="64" x2="956" y1="458" y2="458"/>
+<text class="small" x="64" y="474">All 5 shapes drawn.</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+</svg>

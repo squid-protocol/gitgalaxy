@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="514" viewBox="0 0 980 514" role="img" aria-label="python graph shape coverage">
+<style>
+  .surface { fill: #0f1117; }
+  .title { font: 600 15px system-ui, sans-serif; fill: #f0efec; }
+  .sub { font: 11px system-ui, sans-serif; fill: #c3c2b7; }
+  .head { font: 600 12px system-ui, sans-serif; fill: #f0efec; }
+  .small { font: 10px system-ui, sans-serif; fill: #c3c2b7; }
+  .axis { font: 9px system-ui, sans-serif; fill: #8f8e86; }
+  .seg { font: 600 10px system-ui, sans-serif; fill: #0f1117; }
+  .grid { stroke: #22252e; stroke-width: 1; }
+  .base { stroke: #3a3d46; stroke-width: 1; }
+</style>
+<rect class="surface" width="980" height="514"/>
+<text class="title" x="20" y="28">python: call and import shapes in real code, and what the shape catalog covers</text>
+<text class="sub" x="20" y="46">108,806 files in 336 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/python/catalog.toml.</text>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<text class="small" x="34.0" y="68.0">Supported</text>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<text class="small" x="113.8" y="68.0">Partly supported</text>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<text class="small" x="237.0" y="68.0">Known gap</text>
+<rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
+<text class="small" x="316.8" y="68.0">Out of contract</text>
+<rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
+<text class="small" x="433.8" y="68.0">Untested</text>
+<text class="head" x="20" y="96">Calls: 158 shapes, 7,845,985 uses. Supported 97.2%, partly 0.0%, known gap 0.0%, untested 2.8%</text>
+<rect x="64.0" y="104.0" width="865.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 7,626,391 of 7,845,985 uses (97.2%), 26 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">97.2%</text>
+<rect x="931.0" y="104.0" width="23.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 219,594 of 7,845,985 uses (2.8%), 132 shapes</title></rect>
+<line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
+<text class="axis" x="60" y="285.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="260.6" y2="260.6"/>
+<text class="axis" x="60" y="263.6" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="239.1" y2="239.1"/>
+<text class="axis" x="60" y="242.1" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="217.7" y2="217.7"/>
+<text class="axis" x="60" y="220.7" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="196.3" y2="196.3"/>
+<text class="axis" x="60" y="199.3" text-anchor="end">10,000</text>
+<line class="grid" x1="64" x2="956" y1="174.9" y2="174.9"/>
+<text class="axis" x="60" y="177.9" text-anchor="end">100,000</text>
+<line class="grid" x1="64" x2="956" y1="153.4" y2="153.4"/>
+<text class="axis" x="60" y="156.4" text-anchor="end">1,000,000</text>
+<line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
+<text class="axis" x="60" y="135.0" text-anchor="end">10,000,000</text>
+<rect x="64.0" y="145.3" width="9.2" height="136.7" rx="2" fill="#0aac23"><title>call:name: 2,396,708 uses in 335 repos (bare-name-call); Supported; CALL-PY-001, CALL-PY-002, CALL-PY-005, CALL-PY-009</title></rect>
+<rect x="75.2" y="146.7" width="9.2" height="135.3" rx="2" fill="#0aac23"><title>call:attribute: 2,063,697 uses in 332 repos (receiver-qualified-call); Supported; CALL-PY-003, CALL-PY-004, CALL-PY-008, CALL-PY-011, CALL-PY-037, CALL-PY-038, CALL-PY-039, CALL-PY-040, CALL-PY-041, CALL-PY-042, CALL-PY-043, CALL-PY-044, CALL-PY-045, CALL-PY-049, CALL-PY-050, CALL-PY-057, CALL-PY-058, CALL-PY-059, CALL-PY-060, CALL-PY-061, CALL-PY-065, CALL-PY-067, CALL-PY-074, CALL-PY-075, CALL-PY-076, CALL-PY-077, CALL-PY-078, CALL-PY-079, CALL-PY-080, CALL-PY-081, CALL-PY-082, CALL-PY-083, CALL-PY-084</title></rect>
+<rect x="86.3" y="154.8" width="9.2" height="127.2" rx="2" fill="#0aac23"><title>call:self: 865,877 uses in 265 repos (self-receiver-call); Supported; CALL-PY-006, CALL-PY-007</title></rect>
+<rect x="97.5" y="159.8" width="9.2" height="122.2" rx="2" fill="#0aac23"><title>call:dotted-attribute: 502,786 uses in 308 repos (receiver-qualified-call); Supported; CALL-PY-020, CALL-PY-051</title></rect>
+<rect x="108.6" y="163.7" width="9.2" height="118.3" rx="2" fill="#0aac23"><title>call:name+multiline: 331,587 uses in 290 repos (bare-name-call); Supported; CALL-PY-018</title></rect>
+<rect x="119.8" y="164.6" width="9.2" height="117.4" rx="2" fill="#0aac23"><title>call:attribute+multiline: 301,463 uses in 293 repos (receiver-qualified-call); Supported; CALL-PY-028, CALL-PY-054</title></rect>
+<rect x="130.9" y="170.8" width="9.2" height="111.2" rx="2" fill="#0aac23"><title>call:chained: 154,196 uses in 289 repos (chained-call); Supported; CALL-PY-012, CALL-PY-064</title></rect>
+<rect x="142.1" y="171.5" width="9.2" height="110.5" rx="2" fill="#0aac23"><title>call:self+multiline: 143,524 uses in 204 repos (self-receiver-call); Supported; CALL-PY-034</title></rect>
+<rect x="153.2" y="173.1" width="9.2" height="108.9" rx="2" fill="#0aac23"><title>decorator:attribute+call: 120,718 uses in 217 repos (receiver-qualified-call); Supported; CALL-PY-026, CALL-PY-053</title></rect>
+<rect x="164.4" y="173.4" width="9.2" height="108.6" rx="2" fill="#0aac23"><title>decorator:name: 116,731 uses in 253 repos (other-call-shape); Supported; CALL-PY-013</title></rect>
+<rect x="175.5" y="173.6" width="9.2" height="108.4" rx="2" fill="#0aac23"><title>call:expression-attribute: 114,732 uses in 296 repos (bare-name-call); Supported; CALL-PY-029</title></rect>
+<rect x="186.7" y="174.4" width="9.2" height="107.6" rx="2" fill="#0aac23"><title>call:dotted-attribute+multiline: 105,350 uses in 221 repos (receiver-qualified-call); Supported; CALL-PY-033</title></rect>
+<rect x="197.8" y="177.1" width="9.2" height="104.9" rx="2" fill="#0aac23"><title>call:attribute+await: 78,753 uses in 82 repos (receiver-qualified-call); Supported; CALL-PY-030, CALL-PY-052</title></rect>
+<rect x="209.0" y="179.5" width="9.2" height="102.5" rx="2" fill="#0aac23"><title>call:name+in-comprehension: 60,837 uses in 260 repos (bare-name-call); Supported; CALL-PY-016</title></rect>
+<rect x="220.1" y="180.2" width="9.2" height="101.8" rx="2" fill="#0aac23"><title>decorator:attribute: 56,078 uses in 197 repos (other-call-shape); Supported; CALL-PY-031, CALL-PY-063</title></rect>
+<rect x="231.2" y="181.7" width="9.2" height="100.3" rx="2" fill="#0aac23"><title>decorator:name+call: 47,711 uses in 174 repos (bare-name-call); Supported; CALL-PY-036</title></rect>
+<rect x="242.4" y="184.1" width="9.2" height="97.9" rx="2" fill="#0aac23"><title>call:attribute+in-comprehension: 37,101 uses in 253 repos (receiver-qualified-call); Supported; CALL-PY-032, CALL-PY-055</title></rect>
+<rect x="253.6" y="184.3" width="9.2" height="97.7" rx="2" fill="#0aac23"><title>call:name+await: 36,350 uses in 69 repos (bare-name-call); Supported; CALL-PY-014</title></rect>
+<rect x="264.7" y="185.9" width="9.2" height="96.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-attribute+multiline: 30,494 uses in 202 repos (bare-name-call); Untested</title></rect>
+<rect x="275.9" y="186.2" width="9.2" height="95.8" rx="2" fill="#0aac23"><title>call:super: 29,691 uses in 211 repos (chained-call); Supported; CALL-PY-010</title></rect>
+<rect x="287.0" y="186.3" width="9.2" height="95.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+await+multiline: 29,193 uses in 33 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="298.1" y="187.3" width="9.2" height="94.7" rx="2" fill="#0aac23"><title>call:name+spread: 26,260 uses in 226 repos (bare-name-call); Supported; CALL-PY-019</title></rect>
+<rect x="309.3" y="189.6" width="9.2" height="92.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+await: 20,516 uses in 58 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="320.4" y="192.0" width="9.2" height="90.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+spread: 15,822 uses in 192 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="331.6" y="192.9" width="9.2" height="89.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other: 14,436 uses in 193 repos (bare-name-call); Untested</title></rect>
+<rect x="342.8" y="193.0" width="9.2" height="89.0" rx="2" fill="#0aac23"><title>call:chained+multiline: 14,302 uses in 161 repos (chained-call); Supported; CALL-PY-035</title></rect>
+<rect x="353.9" y="193.7" width="9.2" height="88.3" rx="2" fill="#0aac23"><title>call:name+in-fstring: 13,139 uses in 188 repos (bare-name-call); Supported; CALL-PY-015</title></rect>
+<rect x="365.1" y="195.3" width="9.2" height="86.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+in-comprehension: 11,145 uses in 177 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="376.2" y="195.4" width="9.2" height="86.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+await+multiline: 11,040 uses in 46 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="387.4" y="195.6" width="9.2" height="86.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+await+multiline: 10,707 uses in 42 repos (bare-name-call); Untested</title></rect>
+<rect x="398.5" y="198.1" width="9.2" height="83.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+await: 8,242 uses in 55 repos (self-receiver-call); Untested</title></rect>
+<rect x="409.7" y="200.4" width="9.2" height="81.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+spread: 6,447 uses in 144 repos (self-receiver-call); Untested</title></rect>
+<rect x="420.8" y="201.6" width="9.2" height="80.4" rx="2" fill="#0aac23"><title>call:attribute+in-fstring: 5,658 uses in 157 repos (receiver-qualified-call); Supported; CALL-PY-056</title></rect>
+<rect x="431.9" y="201.7" width="9.2" height="80.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:super+spread: 5,596 uses in 142 repos (chained-call); Untested</title></rect>
+<rect x="443.1" y="203.9" width="9.2" height="78.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+spread: 4,400 uses in 153 repos (self-receiver-call); Untested</title></rect>
+<rect x="454.2" y="204.1" width="9.2" height="77.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+in-comprehension: 4,321 uses in 137 repos (self-receiver-call); Untested</title></rect>
+<rect x="465.4" y="206.3" width="9.2" height="75.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+multiline: 3,404 uses in 90 repos (bare-name-call); Untested</title></rect>
+<rect x="476.6" y="206.8" width="9.2" height="75.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:super+multiline: 3,242 uses in 126 repos (chained-call); Untested</title></rect>
+<rect x="487.7" y="207.0" width="9.2" height="75.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-comprehension+multiline: 3,161 uses in 103 repos (bare-name-call); Untested</title></rect>
+<rect x="498.9" y="207.2" width="9.2" height="74.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline+spread: 3,093 uses in 125 repos (bare-name-call); Untested</title></rect>
+<rect x="510.0" y="207.4" width="9.2" height="74.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-comprehension: 3,025 uses in 155 repos (chained-call); Untested</title></rect>
+<rect x="521.2" y="208.1" width="9.2" height="73.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-attribute+in-comprehension: 2,807 uses in 158 repos (bare-name-call); Untested</title></rect>
+<rect x="532.3" y="209.7" width="9.2" height="72.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+multiline+spread: 2,355 uses in 116 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="543.5" y="211.8" width="9.2" height="70.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-attribute+in-fstring: 1,894 uses in 116 repos (bare-name-call); Untested</title></rect>
+<rect x="554.6" y="212.4" width="9.2" height="69.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-attribute+await: 1,770 uses in 22 repos (bare-name-call); Untested</title></rect>
+<rect x="565.8" y="212.5" width="9.2" height="69.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+await+multiline: 1,750 uses in 31 repos (self-receiver-call); Untested</title></rect>
+<rect x="576.9" y="213.5" width="9.2" height="68.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+await+multiline: 1,569 uses in 9 repos (bare-name-call); Untested</title></rect>
+<rect x="588.1" y="213.7" width="9.2" height="68.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+multiline+spread: 1,541 uses in 64 repos (self-receiver-call); Untested</title></rect>
+<rect x="599.2" y="213.9" width="9.2" height="68.1" rx="2" fill="#0aac23"><title>call:name+in-default: 1,512 uses in 92 repos (bare-name-call); Supported; CALL-PY-017</title></rect>
+<rect x="610.4" y="214.1" width="9.2" height="67.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+in-fstring: 1,467 uses in 108 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="621.5" y="215.1" width="9.2" height="66.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+in-comprehension+multiline: 1,320 uses in 84 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="632.6" y="217.0" width="9.2" height="65.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+in-fstring: 1,082 uses in 85 repos (self-receiver-call); Untested</title></rect>
+<rect x="643.8" y="217.2" width="9.2" height="64.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+spread: 1,057 uses in 91 repos (bare-name-call); Untested</title></rect>
+<rect x="655.0" y="218.2" width="9.2" height="63.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+multiline+spread: 947 uses in 87 repos (self-receiver-call); Untested</title></rect>
+<rect x="666.1" y="218.4" width="9.2" height="63.6" rx="2" fill="#0aac23"><title>call:name+in-default+multiline: 933 uses in 12 repos (bare-name-call); Supported; CALL-PY-027</title></rect>
+<rect x="677.2" y="218.7" width="9.2" height="63.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-attribute+spread: 895 uses in 78 repos (bare-name-call); Untested</title></rect>
+<rect x="688.4" y="219.0" width="9.2" height="63.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+spread: 875 uses in 75 repos (chained-call); Untested</title></rect>
+<rect x="699.6" y="219.5" width="9.2" height="62.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:super+await: 827 uses in 22 repos (chained-call); Untested</title></rect>
+<rect x="710.7" y="221.1" width="9.2" height="60.9" rx="2" fill="#0aac23"><title>call:attribute+in-default: 697 uses in 58 repos (receiver-qualified-call); Supported; CALL-PY-066</title></rect>
+<rect x="721.9" y="221.9" width="9.2" height="60.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:super+multiline+spread: 638 uses in 60 repos (chained-call); Untested</title></rect>
+<rect x="733.0" y="222.8" width="9.2" height="59.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-comprehension+spread: 580 uses in 66 repos (bare-name-call); Untested</title></rect>
+<rect x="744.1" y="223.2" width="9.2" height="58.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+await: 555 uses in 32 repos (chained-call); Untested</title></rect>
+<rect x="755.3" y="223.8" width="9.2" height="58.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+await: 521 uses in 22 repos (bare-name-call); Untested</title></rect>
+<rect x="766.5" y="224.5" width="9.2" height="57.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-comprehension+in-fstring: 482 uses in 84 repos (bare-name-call); Untested</title></rect>
+<rect x="777.6" y="225.1" width="9.2" height="56.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-fstring: 452 uses in 63 repos (chained-call); Untested</title></rect>
+<rect x="788.8" y="226.0" width="9.2" height="56.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+await+spread: 409 uses in 38 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="799.9" y="226.7" width="9.2" height="55.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+await+spread: 379 uses in 32 repos (bare-name-call); Untested</title></rect>
+<rect x="811.1" y="227.6" width="9.2" height="54.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+in-comprehension+multiline: 344 uses in 35 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="822.2" y="227.7" width="9.2" height="54.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:other+in-comprehension: 341 uses in 37 repos (bare-name-call); Untested</title></rect>
+<rect x="833.4" y="228.0" width="9.2" height="54.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+in-comprehension+multiline: 331 uses in 36 repos (self-receiver-call); Untested</title></rect>
+<rect x="844.5" y="228.9" width="9.2" height="53.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+in-comprehension+in-fstring: 299 uses in 52 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="855.6" y="229.5" width="9.2" height="52.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+await+multiline+spread: 282 uses in 15 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="866.8" y="229.9" width="9.2" height="52.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+in-comprehension+spread: 269 uses in 46 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="878.0" y="231.4" width="9.2" height="50.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+await+in-comprehension: 231 uses in 20 repos (bare-name-call); Untested</title></rect>
+<rect x="889.1" y="232.0" width="9.2" height="50.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+in-default+multiline: 215 uses in 8 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="900.2" y="232.9" width="9.2" height="49.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+multiline+spread: 196 uses in 28 repos (chained-call); Untested</title></rect>
+<rect x="911.4" y="232.9" width="9.2" height="49.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:attribute+await+in-comprehension: 195 uses in 15 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="922.6" y="233.6" width="9.2" height="48.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression-attribute+in-comprehension+multiline: 181 uses in 30 repos (bare-name-call); Untested</title></rect>
+<rect x="933.7" y="235.6" width="9.2" height="46.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:self+await+spread: 147 uses in 22 repos (self-receiver-call); Untested</title></rect>
+<rect x="944.9" y="235.9" width="9.2" height="46.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+await+multiline: 142 uses in 14 repos (chained-call); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="282" y2="282"/>
+<text class="small" x="64" y="298">Not drawn: 78 rarer shapes, 0.0% of uses (78 untested).</text>
+<text class="head" x="20" y="332">Imports: 256 shapes, 723,125 uses. Supported 84.4%, partly 0.0%, known gap 0.0%, untested 15.6%</text>
+<rect x="64.0" y="340.0" width="750.4" height="16.0" rx="0" fill="#0aac23"><title>Supported: 609,960 of 723,125 uses (84.4%), 26 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">84.4%</text>
+<rect x="816.4" y="340.0" width="137.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 113,165 of 723,125 uses (15.6%), 230 shapes</title></rect>
+<text class="small" x="820.4" y="352.0">15.6%</text>
+<line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
+<text class="axis" x="60" y="461.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="443.0" y2="443.0"/>
+<text class="axis" x="60" y="446.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="428.0" y2="428.0"/>
+<text class="axis" x="60" y="431.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="413.0" y2="413.0"/>
+<text class="axis" x="60" y="416.0" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="398.0" y2="398.0"/>
+<text class="axis" x="60" y="401.0" text-anchor="end">10,000</text>
+<line class="grid" x1="64" x2="956" y1="383.0" y2="383.0"/>
+<text class="axis" x="60" y="386.0" text-anchor="end">100,000</text>
+<line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
+<text class="axis" x="60" y="371.0" text-anchor="end">1,000,000</text>
+<rect x="64.0" y="377.7" width="9.2" height="80.3" rx="2" fill="#0aac23"><title>import:from+dotted: 224,757 uses in 255 repos (dotted-module); Supported; IMP-PY-019</title></rect>
+<rect x="75.2" y="381.9" width="9.2" height="76.1" rx="2" fill="#0aac23"><title>import:module: 118,367 uses in 323 repos (bare-name); Supported; IMP-PY-001, IMP-PY-022</title></rect>
+<rect x="86.3" y="383.7" width="9.2" height="74.3" rx="2" fill="#0aac23"><title>import:from: 89,883 uses in 293 repos (bare-name); Supported; IMP-PY-005, IMP-PY-006, IMP-PY-007, IMP-PY-033, IMP-PY-035</title></rect>
+<rect x="97.5" y="387.0" width="9.2" height="71.0" rx="2" fill="#0aac23"><title>import:from+dotted+list: 53,728 uses in 200 repos (dotted-module); Supported; IMP-PY-028</title></rect>
+<rect x="108.6" y="392.9" width="9.2" height="65.1" rx="2" fill="#0aac23"><title>import:from+list: 21,795 uses in 235 repos (bare-name); Supported; IMP-PY-027, IMP-PY-034</title></rect>
+<rect x="119.8" y="393.0" width="9.2" height="65.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+dotted+list+parenthesized: 21,681 uses in 150 repos (dotted-module); Untested</title></rect>
+<rect x="130.9" y="393.3" width="9.2" height="64.7" rx="2" fill="#0aac23"><title>import:from-relative: 20,593 uses in 181 repos (dotted-module); Supported; IMP-PY-009</title></rect>
+<rect x="142.1" y="395.6" width="9.2" height="62.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+dotted+in-function: 14,379 uses in 144 repos (dotted-module); Untested</title></rect>
+<rect x="153.2" y="395.7" width="9.2" height="62.3" rx="2" fill="#0aac23"><title>import:from+alias+dotted: 14,251 uses in 145 repos (dotted-module); Supported; IMP-PY-031</title></rect>
+<rect x="164.4" y="396.8" width="9.2" height="61.2" rx="2" fill="#0aac23"><title>import:module+alias: 12,032 uses in 129 repos (bare-name); Supported; IMP-PY-003</title></rect>
+<rect x="175.5" y="397.3" width="9.2" height="60.7" rx="2" fill="#0aac23"><title>import:from-relative+bare: 11,134 uses in 128 repos (relative-path); Supported; IMP-PY-008</title></rect>
+<rect x="186.7" y="398.7" width="9.2" height="59.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+list: 8,943 uses in 141 repos (dotted-module); Untested</title></rect>
+<rect x="197.8" y="399.4" width="9.2" height="58.6" rx="2" fill="#0aac23"><title>import:module+in-function: 8,120 uses in 157 repos (bare-name); Supported; IMP-PY-016</title></rect>
+<rect x="209.0" y="399.6" width="9.2" height="58.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+dotted+in-if: 7,791 uses in 139 repos (dotted-module); Untested</title></rect>
+<rect x="220.1" y="399.7" width="9.2" height="58.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:module+alias+dotted: 7,669 uses in 123 repos (dotted-module); Untested</title></rect>
+<rect x="231.2" y="400.4" width="9.2" height="57.6" rx="2" fill="#0aac23"><title>import:module+dotted: 6,947 uses in 202 repos (dotted-module); Supported; IMP-PY-002</title></rect>
+<rect x="242.4" y="404.0" width="9.2" height="54.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+list+parenthesized: 3,994 uses in 119 repos (dotted-module); Untested</title></rect>
+<rect x="253.6" y="404.4" width="9.2" height="53.6" rx="2" fill="#0aac23"><title>import:module+in-try: 3,758 uses in 158 repos (bare-name); Supported; IMP-PY-017</title></rect>
+<rect x="264.7" y="404.7" width="9.2" height="53.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+dotted: 3,592 uses in 62 repos (dotted-module); Untested</title></rect>
+<rect x="275.9" y="404.7" width="9.2" height="53.3" rx="2" fill="#0aac23"><title>import:from-parent: 3,572 uses in 76 repos (dotted-module); Supported; IMP-PY-030</title></rect>
+<rect x="287.0" y="404.9" width="9.2" height="53.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+in-function: 3,483 uses in 134 repos (bare-name); Untested</title></rect>
+<rect x="298.1" y="405.2" width="9.2" height="52.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:module+in-if: 3,290 uses in 159 repos (bare-name); Untested</title></rect>
+<rect x="309.3" y="405.6" width="9.2" height="52.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+dotted+in-try: 3,125 uses in 129 repos (dotted-module); Untested</title></rect>
+<rect x="320.4" y="405.7" width="9.2" height="52.3" rx="2" fill="#0aac23"><title>import:from+list+parenthesized: 3,069 uses in 138 repos (bare-name); Supported; IMP-PY-013</title></rect>
+<rect x="331.6" y="406.6" width="9.2" height="51.4" rx="2" fill="#0aac23"><title>import:from-relative+alias: 2,681 uses in 75 repos (dotted-module); Supported; IMP-PY-029</title></rect>
+<rect x="342.8" y="407.6" width="9.2" height="50.4" rx="2" fill="#0aac23"><title>import:from+in-if: 2,307 uses in 159 repos (bare-name); Supported; IMP-PY-018</title></rect>
+<rect x="353.9" y="408.0" width="9.2" height="50.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+alias+dotted+list+parenthesized: 2,143 uses in 38 repos (dotted-module); Untested</title></rect>
+<rect x="365.1" y="408.5" width="9.2" height="49.5" rx="2" fill="#0aac23"><title>import:from+alias: 2,004 uses in 132 repos (bare-name); Supported; IMP-PY-032</title></rect>
+<rect x="376.2" y="408.5" width="9.2" height="49.5" rx="2" fill="#0aac23"><title>import:dynamic-import-module: 1,997 uses in 98 repos (dynamic-import); Supported; IMP-PY-020</title></rect>
+<rect x="387.4" y="409.3" width="9.2" height="48.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+dotted+parenthesized: 1,754 uses in 51 repos (dotted-module); Untested</title></rect>
+<rect x="398.5" y="409.4" width="9.2" height="48.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+in-if: 1,725 uses in 82 repos (dotted-module); Untested</title></rect>
+<rect x="409.7" y="409.6" width="9.2" height="48.4" rx="2" fill="#0aac23"><title>import:from-parent+bare: 1,681 uses in 49 repos (relative-path); Supported; IMP-PY-011</title></rect>
+<rect x="420.8" y="409.8" width="9.2" height="48.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+alias+dotted+list: 1,625 uses in 31 repos (dotted-module); Untested</title></rect>
+<rect x="431.9" y="410.0" width="9.2" height="48.0" rx="2" fill="#0aac23"><title>import:from+in-try: 1,588 uses in 139 repos (bare-name); Supported; IMP-PY-037</title></rect>
+<rect x="443.1" y="410.3" width="9.2" height="47.7" rx="2" fill="#0aac23"><title>import:dynamic-dunder: 1,504 uses in 84 repos (dynamic-import); Supported; IMP-PY-021</title></rect>
+<rect x="454.2" y="410.4" width="9.2" height="47.6" rx="2" fill="#0aac23"><title>import:from-parent+dotted: 1,495 uses in 47 repos (dotted-module); Supported; IMP-PY-012</title></rect>
+<rect x="465.4" y="410.6" width="9.2" height="47.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+dotted+in-function+list: 1,451 uses in 75 repos (dotted-module); Untested</title></rect>
+<rect x="476.6" y="411.2" width="9.2" height="46.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-parent+list: 1,312 uses in 62 repos (dotted-module); Untested</title></rect>
+<rect x="487.7" y="411.4" width="9.2" height="46.6" rx="2" fill="#0aac23"><title>import:module+list: 1,281 uses in 61 repos (bare-name); Supported; IMP-PY-004</title></rect>
+<rect x="498.9" y="411.7" width="9.2" height="46.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+bare+list: 1,219 uses in 65 repos (relative-path); Untested</title></rect>
+<rect x="510.0" y="412.3" width="9.2" height="45.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+star: 1,115 uses in 52 repos (dotted-module); Untested</title></rect>
+<rect x="521.2" y="412.4" width="9.2" height="45.6" rx="2" fill="#0aac23"><title>import:from+star: 1,100 uses in 47 repos (bare-name); Supported; IMP-PY-015</title></rect>
+<rect x="532.3" y="412.6" width="9.2" height="45.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+dotted+star: 1,062 uses in 62 repos (dotted-module); Untested</title></rect>
+<rect x="543.5" y="413.8" width="9.2" height="44.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+backslash+dotted+list: 888 uses in 21 repos (dotted-module); Untested</title></rect>
+<rect x="554.6" y="413.8" width="9.2" height="44.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:module+dotted+in-function: 884 uses in 81 repos (dotted-module); Untested</title></rect>
+<rect x="565.8" y="414.0" width="9.2" height="44.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:module+alias+in-function: 854 uses in 46 repos (bare-name); Untested</title></rect>
+<rect x="576.9" y="414.2" width="9.2" height="43.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+alias+dotted+parenthesized: 827 uses in 43 repos (dotted-module); Untested</title></rect>
+<rect x="588.1" y="414.3" width="9.2" height="43.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+in-function+list: 813 uses in 64 repos (bare-name); Untested</title></rect>
+<rect x="599.2" y="414.8" width="9.2" height="43.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+in-function: 756 uses in 71 repos (dotted-module); Untested</title></rect>
+<rect x="610.4" y="414.9" width="9.2" height="43.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-parent+dotted+in-if: 748 uses in 17 repos (dotted-module); Untested</title></rect>
+<rect x="621.5" y="415.0" width="9.2" height="43.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+dotted+in-if+list: 737 uses in 74 repos (dotted-module); Untested</title></rect>
+<rect x="632.6" y="416.1" width="9.2" height="41.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:module+alias+in-try: 622 uses in 82 repos (bare-name); Untested</title></rect>
+<rect x="643.8" y="417.2" width="9.2" height="40.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:module+in-function+list: 526 uses in 20 repos (bare-name); Untested</title></rect>
+<rect x="655.0" y="417.7" width="9.2" height="40.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-parent+list+parenthesized: 487 uses in 43 repos (dotted-module); Untested</title></rect>
+<rect x="666.1" y="418.0" width="9.2" height="40.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-parent+in-if: 463 uses in 22 repos (dotted-module); Untested</title></rect>
+<rect x="677.2" y="418.3" width="9.2" height="39.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+alias+dotted+in-function: 444 uses in 54 repos (dotted-module); Untested</title></rect>
+<rect x="688.4" y="418.3" width="9.2" height="39.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+dotted+in-if+list+parenthesized: 444 uses in 40 repos (dotted-module); Untested</title></rect>
+<rect x="699.6" y="419.2" width="9.2" height="38.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+alias+in-try: 388 uses in 67 repos (bare-name); Untested</title></rect>
+<rect x="710.7" y="419.5" width="9.2" height="38.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+alias+dotted+in-if: 371 uses in 61 repos (dotted-module); Untested</title></rect>
+<rect x="721.9" y="419.5" width="9.2" height="38.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:module+dotted+in-try: 367 uses in 63 repos (dotted-module); Untested</title></rect>
+<rect x="733.0" y="419.6" width="9.2" height="38.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+dotted+in-function+list+parenthesized: 362 uses in 39 repos (dotted-module); Untested</title></rect>
+<rect x="744.1" y="419.6" width="9.2" height="38.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+bare+list+parenthesized: 362 uses in 17 repos (relative-path); Untested</title></rect>
+<rect x="755.3" y="419.7" width="9.2" height="38.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+alias+dotted: 358 uses in 16 repos (dotted-module); Untested</title></rect>
+<rect x="766.5" y="419.7" width="9.2" height="38.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:module+alias+dotted+in-function: 357 uses in 47 repos (dotted-module); Untested</title></rect>
+<rect x="777.6" y="419.9" width="9.2" height="38.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+parenthesized: 347 uses in 16 repos (dotted-module); Untested</title></rect>
+<rect x="788.8" y="420.0" width="9.2" height="38.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+in-if+list: 340 uses in 76 repos (bare-name); Untested</title></rect>
+<rect x="799.9" y="420.1" width="9.2" height="37.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+bare+in-if: 337 uses in 39 repos (relative-path); Untested</title></rect>
+<rect x="811.1" y="420.1" width="9.2" height="37.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:module+dotted+in-if: 336 uses in 71 repos (dotted-module); Untested</title></rect>
+<rect x="822.2" y="420.2" width="9.2" height="37.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+alias+list: 332 uses in 43 repos (bare-name); Untested</title></rect>
+<rect x="833.4" y="420.4" width="9.2" height="37.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+dotted+list: 322 uses in 42 repos (dotted-module); Untested</title></rect>
+<rect x="844.5" y="420.5" width="9.2" height="37.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+bare+in-function: 316 uses in 48 repos (relative-path); Untested</title></rect>
+<rect x="855.6" y="420.7" width="9.2" height="37.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+alias+dotted+in-try: 309 uses in 65 repos (dotted-module); Untested</title></rect>
+<rect x="866.8" y="421.0" width="9.2" height="37.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+dotted+in-try+list: 292 uses in 64 repos (dotted-module); Untested</title></rect>
+<rect x="878.0" y="421.3" width="9.2" height="36.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:module+alias+in-if: 280 uses in 64 repos (bare-name); Untested</title></rect>
+<rect x="889.1" y="421.8" width="9.2" height="36.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-parent+parenthesized: 260 uses in 4 repos (dotted-module); Untested</title></rect>
+<rect x="900.2" y="421.8" width="9.2" height="36.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-relative+dotted+in-function: 259 uses in 24 repos (dotted-module); Untested</title></rect>
+<rect x="911.4" y="421.9" width="9.2" height="36.1" rx="2" fill="#0aac23"><title>import:from-relative+alias+bare: 257 uses in 48 repos (relative-path); Supported; IMP-PY-010</title></rect>
+<rect x="922.6" y="421.9" width="9.2" height="36.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+in-try+list: 254 uses in 64 repos (bare-name); Untested</title></rect>
+<rect x="933.7" y="422.5" width="9.2" height="35.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from+alias+in-function: 231 uses in 39 repos (bare-name); Untested</title></rect>
+<rect x="944.9" y="422.6" width="9.2" height="35.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:from-parent+alias+bare: 228 uses in 13 repos (relative-path); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="458" y2="458"/>
+<text class="small" x="64" y="474">Not drawn: 176 rarer shapes, 0.7% of uses (1 supported, 175 untested).</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+</svg>

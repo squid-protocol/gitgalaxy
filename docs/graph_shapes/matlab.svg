@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="514" viewBox="0 0 980 514" role="img" aria-label="matlab graph shape coverage">
+<style>
+  .surface { fill: #0f1117; }
+  .title { font: 600 15px system-ui, sans-serif; fill: #f0efec; }
+  .sub { font: 11px system-ui, sans-serif; fill: #c3c2b7; }
+  .head { font: 600 12px system-ui, sans-serif; fill: #f0efec; }
+  .small { font: 10px system-ui, sans-serif; fill: #c3c2b7; }
+  .axis { font: 9px system-ui, sans-serif; fill: #8f8e86; }
+  .seg { font: 600 10px system-ui, sans-serif; fill: #0f1117; }
+  .grid { stroke: #22252e; stroke-width: 1; }
+  .base { stroke: #3a3d46; stroke-width: 1; }
+</style>
+<rect class="surface" width="980" height="514"/>
+<text class="title" x="20" y="28">matlab: call and import shapes in real code, and what the shape catalog covers</text>
+<text class="sub" x="20" y="46">10,772 files in 36 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/matlab/catalog.toml.</text>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<text class="small" x="34.0" y="68.0">Supported</text>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<text class="small" x="113.8" y="68.0">Partly supported</text>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<text class="small" x="237.0" y="68.0">Known gap</text>
+<rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
+<text class="small" x="316.8" y="68.0">Out of contract</text>
+<rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
+<text class="small" x="433.8" y="68.0">Untested</text>
+<text class="head" x="20" y="96">Calls: 15 shapes, 678,399 uses. Supported 98.7%, partly 0.0%, known gap 1.2%, untested 0.0%</text>
+<rect x="64.0" y="104.0" width="878.6" height="16.0" rx="0" fill="#0aac23"><title>Supported: 669,742 of 678,399 uses (98.7%), 6 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">98.7%</text>
+<rect x="944.6" y="104.0" width="9.0" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 8,397 of 678,399 uses (1.2%), 1 shapes</title></rect>
+<rect x="955.7" y="104.0" width="0.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 260 of 678,399 uses (0.0%), 8 shapes</title></rect>
+<line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
+<text class="axis" x="60" y="285.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="257.0" y2="257.0"/>
+<text class="axis" x="60" y="260.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="232.0" y2="232.0"/>
+<text class="axis" x="60" y="235.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="207.0" y2="207.0"/>
+<text class="axis" x="60" y="210.0" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="182.0" y2="182.0"/>
+<text class="axis" x="60" y="185.0" text-anchor="end">10,000</text>
+<line class="grid" x1="64" x2="956" y1="157.0" y2="157.0"/>
+<text class="axis" x="60" y="160.0" text-anchor="end">100,000</text>
+<line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
+<text class="axis" x="60" y="135.0" text-anchor="end">1,000,000</text>
+<rect x="64.0" y="137.1" width="42.6" height="144.9" rx="2" fill="#0aac23"><title>call:name: 625,814 uses in 34 repos (bare-name-call); Supported; CALL-MAT-001, CALL-MAT-002, CALL-MAT-009</title></rect>
+<rect x="108.6" y="170.3" width="42.6" height="111.7" rx="2" fill="#0aac23"><title>call:method: 29,260 uses in 14 repos (receiver-qualified-call); Supported; CALL-MAT-003</title></rect>
+<rect x="153.2" y="183.2" width="42.6" height="98.8" rx="2" fill="#0aac23"><title>call:name+multiline: 8,936 uses in 27 repos (bare-name-call); Supported; CALL-MAT-007</title></rect>
+<rect x="197.8" y="183.9" width="42.6" height="98.1" rx="2" fill="#f18a59"><title>call:method+dotted: 8,397 uses in 14 repos (receiver-qualified-call); Known gap; CALL-MAT-004</title></rect>
+<rect x="242.4" y="192.2" width="42.6" height="89.8" rx="2" fill="#0aac23"><title>call:method+chained: 3,917 uses in 11 repos (chained-call); Supported; CALL-MAT-005</title></rect>
+<rect x="287.0" y="201.0" width="42.6" height="81.0" rx="2" fill="#0aac23"><title>call:name+in-lambda: 1,741 uses in 13 repos (bare-name-call); Supported; CALL-MAT-006</title></rect>
+<rect x="331.6" y="234.8" width="42.6" height="47.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+multiline: 77 uses in 5 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="376.2" y="235.3" width="42.6" height="46.7" rx="2" fill="#0aac23"><title>call:superclass: 74 uses in 7 repos (other-call-shape); Supported; CALL-MAT-008</title></rect>
+<rect x="420.8" y="238.3" width="42.6" height="43.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-lambda+multiline: 56 uses in 6 repos (bare-name-call); Untested</title></rect>
+<rect x="465.4" y="239.3" width="42.6" height="42.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-lambda: 51 uses in 2 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="510.0" y="239.5" width="42.6" height="42.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:superclass+multiline: 50 uses in 8 repos (callee-not-written); Untested</title></rect>
+<rect x="554.6" y="252.6" width="42.6" height="29.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+dotted+multiline: 15 uses in 8 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="599.2" y="262.5" width="42.6" height="19.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+dotted+in-lambda: 6 uses in 3 repos (bare-name-call); Untested</title></rect>
+<rect x="643.8" y="270.1" width="42.6" height="11.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+in-lambda: 3 uses in 1 repos (callee-not-written); Untested</title></rect>
+<rect x="688.4" y="274.5" width="42.6" height="7.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+multiline: 2 uses in 2 repos (bare-name-call); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="282" y2="282"/>
+<text class="small" x="64" y="298">All 15 shapes drawn.</text>
+<text class="head" x="20" y="332">Imports: 4 shapes, 889 uses. Supported 94.0%, partly 0.0%, known gap 0.0%, untested 6.0%</text>
+<rect x="64.0" y="340.0" width="836.8" height="16.0" rx="0" fill="#0aac23"><title>Supported: 836 of 889 uses (94.0%), 3 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">94.0%</text>
+<rect x="902.8" y="340.0" width="51.2" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 53 of 889 uses (6.0%), 1 shapes</title></rect>
+<text class="small" x="906.8" y="352.0">6.0%</text>
+<line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
+<text class="axis" x="60" y="461.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="428.0" y2="428.0"/>
+<text class="axis" x="60" y="431.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="398.0" y2="398.0"/>
+<text class="axis" x="60" y="401.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
+<text class="axis" x="60" y="371.0" text-anchor="end">1,000</text>
+<rect x="64.0" y="371.2" width="42.6" height="86.8" rx="2" fill="#0aac23"><title>import:import: 780 uses in 26 repos (dotted-module); Supported; IMP-MAT-001, IMP-MAT-002, IMP-MAT-003, IMP-MAT-004</title></rect>
+<rect x="108.6" y="406.3" width="42.6" height="51.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+in-function+star: 53 uses in 2 repos (dotted-module); Untested</title></rect>
+<rect x="153.2" y="409.3" width="42.6" height="48.7" rx="2" fill="#0aac23"><title>import:import+in-function: 42 uses in 2 repos (dotted-module); Supported; IMP-MAT-008</title></rect>
+<rect x="197.8" y="423.6" width="42.6" height="34.4" rx="2" fill="#0aac23"><title>import:import+multi: 14 uses in 1 repos (dotted-module); Supported; IMP-MAT-007</title></rect>
+<line class="base" x1="64" x2="956" y1="458" y2="458"/>
+<text class="small" x="64" y="474">All 4 shapes drawn.</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+</svg>

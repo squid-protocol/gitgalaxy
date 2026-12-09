@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="514" viewBox="0 0 980 514" role="img" aria-label="tcl graph shape coverage">
+<style>
+  .surface { fill: #0f1117; }
+  .title { font: 600 15px system-ui, sans-serif; fill: #f0efec; }
+  .sub { font: 11px system-ui, sans-serif; fill: #c3c2b7; }
+  .head { font: 600 12px system-ui, sans-serif; fill: #f0efec; }
+  .small { font: 10px system-ui, sans-serif; fill: #c3c2b7; }
+  .axis { font: 9px system-ui, sans-serif; fill: #8f8e86; }
+  .seg { font: 600 10px system-ui, sans-serif; fill: #0f1117; }
+  .grid { stroke: #22252e; stroke-width: 1; }
+  .base { stroke: #3a3d46; stroke-width: 1; }
+</style>
+<rect class="surface" width="980" height="514"/>
+<text class="title" x="20" y="28">tcl: call and import shapes in real code, and what the shape catalog covers</text>
+<text class="sub" x="20" y="46">1,452 files in 7 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/tcl/catalog.toml.</text>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<text class="small" x="34.0" y="68.0">Supported</text>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<text class="small" x="113.8" y="68.0">Partly supported</text>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<text class="small" x="237.0" y="68.0">Known gap</text>
+<rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
+<text class="small" x="316.8" y="68.0">Out of contract</text>
+<rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
+<text class="small" x="433.8" y="68.0">Untested</text>
+<text class="head" x="20" y="96">Calls: 330 shapes, 175,229 uses. Supported 75.9%, partly 1.0%, known gap 6.9%, untested 14.9%</text>
+<rect x="64.0" y="104.0" width="675.1" height="16.0" rx="0" fill="#0aac23"><title>Supported: 133,019 of 175,229 uses (75.9%), 14 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">75.9%</text>
+<rect x="741.1" y="104.0" width="6.6" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 1,694 of 175,229 uses (1.0%), 1 shapes</title></rect>
+<rect x="749.8" y="104.0" width="59.1" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 12,008 of 175,229 uses (6.9%), 3 shapes</title></rect>
+<text class="seg" x="753.8" y="116.0">6.9%</text>
+<rect x="810.9" y="104.0" width="10.6" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 2,474 of 175,229 uses (1.4%), 1 shapes</title></rect>
+<rect x="823.5" y="104.0" width="130.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 26,034 of 175,229 uses (14.9%), 311 shapes</title></rect>
+<text class="small" x="827.5" y="116.0">14.9%</text>
+<line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
+<text class="axis" x="60" y="285.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
+<text class="axis" x="60" y="255.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="222.0" y2="222.0"/>
+<text class="axis" x="60" y="225.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="192.0" y2="192.0"/>
+<text class="axis" x="60" y="195.0" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="162.0" y2="162.0"/>
+<text class="axis" x="60" y="165.0" text-anchor="end">10,000</text>
+<line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
+<text class="axis" x="60" y="135.0" text-anchor="end">100,000</text>
+<rect x="64.0" y="140.7" width="9.2" height="141.3" rx="2" fill="#0aac23"><title>call:command+in-proc: 51,230 uses in 7 repos (other-call-shape); Supported; CALL-TCL-001, CALL-TCL-012, CALL-TCL-020</title></rect>
+<rect x="75.2" y="147.0" width="9.2" height="135.0" rx="2" fill="#0aac23"><title>call:command+in-proc+in-substitution: 31,547 uses in 7 repos (other-call-shape); Supported; CALL-TCL-002</title></rect>
+<rect x="86.3" y="151.5" width="9.2" height="130.5" rx="2" fill="#0aac23"><title>call:command+in-expr+in-proc+in-substitution: 22,375 uses in 7 repos (other-call-shape); Supported; CALL-TCL-004</title></rect>
+<rect x="97.5" y="152.0" width="9.2" height="130.0" rx="2" fill="#0aac23"><title>call:command+in-proc+in-switch: 21,489 uses in 6 repos (other-call-shape); Supported; CALL-TCL-003</title></rect>
+<rect x="108.6" y="165.2" width="9.2" height="116.8" rx="2" fill="#f18a59"><title>call:command: 7,806 uses in 7 repos (other-call-shape); Known gap; CALL-TCL-010</title></rect>
+<rect x="119.8" y="173.6" width="9.2" height="108.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-proc+in-substitution+in-switch: 4,107 uses in 6 repos (other-call-shape); Untested</title></rect>
+<rect x="130.9" y="173.7" width="9.2" height="108.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-expr+in-proc+in-substitution+in-switch: 4,080 uses in 6 repos (other-call-shape); Untested</title></rect>
+<rect x="142.1" y="175.2" width="9.2" height="106.8" rx="2" fill="#f18a59"><title>call:command+in-substitution: 3,619 uses in 7 repos (other-call-shape); Known gap; CALL-TCL-011</title></rect>
+<rect x="153.2" y="180.2" width="9.2" height="101.8" rx="2" fill="#6b6f7b"><title>call:object-method+in-proc: 2,474 uses in 5 repos (other-call-shape); Out of contract; CALL-TCL-017</title></rect>
+<rect x="164.4" y="182.7" width="9.2" height="99.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:object-method+in-proc+in-substitution: 2,048 uses in 5 repos (other-call-shape); Untested</title></rect>
+<rect x="175.5" y="184.1" width="9.2" height="97.9" rx="2" fill="#0aac23"><title>call:command+in-proc+in-quotes+in-substitution: 1,835 uses in 7 repos (other-call-shape); Supported; CALL-TCL-005</title></rect>
+<rect x="186.7" y="185.1" width="9.2" height="96.9" rx="2" fill="#fbb315"><title>call:command+in-proc+one-line-body: 1,694 uses in 6 repos (other-call-shape); Partly supported; CALL-TCL-006, CALL-TCL-021</title></rect>
+<rect x="197.8" y="185.2" width="9.2" height="96.8" rx="2" fill="#0aac23"><title>call:qualified+in-proc: 1,683 uses in 4 repos (other-call-shape); Supported; CALL-TCL-013</title></rect>
+<rect x="209.0" y="186.4" width="9.2" height="95.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-proc+in-substitution: 1,533 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="220.1" y="192.3" width="9.2" height="89.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-expr+in-substitution: 975 uses in 5 repos (other-call-shape); Untested</title></rect>
+<rect x="231.2" y="192.9" width="9.2" height="89.1" rx="2" fill="#0aac23"><title>call:qualified+absolute+in-proc: 935 uses in 3 repos (other-call-shape); Supported; CALL-TCL-014</title></rect>
+<rect x="242.4" y="194.8" width="9.2" height="87.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-proc+in-substitution+multiline: 806 uses in 5 repos (other-call-shape); Untested</title></rect>
+<rect x="253.6" y="195.6" width="9.2" height="86.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+absolute+in-proc+in-substitution: 761 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="264.7" y="197.4" width="9.2" height="84.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:my+in-proc+in-substitution: 659 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="275.9" y="198.7" width="9.2" height="83.3" rx="2" fill="#0aac23"><title>call:command+in-proc+multiline: 597 uses in 7 repos (other-call-shape); Supported; CALL-TCL-009</title></rect>
+<rect x="287.0" y="199.0" width="9.2" height="83.0" rx="2" fill="#f18a59"><title>call:my+in-proc: 583 uses in 1 repos (other-call-shape); Known gap; CALL-TCL-016</title></rect>
+<rect x="298.1" y="200.0" width="9.2" height="82.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-catch+in-expr+in-proc+in-substitution: 543 uses in 6 repos (other-call-shape); Untested</title></rect>
+<rect x="309.3" y="200.3" width="9.2" height="81.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified: 529 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="320.4" y="200.3" width="9.2" height="81.7" rx="2" fill="#0aac23"><title>call:command+in-catch+in-proc+one-line-body: 527 uses in 7 repos (other-call-shape); Supported; CALL-TCL-008</title></rect>
+<rect x="331.6" y="200.6" width="9.2" height="81.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:object-method+in-expr+in-proc+in-substitution: 516 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="342.8" y="202.5" width="9.2" height="79.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:absolute+in-proc+in-substitution: 445 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="353.9" y="203.6" width="9.2" height="78.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-catch+in-expr+in-proc+one-line-body: 410 uses in 7 repos (other-call-shape); Untested</title></rect>
+<rect x="365.1" y="205.4" width="9.2" height="76.6" rx="2" fill="#0aac23"><title>call:command+after-semicolon+in-proc: 358 uses in 4 repos (other-call-shape); Supported; CALL-TCL-007</title></rect>
+<rect x="376.2" y="205.8" width="9.2" height="76.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-proc+in-switch+one-line-body: 348 uses in 5 repos (other-call-shape); Untested</title></rect>
+<rect x="387.4" y="206.0" width="9.2" height="76.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-catch+in-expr: 341 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="398.5" y="206.1" width="9.2" height="75.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-catch+in-proc+in-substitution: 338 uses in 5 repos (other-call-shape); Untested</title></rect>
+<rect x="409.7" y="207.6" width="9.2" height="74.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-catch+in-expr+in-proc: 302 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="420.8" y="208.8" width="9.2" height="73.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-catch+in-expr+in-substitution: 276 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="431.9" y="208.9" width="9.2" height="73.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-proc+in-quotes+in-substitution+in-switch: 274 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="443.1" y="210.2" width="9.2" height="71.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-expr+in-proc+in-substitution: 248 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="454.2" y="210.5" width="9.2" height="71.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+absolute: 242 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="465.4" y="211.1" width="9.2" height="70.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:variable+in-proc+in-substitution: 230 uses in 5 repos (dynamic-call); Untested</title></rect>
+<rect x="476.6" y="211.3" width="9.2" height="70.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-catch+in-proc: 227 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="487.7" y="212.5" width="9.2" height="69.5" rx="2" fill="#0aac23"><title>call:variable+in-proc: 208 uses in 5 repos (dynamic-call); Supported; CALL-TCL-018</title></rect>
+<rect x="498.9" y="212.8" width="9.2" height="69.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:absolute+in-expr+in-proc+in-substitution: 202 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="510.0" y="213.4" width="9.2" height="68.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-quotes+in-substitution: 194 uses in 5 repos (other-call-shape); Untested</title></rect>
+<rect x="521.2" y="214.2" width="9.2" height="67.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:object-method+in-proc+in-substitution+in-switch: 182 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="532.3" y="214.3" width="9.2" height="67.7" rx="2" fill="#0aac23"><title>call:absolute+in-proc: 181 uses in 2 repos (other-call-shape); Supported; CALL-TCL-015</title></rect>
+<rect x="543.5" y="216.0" width="9.2" height="66.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-switch: 158 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="554.6" y="216.2" width="9.2" height="65.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-proc+in-substitution+in-switch+multiline: 156 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="565.8" y="216.5" width="9.2" height="65.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+absolute+in-substitution: 152 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="576.9" y="217.1" width="9.2" height="64.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:object-method+in-proc+in-switch: 146 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="588.1" y="217.2" width="9.2" height="64.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-proc+in-switch+multiline: 145 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="599.2" y="217.2" width="9.2" height="64.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+absolute+in-proc+in-substitution+in-switch: 145 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="610.4" y="217.9" width="9.2" height="64.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:widget-path+in-proc: 137 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="621.5" y="218.2" width="9.2" height="63.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+multiline: 134 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="632.6" y="218.2" width="9.2" height="63.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:my+in-expr+in-proc+in-substitution: 134 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="643.8" y="219.2" width="9.2" height="62.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+absolute+in-proc+in-switch: 124 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="655.0" y="220.1" width="9.2" height="61.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-proc+in-substitution+multiline: 116 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="666.1" y="220.8" width="9.2" height="61.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-substitution+multiline: 110 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="677.2" y="220.9" width="9.2" height="61.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+absolute+in-expr+in-proc+in-substitution: 109 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="688.4" y="221.6" width="9.2" height="60.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:object-method+in-proc+in-quotes+in-substitution: 103 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="699.6" y="222.3" width="9.2" height="59.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-proc+in-switch: 98 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="710.7" y="223.1" width="9.2" height="58.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-proc+in-quotes+in-substitution: 92 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="721.9" y="223.4" width="9.2" height="58.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-expr+in-proc+in-substitution+multiline: 90 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="733.0" y="224.0" width="9.2" height="58.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:my+in-proc+in-switch: 86 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="744.1" y="224.1" width="9.2" height="57.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-proc+in-substitution+in-switch: 85 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="755.3" y="224.4" width="9.2" height="57.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:instance+in-proc+in-substitution+new: 83 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="766.5" y="225.7" width="9.2" height="56.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+absolute+in-quotes+in-substitution: 75 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="777.6" y="226.1" width="9.2" height="55.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:object-method+in-expr+in-proc+in-substitution+in-switch: 73 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="788.8" y="226.5" width="9.2" height="55.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+after-semicolon: 71 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="799.9" y="227.8" width="9.2" height="54.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-catch+in-expr+one-line-body: 64 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="811.1" y="228.7" width="9.2" height="53.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-substitution+in-switch: 60 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="822.2" y="229.6" width="9.2" height="52.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-catch+in-expr+in-proc+in-substitution+in-switch: 56 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="833.4" y="229.6" width="9.2" height="52.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:computed-receiver+in-proc+in-substitution: 56 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="844.5" y="230.0" width="9.2" height="52.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:computed-name+in-proc+in-substitution: 54 uses in 2 repos (dynamic-call); Untested</title></rect>
+<rect x="855.6" y="230.0" width="9.2" height="52.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:next+in-proc: 54 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="866.8" y="230.3" width="9.2" height="51.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-catch+one-line-body: 53 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="878.0" y="230.3" width="9.2" height="51.7" rx="2" fill="#0aac23"><title>call:expand+in-proc: 53 uses in 4 repos (dynamic-call); Supported; CALL-TCL-019</title></rect>
+<rect x="889.1" y="231.3" width="9.2" height="50.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-substitution: 49 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="900.2" y="231.8" width="9.2" height="50.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:object-method+in-catch+in-expr+in-proc+in-substitution: 47 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="911.4" y="232.4" width="9.2" height="49.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:object-method+in-catch+in-expr+in-proc+one-line-body: 45 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="922.6" y="233.3" width="9.2" height="48.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-proc+multiline: 42 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="933.7" y="233.6" width="9.2" height="48.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:command+in-catch+in-substitution: 41 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="944.9" y="234.3" width="9.2" height="47.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-proc+one-line-body: 39 uses in 2 repos (other-call-shape); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="282" y2="282"/>
+<text class="small" x="64" y="298">Not drawn: 250 rarer shapes, 1.1% of uses (1 supported, 249 untested).</text>
+<text class="head" x="20" y="332">Imports: 35 shapes, 2,069 uses. Supported 90.0%, partly 0.0%, known gap 2.6%, untested 7.4%</text>
+<rect x="64.0" y="340.0" width="800.8" height="16.0" rx="0" fill="#0aac23"><title>Supported: 1,862 of 2,069 uses (90.0%), 7 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">90.0%</text>
+<rect x="866.8" y="340.0" width="20.8" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 53 of 2,069 uses (2.6%), 1 shapes</title></rect>
+<rect x="889.6" y="340.0" width="64.4" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 154 of 2,069 uses (7.4%), 27 shapes</title></rect>
+<text class="small" x="893.6" y="352.0">7.4%</text>
+<line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
+<text class="axis" x="60" y="461.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="428.0" y2="428.0"/>
+<text class="axis" x="60" y="431.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="398.0" y2="398.0"/>
+<text class="axis" x="60" y="401.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
+<text class="axis" x="60" y="371.0" text-anchor="end">1,000</text>
+<rect x="64.0" y="369.5" width="23.5" height="88.5" rx="2" fill="#0aac23"><title>import:package-require: 893 uses in 4 repos (scoped-name); Supported; IMP-TCL-001, IMP-TCL-004, IMP-TCL-007</title></rect>
+<rect x="89.5" y="371.4" width="23.5" height="86.6" rx="2" fill="#0aac23"><title>import:package-require+version: 769 uses in 5 repos (bare-name); Supported; IMP-TCL-002</title></rect>
+<rect x="115.0" y="398.1" width="23.5" height="59.9" rx="2" fill="#0aac23"><title>import:source+literal: 99 uses in 3 repos (relative-path); Supported; IMP-TCL-008, IMP-TCL-009</title></rect>
+<rect x="140.5" y="403.8" width="23.5" height="54.2" rx="2" fill="#0aac23"><title>import:package-require+in-proc: 64 uses in 2 repos (bare-name); Supported; IMP-TCL-005</title></rect>
+<rect x="165.9" y="406.3" width="23.5" height="51.7" rx="2" fill="#f18a59"><title>import:source+file-join: 53 uses in 3 repos (dotted-module); Known gap; IMP-TCL-010</title></rect>
+<rect x="191.4" y="410.6" width="23.5" height="47.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-catch+in-expr+in-proc+in-switch: 38 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="216.9" y="417.1" width="23.5" height="40.9" rx="2" fill="#0aac23"><title>import:package-require+in-catch+in-expr: 23 uses in 2 repos (bare-name); Supported; IMP-TCL-006</title></rect>
+<rect x="242.4" y="419.0" width="23.5" height="39.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-catch+in-expr+version: 20 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="267.9" y="424.6" width="23.5" height="33.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-catch+in-expr+in-proc: 13 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="293.4" y="424.6" width="23.5" height="33.4" rx="2" fill="#0aac23"><title>import:source+interpolated: 13 uses in 2 repos (dotted-module); Supported; IMP-TCL-011</title></rect>
+<rect x="318.9" y="425.6" width="23.5" height="32.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-proc+version: 12 uses in 3 repos (bare-name); Untested</title></rect>
+<rect x="344.3" y="428.0" width="23.5" height="30.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:source+file-join+in-proc+in-switch: 10 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="369.8" y="430.9" width="23.5" height="27.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-catch+in-proc: 8 uses in 2 repos (bare-name); Untested</title></rect>
+<rect x="395.3" y="430.9" width="23.5" height="27.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-proc+in-switch: 8 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="420.8" y="432.6" width="23.5" height="25.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-catch: 7 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="446.3" y="434.7" width="23.5" height="23.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-expr: 6 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="471.8" y="439.9" width="23.5" height="18.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:source+encoding+file-join: 4 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="497.3" y="443.7" width="23.5" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:load+literal: 3 uses in 2 repos (relative-path); Untested</title></rect>
+<rect x="522.7" y="443.7" width="23.5" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:source+file-join+in-catch+in-expr+in-proc+in-switch: 3 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="548.2" y="443.7" width="23.5" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:source+file-join+in-proc: 3 uses in 2 repos (dotted-module); Untested</title></rect>
+<rect x="573.7" y="449.0" width="23.5" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-catch+in-expr+in-proc+in-switch+version: 2 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="599.2" y="449.0" width="23.5" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-catch+in-expr+in-proc+version: 2 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="624.7" y="449.0" width="23.5" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-catch+version: 2 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="650.2" y="449.0" width="23.5" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:source+in-catch+in-expr+in-proc+literal: 2 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="675.7" y="449.0" width="23.5" height="9.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:source+in-proc+in-uplevel+interpolated: 2 uses in 2 repos (dotted-module); Untested</title></rect>
+<rect x="701.1" y="456.5" width="23.5" height="1.5" rx="2" fill="#0aac23"><title>import:package-require+exact+version: 1 uses in 1 repos (bare-name); Supported; IMP-TCL-003</title></rect>
+<rect x="726.6" y="456.5" width="23.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-catch+in-expr+in-uplevel+version: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="752.1" y="456.5" width="23.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-expr+in-proc: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="777.6" y="456.5" width="23.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-proc+in-quotes: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="803.1" y="456.5" width="23.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-quotes+in-switch: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="828.6" y="456.5" width="23.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:package-require+in-uplevel+version: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="854.1" y="456.5" width="23.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:source+encoding+file-join+in-catch+in-proc: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="879.5" y="456.5" width="23.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:source+encoding+file-join+in-proc: 1 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="905.0" y="456.5" width="23.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:source+file-join+in-catch+in-proc: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="930.5" y="456.5" width="23.5" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:source+in-proc+literal: 1 uses in 1 repos (path-with-dirs); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="458" y2="458"/>
+<text class="small" x="64" y="474">All 35 shapes drawn.</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+</svg>

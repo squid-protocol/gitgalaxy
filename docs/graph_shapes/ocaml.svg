@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="514" viewBox="0 0 980 514" role="img" aria-label="ocaml graph shape coverage">
+<style>
+  .surface { fill: #0f1117; }
+  .title { font: 600 15px system-ui, sans-serif; fill: #f0efec; }
+  .sub { font: 11px system-ui, sans-serif; fill: #c3c2b7; }
+  .head { font: 600 12px system-ui, sans-serif; fill: #f0efec; }
+  .small { font: 10px system-ui, sans-serif; fill: #c3c2b7; }
+  .axis { font: 9px system-ui, sans-serif; fill: #8f8e86; }
+  .seg { font: 600 10px system-ui, sans-serif; fill: #0f1117; }
+  .grid { stroke: #22252e; stroke-width: 1; }
+  .base { stroke: #3a3d46; stroke-width: 1; }
+</style>
+<rect class="surface" width="980" height="514"/>
+<text class="title" x="20" y="28">ocaml: call and import shapes in real code, and what the shape catalog covers</text>
+<text class="sub" x="20" y="46">341 files in 5 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/ocaml/catalog.toml.</text>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<text class="small" x="34.0" y="68.0">Supported</text>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<text class="small" x="113.8" y="68.0">Partly supported</text>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<text class="small" x="237.0" y="68.0">Known gap</text>
+<rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
+<text class="small" x="316.8" y="68.0">Out of contract</text>
+<rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
+<text class="small" x="433.8" y="68.0">Untested</text>
+<text class="head" x="20" y="96">Calls: 41 shapes, 13,487 uses. Supported 0.0%, partly 0.0%, known gap 79.2%, untested 20.8%</text>
+<rect x="64.0" y="104.0" width="704.8" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 10,687 of 13,487 uses (79.2%), 6 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">79.2%</text>
+<rect x="770.8" y="104.0" width="183.2" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 2,800 of 13,487 uses (20.8%), 35 shapes</title></rect>
+<text class="small" x="774.8" y="116.0">20.8%</text>
+<line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
+<text class="axis" x="60" y="285.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="244.5" y2="244.5"/>
+<text class="axis" x="60" y="247.5" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="207.0" y2="207.0"/>
+<text class="axis" x="60" y="210.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="169.5" y2="169.5"/>
+<text class="axis" x="60" y="172.5" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
+<text class="axis" x="60" y="135.0" text-anchor="end">10,000</text>
+<rect x="64.0" y="140.3" width="19.8" height="141.7" rx="2" fill="#f18a59"><title>call:name: 5,993 uses in 5 repos (other-call-shape); Known gap; CALL-ML-001, CALL-ML-002, CALL-ML-004, CALL-ML-010</title></rect>
+<rect x="85.8" y="157.5" width="19.8" height="124.5" rx="2" fill="#f18a59"><title>call:qualified: 2,084 uses in 5 repos (other-call-shape); Known gap; CALL-ML-003</title></rect>
+<rect x="107.5" y="165.4" width="19.8" height="116.6" rx="2" fill="#f18a59"><title>call:name+in-lambda: 1,283 uses in 5 repos (other-call-shape); Known gap; CALL-ML-008</title></rect>
+<rect x="129.3" y="165.9" width="19.8" height="116.1" rx="2" fill="#f18a59"><title>call:name+labeled: 1,247 uses in 2 repos (other-call-shape); Known gap; CALL-ML-007</title></rect>
+<rect x="151.0" y="172.9" width="19.8" height="109.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+labeled: 814 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="172.8" y="187.7" width="19.8" height="94.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-lambda: 327 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="194.5" y="190.2" width="19.8" height="91.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+multiline: 280 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="216.3" y="194.7" width="19.8" height="87.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+multiline: 213 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="238.0" y="195.1" width="19.8" height="86.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-lambda+labeled: 208 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="259.8" y="199.1" width="19.8" height="82.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+labeled+multiline: 162 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="281.6" y="202.1" width="19.8" height="79.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+labeled+multiline: 135 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="303.3" y="202.6" width="19.8" height="79.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression: 131 uses in 4 repos (other-call-shape); Untested</title></rect>
+<rect x="325.1" y="209.5" width="19.8" height="72.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-lambda+multiline: 86 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="346.8" y="209.5" width="19.8" height="72.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-lambda+multiline: 86 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="368.6" y="217.6" width="19.8" height="64.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:pipe+forward+qualified: 52 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="390.3" y="218.0" width="19.8" height="64.0" rx="2" fill="#f18a59"><title>call:pipe+forward: 51 uses in 2 repos (other-call-shape); Known gap; CALL-ML-005</title></rect>
+<rect x="412.1" y="220.0" width="19.8" height="62.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-lambda+labeled: 45 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="433.9" y="223.2" width="19.8" height="58.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression+labeled+multiline: 37 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="455.6" y="223.6" width="19.8" height="58.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression+labeled: 36 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="477.4" y="224.1" width="19.8" height="57.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-lambda+labeled+multiline: 35 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="499.1" y="225.1" width="19.8" height="56.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression+in-lambda: 33 uses in 3 repos (other-call-shape); Untested</title></rect>
+<rect x="520.9" y="227.2" width="19.8" height="54.8" rx="2" fill="#f18a59"><title>call:name+in-local-open: 29 uses in 1 repos (other-call-shape); Known gap; CALL-ML-009</title></rect>
+<rect x="542.6" y="231.7" width="19.8" height="50.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:pipe+forward+multiline+qualified: 22 uses in 2 repos (callee-not-written); Untested</title></rect>
+<rect x="564.4" y="233.2" width="19.8" height="48.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-lambda+labeled+multiline: 20 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="586.1" y="236.8" width="19.8" height="45.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-extension+labeled: 16 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="607.9" y="242.9" width="19.8" height="39.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression+multiline: 11 uses in 2 repos (other-call-shape); Untested</title></rect>
+<rect x="629.7" y="242.9" width="19.8" height="39.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:pipe+forward+multiline: 11 uses in 1 repos (callee-not-written); Untested</title></rect>
+<rect x="651.4" y="242.9" width="19.8" height="39.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-extension: 11 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="673.2" y="244.5" width="19.8" height="37.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-extension: 10 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="694.9" y="264.1" width="19.8" height="17.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression+in-lambda+labeled: 3 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="716.7" y="264.1" width="19.8" height="17.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method: 3 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="738.4" y="270.7" width="19.8" height="11.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-lambda: 2 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="760.2" y="270.7" width="19.8" height="11.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:pipe+forward+in-lambda+multiline+qualified: 2 uses in 1 repos (callee-not-written); Untested</title></rect>
+<rect x="782.0" y="270.7" width="19.8" height="11.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:pipe+forward+in-local-open: 2 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="803.7" y="280.5" width="19.8" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression+in-lambda+labeled+multiline: 1 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="825.5" y="280.5" width="19.8" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:expression+in-lambda+multiline: 1 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="847.2" y="280.5" width="19.8" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-extension+multiline: 1 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="869.0" y="280.5" width="19.8" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-local-open+multiline: 1 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="890.7" y="280.5" width="19.8" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-lambda: 1 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="912.5" y="280.5" width="19.8" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-local-open: 1 uses in 1 repos (other-call-shape); Untested</title></rect>
+<rect x="934.2" y="280.5" width="19.8" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:qualified+in-local-open+labeled: 1 uses in 1 repos (other-call-shape); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="282" y2="282"/>
+<text class="small" x="64" y="298">All 41 shapes drawn.</text>
+<text class="head" x="20" y="332">Imports: 13 shapes, 993 uses. Supported 87.4%, partly 0.0%, known gap 0.0%, untested 12.6%</text>
+<rect x="64.0" y="340.0" width="777.7" height="16.0" rx="0" fill="#0aac23"><title>Supported: 868 of 993 uses (87.4%), 8 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">87.4%</text>
+<rect x="843.7" y="340.0" width="110.3" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 125 of 993 uses (12.6%), 5 shapes</title></rect>
+<text class="small" x="847.7" y="352.0">12.6%</text>
+<line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
+<text class="axis" x="60" y="461.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="428.0" y2="428.0"/>
+<text class="axis" x="60" y="431.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="398.0" y2="398.0"/>
+<text class="axis" x="60" y="401.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
+<text class="axis" x="60" y="371.0" text-anchor="end">1,000</text>
+<rect x="64.0" y="386.9" width="42.6" height="71.1" rx="2" fill="#0aac23"><title>import:include: 235 uses in 1 repos (dotted-module); Supported; IMP-ML-003</title></rect>
+<rect x="108.6" y="388.1" width="42.6" height="69.9" rx="2" fill="#0aac23"><title>import:open+override: 214 uses in 1 repos (bare-name); Supported; IMP-ML-002</title></rect>
+<rect x="153.2" y="391.6" width="42.6" height="66.4" rx="2" fill="#0aac23"><title>import:include+in-module: 164 uses in 1 repos (bare-name); Supported; IMP-ML-007</title></rect>
+<rect x="197.8" y="394.3" width="42.6" height="63.7" rx="2" fill="#0aac23"><title>import:open+in-module: 133 uses in 2 repos (bare-name); Supported; IMP-ML-006</title></rect>
+<rect x="242.4" y="397.6" width="42.6" height="60.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:include+in-module+in-signature: 103 uses in 2 repos (bare-name); Untested</title></rect>
+<rect x="287.0" y="398.4" width="42.6" height="59.6" rx="2" fill="#0aac23"><title>import:open: 97 uses in 4 repos (bare-name); Supported; IMP-ML-001, IMP-ML-004, IMP-ML-010, IMP-ML-011, IMP-ML-012</title></rect>
+<rect x="331.6" y="421.1" width="42.6" height="36.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:open+in-expression+in-module: 17 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="376.2" y="425.6" width="42.6" height="32.4" rx="2" fill="#0aac23"><title>import:open+in-expression: 12 uses in 1 repos (bare-name); Supported; IMP-ML-005</title></rect>
+<rect x="420.8" y="428.0" width="42.6" height="30.0" rx="2" fill="#0aac23"><title>import:include+in-signature: 10 uses in 1 repos (bare-name); Supported; IMP-ML-009</title></rect>
+<rect x="465.4" y="443.7" width="42.6" height="14.3" rx="2" fill="#0aac23"><title>import:open+in-signature: 3 uses in 1 repos (bare-name); Supported; IMP-ML-008</title></rect>
+<rect x="510.0" y="443.7" width="42.6" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:open+in-signature+override: 3 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="554.6" y="456.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:include+multiline: 1 uses in 1 repos (dotted-module); Untested</title></rect>
+<rect x="599.2" y="456.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:open+in-module+in-signature+override: 1 uses in 1 repos (bare-name); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="458" y2="458"/>
+<text class="small" x="64" y="474">All 13 shapes drawn.</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+</svg>

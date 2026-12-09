@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="514" viewBox="0 0 980 514" role="img" aria-label="groovy graph shape coverage">
+<style>
+  .surface { fill: #0f1117; }
+  .title { font: 600 15px system-ui, sans-serif; fill: #f0efec; }
+  .sub { font: 11px system-ui, sans-serif; fill: #c3c2b7; }
+  .head { font: 600 12px system-ui, sans-serif; fill: #f0efec; }
+  .small { font: 10px system-ui, sans-serif; fill: #c3c2b7; }
+  .axis { font: 9px system-ui, sans-serif; fill: #8f8e86; }
+  .seg { font: 600 10px system-ui, sans-serif; fill: #0f1117; }
+  .grid { stroke: #22252e; stroke-width: 1; }
+  .base { stroke: #3a3d46; stroke-width: 1; }
+</style>
+<rect class="surface" width="980" height="514"/>
+<text class="title" x="20" y="28">groovy: call and import shapes in real code, and what the shape catalog covers</text>
+<text class="sub" x="20" y="46">11,185 files in 36 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/groovy/catalog.toml.</text>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<text class="small" x="34.0" y="68.0">Supported</text>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<text class="small" x="113.8" y="68.0">Partly supported</text>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<text class="small" x="237.0" y="68.0">Known gap</text>
+<rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
+<text class="small" x="316.8" y="68.0">Out of contract</text>
+<rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
+<text class="small" x="433.8" y="68.0">Untested</text>
+<text class="head" x="20" y="96">Calls: 34 shapes, 295,915 uses. Supported 66.2%, partly 30.0%, known gap 0.0%, untested 3.8%</text>
+<rect x="64.0" y="104.0" width="588.5" height="16.0" rx="0" fill="#0aac23"><title>Supported: 195,889 of 295,915 uses (66.2%), 8 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">66.2%</text>
+<rect x="654.5" y="104.0" width="265.5" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 88,734 of 295,915 uses (30.0%), 1 shapes</title></rect>
+<text class="seg" x="658.5" y="116.0">30.0%</text>
+<rect x="922.0" y="104.0" width="32.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 11,292 of 295,915 uses (3.8%), 25 shapes</title></rect>
+<line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
+<text class="axis" x="60" y="285.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
+<text class="axis" x="60" y="255.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="222.0" y2="222.0"/>
+<text class="axis" x="60" y="225.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="192.0" y2="192.0"/>
+<text class="axis" x="60" y="195.0" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="162.0" y2="162.0"/>
+<text class="axis" x="60" y="165.0" text-anchor="end">10,000</text>
+<line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
+<text class="axis" x="60" y="135.0" text-anchor="end">100,000</text>
+<rect x="64.0" y="133.4" width="24.2" height="148.6" rx="2" fill="#0aac23"><title>call:method: 89,776 uses in 31 repos (receiver-qualified-call); Supported; CALL-GV-003, CALL-GV-005, CALL-GV-015</title></rect>
+<rect x="90.2" y="133.6" width="24.2" height="148.4" rx="2" fill="#fbb315"><title>call:name: 88,734 uses in 32 repos (bare-name-call); Partly supported; CALL-GV-001, CALL-GV-008</title></rect>
+<rect x="116.5" y="145.3" width="24.2" height="136.7" rx="2" fill="#0aac23"><title>call:name+in-closure: 36,030 uses in 35 repos (bare-name-call); Supported; CALL-GV-007</title></rect>
+<rect x="142.7" y="153.1" width="24.2" height="128.9" rx="2" fill="#0aac23"><title>call:constructor: 19,859 uses in 29 repos (constructor-call); Supported; CALL-GV-004</title></rect>
+<rect x="168.9" y="153.4" width="24.2" height="128.6" rx="2" fill="#0aac23"><title>call:method+chained: 19,418 uses in 23 repos (chained-call); Supported; CALL-GV-010</title></rect>
+<rect x="195.2" y="155.5" width="24.2" height="126.5" rx="2" fill="#0aac23"><title>call:method+in-closure: 16,416 uses in 32 repos (receiver-qualified-call); Supported; CALL-GV-006</title></rect>
+<rect x="221.4" y="159.5" width="24.2" height="122.5" rx="2" fill="#0aac23"><title>call:method+dotted: 12,126 uses in 26 repos (receiver-qualified-call); Supported; CALL-GV-009</title></rect>
+<rect x="247.6" y="180.0" width="24.2" height="102.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+dotted+in-closure: 2,516 uses in 23 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="273.9" y="181.1" width="24.2" height="100.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+in-closure: 2,316 uses in 23 repos (chained-call); Untested</title></rect>
+<rect x="300.1" y="182.9" width="24.2" height="99.1" rx="2" fill="#0aac23"><title>call:name+multiline: 2,018 uses in 6 repos (bare-name-call); Supported; CALL-GV-011</title></rect>
+<rect x="326.4" y="184.6" width="24.2" height="97.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:constructor+in-closure: 1,770 uses in 24 repos (constructor-call); Untested</title></rect>
+<rect x="352.6" y="187.6" width="24.2" height="94.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+multiline: 1,401 uses in 12 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="378.8" y="192.9" width="24.2" height="89.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+dotted: 936 uses in 13 repos (chained-call); Untested</title></rect>
+<rect x="405.1" y="199.2" width="24.2" height="82.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:name+in-closure+multiline: 576 uses in 15 repos (bare-name-call); Untested</title></rect>
+<rect x="431.3" y="202.2" width="24.2" height="79.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:constructor+multiline: 458 uses in 7 repos (constructor-call); Untested</title></rect>
+<rect x="457.5" y="207.0" width="24.2" height="75.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+multiline: 316 uses in 3 repos (chained-call); Untested</title></rect>
+<rect x="483.8" y="210.3" width="24.2" height="71.7" rx="2" fill="#0aac23"><title>call:method+this: 246 uses in 7 repos (self-receiver-call); Supported; CALL-GV-002</title></rect>
+<rect x="510.0" y="213.6" width="24.2" height="68.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+dotted+in-closure: 191 uses in 12 repos (chained-call); Untested</title></rect>
+<rect x="536.2" y="213.7" width="24.2" height="68.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+super: 189 uses in 5 repos (self-receiver-call); Untested</title></rect>
+<rect x="562.5" y="217.3" width="24.2" height="64.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-closure+multiline: 143 uses in 12 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="588.7" y="219.2" width="24.2" height="62.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+this: 124 uses in 5 repos (chained-call); Untested</title></rect>
+<rect x="614.9" y="224.9" width="24.2" height="57.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+dotted+multiline: 80 uses in 5 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="641.2" y="227.4" width="24.2" height="54.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-closure+this: 66 uses in 4 repos (self-receiver-call); Untested</title></rect>
+<rect x="667.4" y="228.0" width="24.2" height="54.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+in-closure+multiline: 63 uses in 3 repos (chained-call); Untested</title></rect>
+<rect x="693.6" y="232.7" width="24.2" height="49.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+dotted+multiline: 44 uses in 2 repos (chained-call); Untested</title></rect>
+<rect x="719.9" y="237.3" width="24.2" height="44.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:constructor+in-closure+multiline: 31 uses in 4 repos (constructor-call); Untested</title></rect>
+<rect x="746.1" y="240.6" width="24.2" height="41.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-closure+multiline+this: 24 uses in 1 repos (self-receiver-call); Untested</title></rect>
+<rect x="772.4" y="243.6" width="24.2" height="38.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+in-closure+super: 19 uses in 1 repos (self-receiver-call); Untested</title></rect>
+<rect x="798.6" y="248.6" width="24.2" height="33.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+dotted+in-closure+multiline: 13 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
+<rect x="824.8" y="256.6" width="24.2" height="25.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+in-closure+this: 7 uses in 2 repos (chained-call); Untested</title></rect>
+<rect x="851.1" y="263.9" width="24.2" height="18.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+super: 4 uses in 2 repos (chained-call); Untested</title></rect>
+<rect x="877.3" y="267.7" width="24.2" height="14.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+multiline+this: 3 uses in 1 repos (self-receiver-call); Untested</title></rect>
+<rect x="903.5" y="280.5" width="24.2" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+chained+in-closure+super: 1 uses in 1 repos (chained-call); Untested</title></rect>
+<rect x="929.8" y="280.5" width="24.2" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+multiline+super: 1 uses in 1 repos (self-receiver-call); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="282" y2="282"/>
+<text class="small" x="64" y="298">All 34 shapes drawn.</text>
+<text class="head" x="20" y="332">Imports: 10 shapes, 40,325 uses. Supported 93.0%, partly 0.0%, known gap 6.9%, untested 0.2%</text>
+<rect x="64.0" y="340.0" width="827.3" height="16.0" rx="0" fill="#0aac23"><title>Supported: 37,490 of 40,325 uses (93.0%), 5 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">93.0%</text>
+<rect x="893.3" y="340.0" width="59.1" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 2,763 of 40,325 uses (6.9%), 1 shapes</title></rect>
+<text class="seg" x="897.3" y="352.0">6.9%</text>
+<rect x="954.4" y="340.0" width="0.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 72 of 40,325 uses (0.2%), 4 shapes</title></rect>
+<line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
+<text class="axis" x="60" y="461.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="440.0" y2="440.0"/>
+<text class="axis" x="60" y="443.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="422.0" y2="422.0"/>
+<text class="axis" x="60" y="425.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="404.0" y2="404.0"/>
+<text class="axis" x="60" y="407.0" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="386.0" y2="386.0"/>
+<text class="axis" x="60" y="389.0" text-anchor="end">10,000</text>
+<line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
+<text class="axis" x="60" y="371.0" text-anchor="end">100,000</text>
+<rect x="64.0" y="375.8" width="42.6" height="82.2" rx="2" fill="#0aac23"><title>import:import: 37,098 uses in 25 repos (dotted-module); Supported; IMP-GV-001, IMP-GV-005</title></rect>
+<rect x="108.6" y="396.1" width="42.6" height="61.9" rx="2" fill="#f18a59"><title>import:import+static: 2,763 uses in 9 repos (dotted-module); Known gap; IMP-GV-002</title></rect>
+<rect x="153.2" y="413.9" width="42.6" height="44.1" rx="2" fill="#0aac23"><title>import:import+star: 283 uses in 12 repos (dotted-module); Supported; IMP-GV-004</title></rect>
+<rect x="197.8" y="423.1" width="42.6" height="34.9" rx="2" fill="#0aac23"><title>import:apply+from: 87 uses in 11 repos (dotted-module); Supported; IMP-GV-010</title></rect>
+<rect x="242.4" y="425.6" width="42.6" height="32.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:import+star+static: 63 uses in 6 repos (dotted-module); Untested</title></rect>
+<rect x="287.0" y="439.3" width="42.6" height="18.7" rx="2" fill="#0aac23"><title>import:evaluate+new-file: 11 uses in 2 repos (path-with-dirs); Supported; IMP-GV-006</title></rect>
+<rect x="331.6" y="439.3" width="42.6" height="18.7" rx="2" fill="#0aac23"><title>import:import+as: 11 uses in 2 repos (dotted-module); Supported; IMP-GV-003</title></rect>
+<rect x="376.2" y="445.4" width="42.6" height="12.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:load+computed: 5 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="420.8" y="452.6" width="42.6" height="5.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:apply+computed+from: 2 uses in 1 repos (bare-name); Untested</title></rect>
+<rect x="465.4" y="452.6" width="42.6" height="5.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:evaluate+computed+new-file: 2 uses in 2 repos (bare-name); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="458" y2="458"/>
+<text class="small" x="64" y="474">All 10 shapes drawn.</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+</svg>

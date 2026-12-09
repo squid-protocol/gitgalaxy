@@ -4851,7 +4851,7 @@
       "typescript/excalibur_math/math_ray.ts": 1.363
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 1.061
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": -0.049
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 0.469,

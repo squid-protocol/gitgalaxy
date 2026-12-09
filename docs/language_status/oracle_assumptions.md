@@ -228,6 +228,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | W7 | MQ | CONVERT with the message's own CCSID and encoding (MQCCSI_Q_MGR: the queue manager's, stated, default 37) is a no-op; any conversion refused | REFUSED | yes (carddemo-codate01, #4892) |
 | W8 | MQ | DEFAULT_CONTEXT: PutApplType MQAT_CICS, PutDate / PutTime the case clock as GMT, UserIdentifier / AccountingToken / PutApplName placeholders; NO_CONTEXT blank | ASSUMED | yes (carddemo-codate01, #4892) |
 | W9 | MQ | estate-crucible MQSA / MQBR carry stand-in MQ copybooks (MQSMD, MQSOD, MQSGMO, MQSPMO, MQSCNO, MQSSD and the rest) written from public IBM MQ 9.3 / 9.4 documentation, with the planted MQI calls beyond OPEN / GET / PUT1 / CLOSE; MQBEGIN and MQSTAT are not planted (no z/OS statement); none of it is translator support | ASSUMED | no (level estate only: no engine or translator path reads these copybooks as MQ support; W1 / W6 stand for the translator) |
+| W10 | MQ | oracle (ggmq.c) and runtime (QueueManager.java) accept MQCONN and MQDISC as IBM documents them for a CICS application: MQCONN answers MQHC_DEF_HCONN, a repeat is MQCC_WARNING / MQRC_ALREADY_CONNECTED, MQDISC changes nothing; an Hconn other than 0 is MQRC_HCONN_ERROR on every call; the translator still refuses both calls | ASSUMED | no (the models only: det/mq.py still refuses MQCONN and MQDISC by name, W6) |
 | J1 | Java | VSAM files on H2, not the target database | ASSUMED | — |
 | M1 | method | The scenarios are ours, not production traffic | — | — |
 | M2 | method | SQL faults: injected on both sides at a statement (#4173), the SQLCA as the stub sets it | MATCHED (ASSUMED SQLCA) | yes (17 Db2 cases) |
@@ -8084,8 +8085,10 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
 ### W6. MQI outside the modelled calls — batch MQ, the other verbs, a connection handle
 - **Modelled.** MQOPEN, MQGET (destructive), MQPUT, MQPUT1 and MQCLOSE from a CICS program, every parameter BY
   REFERENCE, each MQLONG a fullword BINARY item (`gitgalaxy/standards/mq.py`, `det/mq.py`). Under CICS no MQCONN is
-  needed and Hconn is MQHC_DEF_HCONN (0); any other Hconn is refused (it would come from MQCONN).
-- **Refused by name.** A CALL of MQCONN, MQCONNX, MQDISC (batch MQ: a connection of its own), MQBEGIN / MQCMIT /
+  needed and Hconn is MQHC_DEF_HCONN (0); any other Hconn is MQRC_HCONN_ERROR in the models (W10). The translator still never
+  emits an Hconn other than the default.
+- **Refused by name.** A CALL of MQCONN, MQCONNX, MQDISC (the models take MQCONN / MQDISC for a CICS task, W10, but the translator does not emit
+  them yet; MQCONNX and batch MQ stay a connection of their own), MQBEGIN / MQCMIT /
   MQBACK, MQINQ / MQSET, MQSUB / MQSUBRQ, MQCB / MQCTL, MQSTAT and the message-handle calls is a translation hole
   naming why; an MQI call from a batch program is a hole; a COMP-5 or halfword MQLONG is a hole (a native binary item
   is little-endian on the oracle). Every option bit outside the modelled set, Report options, and MQCLOSE options other
@@ -8167,6 +8170,31 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
 - **Where it ends.** Any case, equivalence or proof run over an MQSA / MQBR program is out of scope (section 2): the engine's
   first-time run on this level is recorded once in the level README with its date and commit, as scan evidence only.
 - **Status:** ASSUMED (IBM text for the shapes and lengths; the estate's own names and unasserted values).
+
+### W10. MQCONN / MQDISC and Hconn validity in the models — a CICS task's connection (#4514, slice 2)
+- **What is modelled.** Both twins (`tests/equivalence/mq/ggmq.c`, `det/cobolrt/mq/QueueManager.java`), byte-for-byte equal
+  in `test_det_mq.py`:
+  - MQCONN (QMgrName, Hconn, CompCode, Reason): the first call returns Hconn 0 (MQHC_DEF_HCONN), `0/0`. A repeat returns the
+    same handle with MQCC_WARNING and MQRC_ALREADY_CONNECTED (2002). QMgrName is not read.
+  - MQDISC (Hconn, CompCode, Reason): `0/0` and no other effect; open handles stay usable, a later MQCONN is still `1/2002`.
+  - Hconn validity: any Hconn other than 0 on MQOPEN, MQCLOSE, MQGET, MQPUT, MQPUT1 or MQDISC is MQCC_FAILED with
+    MQRC_HCONN_ERROR (2018), no state changed. This replaces the earlier by-name refusal of a non-zero Hconn (W6).
+    The call still counts as a call of its verb for the nth-call fault plan, and an Hconn error wins over a planned fault.
+- **IBM's text (MQ 9.4 *Developing applications reference*, "MQCONN" and "MQDISC", usage notes for CICS; local copy `mq94.refdev`; https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqconn-connect-queue-manager and https://www.ibm.com/docs/en/ibm-mq/9.4?topic=calls-mqdisc-disconnect-queue-manager).**
+  A CICS application need not call MQCONN; if it does, the call is accepted and QMgrName is ignored. MQDISC from a CICS
+  application has no effect (the connection is the task's). A repeated MQCONN returns MQCC_WARNING with
+  MQRC_ALREADY_CONNECTED and the same handle. MQRC_HCONN_ERROR (2018) is the "connection handle not valid" reason.
+- **Where this departs from the slice-1 design note (`mq_model_design.md`).** The note planned MQDISC closing the task's
+  objects and an unknown QMgrName answering 2058. IBM's CICS text says MQDISC has no effect and QMgrName is ignored, so
+  the models follow IBM; closing on MQDISC and the QMgrName reasons are batch semantics and stay unbuilt.
+- **Not modelled (still refused or open).** Batch, TSO and IMS MQ (MQCONN required, MQDISC closing handles and
+  invalidating Hconn, the abnormal-end rule on a disconnect with an open unit of work); MQCONNX and its options; planned
+  faults for MQCONN / MQDISC; the Hconn value after MQDISC under z/OS, which IBM calls undefined. The translator
+  (`det/mq.py`) still refuses MQCONN and MQDISC by name (`UNMODELLED`), so no port can reach this model yet.
+  No burned program calls either verb (`test_no_burned_program_is_batch_mq`): nothing to prove (policy section 2).
+- **What we assume.** That IBM's CICS notes above describe z/OS CICS behaviour as MQ 9.4 and not only the distributed
+  CICS; that "any Hconn other than the default" reaches MQRC_HCONN_ERROR rather than an abend under CICS. No z/OS run backs
+  either. Oracle-unbacked.
 
 ## The Java side
 
@@ -8270,4 +8298,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 152 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 153 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

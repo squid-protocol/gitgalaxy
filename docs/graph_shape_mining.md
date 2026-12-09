@@ -4097,3 +4097,71 @@ Import and decorator tokens with no shape: 8.
 |---:|---|---|
 | 4 | `alias/arguments` | `alias` is a name here, not a directive |
 | 4 | `alias/binary_operator` | `alias` is a name here, not a directive |
+
+## erlang
+
+Source: `language-crucible@v1.9.0`, `ninenines/cowboy@29c1f222f5a22749fd0f47a0efba40e115c02577` (217 files).
+
+55 shapes, 36 uncovered; 15994 of 19593 occurrences (81.6%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 9083 | 0 | 0 | `call:local` | bare-name-call | CALL-ERL-001, CALL-ERL-004 |
+| 6193 | 0 | 0 | `call:remote` | bare-name-call | CALL-ERL-002 |
+| 1689 | 0 | 0 | `call:local+multiline` | bare-name-call | **UNCOVERED** |
+| 1274 | 0 | 0 | `call:remote+multiline` | bare-name-call | **UNCOVERED** |
+| 268 | 0 | 0 | `call:local+in-guard` | bare-name-call | **UNCOVERED** |
+| 169 | 0 | 0 | `call:remote+in-comprehension` | bare-name-call | CALL-ERL-013 |
+| 143 | 0 | 143 | `import:import` | bare-name | IMP-ERL-005 |
+| 107 | 0 | 0 | `call:variable-module` | bare-name-call | CALL-ERL-005 |
+| 101 | 0 | 0 | `call:local+in-comprehension` | bare-name-call | **UNCOVERED** |
+| 69 | 0 | 0 | `call:remote+in-fun` | bare-name-call | **UNCOVERED** |
+| 68 | 0 | 0 | `call:external-fun-ref` | other-call-shape | CALL-ERL-009 |
+| 51 | 0 | 51 | `import:behaviour` | bare-name | IMP-ERL-007 |
+| 42 | 0 | 0 | `call:local+in-comprehension+in-fun` | bare-name-call | **UNCOVERED** |
+| 40 | 0 | 0 | `call:local+in-fun` | bare-name-call | CALL-ERL-012 |
+| 34 | 0 | 0 | `call:variable` | bare-name-call | CALL-ERL-006 |
+| 33 | 0 | 0 | `call:macro` | bare-name-call | CALL-ERL-007 |
+| 27 | 0 | 27 | `import:behavior` | bare-name | IMP-ERL-008 |
+| 22 | 0 | 0 | `call:fun-ref` | other-call-shape | CALL-ERL-008 |
+| 22 | 0 | 0 | `call:local+in-macro-argument` | bare-name-call | **UNCOVERED** |
+| 22 | 0 | 0 | `call:variable-module+multiline` | bare-name-call | **UNCOVERED** |
+| 13 | 0 | 0 | `call:remote+multiline+variable-function` | bare-name-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:variable-module+variable-function` | bare-name-call | **UNCOVERED** |
+| 11 | 0 | 0 | `call:remote+in-comprehension+in-fun` | bare-name-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:remote+variable-function` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:macro+in-guard` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:macro+multiline` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 8 | `import:include_lib+in-conditional` | path-with-dirs | IMP-ERL-010 |
+| 7 | 0 | 0 | `call:remote+in-macro-argument` | bare-name-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:variable+in-fun` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 5 | `import:include_lib` | path-with-dirs | IMP-ERL-004 |
+| 4 | 0 | 0 | `call:local+in-comprehension+in-fun+multiline` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:remote+in-record-default` | bare-name-call | CALL-ERL-014 |
+| 3 | 0 | 0 | `call:local+in-fun+in-guard` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:remote+in-comprehension+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:spawn-mfa+multiline+qualified` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:include` | dotted-module | IMP-ERL-001, IMP-ERL-002, IMP-ERL-003 |
+| 2 | 0 | 0 | `call:local+in-comprehension+in-guard` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:local+in-macro-definition` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:remote+in-fun+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:spawn-mfa` | bare-name-call | CALL-ERL-011 |
+| 2 | 0 | 0 | `call:spawn-mfa+in-comprehension+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:spawn-mfa+qualified` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:variable+in-comprehension+in-fun` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:variable-module+in-comprehension` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:apply` | bare-name-call | CALL-ERL-010 |
+| 1 | 0 | 0 | `call:expression+multiline` | callee-not-written | **UNCOVERED** |
+| 1 | 0 | 0 | `call:fun-ref+in-fun` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:local+in-comprehension+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:local+in-fun+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:local+in-macro-argument+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:remote+in-macro-definition` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:self-module` | bare-name-call | CALL-ERL-003 |
+| 1 | 0 | 0 | `call:self-module+in-comprehension` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:spawn-mfa+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:variable+multiline` | bare-name-call | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.

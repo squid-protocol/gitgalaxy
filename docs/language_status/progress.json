@@ -1,5 +1,5 @@
 {
- "commit": "a9c10c67c",
+ "commit": "98fa0169f",
  "components": {
   "capabilities": {
    "groups": [
@@ -230,7 +230,7 @@
      "group": "Batch",
      "have": "SORT, MERGE, COPY, INCLUDE, OMIT, OUTREC; 4 key formats",
      "name": "DFSORT",
-     "note": "4 sort equivalence cases",
+     "note": "5 sort equivalence cases",
      "of": null,
      "state": "partial",
      "unit": ""
@@ -283,7 +283,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "24 multi-step job case",
+     "have": "26 multi-step job case",
      "name": "JCL job execution",
      "note": "the programs' steps are wired by the case, not yet run from the JCL",
      "of": null,
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T02:24:08Z",
+  "as_of": "2026-12-09T02:33:28Z",
   "core": {
    "closed": 276,
    "open": 14,
@@ -1577,6 +1577,8 @@
       "INTCALC",
       "INTRDRJ2",
       "POSTTRAN",
+      "REPRTEST",
+      "SORTTEST",
       "TCATBALF",
       "TRANBKP",
       "TRANCATG",
@@ -1608,6 +1610,8 @@
       "POSTTRAN-INTCALC-FORGED",
       "POSTTRAN-TRANIDX",
       "POSTTRAN-TRANIDX-ONEKEY",
+      "REPRTEST",
+      "SORTTEST",
       "TCATBALF",
       "TRANCATG",
       "TRANFILE",
@@ -1618,8 +1622,8 @@
      "jobs": 55,
      "levels": {
       "S0": 4,
-      "S1": 14,
-      "S2": 19,
+      "S1": 12,
+      "S2": 21,
       "S3": null,
       "S4": null
      },

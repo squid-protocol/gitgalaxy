@@ -6,6 +6,7 @@ touch disjoint files and merge without conflicts.
 
 import copy
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -36,8 +37,20 @@ def _sample() -> dict:
             "typosquat_hits": 17,
             "I/O Routines": 1,
             "I-O Routines": 2,  # slug collides with the key above
+            "directory_groups": {"cobol/app": {"total_mass": 12.5}, "python/tool": {"total_mass": 1.0}},
         },
         "5. Unparsable Artifacts (Excluded Artifacts Queue)": [{"Path": "a/b.bin", "Diagnostic Reason": "binary"}],
+        "12. Scan Output Snapshots": {
+            # record maps (golden_store.RECORD_MAPS) beside whole-repo aggregates
+            "Graph SQLite": {
+                "Artifacts": {"cobol/app/PAY.cbl": "aaa111", "python/tool/über.py": "bbb222"},
+                "Functions": {"cobol/app/PAY.cbl": "ccc333"},
+                "Inbound Dependencies": {},  # empty: stays in _rest.json
+                "Row Counts": {"Artifacts": 2, "Functions": 1},
+                "Meta": {"network_modularity": 0.25},
+            },
+            "LLM Brief": ["# brief", "- 3 artifacts"],
+        },
         "7. Empty Section": {},
         PF: {
             "cobol/app": {
@@ -167,7 +180,14 @@ def test_duplicate_logical_path_fails(written):
 
 
 def test_orphan_per_file_value_fails(written):
-    col = written / "6_parsed_files_scanned_artifacts" / "files" / "10_mainframe_system_facts" / "call_sites.json"
+    col = (
+        written
+        / "6_parsed_files_scanned_artifacts"
+        / "files"
+        / "10_mainframe_system_facts"
+        / "call_sites"
+        / "cobol.json"
+    )
     obj = json.loads(col.read_text(encoding="utf-8"))
     obj["groups"]["cobol/app"]["cobol/app/GHOST.cbl"] = []
     col.write_text(json.dumps(obj), encoding="utf-8")
@@ -176,7 +196,7 @@ def test_orphan_per_file_value_fails(written):
 
 
 def test_missing_groups_index_fails(written):
-    (written / "6_parsed_files_scanned_artifacts" / gs.GROUPS_FILE).unlink()
+    shutil.rmtree(written / "6_parsed_files_scanned_artifacts" / "_groups")
     with pytest.raises(gs.GoldenStoreError, match="_groups"):
         gs.load(written)
 
@@ -184,7 +204,14 @@ def test_missing_groups_index_fails(written):
 def test_missing_section_file_is_reported_as_drift_not_skipped(written):
     """Deleting a section file must not pass silently: the reassembled fixture
     lacks those keys, so the crucible diff against a real scan flags them."""
-    (written / "6_parsed_files_scanned_artifacts" / "files" / "10_mainframe_system_facts" / "call_sites.json").unlink()
+    (
+        written
+        / "6_parsed_files_scanned_artifacts"
+        / "files"
+        / "10_mainframe_system_facts"
+        / "call_sites"
+        / "cobol.json"
+    ).unlink()
     diffs = gd.deep_compare(gs.load(written), _sample())
     assert diffs and all("10. Mainframe System Facts" in d for d in diffs)
 
@@ -193,6 +220,121 @@ def test_invalid_json_part_fails(written):
     (written / "audit_protocol.json").write_text("{not json", encoding="utf-8")
     with pytest.raises(gs.GoldenStoreError, match="invalid JSON"):
         gs.load(written)
+
+
+def test_record_filed_in_another_languages_shard_fails(written):
+    """A hand-merge that moves a record line into the wrong language file."""
+    shard_dir = written / "6_parsed_files_scanned_artifacts" / "files" / "2_topological_coordinates" / "x"
+    cobol = json.loads((shard_dir / "cobol.json").read_text(encoding="utf-8"))
+    python = json.loads((shard_dir / "python.json").read_text(encoding="utf-8"))
+    python["groups"].update(cobol["groups"])
+    (shard_dir / "python.json").write_text(json.dumps(python), encoding="utf-8")
+    (shard_dir / "cobol.json").unlink()
+    with pytest.raises(gs.GoldenStoreError, match="filed in the 'python' shard"):
+        gs.load(written)
+
+
+def test_record_stored_in_two_shards_fails(written):
+    rest = written / "12_scan_output_snapshots" / "graph_sqlite" / gs.REST_FILE
+    obj = json.loads(rest.read_text(encoding="utf-8"))
+    obj["value"]["Artifacts"] = {"cobol/app/PAY.cbl": "aaa111"}
+    rest.write_text(json.dumps(obj), encoding="utf-8")
+    with pytest.raises(gs.GoldenStoreError, match="stored both"):
+        gs.load(written)
+
+
+def test_unknown_layout_version_fails(written):
+    (written / gs.LAYOUT_FILE).write_text(json.dumps({"format": gs.FORMAT_NAME, "version": 99}), encoding="utf-8")
+    with pytest.raises(gs.GoldenStoreError, match="unsupported layout"):
+        gs.load(written)
+
+
+# --------------------------------------------------------------------------
+# layout version 2: record tables cut by language
+# --------------------------------------------------------------------------
+
+
+def test_v2_cuts_record_tables_by_language(written):
+    parts = set(_parts(written))
+    pf = "6_parsed_files_scanned_artifacts"
+    for rel in (
+        f"{pf}/_groups/cobol.json",
+        f"{pf}/_groups/python.json",
+        f"{pf}/files/2_topological_coordinates/x/cobol.json",
+        f"{pf}/files/2_topological_coordinates/x/python.json",
+        f"{pf}/files/5_function_analysis/_values/cobol.json",
+        "2_global_ecosystem_summary/directory_groups/cobol.json",
+        "12_scan_output_snapshots/graph_sqlite/artifacts/cobol.json",
+        "12_scan_output_snapshots/graph_sqlite/artifacts/python.json",
+        "12_scan_output_snapshots/graph_sqlite/functions/cobol.json",
+        "12_scan_output_snapshots/graph_sqlite/_rest.json",
+        "12_scan_output_snapshots/llm_brief.json",  # not a record map: one part, as in v1
+    ):
+        assert rel in parts, rel
+    assert not any(r.endswith(("/_groups.json", "/x.json", "/graph_sqlite.json")) for r in parts)
+    # the whole-repo aggregates live in the small _rest part, the empty table with them
+    rest = json.loads((written / "12_scan_output_snapshots/graph_sqlite/_rest.json").read_text(encoding="utf-8"))
+    assert set(rest["value"]) == {"Inbound Dependencies", "Meta", "Row Counts"}
+    shard = json.loads((written / f"{pf}/files/2_topological_coordinates/x/python.json").read_text(encoding="utf-8"))
+    assert shard["shard"] == "python" and set(shard["groups"]) == {"python/tool"}
+
+
+def _with_language_fix(data: dict, fp: str, x: float, digest: str) -> dict:
+    """What a one-language engine fix does to the fixture: that language's
+    records move in several channels, plus a whole-repo row count."""
+    out = copy.deepcopy(data)
+    group = fp.rsplit("/", 1)[0]
+    out[PF][group]["Files"][fp]["2. Topological Coordinates"]["X"] = x
+    out[PF][group]["Directory Group Magnitude"] = x
+    out["2. Global Ecosystem Summary"]["directory_groups"][group]["total_mass"] = x
+    out["12. Scan Output Snapshots"]["Graph SQLite"]["Artifacts"][fp] = digest
+    return out
+
+
+def test_fixes_in_different_languages_touch_disjoint_files_and_merge(tmp_path):
+    base = _sample()
+    a = _with_language_fix(base, "cobol/app/PAY.cbl", 7.0, "cobolfix")
+    b = _with_language_fix(base, "python/tool/über.py", 9.0, "pyfix")
+    for name, d in (("base", base), ("a", a), ("b", b)):
+        gs.write(d, tmp_path / name)
+    changed_a = _changed_parts(tmp_path / "base", tmp_path / "a")
+    changed_b = _changed_parts(tmp_path / "base", tmp_path / "b")
+    assert len(changed_a) == 4 and len(changed_b) == 4
+    assert changed_a.isdisjoint(changed_b), changed_a & changed_b
+    assert all(r.endswith("/cobol.json") for r in changed_a)
+
+    repo = _scratch_repo(tmp_path / "repo")
+    rel = gs.FULL_PRECISION
+    gs.write(base, repo / rel)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "base")
+    for branch, d in (("fix-cobol", a), ("fix-python", b)):
+        _git(repo, "checkout", "-q", "-b", branch, "main")
+        gs.write(d, repo / rel)
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-q", "-m", branch)
+    _git(repo, "checkout", "-q", "main")
+    _git(repo, "merge", "-q", "--no-edit", "fix-cobol")
+    merged = subprocess.run(["git", "merge", "--no-edit", "fix-python"], cwd=repo, text=True, capture_output=True)
+    assert merged.returncode == 0, merged.stdout + merged.stderr
+    assert gs.load(repo / rel) == _with_language_fix(a, "python/tool/über.py", 9.0, "pyfix")
+    assert gs.check_canonical(repo / rel) == []
+
+
+def test_version_1_directory_still_loads(tmp_path):
+    """Diffs across the migration commit (bless_scope --from-head, rebase_rebless,
+    bugfix_kit) read the old layout; rewriting it migrates to version 2."""
+    data = _sample()
+    root = tmp_path / "gm"
+    for rel, obj in gs._split_v1(data).items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(gs.dumps(obj))
+    assert json.loads((root / gs.LAYOUT_FILE).read_text(encoding="utf-8"))["version"] == 1
+    assert gs.load(root) == data
+    assert gs.check_canonical(root) != []  # not the layout write() produces any more
+    assert gs.main(["split", str(root), str(root)]) == 0  # the one-shot migration
+    assert json.loads((root / gs.LAYOUT_FILE).read_text(encoding="utf-8"))["version"] == 2
+    assert gs.load(root) == data and gs.check_canonical(root) == []
 
 
 # --------------------------------------------------------------------------
@@ -252,8 +394,7 @@ def _git(repo: Path, *args: str) -> subprocess.CompletedProcess:
     return result
 
 
-def test_real_git_merge_of_two_fact_channel_branches_is_conflict_free(tmp_path):
-    repo = tmp_path / "repo"
+def _scratch_repo(repo: Path) -> Path:
     repo.mkdir()
     _git(repo, "init", "-q", "-b", "main")
     _git(repo, "config", "user.email", "test@example.com")
@@ -262,6 +403,11 @@ def test_real_git_merge_of_two_fact_channel_branches_is_conflict_free(tmp_path):
     # A scratch repo has no .gitattributes; without this, Windows' default
     # autocrlf rewrites checked-out parts to CRLF and check_canonical fails.
     _git(repo, "config", "core.autocrlf", "false")
+    return repo
+
+
+def test_real_git_merge_of_two_fact_channel_branches_is_conflict_free(tmp_path):
+    repo = _scratch_repo(tmp_path / "repo")
     rel = gs.FULL_PRECISION
     base = _sample()
     gs.write(base, repo / rel)
@@ -296,15 +442,7 @@ def test_real_git_merge_of_two_fact_channel_branches_is_conflict_free(tmp_path):
 
 
 def test_load_from_git_falls_back_to_pre_split_monolith(tmp_path):
-    repo = tmp_path / "repo"
-    repo.mkdir()
-    _git(repo, "init", "-q", "-b", "main")
-    _git(repo, "config", "user.email", "test@example.com")
-    _git(repo, "config", "user.name", "Test")
-    _git(repo, "config", "commit.gpgsign", "false")
-    # A scratch repo has no .gitattributes; without this, Windows' default
-    # autocrlf rewrites checked-out parts to CRLF and check_canonical fails.
-    _git(repo, "config", "core.autocrlf", "false")
+    repo = _scratch_repo(tmp_path / "repo")
     (repo / "tests").mkdir()
     (repo / f"{gs.FULL_PRECISION}.json").write_text(json.dumps(_sample()), encoding="utf-8")
     _git(repo, "add", "-A")

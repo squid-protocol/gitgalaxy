@@ -1,8 +1,22 @@
 # The two golden-crucible fixtures were ~58 MB of pretty-printed JSON, about
 # 1.13 million lines each, written verbatim from galaxyscope's output by
-# tests/tools/update_golden_master.py. Since #3384 each is a directory of ~200
-# per-section files (tests/golden_store.py), but the largest parts are still
-# 14-19 MB, so everything below still applies to them.
+# tests/tools/update_golden_master.py. Since #3384 each is a directory of
+# per-section files (tests/golden_store.py); since layout version 2 (~12,800
+# files) every record table is cut by language too, but the largest parts are
+# still up to 14 MB (COBOL record layouts), so everything below still applies.
+#
+# MERGE STRATEGY (layout v2): deliberately git's default 3-way text merge, no
+# merge= attribute. merge=union is never safe for JSON (it keeps both sides'
+# lines: duplicate keys, broken commas). merge=binary would turn every part both
+# sides changed into a conflict, including the per-language shards that git
+# merges cleanly today (two fixes nudging different functions of one file).
+# A textual merge cannot hide damage: golden_store.load() rejects invalid JSON,
+# a record in the wrong language shard or stored twice, and any part not where
+# write() would put it (test_committed_fixture_is_loadable_and_canonical), and a
+# value that two fixes both moved (a row count, a column digest) is one line
+# both sides edited, so git stops on it. What remains is ordinary semantic
+# drift between two separately blessed PRs, which golden-crucible on the merge
+# result catches exactly as for code.
 #
 # At that size a line-based diff stops being meaningful. Measured on the
 # v1.3.0 pin bump (#3138), which added 18 corpus groups: 0.5% of leaf values
@@ -38,7 +52,7 @@
 # .github/workflows/small-audits.yml still fires on these paths, and
 # neither changes merge behaviour. `text eol=lf` keeps every part LF on every OS:
 # golden_store.check_canonical compares bytes, and a Windows checkout's autocrlf
-# would otherwise rewrite all ~200 parts to CRLF and fail
+# would otherwise rewrite every part to CRLF and fail
 # test_committed_fixture_is_loadable_and_canonical.
 tests/golden_master_audit/**          text eol=lf -diff linguist-generated=true
 tests/golden_master_zero_dep_audit/** text eol=lf -diff linguist-generated=true

@@ -22,11 +22,15 @@ reaching for it from your default shell silently updates whichever ONE fixture m
 happens to be importable there (#2547: this cost a full investigation cycle before landing on
 `crucible_check.py --update` instead).
 
-**The fixtures are directories, not files (#3384).** Each is ~200 per-section JSON parts written
-by `tests/golden_store.py` — one file per top-level section key, and inside "6. Parsed Files" one
-file per (per-file section, sub-key) holding that value for every corpus file — so two PRs that
-each add a new fact channel, signal, or report section create *different new files* and merge
-without conflicts. Every reader goes through `golden_store.load()` (and so
+**The fixtures are directories, not files (#3384).** Each is ~12,800 JSON parts written by
+`tests/golden_store.py` — one file per top-level section key, and inside "6. Parsed Files" one
+directory per (per-file section, sub-key) — so two PRs that each add a new fact channel, signal,
+or report section create *different new files* and merge without conflicts. Since layout version 2
+every record table is also cut by **language** (the corpus's top-level directory:
+`.../calls_out_to/haskell.json`, `.../graph_sqlite/artifacts/typescript.json`), so fixes in
+different languages edit different files; whole-repo aggregates (row counts, GPU column digests,
+network metrics, the LLM brief, the global summary) sit in small files of their own
+(`.../graph_sqlite/_rest.json`) and are where two unrelated fixes can still conflict. Every reader goes through `golden_store.load()` (and so
 `golden_diff.load_and_sanitize()`), which reassembles the exact dict the old monolith held and
 fails loudly on a stray, misplaced, or orphaned part; `tests/test_golden_store.py` also asserts
 both committed fixtures are byte-canonical. For a single-file copy (e.g. a pre-bless snapshot),

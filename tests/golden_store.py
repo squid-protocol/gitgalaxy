@@ -25,9 +25,9 @@ Every reader and writer goes through `load()` / `write()`, and `load()`
 reassembles exactly the dict the monolithic file used to hold, so
 golden_diff.py / crucible_check.py / bless_scope.py semantics are unchanged.
 
-LAYOUT (paths relative to the fixture directory; <x> is slug(x))
+LAYOUT VERSION 1 (paths relative to the fixture directory; <x> is slug(x))
 
-    _layout.json                       format marker + version (never changes)
+    _layout.json                       format marker + version
     <K>.json                           top-level key K whose value is not a
                                        non-empty dict (e.g. "Audit Protocol")
     <K>/<k>.json                       one file per sub-key k of a top-level
@@ -42,16 +42,47 @@ LAYOUT (paths relative to the fixture directory; <x> is slug(x))
                                        is not a non-empty dict (a list, a
                                        string, or {}), stored whole
 
-Each file embeds its own logical path ("path": [...]), so the directory can be
-reassembled without trusting file names; the file name is only a
-deterministic, filesystem-safe slug of that path. Output is canonical:
-sort_keys, indent=2, UTF-8, trailing newline -- re-writing unchanged data is
-byte-identical.
+LAYOUT VERSION 2: LANGUAGE SHARDS (owner request 2026-12-09)
+
+Version 1 still put every scanned file's value for one channel into ONE file
+(calls_out_to.json 7 MB, record_layout.json 14 MB, the GPU / graph-sqlite
+snapshots ~1 MB each), so engine fixes for different languages kept editing
+the same files. They are almost always one language at a time: in the 190
+fixture commits on main from Nov 25 to Dec 9, the median commit had 99.8% of
+its changed records in one language. Version 2 therefore cuts every record
+table by LANGUAGE -- the corpus's top-level directory, i.e. the first path
+segment of a directory group or a scanned file ("cobol/app/PAY.cbl" ->
+"cobol"):
+
+    <P>/_groups/<lang>.json            the group index, one file per language
+    <P>/files/<S>/<k>/<lang>.json      per-file channel S/k, one per language
+    <P>/files/<S>/_values/<lang>.json  whole per-file values, one per language
+    <K>/<k>/<lang>.json                a top-level part that is itself a map
+                                       keyed by group or file (RECORD_MAPS)
+    <K>/<k>/<m>/<lang>.json            a map m inside a top-level part
+                                       (RECORD_MAPS), e.g. the graph-sqlite
+                                       "Artifacts" table ...
+    <K>/<k>/_rest.json                 ... and everything else in that part:
+                                       its whole-repo aggregates (totals,
+                                       digests, network metrics) in one small
+                                       file of their own
+
+Every other part is written exactly as in version 1. A table that is empty
+(no language to shard by) stays a single version-1 part.
+
+Each file embeds its own logical path ("path": [...]) -- and a shard its
+language ("shard": ...) -- so the directory can be reassembled without trusting
+file names; the file name is only a deterministic, filesystem-safe slug of that
+path. Output is canonical: sort_keys, indent=2, UTF-8, trailing newline --
+re-writing unchanged data is byte-identical. `load()` reads both versions (and
+`load_from_git` a pre-#3384 monolith), so diffs across the migration commit
+keep working; `write()` always writes version 2.
 
 STRICTNESS: `load()` fails loudly (GoldenStoreError) on a missing `_layout.json`,
 an unknown format version, a stray or misplaced file (anything whose location
 isn't exactly where `write()` would put its content), a duplicate logical path,
-or a per-file value for a file the `_groups.json` index doesn't list. A MISSING
+a per-file value for a file the group index doesn't list, or a record filed in
+another language's shard (a hand-merge that moved lines between files). A MISSING
 section file is not silently tolerated either: the reassembled dict lacks that
 key, and golden_diff.deep_compare reports it against a fresh scan like any
 other drift.
@@ -61,6 +92,9 @@ CLI
     python tests/golden_store.py join   <fixture-dir>   <out.json>
     python tests/golden_store.py export --rev HEAD <fixture-dir> <out.json>
     python tests/golden_store.py check  <fixture-dir>   # canonical-bytes check
+    python tests/golden_store.py split  <fixture-dir> <fixture-dir>
+                                        # rewrite in place in the current layout
+                                        # (the one-shot v1 -> v2 migration)
 """
 
 from __future__ import annotations
@@ -82,11 +116,33 @@ from typing import Any
 from gitgalaxy.core.source_text import decode_bytes
 
 FORMAT_NAME = "gitgalaxy-golden-master-split"
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
+READABLE_VERSIONS = (1, 2)
 LAYOUT_FILE = "_layout.json"
 GROUPS_FILE = "_groups.json"
 VALUES_FILE = "_values.json"
+REST_FILE = "_rest.json"
 FILES_DIR = "files"
+
+# Top-level parts ([section, sub-key]) that hold record tables keyed by a
+# directory group or a scanned file path. None = the part's value is itself
+# such a map; otherwise the names of the maps inside it. Measured hot spots:
+# the graph-sqlite tables and the GPU file table changed in ~60% of main's
+# fixture commits, one language at a time; everything else in those parts
+# (row counts, column digests, network metrics) is whole-repo and goes to
+# <part>/_rest.json.
+RECORD_MAPS: dict[tuple[str, str], tuple[str, ...] | None] = {
+    ("2. Global Ecosystem Summary", "directory_groups"): None,
+    ("12. Scan Output Snapshots", "GPU JSON"): ("Galaxy Files",),
+    ("12. Scan Output Snapshots", "Graph SQLite"): (
+        "Artifacts",
+        "DNA Hits",
+        "Directory Groups",
+        "Functions",
+        "Inbound Dependencies",
+        "Outbound Dependencies",
+    ),
+}
 
 # The one top-level section that is split per file-section instead of per key.
 PARSED_FILES_KEY = "6. Parsed Files (Scanned Artifacts)"
@@ -165,10 +221,122 @@ def _parsed_files_splittable(value: Any) -> bool:
 
 
 def split(data: Mapping[str, Any]) -> dict[str, Any]:
-    """Pure: the monolithic dict -> {posix relpath: JSON-able object}."""
+    """Pure: the monolithic dict -> {posix relpath: JSON-able object}, in the
+    current layout (version 2: the version-1 parts, record tables cut by
+    language)."""
+    return _shard(_split_v1(data))
+
+
+def language_of(key: str) -> str:
+    """The shard key of a directory group or scanned-file path: its first
+    path segment, which in the crucible corpus is the language directory."""
+    return str(key).split("/", 1)[0]
+
+
+def _by_language(table: Mapping[str, Any]) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for k, v in table.items():
+        out.setdefault(language_of(k), {})[k] = v
+    return out
+
+
+def _shard(v1: Mapping[str, Any]) -> dict[str, Any]:
+    """Version-1 parts -> version-2 parts (see LAYOUT VERSION 2)."""
+    files: dict[str, Any] = {LAYOUT_FILE: {"format": FORMAT_NAME, "version": FORMAT_VERSION}}
+    for rel, doc in v1.items():
+        if rel == LAYOUT_FILE:
+            continue
+        base = rel[: -len(".json")]
+        if "groups" in doc and _is_nonempty_dict(doc["groups"]):
+            langs = _by_language(doc["groups"])
+            names = _unique_names(langs)
+            for lang, groups in langs.items():
+                files[f"{base}/{names[lang]}.json"] = {"path": doc["path"], "shard": lang, "groups": groups}
+            continue
+        maps = RECORD_MAPS.get(tuple(doc["path"]), ()) if "value" in doc else ()
+        value = doc.get("value")
+        if maps is None and _is_nonempty_dict(value):
+            langs = _by_language(value)
+            names = _unique_names(langs)
+            for lang, items in langs.items():
+                files[f"{base}/{names[lang]}.json"] = {"path": doc["path"], "shard": lang, "items": items}
+            continue
+        if maps and isinstance(value, dict) and any(_is_nonempty_dict(value.get(m)) for m in maps):
+            rest = dict(value)
+            map_names = _unique_names(maps)
+            for m in maps:
+                if not _is_nonempty_dict(value.get(m)):
+                    continue  # absent or empty: stays in _rest.json as it is
+                del rest[m]
+                langs = _by_language(value[m])
+                names = _unique_names(langs)
+                for lang, items in langs.items():
+                    files[f"{base}/{map_names[m]}/{names[lang]}.json"] = {
+                        "path": [*doc["path"], m],
+                        "shard": lang,
+                        "items": items,
+                    }
+            files[f"{base}/{REST_FILE}"] = {"path": doc["path"], "value": rest}
+            continue
+        files[rel] = doc
+    return files
+
+
+def _unshard(files: Mapping[str, Any]) -> dict[str, Any]:
+    """Version-2 parts -> version-1 parts (keyed by a synthetic, unique rel;
+    assemble() checks real placement afterwards against split()). Checks that
+    every record sits in its own language's shard and appears once."""
+    v1: dict[str, Any] = {}
+    groups: dict[tuple, dict[str, Any]] = {}
+    items: dict[tuple, dict[str, Any]] = {}
+    origin: dict[tuple, str] = {}
+    shard_dir: dict[tuple, str] = {}
+    for rel in sorted(files):
+        obj = files[rel]
+        if rel == LAYOUT_FILE or not (isinstance(obj, dict) and "shard" in obj):
+            v1[rel] = obj
+            continue
+        _need(obj, rel, "path", "shard")
+        path, lang = obj["path"], obj["shard"]
+        if not isinstance(path, list) or not path or not all(isinstance(p, str) for p in path):
+            raise GoldenStoreError(f"{rel}: 'path' must be a non-empty list of strings")
+        kind = "groups" if "groups" in obj else "items"
+        _need(obj, rel, kind)
+        table = obj[kind]
+        if not isinstance(table, dict):
+            raise GoldenStoreError(f"{rel}: {kind!r} must be an object")
+        target = (groups if kind == "groups" else items).setdefault(tuple(path), {})
+        shard_dir.setdefault(tuple(path), f"{rel.rsplit('/', 1)[0]}/*.json {path}")
+        for k, v in table.items():
+            if language_of(k) != lang:
+                raise GoldenStoreError(f"{rel}: {k!r} is filed in the {lang!r} shard, not {language_of(k)!r}")
+            if k in target:
+                raise GoldenStoreError(f"{rel}: {k!r} stored twice (also in {origin[(*path, k)]})")
+            target[k] = v
+            origin[(*path, k)] = rel
+    for path, table in groups.items():
+        v1[shard_dir[path]] = {"path": list(path), "groups": table}
+    rests = {tuple(o["path"]): rel for rel, o in v1.items() if rel.endswith("/" + REST_FILE) and isinstance(o, dict)}
+    for path, table in items.items():
+        if RECORD_MAPS.get(path, ()) is None:
+            v1[shard_dir[path]] = {"path": list(path), "value": table}
+            continue
+        owner = rests.get(path[:-1])
+        if owner is None or len(path) != 3 or path[-1] not in (RECORD_MAPS.get(path[:-1]) or ()):
+            raise GoldenStoreError(f"record-map shard {list(path)} has no {REST_FILE} part to belong to")
+        rest = v1[owner].get("value")
+        if not isinstance(rest, dict) or path[-1] in rest:
+            raise GoldenStoreError(f"{owner}: {path[-1]!r} stored both here and as language shards")
+        rest[path[-1]] = table
+    return v1
+
+
+def _split_v1(data: Mapping[str, Any]) -> dict[str, Any]:
+    """Pure: the monolithic dict -> the version-1 parts (one file per section
+    sub-key; the per-file region one file per channel)."""
     if not isinstance(data, dict):
         raise GoldenStoreError(f"golden master must be a JSON object, got {type(data).__name__}")
-    files: dict[str, Any] = {LAYOUT_FILE: {"format": FORMAT_NAME, "version": FORMAT_VERSION}}
+    files: dict[str, Any] = {LAYOUT_FILE: {"format": FORMAT_NAME, "version": 1}}
     top_names = _unique_names(data.keys())
     for key, value in data.items():
         tname = top_names[key]
@@ -224,9 +392,28 @@ def assemble(files: Mapping[str, Any]) -> dict[str, Any]:
     layout = files.get(LAYOUT_FILE)
     if layout is None:
         raise GoldenStoreError(f"missing {LAYOUT_FILE} -- not a split golden-master directory")
-    if layout != {"format": FORMAT_NAME, "version": FORMAT_VERSION}:
+    version = layout.get("version") if isinstance(layout, dict) else None
+    if layout != {"format": FORMAT_NAME, "version": version} or version not in READABLE_VERSIONS:
         raise GoldenStoreError(f"{LAYOUT_FILE}: unsupported layout {layout!r}")
+    data = _assemble_parts(_unshard(files) if version == 2 else files)
 
+    # Placement check: every file must sit exactly where write() would put
+    # its content, and nothing else may be in the directory.
+    expected = set(split(data) if version == 2 else _split_v1(data))
+    actual = set(files)
+    if expected != actual:
+        stray = sorted(actual - expected)
+        missing = sorted(expected - actual)
+        raise GoldenStoreError(
+            "golden-master directory is not in canonical layout (hand-edited or partially merged?): "
+            f"unexpected={stray[:10]} missing={missing[:10]} -- regenerate with "
+            "`python tests/tools/crucible_check.py --update --yes`"
+        )
+    return data
+
+
+def _assemble_parts(files: Mapping[str, Any]) -> dict[str, Any]:
+    """Version-1 parts -> the monolithic dict (no placement check)."""
     data: dict[str, Any] = {}
     seen: dict[tuple, str] = {}
     parsed_groups: dict[str, dict[str, Any]] = {}
@@ -304,19 +491,6 @@ def assemble(files: Mapping[str, Any]) -> dict[str, Any]:
                             raise GoldenStoreError(f"{rel}: {fp!r} section {section!r} stored twice")
                         target[path[2]] = value
         data[PARSED_FILES_KEY] = pf
-
-    # Placement check: every file must sit exactly where write() would put
-    # its content, and nothing else may be in the directory.
-    expected = set(split(data))
-    actual = set(files)
-    if expected != actual:
-        stray = sorted(actual - expected)
-        missing = sorted(expected - actual)
-        raise GoldenStoreError(
-            "golden-master directory is not in canonical layout (hand-edited or partially merged?): "
-            f"unexpected={stray[:10]} missing={missing[:10]} -- regenerate with "
-            "`python tests/tools/crucible_check.py --update --yes`"
-        )
     return data
 
 
@@ -326,7 +500,14 @@ def assemble(files: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def dumps(obj: Any) -> bytes:
-    """Canonical bytes: sorted keys, 2-space indent, UTF-8, trailing newline."""
+    """Canonical bytes: sorted keys, 2-space indent, UTF-8, trailing newline.
+
+    Deliberately NOT one record per line, also in a language shard: many
+    records are themselves maps (a file's per-function PageRank, its call
+    list), and replaying real pairs of main commits showed that two fixes
+    nudging different functions of the same file then collide on that file's
+    single line, where indent=2 gives each leaf its own line and git merges
+    them (pagerank/zig.json for 3e1bb352c6 + fefcaafa13)."""
     return (json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
 
 
@@ -400,9 +581,11 @@ def check_canonical(path: str | os.PathLike) -> list[str]:
     rendered = render(load(root))
     bad = []
     for rel, blob in rendered.items():
-        if (root / rel).read_bytes() != blob:
+        target = root / rel
+        if not target.is_file() or target.read_bytes() != blob:
             bad.append(rel)
-    return bad
+    on_disk = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+    return bad + sorted(on_disk - set(rendered))
 
 
 # --------------------------------------------------------------------------

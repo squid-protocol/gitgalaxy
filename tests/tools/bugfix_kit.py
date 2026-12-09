@@ -248,6 +248,12 @@ def _flatten_groups(doc: dict[str, Any] | None) -> dict[str, Any]:
     return out
 
 
+def _doc_value(doc: dict[str, Any] | None) -> Any:
+    """A part's payload: "value", or "items" for a layout-v2 record-map shard."""
+    doc = doc or {}
+    return doc.get("value", doc.get("items"))
+
+
 def _channel_name(doc: dict[str, Any] | None, rel: str) -> list[str]:
     path = (doc or {}).get("path")
     return [str(p) for p in path] if isinstance(path, list) and path else [rel]
@@ -258,10 +264,11 @@ def summarize_golden(changes: Iterable[tuple[str, bytes | None, bytes | None]]) 
 
     `changes` yields (path relative to the fixture dir, old bytes or None, new bytes or None).
     A per-file section doc ({"path": [P, section, sub], "groups": {group: {file: value}}}) is
-    reported as the scanned files whose value moved; the parsed-files index (_groups.json)
+    reported as the scanned files whose value moved; the parsed-files index (_groups/, _groups.json in layout v1)
     as files newly parsed / no longer parsed; anything else as a leaf-diff count.
     """
     s = GoldenSummary()
+    shard_seen: dict[str, dict[str, str]] = {}
     for rel, old_b, new_b in changes:
         if old_b == new_b:
             continue
@@ -298,7 +305,14 @@ def summarize_golden(changes: Iterable[tuple[str, bytes | None, bytes | None]]) 
             continue
         name = " / ".join(path[1:]) if is_groups else " / ".join(path)
         ch = s.channels.setdefault(name, ChannelDelta(name))
-        if old is None:
+        if "shard" in (new or old or {}):
+            # a layout-v2 language shard: a new/removed shard is a language gaining/losing
+            # the channel (the channel itself may exist for other, unchanged languages)
+            seen = shard_seen.setdefault(name, {})
+            seen[str((new or old)["shard"])] = "new" if old is None else "removed" if new is None else ""
+            kinds = set(seen.values())
+            ch.note = f"{kinds.pop()} in {', '.join(sorted(seen))}" if kinds in ({"new"}, {"removed"}) else ""
+        elif old is None:
             ch.note = "new channel"
         elif new is None:
             ch.note = "channel removed"
@@ -312,7 +326,7 @@ def summarize_golden(changes: Iterable[tuple[str, bytes | None, bytes | None]]) 
                     ch.leaves += count_leaf_diffs(o[f], n[f])
             ch.leaves += sum(_leaves(n[f]) for f in set(n) - set(o)) + sum(_leaves(o[f]) for f in set(o) - set(n))
         else:
-            ch.leaves += count_leaf_diffs((old or {}).get("value"), (new or {}).get("value"))
+            ch.leaves += count_leaf_diffs(_doc_value(old), _doc_value(new))
     return s
 
 

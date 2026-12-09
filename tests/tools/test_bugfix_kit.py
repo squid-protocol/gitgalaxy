@@ -135,11 +135,11 @@ def test_summarize_golden_new_channel_and_parsed_set():
     s = kit.summarize_golden(_changes(old, new))
     assert s.newly_parsed == {"pli/x/D.pli"} and not s.no_longer_parsed
     assert s.channels["5. Function Analysis / functions"].added == {"pli/x/D.pli"}
-    assert s.channels["13. New Facts / Thing"].note == "new channel"
+    assert s.channels["13. New Facts / Thing"].note == "new in cobol"  # a layout-v2 language shard
     assert s.channels["2. Global Ecosystem Summary / summary"].leaves == 1
     assert s.channels["(parsed-file index: group stats)"].leaves == 1  # file_count 1 -> 2
     md = kit.render_golden(s, "full-precision")
-    assert "| 13. New Facts / Thing *(new channel)* | 0 | 1 | 0 |" in md
+    assert "| 13. New Facts / Thing *(new in cobol)* | 0 | 1 | 0 |" in md
     assert "+1 newly parsed `pli/x/D.pli`" in md
     assert "cobol 1" in md and "pli 1" in md
 

@@ -4,14 +4,15 @@
       * A stand-in caller (#9630): no CBSA program LINKs CUSTCTRL, so
       * this one does, with a LENGTH shorter than CUSTCTRL's
       * DFHCOMMAREA, and survives the abend of the LINKed program so
-      * the area it handed back can be read.
+      * the area it handed back can be read. Its COMMAREA is CUSTCTRL's own
+      * copybook, so both sides build the same 259-byte initial area.
        ENVIRONMENT DIVISION.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-LEN PIC S9(4) COMP VALUE 100.
        LINKAGE SECTION.
        01 DFHCOMMAREA.
-          03 CA-BYTES PIC X(259).
+           COPY CUSTCTRL.
        PROCEDURE DIVISION USING DFHCOMMAREA.
        P010.
            EXEC CICS HANDLE ABEND LABEL(P900) END-EXEC.

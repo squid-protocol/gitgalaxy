@@ -486,6 +486,18 @@
     0,
     0
    ],
+   "carddemo-sort-prtcatbl": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "carddemo-sort-sorttest": [
+    1,
+    1,
+    0,
+    0
+   ],
    "carddemo-sort-tranrept": [
     1,
     1,
@@ -767,6 +779,12 @@
     7,
     4,
     4
+   ],
+   "cbsa-custctrl-caller": [
+    2,
+    2,
+    0,
+    0
    ],
    "cbsa-dbcrfun": [
     21,
@@ -1813,9 +1831,9 @@
     10
    ],
    "health-hcmrestw": [
-    9,
+    10,
     12,
-    11,
+    13,
     26
    ],
    "health-hcp1ba01": [
@@ -1837,9 +1855,9 @@
     18
    ],
    "health-hcprestw": [
-    9,
     12,
-    11,
+    12,
+    15,
     24
    ],
    "health-hct1ba01": [
@@ -1861,9 +1879,9 @@
     18
    ],
    "health-hctrestw": [
-    9,
     12,
-    11,
+    12,
+    15,
     24
    ],
    "health-hcv1ba01": [
@@ -2740,6 +2758,14 @@
     "stale": [],
     "status": "shown equal, unapproved"
    },
+   "carddemo-sort-prtcatbl": {
+    "stale": [],
+    "status": "shown equal, unapproved"
+   },
+   "carddemo-sort-sorttest": {
+    "stale": [],
+    "status": "shown equal, unapproved"
+   },
    "carddemo-sort-tranrept": {
     "stale": [],
     "status": "shown equal, unapproved"
@@ -2812,10 +2838,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "2571e583bf383ebe5aa61de0f787ebaa65d096a8",
+   "sha": "9f331b99ab39b6917834c42131a92a09d23eb1be",
    "translator": {
     "files": 191,
-    "sha256": "9e73db54f49b354ad1ed71cd6d9f0809817fb2bf16d925415a81b96c16ddbb29"
+    "sha256": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
    }
   },
   "sweeps": {}
@@ -3084,6 +3110,17 @@
      {
       "case": "health-hcp1pl01",
       "case_scenarios": 13,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     },
+     {
+      "case": "health-hcprestw",
+      "case_scenarios": 9,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -3434,6 +3471,17 @@
      {
       "case": "health-hcp1pl01",
       "case_scenarios": 13,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     },
+     {
+      "case": "health-hcprestw",
+      "case_scenarios": 9,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -3796,6 +3844,17 @@
      {
       "case": "health-hct1pl01",
       "case_scenarios": 12,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     },
+     {
+      "case": "health-hctrestw",
+      "case_scenarios": 9,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -4682,6 +4741,17 @@
       "role": "linked"
      },
      {
+      "case": "health-hcmrestw",
+      "case_scenarios": 8,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     },
+     {
       "case": "health-hcp1ba01",
       "case_scenarios": 6,
       "db2": true,
@@ -4715,6 +4785,17 @@
       "role": "linked"
      },
      {
+      "case": "health-hcprestw",
+      "case_scenarios": 9,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     },
+     {
       "case": "health-hct1ba01",
       "case_scenarios": 5,
       "db2": true,
@@ -4739,6 +4820,17 @@
      {
       "case": "health-hct1pl01",
       "case_scenarios": 12,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     },
+     {
+      "case": "health-hctrestw",
+      "case_scenarios": 9,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -5918,6 +6010,17 @@
       },
       "record": null,
       "role": "linked"
+     },
+     {
+      "case": "health-hcmrestw",
+      "case_scenarios": 8,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
      }
     ],
     "chosen": {
@@ -6292,6 +6395,17 @@
       "role": "linked"
      },
      {
+      "case": "health-hcprestw",
+      "case_scenarios": 9,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     },
+     {
       "case": "health-hct1pl01",
       "case_scenarios": 12,
       "db2": true,
@@ -6655,6 +6769,17 @@
      {
       "case": "health-hct1pl01",
       "case_scenarios": 12,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     },
+     {
+      "case": "health-hctrestw",
+      "case_scenarios": 9,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -7355,6 +7480,17 @@
      {
       "case": "health-hcm1pl01",
       "case_scenarios": 10,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     },
+     {
+      "case": "health-hcmrestw",
+      "case_scenarios": 8,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -10008,6 +10144,17 @@
       },
       "record": null,
       "role": "linked"
+     },
+     {
+      "case": "health-hcprestw",
+      "case_scenarios": 9,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
      }
     ],
     "chosen": {
@@ -10389,6 +10536,17 @@
      {
       "case": "health-hcp1pl01",
       "case_scenarios": 13,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     },
+     {
+      "case": "health-hcprestw",
+      "case_scenarios": 9,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -11372,6 +11530,17 @@
       },
       "record": null,
       "role": "linked"
+     },
+     {
+      "case": "health-hctrestw",
+      "case_scenarios": 9,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
      }
     ],
     "chosen": {
@@ -11731,6 +11900,17 @@
      {
       "case": "health-hct1pl01",
       "case_scenarios": 12,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "linked"
+     },
+     {
+      "case": "health-hctrestw",
+      "case_scenarios": 9,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -13992,508 +14172,23 @@
     "source_read": true
    },
    "coverage": {
-    "branch_net_pct": 42.3,
-    "branch_pct": 42.3,
+    "branch_net_pct": 62.5,
+    "branch_pct": 62.5,
     "branches": {
-     "covered": 11,
-     "total": 26
-    },
-    "branches_net": {
-     "covered": 11,
-     "total": 26
-    },
-    "current": true,
-    "infeasible_netted": [],
-    "infeasible_refuted": [],
-    "infeasible_stated": [],
-    "paragraph_pct": 75.0,
-    "paragraphs": {
-     "covered": 9,
-     "live": 12
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded"
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "health-hcmrestw",
-      "case_scenarios": 6,
-      "db2": false,
-      "det": {
-       "source": "CI det-sweep ratchet on main",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "health-hcmrestw",
-     "case_scenarios": 6,
-     "db2": false,
-     "det": {
-      "source": "CI det-sweep ratchet on main",
-      "state": "equal"
-     },
-     "record": null,
-     "role": "program"
-    }
-   },
-   "level": "L2",
-   "level_current": true,
-   "mutation": {
-    "current": false,
-    "det_port": "not measured (no det_mutation/ entry)",
-    "l5": false,
-    "score": null
-   },
-   "next": [
-    "paragraph coverage >= 100.0 (now 75.0)"
-   ],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": "6.3"
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "found",
-      "source": "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31",
-      "value": "CICS('SP') via the compile PARM"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [
-    {
-     "backed": true,
-     "command": "ABEND",
-     "crucible_cases": [
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "ASSIGN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [
-      "startcode",
-      "userid",
-      "facility",
-      "screen"
-     ],
-     "registers": [
-      "X19"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "GET CONTAINER",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X17"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "LINK",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "PUT CONTAINER",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X17",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RETURN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "WRITEQ TS",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    }
-   ],
-   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
-   "residual": {
-    "assumed_or_differs_named": [
-     "X17",
-     "X19",
-     "X27",
-     "X42"
-    ],
-    "branch_outcomes_unrun": 15,
-    "commands": 7,
-    "commands_backed": 5,
-    "commands_not_backed": [
-     "GET CONTAINER",
-     "PUT CONTAINER"
-    ],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 3,
-    "refused": null
-   },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 120,
-    "translated": 120,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [
-     "facility",
-     "screen",
-     "startcode",
-     "userid"
-    ],
-    "facts_unstated": [],
-    "named_by_commands": [
-     {
-      "area": "CICS",
-      "entry": "Channels and containers: PUT / GET / DELETE CONTAINER, LINK / XCTL / RETURN CHANNEL (RETURN: the det port and the stub, carried to the next terminal task), ASSIGN CHANNEL; CHAR containers convert between CCSIDs 37, 500, 1140 and 1208 (1208 as real UTF-8) (FROMCCSID / INTOCCSID / CONVERTST / CCSID); GET CONTAINER BYTEOFFSET and PUT CONTAINER PREPEND on BIT containers; BYTEOFFSET / PREPEND on CHAR containers, other CCSIDs refused GET64 / PUT64 CONTAINER as GET / PUT with INTO / FROM an ordinary item (GET64 SET refused); MOVE and the browse: X42; DELETE CHANNEL and QUERY CHANNEL: X44)",
-      "id": "X17",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused",
-      "id": "X19",
-      "status": "ASSUMED (REFUSED where the harness cannot decide)"
-     },
-     {
-      "area": "CICS",
-      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
-      "id": "X27",
-      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
-      "id": "X42",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     }
-    ],
-    "reach": "not measured",
-    "source_read": true
-   },
-   "coverage": {
-    "branch_net_pct": 45.8,
-    "branch_pct": 45.8,
-    "branches": {
-     "covered": 11,
+     "covered": 15,
      "total": 24
     },
     "branches_net": {
-     "covered": 11,
+     "covered": 15,
      "total": 24
     },
     "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
-    "paragraph_pct": 75.0,
+    "paragraph_pct": 100.0,
     "paragraphs": {
-     "covered": 9,
+     "covered": 12,
      "live": 12
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
@@ -14506,10 +14201,10 @@
     "cases": [
      {
       "case": "health-hcprestw",
-      "case_scenarios": 6,
-      "db2": false,
+      "case_scenarios": 9,
+      "db2": true,
       "det": {
-       "source": "CI det-sweep ratchet on main",
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
        "state": "equal"
       },
       "record": null,
@@ -14518,17 +14213,17 @@
     ],
     "chosen": {
      "case": "health-hcprestw",
-     "case_scenarios": 6,
-     "db2": false,
+     "case_scenarios": 9,
+     "db2": true,
      "det": {
-      "source": "CI det-sweep ratchet on main",
+      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
       "state": "equal"
      },
      "record": null,
      "role": "program"
     }
    },
-   "level": "L2",
+   "level": "L3",
    "level_current": true,
    "mutation": {
     "current": false,
@@ -14537,7 +14232,7 @@
     "score": null
    },
    "next": [
-    "paragraph coverage >= 100.0 (now 75.0)"
+    "branch coverage >= 100.0 net (now 62.5 raw, 62.5 net of the reviewed infeasible outcomes)"
    ],
    "options": {
     "assumed": 6,
@@ -14897,7 +14592,7 @@
      "X27",
      "X42"
     ],
-    "branch_outcomes_unrun": 13,
+    "branch_outcomes_unrun": 9,
     "commands": 7,
     "commands_backed": 5,
     "commands_not_backed": [
@@ -14906,7 +14601,7 @@
     ],
     "facts_unstated": 0,
     "holes": 0,
-    "paragraphs_unrun": 3,
+    "paragraphs_unrun": 0,
     "refused": null
    },
    "stale_inputs": [],
@@ -14962,23 +14657,23 @@
     "source_read": true
    },
    "coverage": {
-    "branch_net_pct": 45.8,
-    "branch_pct": 45.8,
+    "branch_net_pct": 62.5,
+    "branch_pct": 62.5,
     "branches": {
-     "covered": 11,
+     "covered": 15,
      "total": 24
     },
     "branches_net": {
-     "covered": 11,
+     "covered": 15,
      "total": 24
     },
     "current": true,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
-    "paragraph_pct": 75.0,
+    "paragraph_pct": 100.0,
     "paragraphs": {
-     "covered": 9,
+     "covered": 12,
      "live": 12
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
@@ -14991,10 +14686,10 @@
     "cases": [
      {
       "case": "health-hctrestw",
-      "case_scenarios": 6,
-      "db2": false,
+      "case_scenarios": 9,
+      "db2": true,
       "det": {
-       "source": "CI det-sweep ratchet on main",
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
        "state": "equal"
       },
       "record": null,
@@ -15003,17 +14698,17 @@
     ],
     "chosen": {
      "case": "health-hctrestw",
-     "case_scenarios": 6,
-     "db2": false,
+     "case_scenarios": 9,
+     "db2": true,
      "det": {
-      "source": "CI det-sweep ratchet on main",
+      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
       "state": "equal"
      },
      "record": null,
      "role": "program"
     }
    },
-   "level": "L2",
+   "level": "L3",
    "level_current": true,
    "mutation": {
     "current": false,
@@ -15022,7 +14717,7 @@
     "score": null
    },
    "next": [
-    "paragraph coverage >= 100.0 (now 75.0)"
+    "branch coverage >= 100.0 net (now 62.5 raw, 62.5 net of the reviewed infeasible outcomes)"
    ],
    "options": {
     "assumed": 6,
@@ -15382,7 +15077,7 @@
      "X27",
      "X42"
     ],
-    "branch_outcomes_unrun": 13,
+    "branch_outcomes_unrun": 9,
     "commands": 7,
     "commands_backed": 5,
     "commands_not_backed": [
@@ -15391,7 +15086,7 @@
     ],
     "facts_unstated": 0,
     "holes": 0,
-    "paragraphs_unrun": 3,
+    "paragraphs_unrun": 0,
     "refused": null
    },
    "stale_inputs": [],
@@ -15405,6 +15100,539 @@
     "source_defects": [],
     "statements": 93,
     "translated": 93,
+    "whole": true
+   }
+  },
+  {
+   "assumptions": {
+    "facts_stated": [
+     "facility",
+     "screen",
+     "startcode",
+     "userid"
+    ],
+    "facts_unstated": [],
+    "named_by_commands": [
+     {
+      "area": "CICS",
+      "entry": "Channels and containers: PUT / GET / DELETE CONTAINER, LINK / XCTL / RETURN CHANNEL (RETURN: the det port and the stub, carried to the next terminal task), ASSIGN CHANNEL; CHAR containers convert between CCSIDs 37, 500, 1140 and 1208 (1208 as real UTF-8) (FROMCCSID / INTOCCSID / CONVERTST / CCSID); GET CONTAINER BYTEOFFSET and PUT CONTAINER PREPEND on BIT containers; BYTEOFFSET / PREPEND on CHAR containers, other CCSIDs refused GET64 / PUT64 CONTAINER as GET / PUT with INTO / FROM an ordinary item (GET64 SET refused); MOVE and the browse: X42; DELETE CHANNEL and QUERY CHANNEL: X44)",
+      "id": "X17",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused",
+      "id": "X19",
+      "status": "ASSUMED (REFUSED where the harness cannot decide)"
+     },
+     {
+      "area": "CICS",
+      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
+      "id": "X27",
+      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
+      "id": "X42",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     }
+    ],
+    "reach": "not measured",
+    "source_read": true
+   },
+   "coverage": {
+    "branch_net_pct": 56.5,
+    "branch_pct": 50.0,
+    "branches": {
+     "covered": 13,
+     "total": 26
+    },
+    "branches_net": {
+     "covered": 13,
+     "total": 23
+    },
+    "current": true,
+    "infeasible_netted": [],
+    "infeasible_refuted": [],
+    "infeasible_stated": [],
+    "paragraph_net_pct": 90.9,
+    "paragraph_pct": 83.3,
+    "paragraphs": {
+     "covered": 10,
+     "live": 12
+    },
+    "paragraphs_net": {
+     "covered": 10,
+     "live": 11
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [],
+    "stale_since": null,
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded",
+    "undefined_by_ibm": [
+     "PUT-RESPONSE-ROOT-DATA:paragraph",
+     "GET-DATA:187:true",
+     "PUT-RESPONSE-ROOT-DATA:335:false",
+     "PUT-RESPONSE-ROOT-DATA:335:true"
+    ],
+    "undefined_by_ibm_stated": [
+     {
+      "family": "U",
+      "key": "PUT-RESPONSE-ROOT-DATA:paragraph",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "reason": "PUT-RESPONSE-ROOT-DATA is performed only at line 207, inside the unclosed `IF CA-NUM-MEDICATIONS > 0` of GET-DATA (line 187: the IF has no END-IF, so it runs to the period after the PERFORM at line 207), so it is entered only after a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "PUT-RESPONSE-ROOT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "GET-DATA:187:true",
+      "kind": "IF",
+      "line": 187,
+      "outcome": "true",
+      "reason": "`IF CA-NUM-MEDICATIONS > 0` after the LINK to HCM1BI01 is true only when a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "GET-DATA"
+     },
+     {
+      "family": "U",
+      "key": "PUT-RESPONSE-ROOT-DATA:335:false",
+      "kind": "IF",
+      "line": 335,
+      "outcome": "false",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "PUT-RESPONSE-ROOT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "PUT-RESPONSE-ROOT-DATA:335:true",
+      "kind": "IF",
+      "line": 335,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "PUT-RESPONSE-ROOT-DATA"
+     }
+    ]
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "health-hcmrestw",
+      "case_scenarios": 8,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "health-hcmrestw",
+     "case_scenarios": 8,
+     "db2": true,
+     "det": {
+      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L2",
+   "level_current": true,
+   "mutation": {
+    "current": false,
+    "det_port": "not measured (no det_mutation/ entry)",
+    "l5": false,
+    "score": null
+   },
+   "next": [
+    "paragraph coverage >= 100.0 (now 90.9)"
+   ],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": "6.3"
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "found",
+      "source": "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31",
+      "value": "CICS('SP') via the compile PARM"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [
+    {
+     "backed": true,
+     "command": "ABEND",
+     "crucible_cases": [
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "ASSIGN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [
+      "startcode",
+      "userid",
+      "facility",
+      "screen"
+     ],
+     "registers": [
+      "X19"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "GET CONTAINER",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X17"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "LINK",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "PUT CONTAINER",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X17",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RETURN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "WRITEQ TS",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    }
+   ],
+   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+   "residual": {
+    "assumed_or_differs_named": [
+     "X17",
+     "X19",
+     "X27",
+     "X42"
+    ],
+    "branch_outcomes_unrun": 13,
+    "commands": 7,
+    "commands_backed": 5,
+    "commands_not_backed": [
+     "GET CONTAINER",
+     "PUT CONTAINER"
+    ],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 2,
+    "refused": null
+   },
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 120,
+    "translated": 120,
     "whole": true
    }
   },
@@ -15774,10 +16002,10 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 2571e583bf383ebe5aa61de0f787ebaa65d096a8",
-   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 2571e583bf383ebe5aa61de0f787ebaa65d096a8",
+   "python tests/tools/cics_census.py survey --baseline --sha 9f331b99ab39b6917834c42131a92a09d23eb1be",
+   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 9f331b99ab39b6917834c42131a92a09d23eb1be",
    "python tests/tools/evidence_report.py --refresh",
-   "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (23) need the Db2 container",
+   "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (26) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
   ],
   "corpus_ref": "9cfe321e2028f4f91a780bbb7d4cbb8393565f76",
@@ -15796,13 +16024,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "2571e583bf383ebe5aa61de0f787ebaa65d096a8",
+   "sha": "9f331b99ab39b6917834c42131a92a09d23eb1be",
    "translator": {
     "files": 191,
-    "sha256": "9e73db54f49b354ad1ed71cd6d9f0809817fb2bf16d925415a81b96c16ddbb29"
+    "sha256": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
    }
   },
-  "translator_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8",
+  "translator_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -15811,8 +16039,8 @@
   "histogram": {
    "L0": 1,
    "L1": 0,
-   "L2": 3,
-   "L3": 0,
+   "L2": 1,
+   "L3": 2,
    "L4": 25,
    "L5": 0
   },
@@ -15845,6 +16073,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "9e73db54f49b354ad1ed71cd6d9f0809817fb2bf16d925415a81b96c16ddbb29"
+  "fingerprint": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
  }
 }

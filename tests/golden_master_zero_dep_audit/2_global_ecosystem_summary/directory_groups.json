@@ -7706,17 +7706,17 @@
         "cognitive_load": 3.49,
         "concurrency": 4.28,
         "dead_code": 0.0,
-        "documentation": 23.87,
+        "documentation": 24.47,
         "safety_score": 46.84,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 40.0,
         "state_flux": 3.48,
-        "tech_debt": 21.31,
+        "tech_debt": 4.31,
         "verification": 48.46
       },
       "file_count": 5,
-      "total_mass": 1685.16
+      "total_mass": 1685.66
     },
     "typescript/nx_util_ai": {
       "avg_exposures": {
@@ -7779,7 +7779,7 @@
       "avg_exposures": {
         "api_exposure": 18.14,
         "churn": 0.0,
-        "cognitive_load": 28.81,
+        "cognitive_load": 32.48,
         "concurrency": 3.42,
         "dead_code": 3.73,
         "documentation": 60.23,
@@ -7792,7 +7792,7 @@
         "verification": 57.14
       },
       "file_count": 7,
-      "total_mass": 76944.33
+      "total_mass": 78174.33
     },
     "typescript/vscode": {
       "avg_exposures": {

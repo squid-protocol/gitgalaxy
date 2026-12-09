@@ -2178,7 +2178,7 @@
       "haskell/xmonad_core/tests_Properties_Stack.hs": -939.85
     },
     "hcl": {
-      "hcl/SOURCES.md": 8469.83
+      "hcl/SOURCES.md": 8469.82
     },
     "hcl/terraform_aws_vpc": {
       "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": 4408.03,
@@ -2321,8 +2321,8 @@
       "html/polyglot_odoo/database_manager.qweb.html": 301.65
     },
     "html/polyglot_vscode": {
-      "html/polyglot_vscode/LICENSE.txt": 7811.56,
-      "html/polyglot_vscode/vscode_builtin.html": 8093.06
+      "html/polyglot_vscode/LICENSE.txt": 7811.55,
+      "html/polyglot_vscode/vscode_builtin.html": 8093.05
     },
     "html/revealjs_decks": {
       "html/revealjs_decks/500-slides.html": 12553.59,
@@ -4751,7 +4751,7 @@
       "tabular/tsv_genomics/B.cell_eQTL.tsv": -4261.97
     },
     "tcl": {
-      "tcl/SOURCES.md": 7983.51
+      "tcl/SOURCES.md": 7983.5
     },
     "tcl/macports_port_api": {
       "tcl/macports_port_api/fetch_common.tcl": 7403.93,
@@ -4854,11 +4854,11 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 4081.75
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 7826.38,
-      "typescript/fp-ts/HKT.ts": 7971.52,
-      "typescript/fp-ts/TaskEither.ts": 7321.36,
+      "typescript/fp-ts/Either.ts": 7826.36,
+      "typescript/fp-ts/HKT.ts": 7971.51,
+      "typescript/fp-ts/TaskEither.ts": 7321.28,
       "typescript/fp-ts/package.json": 7474.5,
-      "typescript/fp-ts/pipeable.ts": 7475.57
+      "typescript/fp-ts/pipeable.ts": 7475.56
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": -3107.98,
@@ -4882,7 +4882,7 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 12426.99,
-      "typescript/typescript_compiler/binder.ts": 12332.26,
+      "typescript/typescript_compiler/binder.ts": 12336.57,
       "typescript/typescript_compiler/checker.ts": 11820.29,
       "typescript/typescript_compiler/emitter.ts": 11269.24,
       "typescript/typescript_compiler/package.json": 11613.82,
@@ -4933,8 +4933,8 @@
       "xml/odoo/views/views.xml": -2679.75
     },
     "xml/powertoys": {
-      "xml/powertoys/App.xaml.cs": 8397.79,
-      "xml/powertoys/MainWindow.xaml.cs": 8390.16
+      "xml/powertoys/App.xaml.cs": 8397.77,
+      "xml/powertoys/MainWindow.xaml.cs": 8390.14
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 9922.8

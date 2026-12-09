@@ -4856,9 +4856,9 @@
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 0.469,
       "typescript/fp-ts/HKT.ts": 0.708,
-      "typescript/fp-ts/TaskEither.ts": 0.158,
+      "typescript/fp-ts/TaskEither.ts": 0.164,
       "typescript/fp-ts/package.json": 0.0,
-      "typescript/fp-ts/pipeable.ts": 0.276
+      "typescript/fp-ts/pipeable.ts": 0.328
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 2.6,
@@ -4882,7 +4882,7 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
-      "typescript/typescript_compiler/binder.ts": -0.386,
+      "typescript/typescript_compiler/binder.ts": -0.348,
       "typescript/typescript_compiler/checker.ts": -0.698,
       "typescript/typescript_compiler/emitter.ts": 0.691,
       "typescript/typescript_compiler/package.json": 0.0,

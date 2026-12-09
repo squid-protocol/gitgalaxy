@@ -56593,7 +56593,7 @@
         "taskify@1473": "Generic / Templated Code",
         "taskify@1476": "Generic / Templated Code",
         "taskify@1479": "Generic / Templated Code",
-        "taskify@1482": "Generic / Templated Code",
+        "taskify@1482": "Callbacks & Closures",
         "traverseArray@1673": "Generic / Templated Code",
         "traverseReadonlyArrayWithIndex@1611": "Generic / Templated Code",
         "traverseReadonlyArrayWithIndexSeq@1650": "Generic / Templated Code",
@@ -56803,7 +56803,7 @@
         "reduce@354": "Generic / Templated Code",
         "reduce@357": "Generic / Templated Code",
         "reduce@358": "Generic / Templated Code",
-        "reduce@359": "Callbacks & Closures",
+        "reduce@359": "Generic / Templated Code",
         "reduceRight@401": "Generic / Templated Code",
         "reduceRight@404": "Generic / Templated Code",
         "reduceRight@407": "Generic / Templated Code",
@@ -56819,7 +56819,7 @@
         "reduceRightWithIndex@511": "Generic / Templated Code",
         "reduceRightWithIndex@514": "Generic / Templated Code",
         "reduceRightWithIndex@517": "Generic / Templated Code",
-        "reduceRightWithIndex@520": "Callbacks & Closures",
+        "reduceRightWithIndex@520": "Generic / Templated Code",
         "reduceWithIndex@430": "Generic / Templated Code",
         "reduceWithIndex@433": "Generic / Templated Code",
         "reduceWithIndex@436": "Generic / Templated Code",
@@ -56827,7 +56827,7 @@
         "reduceWithIndex@442": "Generic / Templated Code",
         "reduceWithIndex@445": "Generic / Templated Code",
         "reduceWithIndex@448": "Generic / Templated Code",
-        "reduceWithIndex@451": "Callbacks & Closures"
+        "reduceWithIndex@451": "Generic / Templated Code"
       }
     },
     "typescript/nx_util_ai": {
@@ -57218,7 +57218,7 @@
         "checkStrictModeWithStatement@2730": "State Mutators",
         "containsNarrowableReference@1290": "Compute Cores",
         "createBindBinaryExpressionFlow@1912": "I/O & Config Routines",
-        "createBinder@509": "Interface Declarations",
+        "createBinder@509": "Compute Cores",
         "createBranchLabel@1356": "Type Conversions",
         "createDiagnosticForNode@567": "Parameter Forwarders",
         "createFlowCall@1416": "Type Conversions",
@@ -59453,7 +59453,7 @@
         "makeNonFixingMapperForContext@26297": "Callbacks & Closures",
         "makeSerializePropertySymbol@10787": "Generic / Templated Code",
         "makeSerializePropertySymbol@10798": "Generic / Templated Code",
-        "makeSerializePropertySymbol@10809": "Generic / Templated Code",
+        "makeSerializePropertySymbol@10809": "Many-Argument Workhorses",
         "makeUnaryTypeMapper@20609": "Parameter Forwarders",
         "mapToTypeNodes@7896": "Many-Argument Workhorses",
         "mapType@28568": "Compute Cores",

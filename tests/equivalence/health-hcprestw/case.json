@@ -18,8 +18,33 @@
   "sysid": "HCAZ",
   "why": "a deployment fact: HCAZERRS ASSIGNs SYSID into the message it writes; the corpus names no region"
  },
- "programs": [],
- "notes": "The example-health-apis patient REST wrapper HCPRESTW, started with a channel (no COMMAREA): GET CONTAINER DFHHTTPMETHOD picks GET, PUT or POST, and the DFHWS-URIMAPPATH, DFHWS-URI-QUERY, DFHWS-URI-RESID and DFHWS-DATA containers carry the request. The scenarios are the paths that end before any LINK of HCP1BI01 / HCP1BA01 / HCP1BU01 or a PUT of DFHWS-DATA / DFHRESPONSE: a LINK to a program the case does not run refuses the case, HCP1BU01 is not in the estate, and a PUT of a DFH container other than DFHREQUEST / DFH-BODY / DFH-DATA is refused by name (X42). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived. DISPLAY output is not compared (sysout false): the Java side of a CICS run of an estate with no batch package writes it to stdout, not to the task's .sysout file (P128).",
+ "programs": [
+  {
+   "program": "HCP1BI01",
+   "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl"
+  },
+  {
+   "program": "HCIPDB01",
+   "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCIPDB01.cbl"
+  },
+  {
+   "program": "HCP1BA01",
+   "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl"
+  },
+  {
+   "program": "HCAPDB01",
+   "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB01.cbl"
+  },
+  {
+   "program": "HCAPDB02",
+   "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAPDB02.cbl"
+  },
+  {
+   "program": "HCAZERRS",
+   "program_source": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCAZERRS.cbl"
+  }
+ ],
+ "notes": "The example-health-apis patient REST wrapper HCPRESTW, started with a channel (no COMMAREA): GET CONTAINER DFHHTTPMETHOD picks GET, PUT or POST, and the DFHWS-URIMAPPATH, DFHWS-URI-QUERY, DFHWS-URI-RESID and DFHWS-DATA containers carry the request. The scenarios are the abend paths, a GET (found and not found) through HCP1BI01 and a POST through HCP1BA01 against the seeded Db2 tables; the PUT path past its body check stays open: its update program HCP1BU01 LINKs LGUCDB01, which the estate does not hold (#9631). Derived from IBM's example-health-apis (github.com/ibm/example-health-apis, Apache-2.0; (C) Copyright IBM Corp. 2011, 2014): LICENSE here is the corpus's own, NOTICE names the source and what was derived. DISPLAY output is not compared (sysout false): the Java side of a CICS run of an estate with no batch package writes it to stdout, not to the task's .sysout file (P128).",
  "scenarios": [
   {
    "name": "unsupported-method",
@@ -105,7 +130,78 @@
     }
    },
    "why": "PUT without DFHWS-DATA: PUT-DATA runs GET-RESID, then GET-REQUEST-ROOT-DATA is not NORMAL, GENERIC-ABEND ERRS (before the LINK of the update program the estate does not hold)"
+  },
+  {
+   "name": "get-found",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcp/patient/*patient"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000001"
+     }
+    }
+   },
+   "why": "GET of patient 1: GET-RESID, LINK HCP1BI01 (LENGTH 32500 over the working-storage COMMAREA, X80) reads the seeded PATIENT row, the fields move into the JSON layout, WRITE-TSQ, PUT-RESPONSE-ROOT-DATA"
+  },
+  {
+   "name": "get-not-found",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "GET     "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcp/patient/*patient"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000009"
+     }
+    }
+   },
+   "why": "GET of patient 9, no PATIENT row: HCP1BI01 returns '01' and the program still moves the blank fields, WRITEQs and PUTs the response"
+  },
+  {
+   "name": "post-new-patient",
+   "commarea": null,
+   "channel": {
+    "name": "HCAZCHAN",
+    "containers": {
+     "DFHHTTPMETHOD": {
+      "text": "POST    "
+     },
+     "DFHWS-URIMAPPATH": {
+      "text": "hcp/patient/*patient"
+     },
+     "DFHWS-URI-RESID": {
+      "text": "0000000007"
+     },
+     "DFHWS-DATA": {
+      "text": "00000000077234567890Grace               Hopper              1906-12-097 Navy Yard              VA1 2BC 07700900007         grace@example.org                       "
+     }
+    }
+   },
+   "why": "POST with a DFHWS-DATA body: LINK HCP1BA01 adds the PATIENT and USER rows, DFHRESPONSE is PUT, then WRITE-TSQ"
   }
  ],
- "sysout": false
+ "sysout": false,
+ "db2": {
+  "ddl": [
+   "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl"
+  ],
+  "seed": "@case/seed.sql",
+  "qualifier": "HCZMSA1",
+  "compare": [
+   "HCZMSA1.PATIENT",
+   "HCZMSA1.USER"
+  ]
+ }
 }

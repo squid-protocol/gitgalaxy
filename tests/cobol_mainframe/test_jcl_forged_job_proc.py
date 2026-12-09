@@ -472,7 +472,7 @@ NESTED_REFUSED = {
     "star_for_a_deeper_step": (_outer(), _INNER, ("//Q1.D     DD *", " X", "/*"), "codes DD D for Q1"),
     "data_for_a_deeper_step": (_outer(), _INNER, ("//Q1.E     DD DATA", " X", "/*"), "codes DD E for Q1"),
     "star_over_a_dataset_inside": (_outer("//Q1.D     DD *", " X", "/*"), _INNER, (), "overrides DD Q1.D"),
-    "sysout_over_a_dataset_inside": (_outer("//Q1.D     DD SYSOUT=A"), _INNER, (), "overrides DD Q1.D"),
+    # a SYSOUT override of a dataset DD is carried, not refused (#10086, test_sysout_override_of_proc_dd_10086.py)
     "parm_on_the_job_call": (_outer(), _INNER, (), "which calls procedures"),
 }  # fmt: skip
 

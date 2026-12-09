@@ -385,6 +385,24 @@
       "stopped": []
     },
     {
+      "case": "carddemo-job-prtcatbl",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "PRTCATBL"
+      ],
+      "steps": 3,
+      "steps_passed": 2,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "PRTCATBL"
+      ],
+      "proven_jobs": [],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
       "case": "carddemo-job-readcard",
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [

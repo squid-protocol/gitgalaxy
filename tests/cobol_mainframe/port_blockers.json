@@ -2087,7 +2087,7 @@
       "fixed_by": null,
       "refused_by_name": true,
       "new_class": false,
-      "summary": "CardDemo PRTCATBL has no job case (#10497 batch). The EDIT=(TTTTTTTTT.TT) mask is modelled (det/dfsort.py, #10564), so it no longer blocks. What does: the OUTREC builds 41 bytes against SORTOUT LRECL=40 (pinned in test_job_case_utilities_10497.py), and the only cited IBM rule (ICE043A reason 9, register F4) is an OUTREC shorter than the LRECL. No IBM citation for a longer OUTREC, so no case is written."
+      "summary": "CardDemo PRTCATBL has a job case on an ASSUMED outcome (#10497, owner 2026-12-09), never proven. The OUTREC builds 41 bytes against SORTOUT LRECL=40 (pinned in test_job_case_utilities_10497.py); the only cited IBM rule (ICE043A reason 9, register F4) is an OUTREC shorter than the LRECL, so IBM states no outcome for a longer one. The sort step declares assume outrec_over_lrecl and the job reports ASSUMED."
     },
     {
       "id": "P139",

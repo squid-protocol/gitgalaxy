@@ -57,6 +57,58 @@ def load_catalogue(path: Path = RULES_PATH) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def summarize_runtime_rules(counts: dict[str, int], catalogue: dict[str, Any] | None = None) -> dict[str, Any]:
+    """#4713: Compact, buyer-readable per-program runtime rule summary from a {rule_id: hits} snapshot."""
+    clean_counts = {str(k): int(v) for k, v in sorted(counts.items()) if int(v) > 0}
+    cat = catalogue if catalogue is not None else load_catalogue()
+    rules_by_id = {r["id"]: r for r in cat.get("rules", [])}
+    by_status: dict[str, int] = {}
+    by_calibration: dict[str, int] = {}
+    assumed: list[str] = []
+    differs: list[str] = []
+    rules: list[dict[str, Any]] = []
+    for rule_id, hits in clean_counts.items():
+        meta = rules_by_id.get(rule_id, {})
+        status = meta.get("status", "UNKNOWN")
+        cal = meta.get("calibration", "uncalibrated")
+        cal_key = cal if isinstance(cal, str) else cal.get("status", "z/OS-measured")
+        by_status[status] = by_status.get(status, 0) + 1
+        by_calibration[cal_key] = by_calibration.get(cal_key, 0) + 1
+        if status == "ASSUMED":
+            assumed.append(rule_id)
+        elif status == "DIFFERS":
+            differs.append(rule_id)
+        rules.append(
+            {
+                "id": rule_id,
+                "hits": hits,
+                "family": meta.get("family", ""),
+                "title": meta.get("title", ""),
+                "status": status,
+                "calibration": cal_key,
+            }
+        )
+    parts = [f"uses {len(rules)} rules"]
+    if by_status:
+        parts.append(", ".join(f"{cnt} {st.lower()}" for st, cnt in sorted(by_status.items())))
+    if assumed:
+        parts.append(f"assumed ({', '.join(assumed)})")
+    if differs:
+        parts.append(f"differs ({', '.join(differs)})")
+    if by_calibration:
+        parts.append(", ".join(f"{cnt} {ck}" for ck, cnt in sorted(by_calibration.items())))
+    return {
+        "summary": "; ".join(parts),
+        "total_rules": len(rules),
+        "counts": clean_counts,
+        "by_status": by_status,
+        "by_calibration": by_calibration,
+        "assumed": assumed,
+        "differs": differs,
+        "rules": rules,
+    }
+
+
 def build_report(counts: dict[str, int], catalogue: dict[str, Any] | None = None) -> dict[str, Any]:
     cat = catalogue if catalogue is not None else load_catalogue()
     rules_by_id = {r["id"]: r for r in cat.get("rules", [])}
@@ -81,15 +133,17 @@ def build_report(counts: dict[str, int], catalogue: dict[str, Any] | None = None
             assumed_ids.append(rule_id)
         elif status == "DIFFERS":
             differs_ids.append(rule_id)
-        exercised.append({
-            "id": rule_id,
-            "hits": hits,
-            "family": meta.get("family", ""),
-            "title": meta.get("title", ""),
-            "status": status,
-            "calibration": cal,
-            "ibm": meta.get("ibm"),
-        })
+        exercised.append(
+            {
+                "id": rule_id,
+                "hits": hits,
+                "family": meta.get("family", ""),
+                "title": meta.get("title", ""),
+                "status": status,
+                "calibration": cal,
+                "ibm": meta.get("ibm"),
+            }
+        )
 
     parts = [f"uses {len(exercised)} rules"]
     if by_status:
@@ -145,8 +199,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "|---|---:|---|---|---|",
     ]
     lines.extend(
-        f"| `{r['id']}` | {r['hits']} | {r['status']} | {r['calibration']} | {r['title']} |"
-        for r in ev["rules"]
+        f"| `{r['id']}` | {r['hits']} | {r['status']} | {r['calibration']} | {r['title']} |" for r in ev["rules"]
     )
 
     lines += [
@@ -175,7 +228,9 @@ def render_markdown(report: dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Generate #4713 evidence and #4716 exit-route report from RuleTelemetry JSON")
+    ap = argparse.ArgumentParser(
+        description="Generate #4713 evidence and #4716 exit-route report from RuleTelemetry JSON"
+    )
     ap.add_argument("telemetry_json", type=Path, help="Path to JSON file produced by RuleTelemetry.toJson()")
     ap.add_argument("--format", choices=("json", "md"), default="md")
     args = ap.parse_args(argv)

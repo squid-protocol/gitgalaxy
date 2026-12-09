@@ -517,17 +517,16 @@
       "fn:computed-callee-call+generic": 1,
       "fn:engine-attributes-to-another-function": 23,
       "fn:receiver-qualified-call": 4,
-      "fp:callback-attribution": 10,
       "fp:nested-named-function": 5,
       "fp:outside-ts-function": 6
     },
     "fn": 33,
-    "fp": 21,
-    "matched_functions": 8473,
+    "fp": 11,
+    "matched_functions": 8484,
     "parse_failures": 0,
-    "precision_pct": 99.9,
+    "precision_pct": 100.0,
     "recall_pct": 99.9,
-    "tp": 27497
+    "tp": 27509
   },
   "zig": {
     "families": {

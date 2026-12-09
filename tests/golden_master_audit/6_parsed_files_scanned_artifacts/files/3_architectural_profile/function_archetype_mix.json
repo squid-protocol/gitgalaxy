@@ -15229,7 +15229,7 @@
     },
     "typescript/excalidraw_text_wrapping": {
       "typescript/excalidraw_text_wrapping/textWrapping.ts": {
-        "Callbacks & Closures": 15,
+        "Callbacks & Closures": 26,
         "Defensive Guards": 1,
         "Generic / Templated Code": 10,
         "I/O & Config Routines": 1,

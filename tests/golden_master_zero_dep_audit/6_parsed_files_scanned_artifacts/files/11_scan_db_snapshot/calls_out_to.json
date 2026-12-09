@@ -220053,22 +220053,18 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": {
         "After@267": [
           "join",
-          "build",
           "Chain"
         ],
         "AfterMany@289": [
           "join",
-          "build",
           "Chain"
         ],
         "Before@256": [
           "join",
-          "build",
           "Chain"
         ],
         "BeforeMany@278": [
           "join",
-          "build",
           "Chain"
         ],
         "Chain@319": [],
@@ -220076,31 +220072,26 @@
           "rootBuilder",
           "Before",
           "Build",
-          "and",
           "Chain"
         ],
         "NotAfter@311": [
           "join",
-          "build",
           "Chain"
         ],
         "NotBefore@300": [
           "join",
-          "build",
           "Chain"
         ],
         "NotFollowedBy@363": [
           "rootBuilder",
           "NotBefore",
           "Build",
-          "and",
           "Chain"
         ],
         "NotPrecededBy@351": [
           "rootBuilder",
           "NotAfter",
           "Build",
-          "and",
           "Chain"
         ],
         "On@249": [
@@ -220111,11 +220102,44 @@
           "rootBuilder",
           "After",
           "Build",
-          "and",
           "Chain"
+        ],
+        "and@223": [
+          "build",
+          "join"
         ],
         "build@215": [
           "RegExp"
+        ],
+        "builder@258": [
+          "build"
+        ],
+        "builder@269": [
+          "build"
+        ],
+        "builder@280": [
+          "build"
+        ],
+        "builder@291": [
+          "build"
+        ],
+        "builder@302": [
+          "build"
+        ],
+        "builder@313": [
+          "build"
+        ],
+        "builder@330": [
+          "and"
+        ],
+        "builder@342": [
+          "and"
+        ],
+        "builder@354": [
+          "and"
+        ],
+        "builder@366": [
+          "and"
         ],
         "class@237": [
           "build",

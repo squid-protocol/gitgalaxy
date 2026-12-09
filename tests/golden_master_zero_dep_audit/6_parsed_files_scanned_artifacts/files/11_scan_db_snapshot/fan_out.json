@@ -56609,7 +56609,7 @@
         "traverseReadonlyArrayWithIndex@1611": 1,
         "traverseReadonlyArrayWithIndexSeq@1650": 1,
         "traverseReadonlyNonEmptyArrayWithIndex@1600": 1,
-        "traverseReadonlyNonEmptyArrayWithIndexSeq@1624": 0,
+        "traverseReadonlyNonEmptyArrayWithIndexSeq@1624": 1,
         "traverseSeqArray@1702": 1,
         "tryCatch@249": 0,
         "tryCatchK@265": 1

@@ -971,9 +971,15 @@ public final class Cobol {
     private static int cmpBytes(byte[] a, byte[] b, Charset cs) {
         byte sp = Codec.space(cs);
         int n = Math.max(a.length, b.length);
+        boolean trackExtremes = RuleTelemetry.isEnabled();
+        boolean sawExtreme = false;
         for (int i = 0; i < n; i++) {
             int x = (i < a.length ? a[i] : sp) & 0xFF;
             int y = (i < b.length ? b[i] : sp) & 0xFF;
+            if (trackExtremes && !sawExtreme && (x == 0x00 || y == 0x00 || x == 0xFF || y == 0xFF)) {
+                RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+                sawExtreme = true;
+            }
             if (x != y) return x < y ? -1 : 1;
         }
         return 0;
@@ -1219,6 +1225,9 @@ public final class Cobol {
 
     public static int compareFigurative(Field a, Figurative f, Charset cs, Sort.Collating coll) {
         if (f == Figurative.ZEROS && cat(a) == NUMERIC) return Integer.signum(cmpNum(a, cs).signum());
+        if (RuleTelemetry.isEnabled() && a.len == 0 && (f == Figurative.LOW_VALUES || f == Figurative.HIGH_VALUES)) {
+            RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+        }
         byte[] b = new byte[a.len];
         Arrays.fill(b, figByte(f, cs));
         return cmpBytes(a.raw(), b, cs, coll);

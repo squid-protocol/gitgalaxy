@@ -858,7 +858,7 @@ def classify_java(rel: str, head: str = "") -> str | None:
     port = (re.match(r"tests/equivalence/[^/]+/port/service/", rel)
             or re.match(r"tests/cics_crucible/(fixture/)?(det-)?ports/[^/]+/[^/]+/overlay/service/", rel)
             or re.match(r"tests/cobol_mainframe/port_invariance/[^/]+/java/", rel)
-            or re.match(r"docs/benchmarks/det-refine-[^/]+/", rel))  # fmt: skip
+            or re.match(r"docs/benchmarks/(?:det-refine|exit-route)-[^/]+/", rel))  # fmt: skip
     if port:
         return DET_PORT if "gitgalaxy-det-port" in head else MODEL_PORT
     return None

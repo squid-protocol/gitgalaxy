@@ -111,9 +111,12 @@ where the call is written (#10123): the innermost enclosing module or class that
 as written; Crystal: every namespace of the path), and when that class cannot be pinned no other one is picked. A
 rooted `::Widget.new` is never rebound this way. Every other message to such a class follows the same lookup
 (#10123): `Widget.build`, `Widget::build`, `Widget.new.hello`, and a message to a local built with `Widget.new`; a
-method defined only on another class of the name draws no edge. Not told apart: `new` on a path declared in two
-files, two such classes in one file, a name found only through an ancestor, a mixin or at top level, and a call
-inside `class << self`.
+method defined only on another class of the name draws no edge. After the enclosing scopes the lookup tries the
+caller class's ancestors (mixins, then superclass; Crystal tries them before the outer namespaces), then the
+top-level class of that name (#10123). A method in `class << self` looks up from the class the block opens, without
+that class's superclass. An ancestor match draws no edge when the ancestor's name fits two paths or another class
+has the caller class's name. Not told apart: `new` on a path declared in two files, two such classes in one file,
+and a method reached only by inheritance.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a

@@ -1,5 +1,5 @@
 {
- "commit": "f855c5e43",
+ "commit": "46e028131",
  "components": {
   "capabilities": {
    "groups": [
@@ -283,7 +283,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "26 multi-step job case",
+     "have": "27 multi-step job case",
      "name": "JCL job execution",
      "note": "the programs' steps are wired by the case, not yet run from the JCL",
      "of": null,
@@ -1122,15 +1122,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T03:58:39Z",
+  "as_of": "2026-12-09T06:15:32Z",
   "core": {
-   "closed": 276,
-   "open": 14,
+   "closed": 277,
+   "open": 13,
    "total": 290
   },
   "core_last_window": {
-   "closed": 9,
-   "net_closed": 1,
+   "closed": 10,
+   "net_closed": 2,
    "opened": 8
   },
   "core_milestone": {
@@ -1146,7 +1146,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "98 days",
+  "eta": "46 days",
   "frontier": {
    "closed": 154,
    "found_last_window": 19,
@@ -1440,9 +1440,9 @@
     "total": 0
    },
    {
-    "closed": 13,
+    "closed": 14,
     "number": 42,
-    "open": 4,
+    "open": 3,
     "title": "Night Shift \ud83c\udf19 \u2014 CardDemo's nightly in the translation proofs",
     "total": 17
    },
@@ -1466,7 +1466,7 @@
    },
    "cobol": {
     "closed": 150,
-    "total": 160
+    "total": 161
    }
   },
   "window_days": 7
@@ -1575,6 +1575,7 @@
       "DUSRSECJ",
       "ESDSRRDS",
       "INTCALC",
+      "INTRDRJ1",
       "INTRDRJ2",
       "POSTTRAN",
       "REPRTEST",
@@ -1604,6 +1605,7 @@
       "DUSRSECJ",
       "ESDSRRDS",
       "INTCALC",
+      "INTRDRJ1",
       "INTRDRJ2",
       "POSTTRAN",
       "POSTTRAN-INTCALC",
@@ -1622,8 +1624,8 @@
      "jobs": 55,
      "levels": {
       "S0": 3,
-      "S1": 13,
-      "S2": 21,
+      "S1": 12,
+      "S2": 22,
       "S3": null,
       "S4": null
      },

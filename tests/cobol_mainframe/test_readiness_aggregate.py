@@ -92,7 +92,7 @@ def test_aggregate_multiple_assess_reports_ranks_and_strips_identifiers() -> Non
         "total_estates": 2,
     }
     assert result["totals"]["programs"] == 5
-    assert result["totals"]["translation"] == {"whole": 1, "holes": 4, "refused": 0}
+    assert result["totals"]["translation"] == {"whole": 1, "not_whole": 4, "holes": 4, "refused": 0}
     assert result["eras"]["by_era"] == {"2": 5}
     assert result["eras"]["tells"] == {"resp": 5}
     assert result["copybook_gap_summary"] == {
@@ -141,11 +141,25 @@ def test_aggregate_burned_and_census_prevalence_worked_example() -> None:
     assert prog_counts == sorted(prog_counts, reverse=True)
 
     actionable = agg_mod.aggregate([], prevalence_summaries=[burned, census], exclude_source_defects=True)
-    assert all(row.get("status") != agg_mod.SOURCE_DEFECT_STATUS for row in actionable["backlog"])
+    assert all(row.get("status") not in agg_mod.NON_ACTIONABLE_STATUSES for row in actionable["backlog"])
     assert len(actionable["backlog"]) < len(full["backlog"])
+
+    # Markdown separates actionable vs non-actionable, omits false '0 refused', and scrubs source filenames
+    md = agg_mod.render_markdown(full)
+    assert "## Executive Summary" in md
+    assert "## Actionable Backlog (Translator & Runtime Gaps)" in md
+    assert "## Non-Actionable: Source Defects & Refused Inputs" in md
+    assert md.index("## Actionable Backlog") < md.index("## Non-Actionable:")
+    assert "0 refused" not in md
+    assert "Era none" not in md
+    assert "Unclassified:" in md
+    assert "epscsmrd.cbl" not in json.dumps(full)
+    assert "epscsmrd.cbl" not in md
 
 
 def test_cli_end_to_end_and_error_paths(tmp_path: Path) -> None:
+    from gitgalaxy import cli as gg_cli
+
     r1 = _make_assess_report(
         prog_prefix="CLI",
         copybook="CLICOPY",
@@ -157,8 +171,9 @@ def test_cli_end_to_end_and_error_paths(tmp_path: Path) -> None:
     out_json = tmp_path / "backlog.json"
     out_md = tmp_path / "backlog.md"
 
-    rc = agg_mod.main(
+    rc = gg_cli.main(
         [
+            "aggregate",
             str(in_path),
             "--prevalence",
             str(GAP_DIR / "summary.json"),
@@ -175,7 +190,7 @@ def test_cli_end_to_end_and_error_paths(tmp_path: Path) -> None:
     assert payload["sources"]["prevalence_summaries"] == 1
     assert "secret_customer_acme" not in out_json.read_text(encoding="utf-8")
     assert "secret_customer_acme" not in md
-    assert "Demand-Ranked Backlog" in md
+    assert "Actionable Backlog" in md
 
     assert agg_mod.main([]) == agg_mod.EXIT_USAGE
     bad_path = tmp_path / "bad.json"

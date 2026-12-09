@@ -125,7 +125,7 @@ statements resolve:
 | [`jcl_options.py`](jcl_options.py) | `--jcl`: the compile options every `IGYCRCTL` step's `PARM` agrees on, as an estate options file read by the dry run only |
 | [`era_tags.py`](era_tags.py) | Tags programs and copybooks across `Era 0`–`Era 4` with IBM manual citations (`CITE`) |
 | [`schema.py`](schema.py) | Closed-vocabulary projection, keyed-hash `--redact` anonymization, and pre-write schema validation |
-| [`aggregate.py`](aggregate.py) | Cross-customer feedback loop (#4727): validates and aggregates `gitgalaxy-assess/1` reports and `gap-prevalence/1` summaries into a demand-ranked backlog with zero identifiers |
+| [`aggregate.py`](aggregate.py) | Cross-customer feedback loop (`gitgalaxy aggregate`, #4727): validates and aggregates `gitgalaxy-assess/1` reports and `gap-prevalence/1` summaries into a demand-ranked backlog with zero identifiers |
 
 ---
 

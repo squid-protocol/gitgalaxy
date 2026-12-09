@@ -29,6 +29,7 @@ One record per ported program (#4048): docs/language_status/evidence_records.md 
 | [DFSORTST](carddemo-sort-combtran.md) | carddemo-sort-combtran | batch | proven, unapproved |  | 3 | 1/1 / 0/0 | - | 0 | - |
 | [DFSORTST](carddemo-sort-creastmt.md) | carddemo-sort-creastmt | batch | proven, unapproved |  | 1 | 1/1 / 0/0 | - | 0 | - |
 | [DFSORTST](carddemo-sort-creastmt-padded.md) | carddemo-sort-creastmt-padded | batch | proven, unapproved |  | 1 | 1/1 / 0/0 | - | 0 | - |
+| [DFSORTST](carddemo-sort-sorttest.md) | carddemo-sort-sorttest | batch | proven, unapproved |  | 2 | 1/1 / 0/0 | - | 0 | - |
 | [DFSORTST](carddemo-sort-tranrept.md) | carddemo-sort-tranrept | batch | proven, unapproved |  | 2 | 1/1 / 0/0 | - | 0 | - |
 | [COTRN02C](carddemo-tranadd.md) | carddemo-tranadd | cics | proven, unapproved |  | 78 | 18/18 / 72/75 | 70/91 / 70/73 | 0 | - |
 | [COTRN00C](carddemo-tranlist.md) | carddemo-tranlist | cics | proven, unapproved |  | 38 | 16/16 / 96/101 | 66/91 / 66/79 | 0 | - |

@@ -1,5 +1,5 @@
 {
- "commit": "079f97f75",
+ "commit": "2793a978a",
  "components": {
   "capabilities": {
    "groups": [
@@ -283,7 +283,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "27 multi-step job case",
+     "have": "30 multi-step job case",
      "name": "JCL job execution",
      "note": "the programs' steps are wired by the case, not yet run from the JCL",
      "of": null,
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T10:21:02Z",
+  "as_of": "2026-12-09T10:51:13Z",
   "core": {
    "closed": 277,
    "open": 13,
@@ -1578,6 +1578,9 @@
       "INTRDRJ1",
       "INTRDRJ2",
       "POSTTRAN",
+      "READCARD",
+      "READCUST",
+      "READXREF",
       "REPRTEST",
       "SORTTEST",
       "TCATBALF",
@@ -1612,6 +1615,9 @@
       "POSTTRAN-INTCALC-FORGED",
       "POSTTRAN-TRANIDX",
       "POSTTRAN-TRANIDX-ONEKEY",
+      "READCARD",
+      "READCUST",
+      "READXREF",
       "REPRTEST",
       "SORTTEST",
       "TCATBALF",
@@ -1624,8 +1630,8 @@
      "jobs": 55,
      "levels": {
       "S0": 3,
-      "S1": 12,
-      "S2": 22,
+      "S1": 9,
+      "S2": 25,
       "S3": null,
       "S4": null
      },

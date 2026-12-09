@@ -512,6 +512,31 @@ def test_the_sweep_passes_on_a_baselined_pattern_and_fails_when_it_goes_stale(re
     assert "SWEEP STALE" in capsys.readouterr().out
 
 
+def test_the_sweep_baseline_holds_exact_verdicts_only(repo, monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(rr, "CONFIRM_TIMEOUT_S", 1)
+    fuzz = {
+        "status": "vulnerable",
+        "complexity": {"type": "polynomial", "degree": 4, "summary": "4th (fuzz)", "isFuzz": True},
+    }
+    runner = fake({"(b+)+$": {**fuzz, "input": "b" * 40 + "!"}})
+    (repo / "gitgalaxy" / "scan.py").write_bytes(b'import re\ndef f(x):\n    return re.search("(b+)+$", x)\n')
+    baseline = tmp_path / "baseline.json"
+    assert sweep(repo, runner, baseline, "--write-baseline") == 0
+    assert json.loads(baseline.read_text(encoding="utf-8")) == {"failing": []}
+    assert sweep(repo, runner, baseline) == 0
+
+
+def test_a_timed_out_baselined_pattern_is_not_stale(repo, monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    (repo / "gitgalaxy" / "scan.py").write_bytes(b'import re\ndef f(x):\n    return re.search("(c+)+$", x)\n')
+    baseline = tmp_path / "baseline.json"
+    assert sweep(repo, fake({"(c+)+$": EXPONENTIAL}), baseline, "--write-baseline") == 0
+    # the same pattern, answered "unknown: timeout" on a loaded runner (the canary still answers)
+    runner = fake({"(c+)+$": {"status": "unknown", "error": "timeout"}})
+    assert sweep(repo, runner, baseline) == 0
+
+
 def test_the_sweep_with_a_broken_analyser_exits_2(repo, tmp_path):
     assert sweep(repo, lambda items: [dict(SAFE) for _ in items], tmp_path / "baseline.json") == 2
 

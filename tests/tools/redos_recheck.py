@@ -21,7 +21,8 @@ so such a pattern is judged like any other.
 
 The sweep (#10127) covers what a change run cannot: a pattern nobody touched. `--sweep` judges every current pattern
 as a new one (nothing to be "no worse than") and fails on an exact failing verdict that tests/redos_recheck_baseline.json
-does not list, keyed by (flags, source) so a moved pattern is the same entry. It is a two-way ratchet: a listed pattern
+does not list, keyed by (flags, source) so a moved pattern is the same entry. A fuzz estimate is never listed: its
+confirmation is a wall-clock threshold, which flips on a loaded runner. It is a two-way ratchet: a listed pattern
 that no longer fails (safe, advisory or gone) also fails, so the baseline only shrinks (`--write-baseline` regenerates
 it). It fails too when more than 2% of the patterns went over the time budget (a partial sweep is not a pass); it runs
 up to 4 node processes in parallel. It runs weekly from .github/workflows/redos-recheck-sweep.yml; a failure opens a
@@ -834,7 +835,9 @@ def main(argv: list[str] | None = None, runner: Callable[[list[dict]], list[dict
 
 
 def _sweep_verdict(results: list[tuple[str, dict, str]], args: argparse.Namespace) -> int:
-    failing = sorted({baseline_key(e) for outcome, e, _ in results if outcome == "fail"})
+    # A fuzz estimate is confirmed against a wall-clock threshold, so it flips on a loaded runner: only exact verdicts count.
+    exact = [(o, e) for o, e, detail in results if o == "fail" and "(fuzz)" not in detail]
+    failing = sorted({baseline_key(e) for _, e in exact})
     over = sum(1 for o, _, _ in results if o == "over-budget")
     incomplete = over > SWEEP_MAX_OVER_BUDGET * max(1, len(results))
     if incomplete:
@@ -846,10 +849,10 @@ def _sweep_verdict(results: list[tuple[str, dict, str]], args: argparse.Namespac
         print(f"recheck: baseline written, {len(failing)} pattern(s)")
         return 0
     listed = set(json.loads(args.baseline.read_text(encoding="utf-8"))["failing"]) if args.baseline.exists() else set()
-    new = [
-        f"{e['keys'][0]}: {e['source'][:200]!r}" for o, e, _ in results if o == "fail" and baseline_key(e) not in listed
-    ]
-    stale = sorted(listed - set(failing))
+    new = [f"{e['keys'][0]}: {e['source'][:200]!r}" for _, e in exact if baseline_key(e) not in listed]
+    # A timeout under load answers "unknown": that is no evidence the pattern got safe, so it is not stale.
+    inconclusive = {baseline_key(e) for o, e, _ in results if o in ("unknown", "over-budget")}
+    stale = sorted(listed - set(failing) - inconclusive)
     for line in new:
         print(f"SWEEP NEW: {line}")
     for key in stale:

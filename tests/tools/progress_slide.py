@@ -532,6 +532,11 @@ def render(prog: dict[str, Any]) -> str:
         elif sy["jobs"] == 0:
             s.rect(bar_x, y, bar_w, h, "track", rx=3, title=f"{nm}: no JCL job in the estate")
             s.text(r_x, y + 12, "No JCL jobs", cls="t3", size=12)
+        elif sy.get("denominator") == "operating" and sy.get("of") == 0:  # #10208: every job is build / unclassified
+            cl = sy.get("classes") or {}
+            s.rect(bar_x, y, bar_w, h, "track", rx=3, title=f"{nm}: no operating batch job")
+            s.text(r_x, y + 12, f"No operating jobs (of {sy['jobs']}: {cl.get('build') or 0} build, "
+                   f"{cl.get('unclassified') or 0} unclassified)", cls="t3", size=12)  # fmt: skip
         else:
             vals = [sy["levels"].get(lv) or 0 for lv, _ in S_STATES]
             stacked(
@@ -550,11 +555,16 @@ def render(prog: dict[str, Any]) -> str:
             )
             s1_n = sy["levels"].get("S1")
             s2_n = sy["levels"].get("S2") or 0
+            of = sy.get("of", sy["jobs"])
+            # #10208: the bar counts operating jobs only, cumulative (S2 needs S1); say the total next to every bar
+            what = "operating jobs" if sy.get("denominator") == "operating" else "jobs"
             if s1_n is not None:
-                wired_total = len(sy.get("wired_jobs") or []) or (s1_n + s2_n)
-                line = f"S1 wired: {wired_total} · S2 chain-proven: {s2_n} of {sy['jobs']} jobs"
+                line = f"S1 wired: {s1_n + s2_n} · S2 chain-proven: {s2_n} of {of} {what}"
             else:
-                line = f"S2 chain-proven: {s2_n} of {sy['jobs']} jobs"
+                line = f"S2 chain-proven: {s2_n} of {of} {what}"
+            cl = sy.get("classes") or {}
+            if sy.get("denominator") == "operating" and cl:
+                line += f" (of {sy['jobs']}: {cl.get('build') or 0} build, {cl.get('unclassified') or 0} unclassified)"
             if sy.get("job_cases") and not s2_n:
                 n = len(sy["job_cases"])
                 line += f" · {n} job case{'s' * (n != 1)} written, not yet run in CI"
@@ -591,8 +601,8 @@ def render(prog: dict[str, Any]) -> str:
     y += 40
     # #8888: the S ladder's legend, under the column heads (its own colours: a second axis, per job, not per program)
     # one line, like the L5 key: short names here, the full meaning in each bar segment's title
-    s.text(bar_x, y + 4, "S: batch jobs on the system ladder (a second axis, per job, the thin bar)", cls="t2",
-           size=13.5, weight=700)  # fmt: skip
+    s.text(bar_x, y + 4, "S: operating batch jobs on the system ladder (a second axis, per job, the thin bar; "
+           "each level needs the one below)", cls="t2", size=13.5, weight=700)  # fmt: skip
     lx = bar_x
     y += 14
     for i, (lv, short) in enumerate(S_SHORT):

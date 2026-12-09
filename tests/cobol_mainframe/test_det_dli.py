@@ -1685,6 +1685,44 @@ def test_command_code_d_on_a_lower_ssa_after_an_isrts_c_answers_the_same_on_both
     assert cobol_db == java_db
 
 
+# #4893: F on a lower SSA after an ISRT's C SSA (`DEPT *C(key)`, `EMP *DF`, `SKILL`), appended to DLICMD (so after Q82). IBM IMS 15.4
+# Application Programming APIs, Table 57 marks C, D and F for ISRT; "F command code": start the search at the first occurrence
+# under the parent, and the key of the D-coded parent is unique, so F changes nothing; "C command code": the SSAs after it keep
+# their own codes. Each call answers what the same call with *D alone answers (CD_LOW_ISRT_STEPS holds that twin). Written from
+# that text before either runtime ran it. A GN keeps F refused by name (F alone is not modelled there).
+CF_LOW_ISRT_STEPS = [
+    ("ISRT", "C-DC1 S-EMPF S-SKL", "N-CDS", "SHOWC", "[  ]"),  # E002 exists with no skill: kept, the skill goes in
+    ("GU", "C-CE2 S-SKL", "IOA", "SHOW1", "[  ] S4ND"),
+    ("ISRT", "C-DC1 S-EMPF S-SKL", "N-CDS", "SHOWC", "[II]"),  # the same skill again
+    (
+        "ISRT",
+        "C-DC1 S-EMPF S-SKL",
+        "N-CDX",
+        "SHOWC",
+        "[  ]",
+    ),  # E999 is missing: inserted from its slice, then the skill
+    ("GU", "C-CX9 S-SKL", "IOA", "SHOW1", "[  ] S5X"),
+]
+CF_LOW_ISRT_EXPECTED = [f"Q{q} {answer}" for q, (*_, answer) in enumerate(CF_LOW_ISRT_STEPS, 83)]
+CF_LOW_ISRT_ITEM = """       01  S-EMPF.
+           05 FILLER             PIC X(12) VALUE 'EMP     *DF '.
+"""
+
+
+@E2E
+def test_command_code_f_on_a_lower_ssa_after_an_isrts_c_answers_the_same_on_both_runtimes(tmp_path):
+    base = _cpath(CF_LOW_ISRT_STEPS)
+
+    def edit(s: str) -> str:
+        return _swap("       LINKAGE SECTION.", CD_ISRT_ITEMS + CF_LOW_ISRT_ITEM + "       LINKAGE SECTION.")(base(s))
+
+    cobol_out, cobol_db = _cobol_side(tmp_path / "cobol", prog="DLICMD", edit=edit)
+    java_out, java_db = _java_side(tmp_path / "java", prog="DLICMD", edit=edit)
+    assert _lines(cobol_out) == CMD_EXPECTED + CF_LOW_ISRT_EXPECTED
+    assert _lines(java_out) == CMD_EXPECTED + CF_LOW_ISRT_EXPECTED
+    assert cobol_db == java_db
+
+
 # #4893: L on the last lower SSA after an ISRT's C SSA (`DEPT *C(key)`, `EMP *D`, `SKILL *L`), appended to DLICMD (so after Q82). IBM IMS
 # 15.4 Application Programming APIs, Table 57 marks L for ISRT ("L command code": the segment goes in as the last occurrence of its
 # type under its parent); "C command code": the SSAs after the C SSA keep their own codes. The skill key is unique, so the call

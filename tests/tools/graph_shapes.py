@@ -65,6 +65,7 @@ LANG_CODES = {
     "fortran": "FTN",
     "apex": "APX",
     "haskell": "HS",
+    "elixir": "EX",
 }
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")

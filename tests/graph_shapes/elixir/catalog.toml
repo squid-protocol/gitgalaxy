@@ -1,0 +1,742 @@
+# Elixir import and call shapes (#10127). Every source here is ours.
+# The engine draws no Elixir call edges: its profile declares `calls_out` unsupported (no extractor yet). So each
+# call with a target is a gap, and the call decoys guard the extractor that has not been written.
+
+[[case]]
+id = "IMP-EX-001"
+kind = "import"
+title = "alias a module"
+shape = "import:alias"
+status = "supported"
+expect = ["app.ex -> my_app/user.ex"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  alias MyApp.User
+end
+'''
+"my_app/user.ex" = '''
+defmodule MyApp.User do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-002"
+kind = "import"
+title = "import a module's functions"
+shape = "import:import"
+status = "supported"
+expect = ["app.ex -> helper.ex"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  import Helper
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-003"
+kind = "import"
+title = "require a module for its macros"
+shape = "import:require"
+status = "supported"
+expect = ["app.ex -> helper.ex"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  require Helper
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-004"
+kind = "import"
+title = "use a module"
+shape = "import:use"
+status = "supported"
+expect = ["app.ex -> helper.ex"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  use Helper
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-005"
+kind = "import"
+title = "multi-alias names two modules"
+shape = "import:alias+multi"
+status = "gap"
+issue = 10127
+expect = ["app.ex -> my_app/team.ex", "app.ex -> my_app/user.ex"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  alias MyApp.{User, Team}
+end
+'''
+"my_app/user.ex" = '''
+defmodule MyApp.User do
+  def help(x), do: x
+end
+'''
+"my_app/team.ex" = '''
+defmodule MyApp.Team do
+end
+'''
+
+[[case]]
+id = "IMP-EX-006"
+kind = "import"
+title = "alias under another name"
+shape = "import:alias+as"
+status = "supported"
+expect = ["app.ex -> my_app/user.ex"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  alias MyApp.User, as: Account
+end
+'''
+"my_app/user.ex" = '''
+defmodule MyApp.User do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-007"
+kind = "import"
+title = "import only some functions"
+shape = "import:import+only"
+status = "supported"
+expect = ["app.ex -> helper.ex"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  import Helper, only: [help: 1]
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-008"
+kind = "import"
+title = "import all but some"
+shape = "import:import+except"
+status = "supported"
+expect = ["app.ex -> helper.ex"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  import Helper, except: [help: 1]
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-009"
+kind = "import"
+title = "use with options"
+shape = "import:use+opts"
+status = "supported"
+expect = ["app.ex -> helper.ex"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  use Helper, mode: :strict
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-010"
+kind = "import"
+title = "alias a child of the current module"
+shape = "import:alias+module-self"
+status = "gap"
+issue = 10127
+expect = ["my_app.ex -> my_app/user.ex"]
+observed = []
+[case.files]
+"my_app.ex" = '''
+defmodule MyApp do
+  alias __MODULE__.User
+end
+'''
+"my_app/user.ex" = '''
+defmodule MyApp.User do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-011"
+kind = "import"
+title = "import inside a macro's quoted block"
+shape = "import:import+in-function+in-quote"
+status = "supported"
+expect = ["app.ex -> helper.ex"]
+[case.files]
+"app.ex" = '''
+defmodule App do
+  defmacro __using__(_) do
+    quote do
+      import Helper
+    end
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-012"
+kind = "import"
+title = "an unquoted module name is only known at expansion"
+shape = "import:import+dynamic+in-function+in-quote"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  defmacro load(mod) do
+    quote do
+      import unquote(mod)
+    end
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-013"
+kind = "import"
+title = "a directive in a heredoc doc string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  @moduledoc """
+  alias Helper
+  """
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-014"
+kind = "import"
+title = "a directive in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  # import Helper
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "IMP-EX-015"
+kind = "import"
+title = "a function whose name starts like a directive"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    import_row(x)
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-001"
+kind = "call"
+title = "a local function call"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> app.ex:step"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    step(x)
+  end
+
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-002"
+kind = "call"
+title = "a remote call on a module"
+shape = "call:remote"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> helper.ex:help"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    Helper.help(x)
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-003"
+kind = "call"
+title = "a remote call through an alias"
+shape = "call:remote"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> my_app/user.ex:help"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  alias MyApp.User
+
+  def run(x) do
+    User.help(x)
+  end
+end
+'''
+"my_app/user.ex" = '''
+defmodule MyApp.User do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-004"
+kind = "call"
+title = "an imported function called bare"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> helper.ex:help"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  import Helper
+
+  def run(x) do
+    help(x)
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-005"
+kind = "call"
+title = "a remote call in a pipeline"
+shape = "call:remote+in-pipe"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> helper.ex:help"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    x |> Helper.help()
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-006"
+kind = "call"
+title = "a pipe into a bare name"
+shape = "call:pipe-bare"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> app.ex:step"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    x |> step
+  end
+
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-007"
+kind = "call"
+title = "a captured local function"
+shape = "call:capture"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> app.ex:step"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    Enum.map(x, &step/1)
+  end
+
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-008"
+kind = "call"
+title = "a captured remote function"
+shape = "call:capture"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> helper.ex:help"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    Enum.map(x, &Helper.help/1)
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-009"
+kind = "call"
+title = "a call through __MODULE__"
+shape = "call:self-module"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> app.ex:step"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    __MODULE__.step(x)
+  end
+
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-010"
+kind = "call"
+title = "apply with a literal module and function"
+shape = "call:apply"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> helper.ex:help"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    apply(Helper, :help, [x])
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-011"
+kind = "call"
+title = "a delegated function"
+shape = "call:delegate"
+status = "gap"
+issue = 10127
+expect = ["app.ex:help -> helper.ex:help"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  defdelegate help(x), to: Helper
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-012"
+kind = "call"
+title = "a call in a one-line do: body"
+shape = "call:name+in-do-keyword"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> app.ex:step"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x), do: step(x)
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-013"
+kind = "call"
+title = "a custom guard in a when clause"
+shape = "call:name+in-guard"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> app.ex:is_small"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  defguard is_small(x) when x < 10
+
+  def run(x) when is_small(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-014"
+kind = "call"
+title = "a call inside an anonymous function"
+shape = "call:name+in-fn"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> app.ex:step"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    Enum.map(x, fn y -> step(y) end)
+  end
+
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-015"
+kind = "call"
+title = "a call in a string interpolation"
+shape = "call:name+in-interpolation"
+status = "gap"
+issue = 10127
+expect = ["app.ex:run -> app.ex:step"]
+observed = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    "v=#{step(x)}"
+  end
+
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-016"
+kind = "call"
+title = "an Erlang module call has no source here"
+shape = "call:erlang"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    :lists.reverse(x)
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-017"
+kind = "call"
+title = "a call on a module held in a variable names no target"
+shape = "call:variable-module"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    x.help(1)
+  end
+end
+'''
+"helper.ex" = '''
+defmodule Helper do
+  def help(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-018"
+kind = "call"
+title = "calling a function value"
+shape = "call:anonymous"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    step = x
+    step.(1)
+  end
+
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-019"
+kind = "call"
+title = "a call written in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    "step(x)"
+  end
+
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-020"
+kind = "call"
+title = "a call written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    # step(x)
+    x
+  end
+
+  defp step(x), do: x
+end
+'''
+
+[[case]]
+id = "CALL-EX-021"
+kind = "call"
+title = "a field read spelled like a function"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ex" = '''
+defmodule App do
+  def run(x) do
+    x.step
+  end
+
+  defp step(x), do: x
+end
+'''

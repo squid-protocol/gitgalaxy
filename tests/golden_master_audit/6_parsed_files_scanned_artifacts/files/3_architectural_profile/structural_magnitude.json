@@ -4854,11 +4854,11 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 259.04
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 366.86,
+      "typescript/fp-ts/Either.ts": 366.06,
       "typescript/fp-ts/HKT.ts": 31.5,
-      "typescript/fp-ts/TaskEither.ts": 262.64,
+      "typescript/fp-ts/TaskEither.ts": 264.44,
       "typescript/fp-ts/package.json": 1.52,
-      "typescript/fp-ts/pipeable.ts": 1022.64
+      "typescript/fp-ts/pipeable.ts": 1022.14
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 14.22,
@@ -4882,8 +4882,8 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 1.12,
-      "typescript/typescript_compiler/binder.ts": 2932.32,
-      "typescript/typescript_compiler/checker.ts": 59244.74,
+      "typescript/typescript_compiler/binder.ts": 4039.62,
+      "typescript/typescript_compiler/checker.ts": 59367.44,
       "typescript/typescript_compiler/emitter.ts": 6870.58,
       "typescript/typescript_compiler/package.json": 2.36,
       "typescript/typescript_compiler/parser.ts": 7672.44,

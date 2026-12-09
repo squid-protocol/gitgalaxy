@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "a321c6b86",
+  "commit": "46b93befa",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -14,6 +14,7 @@
         "DUSRSECJ",
         "ESDSRRDS",
         "INTCALC",
+        "INTRDRJ2",
         "POSTTRAN",
         "TCATBALF",
         "TRANBKP",
@@ -35,6 +36,7 @@
         "carddemo-job-dusrsecj",
         "carddemo-job-esdsrrds",
         "carddemo-job-intcalc-combtran-gdg",
+        "carddemo-job-intrdrj2",
         "carddemo-job-posttran-intcalc",
         "carddemo-job-posttran-intcalc-forged",
         "carddemo-job-posttran-tranidx-onekey",
@@ -242,6 +244,34 @@
       "failed_jobs": [],
       "not_reached": [],
       "stopped": []
+    },
+    {
+      "case": "carddemo-job-intrdrj2",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "INTRDRJ2"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "INTRDRJ2"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": [],
+      "made_up_inputs": [
+        {
+          "dd": "IN",
+          "dsn": "AWS.M2.CARDEMO.FTP.TEST.BKUP",
+          "file": "intrdrj2-ftp-test-bkup-madeup.txt",
+          "why": "CardDemo ships no AWS.M2.CARDEMO.FTP.TEST and states no record length for it",
+          "reclen": 80,
+          "records": 4,
+          "statement": "the data and the record length are made up (owner ruling 2026-12-08, #10497)"
+        }
+      ]
     },
     {
       "case": "carddemo-job-posttran-intcalc",

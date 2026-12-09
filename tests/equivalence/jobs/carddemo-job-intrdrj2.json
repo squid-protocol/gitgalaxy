@@ -1,0 +1,25 @@
+{
+  "kind": "job",
+  "job": "INTRDRJ2",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "steps": [
+    {
+      "case": "carddemo-intrdrj2-idcams",
+      "idcams": {
+        "deck": "@corpus/app/jcl/INTRDRJ2.JCL",
+        "dds": {
+          "IN": {"reclen": 80},
+          "OUT": {"reclen": 80, "compare": true}
+        }
+      },
+      "made_up": {
+        "IN": {
+          "dsn": "AWS.M2.CARDEMO.FTP.TEST.BKUP",
+          "file": "intrdrj2-ftp-test-bkup-madeup.txt",
+          "why": "CardDemo ships no AWS.M2.CARDEMO.FTP.TEST and states no record length for it"
+        }
+      }
+    }
+  ],
+  "notes": "#10497, owner ruling 2026-12-08: the data and the record length (80) are made up, because CardDemo ships neither. OUT being a sequential dataset that starts empty is assumed too. The proof is the REPRO copy on that data (IDCAMS model against the Java runtime, no COBOL); it says nothing about the real file. INTRDRJ1, which makes the input and submits this job, is not covered."
+}

@@ -38,6 +38,8 @@ on:
       - "tests/tools/s2_job_proofs.py"
       - "tests/fixtures/s1_wired.json"
       - "tests/fixtures/s2_job_proofs.json"
+      - "tests/tools/job_class.py"
+      - "tests/fixtures/job_class.json"
       - "tests/tools/family_validity_chart.py"  # #8863: the keyword-family charts and the language sheets
       - "tests/tools/language_sheets.py"
       - "tests/family_validity_baseline.json"

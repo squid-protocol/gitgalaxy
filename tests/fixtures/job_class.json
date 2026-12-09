@@ -54,6 +54,45 @@
         "UNLDPADB",
         "XREFFILE"
       ],
+      "operating_keys": {
+        "app/app-authorization-ims-db2-mq/jcl/CBPAUP0J.jcl#0": "CBPAUP0J",
+        "app/app-authorization-ims-db2-mq/jcl/DBPAUTP0.jcl#0": "DBPAUTP0",
+        "app/app-authorization-ims-db2-mq/jcl/LOADPADB.JCL#0": "LOADPADB",
+        "app/app-authorization-ims-db2-mq/jcl/UNLDGSAM.JCL#0": "UNLDGSAM",
+        "app/app-authorization-ims-db2-mq/jcl/UNLDPADB.JCL#0": "UNLDPADB",
+        "app/app-transaction-type-db2/jcl/MNTTRDB2.jcl#0": "MNTTRDB2",
+        "app/app-transaction-type-db2/jcl/TRANEXTR.jcl#0": "TRANEXTR",
+        "app/jcl/ACCTFILE.jcl#0": "ACCTFILE",
+        "app/jcl/CARDFILE.jcl#0": "CARDFILE",
+        "app/jcl/CBEXPORT.jcl#0": "CBEXPORT",
+        "app/jcl/CBIMPORT.jcl#0": "CBIMPORT",
+        "app/jcl/COMBTRAN.jcl#0": "COMBTRAN",
+        "app/jcl/CREASTMT.JCL#0": "CREASTMT",
+        "app/jcl/CUSTFILE.jcl#0": "CUSTFILE",
+        "app/jcl/DEFGDGD.jcl#0": "DEFGDGD",
+        "app/jcl/DISCGRP.jcl#0": "DISCGRP",
+        "app/jcl/DUSRSECJ.jcl#0": "DUSRSECJ",
+        "app/jcl/ESDSRRDS.jcl#0": "ESDSRRDS",
+        "app/jcl/FTPJCL.JCL#0": "FTPJCLS",
+        "app/jcl/INTCALC.jcl#0": "INTCALC",
+        "app/jcl/INTRDRJ1.JCL#0": "INTRDRJ1",
+        "app/jcl/INTRDRJ2.JCL#0": "INTRDRJ2",
+        "app/jcl/POSTTRAN.jcl#0": "POSTTRAN",
+        "app/jcl/PRTCATBL.jcl#0": "PRTCATBL",
+        "app/jcl/READACCT.jcl#0": "READACCT",
+        "app/jcl/READCARD.jcl#0": "READCARD",
+        "app/jcl/READCUST.jcl#0": "READCUST",
+        "app/jcl/READXREF.jcl#0": "READXREF",
+        "app/jcl/TCATBALF.jcl#0": "TCATBALF",
+        "app/jcl/TRANBKP.jcl#0": "TRANBKP",
+        "app/jcl/TRANCATG.jcl#0": "TRANCATG",
+        "app/jcl/TRANFILE.jcl#0": "TRANFILE",
+        "app/jcl/TRANREPT.jcl#0": "TRANREPT",
+        "app/jcl/TRANTYPE.jcl#0": "TRANTYPE",
+        "app/jcl/XREFFILE.jcl#0": "XREFFILE",
+        "samples/jcl/REPRTEST.jcl#0": "REPRTEST",
+        "samples/jcl/SORTTEST.jcl#0": "SORTTEST"
+      },
       "unclassified": [
         {
           "file": "app/app-transaction-type-db2/jcl/CREADB21.jcl",
@@ -96,6 +135,7 @@
       "jcl_elsewhere": [],
       "jcl_ext_without_jcl": [],
       "operating_jobs": [],
+      "operating_keys": {},
       "unclassified": []
     },
     "cics-banking-sample-application-cbsa": {
@@ -117,6 +157,10 @@
         "BANKDATA",
         "BTCHSQL"
       ],
+      "operating_keys": {
+        "etc/install/base/db2jcl/BTCHSQL.jcl#0": "BTCHSQL",
+        "etc/install/base/installjcl/BANKDATA.jcl#0": "BANKDATA"
+      },
       "unclassified": [
         {
           "file": "etc/install/base/installjcl/RESTCICS.jcl",
@@ -162,6 +206,10 @@
         "GENADB2",
         "GENAVSAM"
       ],
+      "operating_keys": {
+        "base/cntl/adef121.jcl#0": "GENAVSAM",
+        "base/cntl/db2cre.jcl#0": "GENADB2"
+      },
       "unclassified": [
         {
           "file": "base/cntl/itpentr.jcl",
@@ -217,6 +265,7 @@
       ],
       "jcl_ext_without_jcl": [],
       "operating_jobs": [],
+      "operating_keys": {},
       "unclassified": [
         {
           "file": "IDE/GitISPFClient/sbgzsamp/bgzgit.jcl",
@@ -249,6 +298,10 @@
         "HCZMDB2",
         "HCZMDB2"
       ],
+      "operating_keys": {
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@DB2CRE.jcl#0": "HCZMDB2",
+        "HCAZ_Source/IBMUSER.ZMOBILE.JCL/DB2CRE.jcl#0": "HCZMDB2"
+      },
       "unclassified": []
     },
     "zecs": {
@@ -265,6 +318,7 @@
       "jcl_elsewhere": [],
       "jcl_ext_without_jcl": [],
       "operating_jobs": [],
+      "operating_keys": {},
       "unclassified": [
         {
           "file": "JCL/CONFIG.jcl",

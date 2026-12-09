@@ -141,7 +141,7 @@
       "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": 2.818,
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 0.674,
       "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": 2.041,
-      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.693,
+      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.664,
       "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 1.121
     },
     "agc_assembly/apollo-11_luminary099_lm": {
@@ -1718,7 +1718,7 @@
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Auth.fs": -0.303,
       "fsharp/giraffe_web/ComputationExpressions.fs": 0.595,
-      "fsharp/giraffe_web/Core.fs": 0.817,
+      "fsharp/giraffe_web/Core.fs": 1.097,
       "fsharp/giraffe_web/Csrf.fs": 1.748,
       "fsharp/giraffe_web/DateTimeExtensions.fs": 0.107,
       "fsharp/giraffe_web/EndpointRouting.fs": -0.645,
@@ -4124,7 +4124,7 @@
       "rust/tokio/tokio_udp.rs": 1.411
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": -1.12
+      "rust/tokio_util_rand/rand.rs": -1.146
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": -0.664,
@@ -4856,9 +4856,9 @@
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 0.469,
       "typescript/fp-ts/HKT.ts": 0.708,
-      "typescript/fp-ts/TaskEither.ts": 0.158,
+      "typescript/fp-ts/TaskEither.ts": 0.164,
       "typescript/fp-ts/package.json": 0.0,
-      "typescript/fp-ts/pipeable.ts": 0.276
+      "typescript/fp-ts/pipeable.ts": 0.328
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 2.6,
@@ -4882,7 +4882,7 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
-      "typescript/typescript_compiler/binder.ts": -0.386,
+      "typescript/typescript_compiler/binder.ts": -0.348,
       "typescript/typescript_compiler/checker.ts": -0.698,
       "typescript/typescript_compiler/emitter.ts": 0.691,
       "typescript/typescript_compiler/package.json": 0.0,

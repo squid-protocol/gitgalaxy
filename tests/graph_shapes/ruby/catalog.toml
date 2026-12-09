@@ -2457,3 +2457,25 @@ expect = []
 "lib/app.rb" = "module Alpha\n  class Widget\n    def run_a\n      self.helper\n    end\n  end\nend\n"
 "far/alpha.rb" = "module Alpha\n  class Widget\n    def other\n      1\n    end\n  end\nend\n"
 "lib/beta.rb" = "module Beta\n  class Widget\n    def helper\n      2\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-159"
+kind = "call"
+title = "Const.new of a class nested in the caller's module under a core class name (Foo::Hash), written unscoped"
+shape = "call:new+no-parens"
+status = "supported"
+expect = ["lib/app.rb:main -> far/foo.rb:initialize"]
+[case.files]
+"lib/app.rb" = "module Foo\n  class User\n    def main\n      Hash.new\n    end\n  end\nend\n"
+"far/foo.rb" = "module Foo\n  class Hash\n    def initialize\n      1\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-160"
+kind = "call"
+title = "Const.new of a core class name written outside the module that nests a class of that name"
+shape = "call:new+no-parens"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.rb" = "class User\n  def main\n    Hash.new\n  end\nend\n"
+"far/foo.rb" = "module Foo\n  class Hash\n    def initialize\n      1\n    end\n  end\nend\n"

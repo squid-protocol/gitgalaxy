@@ -249,3 +249,49 @@ def test_another_leg_does_not_supersede_a_cut():
     other = "full-suite-matrix (windows-latest, 3.11, 3, 4, true, 27, 24)"
     by_run = [*_runs(other, 16, 17, 18), [_job(W312P3OF3, 24.1, conclusion="failure")]]
     assert glm.tight(glm.margins(by_run, "", replan=True), 3) == [W312P3_KEY]
+
+
+# #10565: a cut the planner has already answered with a longer cap, at the same part count. Runs are newest first.
+U3 = "full-suite-matrix (ubuntu-latest, 3.11, 3, 3, 25, 22)"
+U3_SHORT = "full-suite-matrix (ubuntu-latest, 3.11, 3, 3, 20, 17)"
+U3_KEY = ("ubuntu-latest", "3.11", 3)
+
+
+def _cut(conclusion: str = "failure") -> dict:
+    return _job(U3_SHORT, 17.2, conclusion=conclusion)
+
+
+@pytest.mark.parametrize("conclusion", ["failure", "cancelled", "timed_out"])
+def test_a_cut_a_newer_run_passed_under_a_higher_cap_is_not_tight(conclusion):
+    by_run = [[_job(U3, 14.6)], [_cut(conclusion)]]  # the 2026-12-08 report: cut at 17, then 14.6 under 22
+    rows = glm.margins(by_run, "", replan=True)
+    assert rows[U3_KEY] == (22, 14.6, 1)
+    assert glm.tight(rows, 3) == []
+    assert glm.tight(glm.margins(by_run, ""), 3) == [U3_KEY]  # without --replan nothing is left out
+
+
+@pytest.mark.parametrize(
+    "by_run",
+    [
+        pytest.param([[_cut()]], id="no-pass"),
+        pytest.param([[_cut()], [_job(U3, 14.6)]], id="the-pass-is-older"),
+        pytest.param([[_job(U3_SHORT, 10)], [_cut()]], id="same-cap"),
+        pytest.param([[_job(U3.replace("25, 22", "19, 16"), 10)], [_cut()]], id="lower-cap"),
+        pytest.param([[_job(U3.replace("3, 3, 25", "2, 3, 25"), 14.6)], [_cut()]], id="another-part"),
+        pytest.param([[_job(U3.replace("3.11", "3.12"), 14.6)], [_cut()]], id="another-python"),
+        pytest.param([[_job(U3.replace("3, 3, 25", "3, 4, 25"), 14.6)], [_cut()]], id="another-part-count"),
+        pytest.param([[_cut(), _job(U3, 14.6)]], id="a-rerun-in-the-same-run"),
+        pytest.param([[_job(U3, 22, conclusion="failure")], [_cut()]], id="the-higher-cap-cut-too"),
+    ],
+)
+def test_a_cut_no_newer_higher_cap_pass_answers_stays_tight(by_run):
+    assert U3_KEY in glm.tight(glm.margins(by_run, "", replan=True), 3)
+
+
+def test_a_newer_pass_that_is_itself_within_the_margin_stays_tight():
+    other_os = "full-suite-matrix (windows-latest, 3.12, 1, 3, true, 35, 32)"
+    rows = glm.margins(
+        [[_job(other_os, 31)], [_job(other_os.replace("35, 32", "30, 27"), 27, conclusion="failure")]], "", True
+    )
+    assert rows[("windows-latest", "3.12", 1)] == (32, 31.0, 1)  # the ceiling cannot cover it
+    assert glm.tight(rows, 3) == [("windows-latest", "3.12", 1)]

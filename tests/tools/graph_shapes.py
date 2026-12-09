@@ -64,6 +64,10 @@ LANG_CODES = {
     "tcl": "TCL",
     "fortran": "FTN",
     "apex": "APX",
+    "haskell": "HS",
+    "elixir": "EX",
+    "erlang": "ERL",
+    "julia": "JL",
 }
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")

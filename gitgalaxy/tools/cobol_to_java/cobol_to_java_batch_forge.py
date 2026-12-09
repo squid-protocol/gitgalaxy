@@ -57,6 +57,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from gitgalaxy.core.jcl_flow import flow_refusal, job_cond_refusal
+from gitgalaxy.core.jcl_runners import systsin_programs
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
 from gitgalaxy.tools.cobol_to_java.det import dfsort, idcams, idcams_model, ims_region, tso
@@ -761,11 +762,38 @@ class BatchForge:
         st.copy_dds = (repro.infile, repro.outfile)
         return None
 
-    def _tso_refusal(self, unit: tuple, ordinal: int, st: Step) -> str | None:
+    def _systsin_member_runs(self, runs: list[dict]) -> tuple[list[dict], str | None]:
+        """#10527: a SYSTSIN that is a library member the IR could not read (`source: member`, no program, no via) is
+        read from the supplied `control_members` (bare member name, or `LIB(MEMBER)`), the same rows `systsin_programs`
+        gives an in-stream deck. A member with no supplied text stays the IR's finding. Returns the rows and the
+        member's text (None when none was read)."""
+        out: list[dict] = []
+        text_read: str | None = None
+        for r in runs:
+            member = str(r.get("member") or "").upper()
+            text = self._member_text(member) if member and not r.get("program") and not r.get("via") else None
+            if text is None:
+                out.append(r)
+                continue
+            text_read = text
+            rows = systsin_programs(text)
+            if not rows:  # FREE / BIND commands: it runs no program
+                out.append({**r, "via": "TSO commands"})
+            out += [{**x, "source": "member", "member": member} for x in rows]
+        return out, text_read
+
+    def _member_text(self, member: str) -> str | None:
+        """The supplied control-member text for `member`: a bare key, else the one `LIB(MEMBER)` key naming it."""
+        if member in self.members:
+            return self.members[member]
+        hits = [t for k, t in self.members.items() if k.endswith(f"({member})")]
+        return hits[0] if len(hits) == 1 else None
+
+    def _tso_refusal(self, unit: tuple, ordinal: int, st: Step, member_text: str | None = None) -> str | None:
         """#4890: an IKJEFT01 step runs `RUN PROGRAM(x)` with the PARMS the command carries, not the EXEC PARM (that is
         the TSO command line). One DSN / RUN / END deck (`tso.parse`) gives the program its PARMS; any other
         subcommand or RUN keyword, or a second RUN, is refused by name. SSID, PLAN and LIB are not compared (no Db2)."""
-        decks = self._deck(unit, ordinal, st, "SYSTSIN")
+        decks = self._deck(unit, ordinal, st, "SYSTSIN") or ([member_text] if member_text is not None else [])
         if len(decks) != 1:
             return None  # a SYSTSIN dataset or none: the runner's rows already say what is known
         try:
@@ -1061,6 +1089,7 @@ class BatchForge:
         tso = st.program in RUNNERS and st.program != "DFSRRC00" and st.program != "DFSRRC0"
         if st.program not in RUNNERS:
             return
+        runs, member_text = self._systsin_member_runs(runs)
         if not runs:
             st.unresolved = "no SYSTSIN in the step" if tso else "no PARM program"
             return
@@ -1075,7 +1104,7 @@ class BatchForge:
             st.runner, st.via, st.program = st.program, pick.get("via"), str(pick["program"]).upper()
             st.key = self.programs.get(st.program)
             if tso and pick.get("via") == "RUN PROGRAM":
-                st.refused = self._tso_refusal(unit, ordinal, st)
+                st.refused = self._tso_refusal(unit, ordinal, st, member_text)
             elif pick.get("via") == "DFSRRC00":
                 st.refused = self._ims_refusal(st)
             return

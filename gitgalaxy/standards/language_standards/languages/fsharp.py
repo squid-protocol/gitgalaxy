@@ -80,7 +80,7 @@ DEFINITION: dict[str, Any] = {
     "imports_follow_fsharp_declarations": True,
     "rules": {
         "calls_out": CALLS_OUT_FSHARP,
-        # Keywords that take a parenthesised operand: never calls.
+        # Keywords that a `(` or an argument can follow: never calls.
         "_calls_out_ignore": frozenset(
             {
                 "if",
@@ -128,6 +128,21 @@ DEFINITION: dict[str, Any] = {
                 "open",
                 "val",
                 "mutable",
+                "interface",
+                "rec",
+                "extern",
+                "delegate",
+                "struct",
+                "class",
+                "base",
+                "global",
+                "inline",
+                "private",
+                "internal",
+                "public",
+                "null",
+                "true",
+                "false",
             }
         ),
         # A keyword, `->` or `|` inside a string literal is not a decision.

@@ -12,7 +12,7 @@ Command: `python tests/tools/forged_utility_refusals.py <corpora> --work <scratc
 
 | estate | utility steps | run | refused |
 |---|---:|---:|---:|
-| CardDemo | 87 | 77 | 10 |
+| CardDemo | 87 | 78 | 9 |
 | CBSA | 93 | 2 | 91 |
 | GenApp | 42 | 11 | 31 |
 | zECS | 32 | 25 | 7 |
@@ -28,8 +28,7 @@ Command: `python tests/tools/forged_utility_refusals.py <corpora> --work <scratc
 | CardDemo | IEBGENER | 8 | runs (lowered or modelled) |
 | CardDemo | IEBGENER | 5 | leaves the symbol &X unsubstituted in STEP |
 | CardDemo | IEBGENER | 3 | copies in-stream data, and its SYSUT2 is not one plain named data set |
-| CardDemo | SORT | 4 | runs (lowered or modelled) |
-| CardDemo | SORT | 1 | uses OUTREC a ZD field (a format conversion), which the DFSORT model refuses |
+| CardDemo | SORT | 5 | runs (lowered or modelled) |
 | CBSA | IDCAMS | 2 | runs (lowered or modelled) |
 | CBSA | IEBGENER | 90 | uses INCLUDE MEMBER=DEFAULT, whose statements are not applied to the forged job |
 | CBSA | IEBGENER | 1 | copies in-stream data, and its SYSUT2 is not one plain named data set |
@@ -49,5 +48,4 @@ Command: `python tests/tools/forged_utility_refusals.py <corpora> --work <scratc
 | 36 | leaves the symbol &X unsubstituted in STEP |
 | 8 | copies in-stream data, and its SYSUT2 is not one plain named data set |
 | 3 | its SYSIN is a dataset of control statements (not read) |
-| 1 | uses OUTREC a ZD field (a format conversion), which the DFSORT model refuses |
 | 1 | uses the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of), which the IDCAMS model refuses (the IDCAMS LISTCAT command (a catalog or VSAM effect the oracle has no model of)) |

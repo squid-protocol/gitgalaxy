@@ -109,9 +109,14 @@ reaches `Alpha::Widget`, written nested or as `class Alpha::Widget`, when exactl
 longer path ends in it. An unscoped or partly scoped name (`Widget.new`, `Inner::Widget.new`) is looked up from
 where the call is written (#10123): the innermost enclosing module or class that declares it wins (Ruby: the nesting
 as written; Crystal: every namespace of the path), and when that class cannot be pinned no other one is picked. A
-rooted `::Widget.new` is never rebound this way. A path declared in two files, two such classes in one file, a name
-found only through an ancestor or at top level, a call inside `class << self`, and a message sent to the object built
-are not told apart.
+rooted `::Widget.new` is never rebound this way. Every other message to such a class follows the same lookup
+(#10123): `Widget.build`, `Widget::build`, `Widget.new.hello`, and a message to a local built with `Widget.new`; a
+method defined only on another class of the name draws no edge. After the enclosing scopes the lookup tries the
+caller class's ancestors (mixins, then superclass; Crystal tries them before the outer namespaces), then the
+top-level class of that name (#10123). A method in `class << self` looks up from the class the block opens, without
+that class's superclass. An ancestor match draws no edge when the ancestor's name fits two paths or another class
+has the caller class's name. Not told apart: `new` on a path declared in two files, two such classes in one file,
+and a method reached only by inheritance.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a
@@ -150,10 +155,16 @@ reserved word (`return {`, `or ""`). An argument on the next line is not read. G
 and declaration rules, and the tree-sitter-groovy reference cannot score the second.
 
 F# applies a function without parentheses (#10126). Beside `f(`, only the forms whose syntax alone proves an
-application are read: the right operand of `|>`, `||>` and `|||>` (`xs |> List.map g` calls `map`); the name that
+application, or an argument beside the name, shows it are read: the right operand of `|>`, `||>` and `|||>` (`xs |> List.map g` calls `map`); the name that
 starts an expression before `<|`, `<||` or `<|||`; and a function with an argument after `do!`, `return!`, `yield!`,
-`match!`, `let! p =`, `use! p =` or `and! p =`. Plain application (`f a b`), the name in `a b <| c`, a bare
-`return! task`, `>>` / `<<` operands and custom operators such as `<|>` or `|>>` are not read.
+`match!`, `let! p =`, `use! p =` or `and! p =`. Plain application (`f a b`) is read when the argument starts on the
+name's line and the name starts an expression: a line, or after `=`, `->`, `then` or `else`. After `(`, `[` or `;` a
+capitalised name also needs a literal, `(` or `[` argument, because `(Some x)` is usually a pattern. Type applications
+(`string list`) and a match arm without its bar (`Some x ->`) are not read.
+
+Out of contract: `>>` / `<<` operands (composition builds a value and invokes nothing) and constructor patterns. Not
+read: a bare `return! task`, an argument that starts on the next line or with `{`, and custom operators such as `<|>`
+or `|>>`.
 
 **C4 · A transfer is not a call.** An unconditional jump that does not return (`goto`, COBOL
 `GO TO`, assembly `jmp`, AGC `TC Q` used as a return) is not an invocation. The branch contract
@@ -262,7 +273,7 @@ the engine extracts into a persisted per-file fact bumps that language's number,
 |---|---|---|
 | C-style | `CALLS_OUT_C_STYLE` `\b(name)\s*\(` | the C-family languages, from ada to zig |
 | Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`), a bare name given a block (`run do`, `wrap {}`, #3641); never any other bare word (#3377) | ruby |
-| F# | `CALLS_OUT_FSHARP`: `name(`, the operand of a pipe, a function with an argument after a bang keyword (#10126) | fsharp |
+| F# | `CALLS_OUT_FSHARP`: `name(`, the operand of a pipe, a function with an argument after a bang keyword, plain application (#10126) | fsharp |
 | CALL verb | `CALLS_OUT_CALL_VERB` | assembly, fortran, pli, rexx, db2_sql |
 | command position | `CALLS_OUT_COMMAND_POSITION` + a keyword `_calls_out_ignore` | tcl, powershell, livecode |
 | lisp | `CALLS_OUT_LISP_FAMILY` | scheme |

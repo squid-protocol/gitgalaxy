@@ -40,13 +40,19 @@ JDK the step reports `model_only` and the job is never `proven`. A model refusal
 JCL's COND=(0,NE) bypasses the later steps), stops the job. Refused by name: `inputs` (but #10497's, below), a subprogram on such a step, a GDG on a cluster / path DD. A sequential DD may read or write a
 generation (`gdg_in` / `gdg_out`, #8885: TRANBKP's REPRO to BKUP(+1), COMBTRAN's REPRO from COMBINED(+1)), and may be fed a KSDS an
 IDCAMS step left (read in primary-key order).
+An IDCAMS step may say `"assume": ["IDC1646I"]` (#10496, owner 2026-12-08): BLDINDEX's over-RECORDSIZE outcome, which IBM
+does not state, is then ASSUMED (`idcams_model.py`) on both sides instead of refused. The step reports `assumed`, the
+condition code 4 that assumption gives does not stop it, and the case is NEVER `proven` (it exits 1). Only on a deck file
+beside the case, with no `gdg_out`, on the last step of its JCL job, and no later step may read what it left.
 The oracle is GnuCOBOL plus our stub, not z/OS; the JCL that wires the steps is the case's `feeds`, not a read job.
 An IDCAMS cluster DD fed by an indexed output starts loaded (CardDemo's TRANSACT KSDS from POSTTRAN); a `"path": NAME` DD is
 an output only, the records read through that path in alternate-key order (#8881). The catalog lives for one step, so the
 deck holds all of a job's IDCAMS commands (TRANIDX STEP20-30).
 
 A job of IDCAMS steps only (#10497, CardDemo's file loads) has no step case to name its corpus, so it says `"corpus"`, and it
-may be one step. Its `deck` may be `@corpus/<jcl>`: EVERY step of that JCL job, in JCL order, each one its own IDCAMS run with
+may be one step. So may a job whose one step is a lowered DFSORT case (SORTTEST: a utility step, not a program with a
+proof of its own); a one-step COBOL program job stays refused. An IDCAMS job's `deck` may be `@corpus/<jcl>`: EVERY step
+of that JCL job, in JCL order, each one its own IDCAMS run with
 its own DDs and condition code, the catalog carried from step to step (the Java driver carries its own the same way).
 A `PGM=SDSF` step whose in-stream ISFIN only opens, closes, enables or disables CICS files (CARDFILE, CUSTFILE,
 TRANFILE) runs on neither side: its commands are listed in the report as not issued (register X79, ASSUMED).
@@ -68,6 +74,10 @@ A cluster DD of an ESDS or RRDS says `"organization": "ESDS"|"RRDS"` and has no 
 the deck must DEFINE it, and it must end as declared. A DD name that stands for different datasets in different JCL steps is
 declared per step, `STEP.DD`. A sequential DD may serve two JCL steps only when neither changes its records (what one step
 writes is not carried to the next).
+Made-up input (owner ruling 2026-12-08, #10497): a sequential DD whose dataset the estate does not ship may say
+`"made_up": {DD: {"dsn", "file": beside the job case, "why"}}`, only for the (corpus, job, DSN) in `MADE_UP_INPUTS`.
+The file holds one record per line, each exactly `reclen` printable ASCII characters (written in cp037). The step
+report says the data and the record length are made up: the proof is of the step on that data, not on the real file.
 """
 
 from __future__ import annotations
@@ -110,6 +120,11 @@ _DD_KEYS = {
 }
 _DSNAME = re.compile(r"[A-Z@#$][A-Z0-9@#$-]{0,7}(\.[A-Z@#$][A-Z0-9@#$-]{0,7})*$")
 _CARD = 80  # an in-stream record is a card image
+
+# (corpus, job, DSN) the owner's ruling of 2026-12-08 on #10497 lets a case invent: CardDemo ships no
+# AWS.M2.CARDEMO.FTP.TEST, and INTRDRJ2 reads INTRDRJ1's copy of it. INTRDRJ1 is not here: no internal reader model.
+MADE_UP_INPUTS = frozenset({("aws-mainframe-modernization-carddemo", "INTRDRJ2", "AWS.M2.CARDEMO.FTP.TEST.BKUP")})
+MADE_UP_STATEMENT = "the data and the record length are made up (owner ruling 2026-12-08, #10497)"
 
 # The program id `det/dfsort.py` gives a lowered DFSORT step, and what IBM does when that step's fixed-length SORTOUT
 # LRECL is larger than the length OUTREC builds (#8884, register F4): the step ends, it never pads.
@@ -515,7 +530,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     steps = job.get("steps") or []
     names = step_names(job)
     program_less = bool(steps) and all("idcams" in s for s in steps)
-    if len(steps) < 2 and not program_less:  # a utility step has no case of its own to be proven as (#10497)
+    # a utility step has no case of its own to be proven as (#10497): IDCAMS, or a DFSORT step lowered to a case
+    one_sort = len(steps) == 1 and (cases.get(names[0]) or {}).get("program") == DFSORT_PROGRAM
+    if len(steps) < 2 and not (program_less or one_sort):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
     if job.get("corpus") and not program_less:
         raise Unsupported("a job-level corpus is for a job of utility steps only: a program step's case names its own")
@@ -541,13 +558,18 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             raise Unsupported(f"step {i + 1}: no case {name!r}")
         if "idcams" in step:
             _check_idcams(step, case)
+            if "assume" in step["idcams"] and gdg.job_names(job)[i + 1 : i + 2] == gdg.job_names(job)[i : i + 1]:
+                raise Unsupported(f"step {name}: idcams assume only on the last step of its JCL job")
             what = "batch"
         else:
             what = case.get("kind") or ("db2" if "db2" in case else "ims" if "ims" in case else "batch")
+        _check_made_up(job, step)
         if what != "batch":
             raise Unsupported(f"step {name}: a {what} step is not modelled in a job case (batch steps only)")
         _check_subprograms(name, case)
         for dd, feed in step.get("feeds", {}).items():
+            if any(s["case"] == feed.get("step") and "assume" in s.get("idcams", {}) for s in steps[:i]):
+                raise Unsupported(f"step {name}: reads what a step with an ASSUMED outcome left (#10496)")
             if stop is not None and i > stop and feed.get("step") == names[stop] and feed.get("dd") in cases[
                 names[stop]]["datasets"] and _is_short_dfsort_join(cases[names[stop]], feed, case["datasets"].get(dd) or {}):  # fmt: skip
                 stopped_join = True  # the declared ICE043A join: IBM ends the job before this step reads it
@@ -579,6 +601,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "gdg_out",
         "idcams",
         "forged_job",
+        "made_up",
     }
     if unknown:
         raise Unsupported(f"unknown step key(s) {sorted(unknown)}")
@@ -595,6 +618,15 @@ def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
     deck = spec.get("deck")
     if not isinstance(deck, str) or not (deck.startswith(CORPUS_PREFIX) or (JOBS / deck).is_file()):
         raise Unsupported(f"step {name}: idcams deck {spec.get('deck')!r}: no such file beside the job case")
+    if "assume" in spec:  # #10496: an ASSUMED outcome, only where the codes it moves are all in this one run
+        wanted = spec["assume"]
+        known = isinstance(wanted, list) and all(isinstance(c, str) and c in idc.ASSUMABLE for c in wanted)
+        if not (known and wanted):
+            raise Unsupported(f"step {name}: idcams assume must list codes of {sorted(idc.ASSUMABLE)}, not {wanted!r}")
+        if deck.startswith(CORPUS_PREFIX) or spec.get("generations") or step.get("gdg_out"):
+            raise Unsupported(
+                f"step {name}: idcams assume needs a deck file beside the case, no generations or gdg_out"
+            )
     for dd, rel in step.get("inputs", {}).items():  # #10497: a shipped fixed-block file, read byte for byte
         d = spec["dds"].get(dd)
         if (
@@ -659,6 +691,43 @@ def _source_records(spec: dict[str, Any], corpus: Path) -> dict[str, tuple[int, 
             raise Unsupported(f"source {dsn}: {len(data)} bytes are not whole records of {d['reclen']}")
         out[dsn] = (d["reclen"], data)
     return out
+
+
+def _check_made_up(job: dict[str, Any], step: dict[str, Any]) -> None:
+    """A step's `made_up` input: a sequential DD of an IDCAMS step on a corpus JCL, nothing else feeding it, for a
+    (corpus, job, DSN) in `MADE_UP_INPUTS`, with its file beside the job case and the reason stated."""
+    if "made_up" not in step:
+        return
+    name, made, spec = step["case"], step["made_up"], step.get("idcams")
+    if not spec or not spec["deck"].startswith(CORPUS_PREFIX) or not isinstance(made, dict) or not made:
+        raise Unsupported(f"step {name}: made_up is for the DDs of an IDCAMS step with a {CORPUS_PREFIX} JCL deck")
+    for dd, m in made.items():
+        d = spec["dds"].get(dd)
+        fed = any(dd in step.get(k, {}) for k in ("inputs", "gdg_in", "feeds"))
+        if d is None or "cluster" in d or "path" in d or fed:
+            raise Unsupported(f"step {name}: made_up {dd} must be a sequential DD that nothing else feeds")
+        if (
+            not isinstance(m, dict)
+            or set(m) != {"dsn", "file", "why"}
+            or not all(isinstance(v, str) and v.strip() for v in m.values())
+        ):
+            raise Unsupported(f"step {name}: made_up {dd} needs a dsn, a file and why it is made up")
+        if (job.get("corpus"), job.get("job"), m["dsn"]) not in MADE_UP_INPUTS:
+            raise Unsupported(
+                f"step {name}: made-up input for {m['dsn']} in job {job.get('job')} is not covered by an owner ruling"
+            )
+        if Path(m["file"]).name != m["file"] or not (JOBS / m["file"]).is_file():
+            raise Unsupported(f"step {name}: made_up {dd}: no file {m['file']} beside the job case")
+
+
+def _made_up_records(dd: str, name: str, reclen: int) -> bytes:
+    """The made-up file as fixed-block cp037 records: one line each, exactly `reclen` long, never padded or cut."""
+    lines = (JOBS / name).read_text(encoding="latin-1").split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    if not lines or any(len(x) != reclen or not (x.isascii() and x.isprintable()) for x in lines):
+        raise Unsupported(f"made-up input {dd}: every line of {name} must be {reclen} printable ASCII characters")
+    return "".join(lines).encode("cp037")
 
 
 def _check_subprograms(name: str, case: dict[str, Any]) -> None:
@@ -837,7 +906,7 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
         break  # a feed had no source
     ran = len(job["steps"]) - len(not_reached)
     report["proven"] = (ok and not cobol_only and len(report["steps"]) == ran
-                        and not any(s.get("model_only") for s in report["steps"]))  # fmt: skip
+                        and not any(s.get("model_only") or s.get("assumed") for s in report["steps"]))  # fmt: skip
     work.mkdir(parents=True, exist_ok=True)
     if _export_generations(catalog, work / "generations"):  # #8886 slice 18: the Spring harness seeds from these bytes
         report["generations_dir"] = str(work / "generations")
@@ -847,6 +916,8 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
         report["outputs_dir"] = str(work / "outputs")
     (work / "report.json").write_text(json.dumps(report, indent=2, default=str) + "\n", encoding="utf-8")
     for s in report["steps"]:
+        for note in s.get("assumed", []):
+            print(f"{job['name']} step {s['case']}: {note}")
         if s.get("model_only"):
             print(f"{job['name']} step {s['case']}: IDCAMS model only, rc {s.get('rc')} (Java not compared)")
             continue
@@ -1009,7 +1080,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
             if dsn in carried:
                 lrecl, data = carried[dsn]
                 feed = None
-                if lrecl not in (None, d["reclen"]) or dd in step.get("inputs", {}):
+                if lrecl not in (None, d["reclen"]) or dd in {**step.get("inputs", {}), **step.get("made_up", {})}:
                     raise Unsupported(
                         f"DD {dd}: {dsn} was left by a utility step with LRECL {lrecl} and no other input"
                     )
@@ -1020,6 +1091,16 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                 data = b"".join(parts)
                 feed = None
                 fed[dd] = f"{what} ({len(data) // d['reclen']} records)"
+            elif dd in step.get("made_up", {}):
+                made = step["made_up"][dd]
+                if dsn != made["dsn"]:
+                    raise Unsupported(f"DD {dd}: the JCL names {dsn}, the made-up input is for {made['dsn']}")
+                data, feed = _made_up_records(dd, made["file"], d["reclen"]), None
+                count = len(data) // d["reclen"]
+                fed[dd] = f"{made['file']} ({count} records), made up"
+                entry.setdefault("made_up_input", []).append(
+                    {"dd": dd, **made, "reclen": d["reclen"], "records": count, "statement": MADE_UP_STATEMENT}
+                )
             elif dd in step.get("inputs", {}):
                 src = corpus / step["inputs"][dd][len(CORPUS_PREFIX) :]
                 if not src.is_file():
@@ -1044,8 +1125,9 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
         else:
             runs = [((JOBS / spec["deck"]).read_text(encoding="utf-8"), dds)]
         results: list[Any] = []
+        assume = spec.get("assume", [])
         for deck, allocated in runs:  # one IDCAMS run per JCL step, on the catalog the step before left
-            results.append(idc.run(deck, results[-1].catalog if results else catalog, allocated))
+            results.append(idc.run(deck, results[-1].catalog if results else catalog, allocated, assume))
             if results[-1].rc:
                 break
         _check_carried(jcl, dds, results)
@@ -1063,8 +1145,10 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
     entry.update(fed=fed, rc=res.rc, log=[line for r in results for line in r.log])
     if len(runs) > 1:
         entry["jcl_steps"] = [r.rc for r in results]
+    if assumed := [note for r in results for note in r.assumed]:
+        entry["assumed"] = assumed  # #10496: never proven
     java = _compare_java(
-        runs[0][0], catalog, runs[0][1], *([runs[1:]] if runs[1:] else [])
+        runs[0][0], catalog, runs[0][1], *([runs[1:]] if runs[1:] else []), **({"assume": assume} if assume else {})
     )  # #8881: the Java runtime's step against the model, on the same input
     if java is not None:
         entry["java"] = java
@@ -1090,7 +1174,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
             recs = res.catalog[d["cluster"]].records if "cluster" in d else datasets[dd].records
         outputs[name][dd] = b"".join(recs)
         entry.setdefault("records", {})[dd] = len(recs)
-    if res.rc:  # COND=(0,NE) on the next step: it is bypassed, the job's chain stops
+    if res.rc and not _rc_is_assumed(res):  # COND=(0,NE) on the next step: it is bypassed, the job's chain stops
         entry["stopped"] = f"IDCAMS ended with condition code {res.rc}"
         return False
     if spec.get("generations"):  # every IDCAMS step ended 0, so COND=(0,NE) bypasses none of them
@@ -1111,13 +1195,28 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
     return True
 
 
+def _rc_is_assumed(res: Any) -> bool:
+    """True when condition code 4 is the ASSUMED outcome's and nothing else's (#10496): no `SET MAXCC`, and as many
+    commands ended 4 as there are assumptions."""
+    return (
+        res.rc == 4
+        and bool(res.assumed)
+        and not any(line.startswith("SET MAXCC") for line in res.log)
+        and sum(line.endswith(": condition code 4") for line in res.log) == len(res.assumed)
+    )
+
+
 def _compare_java(
-    sysin: str, catalog: dict[str, Any], dds: dict[str, Any], then: list[tuple[str, dict[str, Any]]] | None = None
+    sysin: str,
+    catalog: dict[str, Any],
+    dds: dict[str, Any],
+    then: list[tuple[str, dict[str, Any]]] | None = None,
+    assume: list[str] | None = None,
 ) -> dict[str, Any] | None:
     """The Java step against the model (`equivalence_idcams_java.compare`); None with no JDK. A seam for tests."""
     import equivalence_idcams_java as eij
 
-    return eij.compare(sysin, catalog, dds, then or ())
+    return eij.compare(sysin, catalog, dds, then or (), assume or ())
 
 
 def _catalog(api: Any, job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> gdg.Catalog:

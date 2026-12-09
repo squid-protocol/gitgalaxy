@@ -12,6 +12,8 @@ later job's refusal does not take J's credit away (the nightly: TRANIDX stops at
 while a job with a step that ran and was not equal in ANY case is not credited at all.
 Synthetic variant names (e.g. `CREASTMT-FORGED`, `POSTTRAN-INTCALC`) that are not in the estate's JCL
 census are recorded in `cases` for traceability but never inflate `proven_jobs`.
+A step that ran on an ASSUMED behaviour (`assumed` in its report entry, #10496) proves nothing: its job is listed in
+`assumed_jobs` and credited by no case, no later job of that case is credited by it, and the case's verdict is ASSUMED.
 
     python tests/tools/s2_job_proofs.py [--corpora DIR] [--case NAME ...] [--write]
 """
@@ -78,26 +80,9 @@ def jobs_from_report(info: dict[str, Any], report: dict[str, Any]) -> tuple[list
 
     A job is proven when each of its steps ran equal (`ok`, not `model_only` / `cobol_only`) or was bypassed by IBM's
     own stop of that job (`ibm_stop.not_reached`), and every step before its last step ran equal (the hand-offs it
-    reads). A job is failed when one of its own steps ran and was not equal. A step that never ran is neither."""
-    cases: list[str] = list(info.get("step_cases") or [])
-    jobs: list[str] = list(info.get("step_jobs") or [])
-    if not cases or len(cases) != len(jobs):
-        return [], []
-    stop = report.get("ibm_stop") or {}
-    bypassed = {(str(stop.get("job")), str(n)) for n in stop.get("not_reached") or []}
-    ran = list(report.get("steps") or [])
-    status: list[str] = []  # per declared step: "ok", "bad", "ibm" (bypassed by IBM's stop) or "none" (never ran)
-    k = 0
-    for case, job in zip(cases, jobs):
-        if (job, case) in bypassed:
-            status.append("ibm")
-        elif k < len(ran) and ran[k].get("case") == case:
-            st = ran[k]
-            k += 1
-            good = bool(st.get("ok")) and not st.get("model_only") and not st.get("cobol_only")
-            status.append("ok" if good else "bad")
-        else:
-            status.append("none")
+    reads). A job is failed when one of its own steps ran and was not equal. A step that never ran is neither, and one
+    that ran equal on an assumption is not equal for credit (`assumed_jobs`)."""
+    jobs, status = _step_status(info, report)
     proven: list[str] = []
     failed: list[str] = []
     for job in dict.fromkeys(jobs):
@@ -110,17 +95,48 @@ def jobs_from_report(info: dict[str, Any], report: dict[str, Any]) -> tuple[list
     return sorted(proven), sorted(failed)
 
 
+def assumed_jobs(info: dict[str, Any], report: dict[str, Any]) -> list[str]:
+    """The JCL jobs with a step that ran on an ASSUMED behaviour (#10496)."""
+    jobs, status = _step_status(info, report)
+    return sorted({job for job, s in zip(jobs, status) if s == "assumed"})
+
+
+def _step_status(info: dict[str, Any], report: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """(each declared step's JCL job, its status): "ok", "bad", "assumed", "ibm" (bypassed) or "none" (never ran)."""
+    cases: list[str] = list(info.get("step_cases") or [])
+    jobs: list[str] = list(info.get("step_jobs") or [])
+    if not cases or len(cases) != len(jobs):
+        return [], []
+    stop = report.get("ibm_stop") or {}
+    bypassed = {(str(stop.get("job")), str(n)) for n in stop.get("not_reached") or []}
+    ran = list(report.get("steps") or [])
+    status: list[str] = []
+    k = 0
+    for case, job in zip(cases, jobs):
+        if (job, case) in bypassed:
+            status.append("ibm")
+        elif k < len(ran) and ran[k].get("case") == case:
+            st = ran[k]
+            k += 1
+            good = bool(st.get("ok")) and not st.get("model_only") and not st.get("cobol_only")
+            status.append("bad" if not good else "assumed" if st.get("assumed") else "ok")
+        else:
+            status.append("none")
+    return jobs, status
+
+
 def proven_jobs_by_estate(
     case_results: list[dict[str, Any]],
     census_by_estate: dict[str, set[str]] | None = None,
 ) -> dict[str, list[str]]:
     """Real census JCL jobs proven per estate: every job a case proves (its `proven_jobs`; a row without them counts
-    its `declared_jobs` only when the whole case passed), less any job that failed in any case of the estate."""
+    its `declared_jobs` only when the whole case passed), less any job that failed, or rested on an assumption, in any
+    case of the estate."""
     by_estate: dict[str, set[str]] = {}
     failed: dict[str, set[str]] = {}
     for row in case_results:
         estate = str(row["corpus"])
-        failed.setdefault(estate, set()).update(row.get("failed_jobs") or [])
+        failed.setdefault(estate, set()).update(row.get("failed_jobs") or [], row.get("assumed_jobs") or [])
         if "proven_jobs" in row:
             jobs = set(row.get("proven_jobs") or [])
         else:
@@ -170,7 +186,7 @@ def run_job_case(case_info: dict[str, Any], work_dir: Path, corpora: Path | None
         rep = json.loads(report_path.read_text(encoding="utf-8"))
         proven = bool(rep.get("proven"))
         verdict = "PROVEN" if proven else "NOT_PROVEN"
-        steps_passed = sum(1 for st in (rep.get("steps") or []) if st.get("ok"))
+        steps_passed = sum(1 for st in (rep.get("steps") or []) if st.get("ok") and not st.get("assumed"))
     passed = proc.returncode == 0 and (proven if report_path.is_file() else True)
     return result_row(case_info, rep if report_path.is_file() else None, passed, verdict, steps_passed)
 
@@ -188,6 +204,9 @@ def result_row(
         "verdict": verdict,
         "passed": passed,
     }
+    if any(st.get("assumed") for st in (rep or {}).get("steps") or []):  # #10496: an assumption is never a proof
+        passed = False
+        row.update(verdict="ASSUMED", passed=False, assumed_jobs=assumed_jobs(case_info, rep or {}))
     if rep is None:  # no report: the whole case's verdict is all there is
         row["proven_jobs"] = list(case_info["declared_jobs"]) if passed else []
         row["failed_jobs"] = [] if passed else list(case_info["declared_jobs"])
@@ -199,6 +218,8 @@ def result_row(
     row["failed_jobs"] = failed
     row["not_reached"] = list((rep.get("ibm_stop") or {}).get("not_reached") or [])
     row["stopped"] = [f"{st.get('case')}: {st['stopped']}" for st in rep.get("steps") or [] if st.get("stopped")]
+    if made := [m for st in rep.get("steps") or [] for m in st.get("made_up_input") or []]:
+        row["made_up_inputs"] = made  # proven on invented input only: the record says so (#10497)
     return row
 
 

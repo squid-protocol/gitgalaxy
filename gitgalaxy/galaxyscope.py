@@ -600,7 +600,8 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             )
     relative_groups = lang_def.get("relative_import_groups")
     local_group = lang_def.get("local_module_capture_group")
-    path_group = lang_def.get("module_path_capture_group")
+    path_group = lang_def.get("module_path_capture_group")  # one group, or a tuple of them (#10126)
+    path_groups = path_group if isinstance(path_group, tuple) else (path_group,) if path_group else ()
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
     # inline module is rewritten relative to the file (core/rust_modules.py).
     inline_spans = inline_module_spans(content) if lang_def.get("inline_module_scopes") else []
@@ -619,8 +620,9 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             continue
         # #4544: a module whose FILE the source names (Rust `#[path = "x.rs"] mod m;`),
         # relative to the declaring file's directory: `./x.rs`, or `../x.rs` as written.
-        if path_group and match.group(path_group):
-            module_path = match.group(path_group).strip().replace("\\", "/")
+        named = next((match.group(g) for g in path_groups if match.group(g)), None)
+        if named:
+            module_path = named.strip().replace("\\", "/")
             if module_path and not module_path.startswith("/"):
                 tokens.add(module_path if module_path.startswith(("./", "../")) else "./" + module_path)
             continue
@@ -967,9 +969,44 @@ def _python_namespace_imports(code: str) -> dict[str, str]:
     return found
 
 
+# #10126: a Groovy variable holding a loaded script (`x = loadScript(..)`, Jenkins `x = load '..'`). The path grammar
+# is groovy.py's `_dependency_capture`: a literal, relative to the script's own directory.
+_GV_NAME = "[" + ID_CONTINUE + "]{1,128}"
+_GV_BIND = "(?<![" + ID_CONTINUE + "$.])(" + _GV_NAME + r")[ \t]*=[ \t]*"
+_GV_PATH = r"[\"'](?:\$\{scriptDir\}/|\$scriptDir/)?([^\"'$\n]{1,300}?\.groovy)[\"']"
+_GV_NEW_FILE = r"new[ \t]+File[ \t]*\((?:[ \t]*(?:scriptDir[ \t]*,[ \t]*)?" + _GV_PATH + r"[ \t]*\))?"
+_GV_FILE_BIND = re.compile(_GV_BIND + _GV_NEW_FILE)
+_GV_LOADED = re.compile(_GV_BIND + r"(loadScript|load)\b(?:[ \t]*\([ \t]*|[ \t]+)")
+_GV_FILE_ARG = re.compile(_GV_NEW_FILE)
+_GV_STEP_ARG = re.compile(_GV_PATH + r"(?![ \t]*\+)")
+_GV_VARIABLE_ARG = re.compile("(" + _GV_NAME + r")[ \t]*(?=[),;\r\n]|\Z)")
+
+
+def _groovy_loaded_scripts(code: str) -> dict[str, str]:
+    """`{variable: "./script.groovy"}`; a variable that may hold two scripts, or one not readable, is dropped."""
+    files: dict[str, set[str]] = {}
+    for m in _GV_FILE_BIND.finditer(code):
+        files.setdefault(m.group(1), set()).add(m.group(2) or "")
+    bound: dict[str, set[str]] = {}
+    for m in _GV_LOADED.finditer(code):
+        name, loader = m.groups()
+        arg = (_GV_FILE_ARG if loader == "loadScript" else _GV_STEP_ARG).match(code, m.end())
+        paths = {arg.group(1) or ""} if arg else {""}
+        if not arg and loader == "loadScript":
+            held = _GV_VARIABLE_ARG.match(code, m.end())
+            paths = files.get(held.group(1), {""}) if held else {""}
+        bound.setdefault(name, set()).update(paths)
+    found: dict[str, str] = {}
+    for name, paths in bound.items():
+        path = next(iter(paths))
+        if len(paths) == 1 and path and not path.startswith("/"):
+            found[name] = path if path.startswith(("./", "../")) else "./" + path
+    return found
+
+
 def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """#3788: `{alias: module specifier}` for a JS/TS file's namespace imports (#8161: and a Go file's import names; #3641: and
-    a Python file's imported names).
+    a Python file's imported names; #10126: and the variables a Groovy script holds loaded scripts in).
 
     An alias bound twice to different modules is dropped (the call site cannot say which one
     it means); the same module twice is kept. #4253: each `export * from "spec"` is carried in
@@ -977,6 +1014,8 @@ def extract_namespace_imports(code: str, lang_id: str) -> dict[str, str]:
     """
     if lang_id == "go":
         return _go_namespace_imports(code) if "import" in code else {}
+    if lang_id == "groovy":
+        return _groovy_loaded_scripts(code) if "load" in code else {}
     if lang_id in PY_IMPORT_LANGS:
         return _python_namespace_imports(code) if "import" in code else {}
     if lang_id not in _NAMESPACE_IMPORT_LANGS or not any(w in code for w in ("import", "as", "require", "export")):

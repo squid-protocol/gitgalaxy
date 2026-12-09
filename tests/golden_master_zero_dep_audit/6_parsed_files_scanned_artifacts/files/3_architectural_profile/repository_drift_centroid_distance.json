@@ -1718,26 +1718,26 @@
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Auth.fs": 6.202,
       "fsharp/giraffe_web/ComputationExpressions.fs": 7.838,
-      "fsharp/giraffe_web/Core.fs": 8.245,
+      "fsharp/giraffe_web/Core.fs": 8.201,
       "fsharp/giraffe_web/Csrf.fs": 7.24,
       "fsharp/giraffe_web/DateTimeExtensions.fs": 6.652,
-      "fsharp/giraffe_web/EndpointRouting.fs": 8.686,
-      "fsharp/giraffe_web/FormatExpressions.fs": 8.213,
+      "fsharp/giraffe_web/EndpointRouting.fs": 9.532,
+      "fsharp/giraffe_web/FormatExpressions.fs": 6.923,
       "fsharp/giraffe_web/Helpers.fs": 6.696,
-      "fsharp/giraffe_web/HttpContextExtensions.fs": 8.057,
-      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": 6.148,
-      "fsharp/giraffe_web/Json.fs": 7.508,
+      "fsharp/giraffe_web/HttpContextExtensions.fs": 7.395,
+      "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": 6.048,
+      "fsharp/giraffe_web/Json.fs": 7.164,
       "fsharp/giraffe_web/Middleware.fs": 7.407,
-      "fsharp/giraffe_web/ModelParser.fs": 9.331,
+      "fsharp/giraffe_web/ModelParser.fs": 8.822,
       "fsharp/giraffe_web/ModelValidation.fs": 8.915,
       "fsharp/giraffe_web/Negotiation.fs": 7.728,
       "fsharp/giraffe_web/Preconditional.fs": 9.273,
-      "fsharp/giraffe_web/RequestLimitation.fs": 8.162,
+      "fsharp/giraffe_web/RequestLimitation.fs": 8.103,
       "fsharp/giraffe_web/ResponseCaching.fs": 8.019,
       "fsharp/giraffe_web/Routing.fs": 8.379,
       "fsharp/giraffe_web/ShortGuid.fs": 8.117,
       "fsharp/giraffe_web/Streaming.fs": 7.937,
-      "fsharp/giraffe_web/Xml.fs": 6.916
+      "fsharp/giraffe_web/Xml.fs": 6.159
     },
     "go": {
       "go/SOURCES.md": 0.0
@@ -1810,14 +1810,14 @@
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": 0.0,
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": 3.371,
-      "groovy/godot_android_gradle/java_app_build.gradle": 6.995,
-      "groovy/godot_android_gradle/java_app_settings.gradle": 2.882,
+      "groovy/godot_android_gradle/java_app_build.gradle": 6.982,
+      "groovy/godot_android_gradle/java_app_settings.gradle": 2.925,
       "groovy/godot_android_gradle/java_editor_build.gradle": 6.399,
-      "groovy/godot_android_gradle/java_lib_build.gradle": 6.895,
+      "groovy/godot_android_gradle/java_lib_build.gradle": 6.87,
       "groovy/godot_android_gradle/java_nativeSrcsConfigs_build.gradle": 3.663,
       "groovy/godot_android_gradle/java_scripts_publish-module.gradle": 4.862,
       "groovy/godot_android_gradle/java_scripts_publish-root.gradle": 5.88,
-      "groovy/godot_android_gradle/java_settings.gradle": 2.944
+      "groovy/godot_android_gradle/java_settings.gradle": 2.954
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 6.146,
@@ -1858,7 +1858,7 @@
       "groovy/gradle_dsl_snippets/codeQuality_codeQuality_groovy_build.gradle": 4.917,
       "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": 4.351,
       "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": 5.444,
-      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": 6.804,
+      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": 6.755,
       "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": 9.127,
       "groovy/gradle_dsl_snippets/developingPlugins_capabilitiesVsConventions_groovy_build.gradle": 4.236,
       "groovy/gradle_dsl_snippets/ear_earWithWar_groovy_build.gradle": 3.691,
@@ -1871,7 +1871,7 @@
       "groovy/gradle_dsl_snippets/maven-publish_conditional-publishing_groovy_build.gradle": 6.759,
       "groovy/gradle_dsl_snippets/modelRules_basicRuleSourcePlugin_groovy_build.gradle": 6.505,
       "groovy/gradle_dsl_snippets/native-binaries_assembler_groovy_build.gradle": 6.063,
-      "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": 2.597,
+      "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": 3.15,
       "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": 6.582,
       "groovy/gradle_dsl_snippets/scala_compilerPlugin_groovy_build.gradle": 3.523,
       "groovy/gradle_dsl_snippets/tasks_accessFromTaskContainer_groovy_build.gradle": 6.019,
@@ -3203,7 +3203,7 @@
       "ocaml/janestreet_base/applicative.ml": 6.918,
       "ocaml/janestreet_base/applicative.mli": 4.104,
       "ocaml/janestreet_base/applicative_intf.ml": 9.481,
-      "ocaml/janestreet_base/array.ml": 7.276,
+      "ocaml/janestreet_base/array.ml": 7.685,
       "ocaml/janestreet_base/array.mli": 4.104,
       "ocaml/janestreet_base/array0.ml": 7.696,
       "ocaml/janestreet_base/array0.mli": 9.015,
@@ -4854,11 +4854,11 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 7.332
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 9.676,
+      "typescript/fp-ts/Either.ts": 9.675,
       "typescript/fp-ts/HKT.ts": 12.422,
-      "typescript/fp-ts/TaskEither.ts": 9.675,
+      "typescript/fp-ts/TaskEither.ts": 9.718,
       "typescript/fp-ts/package.json": 0.0,
-      "typescript/fp-ts/pipeable.ts": 11.821
+      "typescript/fp-ts/pipeable.ts": 11.777
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 6.742,
@@ -4882,8 +4882,8 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
-      "typescript/typescript_compiler/binder.ts": 7.39,
-      "typescript/typescript_compiler/checker.ts": 21.136,
+      "typescript/typescript_compiler/binder.ts": 8.816,
+      "typescript/typescript_compiler/checker.ts": 21.124,
       "typescript/typescript_compiler/emitter.ts": 11.399,
       "typescript/typescript_compiler/package.json": 0.0,
       "typescript/typescript_compiler/parser.ts": 13.306,

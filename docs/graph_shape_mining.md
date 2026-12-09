@@ -199,7 +199,7 @@ Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e4
 | 1379 | 1379 | 0 | `call:attribute` | receiver-qualified-call | IMP-JS-043, CALL-JS-005, CALL-JS-006, CALL-JS-012, CALL-JS-014, CALL-JS-028, CALL-JS-050, CALL-JS-100, CALL-JS-102, CALL-JS-103 |
 | 1364 | 1364 | 0 | `call:attribute+in-callback+multiline` | receiver-qualified-call | CALL-JS-044 |
 | 1089 | 1089 | 0 | `call:chained+in-callback+name-argument` | bare-name-call | CALL-JS-045 |
-| 718 | 718 | 0 | `call:name` | bare-name-call | CALL-JS-001, CALL-JS-002, CALL-JS-003, CALL-JS-004, CALL-JS-007, CALL-JS-008, CALL-JS-017, CALL-JS-026, CALL-JS-029, CALL-JS-078, CALL-JS-095, CALL-JS-114, CALL-JS-115 |
+| 718 | 718 | 0 | `call:name` | bare-name-call | CALL-JS-001, CALL-JS-002, CALL-JS-003, CALL-JS-004, CALL-JS-007, CALL-JS-008, CALL-JS-017, CALL-JS-026, CALL-JS-029, CALL-JS-078, CALL-JS-095, CALL-JS-096, CALL-JS-114, CALL-JS-115 |
 | 615 | 615 | 0 | `call:attribute+await+in-callback` | receiver-qualified-call | CALL-JS-046 |
 | 513 | 513 | 0 | `new:name+in-callback` | constructor-call | CALL-JS-047 |
 | 500 | 500 | 0 | `call:attribute+await+in-callback+multiline` | receiver-qualified-call | CALL-JS-048 |
@@ -435,7 +435,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 6372 | 6372 | 0 | `call:attribute` | receiver-qualified-call | CALL-TS-002, CALL-TS-008, CALL-TS-021 |
 | 6328 | 6328 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-TS-035, CALL-TS-047, CALL-TS-052, CALL-TS-053, CALL-TS-054, CALL-TS-055, CALL-TS-063, CALL-TS-114, CALL-TS-115, CALL-TS-116, CALL-TS-117, CALL-TS-120 |
 | 5598 | 5598 | 0 | `call:name+in-callback+name-argument` | bare-name-call | CALL-TS-036 |
-| 5128 | 5128 | 0 | `call:name` | bare-name-call | CALL-TS-001, CALL-TS-011, CALL-TS-012, CALL-TS-068, CALL-TS-091, CALL-TS-092, CALL-TS-112, CALL-TS-113 |
+| 5128 | 5128 | 0 | `call:name` | bare-name-call | CALL-TS-001, CALL-TS-011, CALL-TS-012, CALL-TS-068, CALL-TS-091, CALL-TS-092, CALL-TS-093, CALL-TS-112, CALL-TS-113, CALL-TS-123 |
 | 5108 | 5108 | 0 | `call:name+in-callback` | bare-name-call | CALL-TS-037 |
 | 2764 | 2764 | 0 | `call:attribute+in-callback+name-argument` | receiver-qualified-call | CALL-TS-038 |
 | 2603 | 2603 | 0 | `call:name+multiline` | bare-name-call | CALL-TS-039 |
@@ -778,7 +778,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 348 | 345 | 0 | `call:chained+in-block+no-parens` | other-call-shape | CALL-RB-050 |
 | 331 | 331 | 0 | `call:chained+in-block+multiline+parenthesized` | bare-name-call | CALL-RB-065 |
 | 309 | 309 | 0 | `call:name+command` | other-call-shape | CALL-RB-002 |
-| 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137 |
+| 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150 |
 | 249 | 249 | 0 | `call:name+command+in-block` | other-call-shape | CALL-RB-047 |
 | 239 | 238 | 0 | `call:local+no-parens` | other-call-shape | CALL-RB-007, CALL-RB-112, CALL-RB-142 |
 | 206 | 206 | 0 | `call:name+block+command` | other-call-shape | CALL-RB-028 |
@@ -3820,5 +3820,459 @@ tags.scm call references with no shape: 47.
 | count | node structure | why |
 |---:|---|---|
 | 47 | `local_variable_declaration` | a declared variable's type is not a call |
+
+Import and decorator tokens with no shape: 0.
+
+## haskell
+
+Source: `language-crucible@v1.9.0`, `koalaman/shellcheck@5fe4d422104829b4355ab0304e62f5b611d9c38d` (72 files).
+
+105 shapes, 81 uncovered; 15777 of 20225 occurrences (78.0%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 4389 | 0 | 0 | `call:name` | other-call-shape | CALL-HS-001, CALL-HS-002, CALL-HS-024, CALL-HS-025 |
+| 4213 | 0 | 0 | `call:name+in-do` | other-call-shape | CALL-HS-004 |
+| 2333 | 0 | 0 | `call:name+in-where` | other-call-shape | CALL-HS-006 |
+| 1244 | 0 | 0 | `call:name+in-let` | other-call-shape | CALL-HS-005 |
+| 979 | 0 | 0 | `call:dollar+in-do` | other-call-shape | **UNCOVERED** |
+| 534 | 0 | 0 | `call:do-action+in-do` | other-call-shape | CALL-HS-019, CALL-HS-020 |
+| 464 | 0 | 464 | `import:module` | dotted-module | IMP-HS-001, IMP-HS-014, IMP-HS-015, IMP-HS-016 |
+| 444 | 0 | 0 | `call:constructor` | other-call-shape | CALL-HS-021 |
+| 334 | 0 | 0 | `call:name+in-guard` | other-call-shape | CALL-HS-007 |
+| 328 | 0 | 0 | `call:name+in-lambda` | other-call-shape | CALL-HS-008 |
+| 305 | 0 | 0 | `call:dollar` | other-call-shape | CALL-HS-012 |
+| 298 | 0 | 0 | `call:constructor+in-do` | other-call-shape | **UNCOVERED** |
+| 290 | 0 | 0 | `call:composed+in-do` | other-call-shape | **UNCOVERED** |
+| 279 | 0 | 279 | `import:module+list` | dotted-module | IMP-HS-002 |
+| 268 | 0 | 0 | `call:composed` | other-call-shape | CALL-HS-013 |
+| 217 | 0 | 0 | `call:dollar+in-where` | other-call-shape | **UNCOVERED** |
+| 205 | 0 | 0 | `call:qualified+in-do` | other-call-shape | **UNCOVERED** |
+| 169 | 0 | 0 | `call:infix+in-do` | bare-name-call | **UNCOVERED** |
+| 160 | 0 | 0 | `call:infix+in-where` | bare-name-call | **UNCOVERED** |
+| 157 | 0 | 0 | `call:qualified+in-let` | other-call-shape | **UNCOVERED** |
+| 147 | 0 | 0 | `call:name+in-do+multiline` | other-call-shape | **UNCOVERED** |
+| 143 | 0 | 0 | `call:composed+in-where` | other-call-shape | **UNCOVERED** |
+| 143 | 0 | 0 | `call:dollar+in-let` | other-call-shape | **UNCOVERED** |
+| 137 | 0 | 0 | `call:constructor+in-where` | other-call-shape | **UNCOVERED** |
+| 122 | 0 | 0 | `call:name+in-instance` | other-call-shape | CALL-HS-009 |
+| 122 | 0 | 122 | `import:qualified+as` | dotted-module | IMP-HS-005 |
+| 119 | 0 | 0 | `call:infix+in-guard` | bare-name-call | **UNCOVERED** |
+| 104 | 0 | 0 | `call:name+multiline` | other-call-shape | CALL-HS-011 |
+| 100 | 0 | 0 | `call:qualified+in-where` | other-call-shape | **UNCOVERED** |
+| 98 | 0 | 0 | `call:composed+in-let` | other-call-shape | **UNCOVERED** |
+| 95 | 0 | 0 | `call:constructor+in-let` | other-call-shape | **UNCOVERED** |
+| 85 | 0 | 0 | `call:qualified` | other-call-shape | CALL-HS-003 |
+| 72 | 0 | 0 | `call:name+in-instance+in-let` | other-call-shape | **UNCOVERED** |
+| 71 | 0 | 0 | `call:infix+in-let` | bare-name-call | **UNCOVERED** |
+| 71 | 0 | 0 | `call:operator-arg+in-do` | bare-name-call | **UNCOVERED** |
+| 69 | 0 | 0 | `call:name+in-where+multiline` | other-call-shape | **UNCOVERED** |
+| 64 | 0 | 0 | `call:infix` | bare-name-call | CALL-HS-017, CALL-HS-018 |
+| 56 | 0 | 0 | `call:dollar+in-lambda` | other-call-shape | **UNCOVERED** |
+| 56 | 0 | 0 | `call:qualified+in-lambda` | other-call-shape | **UNCOVERED** |
+| 53 | 0 | 0 | `call:constructor+in-lambda` | other-call-shape | **UNCOVERED** |
+| 45 | 0 | 0 | `call:record+multiline` | other-call-shape | **UNCOVERED** |
+| 44 | 0 | 0 | `call:name+in-let+multiline` | other-call-shape | **UNCOVERED** |
+| 41 | 0 | 0 | `call:operator-arg` | bare-name-call | CALL-HS-014, CALL-HS-015, CALL-HS-016 |
+| 36 | 0 | 0 | `call:constructor+in-instance` | other-call-shape | **UNCOVERED** |
+| 34 | 0 | 34 | `import:module+list+multiline` | dotted-module | IMP-HS-011 |
+| 32 | 0 | 0 | `call:constructor+in-guard` | other-call-shape | **UNCOVERED** |
+| 31 | 0 | 0 | `call:name+in-do+in-instance` | other-call-shape | **UNCOVERED** |
+| 27 | 0 | 0 | `call:infix+in-lambda` | bare-name-call | **UNCOVERED** |
+| 27 | 0 | 27 | `import:qualified` | dotted-module | IMP-HS-004 |
+| 24 | 0 | 0 | `call:constructor+multiline` | other-call-shape | **UNCOVERED** |
+| 22 | 0 | 22 | `import:module+hiding` | dotted-module | IMP-HS-003 |
+| 20 | 0 | 0 | `call:record+in-do+multiline` | other-call-shape | **UNCOVERED** |
+| 19 | 0 | 0 | `call:qualified+in-guard` | other-call-shape | **UNCOVERED** |
+| 17 | 0 | 0 | `call:composed+in-lambda` | other-call-shape | **UNCOVERED** |
+| 17 | 0 | 0 | `call:dollar+in-instance` | other-call-shape | **UNCOVERED** |
+| 16 | 0 | 0 | `call:qualified-constructor+in-let` | other-call-shape | **UNCOVERED** |
+| 13 | 0 | 0 | `call:qualified+multiline` | other-call-shape | **UNCOVERED** |
+| 12 | 0 | 0 | `call:dollar+in-guard` | other-call-shape | **UNCOVERED** |
+| 12 | 0 | 12 | `import:module+in-cpp+list` | dotted-module | **UNCOVERED** |
+| 11 | 0 | 0 | `call:dollar+in-do+in-instance` | other-call-shape | **UNCOVERED** |
+| 11 | 0 | 0 | `call:qualified-constructor+in-do` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 0 | `call:infix+in-instance` | bare-name-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:name+in-instance+in-lambda` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 0 | `call:name+in-instance+multiline` | other-call-shape | **UNCOVERED** |
+| 9 | 0 | 0 | `call:qualified-constructor+in-lambda` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:name+in-class` | other-call-shape | CALL-HS-010 |
+| 8 | 0 | 0 | `call:qualified-constructor` | other-call-shape | CALL-HS-023 |
+| 7 | 0 | 0 | `call:name+in-lambda+multiline` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:operator-arg+in-let` | bare-name-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:operator-arg+in-where` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:record+in-let+multiline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:name+in-instance+in-let+multiline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:operator-arg+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:record+in-do` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:record+in-instance+multiline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 6 | `import:qualified+as+in-cpp` | dotted-module | **UNCOVERED** |
+| 5 | 0 | 0 | `call:composed+in-instance` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:record+in-where+multiline` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 5 | `import:module+as` | dotted-module | IMP-HS-007 |
+| 4 | 0 | 0 | `call:do-action+in-do+in-instance` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:name+in-class+in-where` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:qualified+in-where+multiline` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:constructor+in-do+in-instance` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:qualified+in-instance` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:qualified+in-let+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:composed+in-guard` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:composed+in-instance+in-let` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:constructor+in-do+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+in-do+in-instance+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+in-guard+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:qualified+in-do+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:qualified-constructor+in-where` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 2 | `import:qualified+as+list` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 0 | `call:composed+in-class` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:composed+in-do+in-instance` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:constructor+in-let+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:dollar+in-instance+in-lambda` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:dollar+in-instance+in-let` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:operator-arg+in-instance` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:qualified+in-instance+in-lambda` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:qualified+in-instance+in-let` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:qualified-constructor+in-where+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:record+in-instance` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:record+in-let` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:record+in-where` | other-call-shape | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.
+
+## elixir
+
+Source: `language-crucible@v1.9.0`, `elixir-plug/plug@0d5b5eacb93b6de8f89454452cb232aa57672733` (112 files).
+
+130 shapes, 105 uncovered; 4492 of 10679 occurrences (42.1%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 3205 | 3205 | 0 | `call:name+in-test` | bare-name-call | **UNCOVERED** |
+| 2090 | 2090 | 0 | `call:name` | bare-name-call | CALL-EX-001, CALL-EX-004 |
+| 895 | 895 | 0 | `call:remote` | receiver-qualified-call | CALL-EX-002, CALL-EX-003 |
+| 486 | 486 | 0 | `call:name+in-pipe+in-test` | bare-name-call | **UNCOVERED** |
+| 465 | 465 | 0 | `call:remote+in-test` | receiver-qualified-call | **UNCOVERED** |
+| 374 | 374 | 0 | `call:name+in-test+multiline` | other-call-shape | **UNCOVERED** |
+| 370 | 370 | 0 | `call:name+in-guard` | bare-name-call | CALL-EX-013 |
+| 244 | 244 | 0 | `call:name+in-fn+in-test` | bare-name-call | **UNCOVERED** |
+| 209 | 209 | 0 | `call:name+in-pipe` | bare-name-call | **UNCOVERED** |
+| 185 | 185 | 0 | `call:erlang` | receiver-qualified-call | CALL-EX-016 |
+| 180 | 1 | 0 | `call:chained` | bare-name-call | **UNCOVERED** |
+| 171 | 171 | 0 | `call:remote+in-pipe` | receiver-qualified-call | CALL-EX-005 |
+| 168 | 168 | 0 | `call:name+in-do-keyword` | bare-name-call | CALL-EX-012 |
+| 160 | 160 | 0 | `call:name+in-interpolation` | bare-name-call | CALL-EX-015 |
+| 108 | 108 | 0 | `call:remote+in-fn+in-test` | receiver-qualified-call | **UNCOVERED** |
+| 100 | 100 | 0 | `call:variable-module` | receiver-qualified-call | CALL-EX-017 |
+| 83 | 83 | 0 | `call:remote+in-fn` | receiver-qualified-call | **UNCOVERED** |
+| 72 | 72 | 0 | `call:remote+in-pipe+in-test` | receiver-qualified-call | **UNCOVERED** |
+| 71 | 71 | 0 | `call:name+in-quote` | bare-name-call | **UNCOVERED** |
+| 69 | 69 | 0 | `call:name+in-fn+in-pipe+in-test` | bare-name-call | **UNCOVERED** |
+| 67 | 67 | 0 | `call:remote+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 65 | 65 | 0 | `call:remote+in-do-keyword` | receiver-qualified-call | **UNCOVERED** |
+| 59 | 0 | 59 | `import:import` | dotted-module | IMP-EX-002 |
+| 57 | 57 | 0 | `call:remote+in-quote` | receiver-qualified-call | **UNCOVERED** |
+| 48 | 0 | 0 | `call:anonymous` | other-call-shape | CALL-EX-018 |
+| 47 | 47 | 0 | `call:name+in-fn` | bare-name-call | CALL-EX-014 |
+| 41 | 0 | 41 | `import:use` | dotted-module | IMP-EX-004 |
+| 40 | 0 | 40 | `import:use+opts` | dotted-module | IMP-EX-009 |
+| 37 | 37 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 28 | 0 | 28 | `import:alias` | dotted-module | IMP-EX-001 |
+| 27 | 12 | 0 | `call:capture` | other-call-shape | CALL-EX-007, CALL-EX-008 |
+| 25 | 25 | 0 | `call:remote+in-interpolation` | receiver-qualified-call | **UNCOVERED** |
+| 23 | 23 | 0 | `call:erlang+in-test` | receiver-qualified-call | **UNCOVERED** |
+| 22 | 22 | 0 | `call:name+in-fn+in-guard` | bare-name-call | **UNCOVERED** |
+| 19 | 19 | 0 | `call:remote+in-test+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 18 | 18 | 0 | `call:pipe-bare` | callee-not-written | CALL-EX-006 |
+| 16 | 0 | 0 | `call:anonymous+in-fn` | other-call-shape | **UNCOVERED** |
+| 15 | 15 | 0 | `call:erlang+in-pipe` | receiver-qualified-call | **UNCOVERED** |
+| 15 | 15 | 0 | `call:remote+in-attribute` | receiver-qualified-call | **UNCOVERED** |
+| 14 | 14 | 0 | `call:name+in-do-keyword+in-quote` | bare-name-call | **UNCOVERED** |
+| 13 | 13 | 0 | `call:apply` | bare-name-call | CALL-EX-010 |
+| 12 | 0 | 12 | `import:require` | bare-name | IMP-EX-003 |
+| 10 | 10 | 0 | `call:remote+in-fn+in-pipe` | receiver-qualified-call | **UNCOVERED** |
+| 9 | 1 | 0 | `call:chained+in-pipe` | bare-name-call | **UNCOVERED** |
+| 9 | 9 | 0 | `call:name+in-fn+in-interpolation` | bare-name-call | **UNCOVERED** |
+| 8 | 8 | 0 | `call:apply+in-do-keyword` | bare-name-call | **UNCOVERED** |
+| 8 | 4 | 0 | `call:chained+in-quote` | chained-call | **UNCOVERED** |
+| 8 | 1 | 0 | `call:chained+multiline` | bare-name-call | **UNCOVERED** |
+| 7 | 5 | 0 | `call:chained+in-do-keyword+in-quote` | chained-call | **UNCOVERED** |
+| 7 | 7 | 0 | `call:name+in-fn+in-pipe` | bare-name-call | **UNCOVERED** |
+| 7 | 7 | 0 | `call:name+in-fn+in-test+multiline` | other-call-shape | **UNCOVERED** |
+| 7 | 7 | 0 | `call:remote+in-quote+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 7 | 7 | 0 | `call:variable-module+in-pipe` | receiver-qualified-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:anonymous+in-pipe` | other-call-shape | **UNCOVERED** |
+| 6 | 4 | 0 | `call:capture+in-test` | other-call-shape | **UNCOVERED** |
+| 6 | 6 | 0 | `call:erlang+in-fn` | receiver-qualified-call | **UNCOVERED** |
+| 6 | 6 | 0 | `call:name+in-pipe+in-test+multiline` | bare-name-call | **UNCOVERED** |
+| 6 | 6 | 0 | `call:pipe-bare+in-test` | callee-not-written | **UNCOVERED** |
+| 6 | 6 | 0 | `call:variable-module+in-test` | receiver-qualified-call | **UNCOVERED** |
+| 6 | 0 | 6 | `import:import+in-function+in-quote` | dotted-module | IMP-EX-011 |
+| 5 | 5 | 0 | `call:delegate` | other-call-shape | CALL-EX-011 |
+| 5 | 5 | 0 | `call:remote+in-attribute+in-quote` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:anonymous+in-do-keyword` | other-call-shape | **UNCOVERED** |
+| 4 | 4 | 0 | `call:erlang+in-fn+in-test` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:name+in-interpolation+in-quote` | bare-name-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:remote+in-fn+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:remote+in-pipe+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:variable-module+in-fn` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:variable-module+in-interpolation` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 4 | 0 | `call:variable-module+in-quote` | receiver-qualified-call | **UNCOVERED** |
+| 4 | 0 | 4 | `import:import+only` | dotted-module | IMP-EX-007 |
+| 4 | 0 | 4 | `import:require+in-function+in-quote` | bare-name | **UNCOVERED** |
+| 3 | 3 | 0 | `call:erlang+in-interpolation` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:erlang+in-quote` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:erlang+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:name+in-do-keyword+in-fn+in-quote` | bare-name-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:name+in-fn+in-quote` | bare-name-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:name+in-pipe+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:remote+in-do-keyword+in-pipe` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 3 | 0 | `call:variable-module+in-do-keyword` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:import+in-function+in-quote+only` | dotted-module | **UNCOVERED** |
+| 2 | 0 | 0 | `call:capture+in-do-keyword` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:capture+in-quote` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:chained+in-do-keyword` | bare-name-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:name+in-guard+in-quote` | bare-name-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:name+in-interpolation+in-test` | bare-name-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:name+in-quote+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:remote+in-do-keyword+in-quote` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:remote+in-do-keyword+in-test` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:remote+in-fn+in-test+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 2 | 0 | `call:variable-module+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 2 | `import:import+dynamic+in-function+in-quote` | bare-name | IMP-EX-012 |
+| 1 | 0 | 0 | `call:anonymous+in-attribute+in-interpolation` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:anonymous+in-fn+in-quote` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:anonymous+in-fn+in-test` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:anonymous+in-interpolation` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:anonymous+in-pipe+in-test` | other-call-shape | **UNCOVERED** |
+| 1 | 1 | 0 | `call:apply+in-fn` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:apply+in-quote` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:capture+in-fn` | other-call-shape | **UNCOVERED** |
+| 1 | 1 | 0 | `call:capture+in-interpolation` | other-call-shape | **UNCOVERED** |
+| 1 | 1 | 0 | `call:delegate+in-test` | other-call-shape | **UNCOVERED** |
+| 1 | 1 | 0 | `call:erlang+in-quote+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:name+in-attribute+in-interpolation` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:name+in-attribute+in-quote` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:name+in-do-keyword+in-fn` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:name+in-do-keyword+in-fn+in-quote+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:name+in-do-keyword+in-pipe` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:name+in-fn+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:name+in-pipe+in-quote` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:name+in-pipe+in-quote+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:remote+in-attribute+in-interpolation` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:remote+in-attribute+in-pipe` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:remote+in-attribute+in-quote+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:remote+in-attribute+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:remote+in-fn+in-pipe+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:remote+in-fn+in-quote` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:remote+in-guard` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:remote+in-interpolation+in-test` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 1 | 0 | `call:self-module+in-quote` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:alias+as` | dotted-module | IMP-EX-006 |
+| 1 | 0 | 1 | `import:alias+multi` | dotted-module | IMP-EX-005 |
+| 1 | 0 | 1 | `import:import+except` | bare-name | IMP-EX-008 |
+| 1 | 0 | 1 | `import:import+except+in-function+in-quote` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:require+as` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:require+dynamic+in-function+in-quote` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:use+in-function+in-quote` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:use+in-function+in-quote+multiline+opts` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:use+in-function+in-quote+opts` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:use+multiline+opts` | dotted-module | **UNCOVERED** |
+
+tags.scm call references with no shape: 9378.
+
+| count | node structure | why |
+|---:|---|---|
+| 3870 | `call` | a directive, definer or special form, not a call |
+| 1926 | `call` | the head a definition declares |
+| 1517 | `call` | a typespec, not code |
+| 1044 | `call` | a field read on a value (no parentheses) |
+| 1011 | `call` | a module attribute, not a call |
+| 10 | `call` | a bitstring type specifier |
+
+Import and decorator tokens with no shape: 8.
+
+| count | node structure | why |
+|---:|---|---|
+| 4 | `alias/arguments` | `alias` is a name here, not a directive |
+| 4 | `alias/binary_operator` | `alias` is a name here, not a directive |
+
+## erlang
+
+Source: `language-crucible@v1.9.0`, `ninenines/cowboy@29c1f222f5a22749fd0f47a0efba40e115c02577` (217 files).
+
+55 shapes, 36 uncovered; 15994 of 19593 occurrences (81.6%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 9083 | 0 | 0 | `call:local` | bare-name-call | CALL-ERL-001, CALL-ERL-004 |
+| 6193 | 0 | 0 | `call:remote` | bare-name-call | CALL-ERL-002 |
+| 1689 | 0 | 0 | `call:local+multiline` | bare-name-call | **UNCOVERED** |
+| 1274 | 0 | 0 | `call:remote+multiline` | bare-name-call | **UNCOVERED** |
+| 268 | 0 | 0 | `call:local+in-guard` | bare-name-call | **UNCOVERED** |
+| 169 | 0 | 0 | `call:remote+in-comprehension` | bare-name-call | CALL-ERL-013 |
+| 143 | 0 | 143 | `import:import` | bare-name | IMP-ERL-005 |
+| 107 | 0 | 0 | `call:variable-module` | bare-name-call | CALL-ERL-005 |
+| 101 | 0 | 0 | `call:local+in-comprehension` | bare-name-call | **UNCOVERED** |
+| 69 | 0 | 0 | `call:remote+in-fun` | bare-name-call | **UNCOVERED** |
+| 68 | 0 | 0 | `call:external-fun-ref` | other-call-shape | CALL-ERL-009 |
+| 51 | 0 | 51 | `import:behaviour` | bare-name | IMP-ERL-007 |
+| 42 | 0 | 0 | `call:local+in-comprehension+in-fun` | bare-name-call | **UNCOVERED** |
+| 40 | 0 | 0 | `call:local+in-fun` | bare-name-call | CALL-ERL-012 |
+| 34 | 0 | 0 | `call:variable` | bare-name-call | CALL-ERL-006 |
+| 33 | 0 | 0 | `call:macro` | bare-name-call | CALL-ERL-007 |
+| 27 | 0 | 27 | `import:behavior` | bare-name | IMP-ERL-008 |
+| 22 | 0 | 0 | `call:fun-ref` | other-call-shape | CALL-ERL-008 |
+| 22 | 0 | 0 | `call:local+in-macro-argument` | bare-name-call | **UNCOVERED** |
+| 22 | 0 | 0 | `call:variable-module+multiline` | bare-name-call | **UNCOVERED** |
+| 13 | 0 | 0 | `call:remote+multiline+variable-function` | bare-name-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:variable-module+variable-function` | bare-name-call | **UNCOVERED** |
+| 11 | 0 | 0 | `call:remote+in-comprehension+in-fun` | bare-name-call | **UNCOVERED** |
+| 10 | 0 | 0 | `call:remote+variable-function` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:macro+in-guard` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 0 | `call:macro+multiline` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 8 | `import:include_lib+in-conditional` | path-with-dirs | IMP-ERL-010 |
+| 7 | 0 | 0 | `call:remote+in-macro-argument` | bare-name-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:variable+in-fun` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 5 | `import:include_lib` | path-with-dirs | IMP-ERL-004 |
+| 4 | 0 | 0 | `call:local+in-comprehension+in-fun+multiline` | bare-name-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:remote+in-record-default` | bare-name-call | CALL-ERL-014 |
+| 3 | 0 | 0 | `call:local+in-fun+in-guard` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:remote+in-comprehension+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:spawn-mfa+multiline+qualified` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:include` | dotted-module | IMP-ERL-001, IMP-ERL-002, IMP-ERL-003 |
+| 2 | 0 | 0 | `call:local+in-comprehension+in-guard` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:local+in-macro-definition` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:remote+in-fun+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:spawn-mfa` | bare-name-call | CALL-ERL-011 |
+| 2 | 0 | 0 | `call:spawn-mfa+in-comprehension+multiline` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:spawn-mfa+qualified` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:variable+in-comprehension+in-fun` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:variable-module+in-comprehension` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:apply` | bare-name-call | CALL-ERL-010 |
+| 1 | 0 | 0 | `call:expression+multiline` | callee-not-written | **UNCOVERED** |
+| 1 | 0 | 0 | `call:fun-ref+in-fun` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:local+in-comprehension+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:local+in-fun+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:local+in-macro-argument+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:remote+in-macro-definition` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:self-module` | bare-name-call | CALL-ERL-003 |
+| 1 | 0 | 0 | `call:self-module+in-comprehension` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:spawn-mfa+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:variable+multiline` | bare-name-call | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.
+
+## julia
+
+Source: `language-crucible@v1.9.0`, `JuliaGraphs/Graphs.jl@dffc7a640133850569647851b4533a56fc7d40c8` (283 files).
+
+98 shapes, 82 uncovered; 8325 of 23465 occurrences (35.5%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 8538 | 0 | 0 | `call:name+in-macro` | bare-name-call | **UNCOVERED** |
+| 7157 | 0 | 0 | `call:name` | bare-name-call | CALL-JL-001, CALL-JL-002, CALL-JL-003 |
+| 3112 | 0 | 0 | `call:macro+in-macro` | other-call-shape | **UNCOVERED** |
+| 550 | 0 | 0 | `call:macro+in-macro+multiline` | other-call-shape | **UNCOVERED** |
+| 512 | 0 | 0 | `call:macro+multiline` | other-call-shape | **UNCOVERED** |
+| 437 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 407 | 0 | 0 | `call:parametrized` | other-call-shape | **UNCOVERED** |
+| 348 | 0 | 0 | `call:macro` | other-call-shape | CALL-JL-007 |
+| 287 | 0 | 0 | `call:qualified+in-macro` | receiver-qualified-call | **UNCOVERED** |
+| 241 | 0 | 0 | `call:qualified` | receiver-qualified-call | CALL-JL-004 |
+| 187 | 0 | 0 | `call:name+in-comprehension` | bare-name-call | CALL-JL-010 |
+| 175 | 0 | 0 | `call:parametrized+in-macro` | other-call-shape | **UNCOVERED** |
+| 160 | 0 | 160 | `import:include+in-module` | path-with-dirs | IMP-JL-005 |
+| 143 | 0 | 0 | `call:name+in-macro+multiline` | bare-name-call | **UNCOVERED** |
+| 136 | 0 | 0 | `call:name+in-comprehension+in-macro` | bare-name-call | **UNCOVERED** |
+| 96 | 0 | 0 | `call:name+in-lambda` | bare-name-call | **UNCOVERED** |
+| 81 | 0 | 0 | `call:name+broadcast+in-macro` | other-call-shape | **UNCOVERED** |
+| 76 | 0 | 0 | `call:name+broadcast` | other-call-shape | CALL-JL-005 |
+| 73 | 0 | 0 | `call:name+in-string` | bare-name-call | CALL-JL-009 |
+| 70 | 0 | 0 | `call:expression` | bare-name-call | **UNCOVERED** |
+| 54 | 0 | 0 | `call:name+in-macro+in-string` | bare-name-call | **UNCOVERED** |
+| 50 | 0 | 0 | `call:name+splat` | bare-name-call | **UNCOVERED** |
+| 40 | 0 | 0 | `call:expression+in-macro` | bare-name-call | **UNCOVERED** |
+| 39 | 0 | 0 | `call:macro+multiline+qualified` | other-call-shape | **UNCOVERED** |
+| 33 | 0 | 0 | `call:qualified+in-macro+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 29 | 0 | 0 | `call:name+in-lambda+in-macro` | receiver-qualified-call | **UNCOVERED** |
+| 29 | 0 | 0 | `call:string-macro` | other-call-shape | **UNCOVERED** |
+| 28 | 0 | 28 | `import:using` | bare-name | IMP-JL-008 |
+| 25 | 0 | 0 | `call:name+multiline+splat` | bare-name-call | **UNCOVERED** |
+| 24 | 0 | 0 | `call:name+do-block+multiline` | bare-name-call | CALL-JL-006 |
+| 22 | 0 | 0 | `call:name+broadcast+multiline` | other-call-shape | **UNCOVERED** |
+| 19 | 0 | 0 | `call:qualified+in-comprehension` | receiver-qualified-call | **UNCOVERED** |
+| 17 | 0 | 0 | `call:qualified+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 17 | 0 | 17 | `import:using+in-module+selected` | bare-name | **UNCOVERED** |
+| 15 | 0 | 0 | `call:qualified+in-comprehension+in-macro` | receiver-qualified-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:string-macro+in-macro` | other-call-shape | **UNCOVERED** |
+| 15 | 0 | 15 | `import:import+selected` | bare-name | **UNCOVERED** |
+| 14 | 0 | 14 | `import:using+in-module` | bare-name | **UNCOVERED** |
+| 14 | 0 | 14 | `import:using+selected` | bare-name | IMP-JL-010 |
+| 13 | 0 | 0 | `call:parametrized+in-comprehension` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 10 | `import:using+dotted` | dotted-module | IMP-JL-013 |
+| 9 | 0 | 0 | `call:name+in-macro+splat` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 8 | `import:import+in-module+selected` | bare-name | **UNCOVERED** |
+| 7 | 0 | 0 | `call:name+do-block+in-macro+multiline` | bare-name-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:parametrized+in-macro+multiline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:interpolated+in-macro` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:name+in-comprehension+multiline` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:qualified+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 6 | 0 | 6 | `import:include+computed+in-macro` | bare-name | **UNCOVERED** |
+| 5 | 0 | 0 | `call:name+in-macro+multiline+splat` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:parametrized+broadcast` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:parametrized+in-comprehension+in-macro` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:parametrized+multiline` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:macro+qualified` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 4 | `import:using+dotted+in-module+selected` | dotted-module | **UNCOVERED** |
+| 3 | 0 | 0 | `call:expression+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:macro+in-comprehension` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:macro+in-lambda` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:macro+in-macro+multiline+qualified` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:name+broadcast+in-macro+multiline` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:qualified+do-block+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:import+in-module+multiline+selected` | bare-name | **UNCOVERED** |
+| 3 | 0 | 3 | `import:using+dotted+selected` | dotted-module | **UNCOVERED** |
+| 2 | 0 | 0 | `call:expression+broadcast+in-macro` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:expression+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:interpolated+in-lambda+in-macro` | chained-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:macro+in-lambda+in-macro` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+broadcast+splat` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+in-comprehension+splat` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+in-lambda+splat` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:parametrized+in-lambda` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:qualified+broadcast` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 2 | `import:import` | bare-name | IMP-JL-009 |
+| 2 | 0 | 2 | `import:import+dotted` | dotted-module | **UNCOVERED** |
+| 2 | 0 | 2 | `import:include+in-if+in-macro+in-module` | path-with-dirs | **UNCOVERED** |
+| 2 | 0 | 2 | `import:using+dotted+in-module` | dotted-module | **UNCOVERED** |
+| 2 | 0 | 2 | `import:using+in-module+multiline+selected` | bare-name | **UNCOVERED** |
+| 2 | 0 | 2 | `import:using+in-module+relative` | dotted-module | IMP-JL-014 |
+| 1 | 0 | 0 | `call:expression+in-lambda+in-macro` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:expression+in-lambda+splat` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:expression+in-macro+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:macro+in-comprehension+in-macro` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:qualified+in-lambda+in-macro` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:qualified+in-macro+splat` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+dotted+in-module+list+multiline` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+dotted+in-module+multiline+selected` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+dotted+list+multiline` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+dotted+selected` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+in-macro+selected` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:include+computed` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:include+joinpath` | bare-name | IMP-JL-004 |
+| 1 | 0 | 1 | `import:using+dotted+in-module+list+multiline` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:using+dotted+list` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:using+in-if` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:using+in-macro+in-module+list` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:using+in-macro+selected` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:using+in-module+parent` | dotted-module | IMP-JL-015 |
+| 1 | 0 | 1 | `import:using+list` | bare-name | IMP-JL-011 |
+
+tags.scm call references with no shape: 0.
 
 Import and decorator tokens with no shape: 0.

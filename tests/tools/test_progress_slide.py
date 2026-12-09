@@ -407,10 +407,13 @@ def test_each_training_codebase_has_an_s_bar_from_the_report(report):
     drawn = 0
     for key, e in estates.items():
         sy, nm = e["system"], ps.ESTATE_NAMES.get(key, key)
-        if sy["jobs"]:
+        if sy["jobs"] and sy.get("of") == 0:  # #10208: no operating job, said so, never an empty "0 of 0" bar
+            assert any(t.startswith("No operating jobs (of ") for t in texts)
+        elif sy["jobs"]:
             n0 = sy["levels"]["S0"]
             assert f"{nm}: {n0} job{'s' * (n0 != 1)} at S0 (jobs inventoried)" in titles
-            assert any(f"S2 chain-proven: {sy['levels']['S2']} of {sy['jobs']} jobs" in t for t in texts)
+            what = "operating jobs" if sy["denominator"] == "operating" else "jobs"
+            assert any(f"S2 chain-proven: {sy['levels']['S2']} of {sy['of']} {what}" in t for t in texts)
             drawn += 1
     assert drawn  # the committed estate sizes (tests/fixtures/estate_size.json) give the fixture estates their jobs
     assert "(S3, S4 not measured yet)" in texts  # said once, in the S key; never a 0 for them

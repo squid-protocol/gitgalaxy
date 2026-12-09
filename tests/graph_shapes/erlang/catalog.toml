@@ -1,0 +1,537 @@
+# Erlang import and call shapes (#10127). Every source here is ours.
+# The engine draws no Erlang call edges: its profile declares `calls_out` unsupported (no extractor yet). So each
+# call with a target is a gap, and the call decoys guard the extractor that has not been written.
+
+[[case]]
+id = "IMP-ERL-001"
+kind = "import"
+title = "include a header in the same directory"
+shape = "import:include"
+status = "supported"
+expect = ["app.erl -> x.hrl"]
+[case.files]
+"app.erl" = '''
+-module(app).
+-include("x.hrl").
+'''
+"x.hrl" = '''
+-define(N, 1).
+'''
+
+[[case]]
+id = "IMP-ERL-002"
+kind = "import"
+title = "include a header found in include/"
+shape = "import:include"
+status = "supported"
+expect = ["src/app.erl -> include/x.hrl"]
+[case.files]
+"src/app.erl" = '''
+-module(app).
+-include("x.hrl").
+'''
+"include/x.hrl" = '''
+-define(N, 1).
+'''
+
+[[case]]
+id = "IMP-ERL-003"
+kind = "import"
+title = "include by a relative path"
+shape = "import:include"
+status = "supported"
+expect = ["src/app.erl -> include/x.hrl"]
+[case.files]
+"src/app.erl" = '''
+-module(app).
+-include("../include/x.hrl").
+'''
+"include/x.hrl" = '''
+-define(N, 1).
+'''
+
+[[case]]
+id = "IMP-ERL-004"
+kind = "import"
+title = "include_lib naming an application's header"
+shape = "import:include_lib"
+status = "supported"
+expect = ["apps/app/src/app.erl -> apps/core/include/x.hrl"]
+[case.files]
+"apps/app/src/app.erl" = '''
+-module(app).
+-include_lib("core/include/x.hrl").
+'''
+"apps/core/include/x.hrl" = '''
+-define(N, 1).
+'''
+
+[[case]]
+id = "IMP-ERL-005"
+kind = "import"
+title = "import a module's functions"
+shape = "import:import"
+status = "supported"
+expect = ["app.erl -> lib.erl"]
+[case.files]
+"app.erl" = '''
+-module(app).
+-import(lib, [help/1]).
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "IMP-ERL-006"
+kind = "import"
+title = "import split over lines"
+shape = "import:import+multiline"
+status = "supported"
+expect = ["app.erl -> lib.erl"]
+[case.files]
+"app.erl" = '''
+-module(app).
+-import(lib,
+        [help/1]).
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "IMP-ERL-007"
+kind = "import"
+title = "behaviour names the callback module"
+shape = "import:behaviour"
+status = "supported"
+expect = ["app.erl -> worker.erl"]
+[case.files]
+"app.erl" = '''
+-module(app).
+-behaviour(worker).
+'''
+"worker.erl" = '''
+-module(worker).
+-callback run(term()) -> ok.
+'''
+
+[[case]]
+id = "IMP-ERL-008"
+kind = "import"
+title = "behavior, the other spelling"
+shape = "import:behavior"
+status = "supported"
+expect = ["app.erl -> worker.erl"]
+[case.files]
+"app.erl" = '''
+-module(app).
+-behavior(worker).
+'''
+"worker.erl" = '''
+-module(worker).
+-callback run(term()) -> ok.
+'''
+
+[[case]]
+id = "IMP-ERL-009"
+kind = "import"
+title = "include under -ifdef"
+shape = "import:include+in-conditional"
+status = "supported"
+expect = ["app.erl -> x.hrl"]
+[case.files]
+"app.erl" = '''
+-module(app).
+-ifdef(TEST).
+-include("x.hrl").
+-endif.
+'''
+"x.hrl" = '''
+-define(N, 1).
+'''
+
+[[case]]
+id = "IMP-ERL-010"
+kind = "import"
+title = "include_lib under -ifdef"
+shape = "import:include_lib+in-conditional"
+status = "supported"
+expect = ["apps/app/src/app.erl -> apps/core/include/x.hrl"]
+[case.files]
+"apps/app/src/app.erl" = '''
+-module(app).
+-ifdef(TEST).
+-include_lib("core/include/x.hrl").
+-endif.
+'''
+"apps/core/include/x.hrl" = '''
+-define(N, 1).
+'''
+
+[[case]]
+id = "IMP-ERL-011"
+kind = "import"
+title = "a directive in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.erl" = '''
+-module(app).
+text() -> "
+-import(lib, [help/1]).
+".
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "IMP-ERL-012"
+kind = "import"
+title = "a directive in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.erl" = '''
+-module(app).
+%% -include("x.hrl").
+'''
+"x.hrl" = '''
+-define(N, 1).
+'''
+
+[[case]]
+id = "IMP-ERL-013"
+kind = "import"
+title = "a function whose name starts like a directive"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(X) -> include_row(X).
+include_row(X) -> X.
+'''
+"x.hrl" = '''
+-define(N, 1).
+'''
+
+[[case]]
+id = "CALL-ERL-001"
+kind = "call"
+title = "local call"
+shape = "call:local"
+status = "gap"
+issue = 10127
+expect = ["app.erl:run -> app.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(X) -> help(X).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-002"
+kind = "call"
+title = "remote call"
+shape = "call:remote"
+status = "gap"
+issue = 10127
+expect = ["app.erl:run -> lib.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(X) -> lib:help(X).
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-003"
+kind = "call"
+title = "call through ?MODULE"
+shape = "call:self-module"
+status = "gap"
+issue = 10127
+expect = ["app.erl:run -> app.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(X) -> ?MODULE:help(X).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-004"
+kind = "call"
+title = "call of an imported function"
+shape = "call:local"
+status = "gap"
+issue = 10127
+expect = ["app.erl:run -> lib.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+-import(lib, [help/1]).
+run(X) -> help(X).
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-005"
+kind = "call"
+title = "call on a variable module"
+shape = "call:variable-module"
+status = "supported"
+expect = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(M, X) -> M:help(X).
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-006"
+kind = "call"
+title = "call of a variable holding a fun"
+shape = "call:variable"
+status = "supported"
+expect = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(F, X) -> F(X).
+'''
+
+[[case]]
+id = "CALL-ERL-007"
+kind = "call"
+title = "macro that expands to a call"
+shape = "call:macro"
+status = "gap"
+issue = 10127
+expect = ["app.erl:run -> lib.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+-define(HELP(X), lib:help(X)).
+run(X) -> ?HELP(X).
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-008"
+kind = "call"
+title = "local fun reference"
+shape = "call:fun-ref"
+status = "gap"
+issue = 10127
+expect = ["app.erl:run -> app.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(L) -> lists:map(fun help/1, L).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-009"
+kind = "call"
+title = "external fun reference"
+shape = "call:external-fun-ref"
+status = "gap"
+issue = 10127
+expect = ["app.erl:run -> lib.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(L) -> lists:map(fun lib:help/1, L).
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-010"
+kind = "call"
+title = "apply with a module, function and arguments"
+shape = "call:apply"
+status = "gap"
+issue = 10127
+expect = ["app.erl:run -> lib.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(X) -> apply(lib, help, [X]).
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-011"
+kind = "call"
+title = "spawn with a module, function and arguments"
+shape = "call:spawn-mfa"
+status = "gap"
+issue = 10127
+expect = ["app.erl:run -> app.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(X) -> spawn(?MODULE, help, [X]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-012"
+kind = "call"
+title = "call inside an anonymous fun"
+shape = "call:local+in-fun"
+status = "gap"
+issue = 10127
+expect = ["app.erl:run -> app.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(L) -> lists:map(fun(X) -> help(X) end, L).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-013"
+kind = "call"
+title = "call in a list comprehension"
+shape = "call:remote+in-comprehension"
+status = "gap"
+issue = 10127
+expect = ["app.erl:run -> lib.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run(L) -> [lib:help(X) || X <- L].
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-014"
+kind = "call"
+title = "call as a record field default"
+shape = "call:remote+in-record-default"
+status = "gap"
+issue = 10127
+expect = ["app.erl:<module> -> lib.erl:help"]
+observed = []
+[case.files]
+"app.erl" = '''
+-module(app).
+-record(state, {value = lib:help(1)}).
+run() -> #state{}.
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-015"
+kind = "call"
+title = "a call written in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.erl" = '''
+-module(app).
+run() -> "lib:help(1)".
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-016"
+kind = "call"
+title = "a call written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.erl" = '''
+-module(app).
+%% run() -> lib:help(1).
+run() -> ok.
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''
+
+[[case]]
+id = "CALL-ERL-017"
+kind = "call"
+title = "a type spec that names a function-like type"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.erl" = '''
+-module(app).
+-spec run(lib:help()) -> ok.
+run(_) -> ok.
+'''
+"lib.erl" = '''
+-module(lib).
+-export([help/1]).
+help(X) -> X.
+'''

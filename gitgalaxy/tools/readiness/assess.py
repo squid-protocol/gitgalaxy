@@ -218,14 +218,33 @@ def render_markdown(report: dict[str, Any]) -> str:
             lines.append(f"| `{tell}` | {cnt} |")
     rules = report.get("rules", {})
     if isinstance(rules, dict) and rules:
-        lines += ["", "## Top Blocker Rules", "", "| Rule | Count |", "|---|---:|"]
-        top_rules = sorted(
-            rules.items(),
-            key=lambda kv: (-(kv[1].get("programs", 0) if isinstance(kv[1], dict) else int(kv[1] or 0)), str(kv[0])),
-        )[:15]
-        for rule_id, info in top_rules:
-            cnt = info.get("programs", 0) if isinstance(info, dict) else int(info or 0)
-            lines.append(f"| `{rule_id}` | {cnt} |")
+        ranked = rules.get("ranked")
+        if isinstance(ranked, list):
+            if ranked:
+                lines += [
+                    "",
+                    "## Top Blocker Rules",
+                    "",
+                    "| Rule | Only | One away | Touched |",
+                    "|---|---:|---:|---:|",
+                ]
+                for entry in ranked[:15]:
+                    lines.append(
+                        f"| `{entry.get('rule', '')}` | {int(entry.get('only', 0))} "
+                        f"| {int(entry.get('one_away', 0))} | {int(entry.get('touched', 0))} |"
+                    )
+        else:
+            lines += ["", "## Top Blocker Rules", "", "| Rule | Count |", "|---|---:|"]
+            top_rules = sorted(
+                rules.items(),
+                key=lambda kv: (
+                    -(kv[1].get("programs", 0) if isinstance(kv[1], dict) else int(kv[1] or 0)),
+                    str(kv[0]),
+                ),
+            )[:15]
+            for rule_id, info in top_rules:
+                cnt = info.get("programs", 0) if isinstance(info, dict) else int(info or 0)
+                lines.append(f"| `{rule_id}` | {cnt} |")
     lines += [
         "",
         "---",

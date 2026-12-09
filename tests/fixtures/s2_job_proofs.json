@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "a321c6b86",
+  "commit": "1c6f6d76f",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -14,7 +14,10 @@
         "DUSRSECJ",
         "ESDSRRDS",
         "INTCALC",
+        "INTRDRJ2",
         "POSTTRAN",
+        "REPRTEST",
+        "SORTTEST",
         "TCATBALF",
         "TRANBKP",
         "TRANCATG",
@@ -35,9 +38,12 @@
         "carddemo-job-dusrsecj",
         "carddemo-job-esdsrrds",
         "carddemo-job-intcalc-combtran-gdg",
+        "carddemo-job-intrdrj2",
         "carddemo-job-posttran-intcalc",
         "carddemo-job-posttran-intcalc-forged",
         "carddemo-job-posttran-tranidx-onekey",
+        "carddemo-job-reprtest",
+        "carddemo-job-sorttest",
         "carddemo-job-tcatbalf",
         "carddemo-job-trancatg",
         "carddemo-job-tranfile",
@@ -244,6 +250,34 @@
       "stopped": []
     },
     {
+      "case": "carddemo-job-intrdrj2",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "INTRDRJ2"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "INTRDRJ2"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": [],
+      "made_up_inputs": [
+        {
+          "dd": "IN",
+          "dsn": "AWS.M2.CARDEMO.FTP.TEST.BKUP",
+          "file": "intrdrj2-ftp-test-bkup-madeup.txt",
+          "why": "CardDemo ships no AWS.M2.CARDEMO.FTP.TEST and states no record length for it",
+          "reclen": 80,
+          "records": 4,
+          "statement": "the data and the record length are made up (owner ruling 2026-12-08, #10497)"
+        }
+      ]
+    },
+    {
       "case": "carddemo-job-posttran-intcalc",
       "corpus": "aws-mainframe-modernization-carddemo",
       "declared_jobs": [
@@ -285,16 +319,15 @@
       ],
       "steps": 2,
       "steps_passed": 1,
-      "verdict": "NOT_PROVEN",
+      "verdict": "ASSUMED",
       "passed": false,
-      "proven_jobs": [],
-      "failed_jobs": [
+      "assumed_jobs": [
         "POSTTRAN-TRANIDX"
       ],
+      "proven_jobs": [],
+      "failed_jobs": [],
       "not_reached": [],
-      "stopped": [
-        "carddemo-tranidx: the IDCAMS model refuses: the IDCAMS BLDINDEX record for the busiest key needs 4255 bytes, over RECORDSIZE maximum 350 (IDC1646I: IBM keeps the pointers that fit and states no condition code or which pointers; the outcome is not modelled)"
-      ]
+      "stopped": []
     },
     {
       "case": "carddemo-job-posttran-tranidx-onekey",
@@ -308,6 +341,40 @@
       "passed": true,
       "proven_jobs": [
         "POSTTRAN-TRANIDX-ONEKEY"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-reprtest",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "REPRTEST"
+      ],
+      "steps": 2,
+      "steps_passed": 2,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "REPRTEST"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-sorttest",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "SORTTEST"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "SORTTEST"
       ],
       "failed_jobs": [],
       "not_reached": [],
@@ -428,8 +495,11 @@
       ],
       "steps": 9,
       "steps_passed": 6,
-      "verdict": "NOT_PROVEN",
+      "verdict": "ASSUMED",
       "passed": false,
+      "assumed_jobs": [
+        "TRANIDX"
+      ],
       "proven_jobs": [
         "COMBTRAN",
         "CREASTMT",
@@ -437,16 +507,12 @@
         "POSTTRAN",
         "TRANBKP"
       ],
-      "failed_jobs": [
-        "TRANIDX"
-      ],
+      "failed_jobs": [],
       "not_reached": [
         "creastmt-step020",
         "carddemo-cbstm03a"
       ],
-      "stopped": [
-        "carddemo-tranidx: the IDCAMS model refuses: the IDCAMS BLDINDEX record for the busiest key needs 5055 bytes, over RECORDSIZE maximum 350 (IDC1646I: IBM keeps the pointers that fit and states no condition code or which pointers; the outcome is not modelled)"
-      ]
+      "stopped": []
     }
   ]
 }

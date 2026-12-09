@@ -1103,7 +1103,283 @@ def test_apex_text_that_only_looks_like_a_call_has_no_shape():
     assert _apex_keys(source) == []
 
 
+def _haskell_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.haskell_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_haskell_import_forms_have_their_own_shapes():
+    source = (
+        b"import A\nimport B (b)\nimport C hiding (c)\nimport qualified D as E\nimport F qualified\n"
+        b'import "p" G\nimport {-# SOURCE #-} H\nimport safe I\nimport J\n  ( j )\n#ifdef X\nimport K\n#endif\n'
+    )
+    assert _haskell_keys(source) == [
+        "import:module",
+        "import:module+list",
+        "import:module+hiding",
+        "import:qualified+as",
+        "import:qualified-post",
+        "import:module+package",
+        "import:module+source",
+        "import:module+safe",
+        "import:module+list+multiline",
+        "import:module+in-cpp",
+    ]
+
+
+def test_haskell_call_heads_and_the_scopes_that_hold_them():
+    source = (
+        b"a n = f n\nb n = M.g n\nc n = Box n\nd n = Box { size = n }\ne n = f $ n\nh = f . g\ni m = f <$> m\n"
+        b"j x y = x `f` y\nk n = do\n  act\n  v <- M.act\n  pure v\nl n\n  | f n = 1\nm = \\x -> f x\n"
+        b"o n = p\n  where p = f n\nq n = let p = f n in p\ninstance S T where\n  s x = f x\n"
+        b"t (view f -> v) = v\nu n = f\n  n\n"
+    )
+    assert _haskell_keys(source) == [
+        "call:name",
+        "call:qualified",
+        "call:constructor",
+        "call:record",
+        "call:dollar",
+        "call:composed",
+        "call:composed",
+        "call:operator-arg",
+        "call:infix",
+        "call:do-action+in-do",
+        "call:do-action+in-do",
+        "call:name+in-do",
+        "call:name+in-guard",
+        "call:name+in-lambda",
+        "call:name+in-where",
+        "call:name+in-let",
+        "call:name+in-instance",
+        "call:name",  # a view pattern is an expression inside a pattern
+        "call:name+multiline",
+    ]
+
+
+def test_haskell_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"{-# INLINE f #-}\nmodule A (T (..), f) where\n-- f 1\n{- g $ 2 -}\ndata T a = T (Maybe a) deriving (Show)\n"
+        b'f :: Maybe a -> [Either a Int] -> IO ()\nf (Just x) (y : _) = "h 1 $ 2"\nx <+> Box y = y\n'
+        b"g v = v\nk r = do\n  p <- act\n  r\n  p\n"
+    )
+    assert _haskell_keys(source) == ["call:do-action+in-do"]  # `act`; the bound `r` and `p` are values
+
+
+def test_a_literate_haskell_file_is_read_without_its_prose():
+    bird = b"Call f x here.\n\n> import A\n> g y = f y\n"
+    latex = b"Call f x here.\n\\begin{code}\nimport A\ng y = f y\n\\end{code}\nmore prose f x\n"
+    assert _haskell_keys(bird) == _haskell_keys(latex) == ["import:module", "call:name"]
+    assert [s.line for s in miner.haskell_shapes(latex)] == [3, 4]
+
+
+def _elixir_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.elixir_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_elixir_import_forms_have_their_own_shapes():
+    source = (
+        b"alias A.{B, C}\nalias D, as: E\nimport F, only: [f: 1]\nrequire :g\nuse H, otp_app: :x\n"
+        b"alias __MODULE__.I\ndefmacro m(x) do\n  quote do\n    import unquote(x)\n  end\nend\n"
+    )
+    assert _elixir_keys(source) == [
+        "import:alias+multi",
+        "import:alias+as",
+        "import:import+only",
+        "import:require+erlang",
+        "import:use+opts",
+        "import:alias+module-self",
+        "import:import+dynamic+in-function+in-quote",
+    ]
+
+
+def test_elixir_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"x |> trim |> M.up()\nM.f()\n:lists.sum(x)\n__MODULE__.g()\nmod.run()\nfun.(1)\n"
+        b'a(&b/1)\na(&C.d/2)\napply(M, :f, [])\n"#{e()}"\ndefdelegate h(x), to: M\n'
+        b"def i(x) when j(x), do: k(x)\n"
+    )
+    assert _elixir_keys(source) == [
+        "call:pipe-bare",
+        "call:remote+in-pipe",
+        "call:remote",
+        "call:erlang",
+        "call:self-module",
+        "call:variable-module",
+        "call:anonymous",
+        "call:name",
+        "call:capture",
+        "call:name",
+        "call:capture",
+        "call:apply",
+        "call:name+in-interpolation",
+        "call:delegate",
+        "call:name+in-guard",
+        "call:name+in-do-keyword",
+    ]
+
+
+def test_elixir_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"@spec f(integer()) :: String.t()\n@behaviour B\ndef f(a) do\n  user.name\n"
+        b'  <<n::binary-size(a)>> = "g() # alias H"\n  # i()\nend\n'
+    )
+    assert _elixir_keys(source) == []
+
+
+def _erlang_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.erlang_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_erlang_import_forms_have_their_own_shapes():
+    source = (
+        b'-include("a.hrl").\n-include_lib("b/include/c.hrl").\n-import(d, [e/1]).\n-behaviour(f).\n-behavior(g).\n'
+        b'-behaviour(?H).\n-import(i,\n  [j/1]).\n-ifdef(K).\n-ifndef(L).\n-include("m.hrl").\n-endif.\n'
+        b'-include("n.hrl").\n-endif.\n-include("o.hrl").\n'
+    )
+    assert _erlang_keys(source) == [
+        "import:include",
+        "import:include_lib",
+        "import:import",
+        "import:behaviour",
+        "import:behavior",
+        "import:behaviour+macro-operand",
+        "import:import+multiline",
+        "import:include+in-conditional",
+        "import:include+in-conditional",
+        "import:include",
+    ]
+
+
+def test_erlang_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"f(M, F, X) ->\n  a(), b:c(), ?MODULE:d(), ?E:e(), M:g(), M:F(), (h()):i(), F(X),\n"
+        b"  ?J(X), fun k/1, fun l:m/2, fun M:F/1, fun ?MODULE:n/0,\n"
+        b"  apply(o, p, []), spawn(?MODULE, q, [X]), proc_lib:spawn_link(r, s, []), spawn_opt(t, u, [], [link]),\n"
+        b"  spawn(fun() -> v() end), [w(Y) || Y <- X], ?assert(y:z() =:= 1).\n"
+        b"g(X) when is_list(X) -> ok.\n-define(Z, aa:bb()).\n-record(cc, {dd = ee()}).\n"
+    )
+    assert _erlang_keys(source) == [
+        "call:local",
+        "call:remote",
+        "call:self-module",
+        "call:macro-module",
+        "call:variable-module",
+        "call:variable-module+variable-function",
+        "call:expression-module",
+        "call:local",  # the call that yields the module
+        "call:variable",
+        "call:macro",
+        "call:fun-ref",
+        "call:external-fun-ref",
+        "call:external-fun-ref+variable-function+variable-module",
+        "call:external-fun-ref+self-module",
+        "call:apply",
+        "call:spawn-mfa",
+        "call:spawn-mfa+qualified",
+        "call:spawn-mfa",
+        "call:local",  # `spawn` of a fun names no module, function and arguments
+        "call:local+in-fun",
+        "call:local+in-comprehension",
+        "call:macro",
+        "call:remote+in-macro-argument",
+        "call:local+in-guard",
+        "call:remote+in-macro-definition",
+        "call:local+in-record-default",
+    ]
+
+
+def test_erlang_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"-module(a).\n-export([f/1]).\n-export_type([t/0]).\n-type t() :: b:c().\n-opaque o() :: d().\n"
+        b"-callback g(e()) -> h().\n-spec f(i()) -> j:k().\n-record(r, {x :: l()}).\n-custom(m(1)).\n"
+        b'-if(n()).\n-endif.\n%% o:p()\n?Q(X) -> {?R, ?MODULE, X#r.x, X#r{x = 1}, "s:t()", u:v}.\n'
+    )
+    assert _erlang_keys(source) == []
+
+
+def _julia_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.julia_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_julia_import_forms_have_their_own_shapes():
+    source = (
+        b"using A\nimport B\nusing C: c, d\nimport E as F\nusing G, H\nusing .I\nusing ..J\nusing K.L\n"
+        b'include("m.jl")\nBase.include(Main, "n.jl")\ninclude(joinpath(d, "o.jl"))\ninclude(p)\ninclude("$q.jl")\n'
+        b'module R\nusing S\nend\nif x\n    include("t.jl")\nend\nfunction u()\n    include("v.jl")\nend\n'
+    )
+    assert [k for k in _julia_keys(source) if k.startswith("import:")] == [
+        "import:using",
+        "import:import",
+        "import:using+selected",
+        "import:import+alias",
+        "import:using+list",
+        "import:using+relative",
+        "import:using+parent",
+        "import:using+dotted",
+        "import:include",
+        "import:include+qualified+two-arguments",
+        "import:include+joinpath",
+        "import:include+computed",
+        "import:include+computed",
+        "import:using+in-module",
+        "import:include+in-if",
+        "import:include+in-function",
+    ]
+
+
+def test_julia_call_heads_and_the_places_that_hold_them():
+    source = (
+        b'function f(xs)\n    a(); B.c(); D{Int}(); e.(xs); @g xs; B.@h xs; i"s"; xs |> j; k(xs...)\n'
+        b'    l(1) do v\n        v\n    end\n    "$(m())"\n    [n(x) for x in xs]\n    x -> o(x)\n    @p q()\nend\n'
+    )
+    assert _julia_keys(source) == [
+        "call:name",
+        "call:qualified",
+        "call:parametrized",
+        "call:name+broadcast",
+        "call:macro",
+        "call:macro+qualified",
+        "call:string-macro",
+        "call:pipe",
+        "call:name+splat",
+        "call:name+do-block+multiline",
+        "call:name+in-string",
+        "call:name+in-comprehension",
+        "call:name+in-lambda",
+        "call:macro",
+        "call:name+in-macro",
+    ]
+
+
+def test_julia_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"function a(x::B{C}) where {C}\n    x + 1\nend\nd(x)::Int = x\ne(x) where {T} = x\nmacro f(x)\n    x\nend\n"
+        b'g = :(h())\ni = quote\n    j()\n    include("k.jl")\nend\n# l()\n#= m() =#\nn = "o()"\n'
+    )
+    assert _julia_keys(source) == []
+
+
+def test_julia_include_tokens_that_load_nothing_are_named(tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    source = b'map(include, xs)\ninclude(x) = x\ninclude()\nq = :(include("a.jl"))\n'
+    _, unpaired = miner.token_check(_paths(tmp_path, "julia", [source]), "julia")
+    assert sorted(reason for _, reason in unpaired) == [
+        "`include` is named, not called",
+        "a method definition",
+        "no operand: no file is named",
+        "quoted code is data, not run",
+    ]
+
+
 CALL_FIXTURES = {
+    "julia": b'a()\nB.c()\nd.(x)\n@e f\nx |> g\nh"s"\n',
+    "erlang": b"f(X) -> a(), b:c(), ?D(X), fun e/1, fun g:h/2, X:i().\n",
+    "elixir": b"a(1)\nM.b()\n:c.d()\nx |> e\nf.(2)\ng(&H.i/1)\n",
+    "haskell": b"f n = g n\nh = do\n  M.act\n  a `b` c\n  d $ e\n",
     "apex": b"class P {\n  void f() {\n    g();\n    a.b();\n    a.b().c();\n    new G(1);\n    this.g();\n  }\n}\n",
     "fortran": b"subroutine f\n  call g\n  x = h(1)\n  call a%b()\nend\n",
     "tcl": b"proc f {} {\n    g\n    set a [h]\n    ns::i\n    $o j\n    k; l\n}\n",
@@ -1215,6 +1491,22 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "julia": (
+        b'using A\nimport B\nusing C: c\nimport D as E\nusing F, G\nusing .H\ninclude("i.jl")\n'
+        b'Base.include(Main, "j.jl")\nmodule K\ninclude(l)\nend\n# using M\n'
+    ),
+    "erlang": (
+        b'-include("a.hrl").\n-include_lib("b/c.hrl").\n-import(d, [e/1]).\n-behaviour(f).\n-behavior(g).\n'
+        b'-behaviour(?H).\n-ifdef(I).\n-include("j.hrl").\n-endif.\n-import(k,\n  [l/1]).\n%% -include("m.hrl").\n'
+    ),
+    "elixir": (
+        b"alias A\nalias B.{C, D}\nalias E, as: F\nimport G\nimport H, only: [h: 1]\nrequire I\nuse J\n"
+        b"use K, a: 1\n# alias L\n"
+    ),
+    "haskell": (
+        b"import A\nimport B (b)\nimport C hiding (c)\nimport qualified D as E\nimport F qualified\n"
+        b'import "p" G\nimport {-# SOURCE #-} H\nimport safe I\n-- import J\n'
+    ),
     "apex": (
         b"class P {\n  void f(String n) {\n    Type.forName('A');\n    TYPE.FORNAME('B');\n"
         b"    type.forname('C');\n    System.Type.forName('D');\n    Type.forName('', 'E');\n"
@@ -1371,6 +1663,15 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         ("javascript", b"x = import.meta.url;\n", "import/meta_property", "`import.meta` loads no module"),
         ("javascript", b"require.resolve('a');\n", "require/member_expression", "`require` is named, not called"),
         ("typescript", b"import A = B.C;\n", "import/import_alias", "a namespace alias loads no module"),
+        (
+            "haskell",
+            b'foreign import ccall "m" c_m :: Int -> IO ()\n',
+            "import/foreign_import",
+            "a foreign import binds a foreign symbol: it loads no module",
+        ),
+        ("elixir", b"f(require)\n", "require/arguments", "`require` is a name here, not a directive"),
+        ("elixir", b"def use(x), do: x\n", "use/call", "the head a definition declares"),
+        ("elixir", b"use()\n", "use/call", "no operand: no module is named"),
         ("dart", b"var part = 1;\n", "part/initialized_identifier", "`part` is a name here, not a directive"),
         (
             "dart",
@@ -1529,6 +1830,8 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"# . ./a.ps1\n<#\nImport-Module b\n#>\n$s = 'ipmo c'\n$t = @'\n. ./d.ps1\n'@\n$o.using(1)\n"
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
+        ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("julia", b'# using a\n#= include("b") =#\ns = "import c"\nincluded = my_include(1)\n@using_it x\n'),
         ("fortran", b"! use a\nC     include 'b'\nx = 'use c'\ny = \"#include d\"\nreused = 1\n"),
     ],
 )

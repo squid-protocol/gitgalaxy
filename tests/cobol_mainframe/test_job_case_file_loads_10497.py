@@ -34,6 +34,7 @@ LOADS = {
     "xreffile",
     "esdsrrds",
     "defgdgd",
+    "intrdrj2",
 }
 
 JCL = """//LOAD    JOB 'X'
@@ -442,3 +443,144 @@ def test_a_generation_case_that_does_not_match_its_jcl_stops(job, data, why, tmp
 def test_the_generation_declarations(job, why):
     with pytest.raises(ej_job.Unsupported, match=why):
         _check(job)
+
+
+# ---- made-up input (owner ruling 2026-12-08, #10497): an unshipped dataset, only where the ruling covers it ----
+
+COPY_JCL = """//COPY    JOB 'X'
+//S1      EXEC PGM=IDCAMS
+//IN       DD DSN=APP.GONE.PS,DISP=SHR
+//OUT      DD DSN=APP.COPY.PS,DISP=SHR
+//SYSIN    DD *
+  REPRO IFILE(IN) OFILE(OUT)
+/*
+"""
+RULED = ("c", "LOAD", "APP.GONE.PS")
+
+
+def _made_job(**step):
+    base = {
+        "case": "load",
+        "idcams": {"deck": "@corpus/jcl/LOAD.jcl", "dds": {"IN": {"reclen": 8}, "OUT": {"reclen": 8, "compare": True}}},
+        "made_up": {"IN": {"dsn": "APP.GONE.PS", "file": "made.txt", "why": "not shipped"}},
+    }
+    return {"name": "j", "kind": "job", "job": "LOAD", "corpus": "c", "steps": [{**base, **step}]}
+
+
+def _made_file(tmp_path, monkeypatch, content=b"ZZZZ0002\nAAAA0001\nZZZZ0002\n"):
+    (tmp_path / "jobs").mkdir()
+    (tmp_path / "jobs" / "made.txt").write_bytes(content)
+    monkeypatch.setattr(ej_job, "JOBS", tmp_path / "jobs")
+    monkeypatch.setattr(ej_job, "MADE_UP_INPUTS", frozenset({RULED}))
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_made_up_records_are_copied_in_order_and_disclosed(newline, tmp_path, monkeypatch):
+    rows = ["ZZZZ0002", "AAAA0001", "ZZZZ0002"]
+    _made_file(tmp_path, monkeypatch, "".join(r + newline for r in rows).encode("ascii"))
+    rc, report, seen = _run(tmp_path, monkeypatch, _made_job(), jcl=COPY_JCL)
+    step = report["steps"][0]
+    assert rc == 0 and report["proven"] is True, step
+    want = [r.encode("cp037") for r in rows]
+    assert seen[0][2]["IN"].records == want  # what the Java side is handed, byte for byte
+    assert step["records"] == {"IN": 3, "OUT": 3} and "made up" in step["fed"]["IN"]
+    info = {"case": "j", "corpus": "c", "declared_jobs": ["LOAD"], "steps": 1}
+    info.update(step_cases=["load"], step_jobs=["LOAD"])
+    row = s2_job_proofs.result_row(info, report, True, "PROVEN", 1)
+    assert row["made_up_inputs"] == step["made_up_input"]
+    (made,) = row["made_up_inputs"]
+    assert made["dsn"] == "APP.GONE.PS" and made["reclen"] == 8 and made["records"] == 3
+    assert "data and the record length are made up" in made["statement"]
+
+
+def test_a_case_with_no_made_up_input_has_no_such_key_in_its_row(tmp_path, monkeypatch):
+    _, report, _ = _run(tmp_path, monkeypatch, _job())
+    info = {"case": "j", "corpus": "c", "declared_jobs": ["LOAD"], "steps": 1}
+    assert "made_up_inputs" not in s2_job_proofs.result_row(info, report, True, "PROVEN", 1)
+
+
+_MADE = {"dsn": "APP.GONE.PS", "file": "made.txt", "why": "not shipped"}
+_SEQ = {"reclen": 8, "compare": True}
+
+
+def _dds(**dd_in):
+    return {"deck": "@corpus/jcl/LOAD.jcl", "dds": {"IN": {"reclen": 8, **dd_in}, "OUT": _SEQ}}
+
+
+@pytest.mark.parametrize(
+    ("changes", "why"),
+    [
+        ({"made_up": {"IN": {**_MADE, "dsn": "APP.OTHER.PS"}}}, "not covered by an owner ruling"),
+        ({"made_up": {"IN": {**_MADE, "why": " "}}}, "why it is made up"),
+        ({"made_up": {"IN": {"dsn": "APP.GONE.PS", "file": "made.txt"}}}, "why it is made up"),
+        ({"made_up": {"IN": {**_MADE, "file": "absent.txt"}}}, "no file absent.txt beside"),
+        ({"made_up": {"IN": {**_MADE, "file": "@corpus/made.txt"}}}, "beside the job case"),
+        ({"made_up": {"IN": {**_MADE, "file": "../jobs/made.txt"}}}, "beside the job case"),
+        ({"made_up": {"NOPE": _MADE}}, "must be a sequential DD"),
+        ({"made_up": {}}, "made_up is for the DDs"),
+        ({"idcams": _dds(cluster="APP.GONE.PS", keys=[_KEY])}, "must be a sequential DD"),
+        ({"idcams": _dds(path="APP.PATH")}, "must be a sequential DD"),
+        ({"inputs": {"IN": "@corpus/data/APP.GONE.PS"}}, "nothing else feeds"),
+        ({"gdg_in": {"IN": {"base": "APP.G", "gen": 0}}}, "nothing else feeds"),
+        ({"feeds": {"IN": {"step": "x", "dd": "y"}}}, "nothing else feeds"),
+    ],
+)
+def test_a_made_up_input_outside_its_shape_is_refused(changes, why, tmp_path, monkeypatch):
+    _made_file(tmp_path, monkeypatch)
+    job = _made_job(**changes)
+    with pytest.raises(ej_job.Unsupported, match=why):
+        ej_job._check_made_up(job, job["steps"][0])
+
+
+@pytest.mark.parametrize(("key", "value"), [("corpus", "other"), ("job", "INTRDRJ1")])
+def test_made_up_input_is_refused_for_another_corpus_or_job(key, value, tmp_path, monkeypatch):
+    _made_file(tmp_path, monkeypatch)
+    with pytest.raises(ej_job.Unsupported, match="not covered by an owner ruling"):
+        _check({**_made_job(), key: value})
+
+
+def test_made_up_input_needs_a_corpus_jcl_deck(tmp_path, monkeypatch):
+    _made_file(tmp_path, monkeypatch)
+    (tmp_path / "jobs" / "own.idc").write_text("  REPRO IFILE(IN) OFILE(OUT)\n", encoding="utf-8")
+    job = _made_job(idcams={**_dds(), "deck": "own.idc"})
+    with pytest.raises(ej_job.Unsupported, match="made_up is for the DDs"):
+        _check(job)
+
+
+@pytest.mark.parametrize(
+    "content", [b"", b"SHORT\n", b"TOO-LONG-1\n", b"AAAA0001\n\nAAAA0002\n", b"AAAA\t001\n", b"AAAA000\xc9\n"]
+)
+def test_a_made_up_line_that_is_not_one_whole_record_stops_the_case(content, tmp_path, monkeypatch):
+    _made_file(tmp_path, monkeypatch, content)
+    rc, report, seen = _run(tmp_path, monkeypatch, _made_job(), jcl=COPY_JCL)
+    assert rc == 1 and not seen and "8 printable ASCII characters" in report["steps"][0]["stopped"]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "why"),
+    [
+        ("DSN=APP.GONE.PS", "DSN=APP.REAL.PS", "the made-up input is for APP.GONE.PS"),
+        ("//S1      EXEC", "//P EXEC PGM=IEFBR14\n//D DD DSN=APP.GONE.PS,DISP=(NEW,CATLG),LRECL=8\n//S1      EXEC",
+         "left by a utility step"),
+    ],
+)  # fmt: skip
+def test_made_up_input_never_replaces_a_dataset_the_jcl_provides(old, new, why, tmp_path, monkeypatch):
+    _made_file(tmp_path, monkeypatch)
+    rc, report, seen = _run(tmp_path, monkeypatch, _made_job(), jcl=COPY_JCL.replace(old, new, 1))
+    assert rc == 1 and not seen and why in report["steps"][0]["stopped"]
+
+
+def test_the_committed_intrdrj2_case_says_what_is_made_up_and_no_other_case_invents_input():
+    made = {}
+    for path in sorted(ej_job.JOBS.glob("*.json")):
+        for step in json.loads(path.read_text(encoding="utf-8")).get("steps", []):
+            if "made_up" in step:
+                made[path.stem] = step
+    assert list(made) == ["carddemo-job-intrdrj2"]
+    step = made["carddemo-job-intrdrj2"]
+    job = json.loads((ej_job.JOBS / "carddemo-job-intrdrj2.json").read_text(encoding="utf-8"))
+    assert "data and the record length (80) are made up" in job["notes"]
+    reclen = step["idcams"]["dds"]["IN"]["reclen"]
+    data = ej_job._made_up_records("IN", step["made_up"]["IN"]["file"], reclen)
+    records = [data[i : i + reclen] for i in range(0, len(data), reclen)]
+    assert records != sorted(records) and len(set(records)) < len(records)  # order and duplicates are tested

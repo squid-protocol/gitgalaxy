@@ -499,12 +499,47 @@ def test_the_s_ladder_counts_jobs_at_s0_s1_and_s2_without_double_counting():
         "S3": None,
         "S4": None,
     }
-    # S1 + S2: a job proven at S2 is not also counted at S1; counts sum to total jobs
+    # S1 + S2, cumulative (owner 2026-12-07, #10208): B's case passes but B is not wired, so B stays at S0 and is
+    # listed; A is wired and proven (S2), C and D wired only (S1); counts sum to total jobs
     sy_both = pr.system_ladder(10, ["A", "B"], proven=["A", "B"], wired=["A", "C", "D"])
     assert sy_both["measured"] == ["S0", "S1", "S2"]
-    assert sy_both["levels"] == {"S0": 6, "S1": 2, "S2": 2, "S3": None, "S4": None}
+    assert sy_both["levels"] == {"S0": 7, "S1": 2, "S2": 1, "S3": None, "S4": None}
     assert sy_both["wired_jobs"] == ["A", "C", "D"]
     assert sy_both["chain_proven"] == ["A", "B"]
+    assert sy_both["s2_without_s1"] == ["B"]
+    assert sy_both["denominator"] == "all jobs" and sy_both["of"] == 10
+
+
+def test_the_s_ladder_counts_operating_jobs_only_by_file_and_position():  # #10208
+    # two jobs named DUP in different files: one operating and wired, one build; a name alone would count both
+    classes = {
+        "counts": {"operating": 3, "build": 2, "unclassified": 1},
+        "operating_keys": {"a.jcl#0": "DUP", "b.jcl#0": "PROVEN", "c.jcl#0": "AHEAD"},
+    }
+    wired_keys = ["a.jcl#0", "b.jcl#0", "z.jcl#0"]  # z.jcl#0 is wired but a build job: not on the S bar
+    sy = pr.system_ladder(6, [], proven=["PROVEN", "AHEAD"], wired=["DUP", "PROVEN", "Z"], classes=classes,
+                          wired_keys=wired_keys)  # fmt: skip
+    assert sy["denominator"] == "operating" and sy["of"] == 3 and sy["jobs"] == 6
+    assert sy["levels"] == {"S0": 1, "S1": 1, "S2": 1, "S3": None, "S4": None}  # sums to the operating jobs
+    assert sy["s2_without_s1"] == ["AHEAD"]  # its case passes, it is not wired: counted at S0, listed
+    assert sy["classes"] == {"operating": 3, "build": 2, "unclassified": 1}
+    lines = "\n".join(pr._system_ladder_lines({"est": {"system": sy}}, "src"))
+    assert "| `est` | 6 | 2 | 1 | 3 | 1 | 1 |" in lines and "`est` AHEAD" in lines
+    assert "operating jobs only" in lines and "cumulative" in lines
+
+
+def test_the_recorded_s_fixtures_share_their_job_keys():  # #10208: job_class and s1_wired key jobs the same way
+    import job_class
+    import s1_wired
+
+    classes, s1 = job_class.load(), s1_wired.load()
+    for estate, row in s1.items():
+        census = len(row.get("census_jobs") or [])
+        keys = set(row.get("wired_keys") or [])
+        assert len(keys) == row["counts"]["wired_both"], estate
+        op = set((classes.get(estate) or {}).get("operating_keys") or {})
+        assert len(op) == (classes.get(estate) or {}).get("counts", {}).get("operating", 0), estate
+        assert census >= 0  # names may repeat; the keys above are what the ladder counts
 
 
 def test_without_a_recorded_size_the_jobs_are_not_measured_never_zero():

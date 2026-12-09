@@ -32,6 +32,41 @@ def test_render_markdown_includes_totals_eras_and_tells() -> None:
     assert "| `CICS_HANDLE` | 3 |" in md
 
 
+def test_render_markdown_handles_schema_ranked_rules() -> None:
+    report: dict[str, object] = {
+        "schema": "gitgalaxy-assess/1",
+        "tool_version": "2.13.0",
+        "redacted": True,
+        "totals": {
+            "programs": 4,
+            "parsed": 4,
+            "unparsed": 0,
+            "translation": {"whole": 1, "holes": 2, "refused": 1},
+        },
+        "eras": {"by_era": {"2": 4}, "tells": {}},
+        "rules": {
+            "classes": 2,
+            "ranked": [
+                {
+                    "rule": "EXEC CICS WRITE: no batch package",
+                    "only": 1,
+                    "one_away": 1,
+                    "touched": 2,
+                    "only_by_era": {"2": 1},
+                },
+                {"rule": "refused: ValueError", "only": 1, "one_away": 0, "touched": 1, "only_by_era": {"2": 1}},
+            ],
+        },
+    }
+    md = render_markdown(report)
+    assert "| Rule | Only | One away | Touched |" in md
+    assert "| `EXEC CICS WRITE: no batch package` | 1 | 1 | 2 |" in md
+    assert "| `refused: ValueError` | 1 | 0 | 1 |" in md
+
+    report["rules"] = {"classes": 0, "ranked": []}
+    assert "## Top Blocker Rules" not in render_markdown(report)
+
+
 def _run_assess(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(  # noqa: S603
         [
@@ -59,3 +94,30 @@ def test_assess_summary_md_writes_file_and_rejects_inside_estate(tmp_path: Path)
     assert rc_ok == 0
     assert json.loads(out_json.read_text(encoding="utf-8"))["redacted"] is True
     assert "Estate Readiness Summary (redacted)" in out_md.read_text(encoding="utf-8")
+
+
+def test_assess_summary_md_with_translate_dry_run_and_no_source_leak(tmp_path: Path) -> None:
+    mark = "ZQXSUMMARYMD"
+    estate = tmp_path / "estate"
+    estate.mkdir()
+    (estate / "SECRET1.cbl").write_text(
+        "       IDENTIFICATION DIVISION.\n"
+        "       PROGRAM-ID. SECRET1.\n"
+        f"      * {mark} COMMENT\n"
+        "       DATA DIVISION.\n"
+        "       WORKING-STORAGE SECTION.\n"
+        f"       01 WS-{mark} PIC X(10) VALUE '{mark}'.\n"
+        "       PROCEDURE DIVISION.\n"
+        "           EXEC CICS WRITE FILE('CUSTFILE') FROM(WS-ZQXSUMMARYMD) END-EXEC.\n"
+        "           EXEC CICS RETURN END-EXEC.\n",
+        encoding="utf-8",
+    )
+    out_json = tmp_path / "readiness.json"
+    out_md = tmp_path / "summary.md"
+    res = _run_assess(str(estate), "--redact", "--out", str(out_json), "--summary-md", str(out_md))
+    assert res.returncode == 0, res.stderr
+    md = out_md.read_text(encoding="utf-8")
+    assert "Estate Readiness Summary (redacted)" in md
+    assert mark not in md
+    assert "SECRET1" not in md
+    assert "CUSTFILE" not in md

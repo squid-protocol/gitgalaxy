@@ -1956,10 +1956,13 @@ def _self_member(
         if bucket.by_owner.get(lineage[0]):
             return None
         for anc in lineage[1:]:
-            if _same_leaf_classes(index, group, _leaf(anc)[0]):
-                return False, None
-            if bucket.by_owner.get(anc):
-                return None
+            hits = bucket.by_owner.get(anc)
+            if not hits:
+                continue
+            shared = _same_leaf_classes(index, group, _leaf(anc)[0])
+            # a shared leaf on which only one module path defines the method is still told apart
+            hit_paths = {h.path for h in hits}
+            return (False, None) if shared and len({d.name for d in shared if d.path in hit_paths}) != 1 else None
         return None
     path = cref.scopes[0]
     leaf = _leaf(path)[0]
@@ -1968,13 +1971,14 @@ def _self_member(
     files = {d.path for d in defs if d.name == path}
     if not files or files & {d.path for d in defs if d.name != path}:
         return (False, None) if mine else None  # two of the leaf in one file: methods are owned by leaf
-    hits = [d for d in mine if d.path in files]
+    # a `class << self` method is owned by the singleton, in a file that declares the path
+    hits = [d for d in [*mine, *bucket.by_owner.get(_key("<< self", caller.lang), ())] if d.path in files]
     if not hits:
         for anc in lineage[1:]:
-            if cref.shared_name or _same_leaf_classes(index, group, _leaf(anc)[0]):
-                return False, None  # the bases cannot be told apart
             hits = list(bucket.by_owner.get(anc, ()))
             if hits:
+                if cref.shared_name or _same_leaf_classes(index, group, _leaf(anc)[0]):
+                    return False, None  # the bases cannot be told apart
                 break
     if not hits:
         return (False, None) if mine else None

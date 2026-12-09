@@ -90,3 +90,12 @@ def test_a_singleton_class_body_reaches_its_own_modules_method():
     files = {"a/a": _cls("Alpha", own), "b/b": _cls("Beta", own.replace("go", "go_b"))}
     assert _from("go", files, "ruby") == {"a/a.rb:helper"}
     assert _from("go_b", files, "ruby") == {"b/b.rb:helper"}
+
+
+def test_self_class_reaches_a_singleton_method_of_a_shared_leaf_class_with_a_base():
+    single = "    class << self\n      def helper\n        1\n      end\n    end\n\n"
+    files = {
+        "a/a": _cls("Alpha", single + _run("go", "self.class.helper"), head="Widget < Base"),
+        "b/b": _cls("Beta", "", head="Widget < Base"),
+    }
+    assert _from("go", files, "ruby") == {"a/a.rb:helper"}

@@ -61,9 +61,7 @@ def split_submit(text: str, member_dsn: str) -> tuple[str, str, str]:
         or not _SYSOUT.fullmatch(sink.get("SYSOUT", ""))
         or any(k not in ("LRECL", "BLKSIZE") or v != "80" for k, v in dcb.items())
     ):
-        raise Unsupported(
-            f"JCL step {step} DD SYSUT2: only SYSOUT=(class,INTRDR) of 80-byte records ({dds['SYSUT2']})"
-        )
+        raise Unsupported(f"JCL step {step} DD SYSUT2: only SYSOUT=(class,INTRDR) of 80-byte records ({dds['SYSUT2']})")
     return "\n".join(code.split("\n")[: line - 1]) + "\n", step, reader
 
 
@@ -76,7 +74,9 @@ def submitted_job(text: str, member: str) -> list[str]:
     if any(len(c) > 80 or not (c.isascii() and c.isprintable()) for c in cards):
         raise Unsupported(f"submitted member {member}: every record must be at most 80 printable ASCII characters")
     if control := next((c for c in cards if c.startswith("/*") and c.rstrip() != "/*"), None):
-        raise Unsupported(f"submitted member {member}: the JES control statement `{control.split()[0]}` is not modelled")
+        raise Unsupported(
+            f"submitted member {member}: the JES control statement `{control.split()[0]}` is not modelled"
+        )
     if any(c.rstrip() == "//" for c in cards[:-1]):
         raise Unsupported(f"submitted member {member}: a null statement before the last record")
     statements = job_flow._statements("\n".join(cards))

@@ -18,9 +18,9 @@ An issue has only one milestone, so it holds the **subject**. Everything else go
 
 | Milestone | Label | What goes there |
 |---|---|---|
-| **Runtimes ⚙️ — cobolrt, the COBOL Runtime for Java** (#44) | `area:runtime` | cobolrt behaviour, runtime rules and the rule register (`docs/language_status/cobolrt_rules.json`), compile/runtime options, Language Environment services, z/OS calibration |
-| **Translator 🔄 — COBOL → Java Code** (#45) | `area:translator` | what the det translator emits or refuses: code shape, readability lifting, the Spring skeleton, standing refusal owners |
-| **Mainframe Coverage 🖥️ — Dialects, Subsystems & Eras** (#46) | `area:mainframe-coverage` | which mainframe languages, dialects, subsystems (MQ, IMS DL/I, VSAM types, batch utilities, JCL execution, z/OS Connect), eras and platforms are handled |
+| **Runtimes ⚙️ — cobolrt, the COBOL Runtime for Java** (#44) | `area:runtime` + one `runtime:<family>` | everything the Java (or a harness stub) needs at run time to behave like the mainframe. Families: `runtime:cobol` (language rules, rule register `docs/language_status/cobolrt_rules.json`, options, z/OS calibration), `cics`, `bms` (maps, 3270 terminal I/O), `ims` (DL/I), `mq`, `db2`, `vsam` (VSAM and file I/O), `jcl` (job execution), `batch-utilities` (DFSORT, IDCAMS, IEBGENER, IKJEFT01), `le` (Language Environment services), `json`. "The det port refuses / does not model EXEC CICS X" is runtime work, family CICS |
+| **Translator 🔄 — COBOL → Java Code** (#45) | `area:translator` | the code generator only: shape and readability of the emitted Java, typed lifting, naming, the Spring skeleton, traceability manifest, grammar refusals, translator crashes |
+| **Mainframe Coverage 🖥️ — Dialects, Subsystems & Eras** (#46) | `area:mainframe-coverage` | what the scanner reads and recognises: parsing COBOL, JCL, PL/I, HLASM, REXX, IDMS, BMS source and copybooks; dialect and era detection; mainframe fact channels and call-graph edges; new languages and legacy platforms |
 
 Other open subject milestones keep their subject: Eagle Eye (structure-signal accuracy), Compiler call-graph comparison, Does It Actually Crit? (signal validity), Save Integrity, CICS Security, Friendly Fire, Survival Mode (L5), Charisma +10 (public face), Pit Crew (CI and the churn factory), Aerospace Expansion, Achievement Unlocked: Source Code Optional.
 

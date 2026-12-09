@@ -91473,27 +91473,35 @@
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Auth.fs": {
         "authorizeByPolicy@129": [
-          "AuthorizeAsync"
+          "AuthorizeAsync",
+          "authFailedHandler"
         ],
         "authorizeByPolicyName@107": [
-          "AuthorizeAsync"
+          "AuthorizeAsync",
+          "authFailedHandler"
         ],
-        "authorizeRequest@47": [],
+        "authorizeRequest@47": [
+          "authFailedHandler"
+        ],
         "challenge@18": [
           "ChallengeAsync",
           "next"
         ],
         "evaluateUserPolicy@62": [
-          "authorizeRequest"
+          "authorizeRequest",
+          "policy"
         ],
         "requiresAuthentication@76": [
-          "authorizeUser"
+          "authorizeUser",
+          "isNotNull"
         ],
         "requiresRole@87": [
-          "authorizeUser"
+          "authorizeUser",
+          "IsInRole"
         ],
         "requiresRoleOf@96": [
-          "authorizeUser"
+          "authorizeUser",
+          "exists"
         ],
         "signOut@32": [
           "SignOutAsync",
@@ -91502,13 +91510,19 @@
       },
       "fsharp/giraffe_web/ComputationExpressions.fs": {
         "Bind@13": [
-          "Bind"
+          "Bind",
+          "bind"
         ],
         "Bind@24": [
-          "Bind"
+          "Bind",
+          "bind"
         ],
-        "Return@14": [],
-        "Return@25": [],
+        "Return@14": [
+          "Some"
+        ],
+        "Return@25": [
+          "Ok"
+        ],
         "ReturnFrom@15": [],
         "Zero@16": [
           "Zero"
@@ -91524,66 +91538,119 @@
         "bindModel@468": [
           "f"
         ],
-        "bindQuery@422": [],
+        "bindQuery@422": [
+          "f"
+        ],
         "bindXml@356": [
           "f"
         ],
         "choose@141": [
-          "map"
+          "map",
+          "h",
+          "chooseHttpFunc"
         ],
         "chooseHttpFunc@121": [
           "func"
         ],
         "compose@100": [
           "handler2",
-          "handler1"
+          "handler1",
+          "final",
+          "func"
         ],
         "handleContext@76": [
           "contextMap",
           "next"
         ],
-        "htmlFile@564": [],
-        "htmlString@573": [],
-        "htmlView@605": [],
-        "httpVerb@157": [],
+        "htmlFile@564": [
+          "WriteHtmlFileAsync"
+        ],
+        "htmlString@573": [
+          "GetBytes",
+          "SetContentType",
+          "WriteBytesAsync"
+        ],
+        "htmlView@605": [
+          "htmlDocument",
+          "SetContentType",
+          "WriteBytesAsync"
+        ],
+        "httpVerb@157": [
+          "next"
+        ],
         "isValidRedirectUrl@257": [
           "TryCreate"
         ],
-        "json@532": [],
-        "jsonChunked@543": [],
-        "markdown@586": [],
+        "json@532": [
+          "WriteJsonAsync"
+        ],
+        "jsonChunked@543": [
+          "WriteJsonChunkedAsync"
+        ],
+        "markdown@586": [
+          "GetBytes",
+          "SetContentType",
+          "WriteBytesAsync"
+        ],
         "mustAccept@237": [
           "map",
           "GetTypedHeaders",
           "exists",
-          "IsSubsetOf"
+          "IsSubsetOf",
+          "next"
         ],
         "redirectTo@324": [
           "Redirect",
           "FromResult"
         ],
-        "safeRedirectTo@312": [],
+        "safeRedirectTo@312": [
+          "safeRedirectToExt"
+        ],
         "safeRedirectToExt@282": [
           "Redirect",
           "FromResult",
           "GetLogger",
           "LogWarning",
-          "defaultValue"
+          "defaultValue",
+          "handler"
         ],
-        "setBody@500": [],
-        "setBodyFromString@508": [],
-        "setContentType@199": [],
+        "setBody@500": [
+          "WriteBytesAsync"
+        ],
+        "setBodyFromString@508": [
+          "WriteStringAsync"
+        ],
+        "setContentType@199": [
+          "SetContentType",
+          "next"
+        ],
         "setHttpHeader@224": [
-          "SetHttpHeader"
+          "SetHttpHeader",
+          "next"
         ],
-        "setStatusCode@211": [],
-        "text@516": [],
-        "tryBindForm@393": [],
-        "tryBindQuery@441": [],
+        "setStatusCode@211": [
+          "SetStatusCode",
+          "next"
+        ],
+        "text@516": [
+          "GetBytes",
+          "SetContentType",
+          "WriteBytesAsync"
+        ],
+        "tryBindForm@393": [
+          "parsingErrorHandler",
+          "successHandler"
+        ],
+        "tryBindQuery@441": [
+          "parsingErrorHandler",
+          "successHandler"
+        ],
         "warbler@53": [
           "f"
         ],
-        "xml@554": []
+        "xml@554": [
+          "WriteXmlAsync"
+        ]
       },
       "fsharp/giraffe_web/Csrf.fs": {
         "validateCsrfTokenExt@39": [
@@ -91617,8 +91684,10 @@
         "MapGiraffeEndpoints@410": [
           "iter",
           "SimpleEndpoint",
+          "createRequestDelegate",
           "MapSingleEndpoint",
           "TemplateEndpoint",
+          "createTokenizedRequestDelegate",
           "NestedEndpoint",
           "MapNestedEndpoint",
           "MultiEndpoint",
@@ -91626,21 +91695,29 @@
         ],
         "MapMultiEndpoint@368": [
           "MapMultiEndpoint",
+          "sprintf",
           "iter",
           "SimpleEndpoint",
+          "createRequestDelegate",
           "MapSingleEndpoint",
           "TemplateEndpoint",
+          "createTokenizedRequestDelegate",
           "NestedEndpoint",
           "MapNestedEndpoint",
+          "routeTemplate",
           "MultiEndpoint"
         ],
         "MapNestedEndpoint@389": [
           "MapNestedEndpoint",
+          "sprintf",
           "iter",
           "SimpleEndpoint",
+          "createRequestDelegate",
           "MapSingleEndpoint",
           "TemplateEndpoint",
+          "createTokenizedRequestDelegate",
           "NestedEndpoint",
+          "routeTemplate",
           "MultiEndpoint",
           "MapMultiEndpoint"
         ],
@@ -91663,6 +91740,7 @@
         "applyAfter@328": [
           "SimpleEndpoint",
           "TemplateEndpoint",
+          "h",
           "NestedEndpoint",
           "map",
           "MultiEndpoint"
@@ -91682,10 +91760,12 @@
           "MultiEndpoint"
         ],
         "applyHttpVerbToEndpoints@208": [
+          "applyHttpVerbToEndpoints",
           "map",
           "SimpleEndpoint",
           "TemplateEndpoint",
           "NestedEndpoint",
+          "applyHttpVerbToEndpoint",
           "MultiEndpoint"
         ],
         "applyHttpVerbsToEndpoints@222": [
@@ -91693,16 +91773,21 @@
           "SimpleEndpoint",
           "MultiEndpoint",
           "TemplateEndpoint",
-          "NestedEndpoint"
+          "NestedEndpoint",
+          "applyHttpVerbToEndpoint",
+          "applyHttpVerbToEndpoints"
         ],
         "bindRouteHandler@293": [
           "GetRouteData",
           "map",
           "KeyValuePair",
           "StringValues",
-          "Dictionary"
+          "Dictionary",
+          "handler"
         ],
-        "boxedHandler@278": [],
+        "boxedHandler@278": [
+          "routeHandler"
+        ],
         "configureEndpoint@335": [
           "SimpleEndpoint",
           "TemplateEndpoint",
@@ -91713,6 +91798,7 @@
         "convert@39": [
           "tryFindIndex",
           "splitAt",
+          "getConstraint",
           "c",
           "Some",
           "Concat",
@@ -91729,9 +91815,11 @@
           "ToString",
           "toArray",
           "GetType",
+          "MakeTupleType",
           "MakeTuple"
         ],
         "createRequestDelegate@126": [
+          "handler",
           "func",
           "wrapDelegate"
         ],
@@ -91749,17 +91837,24 @@
           "applyHttpVerbsToEndpoints"
         ],
         "getConstraint@24": [
-          "defaultValue"
+          "defaultValue",
+          "sprintf",
+          "failwithf"
         ],
         "handleResult@121": [
-          "SetStatusCode"
+          "SetStatusCode",
+          "int"
         ],
-        "parseGuid@81": [],
+        "parseGuid@81": [
+          "toGuid",
+          "Guid"
+        ],
         "route@268": [
           "routeWithExtensions"
         ],
         "routeBind@308": [],
         "routeBindWithExtensions@287": [
+          "bindRouteHandler",
           "SimpleEndpoint"
         ],
         "routeWithExtensions@265": [
@@ -91769,6 +91864,7 @@
           "routefWithExtensions"
         ],
         "routefWithExtensions@271": [
+          "convertToRouteTemplate",
           "TemplateEndpoint"
         ],
         "subRoute@318": [
@@ -91787,22 +91883,29 @@
       "fsharp/giraffe_web/FormatExpressions.fs": {
         "charTypeMatch@220": [],
         "check@257": [
+          "tuplePrint",
           "i",
+          "typeCharMatch",
           "hdlFmt",
-          "posPrint"
+          "posPrint",
+          "failwithf"
         ],
         "convert@70": [
           "ToString"
         ],
         "convertToRegexPatternAndFormatChars@69": [
           "convert",
-          "ofSeq"
+          "ofSeq",
+          "formatRegex"
         ],
         "decodeSlashes@13": [
           "Replace"
         ],
         "formatRegex@84": [],
-        "parseGuid@25": [],
+        "parseGuid@25": [
+          "toGuid",
+          "Guid"
+        ],
         "tryMatchInput@103": [
           "Escape",
           "convertToRegexPatternAndFormatChars",
@@ -91810,22 +91913,30 @@
           "cast",
           "skip",
           "map2",
+          "parser",
           "toArray",
           "map",
           "GetType",
+          "MakeTupleType",
           "MakeTuple",
           "Some"
         ],
-        "tryMatchInputExact@150": [],
+        "tryMatchInputExact@150": [
+          "tryMatchInput"
+        ],
         "tuplePrint@193": [],
         "typeCharMatch@230": [
-          "ls"
+          "ls",
+          "sprintf"
         ],
         "validateFormat@179": [
           "ToString",
+          "charTypeMatch",
+          "typeCharMatch",
           "IsTuple",
           "GetTupleElements",
-          "check"
+          "check",
+          "failwithf"
         ]
       },
       "fsharp/giraffe_web/Helpers.fs": {
@@ -91834,12 +91945,16 @@
         "is3xxStatusCode@57": [],
         "is4xxStatusCode@64": [],
         "is5xxStatusCode@71": [],
-        "isNotNull@17": [],
+        "isNotNull@17": [
+          "isNull"
+        ],
         "readFileAsStringAsync@32": [
           "StreamReader",
           "ReadToEndAsync"
         ],
-        "strOption@24": []
+        "strOption@24": [
+          "Some"
+        ]
       },
       "fsharp/giraffe_web/HttpContextExtensions.fs": {
         "BindFormAsync@281": [
@@ -91852,10 +91967,12 @@
           "GetJsonSerializer"
         ],
         "BindModelAsync@347": [
+          "Equals",
           "StringSegment",
           "ref",
           "MediaTypeHeaderValue",
-          "TryParse"
+          "TryParse",
+          "failwithf"
         ],
         "BindQueryString@319": [
           "map",
@@ -91866,7 +91983,9 @@
           "GetXmlSerializer",
           "ReadBodyFromRequestAsync"
         ],
-        "GetCookieValue@178": [],
+        "GetCookieValue@178": [
+          "Some"
+        ],
         "GetFormValue@190": [
           "Some",
           "ToString"
@@ -91874,16 +91993,20 @@
         "GetHostingEnvironment@72": [],
         "GetJsonSerializer@86": [],
         "GetLogger@53": [],
-        "GetLogger@62": [],
+        "GetLogger@62": [
+          "CreateLogger"
+        ],
         "GetQueryStringValue@166": [
           "Ok",
           "ToString",
-          "Error"
+          "Error",
+          "sprintf"
         ],
         "GetRequestHeader@142": [
           "Ok",
           "ToString",
-          "Error"
+          "Error",
+          "sprintf"
         ],
         "GetRequestUrl@32": [
           "GetEncodedUrl"
@@ -91942,113 +92065,194 @@
         "WriteHtmlFileAsync@487": [
           "GetWebHostEnvironment",
           "Combine",
+          "SetContentType",
           "readFileAsStringAsync",
           "WriteStringAsync"
         ],
-        "WriteHtmlStringAsync@509": [],
-        "WriteHtmlViewAsync@537": [],
+        "WriteHtmlStringAsync@509": [
+          "SetContentType",
+          "WriteStringAsync"
+        ],
+        "WriteHtmlViewAsync@537": [
+          "htmlDocument",
+          "SetContentType",
+          "WriteBytesAsync"
+        ],
         "WriteJsonAsync@437": [
+          "SetContentType",
           "GetJsonSerializer",
+          "SerializeToBytes",
           "WriteBytesAsync"
         ],
         "WriteJsonChunkedAsync@451": [
+          "SetContentType",
           "GetJsonSerializer",
           "SerializeToStreamAsync"
         ],
         "WriteMarkdownAsync@521": [
-          "SetContentType"
+          "SetContentType",
+          "WriteStringAsync"
         ],
         "WriteStringAsync@414": [
           "WriteBytesAsync"
         ],
-        "WriteTextAsync@424": [],
+        "WriteTextAsync@424": [
+          "SetContentType",
+          "WriteStringAsync"
+        ],
         "WriteXmlAsync@474": [
+          "SetContentType",
           "GetXmlSerializer",
+          "Serialize",
           "WriteBytesAsync"
         ]
       },
       "fsharp/giraffe_web/HttpStatusCodeHandlers.fs": {
         "ACCEPTED@22": [
-          "accepted"
+          "accepted",
+          "negotiate"
         ],
         "BAD_GATEWAY@95": [
-          "badGateway"
+          "badGateway",
+          "negotiate"
         ],
         "BAD_REQUEST@31": [
-          "badRequest"
+          "badRequest",
+          "negotiate"
         ],
         "CONFLICT@66": [
-          "conflict"
+          "conflict",
+          "negotiate"
         ],
         "CREATED@19": [
-          "created"
+          "created",
+          "negotiate"
         ],
         "FORBIDDEN@54": [
-          "forbidden"
+          "forbidden",
+          "negotiate"
         ],
         "GATEWAY_TIMEOUT@101": [
-          "gatewayTimeout"
+          "gatewayTimeout",
+          "negotiate"
         ],
         "GONE@69": [
-          "gone"
+          "gone",
+          "negotiate"
         ],
         "INTERNAL_ERROR@89": [
-          "internalError"
+          "internalError",
+          "negotiate"
         ],
         "METHOD_NOT_ALLOWED@60": [
-          "methodNotAllowed"
+          "methodNotAllowed",
+          "negotiate"
         ],
         "NOT_ACCEPTABLE@63": [
-          "notAcceptable"
+          "notAcceptable",
+          "negotiate"
         ],
         "NOT_FOUND@57": [
-          "notFound"
+          "notFound",
+          "negotiate"
         ],
         "NOT_IMPLEMENTED@92": [
-          "notImplemented"
+          "notImplemented",
+          "negotiate"
         ],
         "OK@16": [
-          "ok"
+          "ok",
+          "negotiate"
         ],
         "PRECONDITION_REQUIRED@78": [
-          "preconditionRequired"
+          "preconditionRequired",
+          "negotiate"
         ],
         "SERVICE_UNAVAILABLE@98": [
-          "serviceUnavailable"
+          "serviceUnavailable",
+          "negotiate"
         ],
         "TOO_MANY_REQUESTS@81": [
-          "tooManyRequests"
+          "tooManyRequests",
+          "negotiate"
         ],
         "UNAUTHORIZED@51": [
-          "realm"
+          "unauthorized",
+          "realm",
+          "negotiate"
         ],
         "UNPROCESSABLE_ENTITY@75": [
-          "unprocessableEntity"
+          "unprocessableEntity",
+          "negotiate"
         ],
         "UNSUPPORTED_MEDIA_TYPE@72": [
-          "unsupportedMediaType"
+          "unsupportedMediaType",
+          "negotiate"
         ],
-        "accepted@21": [],
-        "badGateway@94": [],
-        "badRequest@30": [],
-        "conflict@65": [],
-        "created@18": [],
-        "forbidden@53": [],
-        "gatewayTimeout@100": [],
-        "gone@68": [],
-        "internalError@88": [],
-        "invalidHttpVersion@103": [],
-        "methodNotAllowed@59": [],
-        "notAcceptable@62": [],
-        "notFound@56": [],
-        "notImplemented@91": [],
-        "ok@15": [],
-        "preconditionRequired@77": [],
-        "serviceUnavailable@97": [],
-        "tooManyRequests@80": [],
-        "unauthorized@46": [],
-        "unprocessableEntity@74": [],
-        "unsupportedMediaType@71": []
+        "accepted@21": [
+          "setStatusCode"
+        ],
+        "badGateway@94": [
+          "setStatusCode"
+        ],
+        "badRequest@30": [
+          "setStatusCode"
+        ],
+        "conflict@65": [
+          "setStatusCode"
+        ],
+        "created@18": [
+          "setStatusCode"
+        ],
+        "forbidden@53": [
+          "setStatusCode"
+        ],
+        "gatewayTimeout@100": [
+          "setStatusCode"
+        ],
+        "gone@68": [
+          "setStatusCode"
+        ],
+        "internalError@88": [
+          "setStatusCode"
+        ],
+        "invalidHttpVersion@103": [
+          "setStatusCode"
+        ],
+        "methodNotAllowed@59": [
+          "setStatusCode"
+        ],
+        "notAcceptable@62": [
+          "setStatusCode"
+        ],
+        "notFound@56": [
+          "setStatusCode"
+        ],
+        "notImplemented@91": [
+          "setStatusCode"
+        ],
+        "ok@15": [
+          "setStatusCode"
+        ],
+        "preconditionRequired@77": [
+          "setStatusCode"
+        ],
+        "serviceUnavailable@97": [
+          "setStatusCode"
+        ],
+        "tooManyRequests@80": [
+          "setStatusCode"
+        ],
+        "unauthorized@46": [
+          "setStatusCode",
+          "sprintf"
+        ],
+        "unprocessableEntity@74": [
+          "setStatusCode"
+        ],
+        "unsupportedMediaType@71": [
+          "setStatusCode"
+        ]
       },
       "fsharp/giraffe_web/Json.fs": {
         "Deserialize@46": [],
@@ -92121,9 +92325,11 @@
           "GetTypeInfo"
         ],
         "MakeNoneCase@35": [
+          "GetUnionCases",
           "MakeUnion"
         ],
         "MakeSomeCase@39": [
+          "GetUnionCases",
           "MakeUnion"
         ],
         "getValueForArrayOfGenericType@273": [
@@ -92133,7 +92339,9 @@
           "Regex",
           "GetElementType",
           "filter",
+          "IsMatch",
           "map",
+          "Match",
           "groupBy",
           "int",
           "sortBy",
@@ -92141,6 +92349,7 @@
           "fold",
           "Add",
           "CreateInstance",
+          "parseModel",
           "Some",
           "length",
           "last",
@@ -92153,15 +92362,19 @@
           "ToLowerInvariant",
           "exists",
           "StartsWith",
+          "IsRecord",
           "Escape",
           "sprintf",
           "Regex",
           "filter",
+          "IsMatch",
           "map",
+          "Match",
           "fold",
           "Add",
           "IsFSharpOption",
           "CreateInstance",
+          "parseModel",
           "box",
           "Some",
           "GetGenericType",
@@ -92176,18 +92389,26 @@
           "ToLowerInvariant",
           "TrimEnd"
         ],
-        "parse@351": [],
+        "parse@351": [
+          "failwithf"
+        ],
         "parseModel@152": [
+          "normalizeKey",
           "ToLowerInvariant",
           "map",
           "dict",
+          "defaultArg",
           "GetType",
           "GetProperties",
           "toList",
           "filter",
           "fold",
           "TryGetValue",
+          "Ok",
           "Error",
+          "sprintf",
+          "parseValue",
+          "Some",
           "SetValue"
         ],
         "parseValue@46": [
@@ -92202,13 +92423,15 @@
           "arrArgType",
           "SetValue",
           "ToArray",
+          "Error",
+          "GetUnionCases",
           "MakeUnion",
           "foldBack",
           "genArgType",
           "MakeNoneCase",
           "MakeSomeCase",
           "ToString",
-          "Error",
+          "sprintf",
           "tryFind",
           "Equals",
           "unionName",
@@ -92222,7 +92445,8 @@
       },
       "fsharp/giraffe_web/ModelValidation.fs": {
         "validateModel@26": [
-          "Validate"
+          "Validate",
+          "f"
         ]
       },
       "fsharp/giraffe_web/Negotiation.fs": {
@@ -92231,21 +92455,34 @@
         ],
         "NegotiateWithAsync@104": [
           "GetTypedHeaders",
-          "head"
+          "head",
+          "Value",
+          "unacceptableHandler"
         ],
-        "negotiate@177": [],
+        "negotiate@177": [
+          "NegotiateAsync"
+        ],
         "negotiateWith@162": [
           "NegotiateWithAsync"
         ]
       },
       "fsharp/giraffe_web/Preconditional.fs": {
         "FromString@25": [
+          "sprintf",
           "EntityTagHeaderValue",
           "StringSegment"
         ],
-        "IsHeadOrGetRequest@31": [],
-        "NotModifiedResponse@173": [],
-        "PreconditionFailedResponse@182": [],
+        "IsHeadOrGetRequest@31": [
+          "IsHead"
+        ],
+        "NotModifiedResponse@173": [
+          "SetStatusCode",
+          "Some"
+        ],
+        "PreconditionFailedResponse@182": [
+          "SetStatusCode",
+          "Some"
+        ],
         "ValidateIfMatch@34": [
           "Any",
           "exists",
@@ -92271,10 +92508,17 @@
           "iter",
           "Nullable",
           "CutOffMs",
-          "ValidateIfMatch"
+          "ValidateIfMatch",
+          "ValidateIfUnmodifiedSince",
+          "ValidateIfNoneMatch",
+          "ValidateIfModifiedSince"
         ],
-        "bind@134": [],
-        "ifNotSpecified@146": [],
+        "bind@134": [
+          "result"
+        ],
+        "ifNotSpecified@146": [
+          "result"
+        ],
         "validatePreconditions@209": [
           "ValidatePreconditions",
           "PreconditionFailedResponse",
@@ -92285,41 +92529,60 @@
       "fsharp/giraffe_web/RequestLimitation.fs": {
         "hasAnyContentTypes@69": [
           "defaultValue",
-          "notAcceptable"
+          "notAcceptable",
+          "text",
+          "next",
+          "headerNotFoundHandler",
+          "invalidHeaderValueHandler"
         ],
-        "hasContentType@101": [],
+        "hasContentType@101": [
+          "hasAnyContentTypes"
+        ],
         "maxContentLength@113": [
           "defaultValue",
-          "notAcceptable"
+          "notAcceptable",
+          "text",
+          "next",
+          "invalidHeaderValueHandler",
+          "headerNotFoundHandler"
         ],
         "mustAcceptAny@28": [
           "GetTypedHeaders",
           "defaultValue",
           "notAcceptable",
+          "text",
+          "ofList",
           "ofObj",
           "map",
           "ToString",
           "ofSeq",
-          "intersect"
+          "intersect",
+          "next",
+          "headerNotFoundHandler",
+          "invalidHeaderValueHandler"
         ]
       },
       "fsharp/giraffe_web/ResponseCaching.fs": {
         "cacheHeader@25": [
-          "CacheControlHeaderValue"
+          "CacheControlHeaderValue",
+          "Nullable"
         ],
         "privateResponseCaching@85": [
           "responseCaching",
           "Private",
-          "FromSeconds"
+          "FromSeconds",
+          "float"
         ],
         "publicResponseCaching@98": [
           "responseCaching",
           "Public",
-          "FromSeconds"
+          "FromSeconds",
+          "float"
         ],
         "responseCaching@40": [
           "GetTypedHeaders",
-          "iter"
+          "iter",
+          "next"
         ]
       },
       "fsharp/giraffe_web/Routing.fs": {
@@ -92328,67 +92591,119 @@
           "string",
           "strOption"
         ],
-        "route@74": [],
+        "route@74": [
+          "getNextPartOfPath",
+          "next"
+        ],
         "routeBind@210": [
           "Replace",
           "sprintf",
           "Regex",
           "Match",
+          "getNextPartOfPath",
           "GetGroupNames",
           "skip",
           "map",
           "dict",
-          "tryParse"
+          "tryParse",
+          "routeHandler"
         ],
         "routeCi@88": [
-          "Equals"
+          "Equals",
+          "getNextPartOfPath",
+          "next"
         ],
         "routeCif@193": [
-          "IgnoreCaseExact"
+          "validateFormat",
+          "tryMatchInput",
+          "IgnoreCaseExact",
+          "getNextPartOfPath",
+          "routeHandler"
         ],
         "routeCix@139": [
+          "sprintf",
           "Regex",
-          "Match"
+          "Match",
+          "getNextPartOfPath",
+          "next"
         ],
         "routePorts@52": [
           "iter",
-          "Add"
+          "Add",
+          "func"
         ],
-        "routeStartsWith@240": [],
+        "routeStartsWith@240": [
+          "getNextPartOfPath",
+          "next"
+        ],
         "routeStartsWithCi@254": [
-          "StartsWith"
+          "getNextPartOfPath",
+          "StartsWith",
+          "next"
         ],
         "routeStartsWithCif@310": [
-          "options"
+          "validateFormat",
+          "tryMatchInput",
+          "options",
+          "getNextPartOfPath",
+          "routeHandler"
         ],
         "routeStartsWithf@278": [
-          "options"
+          "validateFormat",
+          "tryMatchInput",
+          "options",
+          "getNextPartOfPath",
+          "routeHandler"
         ],
         "routeWithPartialPath@20": [
+          "getSavedPartialPath",
+          "Item",
           "defaultValue",
           "handler",
+          "Remove",
           "ignore"
         ],
         "routef@167": [
-          "Exact"
+          "validateFormat",
+          "tryMatchInput",
+          "Exact",
+          "getNextPartOfPath",
+          "routeHandler"
         ],
         "routex@100": [
-          "Regex",
-          "Match"
-        ],
-        "routexp@121": [
+          "sprintf",
           "Regex",
           "Match",
-          "map"
+          "getNextPartOfPath",
+          "next"
         ],
-        "subRoute@332": [],
+        "routexp@121": [
+          "sprintf",
+          "Regex",
+          "Match",
+          "getNextPartOfPath",
+          "map",
+          "routeHandler"
+        ],
+        "subRoute@332": [
+          "routeStartsWith"
+        ],
         "subRouteCi@344": [
-          "StartsWith"
+          "getNextPartOfPath",
+          "StartsWith",
+          "routeWithPartialPath"
         ],
         "subRoutef@373": [
+          "validateFormat",
+          "Split",
+          "getNextPartOfPath",
           "take",
           "fold",
-          "subPath"
+          "sprintf",
+          "tryMatchInput",
+          "routeWithPartialPath",
+          "subPath",
+          "routeHandler"
         ]
       },
       "fsharp/giraffe_web/ShortGuid.fs": {
@@ -92399,6 +92714,8 @@
           "Substring"
         ],
         "fromUInt64@77": [
+          "GetBytes",
+          "Reverse",
           "ToBase64String",
           "Remove",
           "Replace"
@@ -92411,6 +92728,7 @@
         "toUInt64@94": [
           "Replace",
           "FromBase64String",
+          "Reverse",
           "ToUInt64"
         ]
       },
@@ -92428,11 +92746,15 @@
           "NotModifiedResponse",
           "WriteStreamToBodyAsync",
           "SetHttpHeader",
-          "RangeUnit"
+          "RangeUnit",
+          "sprintf",
+          "SetStatusCode"
         ],
         "WriteStreamToBodyAsync@141": [
+          "sprintf",
           "RangeUnit",
           "SetHttpHeader",
+          "SetStatusCode",
           "Seek",
           "ignore",
           "Nullable",
@@ -92455,7 +92777,9 @@
           "WriteFileStreamAsync"
         ],
         "validateRanges@63": [
-          "SingleOrDefault"
+          "Error",
+          "SingleOrDefault",
+          "min"
         ]
       },
       "fsharp/giraffe_web/Xml.fs": {
@@ -92463,7 +92787,8 @@
           "XmlSerializer",
           "StringReader",
           "XmlReaderSettings",
-          "Create"
+          "Create",
+          "Deserialize"
         ],
         "Serialize@33": [
           "Serialize",

@@ -1272,7 +1272,7 @@
       "crystal/crystal_stdlib_http/params.cr": 0.0,
       "crystal/crystal_stdlib_http/request.cr": -0.457,
       "crystal/crystal_stdlib_http/server.cr": -0.102,
-      "crystal/crystal_stdlib_http/server_context.cr": -0.311,
+      "crystal/crystal_stdlib_http/server_context.cr": -0.262,
       "crystal/crystal_stdlib_http/server_handler.cr": -0.067,
       "crystal/crystal_stdlib_http/server_handlers_compress_handler.cr": 1.366
     },

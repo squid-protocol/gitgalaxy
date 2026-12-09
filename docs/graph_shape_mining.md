@@ -4345,3 +4345,50 @@ Import and decorator tokens with no shape: 51.
 | 9 | `include/include_module` | the operand is a structure, functor application or signature: no module path is named |
 | 2 | `include/ERROR` | the grammar could not parse the statement |
 | 1 | `open/open_module` | the operand is a structure, functor application or signature: no module path is named |
+
+## fsharp
+
+Source: `language-crucible@v1.9.0`, `giraffe-fsharp/Giraffe@41d056027cba1b889732fa1e3ccd84a0b9dd6313`, `fsprojects/Argu@8dcad5bab1f49dd1eaac77ef9895daa0c9ca5744` (104 files).
+
+34 shapes, 22 uncovered; 8717 of 10939 occurrences (79.7%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 3335 | 0 | 0 | `call:name` | other-call-shape | CALL-FS-001, CALL-FS-002, CALL-FS-004 |
+| 1611 | 0 | 0 | `call:qualified` | receiver-qualified-call | CALL-FS-003, CALL-FS-009 |
+| 984 | 0 | 0 | `call:expression` | other-call-shape | CALL-FS-014 |
+| 782 | 0 | 0 | `call:method` | receiver-qualified-call | CALL-FS-015 |
+| 657 | 0 | 0 | `call:pipe+forward` | other-call-shape | CALL-FS-005 |
+| 501 | 0 | 0 | `call:name+in-lambda` | other-call-shape | CALL-FS-007 |
+| 495 | 0 | 0 | `call:expression+multiline` | callee-not-written | **UNCOVERED** |
+| 401 | 0 | 0 | `call:qualified+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 351 | 0 | 351 | `import:open` | dotted-module | IMP-FS-001, IMP-FS-002 |
+| 308 | 0 | 0 | `call:pipe+forward+multiline` | callee-not-written | **UNCOVERED** |
+| 271 | 0 | 0 | `call:new` | constructor-call | CALL-FS-010 |
+| 189 | 0 | 0 | `call:pipe+forward+qualified` | other-call-shape | **UNCOVERED** |
+| 152 | 0 | 0 | `call:pipe+forward+multiline+qualified` | callee-not-written | **UNCOVERED** |
+| 141 | 0 | 0 | `call:name+multiline` | other-call-shape | CALL-FS-008 |
+| 122 | 0 | 0 | `call:expression+in-lambda` | other-call-shape | **UNCOVERED** |
+| 121 | 0 | 0 | `call:method+in-lambda` | other-call-shape | **UNCOVERED** |
+| 114 | 0 | 114 | `import:open+in-module+in-namespace` | dotted-module | **UNCOVERED** |
+| 68 | 0 | 0 | `call:expression+in-lambda+multiline` | callee-not-written | **UNCOVERED** |
+| 66 | 0 | 66 | `import:open+in-namespace` | dotted-module | IMP-FS-005 |
+| 49 | 0 | 0 | `call:pipe+forward+in-lambda+multiline+qualified` | callee-not-written | **UNCOVERED** |
+| 47 | 0 | 0 | `call:qualified+multiline` | other-call-shape | **UNCOVERED** |
+| 38 | 0 | 0 | `call:pipe+forward+in-lambda` | other-call-shape | **UNCOVERED** |
+| 36 | 0 | 0 | `call:pipe+forward+in-lambda+qualified` | other-call-shape | **UNCOVERED** |
+| 26 | 0 | 0 | `call:method+multiline` | callee-not-written | **UNCOVERED** |
+| 20 | 0 | 0 | `call:pipe+forward+in-lambda+multiline` | callee-not-written | **UNCOVERED** |
+| 12 | 0 | 0 | `call:pipe+backward` | bare-name-call | CALL-FS-006 |
+| 12 | 0 | 0 | `call:qualified+in-lambda+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:name+in-lambda+multiline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 6 | `import:open+in-module` | dotted-module | IMP-FS-004 |
+| 5 | 0 | 0 | `call:new+multiline` | constructor-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:new+in-lambda` | constructor-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:pipe+backward+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:method+in-lambda+multiline` | callee-not-written | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+in-lambda+multiline` | constructor-call | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.

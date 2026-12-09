@@ -1439,7 +1439,46 @@ def test_ocaml_text_that_only_looks_like_a_call_has_no_shape():
     assert [k for k in _ocaml_keys(source) if not k.startswith("call:expression")] == []
 
 
+def _fsharp_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.fsharp_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_fsharp_import_forms_have_their_own_shapes():
+    source = b"namespace N\nopen A\nopen type B.C\nmodule M =\n  open D.E\n"
+    assert _fsharp_keys(source) == [
+        "import:open+in-namespace",
+        "import:open+in-namespace+type",
+        "import:open+in-module+in-namespace",
+    ]
+
+
+def test_fsharp_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"let f xs =\n  a 1 2\n  x |> d\n  e <| x\n  new G(1)\n  B.c 2\n  xs |> L.h\n  o.M 1\n"
+        b"  List.map (fun v -> i v) xs\n  l\n    2\n"
+    )
+    assert _fsharp_keys(source) == [
+        "call:name",
+        "call:pipe+forward",
+        "call:pipe+backward",
+        "call:new",
+        "call:qualified",
+        "call:pipe+forward+qualified",
+        "call:qualified",
+        "call:qualified",
+        "call:name+in-lambda",
+        "call:name+multiline",
+    ]
+
+
+def test_fsharp_text_that_only_looks_like_a_call_has_no_shape():
+    source = b'let a = "b 1"\nlet c x = x\nlet d = e\n// h 1\n(* open I *)\nlet m = x |> (fun v -> v)\n'
+    assert [k for k in _fsharp_keys(source) if not k.startswith("call:expression")] == []
+
+
 CALL_FIXTURES = {
+    "fsharp": b"let f () =\n  a 1 2\n  B.c 2\n  3 |> d\n  new E(1)\n  g\n    4\n",
     "ocaml": b"let f () =\n  a 1;\n  B.c 2;\n  3 |> d;\n  e ~x:1 2;\n  g\n    4\n",
     "julia": b'a()\nB.c()\nd.(x)\n@e f\nx |> g\nh"s"\n',
     "erlang": b"f(X) -> a(), b:c(), ?D(X), fun e/1, fun g:h/2, X:i().\n",
@@ -1556,6 +1595,7 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "fsharp": b'namespace N\nopen A\nopen type B.C\nopen G.H\nopen type I\nopen Z\nmodule M =\n  open D\n  open J\n  open K.L\n// open E\nlet s = "open F"\n',
     "ocaml": (
         b"open A\nopen! B\ninclude C\nlet f () =\n  let open D in\n  d ()\nmodule type S = sig\n  open E\n  include F\nend\n"
         b"open I.J\nmodule K = struct\n  open L\n  include M\nend\n"
@@ -1901,6 +1941,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("fsharp", b'// open A\n(* open B *)\nlet s = "open C"\nlet opened = 1\n'),
         ("ocaml", b'(* open A *)\nlet s = "include B"\nlet o = {|open C|}\nlet opened = 1\n'),
         ("julia", b'# using a\n#= include("b") =#\ns = "import c"\nincluded = my_include(1)\n@using_it x\n'),
         ("fortran", b"! use a\nC     include 'b'\nx = 'use c'\ny = \"#include d\"\nreused = 1\n"),

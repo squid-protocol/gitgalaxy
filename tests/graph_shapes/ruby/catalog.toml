@@ -2383,3 +2383,39 @@ expect = ["lib/app.rb:main -> far/alpha.rb:initialize", "lib/app.rb:main -> far/
 "lib/app.rb" = "def main\n  g = Alpha::Widget.new\n  g.hello\nend\n"
 "far/alpha.rb" = "module Alpha\n  class Widget\n    def initialize\n      @a = 1\n    end\n\n    def hello\n      1\n    end\n  end\nend\n"
 "lib/beta.rb" = "module Beta\n  class Widget\n    def initialize\n      @a = 2\n    end\n\n    def hello\n      2\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-153"
+kind = "call"
+title = "unscoped constant inside class << self, a nearer file has that name in another module"
+shape = "call:constant+no-parens"
+status = "supported"
+expect = ["lib/app.rb:main -> far/alpha.rb:build"]
+[case.files]
+"lib/app.rb" = "module Alpha\n  class User\n    class << self\n      def main\n        Widget.build\n      end\n    end\n  end\nend\n"
+"far/alpha.rb" = "module Alpha\n  class Widget\n    def self.build\n      1\n    end\n  end\nend\n"
+"lib/beta.rb" = "module Beta\n  class Widget\n    def self.build\n      2\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-154"
+kind = "call"
+title = "unscoped constant found through an included module, another module has a class of that name"
+shape = "call:constant+no-parens"
+status = "supported"
+expect = ["lib/app.rb:main -> far/alpha.rb:build"]
+[case.files]
+"lib/app.rb" = "class User\n  include Alpha\n\n  def main\n    Widget.build\n  end\nend\n"
+"far/alpha.rb" = "module Alpha\n  class Widget\n    def self.build\n      1\n    end\n  end\nend\n"
+"lib/beta.rb" = "module Beta\n  class Widget\n    def self.build\n      2\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-155"
+kind = "call"
+title = "unscoped constant with a top-level class of that name, a module has one nearer"
+shape = "call:constant+no-parens"
+status = "supported"
+expect = ["lib/app.rb:main -> far/top.rb:build"]
+[case.files]
+"lib/app.rb" = "def main\n  Widget.build\nend\n"
+"far/top.rb" = "class Widget\n  def self.build\n    3\n  end\nend\n"
+"lib/beta.rb" = "module Beta\n  class Widget\n    def self.build\n      2\n    end\n  end\nend\n"

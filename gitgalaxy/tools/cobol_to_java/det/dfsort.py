@@ -26,6 +26,13 @@ OMIT control statements", "OPTION control statement", "Using symbols for fields 
   which must be the next free byte (a gap or an overlap is refused). Applied after the sort / merge, to the record the
   INCLUDE / OMIT kept; the output record is as long as the items. Sort keys and conditions name INPUT positions.
 
+  An item `p,m,ZD,EDIT=(pattern)` (a ZD symbol field followed by EDIT=) edits the field's value: the pattern holds T
+  (significant digit) places and at most one decimal point; the digits of the value's magnitude are mapped to the
+  pattern's digit places, padded on the left with zeros or losing the leftmost digits when the pattern holds fewer, and
+  with no S in the pattern no sign is shown (SC23-6878, "OUTREC control statement", p,m,f,edit). The output item is as
+  long as the pattern. ASSUMED: the ZD data holds valid digits (IBM gives a 0C7 on an invalid one). A symbol field of
+  format ZD / PD with no EDIT= is the bytes p,m (the symbol's format types a comparison or conversion only).
+
 * INREC FIELDS=(...) (or BUILD=), a SORT or COPY: the same items as OUTREC, but applied to each record the INCLUDE /
   OMIT kept, BEFORE the sort: the sort keys, SUM FIELDS and OUTREC then name positions of the INREC record, which is as
   long as its items. Order of the statements' effect: INCLUDE / OMIT, INREC, SORT, SUM, OUTREC (SC23-6878, "Processing
@@ -83,6 +90,16 @@ class Fill:
 
 
 @dataclass(frozen=True)
+class Edit:
+    """A ZD field edited by a pattern of T digits and one decimal point (`p,m,ZD,EDIT=(TTT.TT)`), the digits of the
+    field's magnitude laid into the pattern's digit places (the sign is not shown: the pattern has no S)."""
+
+    pos: int  # 1-based
+    length: int  # the ZD field's digits
+    pattern: str
+
+
+@dataclass(frozen=True)
 class Cmp:
     left: Field
     op: str
@@ -103,9 +120,9 @@ class Control:
     cond: Cmp | Logic | None  # the records kept
     omit: bool  # cond names the records dropped (OMIT), not those kept (INCLUDE)
     equals: bool
-    outrec: tuple[Field | Const | Fill, ...] = ()  # the output record's items; empty: the record as it is
+    outrec: tuple[Field | Const | Fill | Edit, ...] = ()  # the output record's items; empty: the record as it is
     sum_fields: tuple[Field, ...] | None = None  # SUM FIELDS: None no SUM statement, () FIELDS=NONE
-    inrec: tuple[Field | Const | Fill, ...] = ()  # the record the sort works on, built before it; empty: as read
+    inrec: tuple[Field | Const | Fill | Edit, ...] = ()  # the record the sort works on, built before it; empty: as read
 
     @property
     def rebuilt(self) -> bool:
@@ -309,12 +326,12 @@ def _relation(left: Field, op: str, right: Field | Const) -> Cmp:
     return Cmp(left, op, right)
 
 
-def _build(stmt: str, operand: str, syms: dict[str, Field | Const]) -> tuple[Field | Const | Fill, ...]:
+def _build(stmt: str, operand: str, syms: dict[str, Field | Const]) -> tuple[Field | Const | Fill | Edit, ...]:
     """INREC / OUTREC FIELDS=(...): input fields, nX / nZ fills and constants, laid end to end."""
     if not (operand.startswith("(") and operand.endswith(")")):
         raise Refused(f"{stmt} FIELDS={operand}")
     tokens = [t.strip() for t in _split_top(operand[1:-1])]
-    items: list[Field | Const | Fill] = []
+    items: list[Field | Const | Fill | Edit] = []
     nxt, i = 1, 0  # the next free output byte
     while i < len(tokens):
         t = tokens[i]
@@ -323,14 +340,15 @@ def _build(stmt: str, operand: str, syms: dict[str, Field | Const]) -> tuple[Fie
             if int(at.group(1)) != nxt:
                 raise Refused(f"{stmt} position {at.group(1)}: with the next free byte at {nxt} (gaps and overlaps)")
             t = tokens[i] = at.group(2).strip()
-        fill = re.fullmatch(r"(\d+)([XZ])", t.upper())
+        fill = re.fullmatch(r"(\d*)([XZ])", t.upper())  # nX / nZ; a bare X or Z is one byte
         sym = syms.get(t.upper())
         lit = sym if isinstance(sym, Const) else (None if t.isdigit() or sym else _const(t))
-        item: Field | Const | Fill
+        item: Field | Const | Fill | Edit
         if fill:
-            if int(fill.group(1)) < 1:
+            count = int(fill.group(1) or 1)
+            if count < 1:
                 raise Refused(f"{stmt} {t}")
-            item = Fill(int(fill.group(1)), fill.group(2) == "Z")
+            item = Fill(count, fill.group(2) == "Z")
             i += 1
         elif lit is not None:
             if lit.kind == "N" or not lit.text:
@@ -339,18 +357,45 @@ def _build(stmt: str, operand: str, syms: dict[str, Field | Const]) -> tuple[Fie
             i += 1
         else:
             f, i = _field(tokens, i, syms, "CH", False)
+            explicit = ""
             if i < len(tokens) and tokens[i].upper() in FORMATS:  # p,m,f: a conversion unless CH / BI
-                if tokens[i].upper() not in ("CH", "BI"):
-                    raise Refused(f"{stmt} a {tokens[i].upper()} field (a format conversion)")
+                explicit, i = tokens[i].upper(), i + 1
+            if i < len(tokens) and tokens[i].upper().startswith("EDIT="):
+                item = _edit(stmt, f, explicit, tokens[i])
                 i += 1
-            if f.fmt not in ("CH", "BI"):
-                raise Refused(f"{stmt} a {f.fmt} field (a format conversion)")
-            item = Field(f.pos, f.length, "CH")
+            elif explicit not in ("", "CH", "BI"):
+                raise Refused(f"{stmt} a {explicit} field (a format conversion)")
+            else:
+                # a symbol's format (ZD, PD) only types the symbol for a comparison or conversion: without one
+                # the item is the bytes p,m (SC23-6878, "Using symbols for fields and constants")
+                item = Field(f.pos, f.length, "CH")
         items.append(item)
         nxt += _out_len(item)
     if not items:
         raise Refused(f"{stmt} without fields")
     return tuple(items)
+
+
+def _edit(stmt: str, f: Field, explicit: str, token: str) -> Edit:
+    """`p,m,ZD,EDIT=(pattern)` (SC23-6878, "OUTREC control statement", p,m,f,edit): only a ZD field and a pattern of T
+    (significant digit) places and at most one decimal point is modelled; I, S / SIGNS, other characters, Mn, EDxy,
+    LENGTH and the other formats are refused by name."""
+    fmt = explicit or f.fmt
+    if fmt != "ZD":
+        raise Refused(f"{stmt} EDIT of a {fmt or 'CH'} field (only ZD)")
+    m = re.fullmatch(r"EDIT=\(([^()']*)\)", token, re.IGNORECASE)
+    if (
+        not m
+        or not m.group(1).upper().replace(".", "").replace("T", "") == ""
+        or not 1 <= m.group(1).upper().count("T") <= 18
+    ):
+        raise Refused(f"{stmt} {token} (only a pattern of T digit places and one decimal point)")
+    pattern = m.group(1).upper()
+    if pattern.count(".") > 1 or pattern.startswith(".") or pattern.endswith("."):
+        raise Refused(f"{stmt} {token} (only a pattern of T digit places and one decimal point)")
+    if not 1 <= f.length <= 18:
+        raise Refused(f"{stmt} EDIT of a ZD field of {f.length} digits (1 to 18)")
+    return Edit(f.pos, f.length, pattern)
 
 
 def _sum(ops: dict[str, str], syms: dict[str, Field | Const]) -> tuple[Field, ...]:
@@ -382,7 +427,9 @@ def _sum(ops: dict[str, str], syms: dict[str, Field | Const]) -> tuple[Field, ..
     return tuple(out)
 
 
-def _out_len(item: Field | Const | Fill) -> int:
+def _out_len(item: Field | Const | Fill | Edit) -> int:
+    if isinstance(item, Edit):
+        return len(item.pattern)
     if isinstance(item, Field):
         return item.length
     if isinstance(item, Fill):
@@ -398,9 +445,9 @@ def parse(sysin: str, symnames: str = "") -> Control:
     cond: Cmp | Logic | None = None
     omit = False
     equals: bool | None = None
-    outrec: tuple[Field | Const | Fill, ...] = ()
+    outrec: tuple[Field | Const | Fill | Edit, ...] = ()
     sum_fields: tuple[Field, ...] | None = None
-    inrec: tuple[Field | Const | Fill, ...] = ()
+    inrec: tuple[Field | Const | Fill | Edit, ...] = ()
     for name, operands in _statements(sysin):
         ops = {}
         for op in _split_top(operands):
@@ -560,7 +607,7 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
     sr = "W-IN" if ctl.inrec else "W-REC"  # ... and where the program holds it
     for items, size, what in ((ctl.inrec, reclen, "INREC"), (ctl.outrec, slen, "OUTREC")):
         for it in items:
-            if isinstance(it, Field) and (it.pos < 1 or it.pos + it.length - 1 > size):
+            if isinstance(it, (Field, Edit)) and (it.pos < 1 or it.pos + it.length - 1 > size):
                 raise Refused(f"{what} a field at {it.pos} of {it.length} bytes, outside the {size}-byte record")
     if ctl.sum_fields is not None:
         _check_sum(ctl, slen)
@@ -697,6 +744,7 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
                 proc += ["            NOT AT END", *[f"                {x}" for x in put]]
             proc += ["        END-READ", "    END-PERFORM", f"    CLOSE {i}-FILE"]
         proc[-1] += "."
+    en = 0  # the edited fields' working-storage names
     for para, items, src, dst in (("BUILD-IN", ctl.inrec, "W-REC", "W-IN"),
                                   ("BUILD-OUT", ctl.outrec, "W-ACC" if summing else sr, "W-OUT")):  # fmt: skip
         if not items:
@@ -705,7 +753,24 @@ def cobol_program(ctl: Control, reclen: int, inputs: list[str], output: str = "S
         at = 1
         for item in items:
             n = _out_len(item)
-            if isinstance(item, Field):
+            if isinstance(item, Edit):  # the ZD field's magnitude (an unsigned move), its digits laid into the pattern
+                en += 1
+                digits = item.pattern.count("T")
+                data += [f"01  E{en}-X PIC X({item.length}).", f"01  E{en}-N REDEFINES E{en}-X PIC S9({item.length}).",
+                         f"01  E{en}-U PIC 9({digits})."]  # fmt: skip
+                proc += [f"    MOVE {src}({item.pos}:{item.length}) TO E{en}-X", f"    MOVE E{en}-N TO E{en}-U"]
+                # one MOVE per run of pattern characters
+                o = 0  # pattern characters placed so far
+                d = 0
+                for part in re.findall(r"T+|\.", item.pattern):
+                    w = len(part)
+                    if part == ".":
+                        proc.append(f"    MOVE '.' TO {dst}({at + o}:1)")
+                    else:
+                        proc.append(f"    MOVE E{en}-U({d + 1}:{w}) TO {dst}({at + o}:{w})")
+                        d += w
+                    o += w
+            elif isinstance(item, Field):
                 proc.append(f"    MOVE {src}({item.pos}:{item.length}) TO {dst}({at}:{n})")
             elif isinstance(item, Fill):
                 proc.append(f"    MOVE {'LOW-VALUES' if item.zero else 'SPACES'} TO {dst}({at}:{n})")

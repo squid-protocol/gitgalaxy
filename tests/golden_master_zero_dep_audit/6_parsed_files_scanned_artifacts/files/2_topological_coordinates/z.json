@@ -3336,7 +3336,7 @@
       "plaintext/ansible/requirements.txt": 4936.5
     },
     "plaintext/cpython/Lib/test/tokenizedata": {
-      "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": 4181.17
+      "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": 4181.75
     },
     "plaintext/cpython/Tools/unittestgui": {
       "plaintext/cpython/Tools/unittestgui/README.txt": -11000.92
@@ -4851,7 +4851,7 @@
       "typescript/excalibur_math/math_ray.ts": -10787.09
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 4081.75
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 4081.94
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 7826.7,

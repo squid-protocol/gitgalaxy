@@ -584,6 +584,8 @@ class BatchForge:
             dds = st.dds
             if self._sysin_member(st) is not None:
                 dds = [d for d in dds if d.get("dd") != "SYSIN"]
+            if self._sysin_member(st, "SYMNAMES") is not None:
+                dds = [d for d in dds if d.get("dd") != "SYMNAMES"]
             values = [st.program, ps.get("parm"), st.cond]
             # a defaulted `dsn` is the written `&name` (#10065): it is refused below, naming the default
             values += [d.get(k) for d in dds for k in ("dsn", "disp", "disp_normal", "disp_abnormal", "generation", "sysout")
@@ -606,6 +608,8 @@ class BatchForge:
         dds = st.dds
         if self._sysin_member(st) is not None:
             dds = [d for d in dds if d.get("dd") != "SYSIN"]
+        if self._sysin_member(st, "SYMNAMES") is not None:
+            dds = [d for d in dds if d.get("dd") != "SYMNAMES"]
         values = [("its PGM", st.program), ("its PARM", parm)]
         values += [(f"DD {d.get('dd')}", d.get(k)) for d in dds
                    for k in ("dsn", "disp", "disp_normal", "disp_abnormal", "generation", "sysout")]  # fmt: skip
@@ -817,12 +821,12 @@ class BatchForge:
         st.parm = None
         return None
 
-    def _sysin_member(self, st: Step) -> str | None:
+    def _sysin_member(self, st: Step, dd: str = "SYSIN") -> str | None:
         """#8886: the text of a SYSIN that is a member of a control-statement library the caller supplied
         (`estate["control_members"]`), matched on `LIB(MEMBER)` when the estate keyed it so, else on the member name; None when it is not one, or no text
         was supplied for that member (the step then stays refused by name). /* ... */ comment lines are IDCAMS comments."""
         for d in st.dds:
-            dsn = (d.get("dsn") or "") if d.get("dd") == "SYSIN" else ""
+            dsn = (d.get("dsn") or "") if d.get("dd") == dd else ""
             m = re.fullmatch(r"([^()]*)\(([A-Za-z0-9@#$]{1,8})\)", dsn)
             if not m:
                 continue
@@ -830,7 +834,8 @@ class BatchForge:
             # that library; a bare member key matches any library (the caller states there is one). #8886
             text = self.members.get(f"{m.group(1)}({m.group(2)})".upper(), self.members.get(m.group(2).upper()))
             if text is not None:
-                text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+                if dd == "SYSIN" and st.program not in DFSORT:  # IDCAMS comments; a DFSORT control member has none
+                    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
                 return "\n".join(ln for ln in text.splitlines() if ln.strip())
         return None
 
@@ -849,12 +854,19 @@ class BatchForge:
         for dd in ("SORTCNTL", "DFSPARM"):
             if self._deck(unit, ordinal, st, dd) or any(d.get("dd") == dd and d.get("kind") != "DUMMY" for d in st.dds):
                 return f"has a {dd} (control statements merged with its SYSIN, not read)"
-        if any(d.get("dd") in ("SYSIN", "SYMNAMES") and d.get("dsn") for d in st.dds):
-            return "has its control statements in a dataset (not read)"
+        decks: list[str] = []
+        for dd in ("SYSIN", "SYMNAMES"):
+            # a dataset DD is read only as a member of a library the caller supplied (#8009; the text the step names, as
+            # IDCAMS / IEBGENER SYSIN is, #8886); any other dataset is not in the repository
+            if any(d.get("dd") == dd and d.get("dsn") for d in st.dds):
+                member = self._sysin_member(st, dd)
+                if member is None:
+                    return "has its control statements in a dataset (not read)"
+                decks.append(member)
+            else:
+                decks.append("\n".join(self._deck(unit, ordinal, st, dd)))
         try:
-            ctl = dfsort.parse(
-                "\n".join(self._deck(unit, ordinal, st, "SYSIN")), "\n".join(self._deck(unit, ordinal, st, "SYMNAMES"))
-            )
+            ctl = dfsort.parse(*decks)
         except dfsort.Refused as e:
             return f"uses {e}, which the DFSORT model refuses"
         merge = ctl.verb == "MERGE"

@@ -512,22 +512,22 @@
   },
   "typescript": {
     "families": {
-      "fn:bare-name-call": 2,
-      "fn:computed-callee-call": 5,
+      "fn:bare-name-call": 1,
+      "fn:computed-callee-call": 4,
       "fn:computed-callee-call+generic": 1,
-      "fn:engine-attributes-to-another-function": 26,
+      "fn:engine-attributes-to-another-function": 23,
       "fn:receiver-qualified-call": 4,
       "fp:callback-attribution": 10,
       "fp:nested-named-function": 5,
       "fp:outside-ts-function": 6
     },
-    "fn": 38,
+    "fn": 33,
     "fp": 21,
     "matched_functions": 8473,
     "parse_failures": 0,
     "precision_pct": 99.9,
     "recall_pct": 99.9,
-    "tp": 27492
+    "tp": 27497
   },
   "zig": {
     "families": {

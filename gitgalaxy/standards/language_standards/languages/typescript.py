@@ -54,10 +54,95 @@ _READONLY_TYPE = re.compile(
 )
 
 
+# #10128 (C3): `new` makes what follows a constructor, so two spellings the call pattern cannot read are
+# rewritten to the plain `new Name(`: a type-argument list holding quotes or `|` (`new Promise<X['k']>(`,
+# `new Map<string, A | B>()`; a comparison needs no `new`), and a parenthesised cast (`new (NodeLinks as any)()`,
+# `new (<any>X)()`, `new (X!)()`). A paren holding a call (`new (getCls())()`) is a dynamic target and stays.
+_NAME_CHARS = rf"[{ID_START}$][{ID_CONTINUE}$]{{0,100}}"
+_NAME_PATH = rf"{_NAME_CHARS}(?:\.{_NAME_CHARS}){{0,6}}"
+_NEW_TARGET = re.compile(rf"\bnew[ \t\n]+(?:({_NAME_PATH})[ \t\n]*(<)|(\())")
+_CAST_INNER = re.compile(
+    rf"\A[ \t\n]*(?:<[^<>()]{{0,100}}>[ \t\n]*)?({_NAME_PATH})(?:!|[ \t\n]+(?:as|satisfies)[ \t\n][^()]{{0,200}})?[ \t\n]*\Z"
+)
+_NEW_SCAN_LIMIT = 300
+
+
+def _blank_span(text: str, start: int, end: int) -> str:
+    """`text` with [start, end) replaced by blanks, newlines and length kept."""
+    return text[:start] + "".join(c if c == "\n" else " " for c in text[start:end]) + text[end:]
+
+
+def _close_of_type_args(text: str, open_at: int) -> int:
+    """Index of the `>` closing the `<` at `open_at` (strings skipped, `=>` is no closer), or -1 within the limit."""
+    depth = 0
+    i = open_at
+    stop = min(len(text), open_at + _NEW_SCAN_LIMIT)
+    while i < stop:
+        c = text[i]
+        if c in "\"'`":
+            j = text.find(c, i + 1, stop)
+            if j < 0:
+                return -1
+            i = j
+        elif c == "<":
+            depth += 1
+        elif c == ">" and text[i - 1] != "=":
+            depth -= 1
+            if depth == 0:
+                return i
+        elif c in ";{}" or (c == "\n" and text[i + 1 : i + 2] == "\n"):
+            return -1
+        i += 1
+    return -1
+
+
+def _new_constructor_spellings(text: str) -> str:
+    """Rewrite `new X<...>(` and `new (X as T)(` so the call pattern reads `new X(`, keeping every length."""
+    if "new" not in text:
+        return text
+    pos = 0
+    while True:
+        m = _NEW_TARGET.search(text, pos)
+        if m is None:
+            return text
+        pos = m.end()
+        if m.group(2):  # `new Name<...>(`
+            close = _close_of_type_args(text, m.start(2))
+            if close < 0 or not text[close + 1 : close + 1 + _NEW_SCAN_LIMIT].lstrip().startswith("("):
+                continue
+            text = _blank_span(text, m.start(2), close + 1)
+            pos = close + 1
+            continue
+        depth = 0  # `new (` ... `)`
+        end = -1
+        for i in range(m.start(3), min(len(text), m.start(3) + _NEW_SCAN_LIMIT)):
+            c = text[i]
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+                if depth == 0:
+                    end = i
+                    break
+        if end < 0 or not text[end + 1 : end + 1 + _NEW_SCAN_LIMIT].lstrip().startswith("("):
+            continue
+        inner = _CAST_INNER.match(text[m.start(3) + 1 : end])
+        if inner is None:
+            continue
+        keep_from = m.start(3) + 1 + inner.start(1)
+        keep_to = m.start(3) + 1 + inner.end(1)
+        text = _blank_span(_blank_span(text, m.start(3), keep_from), keep_to, end + 1)
+        pos = end + 1
+
+
 def _ts_calls_out_pre_shield(text: str) -> str:
-    """`_calls_out_pre_shield`: blank a type-position `readonly` and a for-of `of`, keeping every length."""
+    """`_calls_out_pre_shield`: blank a type-position `readonly` and a for-of `of`, keeping every length.
+
+    Also reads a `new` constructor written with a quoted / union type-argument list or a cast (#10128, C3).
+    """
     text = _js_calls_out_pre_shield(text)
-    return _READONLY_TYPE.sub(lambda m: m.group(1) + " " * 8, text)
+    text = _READONLY_TYPE.sub(lambda m: m.group(1) + " " * 8, text)
+    return _new_constructor_spellings(text)
 
 
 DEFINITION: dict[str, Any] = {

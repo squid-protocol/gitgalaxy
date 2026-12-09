@@ -220456,7 +220456,12 @@
           "separated",
           "right"
         ],
-        "sequence@714": [],
+        "sequence@714": [
+          "isLeft",
+          "of",
+          "left",
+          "map"
+        ],
         "show@221": [
           "isLeft",
           "show"
@@ -220475,7 +220480,13 @@
           "Error",
           "String"
         ],
-        "traverse@687": [],
+        "traverse@687": [
+          "isLeft",
+          "of",
+          "left",
+          "map",
+          "f"
+        ],
         "traverseArray@1628": [
           "traverseReadonlyArrayWithIndex",
           "f"
@@ -220545,7 +220556,9 @@
           "apply",
           "concat"
         ],
-        "chainTaskOptionKW@408": [],
+        "chainTaskOptionKW@408": [
+          "flatMap"
+        ],
         "filter@758": [
           "pipe",
           "filter"

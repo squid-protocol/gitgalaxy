@@ -8087,7 +8087,7 @@
       "typescript/typescript_compiler/emitter.ts": "7065082d29af",
       "typescript/typescript_compiler/parser.ts": "63321881c541",
       "typescript/typescript_compiler/types.ts": "36fdba4645cf",
-      "typescript/vscode/async.ts": "05fff41adfb0",
+      "typescript/vscode/async.ts": "db752923dace",
       "typescript/vscode/codeEditorWidget.ts": "7a3200c29788",
       "typescript/vscode/eslint.config.js": "488ea75135bd",
       "typescript/vscode/extHost.api.impl.ts": "b441b46dc9d5",

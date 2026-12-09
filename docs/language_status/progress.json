@@ -1,5 +1,5 @@
 {
- "commit": "848231fa6",
+ "commit": "f79e284ed",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T22:44:36Z",
+  "as_of": "2026-12-09T22:52:22Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1148,9 +1148,9 @@
   },
   "eta": "28 days",
   "frontier": {
-   "closed": 160,
+   "closed": 161,
    "found_last_window": 8,
-   "open": 76,
+   "open": 75,
    "total": 236
   },
   "frontier_milestone": {
@@ -1161,8 +1161,8 @@
   },
   "infra": {
    "closed": 566,
-   "open": 39,
-   "total": 605
+   "open": 40,
+   "total": 606
   },
   "measured": true,
   "milestones": [
@@ -1447,9 +1447,9 @@
     "total": 0
    },
    {
-    "closed": 145,
+    "closed": 146,
     "number": 44,
-    "open": 22,
+    "open": 21,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
     "total": 167
    },
@@ -1463,9 +1463,9 @@
    {
     "closed": 174,
     "number": 46,
-    "open": 13,
+    "open": 14,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Languages, Dialects & Eras",
-    "total": 187
+    "total": 188
    }
   ],
   "sweep": {
@@ -1480,7 +1480,7 @@
    },
    "cobol": {
     "closed": 153,
-    "total": 161
+    "total": 162
    }
   },
   "window_days": 7

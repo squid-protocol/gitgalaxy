@@ -149,3 +149,8 @@ digits. The label is an HMAC-SHA256 of the name.
   site.
 
 Counts are the same as in the plain report.
+
+## Sharing and aggregating across estates
+
+To share an anonymised `gitgalaxy-assess/1` report and aggregate multiple estates into a demand-ranked backlog, see
+[`docs/readiness_feedback.md`](readiness_feedback.md) (`python -m gitgalaxy.tools.readiness.aggregate`).

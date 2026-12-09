@@ -1,5 +1,5 @@
 {
- "commit": "0a3a9aeca",
+ "commit": "c894b2bc2",
  "components": {
   "capabilities": {
    "groups": [
@@ -657,7 +657,7 @@
      "closed": 6,
      "closed_caught": 587,
      "closed_survived": 266,
-     "equivalent": 2183,
+     "equivalent": 2184,
      "l5": 6,
      "measured": 25,
      "mutants": 29964,
@@ -796,7 +796,7 @@
     "closed": 17,
     "closed_caught": 2870,
     "closed_survived": 1761,
-    "equivalent": 7228,
+    "equivalent": 7229,
     "l5": 17,
     "measured": 75,
     "mutants": 97079,
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T18:33:22Z",
+  "as_of": "2026-12-09T19:09:57Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1515,25 +1515,25 @@
     "estate": "example-health-apis",
     "issue": null,
     "kind": "open",
+    "level": "L3",
+    "program": "HCPRESTW",
+    "why": "15 of 24 branch outcomes run (62.5%); L4 needs all"
+   },
+   {
+    "estate": "example-health-apis",
+    "issue": null,
+    "kind": "open",
+    "level": "L3",
+    "program": "HCTRESTW",
+    "why": "15 of 24 branch outcomes run (62.5%); L4 needs all"
+   },
+   {
+    "estate": "example-health-apis",
+    "issue": null,
+    "kind": "open",
     "level": "L2",
     "program": "HCMRESTW",
-    "why": "9 of 12 paragraphs run; L3 needs all"
-   },
-   {
-    "estate": "example-health-apis",
-    "issue": null,
-    "kind": "open",
-    "level": "L2",
-    "program": "HCPRESTW",
-    "why": "9 of 12 paragraphs run; L3 needs all"
-   },
-   {
-    "estate": "example-health-apis",
-    "issue": null,
-    "kind": "open",
-    "level": "L2",
-    "program": "HCTRESTW",
-    "why": "9 of 12 paragraphs run; L3 needs all"
+    "why": "10 of 12 paragraphs run; L3 needs all"
    },
    {
     "estate": "example-health-apis",
@@ -2036,15 +2036,15 @@
     "levels": {
      "L0": 1,
      "L1": 0,
-     "L2": 3,
-     "L3": 0,
+     "L2": 1,
+     "L3": 2,
      "L4": 25,
      "L5": 0
     },
     "netted": {
      "infeasible_netted": 5,
      "practically_unreachable": 0,
-     "undefined_by_ibm": 5
+     "undefined_by_ibm": 9
     },
     "programs": 29,
     "size": {
@@ -2213,15 +2213,15 @@
    "levels": {
     "L0": 4,
     "L1": 0,
-    "L2": 3,
-    "L3": 0,
+    "L2": 1,
+    "L3": 2,
     "L4": 134,
     "L5": 17
    },
    "netted": {
     "infeasible_netted": 497,
     "practically_unreachable": 1,
-    "undefined_by_ibm": 10
+    "undefined_by_ibm": 14
    },
    "programs": 158,
    "reachable": 154,

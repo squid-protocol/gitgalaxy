@@ -3683,6 +3683,10 @@ def _java_declared_types(text: str) -> dict[str, str | None]:
     return found
 
 
+# #10128: a balanced-looking type-argument list: names, `.`, `,`, `[]`, `|`, `&`, `?`, one nesting level of `<..>`, then a
+# `(` (a generic call) or `=`/`)`/`;`/`,`/`.`. Anything else (a comparison `a < b, c > d`) is left to the comma rule.
+_TS_TYPE_ARGS_RE = re.compile(r"<(?:[\w$.,\s\[\]|&?]|<[\w$.,\s\[\]|&?]*>)*>(?=\s*[(=);,.\[])")
+
 # #8161: where a Java body opens: after a parameter list (`) {`, `) throws X {`), a lambda arrow, or `static {`
 _JAVA_BODY_OPEN = re.compile(r"(?:\)|->)\s*(?:throws\s+[\w.,\s<>]{1,300}?)?\{|\bstatic\s*\{")
 
@@ -10486,6 +10490,12 @@ class StructuralExtractor:
                 if depth == 0:
                     return pos
                 depth -= 1
+            elif ch == "<" and pos > body_idx and (safe_code[pos - 1].isalnum() or safe_code[pos - 1] in "_$"):
+                # #10128: a type-argument list (`f<A, B>(x)`) holds commas that do not end the body
+                m = _TS_TYPE_ARGS_RE.match(safe_code, pos, min(limit, pos + 300))
+                if m:
+                    pos = m.end()
+                    continue
             elif depth == 0 and ch in ",;":
                 return pos + 1 if ch == ";" else pos
             pos += 1
@@ -11586,7 +11596,14 @@ class StructuralExtractor:
                 if term_kind == "brace":
                     end_idx = self._find_balanced_end(safe_code, term_idx, opener, closer)
                 elif term_kind == "arrow":
-                    end_idx = self._ts_js_arrow_body_end(safe_code, term_idx + 2, next_match_start, opener, closer)
+                    # #10128: an anonymous `async () =>` match inside this body is not a declaration, so
+                    # it must not end the body; the next real match bounds it
+                    arrow_limit = next_match_start
+                    nxt = match_idx + 1
+                    while nxt < len(matches) and matches[nxt].group(matches[nxt].lastindex or 0).strip() == "async":
+                        nxt += 1
+                        arrow_limit = _js_match_start(matches[nxt], member_starts) if nxt < len(matches) else len(code)
+                    end_idx = self._ts_js_arrow_body_end(safe_code, term_idx + 2, arrow_limit, opener, closer)
                 elif term_kind == "semi":
                     end_idx = term_idx + 1
                 else:

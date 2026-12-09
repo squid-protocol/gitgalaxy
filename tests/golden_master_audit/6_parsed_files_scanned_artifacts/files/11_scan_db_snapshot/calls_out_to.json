@@ -220348,7 +220348,8 @@
           "isLeft",
           "right",
           "f",
-          "fromPredicate_"
+          "fromPredicate_",
+          "fromOption_"
         ],
         "filter@286": [
           "isLeft",
@@ -220363,7 +220364,10 @@
           "isLeft",
           "f"
         ],
-        "fromNullable@1363": [],
+        "fromNullable@1363": [
+          "left",
+          "right"
+        ],
         "fromNullableK@1421": [
           "fromNullable",
           "flow"
@@ -220419,7 +220423,10 @@
           "onLeft",
           "onRight"
         ],
-        "orElseW@1335": [],
+        "orElseW@1335": [
+          "isLeft",
+          "onLeft"
+        ],
         "parseJSON@1717": [
           "tryCatch",
           "parse"
@@ -220478,7 +220485,13 @@
           "isNonEmpty",
           "g"
         ],
-        "traverseReadonlyNonEmptyArrayWithIndex@1581": [],
+        "traverseReadonlyNonEmptyArrayWithIndex@1581": [
+          "f",
+          "head",
+          "isLeft",
+          "push",
+          "right"
+        ],
         "tryCatch@1393": [
           "right",
           "f",
@@ -220625,12 +220638,19 @@
           "traverseReadonlyNonEmptyArrayWithIndex",
           "map"
         ],
-        "traverseReadonlyNonEmptyArrayWithIndexSeq@1624": [],
+        "traverseReadonlyNonEmptyArrayWithIndexSeq@1624": [
+          "tail"
+        ],
         "traverseSeqArray@1702": [
           "traverseReadonlyArrayWithIndexSeq",
           "f"
         ],
-        "tryCatch@249": [],
+        "tryCatch@249": [
+          "f",
+          "then",
+          "left",
+          "onRejected"
+        ],
         "tryCatchK@265": [
           "tryCatch",
           "f"

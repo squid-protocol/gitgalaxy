@@ -359,8 +359,11 @@ CALLS_OUT_C_STYLE_GENERIC_NO_ANNOTATION = re.compile(
 # #10124: `run<T>?.()` is a call too. `run<T>!()` is none (TypeScript reads `(run < T) > !()`), so no `!` follows
 # the list. The outer `\s*` reads the blanks after `>`: a second run beside it would be quadratic.
 _TS_NEGATION_PREFIXES = "await|case|delete|do|else|in|instanceof|new|of|return|throw|typeof|void|yield"
+# #10128: a spaced type keyword before a parenthesised type (`readonly (A | B)[]`, `T extends (infer U)`, `x is (A | B)`,
+# `v satisfies (A)`) is never a callee; the unspaced `readonly(x)` and a member `o.is (x)` stay calls.
+_TS_TYPE_KEYWORDS = "readonly|extends|is|satisfies"
 CALLS_OUT_TYPESCRIPT = re.compile(
-    rf"(?<![\w$])(?!(?<!\.)(?:{_TS_NEGATION_PREFIXES})!)([{ID_START}$][{ID_CONTINUE}$]*)"  # #10124: `$` is a name character
+    rf"(?<![\w$])(?!(?<!\.)(?:(?:{_TS_NEGATION_PREFIXES})!|(?:{_TS_TYPE_KEYWORDS})[ \t]+\())([{ID_START}$][{ID_CONTINUE}$]*)"  # #10124: `$` is a name character
     r"!?(?:\s*\?\.)?"  # no `\s*` after `?.`: the final one reads it, two in a row are quadratic
     + r"(?:<(?:"
     + _GENERIC_ARG_CHAR

@@ -230,6 +230,16 @@ report, or inputs that cannot be read prove it again; a refuted baseline is neve
 baseline is the one a fresh proof of the same inputs would make. Not shared *between* cases: each case has its own port
 and report, so the sharing is across runs of one case, not across a batch's cases.
 
+**Compiled classes are not shared between cases either (2026-12-09, #8599).** `equivalence_java._javac_build` keeps
+classes only for a project whose every source, jar, option and JDK match (#10660). Two CBSA cases share 229 of 233
+sources, which suggests compiling that shared set once, but the set cannot be fixed by a path: the runtime
+(`det/cobolrt/**`) is not self-contained. Compiled alone against the pom's jars (JDK 17, `-proc:none`) its 56 sources
+fail with 57 `cannot find symbol` errors (`CicsSpec`, `CicsTask`, ... live in the generated main package), so a split by
+directory would compile against sources it left out. A sound split needs a dependency-closed set (a source's classes are
+a function of its own bytes only if everything it names is in the set, and constants and Lombok output flow through
+the names), which no check here proves. Not built, so no proof is loosened: the per-case javac (~10 s of a CICS case)
+stays.
+
 **The batch in-process runner reads the baseline's COBOL outputs (2026-12-02, #8599).** `_DirectContext.build` ran the
 baseline's COBOL again, once for the main run and once for every fault run, each a container with its own cobc and gcc
 compile, although the baseline had just left those outputs in its work directory. It now reads them

@@ -53,6 +53,9 @@ import graph_shapes  # noqa: E402
 OUT_DIR = REPO_ROOT / "docs" / "graph_shapes"
 SNAPSHOT = OUT_DIR / "pool_counts.json"
 MAX_BYTES = 2_000_000  # a larger file is generated or minified: skipped, and counted as skipped
+FILE_SECONDS = (
+    60  # a file the extractor needs longer for (a bundled or minified file under MAX_BYTES) is skipped, counted
+)
 GRAPHS = ("calls", "imports")
 STATUSES = ("supported", "partial", "gap", "out-of-contract", "untested")
 STATUS_LABEL = {
@@ -113,6 +116,10 @@ def _files(root: Path, suffixes: tuple[str, ...], skip: frozenset[str]) -> Itera
                 yield path
 
 
+class _SlowFileError(Exception):
+    """The extractor took longer than FILE_SECONDS on one file."""
+
+
 def mine_language(
     lang: str, roots: list[tuple[Path, str]], skip: frozenset[str] = frozenset(), marker: Path | None = None
 ) -> dict[str, Any]:
@@ -125,8 +132,14 @@ def mine_language(
     counts: Counter[str] = Counter()
     families: dict[str, Counter[str]] = defaultdict(Counter)
     repos: dict[str, set[str]] = defaultdict(set)
-    files = errors = skipped = 0
+    files = errors = skipped = slow = 0
     mark = marker.open("w", encoding="utf-8") if marker else None
+    import signal
+
+    def _too_slow(*_: object) -> None:
+        raise _SlowFileError
+
+    signal.signal(signal.SIGALRM, _too_slow)
     for root, label in roots:
         for path in _files(root, suffixes, miner.SKIP_DIRS):
             if str(path) in skip:
@@ -140,7 +153,14 @@ def mine_language(
                     mark.write(str(path))
                     mark.truncate()
                     mark.flush()
-                shapes = extract(path.read_bytes())
+                signal.setitimer(signal.ITIMER_REAL, FILE_SECONDS)
+                try:
+                    shapes = extract(path.read_bytes())
+                finally:
+                    signal.setitimer(signal.ITIMER_REAL, 0)
+            except _SlowFileError:  # 2026-12-09: one bundled Next.js file held JavaScript for over half an hour
+                slow += 1
+                continue
             except Exception:  # one unreadable or unparsable file must not end an hours-long run
                 errors += 1
                 continue
@@ -158,6 +178,7 @@ def mine_language(
         "errors": errors,
         "crashed": len(skip),
         "skipped_large": skipped,
+        "skipped_slow": slow,
         "shapes": {
             key: [n, len(repos[key]), families[key].most_common(1)[0][0]]
             for key, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))

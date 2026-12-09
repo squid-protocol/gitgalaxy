@@ -10,7 +10,7 @@
 
 import re
 
-from gitgalaxy.standards.language_standards.identifiers import ID_CONTINUE, ID_START
+from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START, SMALL
 
 # ------------------------------------------------------------------------------
 # 3. UNIVERSAL DOMAIN SENSORS (Applied to ALL languages)
@@ -752,11 +752,10 @@ CALLS_OUT_PHP = re.compile(
     r")"
 )
 
-# #10126: F# applies a function without parentheses. Only the forms whose syntax alone proves an application are
-# read beside `name(`: the right operand of `|>` / `||>` / `|||>`; the head of an expression before `<|`; and a
-# function WITH an argument after `do!` / `return!` / `yield!` / `match!` / `let!` / `use!` / `and!`. Plain
-# juxtaposition (`f a b`) is not read: `a b` alone does not say which name is applied. Group 1 is the last segment of
-# the callee, so detector.py treats it like CALLS_OUT_C_STYLE. Every repetition is bounded.
+# #10126: F# applies a function without parentheses. Beside `name(` this reads: the right operand of `|>` / `||>` /
+# `|||>`; the head of an expression before `<|`; a function WITH an argument after a bang keyword; and plain
+# juxtaposition (`f a b`), where `f` starts an expression and an argument follows it on the same line. Group 1 is the
+# last segment of the callee, so detector.py treats it like CALLS_OUT_C_STYLE. Every repetition is bounded.
 _FS_NAME = rf"(?!_(?![{ID_CONTINUE}']))[{ID_START}][{ID_CONTINUE}']{{0,127}}"
 _FS_QUAL = rf"(?:{_FS_NAME}\.){{0,8}}"
 _FS_END = rf"(?![{ID_CONTINUE}'.])"
@@ -770,12 +769,30 @@ _FS_BANG = (
 _FS_HEAD = r"(?:^|(?<=(?<![<>!])=)|(?<=[(\[;])|(?<=->)|(?<=\bthen)|(?<=\belse))[ \t]*"
 # An argument, not the keyword that closes the expression. `{` is left out: `return! task { .. }` is a builder.
 _FS_ARGUMENT = rf"""(?!(?:with|then|else|in|do|when|and|or)(?![{ID_CONTINUE}']))[{ID_CONTINUE}"'(\[@$]"""
+# Juxtaposition. Word operators and `of` / `to` follow a value, so they are never its argument.
+_FS_INFIX_WORD = rf"(?:as|of|to|downto|mod|land|lor|lxor|lsl|lsr|asr)(?![{ID_CONTINUE}'])"
+_FS_LITERAL = r"""["(\[0-9]|'[^'\n]{1,6}'|[$@]{1,2}["]"""
+# `@` and `$` are operators unless they open a string.
+_FS_ANY_ARGUMENT = rf"""(?!{_FS_INFIX_WORD}|[$@](?![$@]?"))(?={_FS_ARGUMENT})"""
+# A type (`int -> string list`) and a match arm without its bar (`Some x ->`) look like applications.
+_FS_NOT_TYPE_OR_PATTERN = (
+    rf"(?!(?:int|int64|string|bool|unit|obj|float|byte|char|decimal|exn|[{CAPITAL}][{ID_CONTINUE}']{{0,127}})"
+    rf"[ \t]+(?:list|option|seq|array|voption|ref)(?![{ID_CONTINUE}'(.]))"
+    rf"(?![{CAPITAL}][{ID_CONTINUE}']{{0,127}}[ \t]+[{SMALL}][{ID_CONTINUE}']{{0,127}}[ \t]*->)"
+)
+_FS_CALLEE = rf"{_FS_QUAL}{_FS_NOT_TYPE_OR_PATTERN}{_FS_NAME}{_FS_END}[ \t]+"
+# After `(`, `[` or `;` a capitalised name with a bare identifier is a pattern (`(Some x)`): it needs a literal.
+_FS_JUXTAPOSED = (
+    rf"(?:^|(?<=(?<![<>!])=)|(?<=->)|(?<=\bthen)|(?<=\belse))[ \t]*{_FS_CALLEE}{_FS_ANY_ARGUMENT}"
+    rf"|(?<=[(\[;])[ \t]*(?:{_FS_QUAL}(?=[{SMALL}]){_FS_CALLEE}{_FS_ANY_ARGUMENT}|{_FS_CALLEE}(?={_FS_LITERAL}))"
+)
 CALLS_OUT_FSHARP = re.compile(
     rf"(?=(?:{_FS_PIPE}|{_FS_BANG}|{_FS_HEAD})?{_FS_QUAL}({_FS_NAME}))"
     rf"(?:{_FS_PIPE}{_FS_QUAL}{_FS_NAME}{_FS_END}"
     rf"|{_FS_BANG}{_FS_QUAL}{_FS_NAME}{_FS_END}[ \t]+(?={_FS_ARGUMENT})"
     rf"|{_FS_HEAD}{_FS_QUAL}{_FS_NAME}{_FS_END}[ \t]*<\|{{1,3}}(?![{_FS_OP}])"
-    rf"|\b[{ID_START}][{ID_CONTINUE}]*\s*\()",
+    rf"|\b[{ID_START}][{ID_CONTINUE}]*\s*\("
+    rf"|{_FS_JUXTAPOSED})",
     re.M,
 )
 

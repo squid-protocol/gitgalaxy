@@ -1,5 +1,5 @@
 {
- "commit": "82be55cbf",
+ "commit": "4a921e4ba",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T15:38:12Z",
+  "as_of": "2026-12-09T15:43:17Z",
   "core": {
    "closed": 279,
    "open": 13,
@@ -1134,10 +1134,10 @@
    "opened": 9
   },
   "core_milestone": {
-   "closed": 136,
+   "closed": 133,
    "number": 28,
    "open": 0,
-   "total": 136
+   "total": 133
   },
   "epics": {
    "4890": "open",
@@ -1195,11 +1195,11 @@
     "total": 22
    },
    {
-    "closed": 70,
+    "closed": 64,
     "number": 6,
     "open": 0,
     "title": "Side Quests \ud83d\uddfa\ufe0f",
-    "total": 70
+    "total": 64
    },
    {
     "closed": 170,
@@ -1307,11 +1307,11 @@
     "total": 22
    },
    {
-    "closed": 19,
+    "closed": 15,
     "number": 24,
     "open": 0,
     "title": "Class Change \ud83d\udd04 \u2014 COBOL Becomes Java",
-    "total": 19
+    "total": 15
    },
    {
     "closed": 8,
@@ -1335,11 +1335,11 @@
     "total": 27
    },
    {
-    "closed": 303,
+    "closed": 299,
     "number": 28,
     "open": 0,
     "title": "Training Montage \ud83c\udfcb\ufe0f \u2014 Prepping to one-shot our 4th CICS to Java translation attempt",
-    "total": 303
+    "total": 299
    },
    {
     "closed": 4,
@@ -1447,25 +1447,25 @@
     "total": 0
    },
    {
-    "closed": 0,
+    "closed": 10,
     "number": 44,
-    "open": 7,
+    "open": 19,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
-    "total": 7
+    "total": 29
    },
    {
-    "closed": 12,
+    "closed": 17,
     "number": 45,
     "open": 2,
     "title": "Translator \ud83d\udd04 \u2014 COBOL \u2192 Java Code",
-    "total": 14
+    "total": 19
    },
    {
-    "closed": 45,
+    "closed": 48,
     "number": 46,
-    "open": 31,
+    "open": 19,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Dialects, Subsystems & Eras",
-    "total": 76
+    "total": 67
    }
   ],
   "sweep": {

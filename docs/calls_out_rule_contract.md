@@ -406,3 +406,5 @@ for each raw capture, the word before it. That preceding-word table is what sepa
 list and read by hand, because most list hits (`get`, `open`, `next`) are ordinary method names.
 
 A Ruby/Crystal `Const.new` (also `::Const.new`, `Const::new`) where no repository class or module carries the leaf constant (`Hash`, `Set`, `Struct`, `Net::HTTP`, an undefined name), or a local bound by it, is a library constructor and draws no edge, even when the repository defines some `new` method (#10123, CALL-RB-164, 165). A reopened or nested repository class of that name keeps its resolution (CALL-RB-159); a receiver that is not a constant (`x.new`) is unchanged.
+
+A Crystal generic receiver (`Box(Int32).new`, `::Box(T)::new`, `Hash(String, Array(Int32)).new`) is a type: its argument list is blanked before the scan (the language's `_calls_out_rewrite`), so the receiver reads as the constant `Box` and there is no call to `Box(`. `Box(Int32).new` constructs a repository `Box` like `Box.new`; `Hash(K, V).new` is a library constructor and draws no edge (#10123). Ruby is unchanged (`Foo(1).new` there is a method result).

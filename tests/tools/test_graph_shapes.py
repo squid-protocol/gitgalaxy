@@ -1595,7 +1595,63 @@ def test_groovy_load_words_that_load_nothing_have_no_import_shape():
     assert [k for k in _groovy_keys(source) if k.startswith("import:")] == []
 
 
+def _crystal_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.crystal_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_crystal_import_forms_have_their_own_shapes():
+    source = (
+        b'require "a"\nrequire "./b"\nrequire "./c/*"\nrequire "./d/**"\n'
+        b"class K\n  include M\n  extend N::O\n  include P(Int32)\nend\n"
+    )
+    assert _crystal_keys(source) == [
+        "import:require",
+        "import:require+relative",
+        "import:require+relative+star",
+        "import:require+relative+star",
+        "import:include",
+        "import:extend+scoped",
+        "import:include+generic",
+    ]
+
+
+def test_crystal_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"class K\n  def f(x)\n    a(1)\n    self.b(2)\n    P.c(3)\n    P::Q.d(4)\n    P.new(5)\n    @i.e(6)\n"
+        b"    x.each { |y| g(y) }\n    x.h\n    j(\n      1)\n    k 2\n  end\n  def m(a = n())\n  end\nend\n"
+    )
+    assert _crystal_keys(source) == [
+        "call:name",
+        "call:self",
+        "call:constant",
+        "call:constant+scoped",
+        "call:new",
+        "call:ivar",
+        "call:method+no-parens",
+        "call:name+in-block",
+        "call:method+no-parens",
+        "call:name+multiline",
+        "call:name",
+        "call:name+in-default",
+    ]
+
+
+def test_crystal_declarations_and_text_that_only_looks_like_a_call_have_no_shape():
+    source = (
+        b'class K\n  getter x : Int32\n  def initialize(@x)\n  end\nend\n# a(1)\ns = "b(2)"\n'
+        b"lib L\n  fun c : Int32\nend\n"
+    )
+    assert _crystal_keys(source) == []
+
+
+def test_crystal_load_words_that_load_nothing_have_no_import_shape():
+    source = b'requirement = 1\nx.require("a")\nrequire_it "b"\n# require "c"\ns = "require \\"d\\""\nrequire "#{e}"\n'
+    assert [k for k in _crystal_keys(source) if k.startswith("import:")] == []
+
+
 CALL_FIXTURES = {
+    "crystal": b"class K\n  def f(x)\n    a(1)\n    self.b(2)\n    P.c(3)\n    P.new(4)\n    x.each { |y| g(y) }\n    h(\n      5)\n  end\nend\n",
     "groovy": b"class K {\n  def f() {\n    a(1)\n    this.b(2)\n    P.c(3)\n    new D(4)\n    x.each { e(it) }\n    g(\n      5)\n  }\n}\n",
     "r": b"f <- function() {\n  a(1)\n  B::c(2)\n  x$d(3)\n  y |> e()\n  library(g)\n  h(\n    4)\n}\n",
     "fsharp": b"let f () =\n  a 1 2\n  B.c 2\n  3 |> d\n  new E(1)\n  g\n    4\n",
@@ -1715,6 +1771,10 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "crystal": (
+        b'require "a"\nrequire "./b"\nrequire "./c/*"\nrequire "./d/**"\nrequire "e/f"\n# require "g"\ns = "require \\"h\\""\n'
+        b"class K\n  include M\n  extend N::O\n  include P(Int32)\n  extend Q\n  def requirement\n  end\nend\n"
+    ),
     "groovy": (
         b'import a.B\nimport static a.C.d\nimport a.E as F\n// import a.G\ndef s = "import a.H"\n'
         b'evaluate(new File("j.groovy"))\nloadScript(new File("k.groovy"))\nrunScript(new File("l.groovy"))\n'
@@ -1981,6 +2041,7 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "using/using_statement",
             "a `using` statement or declaration disposes a resource, loads no file",
         ),
+        ("crystal", b"require = 1\n", "require/ERROR", "`require` is a name here, not a statement"),
         ("groovy", b"def load = 1\n", "load/unit", "`load` loads a file only as a statement with a literal path"),
         ("r", b"library <- 1\n", "library/binary_operator", "`library` is named, not called"),
         ("r", b"f(source = 2)\n", "source/argument", "`source` is named, not called"),
@@ -2078,6 +2139,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("crystal", b'# require "a"\ns = "require \\"b\\""\nrequirement = 1\n'),
         ("groovy", b"// import a.B\ns = \"load 'b.groovy'\"\nimporter = 1\n"),
         ("r", b'# library(a)\ns <- "source(b)"\nopened <- 1\n'),
         ("fsharp", b'// open A\n(* open B *)\nlet s = "open C"\nlet opened = 1\n'),

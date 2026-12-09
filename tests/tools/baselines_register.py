@@ -64,6 +64,7 @@ DESCRIBE = {
     "import_graph_corpus.json": "The repos and pins the import-graph and call-graph accuracy audits scan. Hand-edited input, not a result.",
     "llm_read_baseline_<lang>.json": "Engine graded against blind LLM readers' answer keys, for a language no parser can check (AGC, #9972). Hand-written record of one grading run; read by tests/tools/language_sheets.py.",
     "mypy_audit_baseline.json": f"Mypy findings carried as known debt (#430). {AUDIT}.",
+    "redos_recheck_baseline.json": "Regexes the ReDoS sweep carries as known failing (#10127); only shrinks. `python tests/tools/redos_recheck.py --sweep --write-baseline`.",
     "requirements-mypy.txt": "The exact install the mypy audit runs under (`pip install -r tests/requirements-mypy.txt`). Hand-edited input.",
     "ruff_audit_baseline.json": f"Ruff findings carried as known debt (#469); content-keyed (#3384). {AUDIT}.",
     "signal_contract_audit_baseline.json": "Signal-contract registry findings carried as debt. `python tests/signal_contract_audit.py --regenerate-baseline`.",

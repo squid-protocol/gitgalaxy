@@ -2252,6 +2252,16 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   no runtime or model change follows. The trigger is the harness's fixed clock (CBTRN02C stamps all 264 TRANFILE records
   with one processed timestamp); on z/OS the keys spread. S2 is now recorded per JCL job (`s2_job_proofs.py`), so the
   nightly proves POSTTRAN, INTCALC, TRANBKP, COMBTRAN and CREASTMT at S2 while TRANIDX stays unproven.
+  **ASSUMED IDC1646I outcome, opt-in (owner 2026-12-08, #10496).** A caller may state `assume={"IDC1646I"}` to
+  `det/idcams_model.py` / `cobolrt/job/Idcams.java`. Then, all **ASSUMED** and none of it IBM's statement: (a) of an
+  alternate key whose record overflows RECORDSIZE, the first `n = (max - 5 - AIXKL) / BCKL` pointers (4 for an ESDS
+  base) in the order the base holds the records are kept (TRANIDX: 19), and a read through the path sees only those;
+  (b) BLDINDEX ends with condition code 4 (a warning level picked by us; no manual text gives IDC1646I a code); (c)
+  where not even one pointer fits it is still refused. IBM's part is only that the record is created with the pointers
+  that fit. By default, and in forged Spring jobs, the step is refused as before. An assumed step is never proof: the
+  result names it (`assumed`), and `s2_job_proofs.py` records the case ASSUMED, lists its job in `assumed_jobs` and
+  credits that job from no case. **No job case opts in yet** (the job runner's `assume` key is the next slice of
+  #10496), so both cases above still stop by name.
 
 - **GDG generations across a job case (#8883, `tests/tools/equivalence_gdg.py`).** A job case declares `gdgs` (base, LIMIT,
   record length, existing generations beside the case); a step's `gdg_out` {DD: base} writes `(+1)`, catalogued when the step
@@ -2308,7 +2318,7 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   INDEXED without KEYS, no RECORDSIZE, a key outside the record (an alternate key outside the base's);
   a component name already in the catalog; NOUPGRADE; a RELATE or PATHENTRY not in the catalog, a path
   over anything but an alternate index; BLDINDEX by DD, of an empty base, a built index or an unrelated base, UNIQUEKEY over duplicate keys
-  (IDC1645I), a record over RECORDSIZE (IDC1646I); DELETE of an entry list, a present path or alternate index, or a base that has one;
+  (IDC1645I), a record over RECORDSIZE (IDC1646I; refused unless a caller opts into the ASSUMED outcome above); DELETE of an entry list, a present path or alternate index, or a base that has one;
   REPRO with any other parameter, of variable-length or zero records, onto a non-empty KSDS, onto itself, between record
   lengths, from a source out of key order into a KSDS, onto a path or an indexed base, through an unbuilt path, from or to an alternate index, a deleted cluster or a name that is
   not a cataloged cluster, onto a DD whose DISP does not allow it, a DD that is not a dataset of the step.

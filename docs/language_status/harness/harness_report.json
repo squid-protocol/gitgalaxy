@@ -1053,20 +1053,6 @@
   },
   {
    "corpus": "example-health-apis",
-   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
-   "case": "health-hcmrestw",
-   "status": "ran, coverage open",
-   "gaps": [
-    "coverage: live paragraphs no scenario runs"
-   ],
-   "reasons": {
-    "coverage: live paragraphs no scenario runs": "9/12 paragraphs"
-   },
-   "tests": 6,
-   "blocker": "coverage: live paragraphs no scenario runs"
-  },
-  {
-   "corpus": "example-health-apis",
    "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl",
    "case": "health-hcp1bi01",
    "status": "ran, coverage open",
@@ -1081,20 +1067,6 @@
   },
   {
    "corpus": "example-health-apis",
-   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
-   "case": "health-hcprestw",
-   "status": "ran, coverage open",
-   "gaps": [
-    "coverage: live paragraphs no scenario runs"
-   ],
-   "reasons": {
-    "coverage: live paragraphs no scenario runs": "9/12 paragraphs"
-   },
-   "tests": 6,
-   "blocker": "coverage: live paragraphs no scenario runs"
-  },
-  {
-   "corpus": "example-health-apis",
    "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
    "case": "health-hct1bi01",
    "status": "ran, coverage open",
@@ -1106,20 +1078,6 @@
    },
    "tests": 4,
    "blocker": "coverage: LINKed program HCITDB01 has live paragraphs no scenario runs"
-  },
-  {
-   "corpus": "example-health-apis",
-   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
-   "case": "health-hctrestw",
-   "status": "ran, coverage open",
-   "gaps": [
-    "coverage: live paragraphs no scenario runs"
-   ],
-   "reasons": {
-    "coverage: live paragraphs no scenario runs": "9/12 paragraphs"
-   },
-   "tests": 6,
-   "blocker": "coverage: live paragraphs no scenario runs"
   },
   {
    "corpus": "example-health-apis",
@@ -1233,6 +1191,24 @@
   },
   {
    "corpus": "example-health-apis",
+   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+   "case": "health-hcmrestw",
+   "status": "ran, coverage open",
+   "gaps": [
+    "coverage: LINKed program HCIMDB01 has live paragraphs no scenario runs",
+    "coverage: LINKed program HCM1BI01 has live paragraphs no scenario runs",
+    "coverage: live paragraphs no scenario runs"
+   ],
+   "reasons": {
+    "coverage: LINKed program HCIMDB01 has live paragraphs no scenario runs": "4/6 paragraphs",
+    "coverage: LINKed program HCM1BI01 has live paragraphs no scenario runs": "3/4 paragraphs",
+    "coverage: live paragraphs no scenario runs": "10/11 paragraphs"
+   },
+   "tests": 8,
+   "blocker": "coverage: live paragraphs no scenario runs"
+  },
+  {
+   "corpus": "example-health-apis",
    "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
    "case": "health-hcp1pl01",
    "status": "ran, coverage open",
@@ -1248,6 +1224,42 @@
    },
    "tests": 13,
    "blocker": "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs"
+  },
+  {
+   "corpus": "example-health-apis",
+   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
+   "case": "health-hcprestw",
+   "status": "ran, coverage open",
+   "gaps": [
+    "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs",
+    "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
+    "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs"
+   ],
+   "reasons": {
+    "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs": "3/4 paragraphs",
+    "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs": "3/4 paragraphs",
+    "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs": "3/4 paragraphs"
+   },
+   "tests": 9,
+   "blocker": "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs"
+  },
+  {
+   "corpus": "example-health-apis",
+   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
+   "case": "health-hctrestw",
+   "status": "ran, coverage open",
+   "gaps": [
+    "coverage: LINKed program HCITDB01 has live paragraphs no scenario runs",
+    "coverage: LINKed program HCT1BA01 has live paragraphs no scenario runs",
+    "coverage: LINKed program HCT1BI01 has live paragraphs no scenario runs"
+   ],
+   "reasons": {
+    "coverage: LINKed program HCITDB01 has live paragraphs no scenario runs": "3/4 paragraphs",
+    "coverage: LINKed program HCT1BA01 has live paragraphs no scenario runs": "2/3 paragraphs",
+    "coverage: LINKed program HCT1BI01 has live paragraphs no scenario runs": "3/4 paragraphs"
+   },
+   "tests": 9,
+   "blocker": "coverage: LINKed program HCITDB01 has live paragraphs no scenario runs"
   },
   {
    "corpus": "example-health-apis",
@@ -2576,7 +2588,10 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 6
+   "tests": 8,
+   "non_vsam": [
+    "db2"
+   ]
   },
   "health-hcp1ba01": {
    "generated": [],
@@ -2613,7 +2628,10 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 6
+   "tests": 9,
+   "non_vsam": [
+    "db2"
+   ]
   },
   "health-hct1ba01": {
    "generated": [],
@@ -2650,7 +2668,10 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 6
+   "tests": 9,
+   "non_vsam": [
+    "db2"
+   ]
   },
   "health-hcv1ba01": {
    "generated": [],
@@ -2795,26 +2816,6 @@
    "then_needs": {}
   },
   {
-   "gap": "coverage: live paragraphs no scenario runs",
-   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 4 programs: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl, base/src/lgapol01.cbl (cases: genapp-lgtestp1, health-hcmrestw, health-hcprestw, health-hctrestw).",
-   "programs": [
-    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
-    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
-    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
-    "base/src/lgapol01.cbl"
-   ],
-   "cases": [
-    "genapp-lgtestp1",
-    "health-hcmrestw",
-    "health-hcprestw",
-    "health-hctrestw"
-   ],
-   "programs_unlocked": 4,
-   "tests_unlocked": 33,
-   "programs_also_blocked": [],
-   "then_needs": {}
-  },
-  {
    "gap": "coverage: LINKed program DBCRFUN has live paragraphs no scenario runs",
    "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 1 program: src/base/cobol_src/BNK1CRA.cbl (cases: cbsa-bnk1cra).",
    "programs": [
@@ -2855,6 +2856,27 @@
     ],
     "src/base/cobol_src/BNK1DCS.cbl": [
      "coverage: LINKed program INQACCCU has live paragraphs no scenario runs"
+    ]
+   }
+  },
+  {
+   "gap": "coverage: live paragraphs no scenario runs",
+   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 2 programs: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl, base/src/lgapol01.cbl (cases: genapp-lgtestp1, health-hcmrestw).",
+   "programs": [
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+    "base/src/lgapol01.cbl"
+   ],
+   "cases": [
+    "genapp-lgtestp1",
+    "health-hcmrestw"
+   ],
+   "programs_unlocked": 1,
+   "tests_unlocked": 15,
+   "programs_also_blocked": [],
+   "then_needs": {
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl": [
+     "coverage: LINKed program HCIMDB01 has live paragraphs no scenario runs",
+     "coverage: LINKed program HCM1BI01 has live paragraphs no scenario runs"
     ]
    }
   },
@@ -3001,12 +3023,13 @@
   },
   {
    "gap": "coverage: LINKed program HCIPDB01 has live paragraphs no scenario runs",
-   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 6 programs: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl (cases: health-hcm1pl01, health-hcmapl01, health-hcp1bi01, health-hcp1pl01, health-hct1pl01, health-hcv1pl01).",
+   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 7 programs: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl (cases: health-hcm1pl01, health-hcmapl01, health-hcp1bi01, health-hcp1pl01, health-hcprestw, health-hct1pl01, health-hcv1pl01).",
    "programs": [
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCM1PL01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl"
    ],
@@ -3015,6 +3038,7 @@
     "health-hcmapl01",
     "health-hcp1bi01",
     "health-hcp1pl01",
+    "health-hcprestw",
     "health-hct1pl01",
     "health-hcv1pl01"
    ],
@@ -3027,6 +3051,10 @@
      "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs"
     ],
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl": [
+     "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
+     "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs"
+    ],
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl": [
      "coverage: LINKed program HCP1BA01 has live paragraphs no scenario runs",
      "coverage: LINKed program HCP1BI01 has live paragraphs no scenario runs"
     ],
@@ -3052,12 +3080,14 @@
   },
   {
    "gap": "coverage: LINKed program HCITDB01 has live paragraphs no scenario runs",
-   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 1 program: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl (cases: health-hct1bi01).",
+   "fix": "Add scenarios that reach the paragraphs / branches nothing runs in 2 programs: HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl, HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl (cases: health-hct1bi01, health-hctrestw).",
    "programs": [
-    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl"
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl"
    ],
    "cases": [
-    "health-hct1bi01"
+    "health-hct1bi01",
+    "health-hctrestw"
    ],
    "programs_unlocked": 1,
    "tests_unlocked": 4,
@@ -3065,7 +3095,12 @@
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl"
    ],
-   "then_needs": {}
+   "then_needs": {
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl": [
+     "coverage: LINKed program HCT1BA01 has live paragraphs no scenario runs",
+     "coverage: LINKed program HCT1BI01 has live paragraphs no scenario runs"
+    ]
+   }
   },
   {
    "gap": "coverage: LINKed program CRDTAGY1 has live paragraphs no scenario runs",
@@ -3119,7 +3154,7 @@
  "input_blockers": [
   {
    "cause": "db2",
-   "fix": "Provide DDL or sample rows for the Db2 tables (generated rows cover only some programs): 62 input(s) in carddemo-copaus1c, carddemo-copaus2c, carddemo-cotrtlic, carddemo-cotrtupc, cbsa-acctctrl, cbsa-bnk1cac, cbsa-bnk1cca, cbsa-bnk1ccs, cbsa-bnk1cra, cbsa-bnk1dac, cbsa-bnk1dcs, cbsa-bnk1tfn, cbsa-bnk1uac, cbsa-custctrl, cbsa-dbcrfun, cbsa-delacc, cbsa-inqacc, cbsa-inqacccu, cbsa-updacc, cbsa-xfrfun, genapp-lgacdb02, genapp-lgacus01, genapp-lgapdb01, genapp-lgdpdb01-generated, genapp-lgdpol01-generated, genapp-lgicdb01, genapp-lgicus01, genapp-lgipdb01, genapp-lgipol01, genapp-lgtestc1, genapp-lgtestp1, genapp-lgtestp2, genapp-lgtestp3, genapp-lgtestp4, genapp-lgucdb01-generated, genapp-lgucus01-generated, genapp-lgupdb01, genapp-lgupol01, health-hcapdb01, health-hcapdb02, health-hcatdb01, health-hcavdb01, health-hcimdb01, health-hcipdb01, health-hcitdb01, health-hcivdb01, health-hcm1bi01, health-hcm1pl01, health-hcmaba01, health-hcmadb01, health-hcmadb02, health-hcmapl01, health-hcp1ba01, health-hcp1bi01, health-hcp1pl01, health-hct1ba01, health-hct1bi01, health-hct1pl01, health-hcv1ba01, health-hcv1bi01, health-hcv1pl01, mortgage-cmort.",
+   "fix": "Provide DDL or sample rows for the Db2 tables (generated rows cover only some programs): 65 input(s) in carddemo-copaus1c, carddemo-copaus2c, carddemo-cotrtlic, carddemo-cotrtupc, cbsa-acctctrl, cbsa-bnk1cac, cbsa-bnk1cca, cbsa-bnk1ccs, cbsa-bnk1cra, cbsa-bnk1dac, cbsa-bnk1dcs, cbsa-bnk1tfn, cbsa-bnk1uac, cbsa-custctrl, cbsa-dbcrfun, cbsa-delacc, cbsa-inqacc, cbsa-inqacccu, cbsa-updacc, cbsa-xfrfun, genapp-lgacdb02, genapp-lgacus01, genapp-lgapdb01, genapp-lgdpdb01-generated, genapp-lgdpol01-generated, genapp-lgicdb01, genapp-lgicus01, genapp-lgipdb01, genapp-lgipol01, genapp-lgtestc1, genapp-lgtestp1, genapp-lgtestp2, genapp-lgtestp3, genapp-lgtestp4, genapp-lgucdb01-generated, genapp-lgucus01-generated, genapp-lgupdb01, genapp-lgupol01, health-hcapdb01, health-hcapdb02, health-hcatdb01, health-hcavdb01, health-hcimdb01, health-hcipdb01, health-hcitdb01, health-hcivdb01, health-hcm1bi01, health-hcm1pl01, health-hcmaba01, health-hcmadb01, health-hcmadb02, health-hcmapl01, health-hcmrestw, health-hcp1ba01, health-hcp1bi01, health-hcp1pl01, health-hcprestw, health-hct1ba01, health-hct1bi01, health-hct1pl01, health-hctrestw, health-hcv1ba01, health-hcv1bi01, health-hcv1pl01, mortgage-cmort.",
    "items": [
     "carddemo-copaus1c: case input",
     "carddemo-copaus2c: case input",
@@ -3173,12 +3208,15 @@
     "health-hcmadb01: case input",
     "health-hcmadb02: case input",
     "health-hcmapl01: case input",
+    "health-hcmrestw: case input",
     "health-hcp1ba01: case input",
     "health-hcp1bi01: case input",
     "health-hcp1pl01: case input",
+    "health-hcprestw: case input",
     "health-hct1ba01: case input",
     "health-hct1bi01: case input",
     "health-hct1pl01: case input",
+    "health-hctrestw: case input",
     "health-hcv1ba01: case input",
     "health-hcv1bi01: case input",
     "health-hcv1pl01: case input",
@@ -3237,12 +3275,15 @@
     "health-hcmadb01",
     "health-hcmadb02",
     "health-hcmapl01",
+    "health-hcmrestw",
     "health-hcp1ba01",
     "health-hcp1bi01",
     "health-hcp1pl01",
+    "health-hcprestw",
     "health-hct1ba01",
     "health-hct1bi01",
     "health-hct1pl01",
+    "health-hctrestw",
     "health-hcv1ba01",
     "health-hcv1bi01",
     "health-hcv1pl01",
@@ -3263,12 +3304,15 @@
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMADB02.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMAPL01.cbl",
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BA01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1BI01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCP1PL01.cbl",
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCPRESTW.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BA01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1BI01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCT1PL01.cbl",
+    "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCTRESTW.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BA01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1BI01.cbl",
     "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCV1PL01.cbl",
@@ -3317,7 +3361,7 @@
     "src/base/cobol_src/XFRFUN.cbl",
     "zBuilder/MortgageApplication/cobol/epscmort.cbl"
    ],
-   "tests_held": 1263
+   "tests_held": 1289
   },
   {
    "cause": "ims",

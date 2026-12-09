@@ -676,8 +676,8 @@ def encode_number(it: Item, value: Decimal) -> bytes:
 
 
 def decode_number(it: Item, data: bytes) -> Decimal | None:
-    """A zoned (sign overpunched, not separate) or packed item's value from its bytes; None when they are not a
-    valid number of the item (VALUE SPACES on a numeric item, low-values)."""
+    """A zoned (overpunched or sign-separate), packed, or binary item's value from its bytes; None when they are not
+    a valid number of the item (VALUE SPACES on a numeric item, low-values)."""
     scale = Decimal(10) ** it.scale
     if it.usage == "PACKED":
         h = data.hex().upper()
@@ -686,11 +686,24 @@ def decode_number(it: Item, data: bytes) -> Decimal | None:
             return None
         v = Decimal(int(digits)) / scale
         return -v if sign == "D" else v
-    if it.usage != "DISPLAY" or it.sign_separate:
+    if it.usage in ("BINARY", "COMP-5"):
+        if not data:
+            return None
+        order = comp5_order() if it.usage == "COMP-5" else "big"
+        return Decimal(int.from_bytes(data, order, signed=it.signed)) / scale
+    if it.usage != "DISPLAY":
         return None
     s = data.decode("latin-1")
     if not s:
         return None
+    if it.sign_separate:
+        if len(s) < 2:
+            return None
+        sign_ch, digits_s = (s[0], s[1:]) if it.sign_leading else (s[-1], s[:-1])
+        if sign_ch not in ("+", "-") or not digits_s.isdigit():
+            return None
+        v = Decimal(int(digits_s)) / scale
+        return -v if sign_ch == "-" else v
     negative = False
     at = 0 if it.sign_leading else len(s) - 1
     ch = s[at]

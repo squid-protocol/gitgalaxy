@@ -54,7 +54,7 @@ or signature. This is `unreferenced_by_name`'s corollary 3 seen from the calling
   same (#10124). Known misses: a unit holding a JSX closer, a tag after `)` or `new`, a same-line comment before
   the name or any comment after it, and a spaced `<T>` or `!`.
   `$` is a JS/TS name character (#10124): `$(`, `$$(`, `$a(`, `this.$emit(` and the zx tag `` $`ls` `` call the
-  whole name, and `foo$bar(` calls `foo$bar`, never `bar`. Known miss: `const $ = (x) => x` draws no unit.
+  whole name, and `foo$bar(` calls `foo$bar`, never `bar`. `$.each(a, function() {` is no unit and `$.fn.x = function` is; `$.ajax(` calls `ajax`, `jQuery(x)` calls `jQuery` (examined, in contract, #10124). Known miss: `const $ = (x) => x` draws no unit.
 
 **C2 · Keywords are never calls; built-ins are.** A control-flow, declaration or operator
 keyword followed by `(` is not a call: `if (`, `foreach (`, `elseif(`, `returns (`,

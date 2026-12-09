@@ -878,3 +878,109 @@ def test_the_singleton_scope_survives_a_delta_scan(tmp_path):
     cache = StateRehydrator(db).load_state("R")["ram_cache"]
     sites, _ = resolve_calls([{**node, "path": path, "lang_id": "ruby"} for path, node in cache.items()])
     assert {(s["src_name"], s["dst_path"]) for s in sites if s["dst_name"]} == want
+
+
+# #10123: a path declared in two files (a reopened class), and a method only an ancestor defines.
+
+BASE = "class Base\n  def self.build\n    1\n  end\n\n  def hello\n    1\n  end\nend\n"
+REOPEN = "module Alpha\n  class Widget\n    def self.build\n      1\n    end\n\n    def hello\n      1\n    end\n  end\nend\n"
+FAR = "module Beta\n  class Widget\n    def initialize\n      @a = 2\n    end\n\n    def self.build\n      2\n    end\n\n    def hello\n      2\n    end\n  end\nend\n"
+PLAIN_WIDGET = "module Alpha\n  class Widget\n  end\nend\n"
+
+
+def _reopened(call: str, lang: str, **files: str) -> set[str]:
+    ext = {"ruby": "rb", "crystal": "cr"}[lang]
+    base = {"z/app": _go(call), "z/b": FAR}
+    base.update(files)
+    return {t for c, t in _edges({f"{p}.{ext}": code for p, code in base.items()}, lang) if c == "go"}
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+@pytest.mark.parametrize("call, name", FORMS, ids=FORM_IDS)
+def test_a_class_reopened_in_two_files_is_reached_in_the_file_that_has_the_method(lang, ext, call, name):
+    found = _reopened(call, lang, **{"a/a": _scoped("Alpha", ""), "a/more": REOPEN})
+    assert found and all(t.startswith("a/") for t in found), found
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+def test_new_on_a_reopened_class_reaches_the_one_initialize(lang, ext):
+    found = _reopened("Widget.new", lang, **{"a/a": PLAIN_WIDGET, "a/more": ALPHA})
+    assert found == {f"a/more.{ext}:initialize"}
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+def test_new_on_a_reopened_class_without_initialize_is_the_class(lang, ext):
+    found = _reopened("Widget.new", lang, **{"a/a": PLAIN_WIDGET, "a/more": PLAIN_WIDGET})
+    assert len(found) == 1 and next(iter(found)).startswith("a/")
+
+
+def test_two_initializes_across_the_reopening_files_pick_none():
+    assert not _reopened("Widget.new", "ruby", **{"a/a": ALPHA, "a/more": ALPHA})
+
+
+def test_a_reopening_file_with_two_classes_of_the_leaf_picks_none():
+    twice = ALPHA + _nested("Gamma")
+    assert not _reopened("Widget.new", "ruby", **{"a/a": ALPHA, "a/more": twice})
+
+
+def test_a_reopened_class_with_its_own_new_is_left_alone():
+    own = _nested("Alpha", "    def self.new\n      1\n    end\n")
+    assert not {
+        t for t in _reopened("Widget.new", "ruby", **{"a/a": ALPHA, "a/more": own}) if t.endswith(":initialize")
+    }
+
+
+def _heir(head: str = "class Widget < Base") -> str:
+    return _nested("Alpha").replace("class Widget", head)
+
+
+INHERITED = [("Widget.build", "build"), ("Widget::build", "build"), ("Widget.new.hello", "hello")]
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+@pytest.mark.parametrize("call, name", INHERITED, ids=["constant", "colons", "chained"])
+def test_a_method_only_the_superclass_defines_is_reached(lang, ext, call, name):
+    found = _reopened(call, lang, **{"a/a": _heir(), "m/base": BASE})
+    assert f"m/base.{ext}:{name}" in found and not any(t.startswith("z/") for t in found), found
+
+
+def test_a_method_reached_through_a_mixin_and_a_mixin_of_a_mixin():
+    mixin = "module Helpers\n  include Tools\nend\n"
+    tools = "module Tools\n  def hello\n    1\n  end\nend\n"
+    alpha = _nested("Alpha").replace("class Widget\n", "class Widget\n    include Helpers\n")
+    found = _reopened("Widget.new.hello", "ruby", **{"a/a": alpha, "m/helpers": mixin, "m/tools": tools})
+    assert found == {"a/a.rb:initialize", "m/tools.rb:hello"}
+
+
+def test_the_class_s_own_method_beats_its_ancestor_s():
+    alpha = _heir().replace("    def initialize", "    def self.build\n      3\n    end\n\n    def initialize")
+    assert _reopened("Widget.build", "ruby", **{"a/a": alpha, "m/base": BASE}) == {"a/a.rb:build"}
+
+
+def test_the_other_class_s_bases_are_not_borrowed():
+    beta = FAR.replace("class Widget", "class Widget < Base")
+    found = _reopened("Widget.build", "ruby", **{"a/a": _nested("Alpha"), "z/b": beta, "m/base": BASE})
+    assert not found
+
+
+def test_an_ancestor_that_two_paths_share_picks_none():
+    other = "module Other\n  class Base\n    def self.build\n      9\n    end\n  end\nend\n"
+    assert not _reopened("Widget.build", "ruby", **{"a/a": _heir(), "m/base": BASE, "m/other": other})
+
+
+def test_the_reopened_and_inherited_edges_survive_a_delta_scan(tmp_path):
+    app = _go("Widget.new") + _go("Widget.build", head="module Alpha\n  class Other\n").replace("def go", "def inh")
+    files = {"z/app.rb": app, "a/a.rb": PLAIN_WIDGET, "a/more.rb": _heir().replace("Base", "Base"), "m/base.rb": BASE}
+    files["z/b.rb"] = FAR
+    parsed = _parse(files)
+    sites, stats = resolve_calls(parsed)
+    want = {(s["src_name"], s["dst_path"], s["dst_name"]) for s in sites if s["dst_name"] and s["src_name"] == "go"}
+    assert want
+    session = {"target": "R", "git_audit": {"commit_hash": "c10123d", "latest_commit_date": "2026-12-09T00:00:00Z"}}
+    db = str(tmp_path / "s.db")
+    RecordKeeper().record_mission(parsed, [], {}, session, db, fcall_sites=sites, call_resolution=stats)
+    cache = StateRehydrator(db).load_state("R")["ram_cache"]
+    sites, _ = resolve_calls([{**node, "path": path, "lang_id": "ruby"} for path, node in cache.items()])
+    assert {
+        (s["src_name"], s["dst_path"], s["dst_name"]) for s in sites if s["dst_name"] and s["src_name"] == "go"
+    } == want

@@ -88,13 +88,16 @@ def test_a_link_runs_a_new_level_on_the_callers_own_commarea():
     reference) and GGCLRET pops the level, where an abend exit up here can take over; a failed LINK goes
     through the condition handling."""
     got = ec.translate_command("LINK PROGRAM('CASUB') COMMAREA(WS-CA100) LENGTH(100)", ["MAIN-ABEND"])
-    assert got[:5] == ["MOVE 'CASUB' TO GG-NAME1", "MOVE 100 TO GG-LEN", "MOVE 1 TO GG-ITEM",
+    assert got[:6] == ["MOVE 'CASUB' TO GG-NAME1", "MOVE 100 TO GG-LEN", "MOVE 1 TO GG-ITEM", "MOVE 0 TO GG-NUM",
                        "MOVE SPACES TO GG-FLAGS", "CALL 'GGCLINK' USING GG-CICS"]  # fmt: skip
-    assert got[12:19] == ["IF GG-RESP = 0", "    CALL 'GGCRUN' USING WS-CA100", "    CALL 'GGCLRET' USING GG-CICS",
+    assert got[13:20] == ["IF GG-RESP = 0", "    CALL 'GGCRUN' USING WS-CA100", "    CALL 'GGCLRET' USING GG-CICS",
                          "    GO TO", "        MAIN-ABEND", "        DEPENDING ON GG-GOTO", "    IF GG-GOTO < 0"]  # fmt: skip
     assert "    CALL 'GGCCOND' USING GG-CICS" in got  # PGMIDERR without RESP: the default action
     bare = ec.translate_command("LINK PROGRAM(WS-PGM) RESP(WS-R)")
-    assert bare[1:3] == ["MOVE 0 TO GG-LEN", "MOVE 0 TO GG-ITEM"] and "    CALL 'GGCRUN' USING GG-FLAGS" in bare
+    assert (
+        bare[1:4] == ["MOVE 0 TO GG-LEN", "MOVE 0 TO GG-ITEM", "MOVE 0 TO GG-NUM"]
+        and "    CALL 'GGCRUN' USING GG-FLAGS" in bare
+    )
     assert ec.translate_command("LINK PROGRAM('X') COMMAREA(CA)")[1] == "MOVE LENGTH OF CA TO GG-LEN"
 
 
@@ -240,8 +243,8 @@ def test_channels_and_containers_become_stub_calls():
         "CALL 'GGCDELC' USING GG-CICS",
     ]
     link = ec.translate_command("LINK PROGRAM('SUB') CHANNEL(WS-CH)")
-    assert link[:6] == ["MOVE 'SUB' TO GG-NAME1", "MOVE 0 TO GG-LEN", "MOVE 0 TO GG-ITEM", "MOVE 'CHANNEL' TO GG-FLAGS",
-                        "MOVE WS-CH TO GG-CHAN", "CALL 'GGCLINK' USING GG-CICS"]  # fmt: skip
+    assert link[:7] == ["MOVE 'SUB' TO GG-NAME1", "MOVE 0 TO GG-LEN", "MOVE 0 TO GG-ITEM", "MOVE 0 TO GG-NUM",
+                        "MOVE 'CHANNEL' TO GG-FLAGS", "MOVE WS-CH TO GG-CHAN", "CALL 'GGCLINK' USING GG-CICS"]  # fmt: skip
     xctl = ec.translate_command("XCTL PROGRAM('XB') CHANNEL(WS-CH)")
     assert xctl[2:5] == ["MOVE 'CHANNEL' TO GG-FLAGS", "MOVE WS-CH TO GG-CHAN", "CALL 'GGCXCTL' USING GG-CICS"]
     assert ec.translate_command("ASSIGN CHANNEL(WS-CUR)")[:2] == ["CALL 'GGCASCH' USING GG-CICS",
@@ -912,3 +915,30 @@ def test_pcimmb_states_a_caller_area_shorter_equal_and_longer_than_its_layout():
                       .read_text(encoding="utf-8"))  # fmt: skip
     lengths = {len(bytes.fromhex(s["commarea_hex"])) for s in case["scenarios"] if s.get("commarea_hex")}
     assert {1, 2, 5, 8, 15, 120} <= lengths
+
+
+_OVERREAD_PROGRAM = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 AREA-1.
+          03 A-COUNT PIC 99 COMP-3.
+          03 A-ROW OCCURS 0 TO 5 TIMES DEPENDING ON A-COUNT.
+             05 A-ID PIC X(10).
+       01 AREA-2 PIC X(7).
+       PROCEDURE DIVISION.
+           EXEC CICS LINK PROGRAM('Q') COMMAREA(AREA-1) LENGTH(500)
+           END-EXEC.
+           EXEC CICS LINK PROGRAM('Q') COMMAREA(AREA-2) END-EXEC.
+           GOBACK.
+"""
+
+
+def test_a_link_passes_its_commarea_items_static_size_to_the_stub() -> None:
+    """#9631 (X80): an ODO table counts at its maximum (not LENGTH OF's current size), so the stub can stop the event's
+    bytes at the item's end when LENGTH runs past it."""
+    bodies = [b[3] for b in ec._exec_blocks(_OVERREAD_PROGRAM.splitlines())]
+    assert ec._link_item_bytes(_OVERREAD_PROGRAM, bodies, []) == {"AREA-1": 2 + 5 * 10, "AREA-2": 7}
+    text, _ = ec.translate(_OVERREAD_PROGRAM)
+    assert "MOVE 52 TO GG-NUM" in text
+    assert "MOVE 7 TO GG-NUM" in text

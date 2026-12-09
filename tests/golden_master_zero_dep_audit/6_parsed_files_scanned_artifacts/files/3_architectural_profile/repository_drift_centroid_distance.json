@@ -1281,7 +1281,7 @@
       "crystal/kemal_framework/kemal_base_log_handler.cr": 6.162,
       "crystal/kemal_framework/kemal_cli.cr": 8.415,
       "crystal/kemal_framework/kemal_config.cr": 7.55,
-      "crystal/kemal_framework/kemal_dsl.cr": 9.265,
+      "crystal/kemal_framework/kemal_dsl.cr": 9.431,
       "crystal/kemal_framework/kemal_event_stream.cr": 7.911,
       "crystal/kemal_framework/kemal_exception_handler.cr": 7.539,
       "crystal/kemal_framework/kemal_ext_context.cr": 6.21,

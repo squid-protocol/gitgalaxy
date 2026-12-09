@@ -1366,6 +1366,7 @@
       ],
       "crystal/kemal_framework/kemal_dsl.cr": [
         "fcall:crystal/crystal_stdlib_http/request.cr",
+        "fcall:crystal/crystal_stdlib_http/server_context.cr",
         "fcall:crystal/kemal_framework/kemal_config.cr",
         "fcall:crystal/kemal_framework/kemal_event_stream.cr",
         "fcall:crystal/kemal_framework/kemal_ext_response.cr",

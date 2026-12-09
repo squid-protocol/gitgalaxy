@@ -354,3 +354,62 @@ def test_a_class_word_that_opens_no_body_does_not_reach_a_later_block(lang, code
 
 def test_unclosed_class_headers_stay_linear():
     assert_scales_linearly(lambda n: _ts_js_keyword_methods("class A<( if(a) {} " * n, "typescript"), 500, 4000)
+
+
+# #10124: the file-level `args` count holds the keyword-named method headers too
+def _args(lang: str, code: str) -> int:
+    return StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(code, "")["equations"]["args"]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("keyword", KEYWORDS)
+@pytest.mark.parametrize(
+    "body",
+    [
+        "  {k}(a, b) {{\n    return a;\n  }}\n",
+        "  go(a) {{\n  }}\n  {k}(a, b) {{\n  }}\n",
+        "  static async {k}(a, b) {{\n  }}\n",
+        "  @log() {k}(a, b) {{\n  }}\n",
+    ],
+)
+def test_file_args_counts_a_keyword_method(lang, keyword, body):
+    code = "class A {\n" + body.format(k=keyword) + "}\n"
+    assert _args(lang, code) == _scan(lang, code)[1] == len(_names(lang, code))
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_file_args_counts_a_one_line_class_and_does_not_double_count(lang):
+    assert _args(lang, "class A { if(a) { return a; } while(a) {} }\n") == 2
+    assert _args(lang, "class A {\n  with(a) {}\n  get(a) {}\n}\n") == 2
+
+
+@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize(
+    "code",
+    [
+        "function go(a) {\n  if (a) {\n  }\n  while (a) {\n  }\n}\n",
+        "class A {\n  static {\n    if (x) {\n    }\n  }\n}\n",
+        "class A {\n  go() {\n    return 'if(a) {}';\n  }\n}\n",
+    ],
+)
+def test_file_args_ignores_statements(lang, code):
+    assert _args(lang, code) == _scan(lang, code)[1]
+
+
+# #10124: the file-level `args` count agrees with the unit list on the shapes the sibling slices fixed
+_ARGS_SIBLING_SHAPES = [
+    ("javascript", "const o = {\n  if(a, b) {},\n  go(a) {}\n};\n", 2),
+    ("typescript", "const o = {\n  if(a, b) {},\n  go(a) {}\n};\n", 2),
+    ("typescript", "interface I {\n  if(a: number, b: number): void;\n  go(a): void;\n}\n", 2),
+    ("typescript", "type T = {\n  while(a: number): void;\n};\n", 1),
+    ("javascript", "class A extends B<{ x: 1 }> {\n  if(a, b) {}\n}\n", 1),
+    ("typescript", "class A extends B<{ x: 1 }> {\n  if(a, b) {}\n}\n", 1),
+    ("typescript", "class A {\n  if(a, b): (x: number) => void {}\n}\n", 1),
+    ("javascript", "class A {\n  @d() if(a, b) {}\n}\n", 1),
+    ("typescript", "class A {\n  @d() if(a, b) {}\n}\n", 1),
+]
+
+
+@pytest.mark.parametrize(("lang", "code", "expected"), _ARGS_SIBLING_SHAPES)
+def test_file_args_agrees_with_units_on_sibling_shapes(lang, code, expected):
+    assert _args(lang, code) == _scan(lang, code)[1] == expected

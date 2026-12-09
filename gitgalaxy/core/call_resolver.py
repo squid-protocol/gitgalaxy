@@ -1567,6 +1567,9 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
                 continue
             bases = [n for b in cls.get("inheritance", []) or [] for n in _parent_names(b)]
             parents.setdefault((group, _key(name, lang)), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
+            # #10123: the bases this one class declares, for same-named classes whose leaf rows merge above
+            own = f"@{f.get('path')}|{cls.get('qualified_name') or name}"
+            parents.setdefault((group, own), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
     return parents
 
 
@@ -1712,20 +1715,22 @@ def _path_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: str,
     bucket = index.get((group, "::" + leaf))
     defs = bucket.defs if bucket else []
     found = [d for d in defs if d.name == path or d.name.endswith("::" + path)]
-    if len(found) != 1 or found[0].name != path or not _one_file_class(index, group, found[0], defs, lang):
+    if not found or any(d.name != path for d in found) or not _one_file_class(index, group, found, defs, lang):
         return None
     return path
 
 
 def _one_file_class(
-    index: dict[tuple[str, str], "_Bucket"], group: str, cls: _Definition, defs: list[_Definition], lang: str
+    index: dict[tuple[str, str], "_Bucket"], group: str, found: list[_Definition], defs: list[_Definition], lang: str
 ) -> bool:
-    """#10123: True when `cls` is the only class of its leaf (`defs`) in its file and has no `new` of its own."""
-    if sum(d.path == cls.path for d in defs) != 1:
+    """#10123: True when `found` (one class path, in one file or reopened in several) is the only class of its leaf
+    (`defs`) in each of its files and has no `new` of its own."""
+    mine = {d.path for d in found}
+    if any(sum(d.path == p for d in defs) != 1 for p in mine):
         return False
     news = index.get((group, _key("new", lang)))
-    elsewhere = {d.path for d in defs} - {cls.path}
-    own_new = SINGLETON_NEW_SHAPE + _leaf(cls.name)[0]
+    elsewhere = {d.path for d in defs} - mine
+    own_new = SINGLETON_NEW_SHAPE + _leaf(found[0].name)[0]
     return news is None or not any(d.shape == own_new and d.path not in elsewhere for d in news.defs)
 
 
@@ -1804,7 +1809,7 @@ def _lexical_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: s
     if not path:
         return path
     found = [d for d in defs if d.name == path]
-    if len(found) != 1 or not _one_file_class(index, group, found[0], defs, cref.lang):
+    if not found or not _one_file_class(index, group, found, defs, cref.lang):
         return ""
     return path if "::" in path else "^::" + path
 
@@ -1846,6 +1851,36 @@ def _scope_path(
     return None
 
 
+def _inherited_hits(
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    bucket: "_Bucket",
+    caller: "_File",
+    defs: list[_Definition],
+    path: str,
+    parents: _Parents,
+) -> list[_Definition]:
+    """#10123: the method of the nearest ancestor of class `path` that defines it, for a class that does not.
+
+    Only the bases `path` itself declares are followed (mixins in lookup order, then the superclass). An ancestor
+    whose leaf names classes in two paths, or two classes in one file, cannot be told apart: it ends the search.
+    """
+    lang = caller.lang
+    found: dict[str, None] = {}
+    for d in defs:
+        if d.name == path:
+            for base in parents.get((group, f"@{d.path}|{path}"), {}):
+                found.update(dict.fromkeys(_lineage(base, group, lang, parents)))
+    for anc in found:
+        classes = (index.get((group, "::" + _leaf(anc)[0])) or _Bucket()).defs
+        if len({d.name for d in classes}) > 1 or len({d.path for d in classes}) != len(classes):
+            return []
+        hits = bucket.by_owner.get(anc, [])
+        if hits:
+            return list(hits)
+    return []
+
+
 def _scoped_member(
     index: dict[tuple[str, str], "_Bucket"],
     group: str,
@@ -1853,6 +1888,7 @@ def _scoped_member(
     caller: "_File",
     receiver: str,
     cref: _Cref | None,
+    parents: _Parents,
 ) -> tuple[bool, _Definition | None] | None:
     """#10123: the method a message reaches when its receiver's leaf names classes in two or more modules.
 
@@ -1869,9 +1905,18 @@ def _scoped_member(
     leaf = segments[-1]
     defs = _same_leaf_classes(index, group, leaf)
     mine = bucket.by_owner.get(_key(leaf, caller.lang))
-    if not defs or not mine:
+    if not defs:
         return None
     path = None if rooted else _scope_path(index, group, segments, defs, cref)
+    if not mine and path:
+        # no class of the leaf defines it: an ancestor of the one named may
+        hits = _inherited_hits(index, group, bucket, caller, defs, path, parents)
+        if not hits:
+            return None
+        here = [d for d in hits if d.path == caller.path]
+        return True, here[0] if here else _nearest_of(hits, caller.parts) or min(hits, key=lambda d: d.path)
+    if not mine:
+        return None
     if path == "":
         return False, None
     if path is None:
@@ -1889,9 +1934,34 @@ def _scoped_member(
         return None  # its own `new` may return anything
     hits = [d for d in mine if d.path in files]
     if not hits:
+        hits = _inherited_hits(index, group, bucket, caller, defs, path, parents)
+    if not hits:
         return False, None
     here = [d for d in hits if d.path == caller.path]
     return True, here[0] if here else _nearest_of(hits, caller.parts) or min(hits, key=lambda d: d.path)
+
+
+def _reopened_class(
+    index: dict[tuple[str, str], "_Bucket"], group: str, bucket: "_Bucket | None", caller: "_File"
+) -> tuple[bool, _Definition | None] | None:
+    """#10123: the class a constructed module path names when `_lexical_class` or `_path_class` found it in several
+    files (a reopened class). None: `bucket` is not that. (True, d): the file whose `initialize` runs, else the file
+    nearest the caller. (False, None): two files define `initialize`, and which one wins is load order.
+    """
+    defs = bucket.defs if bucket else []
+    if len(defs) < 2 or any(d.kind != "class" or d.name != defs[0].name for d in defs):
+        return None
+    if len({d.path for d in defs}) != len(defs):
+        return None
+    news = index.get((group, _key("initialize", caller.lang)))
+    owned = news.by_owner.get(_key(_leaf(defs[0].name)[0], caller.lang), []) if news else []
+    inits = [d for d in defs if any(o.path == d.path for o in owned)]
+    if len(inits) > 1:
+        return False, None
+    if inits:
+        return True, inits[0]
+    here = [d for d in defs if d.path == caller.path]
+    return True, here[0] if here else _nearest_of(defs, caller.parts) or min(defs, key=lambda d: d.path)
 
 
 def _expand_new_calls(
@@ -1931,6 +2001,59 @@ def _expand_new_calls(
     for c in classes:
         new_quals.setdefault(c, [""])
     return out, new_quals
+
+
+def _self_member(
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    bucket: "_Bucket | None",
+    caller: "_File",
+    cref: _Cref | None,
+    lineage: list[str],
+) -> tuple[bool, _Definition | None] | None:
+    """#10123: the method a message to the caller's own object (`m()`, `self.m`, `self.class.m`) reaches when the
+    caller's class leaf names classes in two or more modules (the leaf alone would take the nearest file's class).
+
+    The caller's class is `cref.scopes[0]`: its own method is in a file that declares that path (it may be reopened).
+    A method it lacks is looked up in its ancestors, unless the class name is shared or an ancestor's leaf names
+    two paths (the bases cannot be told apart). None: this rule has nothing to say. (True, d): the method. (False,
+    None): no edge, the class named is not certain or does not define it.
+    """
+    if bucket is None or cref is None or not lineage:
+        return None
+    if not cref.scopes or not _same_leaf_classes(index, group, _leaf(cref.scopes[0])[0]):
+        # the caller's own class leaf is unique: only an ancestor of a shared leaf can be taken for the wrong class
+        if bucket.by_owner.get(lineage[0]):
+            return None
+        for anc in lineage[1:]:
+            hits = bucket.by_owner.get(anc)
+            if not hits:
+                continue
+            shared = _same_leaf_classes(index, group, _leaf(anc)[0])
+            # a shared leaf on which only one module path defines the method is still told apart
+            hit_paths = {h.path for h in hits}
+            return (False, None) if shared and len({d.name for d in shared if d.path in hit_paths}) != 1 else None
+        return None
+    path = cref.scopes[0]
+    leaf = _leaf(path)[0]
+    defs = _same_leaf_classes(index, group, leaf)
+    mine = bucket.by_owner.get(_key(leaf, caller.lang)) or []
+    files = {d.path for d in defs if d.name == path}
+    if not files or files & {d.path for d in defs if d.name != path}:
+        return (False, None) if mine else None  # two of the leaf in one file: methods are owned by leaf
+    # a `class << self` method is owned by the singleton, in a file that declares the path
+    hits = [d for d in [*mine, *bucket.by_owner.get(_key("<< self", caller.lang), ())] if d.path in files]
+    if not hits:
+        for anc in lineage[1:]:
+            hits = list(bucket.by_owner.get(anc, ()))
+            if hits:
+                if cref.shared_name or _same_leaf_classes(index, group, _leaf(anc)[0]):
+                    return False, None  # the bases cannot be told apart
+                break
+    if not hits:
+        return (False, None) if mine else None
+    here = [d for d in hits if d.path == caller.path]
+    return True, here[0] if here else _nearest_of(hits, caller.parts) or min(hits, key=lambda d: d.path)
 
 
 def _lineage(owner: str | None, group: str, lang: str, parents: _Parents) -> list[str]:
@@ -3631,10 +3754,25 @@ def resolve_calls(
                     _where: _Cref | None = cref,
                     _chains: dict[str, str] = chains,
                 ) -> tuple[str, _Definition | None, str | None]:
+                    if (
+                        _lang in _NEW_MESSAGE_LANGS
+                        and _kind == "call"
+                        and (not q or q in ("self", "self.class"))
+                        and _callee != "new"
+                        and "::" not in _callee
+                    ):
+                        # #10123: a message to the caller's own object, from a class whose leaf two modules share
+                        own = _self_member(index, _group, _bucket, _caller, _where, _lineage)
+                        if own is not None:
+                            return ("class" if own[0] else "none"), own[1], q
+                    if _lang in _NEW_MESSAGE_LANGS and not q and _kind == "call" and "::" in _callee:
+                        reopened = _reopened_class(index, _group, _bucket, _caller)
+                        if reopened is not None:
+                            return ("qualified" if reopened[0] else "none"), reopened[1], q
                     if _lang in _NEW_MESSAGE_LANGS and q:
                         # #10123: a same-named class is picked by the receiver's module path, not the nearest file
                         local = q in _chains
-                        member = _scoped_member(index, _group, _bucket, _caller, _chains.get(q, q), _where)
+                        member = _scoped_member(index, _group, _bucket, _caller, _chains.get(q, q), _where, parents)
                         q = q.removeprefix("::")  # the root mark is read above only
                         if member is not None:
                             step_ = ("typed" if local else "qualified") if member[0] else "none"

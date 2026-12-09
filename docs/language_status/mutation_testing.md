@@ -502,7 +502,12 @@ javac half is not:
   10.6 / 10.7 s, a CDS archive of the compiler's classes 9.9 / 10.5 / 10.4 s (same class files), `-Xms512m -Xmn256m`
   9.8 / 9.8 / 9.6 s (load rose from 2 to 5 during the runs; class files not compared). Neither was kept. Reusing the
   229 shared files' classes across cases is not done: an unchanged file's class can depend on a changed one (inlined
-  constants, signatures, Lombok), so it needs a proof of equal output first.
+  constants, signatures, Lombok), so it needs a proof of equal output first. What is kept (#8599): a build whose main and
+  test source bytes, classpath jars (size and mtime), javac options and JDK all match an earlier build takes that
+  build's class files (`equivalence_java._class_cache_dir`, under the equivalence cache's `classes/`, newest 6; off with
+  `GITGALAXY_EQUIV_CACHE=off`). Same inputs to a deterministic javac: `test_equivalence_javac_build.py` compares the
+  kept classes with a fresh compile byte for byte. It saves the ~10 s only where the whole project is unchanged (a
+  re-run of one case's port); two cases still compile their differing ports, and the partial reuse is not done.
 
 ## Scores
 

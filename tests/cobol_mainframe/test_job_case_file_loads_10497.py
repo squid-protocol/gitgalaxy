@@ -16,6 +16,7 @@ import pytest
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 import equivalence_idcams_java as eij
+import equivalence_intrdr as intrdr
 import equivalence_job as ej_job
 import mainframe_corpus
 import progress_report
@@ -34,6 +35,7 @@ LOADS = {
     "xreffile",
     "esdsrrds",
     "defgdgd",
+    "intrdrj1",
     "intrdrj2",
 }
 
@@ -82,12 +84,14 @@ def _check(job):
     ej_job.check_job(job, ej_job.load_steps(job, lambda _: pytest.fail("no step case to load")))
 
 
-def _run(tmp_path, monkeypatch, job, jcl=JCL, data=ROWS, java=None):
+def _run(tmp_path, monkeypatch, job, jcl=JCL, data=ROWS, java=None, members=()):
     corpus = tmp_path / "corpus"
     (corpus / "jcl").mkdir(parents=True)
     (corpus / "data").mkdir()
     (corpus / "jcl" / "LOAD.jcl").write_text(jcl, encoding="latin-1")
     (corpus / "data" / "APP.IN.PS").write_bytes(data)
+    for member, text in dict(members).items():
+        (corpus / "jcl" / f"{member}.jcl").write_text(text, encoding="latin-1")
     seen = []
     monkeypatch.setattr(mainframe_corpus, "select", lambda names: [{"name": names[0]}])
     monkeypatch.setattr(mainframe_corpus, "require_clone", lambda _: corpus)
@@ -570,17 +574,157 @@ def test_made_up_input_never_replaces_a_dataset_the_jcl_provides(old, new, why, 
     assert rc == 1 and not seen and why in report["steps"][0]["stopped"]
 
 
-def test_the_committed_intrdrj2_case_says_what_is_made_up_and_no_other_case_invents_input():
+def test_the_committed_intrdr_cases_say_what_is_made_up_and_no_other_case_invents_input():
     made = {}
     for path in sorted(ej_job.JOBS.glob("*.json")):
         for step in json.loads(path.read_text(encoding="utf-8")).get("steps", []):
             if "made_up" in step:
                 made[path.stem] = step
-    assert list(made) == ["carddemo-job-intrdrj2"]
-    step = made["carddemo-job-intrdrj2"]
-    job = json.loads((ej_job.JOBS / "carddemo-job-intrdrj2.json").read_text(encoding="utf-8"))
-    assert "data and the record length (80) are made up" in job["notes"]
-    reclen = step["idcams"]["dds"]["IN"]["reclen"]
-    data = ej_job._made_up_records("IN", step["made_up"]["IN"]["file"], reclen)
-    records = [data[i : i + reclen] for i in range(0, len(data), reclen)]
-    assert records != sorted(records) and len(set(records)) < len(records)  # order and duplicates are tested
+    assert list(made) == ["carddemo-job-intrdrj1", "carddemo-job-intrdrj2"]
+    for name, step in made.items():
+        job = json.loads((ej_job.JOBS / f"{name}.json").read_text(encoding="utf-8"))
+        assert "data and the record length (80) are made up" in job["notes"]
+        reclen = step["idcams"]["dds"]["IN"]["reclen"]
+        data = ej_job._made_up_records("IN", step["made_up"]["IN"]["file"], reclen)
+        records = [data[i : i + reclen] for i in range(0, len(data), reclen)]
+        assert records
+        if name.endswith("intrdrj2"):
+            assert records != sorted(records) and len(set(records)) < len(records)  # order and duplicates are tested
+
+
+# ---- the internal reader (#10497): a last IEBGENER step submits the job the next case step runs ----
+
+SUBMIT_JCL = COPY_JCL + _gener("SYSOUT=(A,INTRDR),DCB=(LRECL=80,BLKSIZE=80)")
+NEXT_JCL = """//NEXT    JOB 'X'
+//S1      EXEC PGM=IDCAMS
+//IN       DD DSN=APP.COPY.PS,DISP=SHR
+//OUT      DD DSN=APP.LAST.PS,DISP=SHR
+//SYSIN    DD *
+  REPRO IFILE(IN) OFILE(OUT)
+/*
+//*
+"""
+_SUBMITS = {"APP.JCL(NEXT)": "@corpus/jcl/NEXT.jcl"}
+_FEED = {"IN": {"step": "load", "dd": "OUT"}}
+
+
+def _submit_job(first=None, **second):
+    nxt = {"case": "next", "job": "NEXT", "idcams": {**_dds(), "deck": "@corpus/jcl/NEXT.jcl"}, "feeds": _FEED}
+    job = _made_job(**{"submits": _SUBMITS, **(first or {})})
+    job["steps"].append({**nxt, **second})
+    return job
+
+
+def _submit(tmp_path, monkeypatch, job=None, jcl=SUBMIT_JCL, member=NEXT_JCL):
+    _made_file(tmp_path, monkeypatch)
+    return _run(tmp_path, monkeypatch, job or _submit_job(), jcl=jcl, members={"NEXT": member})
+
+
+def test_the_submitted_job_runs_next_on_what_the_submitting_job_left(tmp_path, monkeypatch):
+    rc, report, seen = _submit(tmp_path, monkeypatch)
+    first, second = report["steps"]
+    assert rc == 0 and report["proven"] is True, report["steps"]
+    sent = first["submitted"]
+    assert (sent["step"], sent["dd"], sent["member"], sent["job"]) == ("SUB", "SYSUT2", "APP.JCL(NEXT)", "NEXT")
+    assert sent["cards"] == 8 and "no Java side" in sent["java"] and "submitted" not in second
+    assert seen[1][2]["IN"].records == seen[0][2]["IN"].records and second["records"] == {"IN": 3, "OUT": 3}
+
+
+def test_a_failing_submitting_step_submits_nothing(tmp_path, monkeypatch):
+    jcl = SUBMIT_JCL.replace("  REPRO IFILE(IN) OFILE(OUT)", "  DELETE NO.SUCH CLUSTER")
+    rc, report, _ = _submit(tmp_path, monkeypatch, jcl=jcl)
+    assert rc == 1 and "submitted" not in report["steps"][0]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "why"),
+    [
+        ("SYSOUT=(A,INTRDR),DCB=(LRECL=80,BLKSIZE=80)", "SYSOUT=*", "exactly one internal-reader DD"),
+        ("//SYSPRINT DD SYSOUT=*\n", "//SYSPRINT DD SYSOUT=(A,INTRDR)\n", "exactly one internal-reader DD"),
+        ("DCB=(LRECL=80,BLKSIZE=80)", "DCB=(LRECL=80,BLKSIZE=80)\n//AFTER EXEC PGM=IEFBR14", "job's last step"),
+        ("PGM=IEBGENER", "PGM=ICEGENER", "only EXEC PGM=IEBGENER"),
+        ("PGM=IEBGENER", "PGM=IEBGENER,COND=(0,NE)", "only EXEC PGM=IEBGENER"),
+        ("//SYSIN    DD DUMMY", "//SYSIN    DD DSN=APP.CTL,DISP=SHR", "SYSIN DUMMY"),
+        ("//SYSIN    DD DUMMY", "//SYSIN    DD DUMMY\n//EXTRA    DD DUMMY", "SYSPRINT, SYSIN, SYSUT1 and SYSUT2"),
+        ("//SYSIN    DD DUMMY", "//SYSIN    DD DUMMY\n//         DD DUMMY", "concatenated DD"),
+        ("APP.JCL(NEXT)", "APP.JCL(OTHER)", "the case submits APP.JCL\\(NEXT\\)"),
+        ("(NEXT),DISP=SHR", "(NEXT),DISP=MOD", "the case submits"),
+        ("(A,INTRDR)", "(,INTRDR)", "only SYSOUT="),
+        ("(A,INTRDR),", "(A,INTRDR),SYMBOLS=*,", "only SYSOUT="),
+        ("LRECL=80,", "LRECL=133,", "only SYSOUT="),
+        ("BLKSIZE=80", "RECFM=FBA", "only SYSOUT="),
+    ],
+)
+def test_a_submitting_step_outside_the_shape_is_refused(old, new, why):
+    assert old in SUBMIT_JCL
+    with pytest.raises(intrdr.Unsupported, match=why):
+        intrdr.split_submit(SUBMIT_JCL.replace(old, new), "APP.JCL(NEXT)")
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "why"),
+    [
+        ("//*\n", "/*EOF\n", "`/\\*EOF` is not modelled"),
+        ("//*\n", "/*PURGE\n", "`/\\*PURGE` is not modelled"),
+        ("//*\n", "/*SCAN\n", "`/\\*SCAN` is not modelled"),
+        ("//*\n", "//\n//*\n", "null statement"),
+        ("//NEXT    JOB", "//ELSE    JOB", "named NEXT"),
+        ("//NEXT    JOB 'X'\n", "", "named NEXT"),
+        ("//*\n", "//TWO     JOB 'X'\n", "the one JOB statement"),
+        ("JOB 'X'", "JOB 'X',TYPRUN=HOLD", "JOB TYPRUN"),
+        ("JOB 'X'", "JOB 'X',COND=(0,NE)", "JOB COND"),
+        ("//*\n", "//*" + "X" * 80 + "\n", "at most 80"),
+        ("//*\n", "//* \xe9\n", "printable ASCII"),
+        ("//*\n", "//AGAIN EXEC PGM=IEBGENER\n//SYSUT2 DD SYSOUT=(A,INTRDR)\n", "itself submits"),
+    ],
+)
+def test_a_submitted_member_jes_would_treat_otherwise_is_refused(old, new, why):
+    assert old in NEXT_JCL and intrdr.submitted_job(NEXT_JCL.replace("\n", "\r\n"), "NEXT")
+    with pytest.raises(intrdr.Unsupported, match=why):
+        intrdr.submitted_job(NEXT_JCL.replace(old, new, 1), "NEXT")
+
+
+@pytest.mark.parametrize(
+    ("job", "why"),
+    [
+        (_submit_job({"submits": {}}), "submits is one"),
+        (_submit_job({"submits": {"APP.PS": "@corpus/jcl/NEXT.jcl"}}), "not a library member"),
+        (_submit_job({"submits": {"APP.JCL(NEXT)": "@corpus/jcl/OTHER.jcl"}}), "not a library member"),
+        (_submit_job({"submits": {"APP.JCL(NEXT)": "NEXT.jcl"}}), "not a library member"),
+        (_submit_job(job="ELSE"), "the next step must be job NEXT"),
+        (_submit_job(idcams={**_dds(), "deck": "@corpus/jcl/LOAD.jcl"}), "the next step must be job NEXT"),
+        ({**_submit_job(), "steps": _submit_job()["steps"][:1]}, "the next step must be job NEXT"),
+        (
+            {**_submit_job(), "steps": [*_submit_job()["steps"], {**_submit_job()["steps"][1], "case": "back", "job": "LOAD"}]},
+            "end the job it came from",
+        ),
+    ],
+)  # fmt: skip
+def test_the_step_after_a_submit_is_the_submitted_job(job, why):
+    with pytest.raises(intrdr.Unsupported, match=why):
+        intrdr.check_submits(job["steps"], ej_job.gdg.job_names(job), 0, ej_job.CORPUS_PREFIX)
+
+
+@pytest.mark.parametrize(
+    ("changes", "old", "new"),
+    [
+        ({"feeds": {}}, "", ""),  # the same dataset, not fed
+        ({}, "DSN=APP.COPY.PS", "DSN=APP.ELSE.PS"),  # fed, but the JCL names another dataset
+    ],
+)
+def test_across_a_submit_only_the_same_dataset_carries_records(changes, old, new, tmp_path, monkeypatch):
+    member = NEXT_JCL.replace(old, new) if old else NEXT_JCL
+    rc, report, seen = _submit(tmp_path, monkeypatch, _submit_job(**changes), member=member)
+    assert rc == 1 and len(seen) == 1 and "the feed must say exactly that" in report["steps"][1]["stopped"]
+
+
+def test_a_submit_the_case_does_not_declare_is_still_refused(tmp_path, monkeypatch):
+    rc, report, seen = _submit(tmp_path, monkeypatch, _made_job())
+    assert rc == 1 and not seen and "internal reader (INTRDR) submits a job" in report["steps"][0]["stopped"]
+
+
+def test_the_committed_intrdrj1_case_submits_the_job_its_next_step_runs():
+    job = json.loads((ej_job.JOBS / "carddemo-job-intrdrj1.json").read_text(encoding="utf-8"))
+    _check(job)
+    assert job["steps"][0]["submits"] == {"AWS.M2.CARDDEMO.JCL(INTRDRJ2)": "@corpus/app/jcl/INTRDRJ2.JCL"}
+    assert ej_job.gdg.job_names(job) == ["INTRDRJ1", "INTRDRJ2"]

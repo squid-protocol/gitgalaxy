@@ -34,3 +34,9 @@ def test_cobolrt_compare_and_batch_bench_modes():
         raise AssertionError(batch.stderr or batch.stdout)
     if "BATCH   posttran_loop" not in batch.stdout or "BATCH   intcalc_loop" not in batch.stdout:
         raise AssertionError(batch.stdout)
+
+    prof = cobolrt_bench.run(mode="profile", iters=1000, fuzz=0)
+    if prof.returncode != 0:
+        raise AssertionError(prof.stderr or prof.stdout)
+    if "BENCH compare_field_string" not in prof.stdout or "BENCH edit_currency_format" not in prof.stdout:
+        raise AssertionError(prof.stdout)

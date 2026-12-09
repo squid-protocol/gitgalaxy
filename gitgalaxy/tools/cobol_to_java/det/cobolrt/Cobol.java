@@ -533,10 +533,31 @@ public final class Cobol {
     }
 
     public static void move(String nonnumericLiteral, Field to, Charset cs) {
+        if (cat(to) == ALNUM && !to.justRight && cs instanceof Lossless ll) {
+            byte[] dst = to.st.bytes;
+            int off = to.at();
+            int len = to.len;
+            int sLen = nonnumericLiteral.length();
+            int copy = Math.min(len, sLen);
+            for (int i = 0; i < copy; i++) {
+                dst[off + i] = ll.encodeChar(nonnumericLiteral.charAt(i));
+            }
+            if (copy < len) {
+                Arrays.fill(dst, off + copy, off + len, Codec.space(cs));
+            }
+            return;
+        }
         move(temp(nonnumericLiteral.getBytes(cs)), to, cs);
     }
 
     public static void move(BigDecimal numericLiteral, Field to, Charset cs) {
+        if (cat(to) == NUMERIC && to.kind != Field.Kind.NUMERIC_FLOAT) {
+            BigDecimal scaled = numericLiteral.scale() == to.scale
+                    ? numericLiteral
+                    : numericLiteral.setScale(to.scale, RoundingMode.DOWN);
+            Codec.write(to, scaled.unscaledValue().abs(), numericLiteral.signum() < 0, cs);
+            return;
+        }
         move(fill(literalField(numericLiteral), numericLiteral, cs), to, cs);
     }
 
@@ -1181,6 +1202,20 @@ public final class Cobol {
     }
 
     public static int compare(Field a, String nonnumericLiteral, Charset cs, Sort.Collating coll) {
+        if (coll == null && cs instanceof Lossless ll) {
+            byte sp = Codec.space(cs);
+            byte[] ab = a.st.bytes;
+            int aOff = a.at();
+            int aLen = a.len;
+            int sLen = nonnumericLiteral.length();
+            int n = Math.max(aLen, sLen);
+            for (int i = 0; i < n; i++) {
+                int x = (i < aLen ? ab[aOff + i] : sp) & 0xFF;
+                int y = (i < sLen ? ll.encodeChar(nonnumericLiteral.charAt(i)) : sp) & 0xFF;
+                if (x != y) return x < y ? -1 : 1;
+            }
+            return 0;
+        }
         return cmpBytes(a.raw(), nonnumericLiteral.getBytes(cs), cs, coll);
     }
 

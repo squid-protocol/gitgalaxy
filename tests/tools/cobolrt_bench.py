@@ -176,6 +176,32 @@ public final class CobolrtBench {
         return 0;
     }
 
+    private static int refCompareFieldString(Field a, String s, Charset cs) {
+        byte[] ab = a.raw();
+        byte[] bb = s.getBytes(cs);
+        byte sp = Codec.space(cs);
+        int n = Math.max(ab.length, bb.length);
+        for (int i = 0; i < n; i++) {
+            int x = (i < ab.length ? ab[i] : sp) & 0xFF;
+            int y = (i < bb.length ? bb[i] : sp) & 0xFF;
+            if (x != y) return x < y ? -1 : 1;
+        }
+        return 0;
+    }
+
+    private static void refMoveStringToAlnum(String s, Field to, Charset cs) {
+        byte[] src = s.getBytes(cs);
+        byte sp = Codec.space(cs);
+        for (int i = 0; i < to.len; i++) {
+            to.st.bytes[to.at() + i] = i < src.length ? src[i] : sp;
+        }
+    }
+
+    private static void refMoveDecimalToNumeric(BigDecimal v, Field to, Charset cs) {
+        BigDecimal scaled = v.setScale(to.scale, java.math.RoundingMode.DOWN);
+        refWrite(to, scaled.abs().unscaledValue(), v.signum() < 0, cs);
+    }
+
     public static void runCompareBench(int iters) {
         Charset ebcdic = Cobol.recordCharset(Charset.forName("IBM037"));
         Charset latin1 = Cobol.recordCharset(StandardCharsets.ISO_8859_1);
@@ -207,8 +233,16 @@ public final class CobolrtBench {
         Field fSp = Field.alphanumeric(sSp, 0, 8, false);
         Cobol.moveFigurative(Figurative.SPACES, fSp, ebcdic);
 
+        Storage sStatus = new Storage(2);
+        Field fStatus = Field.alphanumeric(sStatus, 0, 2, false);
+        Cobol.move("00", fStatus, ebcdic);
+
+        Storage sFlag = new Storage(1);
+        Field fFlag = Field.alphanumeric(sFlag, 0, 1, false);
+
         BigDecimal delta = new BigDecimal("1.05");
         BigDecimal deltaInt = new BigDecimal("1");
+        BigDecimal litAmt = new BigDecimal("12345.67");
         int warmup = Math.min(20_000, Math.max(1_000, iters / 10));
 
         String[] names = {
@@ -217,7 +251,10 @@ public final class CobolrtBench {
             "zoned_ascii_add_store",
             "binary_add_store",
             "compare_alnum_fields",
-            "compare_figurative_spaces"
+            "compare_figurative_spaces",
+            "compare_field_string",
+            "move_string_to_alnum",
+            "move_decimal_to_packed"
         };
         BenchOp[] refOps = {
             n -> {
@@ -271,6 +308,29 @@ public final class CobolrtBench {
                 long acc = 0;
                 for (int i = 0; i < n; i++) {
                     acc += refCompareFigurative(fSp, Figurative.SPACES, ebcdic);
+                }
+                return acc;
+            },
+            n -> {
+                long acc = 0;
+                for (int i = 0; i < n; i++) {
+                    acc += refCompareFieldString(fStatus, "00", ebcdic);
+                }
+                return acc;
+            },
+            n -> {
+                long acc = 0;
+                for (int i = 0; i < n; i++) {
+                    refMoveStringToAlnum("Y", fFlag, ebcdic);
+                    acc += sFlag.bytes[0] & 0xFF;
+                }
+                return acc;
+            },
+            n -> {
+                long acc = 0;
+                for (int i = 0; i < n; i++) {
+                    refMoveDecimalToNumeric(litAmt, fPack, ebcdic);
+                    acc += sPack.bytes[5] & 0xFF;
                 }
                 return acc;
             }
@@ -327,6 +387,29 @@ public final class CobolrtBench {
                 long acc = 0;
                 for (int i = 0; i < n; i++) {
                     acc += Cobol.compareFigurative(fSp, Figurative.SPACES, ebcdic);
+                }
+                return acc;
+            },
+            n -> {
+                long acc = 0;
+                for (int i = 0; i < n; i++) {
+                    acc += Cobol.compare(fStatus, "00", ebcdic);
+                }
+                return acc;
+            },
+            n -> {
+                long acc = 0;
+                for (int i = 0; i < n; i++) {
+                    Cobol.move("Y", fFlag, ebcdic);
+                    acc += sFlag.bytes[0] & 0xFF;
+                }
+                return acc;
+            },
+            n -> {
+                long acc = 0;
+                for (int i = 0; i < n; i++) {
+                    Cobol.move(litAmt, fPack, ebcdic);
+                    acc += sPack.bytes[5] & 0xFF;
                 }
                 return acc;
             }
@@ -400,6 +483,101 @@ public final class CobolrtBench {
         });
         System.out.printf("BATCH   %-26s %8.1f ns/rec  %10.0f rec/s  %6.1f ms per 1M records%n",
                 "intcalc_loop", intcalcNs, 1e9 / intcalcNs, intcalcNs);
+    }
+
+    public static void runProfileBench(int iters) {
+        Charset ebcdic = Cobol.recordCharset(Charset.forName("IBM037"));
+        int warmup = Math.min(20_000, Math.max(1_000, iters / 10));
+
+        Storage sStatus = new Storage(2);
+        Field fStatus = Field.alphanumeric(sStatus, 0, 2, false);
+        Cobol.move("00", fStatus, ebcdic);
+
+        Storage sFlag = new Storage(1);
+        Field fFlag = Field.alphanumeric(sFlag, 0, 1, false);
+
+        Storage sAcct = new Storage(11);
+        Field fAcct = Field.alphanumeric(sAcct, 0, 11, false);
+        Cobol.move("00001234567", fAcct, ebcdic);
+
+        Storage sBin = new Storage(4);
+        Field fBin = Field.binary(sBin, 0, 9, 0, true, false);
+
+        Storage sPack = new Storage(6);
+        Field fPack = Field.packed(sPack, 0, 11, 2, true);
+        Cobol.store(fPack, new BigDecimal("12345.67"), false, ebcdic);
+
+        Storage sZoned = new Storage(11);
+        Field fZoned = Field.zoned(sZoned, 0, 11, 2, true, false, false);
+        Cobol.store(fZoned, new BigDecimal("12345.67"), false, ebcdic);
+
+        Storage sEd = new Storage(13);
+        Field fEd = Field.numericEdited(sEd, 0, 13, "$$$,$$$,$$9.99", false);
+        BigDecimal amt = new BigDecimal("12345.67");
+        BigDecimal ymd = new BigDecimal("20261209");
+
+        measureNsPerOp("compare_field_string", warmup, iters, 3, n -> {
+            long acc = 0;
+            for (int i = 0; i < n; i++) acc += Cobol.compare(fStatus, "00", ebcdic);
+            return acc;
+        });
+        measureNsPerOp("move_string_to_alnum", warmup, iters, 3, n -> {
+            long acc = 0;
+            for (int i = 0; i < n; i++) {
+                Cobol.move("Y", fFlag, ebcdic);
+                acc += sFlag.bytes[0] & 0xFF;
+            }
+            return acc;
+        });
+        measureNsPerOp("move_decimal_to_binary", warmup, iters, 3, n -> {
+            long acc = 0;
+            for (int i = 0; i < n; i++) {
+                Cobol.move(BigDecimal.ZERO, fBin, ebcdic);
+                acc += sBin.bytes[3] & 0xFF;
+            }
+            return acc;
+        });
+        measureNsPerOp("move_decimal_to_packed", warmup, iters, 3, n -> {
+            long acc = 0;
+            for (int i = 0; i < n; i++) {
+                Cobol.move(amt, fPack, ebcdic);
+                acc += sPack.bytes[5] & 0xFF;
+            }
+            return acc;
+        });
+        measureNsPerOp("edit_currency_format", warmup, iters, 3, n -> {
+            long acc = 0;
+            for (int i = 0; i < n; i++) {
+                Cobol.move(amt, fEd, ebcdic);
+                acc += sEd.bytes[12] & 0xFF;
+            }
+            return acc;
+        });
+        measureNsPerOp("is_numeric_zoned", warmup, iters, 3, n -> {
+            long acc = 0;
+            for (int i = 0; i < n; i++) acc += Cobol.isNumeric(fZoned, ebcdic) ? 1 : 0;
+            return acc;
+        });
+        measureNsPerOp("text_decode_ebcdic", warmup, iters, 3, n -> {
+            long acc = 0;
+            for (int i = 0; i < n; i++) acc += Cobol.text(fAcct, ebcdic).charAt(0);
+            return acc;
+        });
+        measureNsPerOp("display_text_packed", warmup, iters, 3, n -> {
+            long acc = 0;
+            for (int i = 0; i < n; i++) acc += Cobol.displayText(fPack, ebcdic).charAt(0);
+            return acc;
+        });
+        measureNsPerOp("funcs_integer_of_date", warmup, iters, 3, n -> {
+            long acc = 0;
+            for (int i = 0; i < n; i++) acc += Funcs.integerOfDate(ymd).intValue();
+            return acc;
+        });
+        measureNsPerOp("funcs_numval", warmup, iters, 3, n -> {
+            long acc = 0;
+            for (int i = 0; i < n; i++) acc += Funcs.numval("  12345.67 ").intValue();
+            return acc;
+        });
     }
 
     // Reference BigInteger-only Codec implementation for A/B parity verification
@@ -650,6 +828,25 @@ public final class CobolrtBench {
             if (Cobol.compareFigurative(fa, fg, cs) != refCompareFigurative(fa, fg, cs)) {
                 throw new AssertionError("compareFigurative mismatch at i=" + i + " fig=" + fg);
             }
+            String lit = new String(sb.bytes, 1, lb, cs);
+            if (Cobol.compare(fa, lit, cs) != refCompareFieldString(fa, lit, cs)) {
+                throw new AssertionError("compare(Field,String) mismatch at i=" + i);
+            }
+            Storage sm1 = new Storage(la + 2);
+            Storage sm2 = new Storage(la + 2);
+            Field fm1 = Field.alphanumeric(sm1, 1, la, false);
+            Field fm2 = Field.alphanumeric(sm2, 1, la, false);
+            Cobol.move(lit, fm1, cs);
+            refMoveStringToAlnum(lit, fm2, cs);
+            if (!Arrays.equals(sm1.bytes, sm2.bytes)) {
+                throw new AssertionError("move(String,Field) mismatch at i=" + i);
+            }
+            BigDecimal dec = new BigDecimal(neg ? mag.negate() : mag, scale);
+            Cobol.move(dec, f1, cs);
+            refMoveDecimalToNumeric(dec, f2, cs);
+            if (!Arrays.equals(st1.bytes, st2.bytes)) {
+                throw new AssertionError("move(BigDecimal,Field) mismatch at i=" + i + " kind=" + f1.kind);
+            }
             checked++;
         }
         CobolProfile.swap(CobolProfile.defaults());
@@ -671,6 +868,9 @@ public final class CobolrtBench {
         }
         if ("batch".equals(mode)) {
             runBatchBench(iters);
+        }
+        if ("profile".equals(mode)) {
+            runProfileBench(iters);
         }
     }
 }
@@ -716,7 +916,7 @@ def run(mode: str = "both", iters: int = 200_000, fuzz: int = 5_000) -> subproce
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="CPU-time benchmark and A/B parity harness for cobolrt")
-    ap.add_argument("--mode", choices=("parity", "bench", "compare", "batch", "both"), default="both")
+    ap.add_argument("--mode", choices=("parity", "bench", "compare", "batch", "profile", "both"), default="both")
     ap.add_argument("--iters", type=int, default=200_000)
     ap.add_argument("--fuzz", type=int, default=5_000)
     args = ap.parse_args(argv)

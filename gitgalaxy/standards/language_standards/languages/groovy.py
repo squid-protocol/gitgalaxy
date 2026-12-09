@@ -46,7 +46,9 @@ DEFINITION: dict[str, Any] = {
     # #3641: group 2 of `_dependency_capture` is a `.groovy` path a script loads from its own
     # directory (`loadScript(new File("${scriptDir}/x.groovy"))`), recorded as `./x.groovy`. A `./`
     # or `../` token is never a package.
-    "module_path_capture_group": 2,
+    # #10126: groups 4 to 6 are the same thing spelled through an untyped file variable, Gradle's
+    # `apply from:` and Jenkins' `load`.
+    "module_path_capture_group": (2, 4, 5, 6),
     "local_import_prefixes": ("./", "../"),
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
@@ -500,7 +502,11 @@ DEFINITION: dict[str, Any] = {
         "import": re.compile(
             r"^[ \t]*import\s+(?:static[ \t]+)?[\w.]+;?"
             r"|(?<![\w$.])(?<!def )(?:loadScript|runScript)[ \t]*\([ \t]*"
-            r"(?:new[ \t]+File\b|[A-Za-z_]\w{0,128}[ \t]*[),.])",
+            r"(?:new[ \t]+File\b|[A-Za-z_]\w{0,128}[ \t]*[),.])"
+            # #10126: Gradle's `apply from:` and Jenkins' `load 'x.groovy'` statements
+            r"|^[ \t]*apply(?:[ \t]*\([ \t]*|[ \t]+)from[ \t]*:"
+            r"|^[ \t]*(?:(?:def[ \t]+)?\w{1,128}[ \t]*=[ \t]*)?"
+            r"load(?:[ \t]*\([ \t]*|[ \t]+)[\"'][^\"'\n]{1,300}\.groovy[\"']",
             re.M,
         ),
         # BUG FIX: this key was entirely absent (not `None`), so Groovy
@@ -523,7 +529,22 @@ DEFINITION: dict[str, Any] = {
             r"|\bFile[ \t]+\w{1,128}[ \t]*=[ \t]*)"
             r"new[ \t]+File[ \t]*\([ \t]*(?:scriptDir[ \t]*,[ \t]*)?"
             r"[\"'](?:\$\{scriptDir\}/|\$scriptDir/)?"
-            r"([^\"'$\n]{1,300}?\.groovy)[\"'][ \t]*\)",
+            r"([^\"'$\n]{1,300}?\.groovy)[\"'][ \t]*\)"
+            # #10126: groups 3 (the variable) and 4 (its path), `def f = new File(..)` that a loader
+            # takes later in the file; a File that is never loaded draws nothing.
+            r"|^[ \t]*(?:@Field[ \t]+)?(?:(?:def|final)[ \t]+)?([" + ID_CONTINUE + r"]{1,128})[ \t]*=[ \t]*"
+            r"new[ \t]+File[ \t]*\([ \t]*(?:scriptDir[ \t]*,[ \t]*)?"
+            r"[\"'](?:\$\{scriptDir\}/|\$scriptDir/)?"
+            r"([^\"'$\n]{1,300}?\.groovy)[\"'][ \t]*\)"
+            r"(?=[\s\S]{0,4000}?\b(?:loadScript|runScript|evaluate)(?:[ \t]*\([ \t]*|[ \t]+)"
+            r"\3(?![" + ID_CONTINUE + r"]))"
+            # #10126: group 5, a Gradle script plugin; `$rootDir`, a URL or a variable draws nothing
+            r"|^[ \t]*apply(?:[ \t]*\([ \t]*|[ \t]+)from[ \t]*:[ \t]*(?:(?:project\.)?file[ \t]*\([ \t]*)?"
+            r"[\"'](?:\$\{projectDir\}/|\$projectDir/)?"
+            r"([^\"'$:\n]{1,300}?\.(?:gradle|groovy))[\"'](?![ \t]*\+)"
+            # #10126: group 6, a Jenkins `load 'x.groovy'` step with a literal path
+            r"|^[ \t]*(?:(?:def[ \t]+)?[" + ID_CONTINUE + r"]{1,128}[ \t]*=[ \t]*)?"
+            r"load(?:[ \t]*\([ \t]*|[ \t]+)[\"']([^\"'$:\n]{1,300}?\.groovy)[\"'](?![ \t]*\+)",
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

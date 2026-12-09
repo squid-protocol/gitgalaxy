@@ -6760,14 +6760,22 @@
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": [],
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": [],
-      "groovy/godot_android_gradle/java_app_build.gradle": [],
-      "groovy/godot_android_gradle/java_app_settings.gradle": [],
+      "groovy/godot_android_gradle/java_app_build.gradle": [
+        "./config.gradle"
+      ],
+      "groovy/godot_android_gradle/java_app_settings.gradle": [
+        "./config.gradle"
+      ],
       "groovy/godot_android_gradle/java_editor_build.gradle": [],
-      "groovy/godot_android_gradle/java_lib_build.gradle": [],
+      "groovy/godot_android_gradle/java_lib_build.gradle": [
+        "../scripts/publish-module.gradle"
+      ],
       "groovy/godot_android_gradle/java_nativeSrcsConfigs_build.gradle": [],
       "groovy/godot_android_gradle/java_scripts_publish-module.gradle": [],
       "groovy/godot_android_gradle/java_scripts_publish-root.gradle": [],
-      "groovy/godot_android_gradle/java_settings.gradle": []
+      "groovy/godot_android_gradle/java_settings.gradle": [
+        "./app/config.gradle"
+      ]
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": [
@@ -7195,7 +7203,9 @@
       "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": [
         "org.gradle.internal.os.OperatingSystem"
       ],
-      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": [
+        "./other.gradle"
+      ],
       "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": [
         "org.gradle.api.artifacts.transform.TransformParameters"
       ],
@@ -7210,7 +7220,9 @@
       "groovy/gradle_dsl_snippets/maven-publish_conditional-publishing_groovy_build.gradle": [],
       "groovy/gradle_dsl_snippets/modelRules_basicRuleSourcePlugin_groovy_build.gradle": [],
       "groovy/gradle_dsl_snippets/native-binaries_assembler_groovy_build.gradle": [],
-      "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": [],
+      "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": [
+        "./other.gradle"
+      ],
       "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": [
         "org.yaml.snakeyaml.Yaml"
       ],

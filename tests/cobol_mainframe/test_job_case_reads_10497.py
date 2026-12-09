@@ -1,4 +1,4 @@
-"""#10497: CardDemo's program-read jobs (READCARD, READCUST, READXREF); CBEXPORT / CBIMPORT stay blocked."""
+"""#10497: CardDemo's program-read jobs (READACCT, READCARD, READCUST, READXREF); CBEXPORT / CBIMPORT stay blocked."""
 
 import json
 import sys
@@ -45,10 +45,21 @@ def test_a_one_step_job_with_no_job_name_is_refused():
         equivalence_job.check_job(job, _cases(job))
 
 
-def test_readacct_waits_for_a_committed_port():
-    # carddemo-readacct is proven by the det sweep and carries no committed port, which a job step needs
-    assert not (ROOT / "tests/equivalence/carddemo-readacct/port").exists()
-    assert not (JOBS / "carddemo-job-readacct.json").exists()
+def test_readacct_job_passes_the_job_rules():
+    job = json.loads((JOBS / "carddemo-job-readacct.json").read_text())
+    assert job["job"] == "READACCT"
+    equivalence_job.check_job(job, _cases(job))
+
+
+def test_readacct_step_has_no_committed_port_so_the_det_translation_is_used():
+    # carddemo-readacct is proven by the det sweep (no committed port): the job step takes the det translator's port
+    assert not equivalence_job.has_committed_port("carddemo-readacct", {})
+    assert equivalence_job.has_committed_port("carddemo-readcard", {})
+    assert equivalence_job.has_committed_port("anything", {"port_from": "carddemo-readcard"})
+
+
+def test_a_step_with_a_committed_port_is_not_translated(tmp_path):
+    assert equivalence_job.det_port_dir("carddemo-readcard", {}, tmp_path, tmp_path) is None
 
 
 def test_cbexport_and_cbimport_have_no_job_case_and_keep_their_blocker():

@@ -29,6 +29,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from functools import cache
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, NamedTuple
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -5248,6 +5249,251 @@ def _hcl_reason(node: Any, ancestors: list[Any]) -> str:
     return "UNSEEN"
 
 
+# ------------------------------------------------------------------------------------------------ cobol
+# Read from the source, not tree-sitter: the grammar turns `EXEC SQL INCLUDE` into an ERROR and loses what follows.
+
+_COB_LOADS = frozenset({"copy", "include"})  # `COPY` and `EXEC SQL INCLUDE`
+_COB_NOT_A_PARAGRAPH = frozenset({"UNTIL", "VARYING", "WITH", "TEST", "FOREVER"})  # what opens an inline PERFORM
+# a statement in the sequence area is only free format
+_COB_FREE = re.compile(
+    rb"(?im)^(?:[ \t]*>>SOURCE\s+(?:FORMAT\s+)?(?:IS\s+)?FREE"
+    rb"|[ \t]{0,5}(?:IDENTIFICATION|PROCEDURE|DATA|ENVIRONMENT|PROGRAM-ID|WORKING-STORAGE|COPY|CALL|PERFORM|MOVE|EXEC)\b)"
+)
+_COB_TOKEN = re.compile(
+    rb"""(?P<lit>"(?:[^"]|"")*(?:"|$)|'(?:[^']|'')*(?:'|$))|(?P<comment>\*>)|(?P<pseudo>==)"""
+    rb"""|(?P<dot>\.(?=\s|$))|(?P<punct>[():])|(?P<word>(?:[^\s"'():.,;=*]|\*(?!>)|=(?!=)|[.,;](?!\s|$))+)"""
+)
+
+
+class _CobTok(NamedTuple):
+    kind: str  # word | lit | dot | punct
+    text: str
+    start: int
+    end: int
+
+
+def _cob_tokens(source: bytes) -> list[_CobTok]:
+    """The code tokens of a fixed, variable or free format source: no sequence or identification area, no comment
+    line, no `*>` comment and no pseudo-text; a continued word or literal is one token."""
+    free = _COB_FREE.search(source) is not None
+    tokens: list[_CobTok] = []
+    open_quote = b""  # the quote of a literal the line before left open
+    pseudo = False
+    offset = 0
+    for line in source.splitlines(keepends=True):
+        base, offset = offset, offset + len(line)
+        body = line.rstrip(b"\r\n")
+        first, last, indicator = 0, len(body), b" "
+        if not free:
+            tab = body[:7].find(b"\t")
+            if tab >= 0:
+                first = tab + 1
+            else:
+                first, last, indicator = 7, min(len(body), 72), body[6:7] or b" "
+        if indicator in (b"*", b"/", b"D", b"d", b"$") or body[first:last].lstrip().startswith((b"*>", b">>")):
+            continue
+        code = body[first:last]
+        continued = indicator == b"-"
+        if continued:
+            skip = len(code) - len(code.lstrip())
+            if open_quote and code[skip : skip + 1] == open_quote:
+                skip += 1
+                code = code[:skip - 1] + b" " + code[skip:]
+                rest = code.find(open_quote, skip)
+                close = len(code) if rest < 0 else rest + 1
+                before = tokens[-1]
+                tokens[-1] = before._replace(
+                    text=before.text + code[skip:close].decode("utf-8", "replace"), end=base + first + close
+                )
+                open_quote = open_quote if rest < 0 else b""
+                code = b" " * close + code[close:]
+                continued = False
+        for match in _COB_TOKEN.finditer(code):
+            kind, raw = match.lastgroup or "word", match.group()
+            if kind == "comment":
+                break
+            if kind == "pseudo":
+                pseudo = not pseudo
+                continue
+            if kind == "lit" and (len(raw) < 2 or raw[-1:] != raw[:1]):
+                open_quote = raw[:1]
+            if pseudo:
+                continue
+            text = raw.decode("utf-8", "replace")
+            start, end = base + first + match.start(), base + first + match.end()
+            if continued and kind == "word" and tokens and tokens[-1].kind == "word":
+                tokens[-1] = tokens[-1]._replace(text=tokens[-1].text + text, end=end)
+            else:
+                tokens.append(_CobTok(kind, text, start, end))
+            continued = False
+    return tokens
+
+
+def _cob_word(tokens: list[_CobTok], i: int) -> str:
+    """The upper-cased word at `i`, or "" for anything else."""
+    return tokens[i].text.upper() if 0 <= i < len(tokens) and tokens[i].kind == "word" else ""
+
+
+def _cob_name(tokens: list[_CobTok], i: int) -> tuple[str, set[str]] | None:
+    """(the name at `i`, how it is written) when a word or a literal is there."""
+    if not 0 <= i < len(tokens) or tokens[i].kind not in ("word", "lit"):
+        return None
+    if tokens[i].kind == "lit":
+        return tokens[i].text[1:].rstrip("\"'"), {"literal"}
+    return tokens[i].text, set()
+
+
+def _cob_qualified(tokens: list[_CobTok], i: int) -> set[str]:
+    return {"qualified"} if _cob_word(tokens, i + 1) in ("OF", "IN") else set()
+
+
+def _cob_call_features(tokens: list[_CobTok], i: int) -> set[str]:
+    """USING and the exception phrase of the CALL whose operand is at `i`."""
+    features: set[str] = set()
+    for j in range(i + 1, len(tokens)):
+        word = _cob_word(tokens, j)
+        if tokens[j].kind == "dot" or word in ("CALL", "END-CALL", "PERFORM", "MOVE", "IF", "DISPLAY", "GOBACK"):
+            break
+        if word == "USING":
+            features.add("using")
+        if word in ("EXCEPTION", "OVERFLOW"):
+            features.add("on-exception")
+    return features
+
+
+def _cob_perform(tokens: list[_CobTok], i: int) -> set[str] | None:
+    """The phrases of the out-of-line PERFORM at `i`, or None when it is inline and names no paragraph."""
+    name = _cob_word(tokens, i + 1)
+    if not name or name in _COB_NOT_A_PARAGRAPH or _cob_word(tokens, i + 2) == "TIMES" or _cob_word(tokens, i - 1) == "EXIT":
+        return None
+    features = _cob_qualified(tokens, i + 1)
+    j = i + (4 if features else 2)
+    if _cob_word(tokens, j) in ("THRU", "THROUGH"):
+        features.add("thru")
+        j += 4 if _cob_qualified(tokens, j + 1) else 2
+    if _cob_word(tokens, j) == "WITH":
+        j += 1
+    if _cob_word(tokens, j) == "TEST":
+        j += 2
+    if _cob_word(tokens, j) in ("UNTIL", "VARYING"):
+        features.add(_cob_word(tokens, j).lower())
+    elif _cob_word(tokens, j + 1) == "TIMES":
+        features.add("times")
+    return features
+
+
+def _cob_go(tokens: list[_CobTok], i: int) -> tuple[str, set[str]] | None:
+    """(the first target, features) of the GO TO at `i`; `TO` is optional."""
+    at = i + 2 if _cob_word(tokens, i + 1) == "TO" else i + 1
+    target = _cob_word(tokens, at)
+    if not target:
+        return None
+    features = _cob_qualified(tokens, at)
+    if at == i + 1:
+        features.add("without-to")
+    for j in range(at, len(tokens)):
+        if tokens[j].kind == "dot":
+            break
+        if _cob_word(tokens, j) == "DEPENDING":
+            features.add("depending")
+    return tokens[at].text, features
+
+
+def cobol_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    tokens = _cob_tokens(source)
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+
+    def load(head: str, name: tuple[str, set[str]], features: set[str], start: int, end: int) -> None:
+        row = source.count(b"\n", 0, start)
+        key = _key("import", head, name[1] | features)
+        shapes.append(Shape(key, import_shape(name[0]), row + 1, anchor=(start, end)))
+
+    def call(head: str, name: str, features: set[str], start: int, end: int) -> None:
+        row = source.count(b"\n", 0, start)
+        family = shape_family(lines[row], name) if name else "dynamic-call"
+        shapes.append(Shape(_key("call", head, features), family, row + 1, (start, end)))
+
+    i = -1
+    while i + 1 < len(tokens):
+        i += 1
+        word, start = _cob_word(tokens, i), tokens[i].start
+        if word == "COPY":
+            name = _cob_name(tokens, i + 1)
+            if name is None:
+                continue
+            features = {"library"} if _cob_qualified(tokens, i + 1) else set()
+            for j in range(i + 2, len(tokens)):
+                if tokens[j].kind == "dot":
+                    break
+                if _cob_word(tokens, j) in ("REPLACING", "SUPPRESS"):
+                    features.add(_cob_word(tokens, j).lower())
+            load("copy", name, features, start, tokens[i + 1].end)
+            i += 1
+        elif word == "EXEC":
+            end = next((j for j in range(i + 1, len(tokens)) if _cob_word(tokens, j) == "END-EXEC"), len(tokens) - 1)
+            system, verb = _cob_word(tokens, i + 1), _cob_word(tokens, i + 2)
+            if system == "SQL" and verb == "INCLUDE":
+                name = _cob_name(tokens, i + 3)
+                if name is not None:
+                    load("include", name, set(), start, tokens[end].end)
+            elif system == "CICS" and verb in ("LINK", "XCTL"):
+                at = next((j for j in range(i + 3, end) if _cob_word(tokens, j) == "PROGRAM"), end)
+                name = _cob_name(tokens, at + 2)
+                if name is not None:
+                    call(f"cics-{verb.lower()}", name[0], name[1] or {"identifier"}, start, tokens[end].end)
+            i = end
+        elif word == "CALL":
+            name = _cob_name(tokens, i + 1)
+            if name is not None:
+                features = (name[1] or {"identifier"}) | _cob_call_features(tokens, i + 1)
+                call("call", name[0], features, start, tokens[i + 1].end)
+        elif word == "PERFORM":
+            phrases = _cob_perform(tokens, i)
+            if phrases is not None:
+                call("perform", tokens[i + 1].text, phrases, start, tokens[i + 1].end)
+        elif word == "PROCEDURE" and _cob_word(tokens, i - 1) in ("INPUT", "OUTPUT"):
+            at = i + 2 if _cob_word(tokens, i + 1) == "IS" else i + 1
+            if _cob_word(tokens, at):
+                features = {_cob_word(tokens, i - 1).lower()}
+                if _cob_word(tokens, at + 1) in ("THRU", "THROUGH"):
+                    features.add("thru")
+                call("sort-procedure", tokens[at].text, features, start, tokens[at].end)
+        elif word == "GO":
+            jump = _cob_go(tokens, i)
+            if jump is not None:
+                call("go-to", jump[0], jump[1], start, tokens[i].end)
+    return shapes
+
+
+def _cob_head_tokens(source: bytes) -> list[tuple[str, Any, list[Any]]]:
+    """Every COPY and INCLUDE word in the raw text, wherever it stands: independent of the reader above."""
+    found = []
+    for match in re.finditer(rb"(?i)(?<![\w$#@-])(copy|include)(?![\w$#@-])", source):
+        node = SimpleNamespace(start_byte=match.start(), end_byte=match.end(), source=source)
+        found.append((match.group().decode().lower(), node, [SimpleNamespace(type="text")]))
+    return found
+
+
+def _cob_reason(node: Any) -> str:
+    """Why a COBOL `copy` or `include` word loads nothing, judged from its own line."""
+    source = node.source
+    begin = source.rfind(b"\n", 0, node.start_byte) + 1
+    before = source[begin : node.start_byte]
+    if before[6:7] in (b"*", b"/") or b"*>" in before:
+        return "inside a comment"
+    if before.count(b'"') % 2 or before.count(b"'") % 2:
+        return "inside a literal"
+    if len(before) >= 72 and _COB_FREE.search(source) is None:
+        return "in the identification area, columns 73 and on"
+    if not any(t.start >= node.end_byte and t.kind in ("word", "lit") for t in _cob_tokens(source)):
+        return "no operand: no member is named"
+    return "UNSEEN"
+
+
 # ------------------------------------------------------------------------------------------------ nim
 
 _NIM_LOADS = frozenset({"import", "from", "include"})  # `export` re-exports a module already imported
@@ -5394,6 +5640,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "matlab": ((".m",), matlab_shapes),
     "ada": ((".adb", ".ads", ".ada"), ada_shapes),
     "hcl": ((".tf", ".tfvars", ".hcl"), hcl_shapes),
+    "cobol": ((".cbl", ".cob", ".cpy", ".CBL", ".COB", ".CPY"), cobol_shapes),
     "nim": ((".nim", ".nims", ".nimble"), nim_shapes),
 }
 
@@ -5539,6 +5786,7 @@ _HEAD_WORDS = {
     "r": _R_LOADS,  # `@` is a slot access, never a decorator
     "groovy": _GV_LOADS,  # `@Annotation` is no import
     "hcl": _HCL_LOADS,  # a `module` identifier; `@` is no HCL token
+    "cobol": _COB_LOADS,  # raw words; `@` is no COBOL token
     "ada": _ADA_LOADS,  # `@` is no Ada token
     "nim": _NIM_LOADS,  # `@` is the sequence-literal prefix, never a decorator
     "matlab": _MAT_LOADS,  # `@` is a function handle, never a decorator
@@ -5554,6 +5802,8 @@ _GRAMMARS = {"shell": "bash", "objective-c": "objc"}  # where the grammar's name
 
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
     """(word, leaf, its ancestors) for each token that can head an import or a decorator, in source order."""
+    if lang == "cobol":
+        return _cob_head_tokens(source)
     if lang == "powershell":
         source = _ps_source(source)
     if lang == "fortran":
@@ -5821,6 +6071,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _ada_reason(word, node, ancestors)
     if lang == "hcl":
         return _hcl_reason(node, ancestors)
+    if lang == "cobol":
+        return _cob_reason(node)
     if lang == "nim":
         return _nim_reason(word, node, ancestors)
     if lang == "matlab":
@@ -5926,6 +6178,7 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
                     "ocaml",
                     "fsharp",
                     "nim",
+                    "cobol",
                 )  # `include` is a Ruby mixin word too
                 or word not in _CALLED_WORDS
                 or _call_of(node, ancestors) is not None

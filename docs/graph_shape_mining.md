@@ -184,7 +184,7 @@ Import and decorator tokens with no shape: 0.
 
 Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e44176e277a25cbb9`, `axios/axios@aa54a5e1e0e50cd1a2561b854ae5490ff589d065` (418 files).
 
-222 shapes, 178 uncovered; 29740 of 36725 occurrences (81.0%) have a catalog entry.
+222 shapes, 177 uncovered; 30071 of 36725 occurrences (81.9%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
@@ -199,7 +199,7 @@ Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e4
 | 1379 | 1379 | 0 | `call:attribute` | receiver-qualified-call | IMP-JS-043, CALL-JS-005, CALL-JS-006, CALL-JS-012, CALL-JS-014, CALL-JS-028, CALL-JS-050, CALL-JS-100, CALL-JS-102, CALL-JS-103, IMP-JS-058 |
 | 1364 | 1364 | 0 | `call:attribute+in-callback+multiline` | receiver-qualified-call | CALL-JS-044 |
 | 1089 | 1089 | 0 | `call:chained+in-callback+name-argument` | bare-name-call | CALL-JS-045 |
-| 718 | 718 | 0 | `call:name` | bare-name-call | CALL-JS-001, CALL-JS-002, CALL-JS-003, CALL-JS-004, CALL-JS-007, CALL-JS-008, CALL-JS-017, CALL-JS-026, CALL-JS-029, CALL-JS-078, CALL-JS-095, CALL-JS-096, CALL-JS-114, CALL-JS-115, IMP-JS-057 |
+| 718 | 718 | 0 | `call:name` | bare-name-call | CALL-JS-001, CALL-JS-002, CALL-JS-003, CALL-JS-004, CALL-JS-007, CALL-JS-008, CALL-JS-017, CALL-JS-026, CALL-JS-029, CALL-JS-078, CALL-JS-095, CALL-JS-096, CALL-JS-114, CALL-JS-115, IMP-JS-057, IMP-JS-063 |
 | 615 | 615 | 0 | `call:attribute+await+in-callback` | receiver-qualified-call | CALL-JS-046 |
 | 513 | 513 | 0 | `new:name+in-callback` | constructor-call | CALL-JS-047 |
 | 500 | 500 | 0 | `call:attribute+await+in-callback+multiline` | receiver-qualified-call | CALL-JS-048 |
@@ -208,7 +208,7 @@ Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e4
 | 376 | 376 | 0 | `call:dotted-attribute+in-callback` | receiver-qualified-call | **UNCOVERED** |
 | 373 | 373 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
 | 335 | 335 | 0 | `call:attribute+await+in-callback+name-argument` | receiver-qualified-call | **UNCOVERED** |
-| 331 | 0 | 0 | `call:other` | bare-name-call | **UNCOVERED** |
+| 331 | 0 | 0 | `call:other` | bare-name-call | IMP-JS-064 |
 | 321 | 321 | 0 | `call:attribute+multiline` | receiver-qualified-call | **UNCOVERED** |
 | 303 | 303 | 0 | `call:name+await+in-callback+multiline` | bare-name-call | **UNCOVERED** |
 | 300 | 0 | 0 | `call:other+name-argument` | other-call-shape | **UNCOVERED** |
@@ -770,7 +770,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 845 | 836 | 0 | `call:name+in-block+parenthesized` | bare-name-call | CALL-RB-027, CALL-RB-035, CALL-RB-117, CALL-RB-118, CALL-RB-119 |
 | 660 | 660 | 0 | `call:scoped+in-block+parenthesized` | receiver-qualified-call | CALL-RB-058 |
 | 532 | 532 | 0 | `call:new+in-block+parenthesized` | receiver-qualified-call | CALL-RB-059, CALL-RB-121, CALL-RB-123, CALL-RB-124, CALL-RB-125, CALL-RB-127 |
-| 524 | 524 | 0 | `call:name+block+in-block+no-parens` | other-call-shape | CALL-RB-060, CALL-RB-129, CALL-RB-132 |
+| 524 | 524 | 0 | `call:name+block+in-block+no-parens` | other-call-shape | CALL-RB-060, CALL-RB-129, CALL-RB-132, CALL-RB-169, CALL-RB-173 |
 | 510 | 510 | 0 | `call:expression-attribute+command+in-block` | other-call-shape | CALL-RB-061 |
 | 502 | 502 | 0 | `call:local+command+in-block` | other-call-shape | CALL-RB-062 |
 | 424 | 424 | 0 | `call:chained+in-block+parenthesized` | chained-call | CALL-RB-063 |
@@ -795,7 +795,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 115 | 115 | 115 | `import:require-relative+in-block+parent` | relative-path | **UNCOVERED** |
 | 112 | 112 | 112 | `import:require+path` | path-with-dirs | IMP-RB-007 |
 | 110 | 110 | 0 | `call:name+command+in-block+multiline` | other-call-shape | **UNCOVERED** |
-| 109 | 109 | 0 | `call:name+block+no-parens` | other-call-shape | CALL-RB-045, CALL-RB-076, CALL-RB-077 |
+| 109 | 109 | 0 | `call:name+block+no-parens` | other-call-shape | CALL-RB-045, CALL-RB-076, CALL-RB-077, CALL-RB-170, CALL-RB-171, CALL-RB-172 |
 | 109 | 109 | 0 | `call:new+in-block+multiline+parenthesized` | receiver-qualified-call | **UNCOVERED** |
 | 107 | 107 | 0 | `call:ivar+in-block+parenthesized` | receiver-qualified-call | **UNCOVERED** |
 | 101 | 101 | 0 | `call:name+block+in-block+parenthesized` | bare-name-call | CALL-RB-130 |
@@ -4497,7 +4497,7 @@ Import and decorator tokens with no shape: 2743.
 
 Source: `language-crucible@v1.9.0`, `crystal-ameba/ameba@7df23dba2fa90663ad22be7b5c66dc7ec52bc5b1` (392 files).
 
-76 shapes, 57 uncovered; 9455 of 20778 occurrences (45.5%) have a catalog entry.
+76 shapes, 56 uncovered; 9485 of 20778 occurrences (45.6%) have a catalog entry.
 
 | count | tags.scm | tokens | shape | family | catalog |
 |---:|---:|---:|---|---|---|
@@ -4538,7 +4538,7 @@ Source: `language-crucible@v1.9.0`, `crystal-ameba/ameba@7df23dba2fa90663ad22be7
 | 50 | 0 | 0 | `call:constant+scoped` | receiver-qualified-call | **UNCOVERED** |
 | 40 | 0 | 0 | `call:chained+multiline` | callee-not-written | **UNCOVERED** |
 | 35 | 0 | 35 | `import:require` | bare-name | IMP-CR-005, IMP-CR-006 |
-| 30 | 0 | 0 | `call:name+in-block+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 30 | 0 | 0 | `call:name+in-block+multiline+no-parens` | other-call-shape | CALL-CR-022 |
 | 27 | 0 | 0 | `call:method+multiline` | other-call-shape | **UNCOVERED** |
 | 26 | 0 | 0 | `call:name+in-block+no-parens` | other-call-shape | **UNCOVERED** |
 | 24 | 0 | 0 | `call:new+no-parens` | other-call-shape | **UNCOVERED** |
@@ -4670,6 +4670,53 @@ Source: `language-crucible@v1.9.0`, `terraform-aws-modules/terraform-aws-eks@91b
 tags.scm call references with no shape: 0.
 
 Import and decorator tokens with no shape: 0.
+
+## cobol
+
+Source: `language-crucible@v1.9.0` (580 files).
+
+27 shapes, 0 uncovered; 14144 of 14144 occurrences (100.0%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 7077 | 0 | 0 | `call:perform` | other-call-shape | CALL-COBOL-005 |
+| 3553 | 0 | 0 | `call:go-to` | other-call-shape | CALL-COBOL-013 |
+| 1495 | 0 | 0 | `call:perform+times` | other-call-shape | CALL-COBOL-007 |
+| 867 | 0 | 0 | `call:perform+thru` | other-call-shape | CALL-COBOL-006 |
+| 396 | 0 | 396 | `import:copy` | bare-name | IMP-COBOL-001, IMP-COBOL-006 |
+| 186 | 0 | 0 | `call:call+literal+using` | other-call-shape | CALL-COBOL-002 |
+| 137 | 0 | 0 | `call:cics-link+identifier` | other-call-shape | CALL-COBOL-018 |
+| 98 | 0 | 0 | `call:cics-link+literal` | other-call-shape | CALL-COBOL-016 |
+| 59 | 0 | 59 | `import:copy+replacing` | bare-name | IMP-COBOL-004 |
+| 56 | 0 | 56 | `import:include` | bare-name | IMP-COBOL-007 |
+| 53 | 0 | 0 | `call:perform+varying` | other-call-shape | CALL-COBOL-009 |
+| 37 | 0 | 0 | `call:perform+until` | other-call-shape | CALL-COBOL-008 |
+| 26 | 0 | 0 | `call:call+identifier+using` | other-call-shape | CALL-COBOL-019 |
+| 24 | 0 | 0 | `call:cics-xctl+identifier` | callee-not-written | CALL-COBOL-026 |
+| 23 | 0 | 0 | `call:call+literal` | other-call-shape | CALL-COBOL-001 |
+| 12 | 0 | 0 | `call:call+literal+on-exception+using` | other-call-shape | CALL-COBOL-020 |
+| 8 | 0 | 0 | `call:perform+thru+times` | other-call-shape | CALL-COBOL-022 |
+| 8 | 0 | 8 | `import:copy+literal` | bare-name | IMP-COBOL-002 |
+| 5 | 0 | 0 | `call:sort-procedure+input` | other-call-shape | CALL-COBOL-011 |
+| 4 | 0 | 0 | `call:call+identifier+on-exception+using` | other-call-shape | CALL-COBOL-021 |
+| 4 | 0 | 0 | `call:go-to+depending` | other-call-shape | CALL-COBOL-015 |
+| 4 | 0 | 0 | `call:perform+thru+until` | other-call-shape | CALL-COBOL-023 |
+| 3 | 0 | 0 | `call:call+identifier` | other-call-shape | CALL-COBOL-004 |
+| 3 | 0 | 0 | `call:sort-procedure+output` | other-call-shape | CALL-COBOL-012 |
+| 2 | 0 | 0 | `call:cics-xctl+literal` | callee-not-written | CALL-COBOL-017 |
+| 2 | 0 | 0 | `call:perform+thru+varying` | other-call-shape | CALL-COBOL-024 |
+| 2 | 0 | 0 | `call:sort-procedure+output+thru` | other-call-shape | CALL-COBOL-025 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 266.
+
+| count | node structure | why |
+|---:|---|---|
+| 128 | `copy/text` | inside a comment |
+| 108 | `copy/text` | inside a literal |
+| 28 | `include/text` | inside a comment |
+| 2 | `copy/text` | no operand: no member is named |
 
 ## nim
 

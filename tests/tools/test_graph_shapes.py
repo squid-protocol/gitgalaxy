@@ -1740,6 +1740,74 @@ def test_hcl_text_that_only_looks_like_a_module_call_has_no_shape():
     assert _hcl_keys(source) == []
 
 
+def _cob_keys(source):
+    return [s.key for s in miner.cobol_shapes(source)]
+
+
+def test_cobol_load_forms_have_their_own_shapes():
+    assert _cob_keys(HEAD_FIXTURES["cobol"]) == [
+        "import:copy",
+        "import:copy+literal",
+        "import:copy+library",
+        "import:copy+library+suppress",
+        "import:copy+replacing",
+        "import:copy",
+        "import:include",
+        "import:include+literal",
+    ]
+
+
+def test_cobol_call_forms_have_their_own_shapes():
+    source = (
+        b"       PROCEDURE DIVISION.\n       MAIN.\n"
+        b"           CALL 'A'.\n           CALL B USING C ON OVERFLOW CONTINUE END-CALL.\n"
+        b"           PERFORM P1 THROUGH P2 WITH TEST AFTER UNTIL X = 1.\n"
+        b"           PERFORM P1 WS-N TIMES.\n           PERFORM P1 OF S1.\n"
+        b"           SORT S INPUT PROCEDURE IS P1 THRU P2\n               OUTPUT PROCEDURE P3.\n"
+        b"           GO P1.\n           GO TO P1 P2 DEPENDING ON I.\n"
+        b"           EXEC CICS LINK PROGRAM('A') END-EXEC.\n           EXEC CICS XCTL\n"
+        b"               PROGRAM (WS-A)\n           END-EXEC.\n"
+    )
+    assert _cob_keys(source) == [
+        "call:call+literal",
+        "call:call+identifier+on-exception+using",
+        "call:perform+thru+until",
+        "call:perform+times",
+        "call:perform+qualified",
+        "call:sort-procedure+input+thru",
+        "call:sort-procedure+output",
+        "call:go-to+without-to",
+        "call:go-to+depending",
+        "call:cics-link+literal",
+        "call:cics-xctl+identifier",
+    ]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        # fixed format: sequence area, comment and debugging indicators, columns 73 and on, a directive
+        b"000100* CALL 'A'.\n000200/ COPY B.\n000300D    CALL 'C'.\n       MOVE 1 TO X." + b" " * 53 + b"COPY D\n",
+        # a literal continued over two lines stays a literal
+        b"       MOVE 'AAAA\n      -    ' CALL ''B''.' TO X.\n",
+        # free format: `*>` comments and literals
+        b">>SOURCE FORMAT IS FREE\n*> COPY A.\ndisplay \"call 'B'\". *> perform p\n",
+        # inline PERFORM, EXIT PERFORM, GOBACK, other EXEC CICS commands and pseudo-text
+        b"       PERFORM UNTIL X = 1\n           EXIT PERFORM\n       END-PERFORM\n"
+        b"       PERFORM 3 TIMES CONTINUE END-PERFORM\n       PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2\n"
+        b"       END-PERFORM.\n       GOBACK.\n       EXEC CICS RETURN END-EXEC.\n"
+        b"       EXEC SQL WHENEVER SQLERROR GO TO P END-EXEC.\n       REPLACE ==CALL 'A'== BY ==CONTINUE==.\n",
+    ],
+)
+def test_cobol_text_that_only_looks_like_a_statement_has_no_shape(source):
+    assert _cob_keys(source) == []
+
+
+def test_cobol_continued_words_and_free_format_are_read():
+    assert _cob_keys(b"       PERF\n      -    ORM P1.\n") == ["call:perform"]
+    assert _cob_keys(b"identification division.\nprocedure division.\ncall 'a'.\n") == ["call:call+literal"]
+
+
 def _nim_keys(source):
     pytest.importorskip("tree_sitter_language_pack")
     return [s.key for s in sorted(miner.nim_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
@@ -1971,6 +2039,11 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "cobol": (
+        b"       COPY A.\n       COPY 'B'.\n       COPY C OF L.\n       COPY D IN L SUPPRESS.\n"
+        b"       COPY E REPLACING ==:P:== BY ==Q==.\n       01 F PIC X. COPY F.\n"
+        b"       EXEC SQL INCLUDE G END-EXEC.\n       EXEC SQL\n           INCLUDE 'H'\n       END-EXEC.\n"
+    ),
     "hcl": (
         b'module "a" {\n  source = "./a"\n}\nmodule "b" {\n  source = "../b"\n}\nmodule "c" {\n  source = "."\n}\n'
         b'module "d" {\n  source = "ns/d/aws"\n}\nmodule "e" {\n  source = "git::https://x.io/e.git"\n}\n'
@@ -2267,6 +2340,16 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "a module block with no `source`: nothing is named",
         ),
         ("nim", b"import\n", "import/ERROR", "the grammar did not parse the statement: no module is named"),
+        ("cobol", b"      * COPY A.\n", "copy/text", "inside a comment"),
+        ("cobol", b"       DISPLAY 'x'. *> INCLUDE A\n", "include/text", "inside a comment"),
+        ("cobol", b"       MOVE 'COPY A.' TO B.\n", "copy/text", "inside a literal"),
+        (
+            "cobol",
+            b"       MOVE 1 TO B." + b" " * 53 + b"COPY A\n",
+            "copy/text",
+            "in the identification area, columns 73 and on",
+        ),
+        ("cobol", b"       COPY\n      * end\n", "copy/text", "no operand: no member is named"),
         ("matlab", b"import\n", "import/command", "no operand: no class or package is named"),
         ("crystal", b"require = 1\n", "require/ERROR", "`require` is a name here, not a statement"),
         ("groovy", b"def load = 1\n", "load/unit", "`load` loads a file only as a statement with a literal path"),

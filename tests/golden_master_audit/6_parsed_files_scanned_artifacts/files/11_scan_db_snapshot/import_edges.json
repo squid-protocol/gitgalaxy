@@ -1293,7 +1293,6 @@
       "crystal/crystal_stdlib_http/client.cr": [
         "fcall:crystal/crystal_stdlib_http/client_response.cr",
         "fcall:crystal/crystal_stdlib_http/headers.cr",
-        "fcall:crystal/crystal_stdlib_http/request.cr",
         "import:crystal/crystal_stdlib_http/common.cr",
         "import:nim/nim_stdlib/base64.nim"
       ],

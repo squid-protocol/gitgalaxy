@@ -5,7 +5,7 @@
   ],
   "value": {
     "Galaxy Column Digests": {
-      "a_dists": "8abcb15954dd",
+      "a_dists": "ca62fc4fbe30",
       "a_ids": "848b73134c79",
       "author_distribution": "344d9a362c37",
       "c_ids": "218024e42e1c",
@@ -28,7 +28,7 @@
       "tel_cfr": "530764188de7",
       "tel_lt": "1faed64d9ea1",
       "tel_pid": "fbc982b16ee9",
-      "tel_pop": "dffad2381f02",
+      "tel_pop": "5427170c88da",
       "tel_purp": "f712ca77b30a"
     },
     "Galaxy Files": {
@@ -1140,7 +1140,7 @@
       "cpp/serenity_ak_siphash_cpu/CPUFeatures.cpp": "4972c2a21291",
       "cpp/serenity_ak_siphash_cpu/SipHash.cpp": "c22ebc60e346",
       "crystal/SOURCES.md": "e1b6659f1274",
-      "crystal/crystal_stdlib_http/client.cr": "bf721ed62f40",
+      "crystal/crystal_stdlib_http/client.cr": "4d00a706bc6b",
       "crystal/crystal_stdlib_http/client_response.cr": "0103970bcc0f",
       "crystal/crystal_stdlib_http/common.cr": "e32bb95ad37c",
       "crystal/crystal_stdlib_http/content.cr": "639448cdab7d",
@@ -1153,7 +1153,7 @@
       "crystal/crystal_stdlib_http/headers.cr": "5b3588115d11",
       "crystal/crystal_stdlib_http/log.cr": "0f63bca5210b",
       "crystal/crystal_stdlib_http/params.cr": "0eb0e4e19f0e",
-      "crystal/crystal_stdlib_http/request.cr": "6d64de571d79",
+      "crystal/crystal_stdlib_http/request.cr": "f3577704a89e",
       "crystal/crystal_stdlib_http/server.cr": "5d9033aa3f9c",
       "crystal/crystal_stdlib_http/server_context.cr": "d997dc90ad9f",
       "crystal/crystal_stdlib_http/server_handler.cr": "cc1111e11918",
@@ -4261,7 +4261,7 @@
       "ecosystem_audits": "ab39c4d78b7c",
       "ecosystem_fingerprint": "5472db93e24f",
       "health": "c332abf773f5",
-      "network_macro": "e0a3bea13d51",
+      "network_macro": "67d5a28cfc22",
       "repo_macro_species": "2bd4f962ad9c",
       "summary": "2d4309a50e2d",
       "typosquat_hits": "5feceb66ffc8",

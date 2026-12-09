@@ -874,6 +874,9 @@ def _manifest_entry(directory: str, group: Group) -> str | None:
     return None
 
 
+_TS_REFERENCE_PATH = re.compile(r"""///\s*<reference\s+path\s*=\s*(?:"([^"\n]+)"|'([^'\n]+)')""")
+
+
 def js_imports(lang: str) -> Callable[[bytes, str, Group], list[set[str]]]:
     def resolve(spec: str, rel: str, group: Group) -> set[str] | None:
         relative = spec in (".", "..") or spec.startswith(("./", "../"))
@@ -902,7 +905,19 @@ def js_imports(lang: str) -> Callable[[bytes, str, Group], list[set[str]]]:
 
     def imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
         out = []
-        for n in _walk(_ts_tree(lang, src)):
+        tree = _ts_tree(lang, src)
+        if lang == "typescript":
+            # `/// <reference path="x" />` (#10124): a file the compiler loads, read only before the first statement
+            for n in tree.children:
+                if n.type != "comment":
+                    break
+                m = _TS_REFERENCE_PATH.match(_text(n, src))
+                if m:
+                    path = m.group(1) or m.group(2)
+                    targets = resolve(path if path.startswith(("./", "../")) else "./" + path, rel, group)
+                    if targets is not None:
+                        out.append(targets)
+        for n in _walk(tree):
             spec = None
             if n.type in ("import_statement", "export_statement"):
                 s = next((c for c in n.children if c.type == "string"), None)

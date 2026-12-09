@@ -104,6 +104,8 @@ DEFINITION: dict[str, Any] = {
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).
     "calls_out_receiver_types": True,
+    # #10124: a leading `/// <reference path="x" />` directive names a file (read from the raw source).
+    "imports_follow_reference_directives": True,
     "rules": {
         # A `branch` hit is code: a keyword, `?` or `:` inside a string or char
         # literal (a JDBC `"values (?, ?)"`, `"if"` in a message) is not a

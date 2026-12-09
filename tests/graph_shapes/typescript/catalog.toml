@@ -1789,3 +1789,27 @@ expect = ["app.ts:main -> helpers.ts:of", "app.ts:main -> helpers.ts:readonly"]
 [case.files]
 "app.ts" = "import { of, readonly } from './helpers';\nexport function main() {\n  return [of(1), readonly(2)];\n}\n"
 "helpers.ts" = "export function of(x: number) {\n  return x;\n}\nexport function readonly(x: any) {\n  return x;\n}\n"
+
+[[case]]
+id = "IMP-TS-037"
+kind = "import"
+title = "triple-slash reference path directive beside a static import"
+shape = "import:static+named+relative"
+status = "supported"
+expect = ["app.ts -> types.d.ts", "app.ts -> helpers.ts"]
+[case.files]
+"app.ts" = "/// <reference path=\"./types.d.ts\" />\nimport { run } from './helpers';\nexport const a = run();\n"
+"types.d.ts" = "export interface T {\n  a: number;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-038"
+kind = "import"
+title = "reference path without ./ after a license block"
+shape = "import:static+named+relative"
+status = "supported"
+expect = ["app.ts -> types.d.ts", "app.ts -> helpers.ts"]
+[case.files]
+"app.ts" = "/* license\n */\n/// <reference path='types.d.ts' />\nimport { run } from './helpers';\nexport const a = run();\n"
+"types.d.ts" = "export interface T {\n  a: number;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"

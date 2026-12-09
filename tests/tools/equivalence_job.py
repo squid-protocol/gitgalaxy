@@ -78,6 +78,10 @@ Made-up input (owner ruling 2026-12-08, #10497): a sequential DD whose dataset t
 `"made_up": {DD: {"dsn", "file": beside the job case, "why"}}`, only for the (corpus, job, DSN) in `MADE_UP_INPUTS`.
 The file holds one record per line, each exactly `reclen` printable ASCII characters (written in cp037). The step
 report says the data and the record length are made up: the proof is of the step on that data, not on the real file.
+
+A job whose last step writes a job to the internal reader (#10497, `equivalence_intrdr.py`) declares it on its IDCAMS
+step, `"submits": {"LIB(MEMBER)": "@corpus/<jcl>"}`, and the next step is the submitted job. Between the two only a
+dataset both JCLs name carries data. Without `submits` an internal-reader DD is refused.
 """
 
 from __future__ import annotations
@@ -90,6 +94,7 @@ from pathlib import Path
 from typing import Any
 
 import equivalence_gdg as gdg
+import equivalence_intrdr as intrdr
 from equivalence_gdg import Unsupported
 
 from gitgalaxy.core import job_flow, job_submits
@@ -122,8 +127,13 @@ _DSNAME = re.compile(r"[A-Z@#$][A-Z0-9@#$-]{0,7}(\.[A-Z@#$][A-Z0-9@#$-]{0,7})*$"
 _CARD = 80  # an in-stream record is a card image
 
 # (corpus, job, DSN) the owner's ruling of 2026-12-08 on #10497 lets a case invent: CardDemo ships no
-# AWS.M2.CARDEMO.FTP.TEST, and INTRDRJ2 reads INTRDRJ1's copy of it. INTRDRJ1 is not here: no internal reader model.
-MADE_UP_INPUTS = frozenset({("aws-mainframe-modernization-carddemo", "INTRDRJ2", "AWS.M2.CARDEMO.FTP.TEST.BKUP")})
+# AWS.M2.CARDEMO.FTP.TEST. INTRDRJ1 reads it and submits INTRDRJ2 (`equivalence_intrdr.py`), which reads the copy.
+MADE_UP_INPUTS = frozenset(
+    {
+        ("aws-mainframe-modernization-carddemo", "INTRDRJ1", "AWS.M2.CARDEMO.FTP.TEST"),
+        ("aws-mainframe-modernization-carddemo", "INTRDRJ2", "AWS.M2.CARDEMO.FTP.TEST.BKUP"),
+    }
+)
 MADE_UP_STATEMENT = "the data and the record length are made up (owner ruling 2026-12-08, #10497)"
 
 # The program id `det/dfsort.py` gives a lowered DFSORT step, and what IBM does when that step's fixed-length SORTOUT
@@ -564,6 +574,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         else:
             what = case.get("kind") or ("db2" if "db2" in case else "ims" if "ims" in case else "batch")
         _check_made_up(job, step)
+        intrdr.check_submits(steps, gdg.job_names(job), i, CORPUS_PREFIX)
         if what != "batch":
             raise Unsupported(f"step {name}: a {what} step is not modelled in a job case (batch steps only)")
         _check_subprograms(name, case)
@@ -602,6 +613,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "idcams",
         "forged_job",
         "made_up",
+        "submits",
     }
     if unknown:
         raise Unsupported(f"unknown step key(s) {sorted(unknown)}")
@@ -1028,12 +1040,24 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
     sources: dict[str, tuple[int, bytes]] = {}
     ran: list[str] = []
     rest = ""
+    submitted: dict[str, Any] = {}
     try:
         if spec["deck"].startswith(CORPUS_PREFIX):
             src = corpus / spec["deck"][len(CORPUS_PREFIX) :]
             if not src.is_file():
                 raise Unsupported(f"no corpus JCL {spec['deck']}")
-            carried, ran, named, rest = jcl_utility_steps(src.read_text(encoding="latin-1"))
+            text = src.read_text(encoding="latin-1")
+            if "submits" in step:  # the submitting step comes off the deck; every other INTRDR DD is still refused
+                ((member_dsn, source),) = step["submits"].items()
+                text, submit_step, reader = intrdr.split_submit(text, member_dsn)
+                member = intrdr.LIBRARY_MEMBER.fullmatch(member_dsn)[1]  # type: ignore[index]  # check_job matched it
+                held = corpus / source[len(CORPUS_PREFIX) :]
+                if not held.is_file():
+                    raise Unsupported(f"no corpus JCL {source}")
+                submitted = {"step": submit_step, "dd": reader, "member": member_dsn, "job": member,
+                             "cards": len(intrdr.submitted_job(held.read_text(encoding="latin-1"), member)),
+                             "java": "the submit has no Java side: the submitted job runs as the next step"}  # fmt: skip
+            carried, ran, named, rest = jcl_utility_steps(text)
             not_issued: list[str] = []
             step_ids: list[str] = []
             jcl = jcl_idcams_steps(rest, not_issued, step_ids, geners if spec.get("generations") else None)
@@ -1120,6 +1144,12 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
             if feed is not None:
                 fed[dd] = f"{feed['step']}.{feed['dd']} ({len(data) // n} records)"
         if jcl:
+            wired_dsns = {dd: dsn for _, wired in jcl for dd, dsn in wired.items()}
+            before = report["steps"][-2] if len(report["steps"]) > 1 else {}
+            if "submitted" in before:
+                intrdr.check_feeds(name, step.get("feeds", {}), wired_dsns, before["case"], before["submitted"]["dsns"])
+            if submitted:
+                submitted["dsns"] = wired_dsns
             _check_wiring(step, jcl)
             runs = [(deck, {_dd_name(k): dds[k] for k in named}) for deck, named in jcl]
         else:
@@ -1191,6 +1221,8 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
     for dd, base in step.get("gdg_out", {}).items():  # #8885: the step ended clean, base(+1) is catalogued
         fed[f"{dd} (out)"] = gens.create(base, outputs[name][dd])
         entry.setdefault("gdg_created", {})[base] = _digest(outputs[name][dd])
+    if submitted:  # recorded only when the step ended clean
+        entry["submitted"] = submitted
     entry["ok"] = True
     return True
 

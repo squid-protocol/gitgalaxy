@@ -643,7 +643,7 @@ def resolve_estate_options(corpus: str | None, program_name: str, extra_options:
     """#4714: Resolve an estate's effective compiler option layers via #4704's single resolver."""
     from gitgalaxy.core.estate_options import effective_options
 
-    case = {"corpus": corpus, "program": program_name}
+    case: dict[str, Any] = {"corpus": corpus, "program": program_name}
     if extra_options:
         case["compiler_options"] = list(extra_options)
     eff = effective_options(case)

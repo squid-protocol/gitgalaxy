@@ -88,6 +88,7 @@ public final class CobolProfile {
         Objects.requireNonNull(next, "next");
         CobolProfile before = CURRENT.get();
         CURRENT.set(next);
+        Funcs.setIntdateLilian(next.intdateLilian);
         return before;
     }
 
@@ -97,7 +98,7 @@ public final class CobolProfile {
         try {
             body.run();
         } finally {
-            CURRENT.set(before);
+            swap(before);
         }
     }
 
@@ -107,7 +108,7 @@ public final class CobolProfile {
         try {
             return body.get();
         } finally {
-            CURRENT.set(before);
+            swap(before);
         }
     }
 

@@ -270,6 +270,7 @@
    "done": true,
    "about": "The intrinsic functions the translator calls.",
    "plumbing": [
+    "setIntdateLilian",
     "categoryName",
     "functionCategory",
     "ruleId"

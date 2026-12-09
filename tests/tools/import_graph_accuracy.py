@@ -855,8 +855,38 @@ def _tsconfig_alias(spec: str, rel: str, group: Group) -> set[str] | None:
     return found or None
 
 
+def _manifest_entry(directory: str, group: Group) -> str | None:
+    """The scanned file `<directory>/package.json` names with `module` or `main`, else None."""
+    if group.root is None:
+        return None
+    try:
+        pkg = json.loads((group.root / directory / "package.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(pkg, dict):
+        return None
+    for key in ("module", "main"):
+        target = pkg.get(key)
+        if isinstance(target, str):
+            hit = posixpath.normpath(posixpath.join(directory, target))
+            if hit in group.files:
+                return hit
+    return None
+
+
 def js_imports(lang: str) -> Callable[[bytes, str, Group], list[set[str]]]:
     def resolve(spec: str, rel: str, group: Group) -> set[str] | None:
+        relative = spec in (".", "..") or spec.startswith(("./", "../"))
+        if relative and (spec.endswith("/") or spec.split("/")[-1] in (".", "..")):
+            # a directory (#10124): its package.json entry, else its index; never the file beside it
+            base = posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))
+            base = "" if base == "." else base
+            entry = _manifest_entry(base, group)
+            if entry:
+                return {entry} - {rel}
+            return {
+                posixpath.join(base, "index" + e) for e in _JS_EXTS if posixpath.join(base, "index" + e) in group.files
+            } - {rel}
         if not spec.startswith(("./", "../")):
             return (
                 _tsconfig_alias(spec, rel, group)

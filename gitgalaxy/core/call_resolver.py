@@ -1204,6 +1204,11 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                     # #10123: under its leaf with its full module path (`_path_class` reads it), and a nested
                     # class under that path too, so a call naming the path lands on this row
                     full = str(cls.get("qualified_name") or name)
+                    if cls.get("is_module"):
+                        # #10123: a namespace, which `.new` cannot construct: by leaf and by full path
+                        md = _Definition(path, dir_, parts, stem, full, 0, None, "class", pkg=pkg)
+                        for mk in ("@module::" + _leaf(full)[0], "@module|" + full):
+                            index.setdefault((group, mk), _Bucket()).add(md)
                     d = _Definition(path, dir_, parts, stem, full, 0, None, "class", pkg=pkg)
                     index.setdefault((group, "::" + _leaf(full)[0]), _Bucket()).add(d)
                     # and a top-level class under `^::Name`, which no same-named nested class shares
@@ -1688,6 +1693,8 @@ def _constructed_class(
     leaf = segments[-1]
     if len(segments) == 1 and leaf in _CORE_CLASS_NAMES:
         return None
+    if (group, "@module::" + leaf) in index:  # #10123: a module of that name is no class (`Util.new` is an error)
+        return None
     defs = index[(group, _key(leaf, lang))].defs
     paths = {d.path for d in defs}
     if any(d.kind != "class" for d in defs) or len(paths) != len(defs) or (len(segments) > 1 and len(paths) > 1):
@@ -1715,6 +1722,8 @@ def _path_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: str,
     bucket = index.get((group, "::" + leaf))
     defs = bucket.defs if bucket else []
     found = [d for d in defs if d.name == path or d.name.endswith("::" + path)]
+    if any((group, "@module|" + d.name) in index for d in found):
+        return None  # #10123: a module is no class
     if not found or any(d.name != path for d in found) or not _one_file_class(index, group, found, defs, lang):
         return None
     return path
@@ -1809,6 +1818,8 @@ def _lexical_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: s
     if not path:
         return path
     found = [d for d in defs if d.name == path]
+    if any((group, "@module|" + d.name) in index for d in found):
+        return ""  # #10123: the name the scope reaches is a module, which `.new` cannot construct
     if not found or not _one_file_class(index, group, found, defs, cref.lang):
         return ""
     return path if "::" in path else "^::" + path

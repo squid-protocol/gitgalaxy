@@ -189,6 +189,8 @@ class _ClassInfoWithBounds(ClassInfo, total=False):
     field_types: dict[str, str]
     # #10123: Ruby / Crystal full module path of a nested class (`Alpha::Widget`)
     qualified_name: str
+    # #10123: Ruby / Crystal `module` (or Crystal `lib`): a namespace, never constructed with `.new`
+    is_module: bool
 
 
 # #2908 Phase 2, D3: the header-anchor window for `is_documented`. A
@@ -1925,6 +1927,10 @@ def _ruby_column0_mixins(stream: str) -> list[tuple[int, str, str, list[str]]]:
     return found
 
 
+# #10123: the keyword in front of a class name that makes it a namespace (the name may be rooted `::`)
+_RUBY_MODULE_KEYWORD = re.compile(r"(?:^|\n)[ \t]*(?:(?:abstract|private)[ \t]+)*(?:module|lib)[ \t]+(?:::)?$")
+
+
 def _ruby_qualified_names(classes: list[_ClassInfoWithBounds], spans: dict[int, tuple[int, int]], stream: str) -> None:
     """#10123: give each Ruby / Crystal class nested in a module or class its full path (`qualified_name`)."""
     open_scopes: list[tuple[int, str]] = []  # (body end, full path)
@@ -1935,6 +1941,8 @@ def _ruby_qualified_names(classes: list[_ClassInfoWithBounds], spans: dict[int, 
         name = cls["name"]
         if name.startswith("<<"):
             continue
+        if _RUBY_MODULE_KEYWORD.search(stream[max(0, start - 64) : start]):
+            cls["is_module"] = True
         if open_scopes and stream[start - 2 : start] != "::":  # `class ::Foo` is top level wherever it is written
             name = cls["qualified_name"] = f"{open_scopes[-1][1]}::{name}"
         open_scopes.append((end, name))

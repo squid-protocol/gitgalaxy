@@ -1,5 +1,5 @@
 {
- "commit": "e256f256b",
+ "commit": "fefcaafa1",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,16 +1122,16 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T14:30:50Z",
+  "as_of": "2026-12-09T15:04:27Z",
   "core": {
    "closed": 279,
-   "open": 12,
-   "total": 291
+   "open": 13,
+   "total": 292
   },
   "core_last_window": {
    "closed": 11,
-   "net_closed": 3,
-   "opened": 8
+   "net_closed": 2,
+   "opened": 9
   },
   "core_milestone": {
    "closed": 136,
@@ -1146,7 +1146,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "28 days",
+  "eta": "46 days",
   "frontier": {
    "closed": 155,
    "found_last_window": 19,
@@ -1156,8 +1156,8 @@
   "frontier_milestone": {
    "closed": 23,
    "number": 30,
-   "open": 49,
-   "total": 72
+   "open": 25,
+   "total": 48
   },
   "infra": {
    "closed": 565,
@@ -1197,9 +1197,9 @@
    {
     "closed": 70,
     "number": 6,
-    "open": 1,
+    "open": 0,
     "title": "Side Quests \ud83d\uddfa\ufe0f",
-    "total": 71
+    "total": 70
    },
    {
     "closed": 170,
@@ -1256,13 +1256,6 @@
     "open": 0,
     "title": "World Tour \ud83c\udf0d \u2014 GitGalaxy Tours the Globe",
     "total": 98
-   },
-   {
-    "closed": 0,
-    "number": 16,
-    "open": 10,
-    "title": "Retro Collection \ud83d\udd79\ufe0f \u2014 Legacy Platforms Beyond z/OS",
-    "total": 10
    },
    {
     "closed": 0,
@@ -1351,16 +1344,16 @@
    {
     "closed": 4,
     "number": 29,
-    "open": 4,
+    "open": 0,
     "title": "Open World \ud83d\uddfa\ufe0f \u2014 leaving the starter zone",
-    "total": 8
+    "total": 4
    },
    {
     "closed": 23,
     "number": 30,
-    "open": 49,
+    "open": 25,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
-    "total": 72
+    "total": 48
    },
    {
     "closed": 51,
@@ -1379,9 +1372,9 @@
    {
     "closed": 7,
     "number": 33,
-    "open": 8,
+    "open": 9,
     "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
-    "total": 15
+    "total": 16
    },
    {
     "closed": 34,
@@ -1452,6 +1445,27 @@
     "open": 0,
     "title": "Graveyard Shift 3 \ud83c\udf19 \u2014 the nightly as Spring Batch",
     "total": 0
+   },
+   {
+    "closed": 0,
+    "number": 44,
+    "open": 7,
+    "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
+    "total": 7
+   },
+   {
+    "closed": 0,
+    "number": 45,
+    "open": 2,
+    "title": "Translator \ud83d\udd04 \u2014 COBOL \u2192 Java Code",
+    "total": 2
+   },
+   {
+    "closed": 0,
+    "number": 46,
+    "open": 31,
+    "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Dialects, Subsystems & Eras",
+    "total": 31
    }
   ],
   "sweep": {

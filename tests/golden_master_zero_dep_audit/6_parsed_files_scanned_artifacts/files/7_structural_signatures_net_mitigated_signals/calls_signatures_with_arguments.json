@@ -4891,7 +4891,7 @@
     },
     "typescript/vscode": {
       "typescript/vscode/LICENSE.txt": 0,
-      "typescript/vscode/async.ts": 387,
+      "typescript/vscode/async.ts": 388,
       "typescript/vscode/codeEditorWidget.ts": 253,
       "typescript/vscode/eslint.config.js": 1,
       "typescript/vscode/extHost.api.impl.ts": 386,

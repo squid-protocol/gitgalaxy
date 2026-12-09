@@ -54,10 +54,10 @@ def test_the_committed_job_cases_pass_the_job_rules(name):
     equivalence_job.check_job(job, _cases(job))
 
 
-def test_a_one_step_job_is_allowed_for_a_lowered_sort_only():
+def test_a_one_step_job_is_allowed_for_a_lowered_sort_or_its_own_job_step_only():
     job = _job("carddemo-job-sorttest")
     cases = _cases(job)
-    cases["carddemo-sort-sorttest"] = {**cases["carddemo-sort-sorttest"], "program": "CBTRN02C"}
+    cases["carddemo-sort-sorttest"] = {**cases["carddemo-sort-sorttest"], "program": "CBTRN02C", "job": "OTHERJOB"}
     with pytest.raises(equivalence_job.Unsupported, match="at least two steps"):
         equivalence_job.check_job(job, cases)
 

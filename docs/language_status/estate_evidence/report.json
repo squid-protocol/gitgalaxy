@@ -58,9 +58,9 @@
      "oracle": "gnucobol-models",
      "program": "COACTVWC",
      "proof": {
-      "at": "2026-12-09T01:36:34Z",
+      "at": "2026-12-09T17:16:58Z",
       "fault_runs": 7,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be",
       "runs": 37
      },
      "reach": {
@@ -133,9 +133,9 @@
      "oracle": "gnucobol-models",
      "program": "COADM01C",
      "proof": {
-      "at": "2026-12-09T01:36:36Z",
+      "at": "2026-12-09T17:18:10Z",
       "fault_runs": 5,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be",
       "runs": 34
      },
      "reach": {
@@ -208,9 +208,9 @@
      "oracle": "gnucobol-models",
      "program": "COBIL00C",
      "proof": {
-      "at": "2026-12-09T01:36:58Z",
+      "at": "2026-12-09T17:21:10Z",
       "fault_runs": 13,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be",
       "runs": 35
      },
      "reach": {
@@ -283,9 +283,9 @@
      "oracle": "gnucobol-models",
      "program": "COCRDLIC",
      "proof": {
-      "at": "2026-12-09T01:36:06Z",
+      "at": "2026-12-09T17:15:35Z",
       "fault_runs": 9,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be",
       "runs": 46
      },
      "reach": {
@@ -358,9 +358,9 @@
      "oracle": "gnucobol-models",
      "program": "COCRDSLC",
      "proof": {
-      "at": "2026-12-09T01:36:10Z",
+      "at": "2026-12-09T17:11:01Z",
       "fault_runs": 3,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be",
       "runs": 25
      },
      "reach": {
@@ -418,9 +418,9 @@
      "oracle": "gnucobol-models",
      "program": "CBPAUP0C",
      "proof": {
-      "at": "2026-12-09T01:37:55Z",
+      "at": "2026-12-09T17:17:57Z",
       "fault_runs": 13,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 14
      },
      "reach": {
@@ -478,9 +478,9 @@
      "oracle": "gnucobol-models",
      "program": "CBSTM03A",
      "proof": {
-      "at": "2026-12-08T20:27:50Z",
+      "at": "2026-12-09T17:18:34Z",
       "fault_runs": 13,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 14
      },
      "reach": {
@@ -538,9 +538,9 @@
      "oracle": "gnucobol-models",
      "program": "COPAUA0C",
      "proof": {
-      "at": "2026-12-09T01:37:10Z",
+      "at": "2026-12-09T17:21:39Z",
       "fault_runs": 7,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 26
      },
      "reach": {
@@ -598,9 +598,9 @@
      "oracle": "gnucobol-models",
      "program": "COPAUS0C",
      "proof": {
-      "at": "2026-12-09T01:37:37Z",
+      "at": "2026-12-09T17:16:01Z",
       "fault_runs": 12,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 39
      },
      "reach": {
@@ -651,9 +651,9 @@
      "oracle": "gnucobol-models",
      "program": "COPAUS1C",
      "proof": {
-      "at": "2026-12-09T01:40:06Z",
+      "at": "2026-12-09T17:14:45Z",
       "fault_runs": 14,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be",
       "runs": 35
      },
      "reach": {
@@ -726,9 +726,9 @@
      "oracle": "gnucobol-models",
      "program": "CBTRN01C",
      "proof": {
-      "at": "2026-12-08T20:28:44Z",
+      "at": "2026-12-09T17:11:37Z",
       "fault_runs": 21,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 22
      },
      "reach": {
@@ -801,9 +801,9 @@
      "oracle": "gnucobol-models",
      "program": "CSUTLDTC",
      "proof": {
-      "at": "2026-12-09T01:36:21Z",
+      "at": "2026-12-09T17:18:10Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 1
      },
      "reach": {
@@ -876,9 +876,9 @@
      "oracle": "gnucobol-models",
      "program": "CBACT04C",
      "proof": {
-      "at": "2026-12-08T20:28:21Z",
+      "at": "2026-12-09T17:19:01Z",
       "fault_runs": 20,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 21
      },
      "reach": {
@@ -951,9 +951,9 @@
      "oracle": "gnucobol-models",
      "program": "COMEN01C",
      "proof": {
-      "at": "2026-12-09T01:36:30Z",
+      "at": "2026-12-09T17:22:00Z",
       "fault_runs": 2,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 16
      },
      "reach": {
@@ -1026,9 +1026,9 @@
      "oracle": "gnucobol-models",
      "program": "CBTRN02C",
      "proof": {
-      "at": "2026-12-08T20:28:42Z",
+      "at": "2026-12-09T17:16:35Z",
       "fault_runs": 28,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 29
      },
      "reach": {
@@ -1101,9 +1101,9 @@
      "oracle": "gnucobol-models",
      "program": "CBACT02C",
      "proof": {
-      "at": "2026-12-08T20:29:11Z",
+      "at": "2026-12-09T17:12:00Z",
       "fault_runs": 6,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 7
      },
      "reach": {
@@ -1176,9 +1176,9 @@
      "oracle": "gnucobol-models",
      "program": "CBCUS01C",
      "proof": {
-      "at": "2026-12-08T20:30:41Z",
+      "at": "2026-12-09T17:18:28Z",
       "fault_runs": 6,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 7
      },
      "reach": {
@@ -1251,9 +1251,9 @@
      "oracle": "gnucobol-models",
      "program": "CBACT03C",
      "proof": {
-      "at": "2026-12-08T20:28:43Z",
+      "at": "2026-12-09T17:19:20Z",
       "fault_runs": 6,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 7
      },
      "reach": {
@@ -1326,9 +1326,9 @@
      "oracle": "gnucobol-models",
      "program": "CORPT00C",
      "proof": {
-      "at": "2026-12-09T01:38:20Z",
+      "at": "2026-12-09T17:22:22Z",
       "fault_runs": 2,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 30
      },
      "reach": {
@@ -1392,9 +1392,9 @@
      "oracle": "gnucobol-models",
      "program": "COSGN00C",
      "proof": {
-      "at": "2026-12-09T01:37:35Z",
+      "at": "2026-12-09T17:16:52Z",
       "fault_runs": 5,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 22
      },
      "reach": {
@@ -1439,9 +1439,9 @@
      "oracle": "gnucobol-models",
      "program": "DFSORTST",
      "proof": {
-      "at": "2026-12-08T20:29:34Z",
+      "at": "2026-12-09T17:12:20Z",
       "fault_runs": 2,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -1486,9 +1486,9 @@
      "oracle": "gnucobol-models",
      "program": "DFSORTST",
      "proof": {
-      "at": "2026-12-08T20:31:00Z",
+      "at": "2026-12-09T17:18:42Z",
       "fault_runs": 0,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 1
      },
      "reach": {
@@ -1533,9 +1533,9 @@
      "oracle": "gnucobol-models",
      "program": "DFSORTST",
      "proof": {
-      "at": "2026-12-08T20:28:58Z",
+      "at": "2026-12-09T17:19:33Z",
       "fault_runs": 0,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 1
      },
      "reach": {
@@ -1546,6 +1546,100 @@
      },
      "reasons": [],
      "record": "tests/equivalence/carddemo-sort-creastmt-padded/evidence.json",
+     "stale": [],
+     "status": "proven, unapproved",
+     "why": [
+      "no mutation score recorded"
+     ]
+    },
+    {
+     "approval": null,
+     "callees": [],
+     "case": "carddemo-sort-prtcatbl",
+     "coverage": {
+      "branches": [
+       0,
+       0
+      ],
+      "paragraphs": [
+       1,
+       1
+      ],
+      "uncovered_branches": 0
+     },
+     "differences": 0,
+     "estate": "aws-mainframe-modernization-carddemo",
+     "executed_equivalent": true,
+     "has_record": true,
+     "holes": 0,
+     "key": "carddemo-sort-prtcatbl",
+     "kind": "batch",
+     "level": "E3",
+     "level_current": true,
+     "mutation": null,
+     "oracle": "gnucobol-models",
+     "program": "DFSORTST",
+     "proof": {
+      "at": "2026-12-09T17:22:39Z",
+      "fault_runs": 0,
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
+      "runs": 1
+     },
+     "reach": {
+      "det_helper": 5,
+      "left_as_generated": 0,
+      "ported_unproven": 0,
+      "stub": 0
+     },
+     "reasons": [],
+     "record": "tests/equivalence/carddemo-sort-prtcatbl/evidence.json",
+     "stale": [],
+     "status": "proven, unapproved",
+     "why": [
+      "no mutation score recorded"
+     ]
+    },
+    {
+     "approval": null,
+     "callees": [],
+     "case": "carddemo-sort-sorttest",
+     "coverage": {
+      "branches": [
+       0,
+       0
+      ],
+      "paragraphs": [
+       1,
+       1
+      ],
+      "uncovered_branches": 0
+     },
+     "differences": 0,
+     "estate": "aws-mainframe-modernization-carddemo",
+     "executed_equivalent": true,
+     "has_record": true,
+     "holes": 0,
+     "key": "carddemo-sort-sorttest",
+     "kind": "batch",
+     "level": "E3",
+     "level_current": true,
+     "mutation": null,
+     "oracle": "gnucobol-models",
+     "program": "DFSORTST",
+     "proof": {
+      "at": "2026-12-09T17:17:07Z",
+      "fault_runs": 1,
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
+      "runs": 2
+     },
+     "reach": {
+      "det_helper": 5,
+      "left_as_generated": 0,
+      "ported_unproven": 0,
+      "stub": 0
+     },
+     "reasons": [],
+     "record": "tests/equivalence/carddemo-sort-sorttest/evidence.json",
      "stale": [],
      "status": "proven, unapproved",
      "why": [
@@ -1580,9 +1674,9 @@
      "oracle": "gnucobol-models",
      "program": "DFSORTST",
      "proof": {
-      "at": "2026-12-08T20:27:59Z",
+      "at": "2026-12-09T17:12:37Z",
       "fault_runs": 1,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 2
      },
      "reach": {
@@ -1655,9 +1749,9 @@
      "oracle": "gnucobol-models",
      "program": "COTRN02C",
      "proof": {
-      "at": "2026-12-09T01:38:12Z",
+      "at": "2026-12-09T17:19:06Z",
       "fault_runs": 11,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 78
      },
      "reach": {
@@ -1730,9 +1824,9 @@
      "oracle": "gnucobol-models",
      "program": "COTRN00C",
      "proof": {
-      "at": "2026-12-09T01:36:46Z",
+      "at": "2026-12-09T17:19:55Z",
       "fault_runs": 6,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 38
      },
      "reach": {
@@ -1805,9 +1899,9 @@
      "oracle": "gnucobol-models",
      "program": "COTRN01C",
      "proof": {
-      "at": "2026-12-09T01:36:54Z",
+      "at": "2026-12-09T17:23:03Z",
       "fault_runs": 4,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 25
      },
      "reach": {
@@ -1880,9 +1974,9 @@
      "oracle": "gnucobol-models",
      "program": "CBTRN03C",
      "proof": {
-      "at": "2026-12-08T20:29:31Z",
+      "at": "2026-12-09T17:17:32Z",
       "fault_runs": 24,
-      "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 25
      },
      "reach": {
@@ -1955,9 +2049,9 @@
      "oracle": "gnucobol-models",
      "program": "COUSR01C",
      "proof": {
-      "at": "2026-12-09T01:38:46Z",
+      "at": "2026-12-09T17:12:59Z",
       "fault_runs": 3,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 25
      },
      "reach": {
@@ -2030,9 +2124,9 @@
      "oracle": "gnucobol-models",
      "program": "COUSR03C",
      "proof": {
-      "at": "2026-12-09T01:38:03Z",
+      "at": "2026-12-09T17:19:26Z",
       "fault_runs": 6,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 33
      },
      "reach": {
@@ -2105,9 +2199,9 @@
      "oracle": "gnucobol-models",
      "program": "COUSR00C",
      "proof": {
-      "at": "2026-12-09T01:38:46Z",
+      "at": "2026-12-09T17:20:18Z",
       "fault_runs": 16,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 74
      },
      "reach": {
@@ -2180,9 +2274,9 @@
      "oracle": "gnucobol-models",
      "program": "COUSR02C",
      "proof": {
-      "at": "2026-12-09T01:37:07Z",
+      "at": "2026-12-09T17:23:26Z",
       "fault_runs": 4,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 32
      },
      "reach": {
@@ -2202,7 +2296,7 @@
    ],
    "summary": {
     "approved_current": 0,
-    "at_or_above_e2": 28,
+    "at_or_above_e2": 30,
     "branches": [
      1503,
      1581
@@ -2218,7 +2312,7 @@
      "E0": 0,
      "E1": 4,
      "E2": 0,
-     "E3": 28,
+     "E3": 30,
      "E4": 0
     },
     "lines": {
@@ -2251,10 +2345,10 @@
      }
     },
     "paragraphs": [
-     464,
-     465
+     466,
+     467
     ],
-    "programs": 32,
+    "programs": 34,
     "stale_mutation_scores": 23,
     "stale_records": 0,
     "undefined_by_ibm_netted": 0
@@ -2320,9 +2414,9 @@
      "oracle": "gnucobol-models",
      "program": "INQACC",
      "proof": {
-      "at": "2026-12-09T01:41:13Z",
+      "at": "2026-12-09T17:15:38Z",
       "fault_runs": 12,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 26
      },
      "reach": {
@@ -2386,9 +2480,9 @@
      "oracle": "gnucobol-models",
      "program": "UPDACC",
      "proof": {
-      "at": "2026-12-09T01:41:44Z",
+      "at": "2026-12-09T17:16:07Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 27
      },
      "reach": {
@@ -2517,9 +2611,9 @@
      "oracle": "crucible-expected-logs",
      "program": "CALINK",
      "proof": {
-      "at": "2026-12-09T01:39:10Z",
+      "at": "2026-12-09T17:20:35Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -2585,9 +2679,9 @@
      "oracle": "crucible-expected-logs",
      "program": "CASUB",
      "proof": {
-      "at": "2026-12-09T01:37:25Z",
+      "at": "2026-12-09T17:23:46Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -2653,9 +2747,9 @@
      "oracle": "crucible-expected-logs",
      "program": "CAXA",
      "proof": {
-      "at": "2026-12-09T01:37:40Z",
+      "at": "2026-12-09T17:18:11Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -2721,9 +2815,9 @@
      "oracle": "crucible-expected-logs",
      "program": "CAXB",
      "proof": {
-      "at": "2026-12-09T01:39:41Z",
+      "at": "2026-12-09T17:13:47Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -2789,9 +2883,9 @@
      "oracle": "crucible-expected-logs",
      "program": "GTSTART",
      "proof": {
-      "at": "2026-12-09T01:39:00Z",
+      "at": "2026-12-09T17:20:05Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 6
      },
      "reach": {
@@ -2857,9 +2951,9 @@
      "oracle": "crucible-expected-logs",
      "program": "GTWORK",
      "proof": {
-      "at": "2026-12-09T01:39:32Z",
+      "at": "2026-12-09T17:20:50Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 5
      },
      "reach": {
@@ -2925,9 +3019,9 @@
      "oracle": "crucible-expected-logs",
      "program": "GTSHOW",
      "proof": {
-      "at": "2026-12-09T01:37:43Z",
+      "at": "2026-12-09T17:24:05Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -2993,9 +3087,9 @@
      "oracle": "crucible-expected-logs",
      "program": "GTTERM",
      "proof": {
-      "at": "2026-12-09T01:37:58Z",
+      "at": "2026-12-09T17:18:26Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -3061,9 +3155,9 @@
      "oracle": "crucible-expected-logs",
      "program": "HCMAIN",
      "proof": {
-      "at": "2026-12-09T01:40:03Z",
+      "at": "2026-12-09T17:14:07Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 5
      },
      "reach": {
@@ -3129,9 +3223,9 @@
      "oracle": "crucible-expected-logs",
      "program": "HCSUB",
      "proof": {
-      "at": "2026-12-09T01:39:23Z",
+      "at": "2026-12-09T17:20:21Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -3195,9 +3289,9 @@
      "oracle": "crucible-expected-logs",
      "program": "HCQREAD",
      "proof": {
-      "at": "2026-12-09T01:39:54Z",
+      "at": "2026-12-09T17:21:06Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -3261,9 +3355,9 @@
      "oracle": "crucible-expected-logs",
      "program": "HXATTR",
      "proof": {
-      "at": "2026-12-09T01:38:00Z",
+      "at": "2026-12-09T17:24:24Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -3327,9 +3421,9 @@
      "oracle": "crucible-expected-logs",
      "program": "HXEXT",
      "proof": {
-      "at": "2026-12-09T01:38:16Z",
+      "at": "2026-12-09T17:18:42Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -3395,9 +3489,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCDETL",
      "proof": {
-      "at": "2026-12-09T01:40:25Z",
+      "at": "2026-12-09T17:14:26Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 3
      },
      "reach": {
@@ -3463,9 +3557,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCMENU",
      "proof": {
-      "at": "2026-12-09T01:39:46Z",
+      "at": "2026-12-09T17:20:37Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -3533,9 +3627,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCIMMA",
      "proof": {
-      "at": "2026-12-09T01:40:17Z",
+      "at": "2026-12-09T17:21:21Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 4
      },
      "reach": {
@@ -3603,9 +3697,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCIMMB",
      "proof": {
-      "at": "2026-12-09T01:38:18Z",
+      "at": "2026-12-09T17:24:43Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 1
      },
      "reach": {
@@ -3673,9 +3767,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCIMML",
      "proof": {
-      "at": "2026-12-09T01:38:34Z",
+      "at": "2026-12-09T17:18:58Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 2
      },
      "reach": {
@@ -3743,9 +3837,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCIMMS",
      "proof": {
-      "at": "2026-12-09T01:40:48Z",
+      "at": "2026-12-09T17:14:46Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 1
      },
      "reach": {
@@ -3811,9 +3905,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCCONF",
      "proof": {
-      "at": "2026-12-09T01:40:10Z",
+      "at": "2026-12-09T17:20:54Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 5
      },
      "reach": {
@@ -3879,9 +3973,9 @@
      "oracle": "crucible-expected-logs",
      "program": "PCWIZ",
      "proof": {
-      "at": "2026-12-09T01:40:41Z",
+      "at": "2026-12-09T17:21:38Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 6
      },
      "reach": {
@@ -4020,9 +4114,9 @@
      "oracle": "gnucobol-models",
      "program": "LGAPDB01",
      "proof": {
-      "at": "2026-12-09T01:42:32Z",
+      "at": "2026-12-09T17:16:49Z",
       "fault_runs": 8,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 16
      },
      "reach": {
@@ -4097,9 +4191,9 @@
      "oracle": "gnucobol-models",
      "program": "LGAPVS01",
      "proof": {
-      "at": "2026-12-09T01:37:21Z",
+      "at": "2026-12-09T17:17:55Z",
       "fault_runs": 4,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 13
      },
      "reach": {
@@ -4174,9 +4268,9 @@
      "oracle": "gnucobol-models",
      "program": "LGICDB01",
      "proof": {
-      "at": "2026-12-09T01:43:04Z",
+      "at": "2026-12-09T17:17:17Z",
       "fault_runs": 4,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 18
      },
      "reach": {
@@ -4249,9 +4343,9 @@
      "oracle": "gnucobol-models",
      "program": "LGSTSQ",
      "proof": {
-      "at": "2026-12-09T01:39:19Z",
+      "at": "2026-12-09T17:13:28Z",
       "fault_runs": 0,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 8
      },
      "reach": {
@@ -4318,9 +4412,9 @@
      "oracle": "gnucobol-models",
      "program": "LGUPDB01",
      "proof": {
-      "at": "2026-12-09T01:43:43Z",
+      "at": "2026-12-09T17:17:54Z",
       "fault_runs": 12,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 22
      },
      "reach": {
@@ -4395,9 +4489,9 @@
      "oracle": "gnucobol-models",
      "program": "LGUPVS01",
      "proof": {
-      "at": "2026-12-09T01:38:37Z",
+      "at": "2026-12-09T17:19:48Z",
       "fault_runs": 5,
-      "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+      "harness_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be+uncommitted",
       "runs": 12
      },
      "reach": {
@@ -4489,7 +4583,7 @@
  "refused_estates": [],
  "summary": {
   "approved_current": 0,
-  "at_or_above_e2": 56,
+  "at_or_above_e2": 58,
   "branches": [
    1732,
    1821
@@ -4505,7 +4599,7 @@
    "E0": 0,
    "E1": 5,
    "E2": 3,
-   "E3": 53,
+   "E3": 55,
    "E4": 0
   },
   "lines": {
@@ -4538,10 +4632,10 @@
    }
   },
   "paragraphs": [
-   576,
-   578
+   578,
+   580
   ],
-  "programs": 61,
+  "programs": 63,
   "stale_mutation_scores": 52,
   "stale_records": 0,
   "undefined_by_ibm_netted": 0

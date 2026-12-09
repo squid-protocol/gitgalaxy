@@ -121,6 +121,49 @@
         "UNLDPADB",
         "WAITSTEP",
         "XREFFILE"
+      ],
+      "wired_keys": [
+        "app/app-authorization-ims-db2-mq/jcl/CBPAUP0J.jcl#0",
+        "app/app-authorization-ims-db2-mq/jcl/LOADPADB.JCL#0",
+        "app/app-authorization-ims-db2-mq/jcl/UNLDGSAM.JCL#0",
+        "app/app-authorization-ims-db2-mq/jcl/UNLDPADB.JCL#0",
+        "app/app-transaction-type-db2/jcl/MNTTRDB2.jcl#0",
+        "app/jcl/ACCTFILE.jcl#0",
+        "app/jcl/CARDFILE.jcl#0",
+        "app/jcl/CBEXPORT.jcl#0",
+        "app/jcl/CBIMPORT.jcl#0",
+        "app/jcl/CLOSEFIL.jcl#0",
+        "app/jcl/COMBTRAN.jcl#0",
+        "app/jcl/CREASTMT.JCL#0",
+        "app/jcl/CUSTFILE.jcl#0",
+        "app/jcl/DALYREJS.jcl#0",
+        "app/jcl/DEFCUST.jcl#0",
+        "app/jcl/DEFGDGB.jcl#0",
+        "app/jcl/DEFGDGD.jcl#0",
+        "app/jcl/DISCGRP.jcl#0",
+        "app/jcl/DUSRSECJ.jcl#0",
+        "app/jcl/ESDSRRDS.jcl#0",
+        "app/jcl/INTCALC.jcl#0",
+        "app/jcl/INTRDRJ1.JCL#0",
+        "app/jcl/INTRDRJ2.JCL#0",
+        "app/jcl/OPENFIL.jcl#0",
+        "app/jcl/POSTTRAN.jcl#0",
+        "app/jcl/READACCT.jcl#0",
+        "app/jcl/READCARD.jcl#0",
+        "app/jcl/READCUST.jcl#0",
+        "app/jcl/READXREF.jcl#0",
+        "app/jcl/REPTFILE.jcl#0",
+        "app/jcl/TCATBALF.jcl#0",
+        "app/jcl/TRANBKP.jcl#0",
+        "app/jcl/TRANCATG.jcl#0",
+        "app/jcl/TRANFILE.jcl#0",
+        "app/jcl/TRANIDX.jcl#0",
+        "app/jcl/TRANREPT.jcl#0",
+        "app/jcl/TRANTYPE.jcl#0",
+        "app/jcl/WAITSTEP.jcl#0",
+        "app/jcl/XREFFILE.jcl#0",
+        "samples/jcl/REPRTEST.jcl#0",
+        "samples/jcl/SORTTEST.jcl#0"
       ]
     },
     "cics-async-api-credit-card-application-example": {
@@ -135,7 +178,8 @@
         "wired_both": 0
       },
       "census_jobs": [],
-      "wired_jobs": []
+      "wired_jobs": [],
+      "wired_keys": []
     },
     "cics-banking-sample-application-cbsa": {
       "counts": {
@@ -206,7 +250,8 @@
         "TMP",
         "ZOSCSEC"
       ],
-      "wired_jobs": []
+      "wired_jobs": [],
+      "wired_keys": []
     },
     "cics-genapp": {
       "counts": {
@@ -245,7 +290,8 @@
         "GENAVSAM",
         "GENAWSIM"
       ],
-      "wired_jobs": []
+      "wired_jobs": [],
+      "wired_keys": []
     },
     "dbb-mortgage-application": {
       "counts": {
@@ -269,7 +315,8 @@
         "BGZOPUT",
         "BLDMORT"
       ],
-      "wired_jobs": []
+      "wired_jobs": [],
+      "wired_keys": []
     },
     "example-health-apis": {
       "counts": {
@@ -295,7 +342,8 @@
         "HCZMDB2",
         "HCZMMAP"
       ],
-      "wired_jobs": []
+      "wired_jobs": [],
+      "wired_keys": []
     },
     "zecs": {
       "counts": {
@@ -325,7 +373,8 @@
         "ZC##DC",
         "ZC##SD"
       ],
-      "wired_jobs": []
+      "wired_jobs": [],
+      "wired_keys": []
     }
   }
 }

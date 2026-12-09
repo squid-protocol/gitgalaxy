@@ -1,5 +1,5 @@
 {
- "commit": "55cbdd7b1",
+ "commit": "7e1c06ebe",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T15:47:37Z",
+  "as_of": "2026-12-09T15:51:30Z",
   "core": {
    "closed": 279,
    "open": 13,
@@ -1134,10 +1134,10 @@
    "opened": 9
   },
   "core_milestone": {
-   "closed": 121,
+   "closed": 114,
    "number": 28,
    "open": 0,
-   "total": 121
+   "total": 114
   },
   "epics": {
    "4890": "open",
@@ -1154,10 +1154,10 @@
    "total": 236
   },
   "frontier_milestone": {
-   "closed": 19,
+   "closed": 17,
    "number": 30,
    "open": 25,
-   "total": 44
+   "total": 42
   },
   "infra": {
    "closed": 565,
@@ -1195,11 +1195,11 @@
     "total": 22
    },
    {
-    "closed": 58,
+    "closed": 50,
     "number": 6,
     "open": 0,
     "title": "Side Quests \ud83d\uddfa\ufe0f",
-    "total": 58
+    "total": 50
    },
    {
     "closed": 170,
@@ -1335,11 +1335,11 @@
     "total": 27
    },
    {
-    "closed": 282,
+    "closed": 264,
     "number": 28,
     "open": 0,
     "title": "Training Montage \ud83c\udfcb\ufe0f \u2014 Prepping to one-shot our 4th CICS to Java translation attempt",
-    "total": 282
+    "total": 264
    },
    {
     "closed": 1,
@@ -1349,11 +1349,11 @@
     "total": 1
    },
    {
-    "closed": 18,
+    "closed": 17,
     "number": 30,
     "open": 25,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
-    "total": 43
+    "total": 42
    },
    {
     "closed": 51,
@@ -1447,11 +1447,11 @@
     "total": 0
    },
    {
-    "closed": 26,
+    "closed": 52,
     "number": 44,
-    "open": 21,
+    "open": 24,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
-    "total": 47
+    "total": 76
    },
    {
     "closed": 23,
@@ -1461,11 +1461,11 @@
     "total": 25
    },
    {
-    "closed": 59,
+    "closed": 60,
     "number": 46,
-    "open": 17,
+    "open": 14,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Dialects, Subsystems & Eras",
-    "total": 76
+    "total": 74
    }
   ],
   "sweep": {

@@ -3,7 +3,9 @@ description: "Worked exit-route example on CardDemo CBPAUP0C: live cobolrt quirk
 ---
 # CBPAUP0C: cobolrt exit-route worked example
 
-[GitGalaxy](../../../README.md) / [docs](../../README.md) / [cobolrt exit route](../../cobolrt_exit_route.md) / **benchmarks/exit-route-cbpaup0c**
+[GitGalaxy](../../../README.md) / [docs](../../README.md) / **benchmarks/exit-route-cbpaup0c**
+
+See also: [The cobolrt exit route](../../cobolrt_exit_route.md).
 
 This worked example demonstrates the `#4716` `cobolrt` exit route on a real burned-estate program: **CardDemo `CBPAUP0C`** (`tests/equivalence/carddemo-cbpaup0c`), an IMS BMP batch program that walks the `DBPAUTP0` pending-authorization database (`PAUTSUM0` / `PAUTDTL1`), computes authorization age in Julian `YYDDD` days, deletes expired details and emptied summaries, and takes IMS checkpoints.
 

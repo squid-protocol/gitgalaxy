@@ -68,3 +68,10 @@ def test_cbexport_and_cbimport_have_no_job_case_and_keep_their_blocker():
     entries = json.loads((ROOT / "tests/cobol_mainframe/port_blockers.json").read_text())
     p038 = [e for e in entries["blockers"] if e.get("id") == "P038"]
     assert p038 and {"cbexport", "cbimport"} <= set(p038[0]["programs"])
+
+
+def test_only_a_det_port_case_gets_the_det_translation(tmp_path):
+    assert equivalence_job.is_det_port_case("carddemo-readacct")
+    assert not equivalence_job.is_det_port_case("carddemo-readcard")
+    assert not equivalence_job.is_det_port_case("no-such-case")
+    assert equivalence_job.det_port_dir("no-such-case", {}, tmp_path, tmp_path) is None

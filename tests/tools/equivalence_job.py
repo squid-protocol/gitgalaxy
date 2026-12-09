@@ -1001,11 +1001,19 @@ def has_committed_port(name: str, case: dict[str, Any]) -> bool:
     return (JOBS.parent / case.get("port_from", name) / "port").is_dir()
 
 
+def is_det_port_case(name: str) -> bool:
+    """True when the case's evidence record says its port is the det translator's (`port.det_port`)."""
+    record = JOBS.parent / name / "evidence.json"
+    if not record.is_file():
+        return False
+    return bool(json.loads(record.read_text(encoding="utf-8")).get("port", {}).get("det_port"))
+
+
 def det_port_dir(name: str, case: dict[str, Any], corpus: Path, work: Path) -> Path | None:
     """#10497: a step case proven by the det sweep commits no port (its evidence is `det_port`); the det translator
     writes it here instead, so the job's Java side is the same translation the sweep proves. None when the case has
-    a committed port. A translation with holes is refused: a hole is Java the job would silently not run."""
-    if has_committed_port(name, case):
+    a committed port or is not a det-port case. A translation with holes is refused: a hole is Java the job would silently not run."""
+    if has_committed_port(name, case) or not is_det_port_case(name):
         return None
     import det_port
 

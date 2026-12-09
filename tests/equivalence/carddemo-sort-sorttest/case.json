@@ -1,0 +1,41 @@
+{
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "program": "DFSORTST",
+  "program_source": "@case/DFSORTST.cbl",
+  "copy_dirs": [
+    "app/cpy"
+  ],
+  "job": "SORTTEST",
+  "step": "STEP05R",
+  "parm": null,
+  "clock": "2022/07/18 10:30:15.00",
+  "datasets": {
+    "SORTIN": {
+      "input": "@case/sortin.txt",
+      "organization": "sequential",
+      "reclen": 350
+    },
+    "SORTOUT": {
+      "organization": "sequential",
+      "reclen": 350,
+      "compare": true,
+      "copybook": "app/cpy/CVTRA05Y.cpy",
+      "record": "TRAN-RECORD"
+    }
+  },
+  "notes": "Job SORTTEST (samples/jcl/SORTTEST.jcl) step STEP05R, a DFSORT step, not a COBOL program: SORT FIELDS=(TRAN-CARD-NUM,A) with INCLUDE COND=(TRAN-PROC-DT,EQ,PARM-DATE) over its SYMNAMES (TRAN-CARD-NUM 263,16,ZD; TRAN-PROC-DT 305,10,CH; PARM-DATE C'2022-06-02'). DFSORTST.cbl is that step lowered by gitgalaxy/tools/cobol_to_java/det/dfsort.py (test_job_case_utilities_10497.py pins the file to that output); GnuCOBOL runs it (the oracle), the port is its det translation, and SORTOUT is compared record by record under CVTRA05Y. The lowering is the assumption (register F4): the step has no EQUALS, so sortin.txt holds one record per card. It is carddemo-sort-tranrept's sortin.txt (50 records, one per TRAN-CARD-NUM, unsorted) with only the TRAN-PROC-TS date changed, cycled over 2022-06-01, 2022-06-02, 2022-06-03, 2022-06-02 and 2021-06-02, so the INCLUDE keeps the day and drops the day before, the day after and the same day of another year. The key is a ZD field over digit data and the date compare is CH over digits and hyphens, where EBCDIC order and the oracle's byte order agree (#4035). Derived from CardDemo (Apache-2.0; Copyright Amazon.com, Inc. or its affiliates): LICENSE and NOTICE here are the source's own.",
+  "faults": [
+    {
+      "name": "sortin-eof",
+      "plan": [
+        {
+          "dd": "SORTIN",
+          "op": "READ",
+          "nth": 2,
+          "status": "10"
+        }
+      ],
+      "why": "#10497: the second READ of SORTIN ends the file (status 10, AT END; IBM Enterprise COBOL for z/OS Language Reference, File status key values), so only the first record is read by the input procedure; its AT END sets W-EOF and the sort runs on what was released: a run per sort-input DD, so the DD label is compared"
+    }
+  ]
+}

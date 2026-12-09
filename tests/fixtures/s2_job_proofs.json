@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "46b93befa",
+  "commit": "6efa08de1",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -16,6 +16,8 @@
         "INTCALC",
         "INTRDRJ2",
         "POSTTRAN",
+        "REPRTEST",
+        "SORTTEST",
         "TCATBALF",
         "TRANBKP",
         "TRANCATG",
@@ -40,6 +42,8 @@
         "carddemo-job-posttran-intcalc",
         "carddemo-job-posttran-intcalc-forged",
         "carddemo-job-posttran-tranidx-onekey",
+        "carddemo-job-reprtest",
+        "carddemo-job-sorttest",
         "carddemo-job-tcatbalf",
         "carddemo-job-trancatg",
         "carddemo-job-tranfile",
@@ -338,6 +342,40 @@
       "passed": true,
       "proven_jobs": [
         "POSTTRAN-TRANIDX-ONEKEY"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-reprtest",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "REPRTEST"
+      ],
+      "steps": 2,
+      "steps_passed": 2,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "REPRTEST"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-sorttest",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "SORTTEST"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "SORTTEST"
       ],
       "failed_jobs": [],
       "not_reached": [],

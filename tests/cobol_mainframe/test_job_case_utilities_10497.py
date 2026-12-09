@@ -1,0 +1,78 @@
+"""#10497: CardDemo's sort / backup / report utility jobs (SORTTEST, REPRTEST, PRTCATBL)."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests/tools"))
+sys.path.insert(0, str(ROOT))
+
+import equivalence_job  # noqa: E402
+from gitgalaxy.tools.cobol_to_java.det import dfsort  # noqa: E402
+
+CASE_DIR = ROOT / "tests/equivalence/carddemo-sort-sorttest"
+JOBS = ROOT / "tests/equivalence/jobs"
+
+# samples/jcl/SORTTEST.jcl STEP05R
+SYMNAMES = "TRAN-CARD-NUM,263,16,ZD\nTRAN-PROC-DT,305,10,CH\nPARM-DATE,C'2022-06-02'\n"
+SYSIN = " SORT FIELDS=(TRAN-CARD-NUM,A) \n INCLUDE COND=(TRAN-PROC-DT,EQ,PARM-DATE)\n"
+
+
+def _job(name):
+    return json.loads((JOBS / f"{name}.json").read_text())
+
+
+def _cases(job):
+    def load(name):
+        return json.loads((ROOT / "tests/equivalence" / name / "case.json").read_text())
+
+    return equivalence_job.load_steps(job, load)
+
+
+def test_the_committed_program_is_the_dfsort_lowering():
+    lowered = dfsort.cobol_program(dfsort.parse(SYSIN, SYMNAMES), 350, ["SORTIN"])
+    assert (CASE_DIR / "DFSORTST.cbl").read_text() == lowered
+
+
+def test_the_input_exercises_the_include_and_has_one_record_per_key():
+    rows = (CASE_DIR / "sortin.txt").read_text().splitlines()
+    keys = [r[262:278] for r in rows]
+    assert {len(r) for r in rows} == {350}
+    assert len(set(keys)) == len(keys), "no EQUALS: equal keys have no promised order"
+    assert keys != sorted(keys)
+    # the day is kept; the day before, the day after and the same day of another year are dropped
+    assert {r[304:314] for r in rows} == {"2022-06-01", "2022-06-02", "2022-06-03", "2021-06-02"}
+    assert (JOBS / "carddemo-sorttest-bkup-g1.txt").read_text() == (CASE_DIR / "sortin.txt").read_text()
+
+
+@pytest.mark.parametrize("name", ["carddemo-job-sorttest", "carddemo-job-reprtest"])
+def test_the_committed_job_cases_pass_the_job_rules(name):
+    job = _job(name)
+    equivalence_job.check_job(job, _cases(job))
+
+
+def test_a_one_step_job_is_allowed_for_a_lowered_sort_only():
+    job = _job("carddemo-job-sorttest")
+    cases = _cases(job)
+    cases["carddemo-sort-sorttest"] = {**cases["carddemo-sort-sorttest"], "program": "CBTRN02C"}
+    with pytest.raises(equivalence_job.Unsupported, match="at least two steps"):
+        equivalence_job.check_job(job, cases)
+
+
+def test_the_reproc_deck_is_the_control_member_statement():
+    assert (JOBS / "carddemo-reproct.idc").read_text().split() == ["REPRO", "INFILE(FILEIN)", "OUTFILE(FILEOUT)"]
+
+
+def test_prtcatbl_edit_mask_is_still_refused_by_name():
+    # app/jcl/PRTCATBL.jcl: the blocker in port_blockers.json; modelling EDIT= must come with its own proof
+    symnames = "TRANCAT-ACCT-ID,1,11,ZD\nTRANCAT-TYPE-CD,12,2,CH\nTRANCAT-CD,14,4,ZD\nTRAN-CAT-BAL,18,11,ZD\n"
+    sysin = (
+        " SORT FIELDS=(TRANCAT-ACCT-ID,A,TRANCAT-TYPE-CD,A,TRANCAT-CD,A)\n"
+        " OUTREC FIELDS=(TRANCAT-ACCT-ID,X,TRANCAT-TYPE-CD,X,TRANCAT-CD,X,\n"
+        "   TRAN-CAT-BAL,EDIT=(TTTTTTTTT.TT),9X)\n"
+    )
+    with pytest.raises(dfsort.Refused, match="OUTREC"):
+        dfsort.parse(sysin, symnames)

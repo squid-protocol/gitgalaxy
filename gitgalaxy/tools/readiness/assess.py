@@ -237,7 +237,10 @@ def render_markdown(report: dict[str, Any]) -> str:
             lines += ["", "## Top Blocker Rules", "", "| Rule | Count |", "|---|---:|"]
             top_rules = sorted(
                 rules.items(),
-                key=lambda kv: (-(kv[1].get("programs", 0) if isinstance(kv[1], dict) else int(kv[1] or 0)), str(kv[0])),
+                key=lambda kv: (
+                    -(kv[1].get("programs", 0) if isinstance(kv[1], dict) else int(kv[1] or 0)),
+                    str(kv[0]),
+                ),
             )[:15]
             for rule_id, info in top_rules:
                 cnt = info.get("programs", 0) if isinstance(info, dict) else int(info or 0)

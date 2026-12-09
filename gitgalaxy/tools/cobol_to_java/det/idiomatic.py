@@ -1,0 +1,498 @@
+"""Idiomatic Java post-translation passes for deterministic COBOL ports.
+
+Four semantics-preserving passes that make generated Java read and classify like native Java:
+1. Prune empty SECTION/EXIT paragraphs (implemented in ``det/program.py`` + ``det/gen.py``).
+2. ``promote_single_paragraph_locals``: promote lifted instance fields used exclusively in one
+   paragraph (written unconditionally before first read) to Java local variables.
+3. ``apply_exit_route``: rewrite ``cobolrt`` arithmetic/string calls to plain Java operators when
+   ``RuleTelemetry`` (#4716) proves 0 quirk hits across the governing rules.
+4. ``parameterize_leaf_methods`` & ``build_record_dtos``: pass read-only lifted fields as explicit
+   parameters to leaf helper methods, and emit Java 17 ``record`` DTOs for ``01`` storage groups.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from gitgalaxy.tools.cobol_to_java.det import gen as G
+from gitgalaxy.tools.cobol_to_java.det import layout as L
+
+
+@dataclass
+class _MethodSpan:
+    name: str
+    header_idx: int  # 0-based line index of method declaration
+    end_idx: int  # 0-based inclusive line index of closing '}'
+    is_private_void_zero_arg: bool
+
+
+def _is_ident_char(ch: str) -> bool:
+    return ch.isalnum() or ch == "_" or ch == "$"
+
+
+def _strip_comments_and_strings(line: str) -> str:
+    """Replace string/char literals and // line comments with spaces for safe identifier scanning."""
+    out: list[str] = []
+    i = 0
+    n = len(line)
+    while i < n:
+        c = line[i]
+        if c == "/" and i + 1 < n and line[i + 1] == "/":
+            break
+        if c in ('"', "'"):
+            quote = c
+            out.append(" ")
+            i += 1
+            while i < n:
+                if line[i] == "\\" and i + 1 < n:
+                    i += 2
+                    continue
+                if line[i] == quote:
+                    i += 1
+                    break
+                i += 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def _contains_ident(code: str, ident: str) -> bool:
+    """Return True if `ident` appears as a standalone Java identifier (not after `.`) in `code`."""
+    start = 0
+    n = len(code)
+    m = len(ident)
+    while True:
+        idx = code.find(ident, start)
+        if idx < 0:
+            return False
+        before = code[idx - 1] if idx > 0 else " "
+        after = code[idx + m] if idx + m < n else " "
+        if not _is_ident_char(before) and before != "." and not _is_ident_char(after):
+            return True
+        start = idx + m
+
+
+def _is_assignment_to(stripped_code: str, ident: str) -> bool:
+    """True if `stripped_code` writes to `ident` (=, +=, -=, *=, /=, ++, --)."""
+    if not _contains_ident(stripped_code, ident):
+        return False
+    start = 0
+    n = len(stripped_code)
+    m = len(ident)
+    while True:
+        idx = stripped_code.find(ident, start)
+        if idx < 0:
+            return False
+        before = stripped_code[idx - 1] if idx > 0 else " "
+        after_idx = idx + m
+        after = stripped_code[after_idx] if after_idx < n else " "
+        if not _is_ident_char(before) and before != "." and not _is_ident_char(after):
+            rest = stripped_code[after_idx:].lstrip()
+            if rest.startswith(("++", "--", "+=", "-=", "*=", "/=", "%=")):
+                return True
+            if rest.startswith("=") and not rest.startswith("=="):
+                return True
+            prev = stripped_code[:idx].rstrip()
+            if prev.endswith(("++", "--")):
+                return True
+        start = after_idx
+
+
+def _scan_methods(lines: list[str]) -> list[_MethodSpan]:
+    """Linear-time scan of top-level class methods in a generated Java service."""
+    spans: list[_MethodSpan] = []
+    i = 0
+    n = len(lines)
+    while i < n:
+        ln = lines[i]
+        if ln.startswith(("    public ", "    private ", "    protected ")) and ln.endswith("{") and "(" in ln:
+            open_p = ln.find("(")
+            close_p = ln.rfind(")")
+            if close_p > open_p:
+                prefix = ln[:open_p].strip()
+                parts = prefix.split()
+                name = parts[-1] if parts else ""
+                is_pv0 = ln.startswith("    private void ") and ln[open_p + 1 : close_p].strip() == ""
+                depth = ln.count("{") - ln.count("}")
+                j = i
+                while depth > 0 and j + 1 < n:
+                    j += 1
+                    depth += lines[j].count("{") - lines[j].count("}")
+                spans.append(_MethodSpan(name=name, header_idx=i, end_idx=j, is_private_void_zero_arg=is_pv0))
+                i = j + 1
+                continue
+        i += 1
+    return spans
+
+
+def _lifted_field_decls(lines: list[str]) -> dict[str, tuple[str, int]]:
+    """Map lifted field name -> (java_type, line_index) for `private (String|long|BigDecimal) <name>;`."""
+    decls: dict[str, tuple[str, int]] = {}
+    for idx, ln in enumerate(lines):
+        for jtype in ("String", "long", "BigDecimal"):
+            prefix = f"    private {jtype} "
+            if ln.startswith(prefix):
+                rest = ln[len(prefix) :]
+                semi = rest.find(";")
+                if semi > 0:
+                    name = rest[:semi].strip()
+                    if name and all(_is_ident_char(c) for c in name):
+                        decls[name] = (jtype, idx)
+                break
+    return decls
+
+
+def promote_single_paragraph_locals(java: str) -> tuple[str, list[str]]:
+    """Promote lifted instance fields used exclusively in one private paragraph (def-before-use) to local vars."""
+    lines = java.splitlines()
+    decls = _lifted_field_decls(lines)
+    if not decls:
+        return java, []
+    methods = _scan_methods(lines)
+    # Build per-method stripped code lines for fast identifier search
+    method_codes: list[list[str]] = [
+        [_strip_comments_and_strings(lines[k]) for k in range(m.header_idx + 1, m.end_idx)] for m in methods
+    ]
+
+    remove_lines: set[int] = set()
+    replace_lines: dict[int, str] = {}
+    promoted: list[str] = []
+
+    init_method = next((m for m in methods if m.name == "initialState"), None)
+    reserved_methods = {
+        "initialState",
+        "runProgram",
+        "handleCall",
+        "runBatch",
+        "runTask",
+        "handleTransaction",
+        "handleLink",
+    }
+
+    for fname, (jtype, decl_idx) in decls.items():
+        users: list[int] = []
+        for mi, m in enumerate(methods):
+            if m.name == "initialState":
+                continue
+            if any(_contains_ident(c, fname) for c in method_codes[mi]):
+                users.append(mi)
+        if len(users) != 1:
+            continue
+        mi = users[0]
+        m = methods[mi]
+        if m.name in reserved_methods or m.name.startswith(("pack_", "unpack_")) or not m.is_private_void_zero_arg:
+            continue
+        # Check first reference inside `m` is an unconditional top-level assignment `        fname = rhs;`
+        first_ref_offset: int | None = None
+        for off, code in enumerate(method_codes[mi]):
+            if _contains_ident(code, fname):
+                first_ref_offset = off
+                break
+        if first_ref_offset is None:
+            continue
+        raw_line = lines[m.header_idx + 1 + first_ref_offset]
+        stripped_code = method_codes[mi][first_ref_offset]
+        assign_prefix = f"        {fname} = "
+        if not raw_line.startswith(assign_prefix):
+            continue
+        # Ensure rhs does not read `fname` itself
+        rhs_code = stripped_code[stripped_code.find("=") + 1 :]
+        if _contains_ident(rhs_code, fname):
+            continue
+        # Promote!
+        remove_lines.add(decl_idx)
+        if init_method is not None:
+            for k in range(init_method.header_idx + 1, init_method.end_idx):
+                if lines[k].startswith(f"        {fname} = "):
+                    remove_lines.add(k)
+        replace_lines[m.header_idx + 1 + first_ref_offset] = (
+            f"        {jtype} {fname} = {raw_line[len(assign_prefix) :]}"
+        )
+        promoted.append(fname)
+
+    if not promoted:
+        return java, []
+    out_lines = [replace_lines.get(idx, ln) for idx, ln in enumerate(lines) if idx not in remove_lines]
+    return "\n".join(out_lines) + ("\n" if java.endswith("\n") else ""), sorted(promoted)
+
+
+def parameterize_leaf_methods(java: str, *, max_params: int = 4) -> tuple[str, list[dict[str, Any]]]:
+    """Pass read-only lifted fields as explicit parameters to leaf `private void` methods."""
+    lines = java.splitlines()
+    decls = _lifted_field_decls(lines)
+    if not decls:
+        return java, []
+    methods = _scan_methods(lines)
+    pv0_names = {m.name for m in methods if m.is_private_void_zero_arg and m.name != "initialState"}
+    method_codes: list[list[str]] = [
+        [_strip_comments_and_strings(lines[k]) for k in range(m.header_idx + 1, m.end_idx)] for m in methods
+    ]
+
+    # Count call sites of each pv0 method across the class
+    call_sites: dict[str, list[int]] = {name: [] for name in pv0_names}
+    for mi, m in enumerate(methods):
+        for off, code in enumerate(method_codes[mi]):
+            ln_idx = m.header_idx + 1 + off
+            stripped = code.strip()
+            for target in pv0_names:
+                if f"{target}();" in stripped:
+                    call_sites[target].append(ln_idx)
+
+    changes: list[dict[str, Any]] = []
+    header_edits: dict[int, str] = {}
+    call_edits: dict[int, list[tuple[str, str]]] = {}
+
+    for mi, m in enumerate(methods):
+        if m.name not in pv0_names or not call_sites[m.name]:
+            continue
+        # Leaf check: `m` must not call any other `private void` method of this class
+        calls_other_pv0 = False
+        for code in method_codes[mi]:
+            for other in pv0_names:
+                if f"{other}(" in code:
+                    calls_other_pv0 = True
+                    break
+            if calls_other_pv0:
+                break
+        if calls_other_pv0:
+            continue
+        # Find lifted fields that are read in `m` and NEVER assigned in `m`
+        params: list[tuple[str, str]] = []
+        for fname, (jtype, _) in decls.items():
+            if not any(_contains_ident(c, fname) for c in method_codes[mi]):
+                continue
+            if any(_is_assignment_to(c, fname) for c in method_codes[mi]):
+                continue
+            params.append((jtype, fname))
+            if len(params) >= max_params:
+                break
+        if not params:
+            continue
+        sig_params = ", ".join(f"{t} {n}" for t, n in params)
+        arg_list = ", ".join(n for _, n in params)
+        header_edits[m.header_idx] = lines[m.header_idx].replace(f"{m.name}()", f"{m.name}({sig_params})", 1)
+        for ln_idx in call_sites[m.name]:
+            call_edits.setdefault(ln_idx, []).append((f"{m.name}()", f"{m.name}({arg_list})"))
+        changes.append({"method": m.name, "params": [n for _, n in params], "call_sites": len(call_sites[m.name])})
+
+    if not changes:
+        return java, []
+    out_lines: list[str] = []
+    for idx, ln in enumerate(lines):
+        if idx in header_edits:
+            ln = header_edits[idx]
+        if idx in call_edits:
+            for old, new in call_edits[idx]:
+                ln = ln.replace(old, new)
+        out_lines.append(ln)
+    return "\n".join(out_lines) + ("\n" if java.endswith("\n") else ""), changes
+
+
+def _split_top_level_args(s: str) -> list[str] | None:
+    """Split a balanced argument list by top-level commas; returns None if unbalanced."""
+    args: list[str] = []
+    depth = 0
+    in_str: str | None = None
+    start = 0
+    i = 0
+    while i < len(s):
+        c = s[i]
+        if in_str is not None:
+            if c == "\\" and i + 1 < len(s):
+                i += 2
+                continue
+            if c == in_str:
+                in_str = None
+            i += 1
+            continue
+        if c in ('"', "'"):
+            in_str = c
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth < 0:
+                return None
+        elif c == "," and depth == 0:
+            args.append(s[start:i].strip())
+            start = i + 1
+        i += 1
+    if depth != 0 or in_str is not None:
+        return None
+    tail = s[start:].strip()
+    if tail:
+        args.append(tail)
+    return args
+
+
+def _dc_literals(lines: list[str]) -> dict[str, str]:
+    """Map `DC_*` field names to `new BigDecimal("...")` from `private final Cobol.Dc <name> = new Cobol.Dc("...");`."""
+    out: dict[str, str] = {}
+    prefix = "    private final Cobol.Dc "
+    marker = " = new Cobol.Dc("
+    for ln in lines:
+        if not ln.startswith(prefix):
+            continue
+        m_idx = ln.find(marker)
+        if m_idx < 0:
+            continue
+        name = ln[len(prefix) : m_idx].strip()
+        lit_start = m_idx + len(marker)
+        lit_end = ln.find(");", lit_start)
+        if name and lit_end > lit_start:
+            out[name] = f"new BigDecimal({ln[lit_start:lit_end]})"
+    return out
+
+
+def _rewrite_binary_call(line: str, call_prefix: str, java_method: str, dc_lits: dict[str, str]) -> tuple[str, bool]:
+    """Rewrite `Cobol.add(a, b)` -> `(a).add(b)` using linear-time balanced-paren scanning."""
+    pos = 0
+    changed = False
+    while True:
+        idx = line.find(call_prefix, pos)
+        if idx < 0:
+            return line, changed
+        arg_start = idx + len(call_prefix)
+        depth = 1
+        in_str: str | None = None
+        j = arg_start
+        while j < len(line) and depth > 0:
+            c = line[j]
+            if in_str is not None:
+                if c == "\\" and j + 1 < len(line):
+                    j += 2
+                    continue
+                if c == in_str:
+                    in_str = None
+                j += 1
+                continue
+            if c in ('"', "'"):
+                in_str = c
+            elif c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+            j += 1
+        if depth != 0:
+            return line, changed
+        args = _split_top_level_args(line[arg_start : j - 1])
+        if args is not None and len(args) == 2:
+            a0 = dc_lits.get(args[0], args[0])
+            a1 = dc_lits.get(args[1], args[1])
+            if a0.startswith("DC_") or a1.startswith("DC_"):
+                pos = j
+                continue
+            repl = f"({a0}).{java_method}({a1})"
+            line = line[:idx] + repl + line[j:]
+            pos = idx + len(repl)
+            changed = True
+        else:
+            pos = j
+
+
+def apply_exit_route(java: str, telemetry_counts: dict[str, int]) -> tuple[str, list[dict[str, Any]]]:
+    """Rewrite proven-clean `cobolrt` calls to plain Java based on #4716 `RuleTelemetry` counts."""
+    arith_gate = (
+        "RT-NUM-TRUNC-BINARY",
+        "RT-NUM-NONDIGIT-ARITHMETIC",
+        "RT-CBL-ZERO-DIVISOR-NAN",
+        "RT-CBL-DECIMAL-CONSTANT-SCALE",
+    )
+    arith_safe = all(int(telemetry_counts.get(r, 0)) == 0 for r in arith_gate)
+    if not arith_safe:
+        return java, []
+
+    lines = java.splitlines()
+    dc_lits = _dc_literals(lines)
+    out_lines: list[str] = []
+    rewrites: list[dict[str, Any]] = []
+    ops = (("Cobol.add(", "add"), ("Cobol.sub(", "subtract"), ("Cobol.mul(", "multiply"))
+    for lineno, raw in enumerate(lines, start=1):
+        cur = raw
+        if not cur.lstrip().startswith("//"):
+            for prefix, jmethod in ops:
+                while prefix in cur:
+                    nxt, ok = _rewrite_binary_call(cur, prefix, jmethod, dc_lits)
+                    if not ok:
+                        break
+                    cur = nxt
+        if cur != raw:
+            rewrites.append(
+                {"line": lineno, "rule_gate": list(arith_gate), "before": raw.strip(), "after": cur.strip()}
+            )
+        out_lines.append(cur)
+    return "\n".join(out_lines) + ("\n" if java.endswith("\n") else ""), rewrites
+
+
+def _java_record_type(it: L.Item) -> str:
+    if it.category == "NUMERIC" and it.usage in ("BINARY", "COMP-5") and it.scale == 0 and (it.signed or it.size < 8):
+        return "long"
+    if it.category == "NUMERIC":
+        return "BigDecimal"
+    return "String"
+
+
+def _pascal(name: str) -> str:
+    parts = [p for p in name.replace("_", "-").split("-") if p]
+    return "".join(p[:1].upper() + p[1:].lower() for p in parts) or "Record"
+
+
+def build_record_dtos(service: str, package: str, records: list[L.Item]) -> tuple[str, str] | None:
+    """Emit `<Service>Records.java` containing Java 17 `record` DTOs for `01` WORKING/LOCAL-STORAGE groups."""
+    record_decls: list[str] = []
+    seen_types: set[str] = set()
+    needs_bd = False
+    for rec in records:
+        if rec.section not in ("WORKING-STORAGE", "LOCAL-STORAGE"):
+            continue
+        if rec.redefines or rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB", "FILLER"):
+            continue
+        if not rec.children:
+            continue
+        elems = [
+            it
+            for it in rec.walk()
+            if not it.children and it.pic and it.name != "FILLER" and not it.redefines and it.occurs <= 1
+        ]
+        if not elems or len(elems) > 30:
+            continue
+        type_name = _pascal(rec.name)
+        if type_name in seen_types:
+            continue
+        seen_types.add(type_name)
+        comp_seen: set[str] = set()
+        comps: list[str] = []
+        for it in elems:
+            jtype = _java_record_type(it)
+            if jtype == "BigDecimal":
+                needs_bd = True
+            cname = G.legal_ident(G.camel(it.name), "f")
+            if cname in comp_seen or cname in G.JAVA_RESERVED:
+                k = 2
+                while f"{cname}{k}" in comp_seen:
+                    k += 1
+                cname = f"{cname}{k}"
+            comp_seen.add(cname)
+            comps.append(f"{jtype} {cname}")
+        record_decls.append(f"    /** COBOL 01 {rec.name} ({rec.section}). */")
+        record_decls.append(f"    public record {type_name}(" + ", ".join(comps) + ") {}")
+        record_decls.append("")
+    if not record_decls:
+        return None
+    cls_name = f"{service}Records"
+    lines = [
+        f"package {package}.service;",
+        "",
+        *(["import java.math.BigDecimal;", ""] if needs_bd else []),
+        f"/** Java 17 record DTOs for COBOL 01-level storage groups in {{@link {service}}}. */",
+        f"public final class {cls_name} {{",
+        "",
+        f"    private {cls_name}() {{}}",
+        "",
+        *record_decls,
+        "}",
+        "",
+    ]
+    return cls_name, "\n".join(lines)

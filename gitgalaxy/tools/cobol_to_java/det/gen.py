@@ -153,6 +153,7 @@ class Gen:
         self.p = prog
         # structured: a program with no GO TO / HANDLE -- paragraphs are void methods called in order, no dispatcher
         self.structured = structured
+        self.pruned_paras: set[int] = set()
         self.lines: list[str] = []
         self.stats: dict[str, Any] = {"statements": 0, "translated": 0, "holes": []}
         self.sentence: str | None = None  # the label of the NEXT SENTENCE block being generated
@@ -1001,10 +1002,10 @@ class Gen:
         return self._methods[i]
 
     def perform_call(self, a: int, b: int, ind: str) -> list[str]:
-        """PERFORM a THRU b: the dispatcher, or (structured) each paragraph of the range called in order."""
+        """PERFORM a THRU b: the dispatcher, or (structured) each non-empty paragraph of the range called in order."""
         if not self.structured:
             return [f"{ind}perform({a}, {b});"]
-        return [f"{ind}{self.method(i)}();" for i in range(a, b + 1)]
+        return [f"{ind}{self.method(i)}();" for i in range(a, b + 1) if i not in self.pruned_paras]
 
     def jump(self, target: str) -> str:
         """A transfer to a paragraph (a HANDLE exit): the dispatcher's GOTO; a structured program has no HANDLE."""

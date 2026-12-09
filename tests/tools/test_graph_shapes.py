@@ -1595,6 +1595,157 @@ def test_groovy_load_words_that_load_nothing_have_no_import_shape():
     assert [k for k in _groovy_keys(source) if k.startswith("import:")] == []
 
 
+def _matlab_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.matlab_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_matlab_import_forms_have_their_own_shapes():
+    source = (
+        b"import a.B\nimport a.b.*\nimport c.D e.F\nimport g.H; import i.J\n"
+        b"function f()\n  import k.L\n  import m.N o.*\nend\n"
+    )
+    assert _matlab_keys(source) == [
+        "import:import",
+        "import:import+star",
+        "import:import+multi",
+        "import:import",
+        "import:import",
+        "import:import+in-function",
+        "import:import+in-function+multi+star",
+    ]
+
+
+def test_matlab_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"function f(o)\n  a(1);\n  o.b(2);\n  p.q.c(3);\n  d(1).e(2);\n  g = @(t) h(t);\n"
+        b"  j(1, ...\n    2);\n  obj = obj@K(4);\nend\n"
+    )
+    assert _matlab_keys(source) == [
+        "call:name",
+        "call:method",
+        "call:method+dotted",
+        "call:name",
+        "call:method+chained",
+        "call:name+in-lambda",
+        "call:name+multiline",
+        "call:superclass",
+    ]
+
+
+def test_matlab_indexes_commands_and_text_that_only_looks_like_a_call_have_no_shape():
+    source = (
+        b"function f(c, s)\n  v = c{1};\n  w = c{1}(2);\n  x = s.(c)(3);\n  hold on\n  disp hello\n  k = o.run;\n"
+        b"  % i(1)\n  t = 'j(2)';\nend\n"
+    )
+    assert _matlab_keys(source) == []
+
+
+def test_matlab_an_import_command_with_no_operand_and_other_commands_have_no_import_shape():
+    source = b"import\nhold on\nimportant = 1;\nx = 'import a.B';\n% import c.D\n"
+    assert [k for k in _matlab_keys(source) if k.startswith("import:")] == []
+
+
+def _ada_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.ada_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_ada_with_clause_forms_have_their_own_shapes():
+    source = (
+        b"with A;\nwith B.C;\nwith D, E;\nlimited with F;\nprivate with G, H.I;\nWITH J; use J;\n"
+        b"package body P is\nend P;\n"
+    )
+    assert _ada_keys(source) == [
+        "import:with",
+        "import:with+dotted",
+        "import:with+multi",
+        "import:with+limited",
+        "import:with+multi+private",
+        "import:with",
+    ]
+
+
+def test_ada_call_heads_and_the_forms_that_write_them():
+    source = (
+        b"package body P is\n  procedure R is\n  begin\n    A;\n    B (1);\n    Q.C;\n    Q.D (2);\n"
+        b"    X := E (3) + Q.F (4);\n    G (1,\n      2);\n  end R;\nend P;\n"
+    )
+    assert _ada_keys(source) == [
+        "call:name+no-parens+statement",
+        "call:name+statement",
+        "call:qualified+no-parens+statement",
+        "call:qualified+statement",
+        "call:name",
+        "call:qualified",
+        "call:name+multiline+statement",
+    ]
+
+
+def test_ada_text_that_only_looks_like_a_clause_or_a_call_has_no_shape():
+    source = (
+        b'package body P is\n  procedure R (X : Integer) with Pre => X > 0 is\n    S : constant String := "A (1); with B;";\n'
+        b"  begin\n    -- C (1); with D;\n    null;\n  end R;\nend P;\n"
+    )
+    assert _ada_keys(source) == []
+
+
+def test_ada_a_with_that_is_no_context_clause_has_no_import_shape():
+    source = b"package P is\n  procedure R (X : Integer) with Pre => X > 0;\n  type T is new B with record N : Integer; end record;\nend P;\n"
+    assert [k for k in _ada_keys(source) if k.startswith("import:")] == []
+
+
+def _nim_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.nim_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_nim_import_forms_have_their_own_shapes():
+    source = (
+        b'import a\nimport b, c\nimport d/e\nimport f/[g, h]\nimport ./i\nimport "j"\nimport k as l\n'
+        b"import m except n\nfrom o import p\nfrom q/r import s, t\ninclude u\nexport v\n"
+    )
+    assert _nim_keys(source) == [
+        "import:import",
+        "import:import+multi",
+        "import:import+path",
+        "import:import+bracket+path",
+        "import:import+relative",
+        "import:import+string",
+        "import:import+as",
+        "import:import+except",
+        "import:from",
+        "import:from+multi+path",
+        "import:include",
+    ]
+
+
+def test_nim_call_heads_and_the_forms_that_write_them():
+    source = b"proc r() =\n  a(1)\n  b.c(2)\n  d 3\n  e.f 4\n  g(1).h(2)\n  i(\n    5)\n  discard j(1)\n"
+    assert _nim_keys(source) == [
+        "call:name",
+        "call:qualified",
+        "call:name+command",
+        "call:qualified+command",
+        "call:name",
+        "call:qualified+chained",
+        "call:name+multiline",
+        "call:name",
+    ]
+
+
+def test_nim_text_that_only_looks_like_an_import_or_a_call_has_no_shape():
+    source = (
+        b'# import a\n#[ include b ]#\nlet s = "import c; d(1)"\nlet importer = 1\nlet e = f\nlet g = h[0]\nexport i\n'
+    )
+    assert _nim_keys(source) == []
+
+
+def test_nim_a_keyword_with_no_operand_has_no_import_shape():
+    for source in (b"import\n", b"include\n", b"from x import\n"):
+        assert _nim_keys(source) == []
+
+
 def _crystal_keys(source):
     pytest.importorskip("tree_sitter_language_pack")
     return [s.key for s in sorted(miner.crystal_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
@@ -1651,6 +1802,9 @@ def test_crystal_load_words_that_load_nothing_have_no_import_shape():
 
 
 CALL_FIXTURES = {
+    "nim": b"proc r() =\n  a(1)\n  b.c(2)\n  d 3\n  g(1).h(2)\n  i(\n    5)\n",
+    "ada": b"package body P is\n  procedure R is\n  begin\n    A;\n    B (1);\n    Q.C;\n    X := E (3) + Q.F (4);\n    G (1,\n      2);\n  end R;\nend P;\n",
+    "matlab": b"function f(o)\n  a(1);\n  o.b(2);\n  p.q.c(3);\n  d(1).e(2);\n  g = @(t) h(t);\n  j(1, ...\n    2);\nend\n",
     "crystal": b"class K\n  def f(x)\n    a(1)\n    self.b(2)\n    P.c(3)\n    P.new(4)\n    x.each { |y| g(y) }\n    h(\n      5)\n  end\nend\n",
     "groovy": b"class K {\n  def f() {\n    a(1)\n    this.b(2)\n    P.c(3)\n    new D(4)\n    x.each { e(it) }\n    g(\n      5)\n  }\n}\n",
     "r": b"f <- function() {\n  a(1)\n  B::c(2)\n  x$d(3)\n  y |> e()\n  library(g)\n  h(\n    4)\n}\n",
@@ -1771,6 +1925,13 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "nim": (
+        b'import a\nimport b, c\nimport d/e\nimport f/[g, h]\nimport ./i\nimport "j"\nimport k as l\n'
+        b"import m except n\nfrom o import p\nfrom q/r import s, t\ninclude u\nexport v\n# import w\n"
+        b'let s = "import x"\nlet importer = 1\n'
+    ),
+    "ada": b"with A;\nwith B.C, D;\nlimited with E;\nprivate with F;\nWITH G;\nlimited private with H.I;\nwith J, K, L;\nwith M.N;\npackage P is\nend P;\n",
+    "matlab": b"import a.B\nimport a.b.*\nimport c.D e.F\nimport l.M; import n.O\nimport P\nfunction f()\n  import g.H\n  import q.R s.*\nend\nimportant = 1;\n% import i.J\n",
     "crystal": (
         b'require "a"\nrequire "./b"\nrequire "./c/*"\nrequire "./d/**"\nrequire "e/f"\n# require "g"\ns = "require \\"h\\""\n'
         b"class K\n  include M\n  extend N::O\n  include P(Int32)\n  extend Q\n  def requirement\n  end\nend\n"
@@ -2041,6 +2202,14 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "using/using_statement",
             "a `using` statement or declaration disposes a resource, loads no file",
         ),
+        (
+            "ada",
+            b"package P is\n  procedure R (X : Integer) with Pre => X > 0;\nend P;\n",
+            "with/aspect_specification",
+            "an aspect specification: no unit is loaded",
+        ),
+        ("nim", b"import\n", "import/ERROR", "the grammar did not parse the statement: no module is named"),
+        ("matlab", b"import\n", "import/command", "no operand: no class or package is named"),
         ("crystal", b"require = 1\n", "require/ERROR", "`require` is a name here, not a statement"),
         ("groovy", b"def load = 1\n", "load/unit", "`load` loads a file only as a statement with a literal path"),
         ("r", b"library <- 1\n", "library/binary_operator", "`library` is named, not called"),
@@ -2139,6 +2308,9 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("nim", b'# import a\n#[ include b ]#\nlet s = "from c import d"\nlet importer = 1\nexport e\n'),
+        ("ada", b'-- with A;\npackage P is\n  S : constant String := "with B;";\n  Without : Integer;\nend P;\n'),
+        ("matlab", b"% import a.B\ns = 'import c.D';\nimporter = 1;\nimport_all(1);\nx = @import;\n"),
         ("crystal", b'# require "a"\ns = "require \\"b\\""\nrequirement = 1\n'),
         ("groovy", b"// import a.B\ns = \"load 'b.groovy'\"\nimporter = 1\n"),
         ("r", b'# library(a)\ns <- "source(b)"\nopened <- 1\n'),

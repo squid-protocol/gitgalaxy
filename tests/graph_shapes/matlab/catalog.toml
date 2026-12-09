@@ -1,0 +1,445 @@
+# MATLAB import and call shapes (#10127). Every source here is ours.
+# `status` is what the engine draws today, checked by graph_shapes.py; a gap names its `observed` edges.
+
+[[case]]
+id = "IMP-MAT-001"
+kind = "import"
+title = "import a class of a package"
+shape = "import:import"
+status = "supported"
+expect = ["app.m -> +a/+b/C.m"]
+[case.files]
+"app.m" = '''
+import a.b.C
+'''
+"+a/+b/C.m" = '''
+classdef C
+end
+'''
+
+[[case]]
+id = "IMP-MAT-002"
+kind = "import"
+title = "import a package function"
+shape = "import:import"
+status = "supported"
+expect = ["app.m -> +a/fn.m"]
+[case.files]
+"app.m" = '''
+import a.fn
+'''
+"+a/fn.m" = '''
+function r = fn(x)
+  r = x;
+end
+'''
+
+[[case]]
+id = "IMP-MAT-003"
+kind = "import"
+title = "import a member of a class names the class file"
+shape = "import:import"
+status = "supported"
+expect = ["app.m -> +a/C.m"]
+[case.files]
+"app.m" = '''
+import a.C.m
+'''
+"+a/C.m" = '''
+classdef C
+  methods
+    function r = m(obj)
+      r = 1;
+    end
+  end
+end
+'''
+
+[[case]]
+id = "IMP-MAT-004"
+kind = "import"
+title = "import a class with no package"
+shape = "import:import"
+status = "supported"
+expect = ["app.m -> C.m"]
+[case.files]
+"app.m" = '''
+import C
+'''
+"C.m" = '''
+classdef C
+end
+'''
+
+[[case]]
+id = "IMP-MAT-005"
+kind = "import"
+title = "wildcard import of a package names no file"
+shape = "import:import+star"
+status = "supported"
+expect = []
+[case.files]
+"app.m" = '''
+import a.b.*
+'''
+"+a/+b/C.m" = '''
+classdef C
+end
+'''
+
+[[case]]
+id = "IMP-MAT-006"
+kind = "import"
+title = "wildcard import of a class names its file"
+shape = "import:import+star"
+status = "supported"
+expect = ["app.m -> +a/C.m"]
+[case.files]
+"app.m" = '''
+import a.C.*
+'''
+"+a/C.m" = '''
+classdef C
+  methods
+    function r = m(obj)
+      r = 1;
+    end
+  end
+end
+'''
+
+[[case]]
+id = "IMP-MAT-007"
+kind = "import"
+title = "import of several classes in one command"
+shape = "import:import+multi"
+status = "supported"
+expect = ["app.m -> +a/B.m", "app.m -> +a/D.m"]
+[case.files]
+"app.m" = '''
+import a.B a.D
+'''
+"+a/B.m" = '''
+classdef B
+end
+'''
+"+a/D.m" = '''
+classdef D
+end
+'''
+
+[[case]]
+id = "IMP-MAT-008"
+kind = "import"
+title = "import inside a function"
+shape = "import:import+in-function"
+status = "supported"
+expect = ["app.m -> +a/B.m"]
+[case.files]
+"app.m" = '''
+function app()
+  import a.B
+end
+'''
+"+a/B.m" = '''
+classdef B
+end
+'''
+
+[[case]]
+id = "IMP-MAT-009"
+kind = "import"
+title = "a comment that looks like an import"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.m" = '''
+% import a.B
+x = 1;
+'''
+"+a/B.m" = '''
+classdef B
+end
+'''
+
+[[case]]
+id = "IMP-MAT-010"
+kind = "import"
+title = "a string that looks like an import"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.m" = '''
+s = 'import a.B';
+'''
+"+a/B.m" = '''
+classdef B
+end
+'''
+
+[[case]]
+id = "IMP-MAT-011"
+kind = "import"
+title = "a variable named import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.m" = '''
+import = 1;
+'''
+"+a/B.m" = '''
+classdef B
+end
+'''
+
+[[case]]
+id = "CALL-MAT-001"
+kind = "call"
+title = "call a function of another file"
+shape = "call:name"
+status = "supported"
+expect = ["app.m:app -> helper.m:helper"]
+[case.files]
+"app.m" = '''
+function app()
+  helper(1);
+end
+'''
+"helper.m" = '''
+function r = helper(x)
+  r = x;
+end
+'''
+
+[[case]]
+id = "CALL-MAT-002"
+kind = "call"
+title = "call a function of the same file"
+shape = "call:name"
+status = "supported"
+expect = ["app.m:app -> app.m:local"]
+[case.files]
+"app.m" = '''
+function app()
+  local(1);
+end
+function r = local(x)
+  r = x;
+end
+'''
+
+[[case]]
+id = "CALL-MAT-003"
+kind = "call"
+title = "call a method on an object"
+shape = "call:method"
+status = "supported"
+expect = ["app.m:app -> C.m:m"]
+[case.files]
+"app.m" = '''
+function app(o)
+  o.m(1);
+end
+'''
+"C.m" = '''
+classdef C
+  methods
+    function r = m(obj)
+      r = 1;
+    end
+  end
+end
+'''
+
+[[case]]
+id = "CALL-MAT-004"
+kind = "call"
+title = "call a package function by its dotted name"
+shape = "call:method+dotted"
+status = "gap"
+issue = 10127
+expect = ["app.m:app -> +a/+b/fn.m:fn"]
+observed = []
+[case.files]
+"app.m" = '''
+function app()
+  a.b.fn(1);
+end
+'''
+"+a/+b/fn.m" = '''
+function r = fn(x)
+  r = x;
+end
+'''
+
+[[case]]
+id = "CALL-MAT-005"
+kind = "call"
+title = "call a method on the result of a call"
+shape = "call:method+chained"
+status = "supported"
+expect = ["app.m:app -> C.m:m", "app.m:app -> make.m:make"]
+[case.files]
+"app.m" = '''
+function app()
+  make(1).m(2);
+end
+'''
+"make.m" = '''
+function r = make(x)
+  r = x;
+end
+'''
+"C.m" = '''
+classdef C
+  methods
+    function r = m(obj)
+      r = 1;
+    end
+  end
+end
+'''
+
+[[case]]
+id = "CALL-MAT-006"
+kind = "call"
+title = "call inside an anonymous function"
+shape = "call:name+in-lambda"
+status = "supported"
+expect = ["app.m:app -> helper.m:helper"]
+[case.files]
+"app.m" = '''
+function app()
+  f = @(t) helper(t);
+  f(1);
+end
+'''
+"helper.m" = '''
+function r = helper(x)
+  r = x;
+end
+'''
+
+[[case]]
+id = "CALL-MAT-007"
+kind = "call"
+title = "call with arguments on several lines"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["app.m:app -> helper.m:helper"]
+[case.files]
+"app.m" = '''
+function app()
+  helper(1, ...
+         2);
+end
+'''
+"helper.m" = '''
+function r = helper(x)
+  r = x;
+end
+'''
+
+[[case]]
+id = "CALL-MAT-008"
+kind = "call"
+title = "call of the superclass constructor"
+shape = "call:superclass"
+status = "supported"
+expect = ["B.m:B -> A.m:A"]
+[case.files]
+"A.m" = '''
+classdef A
+  methods
+    function obj = A(x)
+    end
+  end
+end
+'''
+"B.m" = '''
+classdef B < A
+  methods
+    function obj = B(x)
+      obj = obj@A(x);
+    end
+  end
+end
+'''
+
+[[case]]
+id = "CALL-MAT-009"
+kind = "call"
+title = "a call in a script, outside a function"
+shape = "call:name"
+status = "supported"
+expect = ["app.m:<module> -> helper.m:helper"]
+[case.files]
+"app.m" = '''
+helper(1);
+'''
+"helper.m" = '''
+function r = helper(x)
+  r = x;
+end
+'''
+
+[[case]]
+id = "CALL-MAT-010"
+kind = "call"
+title = "a cell index is no call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.m" = '''
+function app()
+  c = {1};
+  v = c{1};
+end
+'''
+"c.m" = '''
+function r = c(x)
+  r = x;
+end
+'''
+
+[[case]]
+id = "CALL-MAT-011"
+kind = "call"
+title = "a comment that looks like a call"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.m" = '''
+function app()
+  % helper(1)
+end
+'''
+"helper.m" = '''
+function r = helper(x)
+  r = x;
+end
+'''
+
+[[case]]
+id = "CALL-MAT-012"
+kind = "call"
+title = "a string that looks like a call"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.m" = '''
+function app()
+  s = 'helper(1)';
+end
+'''
+"helper.m" = '''
+function r = helper(x)
+  r = x;
+end
+'''

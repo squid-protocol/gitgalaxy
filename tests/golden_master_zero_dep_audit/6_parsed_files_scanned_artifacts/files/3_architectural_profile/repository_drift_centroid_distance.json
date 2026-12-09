@@ -2410,7 +2410,7 @@
       "javascript/react/ReactFiberBeginWork.js": 4.937,
       "javascript/react/ReactFiberWorkLoop.js": 6.667,
       "javascript/react/ReactFlightServer.js": 8.181,
-      "javascript/react/ReactSymbols.js": 6.442,
+      "javascript/react/ReactSymbols.js": 6.685,
       "javascript/react/build.js": 5.881
     },
     "javascript/react_error_codes": {
@@ -4851,12 +4851,12 @@
       "typescript/excalibur_math/math_ray.ts": 4.863
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 7.332
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": 7.256
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 9.669,
+      "typescript/fp-ts/Either.ts": 9.607,
       "typescript/fp-ts/HKT.ts": 12.422,
-      "typescript/fp-ts/TaskEither.ts": 9.718,
+      "typescript/fp-ts/TaskEither.ts": 9.746,
       "typescript/fp-ts/package.json": 0.0,
       "typescript/fp-ts/pipeable.ts": 11.777
     },

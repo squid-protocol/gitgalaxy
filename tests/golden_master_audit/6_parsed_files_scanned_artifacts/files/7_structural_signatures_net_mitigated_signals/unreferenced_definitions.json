@@ -4856,7 +4856,7 @@
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 0,
       "typescript/fp-ts/HKT.ts": 0,
-      "typescript/fp-ts/TaskEither.ts": 9,
+      "typescript/fp-ts/TaskEither.ts": 7,
       "typescript/fp-ts/package.json": 0,
       "typescript/fp-ts/pipeable.ts": 0
     },

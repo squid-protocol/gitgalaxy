@@ -5008,6 +5008,260 @@ def _cr_reason(word: str, node: Any, ancestors: list[Any]) -> str:
     return "the operand is no module name: nothing is mixed in"
 
 
+# ------------------------------------------------------------------------------------------------ matlab
+
+_MAT_LOADS = frozenset({"import"})  # `addpath`, `run` and `load` are calls: the engine reads only the `import` command
+
+
+def _mat_import(node: Any, ancestors: list[Any]) -> tuple[set[str], str] | None:
+    """(features, first token) of an `import` command, or None when it is another command or names nothing."""
+    name = next((c for c in node.named_children if c.type == "command_name"), None)
+    args = [_text(c) for c in node.named_children if c.type == "command_argument"]
+    if name is None or _text(name) not in _MAT_LOADS or not args:
+        return None
+    features: set[str] = set()
+    if len(args) > 1:
+        features.add("multi")
+    if any(a.endswith(".*") for a in args):
+        features.add("star")
+    if any(a.type == "function_definition" for a in ancestors):
+        features.add("in-function")
+    return features, args[0].removesuffix(".*")
+
+
+def _mat_call(node: Any, ancestors: list[Any]) -> tuple[str, str, set[str]] | None:
+    """(head, callee name, features) of a `function_call`, or None for an index or a callee that is no name."""
+    if any(c.type == "{" for c in node.children):
+        return None  # `v{i}` is a cell index (C3)
+    first = node.named_children[0] if node.named_children else None
+    if first is None or first.type != "identifier":
+        return None  # `c{1}(3)` and `s.(f)(3)`: the callee is an expression
+    features: set[str] = set()
+    parent = ancestors[-1] if ancestors else None
+    second = node.named_children[1] if len(node.named_children) > 1 else None
+    if second is not None and second.type == "superclass":
+        return "superclass", _text(second), features  # `obj@Base(x)` calls the superclass constructor
+    head = "name"
+    if parent is not None and parent.type == "field_expression":
+        before = parent.named_children[: parent.named_children.index(node)]
+        if before:
+            head = "method"
+            if before[0].type == "function_call":
+                features.add("chained")
+            elif len(before) > 1:
+                features.add("dotted")
+    if any(a.type == "lambda" for a in ancestors):
+        features.add("in-lambda")
+    return head, _text(first), features
+
+
+def matlab_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "matlab")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "command":
+            found = _mat_import(node, ancestors)
+            if found is not None:
+                shapes.append(
+                    Shape(_key("import", "import", found[0]), import_shape(found[1]), line, anchor=_span(node))
+                )
+        elif node.type == "function_call":
+            call = _mat_call(node, ancestors)
+            if call is None:
+                continue
+            head, name, features = call
+            if node.start_point[0] != node.end_point[0]:
+                features.add("multiline")
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return shapes
+
+
+def _mat_reason(node: Any, ancestors: list[Any]) -> str:
+    """Why a MATLAB `import` command heads no import, or UNSEEN."""
+    command = ancestors[-1]
+    if _mat_import(command, ancestors[:-1]) is not None:
+        return "UNSEEN"
+    return "no operand: no class or package is named"
+
+
+# ------------------------------------------------------------------------------------------------ ada
+
+_ADA_LOADS = frozenset({"with"})  # `use` opens a package already named by a `with`: the engine reads only `with`
+_ADA_CALLS = frozenset({"procedure_call_statement", "function_call"})
+
+
+def _ada_names(node: Any) -> list[Any]:
+    """The unit names of a `with` clause: identifiers and dotted names, no punctuation."""
+    return [c for c in node.named_children if c.type in ("identifier", "selected_component")]
+
+
+def _ada_callee(node: Any) -> Any | None:
+    """The name a call is made on, or None when the callee is no plain or dotted name."""
+    first = node.named_children[0] if node.named_children else None
+    return first if first is not None and first.type in ("identifier", "selected_component") else None
+
+
+def ada_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "ada")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, _ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "with_clause":
+            names = _ada_names(node)
+            if not names:
+                continue
+            features = {c.type for c in node.children if not c.is_named} & {"limited", "private"}
+            if len(names) > 1:
+                features.add("multi")
+            if names[0].type == "selected_component":
+                features.add("dotted")
+            shapes.append(
+                Shape(_key("import", "with", features), import_shape(_text(names[0])), line, anchor=_span(node))
+            )
+        elif node.type in _ADA_CALLS:
+            callee = _ada_callee(node)
+            if callee is None:
+                continue
+            features = set()
+            if node.type == "procedure_call_statement":
+                features.add("statement")
+                if not any(c.type == "actual_parameter_part" for c in node.named_children):
+                    features.add("no-parens")
+            if node.start_point[0] != node.end_point[0]:
+                features.add("multiline")
+            if callee.type == "selected_component":
+                head, name = "qualified", _text(callee.named_children[-1])
+            else:
+                head, name = "name", _text(callee)
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return shapes
+
+
+def _ada_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why an Ada `with` heads no import, or UNSEEN."""
+    parent = ancestors[-1]
+    if parent.type == "with_clause":
+        return "UNSEEN" if _ada_names(parent) else "no unit is named"
+    if parent.type == "aspect_specification":
+        return "an aspect specification: no unit is loaded"
+    if parent.type == "record_extension_part":
+        return "a type extension: no unit is loaded"
+    return "a generic formal or other `with` form: no unit is loaded"
+
+
+# ------------------------------------------------------------------------------------------------ nim
+
+_NIM_LOADS = frozenset({"import", "from", "include"})  # `export` re-exports a module already imported
+
+
+def _nim_import(node: Any) -> tuple[str, set[str], str] | None:
+    """(head, features, first token) of an import, from or include statement, or None when it names no module."""
+    if node.type == "includeStmt":
+        head, names = "include", []
+        exprs = [c for c in node.named_children if c.type == "expr"]
+    elif node.type == "fromStmt":
+        inner = next((c for c in node.named_children if c.type == "importStmt"), None)
+        head = "from"
+        exprs = [c for c in node.named_children if c.type == "expr"][:1]
+        names = [c for c in inner.named_children if c.type == "expr"] if inner is not None else []
+    else:
+        head, names = "import", []
+        exprs = [c for c in node.named_children if c.type == "expr"]
+    if not exprs:
+        return None
+    first = exprs[0]
+    features: set[str] = set()
+    if len(exprs) > 1 or len(names) > 1:
+        features.add("multi")
+    if any(c.type == "importExceptStmt" for c in node.named_children):
+        features.add("except")
+    if any(o.type == "operator" and _text(o) == "as" for o in first.named_children):
+        features.add("as")
+    if any(o.type == "operator" and _text(o) == "/" for o in first.named_children):
+        features.add("path")
+    if any(n.type == "arrayConstr" for p in first.named_children for n in [p, *p.named_children]):
+        features.add("bracket")
+    if _text(first).startswith(("./", "../")):
+        features.add("relative")
+    if _text(first).startswith(('"', "'")):
+        features.add("string")
+    token = _text(first).split(" as ")[0]
+    return head, features, token
+
+
+def _nim_calls(node: Any) -> Iterator[tuple[str, str, set[str], Any]]:
+    """(head, callee name, features, call node) for each call a `primary` chain makes on a plain or dotted name."""
+    callee: Any | None = None
+    qualified = chained = False
+    for child in node.named_children:
+        if child.type == "symbol":
+            callee, qualified, chained = child, False, False
+            continue
+        if child.type != "primarySuffix" or not child.named_children:
+            continue
+        suffix = child.named_children[0]
+        if suffix.type == "qualifiedSuffix":
+            name = next((c for c in suffix.named_children if c.type == "symbol"), None)
+            if callee is not None or chained:
+                callee, qualified = name, True
+            continue
+        if suffix.type in ("functionCall", "cmdCall") and callee is not None:
+            features = set()
+            if suffix.type == "cmdCall":
+                features.add("command")
+            if callee.start_point[0] != child.end_point[0]:
+                features.add("multiline")
+            if chained:
+                features.add("chained")
+            yield ("qualified" if qualified else "name"), _text(callee), features, child
+        # a call or an index result is no name: a following `.m(...)` is a chained call
+        callee, chained = None, suffix.type == "functionCall"
+        qualified = False
+        continue
+
+
+def nim_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "nim")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type in ("importStmt", "fromStmt", "includeStmt") and not (
+            node.type == "importStmt" and ancestors and ancestors[-1].type == "fromStmt"
+        ):
+            found = _nim_import(node)
+            if found is not None:
+                head, features, token = found
+                shapes.append(Shape(_key("import", head, features), import_shape(token), line, anchor=_span(node)))
+        elif node.type == "primary":
+            for head, name, features, call in _nim_calls(node):
+                at = call.start_point[0] + 1
+                shapes.append(Shape(_key("call", head, features), shape_family(lines[at - 1], name), at, _span(call)))
+    return shapes
+
+
+def _nim_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why a Nim import word heads no import, or UNSEEN."""
+    parent = ancestors[-1]
+    if parent.type in ("importStmt", "fromStmt", "includeStmt") and _nim_import(parent) is None:
+        return "no operand: no module is named"
+    if parent.type == "ERROR":
+        return "the grammar did not parse the statement: no module is named"
+    return "UNSEEN"
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -5047,6 +5301,9 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "r": ((".r", ".R"), r_shapes),
     "groovy": ((".groovy", ".gradle"), groovy_shapes),
     "crystal": ((".cr",), crystal_shapes),
+    "matlab": ((".m",), matlab_shapes),
+    "ada": ((".adb", ".ads", ".ada"), ada_shapes),
+    "nim": ((".nim", ".nims", ".nimble"), nim_shapes),
 }
 
 
@@ -5190,6 +5447,9 @@ _HEAD_WORDS = {
     "fsharp": _FS_HEAD_WORDS,  # the anonymous `open` leaf
     "r": _R_LOADS,  # `@` is a slot access, never a decorator
     "groovy": _GV_LOADS,  # `@Annotation` is no import
+    "ada": _ADA_LOADS,  # `@` is no Ada token
+    "nim": _NIM_LOADS,  # `@` is the sequence-literal prefix, never a decorator
+    "matlab": _MAT_LOADS,  # `@` is a function handle, never a decorator
     "crystal": _CR_LOADS,  # `@[Annotation]` is metadata, never a decorator here
     "ocaml": _ML_HEAD_WORDS,  # the anonymous keyword leaf; `@`, `[@` are attributes, never decorators here
 }
@@ -5234,6 +5494,22 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         if lang == "haskell":  # the keyword leaf only: the declaration node has the same type name
             if not node.is_named and node.type in words:
                 found.append((node.type, node, ancestors))
+            continue
+        if lang == "ada":  # the keyword leaf only: `with` also heads an aspect, a type extension and a generic formal
+            if not node.is_named and node.type in words:
+                found.append((node.type, node, ancestors))
+            continue
+        if lang == "nim":  # the keyword leaf of a statement; `from x import y` is one import, headed by `from`
+            if (
+                node.type == "keyw"
+                and _text(node) in words
+                and not (_text(node) == "import" and ancestors[-2].type == "fromStmt")
+            ):
+                found.append((_text(node), node, ancestors))
+            continue
+        if lang == "matlab":  # `import` is the name of a command: a call named `import` is no leaf of that type
+            if node.type == "command_name" and _text(node) in words:
+                found.append((_text(node), node, ancestors))
             continue
         if lang == "elixir":  # the directive is an identifier: an `alias` node is a module name
             if node.type == "identifier" and _text(node) in words:
@@ -5445,6 +5721,12 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _r_reason(word, node, ancestors)
     if lang == "groovy":
         return _gv_reason(word, node, ancestors)
+    if lang == "ada":
+        return _ada_reason(word, node, ancestors)
+    if lang == "nim":
+        return _nim_reason(word, node, ancestors)
+    if lang == "matlab":
+        return _mat_reason(node, ancestors)
     if lang == "crystal":
         return _cr_reason(word, node, ancestors)
     if lang == "haskell" and parent.type == "foreign_import":
@@ -5545,6 +5827,7 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
                     "erlang",
                     "ocaml",
                     "fsharp",
+                    "nim",
                 )  # `include` is a Ruby mixin word too
                 or word not in _CALLED_WORDS
                 or _call_of(node, ancestors) is not None

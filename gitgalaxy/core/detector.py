@@ -189,6 +189,8 @@ class _ClassInfoWithBounds(ClassInfo, total=False):
     field_types: dict[str, str]
     # #10123: Ruby / Crystal full module path of a nested class (`Alpha::Widget`)
     qualified_name: str
+    # #10123: Ruby modules the class `prepend`s, nearest first
+    prepends: list[str]
     # #10123: Ruby / Crystal `module` (or Crystal `lib`): a namespace, never constructed with `.new`
     is_module: bool
 
@@ -1835,6 +1837,11 @@ _RUBY_OPENS_BODY = re.compile(
     r"|(?<![.:" + ID_CONTINUE + r"])do(?![?!:" + ID_CONTINUE + r"])"
 )
 _RUBY_END = re.compile(r"end(?![?!:" + ID_CONTINUE + r"])")
+_RUBY_FIRST_WORD = re.compile(r"[a-z_]+(?![?!:" + ID_CONTINUE + r"])")
+_RUBY_ENDS_LINE = re.compile(r"(?<![.:" + ID_CONTINUE + r"])end[ \t]*+(?:#.*)?$")
+_RUBY_CONDITIONAL_OPENERS = frozenset({"if", "unless", "case", "begin"})
+# a keyword that continues the block opened above it, at that block's own indent
+_RUBY_BRANCH_CONTINUES = frozenset({"else", "elsif", "when", "in", "rescue", "ensure"})
 
 
 def _ruby_statements(stream: str, start: int, line_end: int) -> Iterator[tuple[int, str]]:
@@ -1895,6 +1902,7 @@ def _ruby_class_mixins(
                 return _ruby_mixin_order(found, verbs)  # a one-line body
             read(at)
     body_indent = -1
+    frames: list[tuple[int, bool]] = []  # open blocks below the body's indent: (indent, a conditional)
     pos = head_end + 1
     while pos < body_end:
         nl = stream.find("\n", pos, body_end)
@@ -1905,9 +1913,26 @@ def _ruby_class_mixins(
             indent = len(line) - len(code)
             if body_indent < 0:
                 body_indent = indent
-            if indent == body_indent:
+            first = _RUBY_FIRST_WORD.match(code)
+            word = first.group(0) if first else ""
+            # #10123: a mixin inside a body-level `if` / `unless` / `case` / `begin` is the class's own (it may run);
+            # one inside any other block (`def`, `do`, a loop, a brace block) is not
+            drop_from = indent + 1 if word in _RUBY_BRANCH_CONTINUES else indent
+            while frames and frames[-1][0] >= drop_from:
+                frames.pop()
+            if (indent == body_indent and not frames) or (
+                frames and indent > body_indent and all(c for _, c in frames)
+            ):
                 for at, _ in _ruby_statements(stream, pos + indent, line_end):
                     read(at)
+            if (
+                _RUBY_OPENS_BODY.search(code)
+                and not _RUBY_ENDS_LINE.search(code)
+                and word not in _RUBY_BRANCH_CONTINUES
+            ):
+                frames.append((indent, word in _RUBY_CONDITIONAL_OPENERS))
+            elif code.count("{") > code.count("}"):
+                frames.append((indent, False))
         pos = line_end + 1
     return _ruby_mixin_order(found, verbs)
 
@@ -2658,9 +2683,10 @@ def c_repo_macro_body_calls(texts: Any) -> dict[str, frozenset[str]]:
         if linked:
             table[name] = (table.get(name) or frozenset()) | linked
     out = {
-        name: (calls or frozenset()) | ({name} if name in declared and not name.startswith(INIT_LIST_QUALIFIER) else set())
+        name: (calls or frozenset())
+        | ({name} if name in declared and not name.startswith(INIT_LIST_QUALIFIER) else set())
         for name, calls in table.items()
-    }  # fmt: skip
+    }
     return out if any(out.values()) else {}
 
 
@@ -3685,7 +3711,42 @@ def _java_declared_types(text: str) -> dict[str, str | None]:
 
 # #10128: a balanced-looking type-argument list: names, `.`, `,`, `[]`, `|`, `&`, `?`, one nesting level of `<..>`, then a
 # `(` (a generic call) or `=`/`)`/`;`/`,`/`.`. Anything else (a comparison `a < b, c > d`) is left to the comma rule.
-_TS_TYPE_ARGS_RE = re.compile(r"<(?:[\w$.,\s\[\]|&?]|<[\w$.,\s\[\]|&?]*>)*>(?=\s*[(=);,.\[])")
+def _ts_type_args_pattern(levels: int = 4) -> str:
+    """Type-argument list nested up to `levels` deep; the leaf class excludes `<` `>`, so the nesting stays linear."""
+    leaf = r"[\w$.,\s\[\]|&?]"
+    inner = leaf + "*"
+    for _ in range(levels - 1):
+        inner = f"(?:{leaf}|<{inner}>)*"
+    return "<" + inner + r">(?=\s*[(=);,.\[])"
+
+
+_TS_TYPE_ARGS_RE = re.compile(_ts_type_args_pattern())
+
+# #10128: a newline ends a depth-0 arrow body (no-semicolon style) unless the line before ends in one of these words
+# or the next line begins with a continuation word
+_TS_ASI_NO_END_WORDS = frozenset(
+    {
+        "new",
+        "await",
+        "return",
+        "typeof",
+        "void",
+        "delete",
+        "in",
+        "of",
+        "as",
+        "instanceof",
+        "satisfies",
+        "yield",
+        "async",
+        "extends",
+        "throw",
+        "case",
+        "else",
+        "do",
+    }
+)
+_TS_ASI_CONT_WORDS = frozenset({"in", "of", "as", "instanceof", "satisfies"})
 
 # #8161: where a Java body opens: after a parameter list (`) {`, `) throws X {`), a lambda arrow, or `static {`
 _JAVA_BODY_OPEN = re.compile(r"(?:\)|->)\s*(?:throws\s+[\w.,\s<>]{1,300}?)?\{|\bstatic\s*\{")
@@ -6993,6 +7054,12 @@ class StructuralExtractor:
                     classes[-1]["inheritance"] = (
                         _ruby_class_mixins(class_safe_stream, start_idx, end_idx, outside=outside) + inheritance
                     )
+                    # #10123: a prepended module answers before the class's own methods; `inheritance` keeps it as an ancestor
+                    prepends = _ruby_class_mixins(
+                        class_safe_stream, start_idx, end_idx, ("prepend",), [o for o in outside if o[1] == "prepend"]
+                    )
+                    if prepends:
+                        classes[-1]["prepends"] = prepends
                 elif self.primary_lang_id == "crystal":
                     classes[-1]["inheritance"] = _crystal_class_ancestors(
                         class_safe_stream, start_idx, match.end(), end_idx
@@ -7087,9 +7154,7 @@ class StructuralExtractor:
                     func["parent_class_name"] = impl_owner
                 if main_mixins and func.get("calls_out_to") and (innermost_cls is None or func.get("calls_only")):
                     func.setdefault("calls_out_receiver_types", {})["@mixins"] = " ".join(main_mixins)
-                if self.primary_lang_id in _RUBYISH and (
-                    func["name"] == "new" or "new" in func.get("calls_out_to", ())
-                ):
+                if self.primary_lang_id in _RUBYISH:
                     # #10123: in a singleton method `self` is the class, so a bare `new` builds the owner and an
                     # explicit `self.class.new` builds `Class`. A `class << self` body is the same: its owner is
                     # the nearest enclosing class that is not itself a `<< self`.
@@ -7108,11 +7173,11 @@ class StructuralExtractor:
                     if head and head.group(1) not in (None, "self"):
                         host = head.group(1)  # `def Maker.x`: `self` is Maker, wherever it is written
                     if host is not None or head:
-                        # a class-level `new` is marked with its class: only it stands in for `Class.new`
-                        if func["name"] == "new":
-                            of = host or (innermost_cls["name"].rsplit("::", 1)[-1] if innermost_cls else None)
-                            if of:
-                                func["def_shape"] = SINGLETON_NEW_SHAPE + of
+                        # a class-level method is marked with its class: only a `new` stands in for `Class.new`, and
+                        # no bare call from an instance method reaches one
+                        of = host or (innermost_cls["name"].rsplit("::", 1)[-1] if innermost_cls else None)
+                        if of:
+                            func["def_shape"] = SINGLETON_NEW_SHAPE + of
                         nq = func.get("calls_out_qualifiers", {}).get("new")
                         if nq:
                             own = host or "self.class"
@@ -10493,11 +10558,21 @@ class StructuralExtractor:
         components). The nested unit's own calls leave the parent (C8).
         """
         pos = body_idx
+        nl0 = safe_code.find("\n", body_idx, limit)
+        if (
+            nl0 >= 0
+            and not safe_code[body_idx:nl0].strip()
+            and self._ts_asi_newline_ends(safe_code, nl0, body_idx, limit)
+        ):
+            return nl0  # #10128: a shielded string / template literal body, then a new statement
         while pos < limit and safe_code[pos] in " \t\r\n":
             pos += 1
         if pos < limit and safe_code[pos] == opener:
             return self._find_balanced_end(safe_code, pos, opener, closer)
         depth = 0
+        jsx_body = (
+            pos < limit and safe_code[pos] == "<" and not _TS_TYPE_ARGS_RE.match(safe_code, pos, min(limit, pos + 300))
+        )
         while pos < limit:
             ch = safe_code[pos]
             if ch in "([{":
@@ -10515,8 +10590,52 @@ class StructuralExtractor:
                     continue
             elif depth == 0 and ch in ",;":
                 return pos + 1 if ch == ";" else pos
+            elif (
+                depth == 0
+                and ch == "\n"
+                and not jsx_body
+                and self._ts_asi_newline_ends(safe_code, pos, body_idx, limit)
+            ):
+                return pos
             pos += 1
         return limit
+
+    @staticmethod
+    def _ts_asi_newline_ends(safe_code: str, nl: int, body_idx: int, limit: int) -> bool:
+        """#10128: does the newline at `nl` end a depth-0 expression body (automatic semicolon insertion)?"""
+        k = nl - 1
+        while k >= body_idx and safe_code[k] in " \t\r":
+            k -= 1
+        if k < body_idx or safe_code[k] in "\n":
+            # the shield blanks a string or template literal (quotes included), so a body that is only
+            # blanks on the `=>` line (two or more, the shortest literal) is a literal body
+            if not (k < body_idx and nl - body_idx >= 2 and "\n" not in safe_code[body_idx:nl]):
+                return False
+            last = "'"
+        else:
+            last = safe_code[k]
+        if last in "'":
+            pass
+        elif last.isalnum() or last in "_$":
+            e = k
+            while k > body_idx and (safe_code[k - 1].isalnum() or safe_code[k - 1] in "_$"):
+                k -= 1
+            if safe_code[k : e + 1] in _TS_ASI_NO_END_WORDS:
+                return False
+        elif last not in ")]}\"'`":
+            return False
+        n = nl + 1
+        while n < limit and safe_code[n] in " \t\r\n":
+            n += 1
+        if n >= limit:
+            return False
+        first = safe_code[n]
+        if not (first.isalpha() or first in "_$#@"):
+            return False
+        e = n
+        while e < limit and (safe_code[e].isalnum() or safe_code[e] in "_$"):
+            e += 1
+        return safe_code[n:e] not in _TS_ASI_CONT_WORDS
 
     def _slice_by_braces(
         self,
@@ -16493,10 +16612,29 @@ class StructuralExtractor:
     )
     # #8161 (PR 5): C# and Kotlin words a call may follow (Kotlin's declaration word is `fun`, C#'s a type)
     _OVERLOAD_CALL_PRECEDERS: ClassVar[dict[str, frozenset[str]]] = {
-        "csharp": frozenset({"return", "new", "throw", "else", "case", "yield", "await", "is", "in", "when", "and", "or", "not"}),
-        "kotlin": frozenset({"return", "throw", "else", "in", "is", "to", "as", "and", "or", "until", "downTo", "step", "by"}),
-        "cpp": frozenset({"return", "new", "delete", "throw", "else", "case", "sizeof", "alignof", "decltype", "co_await", "co_return", "co_yield"}),
-    }  # fmt: skip
+        "csharp": frozenset(
+            {"return", "new", "throw", "else", "case", "yield", "await", "is", "in", "when", "and", "or", "not"}
+        ),
+        "kotlin": frozenset(
+            {"return", "throw", "else", "in", "is", "to", "as", "and", "or", "until", "downTo", "step", "by"}
+        ),
+        "cpp": frozenset(
+            {
+                "return",
+                "new",
+                "delete",
+                "throw",
+                "else",
+                "case",
+                "sizeof",
+                "alignof",
+                "decltype",
+                "co_await",
+                "co_return",
+                "co_yield",
+            }
+        ),
+    }
 
     def _java_call_arg_types(
         self, block: str, name: str, callees: list[str], arities_seen: dict[str, list[int]]

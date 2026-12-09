@@ -2539,3 +2539,37 @@ expect = []
 [case.files]
 "lib/app.rb" = "def main\n  Net::HTTP.new\nend\n"
 "lib/other.rb" = "class Other\n  def self.new(x)\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-166"
+kind = "call"
+title = "method mixed in by an include inside a body-level if"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  if RUBY_VERSION > \"3\"\n    include Helpers\n  end\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-167"
+kind = "call"
+title = "decoy: a mixed-in module's def self. method is not an instance method of the includer"
+decoy = "name"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  include Helpers\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def self.run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-168"
+kind = "call"
+title = "a prepended module's method answers before the class's own"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  prepend Helpers\n\n  def run\n    2\n  end\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"

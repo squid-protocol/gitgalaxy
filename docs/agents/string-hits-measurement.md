@@ -868,3 +868,9 @@ needs a verified literal shield first (`docs/agents/literal-shield-validation.md
 With masking switched off in the check, 56 of the 57 string probes count a hit (`hlasm` counts 0 even unmasked, so its pin only guards against a new hit).
 Eight languages outside the masked set still read a quoted value (`html`, `agc_assembly`, `clist`, `m4`, `jcl`, `bms`, `csd`, `easytrieve`); the test pins
 that set. `nix` has no `planned_debt` rule.
+
+### fragile_debt across string-literal forms (#9640, 2026-12-09)
+
+`tests/test_string_mask_fragile_debt_forms_9640.py` pins `fragile_debt` against the other literal forms (triple-quoted, raw, f-string, bytes, escaped quote, template, regex,
+verbatim, interpolated, text block, heredoc, long bracket) in 19 languages (marker inside counts 0), and a real comment after a string on the same line (counts at least 1).
+No engine change was needed: every form already counted 0.

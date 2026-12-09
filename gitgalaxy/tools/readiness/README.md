@@ -125,6 +125,7 @@ statements resolve:
 | [`jcl_options.py`](jcl_options.py) | `--jcl`: the compile options every `IGYCRCTL` step's `PARM` agrees on, as an estate options file read by the dry run only |
 | [`era_tags.py`](era_tags.py) | Tags programs and copybooks across `Era 0`–`Era 4` with IBM manual citations (`CITE`) |
 | [`schema.py`](schema.py) | Closed-vocabulary projection, keyed-hash `--redact` anonymization, and pre-write schema validation |
+| [`aggregate.py`](aggregate.py) | Cross-customer feedback loop (`gitgalaxy aggregate`, #4727): validates and aggregates `gitgalaxy-assess/1` reports and `gap-prevalence/1` summaries into a demand-ranked backlog with zero identifiers |
 
 ---
 
@@ -147,3 +148,4 @@ statements resolve:
 | [Feature inventory & support matrix (`feature_inventory.md`)](../../../docs/language_status/feature_inventory.md) | How `inventory.py`, `era_tags.py`, `support_matrix.py`, and `readiness_report.py` fit together |
 | [CICS command spec (`standards/cics/README.md`)](../../standards/cics/README.md) | The closed CICS command and option vocabulary imported by `schema.py` |
 | [Estate intake checklist (`estate_intake.md`)](../../../docs/language_status/estate_intake.md) | The compiler, LE, Db2, and CICS option checklist (`--options`) |
+| [Cross-customer feedback loop (`docs/readiness_feedback.md`)](../../../docs/readiness_feedback.md) | Sharing format, aggregation tool, burned + census worked example, and issue-priority process (#4727) |

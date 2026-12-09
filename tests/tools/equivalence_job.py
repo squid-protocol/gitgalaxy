@@ -44,6 +44,10 @@ An IDCAMS step may say `"assume": ["IDC1646I"]` (#10496, owner 2026-12-08): BLDI
 does not state, is then ASSUMED (`idcams_model.py`) on both sides instead of refused. The step reports `assumed`, the
 condition code 4 that assumption gives does not stop it, and the case is NEVER `proven` (it exits 1). Only on a deck file
 beside the case, with no `gdg_out`, on the last step of its JCL job, and no later step may read what it left.
+A lowered DFSORT step may say `"assume": {"outrec_over_lrecl": N}` (#10497, owner 2026-12-09, CardDemo PRTCATBL): its OUTREC
+builds more bytes than the JCL's SORTOUT `LRECL=N`, a case IBM states no outcome for (ICE043A reason 9 covers a shorter
+OUTREC, register F4). The step is then run as built, reports `assumed`, and the job is NEVER `proven`. Only on the last step
+of its JCL job, and no later step may read what it wrote. A job-level `corpus` may sit beside program steps of that corpus.
 The oracle is GnuCOBOL plus our stub, not z/OS; the JCL that wires the steps is the case's `feeds`, not a read job.
 An IDCAMS cluster DD fed by an indexed output starts loaded (CardDemo's TRANSACT KSDS from POSTTRAN); a `"path": NAME` DD is
 an output only, the records read through that path in alternate-key order (#8881). The catalog lives for one step, so the
@@ -494,6 +498,15 @@ def _check_wiring(step: dict[str, Any], jcl: list[tuple[str, dict[str, str | Non
             raise Unsupported(f"DD {dd}: the JCL names {wired[dd]}, the case feeds it {Path(rel).name}")
 
 
+def assumed_note(name: str, case: dict, step: dict) -> dict:
+    """The report's `assumed` entry for a step that declares `assume` (#10497), empty for the others."""
+    if "assume" not in step:
+        return {}
+    built, lrecl = case["datasets"]["SORTOUT"]["reclen"], step["assume"]["outrec_over_lrecl"]
+    return {"assumed": [(f"{name}: OUTREC builds {built} bytes against SORTOUT LRECL={lrecl}; IBM states no outcome, "
+                         "the step is ASSUMED to write it as built (never proven)")]}  # fmt: skip
+
+
 def _dd_name(key: str) -> str:
     """The DD name of a case's DD key: `OUT`, or `STEP03.OUT` for the DD of one JCL step (a DD name holds no period)."""
     return key.rpartition(".")[2]
@@ -547,7 +560,12 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
     if len(steps) < 2 and not (program_less or one_sort or one_read):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
-    if job.get("corpus") and not program_less:
+    # a program step's case names its own corpus: a job-level one is allowed beside it only when it is the same (#10497)
+    if (
+        job.get("corpus")
+        and not program_less
+        and any("idcams" not in s and (cases.get(s["case"]) or {}).get("corpus") != job["corpus"] for s in steps)
+    ):
         raise Unsupported("a job-level corpus is for a job of utility steps only: a program step's case names its own")
     if not job.get("corpus") and any(
         "idcams" in s
@@ -576,6 +594,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             what = "batch"
         else:
             what = case.get("kind") or ("db2" if "db2" in case else "ims" if "ims" in case else "batch")
+        if "assume" in step:
+            _check_sort_assume(job, steps, i, case)
         _check_made_up(job, step)
         intrdr.check_submits(steps, gdg.job_names(job), i, CORPUS_PREFIX)
         if what != "batch":
@@ -617,6 +637,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "forged_job",
         "made_up",
         "submits",
+        "assume",
     }
     if unknown:
         raise Unsupported(f"unknown step key(s) {sorted(unknown)}")
@@ -625,6 +646,27 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         for rel in spec.get("generations", []):
             if not (JOBS / rel).is_file():
                 raise Unsupported(f"GDG {base}: no generation file {rel} beside the job case")
+
+
+def _check_sort_assume(job: dict[str, Any], steps: list[dict[str, Any]], i: int, case: dict[str, Any]) -> None:
+    """A lowered DFSORT step may say `"assume": {"outrec_over_lrecl": N}` (#10497, owner 2026-12-09, PRTCATBL): its OUTREC
+    builds more bytes than the JCL's SORTOUT `LRECL=N`. IBM states no outcome for that (ICE043A reason 9 covers a
+    shorter OUTREC, register F4), so the step is run as built and reported ASSUMED, never proven. Refused: any other
+    step, an OUTREC that fits, a step that is not the last of its JCL job, a later step reading what it wrote."""
+    name, spec = steps[i]["case"], steps[i]["assume"]
+    lrecl = spec.get("outrec_over_lrecl") if isinstance(spec, dict) and set(spec) == {"outrec_over_lrecl"} else None
+    if not isinstance(lrecl, int) or isinstance(lrecl, bool) or lrecl < 1:
+        raise Unsupported(f"step {name}: assume must be {{'outrec_over_lrecl': the JCL's SORTOUT LRECL}}, not {spec!r}")
+    if "idcams" in steps[i] or case.get("program") != DFSORT_PROGRAM:
+        raise Unsupported(f"step {name}: assume outrec_over_lrecl is for a lowered DFSORT step only")
+    built = (case.get("datasets", {}).get("SORTOUT") or {}).get("reclen", 0)
+    if built <= lrecl:
+        raise Unsupported(f"step {name}: assume outrec_over_lrecl {lrecl}: the OUTREC builds {built} bytes, which fits")
+    jobs = gdg.job_names(job)
+    if jobs[i + 1 : i + 2] == jobs[i : i + 1] and i + 1 < len(steps):
+        raise Unsupported(f"step {name}: assume only on the last step of its JCL job")
+    if any(f.get("step") == name for s in steps[i + 1 :] for f in s.get("feeds", {}).values()):
+        raise Unsupported(f"step {name}: a later step reads what a step with an ASSUMED outcome left (#10497)")
 
 
 def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
@@ -649,10 +691,11 @@ def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
             or "cluster" in d
             or "path" in d
             or dd in step.get("gdg_in", {})
-            or not rel.startswith(CORPUS_PREFIX)
+            or not (rel.startswith(CORPUS_PREFIX) or (JOBS / rel).is_file())
         ):
             raise Unsupported(
-                f"step {name}: inputs on an IDCAMS step: {dd} must be a sequential DD given a {CORPUS_PREFIX} file"
+                f"step {name}: inputs on an IDCAMS step: {dd} must be a sequential DD given a {CORPUS_PREFIX} file "
+                "or a file beside the job case"
             )
     for k in ("gdg_in", "gdg_out"):  # #8885: a generation is a sequential dataset, so a cluster / path DD cannot be one
         for dd in step.get(k) or {}:
@@ -900,6 +943,7 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             ported = java_generations(step, gdg_created, runs["default"])
             java_out = java_outputs(step, case, cobol, runs["default"], run["outputs"])
             report["steps"].append({"case": name, "program": case["program"], "fed": fed, "ok": run["ok"],
+                                    **assumed_note(name, case, step),
                                     "return_code": run["return_code"], "abend": run["abend"],
                                     "outputs": run["outputs"],
                                     **({"held_against": "IBM ICE043A, not the COBOL stand-in",
@@ -1129,7 +1173,8 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     {"dd": dd, **made, "reclen": d["reclen"], "records": count, "statement": MADE_UP_STATEMENT}
                 )
             elif dd in step.get("inputs", {}):
-                src = corpus / step["inputs"][dd][len(CORPUS_PREFIX) :]
+                rel = step["inputs"][dd]  # a shipped file, or (#10497) fixed-block bytes beside the job case
+                src = corpus / rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else JOBS / rel
                 if not src.is_file():
                     raise Unsupported(f"input {dd}: no corpus file {step['inputs'][dd]}")
                 data, feed = src.read_bytes(), None

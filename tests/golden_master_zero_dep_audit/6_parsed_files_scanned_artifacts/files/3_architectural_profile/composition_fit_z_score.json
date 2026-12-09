@@ -4851,10 +4851,10 @@
       "typescript/excalibur_math/math_ray.ts": 1.363
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": 1.061
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": -0.049
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 0.469,
+      "typescript/fp-ts/Either.ts": 0.44,
       "typescript/fp-ts/HKT.ts": 0.708,
       "typescript/fp-ts/TaskEither.ts": 0.164,
       "typescript/fp-ts/package.json": 0.0,

@@ -4,7 +4,7 @@
 
 Numbered syntactic shapes of imports and calls, each a tiny multi-file fixture with the edges it should produce
 (#3641 step 4). The accuracy tools measure rates on pinned repositories; this catalog pins behavior per shape, so a
-change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go, Java, Rust, PHP, Scheme, C, C++, C#, Kotlin, Swift, Scala, Lua, Dart, Zig, Perl, shell, PowerShell, Objective-C, Solidity, Tcl, Fortran, Apex, Haskell, Elixir, Erlang, Julia, OCaml, F#, R, Groovy and Crystal are seeded. A language with no extractor or catalog yet (Nim, Nix, MATLAB, Ada, HCL, Rexx, ...) is a gap on #10127.
+change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go, Java, Rust, PHP, Scheme, C, C++, C#, Kotlin, Swift, Scala, Lua, Dart, Zig, Perl, shell, PowerShell, Objective-C, Solidity, Tcl, Fortran, Apex, Haskell, Elixir, Erlang, Julia, OCaml, F#, R, Groovy, Crystal, MATLAB, Ada and Nim are seeded. A language with no extractor or catalog yet (Nix, HCL, Rexx, ...) is a gap on #10127.
 
 ```bash
 python tests/tools/graph_shapes.py python                  # the grid

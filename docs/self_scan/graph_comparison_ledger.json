@@ -32860,1218 +32860,6 @@
       "symbol_type": "import",
       "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
     },
-    "typescript/call/call_expression/call_expression+generic/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-12-04",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 1,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "chainTaskOptionKW -> onNone",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 412
-          }
-        }
-      ],
-      "metric": "call_expression/call_expression+generic",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
-    },
-    "typescript/call/call_expression/call_expression/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-11-22T16:53:00Z",
-      "investigated_by": "antigravity",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 23,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "getValidationSemigroup -> SE",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1803
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "getValidationMonoid -> SE",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1813
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "getSemigroup -> ApplySeq",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1853
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> as",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1641
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> a",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1633
-          }
-        }
-      ],
-      "metric": "call_expression/call_expression",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "Tree-sitter's name is not a callee, no credit. Read in typescript/fp-ts/Either.ts:1803 (`getApplySemigroup_(getApplicativeValidation(SE))(SA)`): a curried call where the outer call invokes a returned function (no written callee name, C1); the harness names it by the last identifier inside the callee expression (`SE`, an argument). Leaves the FN count."
-    },
-    "typescript/call/call_expression/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-10-24T14:33:04Z",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 1,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "chainTaskOptionKW -> fromTaskOptionK",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 412
-          }
-        }
-      ],
-      "metric": "call_expression/identifier",
-      "status": "validated",
-      "still_reproduces": true,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy missed them. Read all 32 recorded examples (fp-ts, playwright, typescript compiler, vscode): all are real calls. Three forms: a call inside a template-literal interpolation (`${String(method)}`, `${escapeString(name)}`, `${getSymbolPath(p)}`); an optional call (`onBeforeEmitNode?.(node)`, `cleanupParams?.()`, `handler?.(response)`); and a call inside a returned arrow function whose enclosing named function the engine lists as empty (fp-ts `tryCatch`: `onRejected(reason)`). The engine's callee extractor does not see the call in any of the three. Engine gap."
-    },
-    "typescript/call/call_expression/member_expression+generic/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-10-24T20:30:00Z",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 1,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/playwright/frames.ts",
-          "name": "setContent -> finally",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 911
-          }
-        }
-      ],
-      "metric": "call_expression/member_expression+generic",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy missed it. The recorded call is the `.finally(...)` chained on a `this.raceNavigationAction(progress, async () => { ... })` call in playwright frames.ts setContent: a method named by a reserved word after `.` is a property name, not a keyword, so C2 does not apply. Same cause as the validated `member_expression` shape (`module.if(..)`): the engine drops it via its keyword set. Engine gap."
-    },
-    "typescript/call/call_expression/member_expression/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-10-24T08:00:00Z",
-      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 4,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> reduce",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1628
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> isLeft",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1631
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> push",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1637
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> head",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1641
-          }
-        }
-      ],
-      "metric": "call_expression/member_expression",
-      "status": "validated",
-      "still_reproduces": true,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy missed them. All 5 recorded examples (assemblyscript compiler.ts :727, :729, :4598, :6768, :7731) are calls to a method whose NAME is a reserved word: `module.if(..)`, `module.return()`. After a `.` a reserved word is a property name, not a keyword, so C2 does not apply; the engine drops them via its keyword set. Engine gap: a keyword directly after `.` is a method call."
-    },
-    "typescript/call/call_expression/non_null_expression+bang/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-10-03T22:36:34Z",
-      "investigated_at": "2026-10-24T20:30:00Z",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 3,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/angular_zonejs_mocha/mocha.ts",
-          "name": "modifyArguments -> asyncTest",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 63
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createBasicNodeBuilderModuleSpecifierResolutionHost -> readFile",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 54272
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "outofbandVarianceMarkerHandler -> originalHandler",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 23401
-          }
-        }
-      ],
-      "metric": "call_expression/non_null_expression+bang",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy missed them. The recorded calls are `asyncTest!(arg)`, `host.readFile!(fileName)` and `originalHandler!(onlyUnreliable)`: a call whose callee carries a non-null assertion `!`. The call is real and the name is written. The engine takes `name(` and does not see `name!(`. Engine gap."
-    },
-    "typescript/call/call_expression/parenthesized_expression+generic/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-10-24T09:38:37Z",
-      "investigated_at": "2026-10-24T20:30:00Z",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 1,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "typeToTypeNodeWorker -> createTemplateTail",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 7014
-          }
-        }
-      ],
-      "metric": "call_expression/parenthesized_expression+generic",
-      "status": "validated",
-      "still_reproduces": true,
-      "symbol_type": "call",
-      "verdict": "Tree-sitter's name is not a callee, no credit. The recorded call is `(i < types.length - 1 ? factory.createTemplateMiddle : factory.createTemplateTail)(texts[i + 1])` in checker.ts: the callee is a conditional chosen at run time. C1: a dynamic target is not recorded. The harness takes the last branch, `createTemplateTail`, as the name, though `createTemplateMiddle` is as likely invoked. Leaves the FN count."
-    },
-    "typescript/call/call_expression/parenthesized_expression/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-10-24T20:30:00Z",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 4,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/angular_zonejs_mocha/mocha.ts",
-          "name": "patchMocha -> fn",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 166
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "elaborateJsxComponents -> elem",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 21781
-          }
-        },
-        {
-          "file_path": "typescript/vscode/async.ts",
-          "name": "_extendBuffer -> _atEnd",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 2632
-          }
-        },
-        {
-          "file_path": "typescript/vscode/extHost.api.impl.ts",
-          "name": "createApiFactoryAndRegisterActors -> perform",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 294
-          }
-        }
-      ],
-      "metric": "call_expression/parenthesized_expression",
-      "status": "validated",
-      "still_reproduces": true,
-      "symbol_type": "call",
-      "verdict": "Tree-sitter's name is not a callee, no credit. The 4 recorded calls are immediately-invoked function expressions: `((originalRunTest, originalRun) => { ... })(...)` (mocha.ts), `(function* () { yield elem; ... })()` (checker.ts), `(async () => { ... })()` (async.ts), `(function () { ... })()` (extHost.api.impl.ts). An anonymous function has no name to call (C8); the harness names the call by the last identifier inside the parentheses (`fn`, `elem`, `_atEnd`, `perform`), which is a parameter or a local of the function body, not a callee. Leaves the FN count."
-    },
-    "typescript/call/call_expression/subscript_expression/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-10-24T20:30:00Z",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 7,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/playwright/dispatcher.ts",
-          "name": "_runCommand -> method",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 107
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "getMappedType -> i",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 20595
-          }
-        },
-        {
-          "file_path": "typescript/vscode/async.ts",
-          "name": "cancellableIterable -> asyncIterator",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 2281
-          }
-        },
-        {
-          "file_path": "typescript/vscode/async.ts",
-          "name": "next -> index",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 599
-          }
-        },
-        {
-          "file_path": "typescript/vscode/instantiationService.ts",
-          "name": "event -> key",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 346
-          }
-        }
-      ],
-      "metric": "call_expression/subscript_expression",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "Tree-sitter's name is not a callee, no credit. The 7 recorded calls invoke a computed element: `(this as any)[method](validParams, progress)`, `targets[i]()`, `promiseFactories[index++]()`, `iterableOrIterator[Symbol.asyncIterator]()`, `idle.value[key](callback, ...)`. The target is computed (C1: a dynamic target is not recorded). The harness names each by the index (`method`, `i`, `index`, `key`, `asyncIterator`), which is no callee written at the call. Leaves the FN count."
-    },
-    "typescript/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-09-25T17:53:57Z",
-      "investigated_by": "claude (agent standing in for a reviewer, #3641)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 26,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "taskify -> concat",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1488
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "taskify -> apply",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1488
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> map",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1641
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> then",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1630
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> f",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1633
-          }
-        }
-      ],
-      "metric": "engine-attributes-to-another-function",
-      "status": "validated",
-      "still_reproduces": true,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy missed them: every recorded example is a generic constructor `new Array<T>()` / `new Set<T>()` (compiler.ts); the engine sees the name elsewhere in the file but not this generic call. Engine defect #3644."
-    },
-    "typescript/call/inner-named-arrow_function/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-09-25T17:53:57Z",
-      "investigated_by": "claude (agent standing in for a reviewer, #3641)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 10,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/excalidraw_text_wrapping/textWrapping.ts",
-          "name": "PreceededBy -> and",
-          "readings": {
-            "gitgalaxy": 330,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/excalidraw_text_wrapping/textWrapping.ts",
-          "name": "FollowedBy -> and",
-          "readings": {
-            "gitgalaxy": 342,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/excalidraw_text_wrapping/textWrapping.ts",
-          "name": "NotPrecededBy -> and",
-          "readings": {
-            "gitgalaxy": 354,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/excalidraw_text_wrapping/textWrapping.ts",
-          "name": "NotFollowedBy -> and",
-          "readings": {
-            "gitgalaxy": 366,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/excalidraw_text_wrapping/textWrapping.ts",
-          "name": "Before -> build",
-          "readings": {
-            "gitgalaxy": 258,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "inner-named-arrow_function",
-      "status": "validated",
-      "still_reproduces": true,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy wrong: the call sits inside a nested NAMED unit (tree-sitter node arrow_function); by C8 it belongs to that unit only, but the engine also lists it on the outer one because it scans the outer block including nested bodies. Read the recorded examples (e.g. NVDA __init__.py:416 nested def; fp-ts TaskEither.ts:758 object-literal arrows). Engine defect #3642."
-    },
-    "typescript/call/inner-named-function_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-09-25T17:53:57Z",
-      "investigated_by": "claude (agent standing in for a reviewer, #3641)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 5,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTypeChecker -> get",
-          "readings": {
-            "gitgalaxy": 2428,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTypeChecker -> getLocalJsxNamespace",
-          "readings": {
-            "gitgalaxy": 2460,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTypeChecker -> visitNode",
-          "readings": {
-            "gitgalaxy": 2448,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTypeChecker -> parseIsolatedEntityName",
-          "readings": {
-            "gitgalaxy": 2447,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTypeChecker -> isArray",
-          "readings": {
-            "gitgalaxy": 2446,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "inner-named-function_declaration",
-      "status": "validated",
-      "still_reproduces": true,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy wrong: the call sits inside a nested NAMED unit (tree-sitter node function_declaration); by C8 it belongs to that unit only, but the engine also lists it on the outer one because it scans the outer block including nested bodies. Read the recorded examples (e.g. NVDA __init__.py:416 nested def; fp-ts TaskEither.ts:758 object-literal arrows). Engine defect #3642."
-    },
-    "typescript/call/inner-named-function_expression/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-12-04",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 4,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/vscode/extHost.api.impl.ts",
-          "name": "createApiFactoryAndRegisterActors -> forEach",
-          "readings": {
-            "gitgalaxy": 304,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/vscode/extHost.api.impl.ts",
-          "name": "createApiFactoryAndRegisterActors -> checkProposedApiEnabled",
-          "readings": {
-            "gitgalaxy": 313,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/vscode/extHost.api.impl.ts",
-          "name": "createApiFactoryAndRegisterActors -> informOnce",
-          "readings": {
-            "gitgalaxy": 306,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/vscode/extHost.api.impl.ts",
-          "name": "createApiFactoryAndRegisterActors -> isArray",
-          "readings": {
-            "gitgalaxy": 303,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "inner-named-function_expression",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
-    },
-    "typescript/call/inner-named-method_definition/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-09-25T17:53:57Z",
-      "investigated_by": "claude (agent standing in for a reviewer, #3641)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 3,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/vscode/extHost.api.impl.ts",
-          "name": "createApiFactoryAndRegisterActors -> _asExtensionEvent",
-          "readings": {
-            "gitgalaxy": 344,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/vscode/extHost.api.impl.ts",
-          "name": "createApiFactoryAndRegisterActors -> warn",
-          "readings": {
-            "gitgalaxy": 363,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/vscode/extHost.api.impl.ts",
-          "name": "createApiFactoryAndRegisterActors -> apply",
-          "readings": {
-            "gitgalaxy": 368,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "inner-named-method_definition",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy wrong: the call sits inside a nested NAMED unit (tree-sitter node method_definition); by C8 it belongs to that unit only, but the engine also lists it on the outer one because it scans the outer block including nested bodies. Read the recorded examples (e.g. NVDA __init__.py:416 nested def; fp-ts TaskEither.ts:758 object-literal arrows). Engine defect #3642."
-    },
-    "typescript/call/new_expression/class+generic/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-12-02",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 1,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/vscode/async.ts",
-          "name": "createCancelablePromise -> finally",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 66
-          }
-        }
-      ],
-      "metric": "new_expression/class+generic",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "tree-sitter wrong. Read in async.ts:66: the construction is an anonymous `new class {...}`; `finally` is a method name inside it, not the class constructed."
-    },
-    "typescript/call/new_expression/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-12-02",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 1,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/playwright/bidiConnection.ts",
-          "name": "send -> Promise",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 202
-          }
-        }
-      ],
-      "metric": "new_expression/identifier",
-      "status": "validated",
-      "still_reproduces": true,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy missed it. Read in TaskEither.ts:1486 `new Promise((resolve) => {` and bidiConnection.ts:202 `new Promise<...>((resolve, reject) => {` with nested generic arguments: both construct Promise (C3)."
-    },
-    "typescript/call/new_expression/parenthesized_expression/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-10-24T09:38:37Z",
-      "investigated_at": "2026-12-02",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 1,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "getNodeLinks -> NodeLinks",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 2940
-          }
-        }
-      ],
-      "metric": "new_expression/parenthesized_expression",
-      "status": "validated",
-      "still_reproduces": true,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy missed it. Read in checker.ts:2940: `new (NodeLinks as any)()` constructs NodeLinks; the cast does not change the callee (C3)."
-    },
-    "typescript/call/not-a-call-in-ts:for_in_statement<statement_block/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-11-22",
-      "investigated_by": "claude",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 10,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/typescript_compiler/binder.ts",
-          "name": "bindAssignmentTargetFlow -> const",
-          "readings": {
-            "gitgalaxy": 1823,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "checkUnusedClassMembers -> const",
-          "readings": {
-            "gitgalaxy": 44497,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "getTypeOfPropertyOfContextualType -> const",
-          "readings": {
-            "gitgalaxy": 32387,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "inferToMappedType -> const",
-          "readings": {
-            "gitgalaxy": 27216,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "reportWideningErrorsInType -> const",
-          "readings": {
-            "gitgalaxy": 26074,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "not-a-call-in-ts:for_in_statement<statement_block",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy wrong. Source-verified in typescript/typescript_compiler/binder.ts:1823 and checker.ts:51814 (`for (const e of (node as ...).elements)`): `of` is the `for ... of` contextual keyword followed by a parenthesized expression, not a call to `of()`."
-    },
-    "typescript/call/not-a-call-in-ts:for_in_statement<switch_case/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-10-24T09:38:37Z",
-      "investigated_at": "2026-12-02",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 1,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "checkModuleAugmentationElement -> const",
-          "readings": {
-            "gitgalaxy": 48275,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "not-a-call-in-ts:for_in_statement<switch_case",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy wrong. Read in checker.ts:48275: `of` in `for (const decl of (node as VariableStatement)...)` is the loop keyword (C2)."
-    },
-    "typescript/call/not-a-call-in-ts:lexical_declaration<statement_block/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-12-09T05:17:44Z",
-      "investigated_at": null,
-      "investigated_by": null,
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 8,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "checkGrammarModifiers -> const",
-          "readings": {
-            "gitgalaxy": 51797,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "inferFromTypes -> const",
-          "readings": {
-            "gitgalaxy": 26792,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "getIndexedAccessTypeOrUndefined -> const",
-          "readings": {
-            "gitgalaxy": 19682,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "getIterationTypesOfIterable -> const",
-          "readings": {
-            "gitgalaxy": 45935,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "reportNonexistentProperty -> const",
-          "readings": {
-            "gitgalaxy": 35150,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "not-a-call-in-ts:lexical_declaration<statement_block",
-      "status": "unvalidated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": null
-    },
-    "typescript/call/not-a-call-in-ts:readonly_type<parenthesized_type/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-10-24T09:38:37Z",
-      "investigated_at": "2026-12-02",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 1,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "initializeTypeChecker -> readonly",
-          "readings": {
-            "gitgalaxy": 51564,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "not-a-call-in-ts:readonly_type<parenthesized_type",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy wrong. checker.ts:51564 `let augmentations: (readonly (StringLiteral | Identifier)[])[]` is a type annotation; `readonly (` is not a call. Engine defect."
-    },
-    "typescript/call/not-a-call-in-ts:readonly_type<type_annotation/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-10-24T09:38:37Z",
-      "investigated_at": "2026-12-02",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 11,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "getExpandedParameters -> readonly",
-          "readings": {
-            "gitgalaxy": 14187,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "getUnionSignatures -> readonly",
-          "readings": {
-            "gitgalaxy": 14313,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTupleTargetType -> readonly",
-          "readings": {
-            "gitgalaxy": 17876,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "getTupleTargetType -> readonly",
-          "readings": {
-            "gitgalaxy": 17854,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "findMatchingSignatures -> readonly",
-          "readings": {
-            "gitgalaxy": 14279,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "not-a-call-in-ts:readonly_type<type_annotation",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy wrong. All 11 read (checker.ts, types.ts): `readonly (A | B)[]` in a parameter or return type annotation. `readonly (` is a type modifier before a parenthesized type, not a call. Engine defect."
-    },
-    "typescript/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-12-02",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 6,
-      "last_seen_examples": [
-        {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "extend -> fromPredicate_",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "extend -> fromOption_",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "map -> dual",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/Either.ts",
-          "name": "map -> as_",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "cbResolver -> concat",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "outside-ts-function",
-      "status": "validated",
-      "still_reproduces": true,
-      "symbol_type": "call",
-      "verdict": "GitGalaxy wrong. All 5 sites are outside the named function: import lines, top-level `const` initialisers, and a statement after the one-line arrow `cbResolver`."
-    },
-    "typescript/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
-      "agreeing_tools": [
-        "tree_sitter"
-      ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
-      "dissenting_tools": [
-        "gitgalaxy"
-      ],
-      "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": "2026-12-02",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
-      "last_seen_count": 2,
-      "last_seen_examples": [
-        {
-          "file_path": "zod/packages/docs/app/(doc)/layout.tsx",
-          "name": "zod/packages/docs/app/(doc)/layout.tsx -> packages/docs/app/layout.config.tsx",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "zod/packages/docs/app/blog/layout.tsx",
-          "name": "zod/packages/docs/app/blog/layout.tsx -> packages/docs/app/layout.config.tsx",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "capture-missed",
-      "status": "validated",
-      "still_reproduces": true,
-      "symbol_type": "import",
-      "verdict": "GitGalaxy missed it. Read in packages/docs/app/blog/layout.tsx:1 and app/(doc)/layout.tsx: `import { baseOptions } from \"@/app/layout.config\";`, and packages/docs/tsconfig.json maps `@/*` to `./*`, so the file is app/layout.config.tsx. Reproduced on a fixture: an alias path with a dotted leaf gets no edge, while the same alias with a plain leaf and the relative spelling both do."
-    },
-    "typescript/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": "2026-12-02",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
-      "last_seen_count": 1,
-      "last_seen_examples": [
-        {
-          "file_path": "zod/packages/tsc/bench/omit-extend.ts",
-          "name": "zod/packages/tsc/bench/omit-extend.ts -> packages/zod/src/index.ts",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "target-not-imported",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "import",
-      "verdict": "GitGalaxy wrong. Read in tsc/bench/omit-extend.ts:13-49: `imports: [\"import * as z from 'zod4'\"]` are string literals handed to the benchmark generator; the file does not import zod4, yet the engine drew an edge to packages/zod/src/index.ts."
-    },
-    "typescript/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
-      "agreeing_tools": [
-        "gitgalaxy"
-      ],
-      "credit_tools": [],
-      "dissenting_tools": [
-        "tree_sitter"
-      ],
-      "first_seen_at": "2026-12-02T12:08:54Z",
-      "investigated_at": "2026-12-02",
-      "investigated_by": "claude (churn worker, #3799)",
-      "language": "typescript",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
-      "last_seen_count": 3,
-      "last_seen_examples": [
-        {
-          "file_path": "zod/packages/treeshake/bundle-size.test.ts",
-          "name": "zod/packages/treeshake/bundle-size.test.ts -> packages/zod/src/mini/index.ts",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "zod/packages/treeshake/default-locale.test.ts",
-          "name": "zod/packages/treeshake/default-locale.test.ts -> packages/zod/src/v4/index.ts",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "zod/packages/tsc/generate.ts",
-          "name": "zod/packages/tsc/generate.ts -> packages/zod/src/v4/index.ts",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        }
-      ],
-      "metric": "truth-sees-no-import-in-file",
-      "status": "validated",
-      "still_reproduces": false,
-      "symbol_type": "import",
-      "verdict": "GitGalaxy wrong. Read in treeshake/bundle-size.test.ts:115, default-locale.test.ts:69 and :77, tsc/generate.ts:5: each `import ...` is text inside a template literal (source the script writes out or bundles), not an import of the file holding it."
-    },
     "zig/call/FnCallArguments/-/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
         "tree_sitter"
@@ -34597,6 +33385,1194 @@
       "still_reproduces": true,
       "symbol_type": "call",
       "verdict": "GitGalaxy right. tree-sitter-zig cannot parse tuple destructuring (`const a, _ = f();`, `_, const x = f();`, typed and `var` variants): the statement and everything after it up to the end of the function becomes an ERROR node, so calls in the rest of the body are missing from the tree. Verified in zig/zig/Sema.zig: the ERROR in `structFields` starts at the signature and its first trigger is line 35179, `const fields_len, _, var extra_index = structZirInfo(zir, zir_index);`. The reference is blind here, not the engine wrong; the harness now labels these calls `ts-parse-error` instead of lumping them with `outside-ts-function`."
+    },
+    "typescript/call/call_expression/call_expression+generic/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "chainTaskOptionKW -> onNone",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 412
+          }
+        }
+      ],
+      "metric": "call_expression/call_expression+generic",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
+    },
+    "typescript/call/call_expression/call_expression/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-11-22T16:53:00Z",
+      "investigated_by": "antigravity",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 23,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/fp-ts/Either.ts",
+          "name": "getValidationSemigroup -> SE",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1803
+          }
+        },
+        {
+          "file_path": "typescript/fp-ts/Either.ts",
+          "name": "getValidationMonoid -> SE",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1813
+          }
+        },
+        {
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "getSemigroup -> ApplySeq",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1853
+          }
+        },
+        {
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> as",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1641
+          }
+        },
+        {
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> a",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1633
+          }
+        }
+      ],
+      "metric": "call_expression/call_expression",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "Tree-sitter's name is not a callee, no credit. Read in typescript/fp-ts/Either.ts:1803 (`getApplySemigroup_(getApplicativeValidation(SE))(SA)`): a curried call where the outer call invokes a returned function (no written callee name, C1); the harness names it by the last identifier inside the callee expression (`SE`, an argument). Leaves the FN count."
+    },
+    "typescript/call/call_expression/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-10-24T14:33:04Z",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "chainTaskOptionKW -> fromTaskOptionK",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 412
+          }
+        }
+      ],
+      "metric": "call_expression/identifier",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy missed them. Read all 32 recorded examples (fp-ts, playwright, typescript compiler, vscode): all are real calls. Three forms: a call inside a template-literal interpolation (`${String(method)}`, `${escapeString(name)}`, `${getSymbolPath(p)}`); an optional call (`onBeforeEmitNode?.(node)`, `cleanupParams?.()`, `handler?.(response)`); and a call inside a returned arrow function whose enclosing named function the engine lists as empty (fp-ts `tryCatch`: `onRejected(reason)`). The engine's callee extractor does not see the call in any of the three. Engine gap."
+    },
+    "typescript/call/call_expression/member_expression+generic/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-10-24T20:30:00Z",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/playwright/frames.ts",
+          "name": "setContent -> finally",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 911
+          }
+        }
+      ],
+      "metric": "call_expression/member_expression+generic",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy missed it. The recorded call is the `.finally(...)` chained on a `this.raceNavigationAction(progress, async () => { ... })` call in playwright frames.ts setContent: a method named by a reserved word after `.` is a property name, not a keyword, so C2 does not apply. Same cause as the validated `member_expression` shape (`module.if(..)`): the engine drops it via its keyword set. Engine gap."
+    },
+    "typescript/call/call_expression/member_expression/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-10-24T08:00:00Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> reduce",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1628
+          }
+        }
+      ],
+      "metric": "call_expression/member_expression",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy missed them. The 4 recorded examples (fp-ts TaskEither.ts :1628, :1631, :1637, :1641: `.reduce`, `.isLeft`, `.push`, `.head`) are member calls inside the curried arrow body of traverseReadonlyNonEmptyArrayWithIndexSeq: the engine does not attribute the arrow body to that unit, the same unit-boundary cause as the engine-attributes-to-another-function shape. The earlier reserved-word reading (`module.if(..)`, `module.return()`) no longer reproduces: a keyword after `.` is a method name (C2) and is recorded. Engine gap: arrow-body unit attribution."
+    },
+    "typescript/call/call_expression/non_null_expression+bang/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-10-03T22:36:34Z",
+      "investigated_at": "2026-10-24T20:30:00Z",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 3,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/angular_zonejs_mocha/mocha.ts",
+          "name": "modifyArguments -> asyncTest",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 63
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createBasicNodeBuilderModuleSpecifierResolutionHost -> readFile",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 54272
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "outofbandVarianceMarkerHandler -> originalHandler",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 23401
+          }
+        }
+      ],
+      "metric": "call_expression/non_null_expression+bang",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy missed them. The recorded calls are `asyncTest!(arg)`, `host.readFile!(fileName)` and `originalHandler!(onlyUnreliable)`: a call whose callee carries a non-null assertion `!`. The call is real and the name is written. The engine takes `name(` and does not see `name!(`. Engine gap."
+    },
+    "typescript/call/call_expression/parenthesized_expression+generic/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-10-24T09:38:37Z",
+      "investigated_at": "2026-10-24T20:30:00Z",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "typeToTypeNodeWorker -> createTemplateTail",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 7014
+          }
+        }
+      ],
+      "metric": "call_expression/parenthesized_expression+generic",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Tree-sitter's name is not a callee, no credit. The recorded call is `(i < types.length - 1 ? factory.createTemplateMiddle : factory.createTemplateTail)(texts[i + 1])` in checker.ts: the callee is a conditional chosen at run time. C1: a dynamic target is not recorded. The harness takes the last branch, `createTemplateTail`, as the name, though `createTemplateMiddle` is as likely invoked. Leaves the FN count."
+    },
+    "typescript/call/call_expression/parenthesized_expression/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-10-24T20:30:00Z",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 4,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/angular_zonejs_mocha/mocha.ts",
+          "name": "patchMocha -> fn",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 166
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "elaborateJsxComponents -> elem",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 21781
+          }
+        },
+        {
+          "file_path": "typescript/vscode/async.ts",
+          "name": "_extendBuffer -> _atEnd",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 2632
+          }
+        },
+        {
+          "file_path": "typescript/vscode/extHost.api.impl.ts",
+          "name": "createApiFactoryAndRegisterActors -> perform",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 294
+          }
+        }
+      ],
+      "metric": "call_expression/parenthesized_expression",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "Tree-sitter's name is not a callee, no credit. The 4 recorded calls are immediately-invoked function expressions: `((originalRunTest, originalRun) => { ... })(...)` (mocha.ts), `(function* () { yield elem; ... })()` (checker.ts), `(async () => { ... })()` (async.ts), `(function () { ... })()` (extHost.api.impl.ts). An anonymous function has no name to call (C8); the harness names the call by the last identifier inside the parentheses (`fn`, `elem`, `_atEnd`, `perform`), which is a parameter or a local of the function body, not a callee. Leaves the FN count."
+    },
+    "typescript/call/call_expression/subscript_expression/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-10-24T20:30:00Z",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 7,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/playwright/dispatcher.ts",
+          "name": "_runCommand -> method",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 107
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "getMappedType -> i",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 20595
+          }
+        },
+        {
+          "file_path": "typescript/vscode/async.ts",
+          "name": "cancellableIterable -> asyncIterator",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 2281
+          }
+        },
+        {
+          "file_path": "typescript/vscode/async.ts",
+          "name": "next -> index",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 599
+          }
+        },
+        {
+          "file_path": "typescript/vscode/instantiationService.ts",
+          "name": "event -> key",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 346
+          }
+        }
+      ],
+      "metric": "call_expression/subscript_expression",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "Tree-sitter's name is not a callee, no credit. The 7 recorded calls invoke a computed element: `(this as any)[method](validParams, progress)`, `targets[i]()`, `promiseFactories[index++]()`, `iterableOrIterator[Symbol.asyncIterator]()`, `idle.value[key](callback, ...)`. The target is computed (C1: a dynamic target is not recorded). The harness names each by the index (`method`, `i`, `index`, `key`, `asyncIterator`), which is no callee written at the call. Leaves the FN count."
+    },
+    "typescript/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-09-25T17:53:57Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3641)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 18,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/playwright/crConnection.ts",
+          "name": "_onMessage -> emit",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 169
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createAccessFromSymbolChain -> createNodeArray",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 8807
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createExpressionFromSymbolChain -> createNodeArray",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 8931
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "checkTypeForDuplicateIndexSignatures -> Map",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 42395
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createEntityNameFromSymbolChain -> createNodeArray",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 8899
+          }
+        }
+      ],
+      "metric": "engine-attributes-to-another-function",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy missed them: every recorded example is a generic constructor `new Array<T>()` / `new Set<T>()` (compiler.ts); the engine sees the name elsewhere in the file but not this generic call. Engine defect #3644."
+    },
+    "typescript/call/inner-named-arrow_function/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-09-25T17:53:57Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3641)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 10,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/excalidraw_text_wrapping/textWrapping.ts",
+          "name": "PreceededBy -> and",
+          "readings": {
+            "gitgalaxy": 330,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/excalidraw_text_wrapping/textWrapping.ts",
+          "name": "FollowedBy -> and",
+          "readings": {
+            "gitgalaxy": 342,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/excalidraw_text_wrapping/textWrapping.ts",
+          "name": "NotPrecededBy -> and",
+          "readings": {
+            "gitgalaxy": 354,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/excalidraw_text_wrapping/textWrapping.ts",
+          "name": "NotFollowedBy -> and",
+          "readings": {
+            "gitgalaxy": 366,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/excalidraw_text_wrapping/textWrapping.ts",
+          "name": "Before -> build",
+          "readings": {
+            "gitgalaxy": 258,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "inner-named-arrow_function",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy wrong: the call sits inside a nested NAMED unit (tree-sitter node arrow_function); by C8 it belongs to that unit only, but the engine also lists it on the outer one because it scans the outer block including nested bodies. Read the recorded examples (e.g. NVDA __init__.py:416 nested def; fp-ts TaskEither.ts:758 object-literal arrows). Engine defect #3642."
+    },
+    "typescript/call/inner-named-function_declaration/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-09-25T17:53:57Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3641)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 5,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createTypeChecker -> parseIsolatedEntityName",
+          "readings": {
+            "gitgalaxy": 2447,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createTypeChecker -> get",
+          "readings": {
+            "gitgalaxy": 2428,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createTypeChecker -> isArray",
+          "readings": {
+            "gitgalaxy": 2446,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createTypeChecker -> getLocalJsxNamespace",
+          "readings": {
+            "gitgalaxy": 2460,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createTypeChecker -> visitNode",
+          "readings": {
+            "gitgalaxy": 2448,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "inner-named-function_declaration",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy wrong: the call sits inside a nested NAMED unit (tree-sitter node function_declaration); by C8 it belongs to that unit only, but the engine also lists it on the outer one because it scans the outer block including nested bodies. Read the recorded examples (e.g. NVDA __init__.py:416 nested def; fp-ts TaskEither.ts:758 object-literal arrows). Engine defect #3642."
+    },
+    "typescript/call/inner-named-function_expression/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-12-04",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 4,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/vscode/extHost.api.impl.ts",
+          "name": "createApiFactoryAndRegisterActors -> forEach",
+          "readings": {
+            "gitgalaxy": 304,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/vscode/extHost.api.impl.ts",
+          "name": "createApiFactoryAndRegisterActors -> checkProposedApiEnabled",
+          "readings": {
+            "gitgalaxy": 313,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/vscode/extHost.api.impl.ts",
+          "name": "createApiFactoryAndRegisterActors -> informOnce",
+          "readings": {
+            "gitgalaxy": 306,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/vscode/extHost.api.impl.ts",
+          "name": "createApiFactoryAndRegisterActors -> isArray",
+          "readings": {
+            "gitgalaxy": 303,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "inner-named-function_expression",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "At HEAD (fresh run on the pinned corpora, #3799 close-out) this shape has no live occurrence, so there is no source line left to read; the seeded examples no longer reproduce. Closed as not reproducing. No credit. No source was judged: this says nothing about which reader was right. Judge it again if it reproduces."
+    },
+    "typescript/call/inner-named-method_definition/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-09-25T17:53:57Z",
+      "investigated_by": "claude (agent standing in for a reviewer, #3641)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 3,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/vscode/extHost.api.impl.ts",
+          "name": "createApiFactoryAndRegisterActors -> _asExtensionEvent",
+          "readings": {
+            "gitgalaxy": 344,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/vscode/extHost.api.impl.ts",
+          "name": "createApiFactoryAndRegisterActors -> warn",
+          "readings": {
+            "gitgalaxy": 363,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/vscode/extHost.api.impl.ts",
+          "name": "createApiFactoryAndRegisterActors -> apply",
+          "readings": {
+            "gitgalaxy": 368,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "inner-named-method_definition",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy wrong: the call sits inside a nested NAMED unit (tree-sitter node method_definition); by C8 it belongs to that unit only, but the engine also lists it on the outer one because it scans the outer block including nested bodies. Read the recorded examples (e.g. NVDA __init__.py:416 nested def; fp-ts TaskEither.ts:758 object-literal arrows). Engine defect #3642."
+    },
+    "typescript/call/new_expression/class+generic/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/vscode/async.ts",
+          "name": "createCancelablePromise -> finally",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 66
+          }
+        }
+      ],
+      "metric": "new_expression/class+generic",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "tree-sitter wrong. Read in async.ts:66: the construction is an anonymous `new class {...}`; `finally` is a method name inside it, not the class constructed."
+    },
+    "typescript/call/new_expression/identifier/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/playwright/bidiConnection.ts",
+          "name": "send -> Promise",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 202
+          }
+        }
+      ],
+      "metric": "new_expression/identifier",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy missed it. Read in TaskEither.ts:1486 `new Promise((resolve) => {` and bidiConnection.ts:202 `new Promise<...>((resolve, reject) => {` with nested generic arguments: both construct Promise (C3)."
+    },
+    "typescript/call/new_expression/parenthesized_expression/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-10-24T09:38:37Z",
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "getNodeLinks -> NodeLinks",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 2940
+          }
+        }
+      ],
+      "metric": "new_expression/parenthesized_expression",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy missed it. Read in checker.ts:2940: `new (NodeLinks as any)()` constructs NodeLinks; the cast does not change the callee (C3)."
+    },
+    "typescript/call/not-a-call-in-ts:for_in_statement<statement_block/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-11-22",
+      "investigated_by": "claude",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 10,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/typescript_compiler/binder.ts",
+          "name": "bindAssignmentTargetFlow -> const",
+          "readings": {
+            "gitgalaxy": 1823,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "checkUnusedClassMembers -> const",
+          "readings": {
+            "gitgalaxy": 44497,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "getTypeOfPropertyOfContextualType -> const",
+          "readings": {
+            "gitgalaxy": 32387,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "inferToMappedType -> const",
+          "readings": {
+            "gitgalaxy": 27216,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "reportWideningErrorsInType -> const",
+          "readings": {
+            "gitgalaxy": 26074,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:for_in_statement<statement_block",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy wrong. Source-verified in typescript/typescript_compiler/binder.ts:1823 and checker.ts:51814 (`for (const e of (node as ...).elements)`): `of` is the `for ... of` contextual keyword followed by a parenthesized expression, not a call to `of()`."
+    },
+    "typescript/call/not-a-call-in-ts:for_in_statement<switch_case/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-10-24T09:38:37Z",
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "checkModuleAugmentationElement -> const",
+          "readings": {
+            "gitgalaxy": 48275,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:for_in_statement<switch_case",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy wrong. Read in checker.ts:48275: `of` in `for (const decl of (node as VariableStatement)...)` is the loop keyword (C2)."
+    },
+    "typescript/call/not-a-call-in-ts:lexical_declaration<statement_block/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-09T05:17:44Z",
+      "investigated_at": null,
+      "investigated_by": null,
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 8,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "checkGrammarModifiers -> const",
+          "readings": {
+            "gitgalaxy": 51797,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "inferFromTypes -> const",
+          "readings": {
+            "gitgalaxy": 26792,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "getIndexedAccessTypeOrUndefined -> const",
+          "readings": {
+            "gitgalaxy": 19682,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "getIterationTypesOfIterable -> const",
+          "readings": {
+            "gitgalaxy": 45935,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "reportNonexistentProperty -> const",
+          "readings": {
+            "gitgalaxy": 35150,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:lexical_declaration<statement_block",
+      "status": "unvalidated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": null
+    },
+    "typescript/call/not-a-call-in-ts:readonly_type<parenthesized_type/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-10-24T09:38:37Z",
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "initializeTypeChecker -> readonly",
+          "readings": {
+            "gitgalaxy": 51564,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:readonly_type<parenthesized_type",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy wrong. checker.ts:51564 `let augmentations: (readonly (StringLiteral | Identifier)[])[]` is a type annotation; `readonly (` is not a call. Engine defect."
+    },
+    "typescript/call/not-a-call-in-ts:readonly_type<type_annotation/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-10-24T09:38:37Z",
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 11,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "getExpandedParameters -> readonly",
+          "readings": {
+            "gitgalaxy": 14187,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "getUnionSignatures -> readonly",
+          "readings": {
+            "gitgalaxy": 14313,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createTupleTargetType -> readonly",
+          "readings": {
+            "gitgalaxy": 17876,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "getTupleTargetType -> readonly",
+          "readings": {
+            "gitgalaxy": 17854,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "findMatchingSignatures -> readonly",
+          "readings": {
+            "gitgalaxy": 14279,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "not-a-call-in-ts:readonly_type<type_annotation",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy wrong. All 11 read (checker.ts, types.ts): `readonly (A | B)[]` in a parameter or return type annotation. `readonly (` is a type modifier before a parenthesized type, not a call. Engine defect."
+    },
+    "typescript/call/outside-ts-function/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-09-25T17:52:23Z",
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-09T16:24:46Z",
+      "last_seen_count": 6,
+      "last_seen_examples": [
+        {
+          "file_path": "typescript/fp-ts/Either.ts",
+          "name": "extend -> fromPredicate_",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/fp-ts/Either.ts",
+          "name": "extend -> fromOption_",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/fp-ts/Either.ts",
+          "name": "map -> as_",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/fp-ts/Either.ts",
+          "name": "map -> dual",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/fp-ts/TaskEither.ts",
+          "name": "cbResolver -> concat",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "outside-ts-function",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "call",
+      "verdict": "GitGalaxy wrong. All 5 sites are outside the named function: import lines, top-level `const` initialisers, and a statement after the one-line arrow `cbResolver`."
+    },
+    "typescript/import/capture-missed/agree[tree_sitter]_vs[gitgalaxy]": {
+      "agreeing_tools": [
+        "tree_sitter"
+      ],
+      "credit_tools": [
+        "tree_sitter"
+      ],
+      "dissenting_tools": [
+        "gitgalaxy"
+      ],
+      "first_seen_at": "2026-12-02T12:08:54Z",
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_seen_count": 2,
+      "last_seen_examples": [
+        {
+          "file_path": "zod/packages/docs/app/(doc)/layout.tsx",
+          "name": "zod/packages/docs/app/(doc)/layout.tsx -> packages/docs/app/layout.config.tsx",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "zod/packages/docs/app/blog/layout.tsx",
+          "name": "zod/packages/docs/app/blog/layout.tsx -> packages/docs/app/layout.config.tsx",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "capture-missed",
+      "status": "validated",
+      "still_reproduces": true,
+      "symbol_type": "import",
+      "verdict": "GitGalaxy missed it. Read in packages/docs/app/blog/layout.tsx:1 and app/(doc)/layout.tsx: `import { baseOptions } from \"@/app/layout.config\";`, and packages/docs/tsconfig.json maps `@/*` to `./*`, so the file is app/layout.config.tsx. Reproduced on a fixture: an alias path with a dotted leaf gets no edge, while the same alias with a plain leaf and the relative spelling both do."
+    },
+    "typescript/import/target-not-imported/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T12:08:54Z",
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_seen_count": 1,
+      "last_seen_examples": [
+        {
+          "file_path": "zod/packages/tsc/bench/omit-extend.ts",
+          "name": "zod/packages/tsc/bench/omit-extend.ts -> packages/zod/src/index.ts",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "target-not-imported",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "import",
+      "verdict": "GitGalaxy wrong. Read in tsc/bench/omit-extend.ts:13-49: `imports: [\"import * as z from 'zod4'\"]` are string literals handed to the benchmark generator; the file does not import zod4, yet the engine drew an edge to packages/zod/src/index.ts."
+    },
+    "typescript/import/truth-sees-no-import-in-file/agree[gitgalaxy]_vs[tree_sitter]": {
+      "agreeing_tools": [
+        "gitgalaxy"
+      ],
+      "credit_tools": [],
+      "dissenting_tools": [
+        "tree_sitter"
+      ],
+      "first_seen_at": "2026-12-02T12:08:54Z",
+      "investigated_at": "2026-12-02",
+      "investigated_by": "claude (churn worker, #3799)",
+      "language": "typescript",
+      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_seen_count": 3,
+      "last_seen_examples": [
+        {
+          "file_path": "zod/packages/treeshake/bundle-size.test.ts",
+          "name": "zod/packages/treeshake/bundle-size.test.ts -> packages/zod/src/mini/index.ts",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "zod/packages/treeshake/default-locale.test.ts",
+          "name": "zod/packages/treeshake/default-locale.test.ts -> packages/zod/src/v4/index.ts",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "zod/packages/tsc/generate.ts",
+          "name": "zod/packages/tsc/generate.ts -> packages/zod/src/v4/index.ts",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        }
+      ],
+      "metric": "truth-sees-no-import-in-file",
+      "status": "validated",
+      "still_reproduces": false,
+      "symbol_type": "import",
+      "verdict": "GitGalaxy wrong. Read in treeshake/bundle-size.test.ts:115, default-locale.test.ts:69 and :77, tsc/generate.ts:5: each `import ...` is text inside a template literal (source the script writes out or bundles), not an import of the file holding it."
     }
   },
   "families": {
@@ -34834,14 +34810,12 @@
         "fp:ts-parse-error": 86
       },
       "typescript": {
-        "fn:bare-name-call": 2,
-        "fn:computed-callee-call": 5,
+        "fn:bare-name-call": 1,
+        "fn:computed-callee-call": 4,
         "fn:computed-callee-call+generic": 1,
-        "fn:engine-attributes-to-another-function": 26,
-        "fn:receiver-qualified-call": 4,
-        "fp:callback-attribution": 10,
-        "fp:nested-named-function": 5,
-        "fp:outside-ts-function": 6
+        "fn:engine-attributes-to-another-function": 18,
+        "fn:receiver-qualified-call": 1,
+        "fp:nested-named-function": 5
       },
       "zig": {
         "fn:engine-attributes-to-another-function": 19,

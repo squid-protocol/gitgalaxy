@@ -221129,6 +221129,7 @@
           "ProtocolError",
           "nextMessageId",
           "_rawSend",
+          "Promise",
           "set"
         ],
         "sendMayFail@207": [
@@ -223389,6 +223390,7 @@
           "getModuleInstanceStateCached"
         ],
         "getModuleInstanceStateCached@339": [
+          "Map",
           "getNodeId",
           "has",
           "get",
@@ -233020,7 +233022,8 @@
         ],
         "getNodeId@1460": [],
         "getNodeLinks@2938": [
-          "getNodeId"
+          "getNodeId",
+          "NodeLinks"
         ],
         "getNonArrayRestType@38627": [
           "getEffectiveRestType",
@@ -251245,6 +251248,7 @@
         "firstParallel@647": [],
         "firstParallel@648": [
           "resolve",
+          "Promise",
           "then",
           "shouldStop",
           "finish",
@@ -251509,7 +251513,8 @@
           "onTimeout",
           "race",
           "finally",
-          "clearTimeout"
+          "clearTimeout",
+          "Promise"
         ],
         "read@2556": [
           "_extendBuffer",

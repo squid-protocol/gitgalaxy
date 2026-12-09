@@ -57286,7 +57286,7 @@
         "updateStrictModeStatementList@2822": 1
       },
       "typescript/typescript_compiler/checker.ts": {
-        "NodeLinks@1455": 0,
+        "NodeLinks@1455": 1,
         "acceptsVoid@35664": 0,
         "acceptsVoidUndefinedUnknownOrAny@35668": 0,
         "addDeclarationToLateBoundSymbol@13838": 1,

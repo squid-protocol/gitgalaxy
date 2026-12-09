@@ -57286,7 +57286,7 @@
         "updateStrictModeStatementList@2822": 1e-05
       },
       "typescript/typescript_compiler/checker.ts": {
-        "NodeLinks@1455": 9e-06,
+        "NodeLinks@1455": 0.000267,
         "acceptsVoid@35664": 9e-06,
         "acceptsVoidUndefinedUnknownOrAny@35668": 9e-06,
         "addDeclarationToLateBoundSymbol@13838": 1.1e-05,
@@ -58524,7 +58524,7 @@
         "getNoInferType@17215": 1.7e-05,
         "getNodeCheckFlags@50919": 3.6e-05,
         "getNodeCount@1611": 9e-06,
-        "getNodeId@1460": 0.000574,
+        "getNodeId@1460": 0.000316,
         "getNodeLinks@2938": 0.000608,
         "getNonArrayRestType@38627": 1.3e-05,
         "getNonInheritedProperties@47695": 1e-05,

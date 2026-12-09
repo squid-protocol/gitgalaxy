@@ -1,5 +1,5 @@
 {
- "commit": "b2754fd91",
+ "commit": "b11677947",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T23:09:29Z",
+  "as_of": "2026-12-09T23:20:52Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1463,15 +1463,15 @@
    {
     "closed": 174,
     "number": 46,
-    "open": 18,
+    "open": 19,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Languages, Dialects & Eras",
-    "total": 192
+    "total": 193
    }
   ],
   "sweep": {
    "closed": 112,
-   "open": 6,
-   "total": 118
+   "open": 7,
+   "total": 119
   },
   "title_counts": {
    "cics": {
@@ -1480,7 +1480,7 @@
    },
    "cobol": {
     "closed": 153,
-    "total": 165
+    "total": 166
    }
   },
   "window_days": 7

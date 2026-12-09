@@ -989,14 +989,30 @@ public final class Cobol {
         return compare(a, b, cs, null);
     }
 
+    private static int cmpSlices(byte[] a, int aOff, int aLen, byte[] b, int bOff, int bLen, Charset cs) {
+        byte sp = Codec.space(cs);
+        int n = Math.max(aLen, bLen);
+        for (int i = 0; i < n; i++) {
+            int x = (i < aLen ? a[aOff + i] : sp) & 0xFF;
+            int y = (i < bLen ? b[bOff + i] : sp) & 0xFF;
+            if (x != y) return x < y ? -1 : 1;
+        }
+        return 0;
+    }
+
     /** As {@link #compare(Field, Field, Charset)}; a nonnumeric comparison under `coll` (PROGRAM COLLATING
      *  SEQUENCE), a numeric one by value whatever the sequence. */
     public static int compare(Field a, Field b, Charset cs, Sort.Collating coll) {
-        if (cat(a) == NUMERIC && cat(b) == NUMERIC) {
+        int ca = cat(a);
+        int cb = cat(b);
+        if (ca == NUMERIC && cb == NUMERIC) {
             if (a.kind == Field.Kind.NUMERIC_FLOAT || b.kind == Field.Kind.NUMERIC_FLOAT) {
                 return Integer.signum(floatOperand(a, cs).compareTo(floatOperand(b, cs)));
             }
             return Integer.signum(cmpNum(a, cs).compareTo(cmpNum(b, cs)));
+        }
+        if (coll == null && ca != NUMERIC && cb != NUMERIC) {
+            return cmpSlices(a.st.bytes, a.at(), a.len, b.st.bytes, b.at(), b.len, cs);
         }
         return cmpBytes(operand(a, b, cs), operand(b, a, cs), cs, coll);
     }
@@ -1219,6 +1235,16 @@ public final class Cobol {
 
     public static int compareFigurative(Field a, Figurative f, Charset cs, Sort.Collating coll) {
         if (f == Figurative.ZEROS && cat(a) == NUMERIC) return Integer.signum(cmpNum(a, cs).signum());
+        if (coll == null) {
+            int fb = figByte(f, cs) & 0xFF;
+            byte[] ab = a.st.bytes;
+            int aOff = a.at();
+            for (int i = 0; i < a.len; i++) {
+                int x = ab[aOff + i] & 0xFF;
+                if (x != fb) return x < fb ? -1 : 1;
+            }
+            return 0;
+        }
         byte[] b = new byte[a.len];
         Arrays.fill(b, figByte(f, cs));
         return cmpBytes(a.raw(), b, cs, coll);

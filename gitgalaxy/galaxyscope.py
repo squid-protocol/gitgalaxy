@@ -681,6 +681,9 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
                     re.split(r"\s+as\s+", item)[0].strip()
                     for item in extracted_path.replace("{", "").replace("}", "").split(",")
                 ]
+            if lang_def.get("import_strip_quotes"):
+                # #10124: a captured quoted argument list (`importScripts('a', "b")`) reads as its bare paths
+                items = [item.strip().strip("'\"") for item in items]
             quote = lang_def.get("import_name_quote")
             inline_path = enclosing_modules(inline_spans, match.start()) if inline_spans else []
             for item in items:

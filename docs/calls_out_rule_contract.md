@@ -199,6 +199,8 @@ imports itself, loads with `import_module` / `__import__`, declares `global` or 
 A JS/TS receiver that names a local object resolves in its own file (#10124): when the file binds `api` once, to an object literal or by `api.run = function`, `api.run()` links to that member, and so does `this.run()` in a sibling member that is not an arrow (CALL-JS-028, 100 to 104). Any doubt about what the name holds (a second binding, a parameter of that name, a reassignment, a spread, an import, a wrapped or nested literal) draws no such link. An imported object is not followed.
 A Ruby/Crystal self-directed message (`m()`, `self.m`, `self.class.m`) from a class whose leaf name another module also uses (#10123) reaches only a method in a file that declares the caller's own full path (`A::W`), or an ancestor of it that no other module shares; a reopening file of `A::W` without `m`, or a subclass of a shared leaf, draws no edge rather than the nearest same-leaf class's `m` (CALL-RB-158).
 
+A Ruby/Crystal unscoped core class name (`Hash`, `File`, `Set`, ...) is a repository class only where a module the caller is written in declares it (`module Foo; class Hash`, #10123): `Hash.new`, `Hash.m` and a local bound by `Hash.new` reach `Foo::Hash` from inside `Foo`, and from anywhere else (or from another module) draw nothing, since that name is the core class (CALL-RB-159, 160).
+
 **C7 · Strings and comments are not calls, and blind is declared, not guessed.**
 `calls_out` is the one rule that runs after `_apply_literal_shield`, so a name inside a string
 literal is not a call. This is a documented exception to STREAM_CONTRACT corollary 1, and tcl's

@@ -1804,7 +1804,7 @@ def _lexical_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: s
     segments = chain.split(".")
     if cref.scopes is None or not all(s[:1].isupper() for s in segments):
         return None
-    defs = _same_leaf_classes(index, group, segments[-1])
+    defs = _looked_up_classes(index, group, segments[-1])
     path = _scope_path(index, group, segments, defs, cref) if defs else None
     if not path:
         return path
@@ -1812,6 +1812,16 @@ def _lexical_class(index: dict[tuple[str, str], "_Bucket"], group: str, chain: s
     if not found or not _one_file_class(index, group, found, defs, cref.lang):
         return ""
     return path if "::" in path else "^::" + path
+
+
+def _looked_up_classes(index: dict[tuple[str, str], "_Bucket"], group: str, leaf: str) -> list[_Definition]:
+    """#10123: the classes a constant lookup for `leaf` chooses between: `_same_leaf_classes`, and for a core class
+    name also a single nested class (`Foo::Hash`), which the caller's scope reaches before the core class. A
+    top-level one stays the core class (`_scope_path` refuses it)."""
+    bucket = index.get((group, "::" + leaf))
+    if bucket and leaf in _CORE_CLASS_NAMES and any("::" in d.name for d in bucket.defs):
+        return bucket.defs
+    return _same_leaf_classes(index, group, leaf)
 
 
 def _same_leaf_classes(index: dict[tuple[str, str], "_Bucket"], group: str, leaf: str) -> list[_Definition]:
@@ -1903,7 +1913,7 @@ def _scoped_member(
     if bucket is None or cref is None or not all(s[:1].isupper() for s in segments):
         return None
     leaf = segments[-1]
-    defs = _same_leaf_classes(index, group, leaf)
+    defs = _looked_up_classes(index, group, leaf)
     mine = bucket.by_owner.get(_key(leaf, caller.lang))
     if not defs:
         return None
@@ -1919,6 +1929,8 @@ def _scoped_member(
         return None
     if path == "":
         return False, None
+    if path is None and len(segments) == 1 and leaf in _CORE_CLASS_NAMES and all("::" in d.name for d in defs):
+        return False, None  # the scope declares no `Foo::Hash`: an unscoped core name is the core class
     if path is None:
         # no scope declares it: the written path itself, unless a longer one also ends in it
         written = "::".join(segments)

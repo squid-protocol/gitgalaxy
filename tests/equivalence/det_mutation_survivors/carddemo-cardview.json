@@ -25,6 +25,18 @@
    ]
   },
   {
+   "id": "08ca4521d8",
+   "op": "DEL",
+   "line": 1248,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: the deleted call is never seen (caback-commarea-unwritten)",
+   "tried": [
+    "caback-commarea-unwritten"
+   ]
+  },
+  {
    "id": "020198a096",
    "op": "CON",
    "line": 1541,

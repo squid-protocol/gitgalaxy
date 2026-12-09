@@ -933,8 +933,9 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             if cobol_only:
                 report["steps"].append({"case": name, "ok": True, "cobol_only": True, "fed": fed})
                 continue
+            det_dir = det_port_dir(name, case, corpus, sw) if port else None
             runs = ej.run_java_environments(case, corpus, sw / "java", sw / "cobol", [ej.environment("default")],
-                                            port=port)  # fmt: skip
+                                            port=port, port_dir=det_dir)  # fmt: skip
             held_to_ibm = i == stop and "forged_job" in step
             if held_to_ibm:
                 run = forged_stop_run(case, runs["default"])
@@ -993,6 +994,34 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
     print(f"{job['name']}: {'proven' if report['proven'] else 'NOT proven'} over {ran} of {len(job['steps'])} steps")
     print(f"report: {work / 'report.json'}")
     return 0 if report["proven"] or cobol_only else 1
+
+
+def has_committed_port(name: str, case: dict[str, Any]) -> bool:
+    """A step case proves its Java from `tests/equivalence/<case>/port` (or the case `port_from` names)."""
+    return (JOBS.parent / case.get("port_from", name) / "port").is_dir()
+
+
+def is_det_port_case(name: str) -> bool:
+    """True when the case's evidence record says its port is the det translator's (`port.det_port`)."""
+    record = JOBS.parent / name / "evidence.json"
+    if not record.is_file():
+        return False
+    return bool(json.loads(record.read_text(encoding="utf-8")).get("port", {}).get("det_port"))
+
+
+def det_port_dir(name: str, case: dict[str, Any], corpus: Path, work: Path) -> Path | None:
+    """#10497: a step case proven by the det sweep commits no port (its evidence is `det_port`); the det translator
+    writes it here instead, so the job's Java side is the same translation the sweep proves. None when the case has
+    a committed port or is not a det-port case. A translation with holes is refused: a hole is Java the job would silently not run."""
+    if has_committed_port(name, case) or not is_det_port_case(name):
+        return None
+    import det_port
+
+    res = det_port.port_case(name, work, det_port.estate(corpus, work), corpus)
+    if res.get("translated") is False or res.get("holes") or res.get("called_holes"):
+        why = res.get("error") or f"holes {res.get('holes') or res.get('called_holes')}"
+        raise SystemExit(f"{name}: the step has no committed port and its det translation is not whole: {why}")
+    return work / name / "port"
 
 
 def java_generations(

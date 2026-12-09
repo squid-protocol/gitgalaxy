@@ -32,11 +32,20 @@ from .._shared_patterns import (
 # spread (`...require(`) and the host's loader (`module.`, `window.`, `global.`, `globalThis.`, `System.import`).
 # #9890: the body of a parameter list, parentheses nested two deep (`(a = f(g(1)), b) =>`).
 _PARAMS = r"((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)"
-_LOADER_CALL = (
-    r"(?:require(?:(?<![$#.]require)|(?<=\.\.\.require)|(?<=(?<![\w$#.])module\.require)"
-    r"|(?<=(?<![\w$#.])window\.require)|(?<=(?<![\w$#.])global\.require)|(?<=(?<![\w$#.])globalThis\.require))"
-    r"|import(?:(?<![$#.]import)|(?<=\.\.\.import)|(?<=(?<![\w$#.])System\.import)))"
+# #10124: the host's own loader, spelled with `.` or `?.` (`module?.require(`, `require.main.require(`).
+_HOST_REQUIRE = tuple(
+    rf"{h}{d}"
+    for h in ("module", "window", "global", "globalThis", r"require\.main", r"process\.mainModule")
+    for d in (r"\.", r"\?\.")
 )
+_LOADER_CALL = (
+    r"(?:require(?:(?<![$#.]require)|(?<=\.\.\.require)"
+    + "".join(rf"|(?<=(?<![\w$#.]){p}require)" for p in _HOST_REQUIRE)
+    + r")|import(?:(?<![$#.]import)|(?<=\.\.\.import)|(?<=(?<![\w$#.])System\.import)))"
+)
+# #10124: block and line comments between the `(` and the specifier (`import(/* webpackChunkName: "x" */ "./m")`);
+# bounded, so a long comment run cannot backtrack.
+_ARG_GAP = r"(?:\s{0,200}(?:/\*(?:(?!\*/)[\s\S]){0,500}\*/|//[^\n]{0,500}(?:\n|$))){0,5}"
 
 # #9834: `name(params) {` is a method DECLARATION (a class `emit(x) {`, `sleep(ms) {`), never a call: no call is followed by a
 # parameter list and a body opener. Appended to the rules whose keywords are also everyday method names.
@@ -568,9 +577,9 @@ DEFINITION: dict[str, Any] = {
             # template, `import(`x`)` / `require(`x`)`: no `${`, closed by `)` or `,`.
             # =====================================================================
             r"(?<![\w$#.])(?:import(?!\s{0,200}['\"])|export)\b(?:(?!\n[ \t]{0,200}import[ \t]{0,200}['\"])[^;])*?\bfrom\s*['\"]([^'\"]+)['\"]"
-            r"|\b" + _LOADER_CALL + r"\s*\(\s*['\"]([^'\"]+)['\"]"
+            r"|\b" + _LOADER_CALL + r"\s*\(" + _ARG_GAP + r"\s*['\"]([^'\"]+)['\"]"
             r"|(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
-            r"|\b" + _LOADER_CALL + r"\s{0,200}\(\s{0,200}`([^`$\s]+)`\s{0,200}[,)]",
+            r"|\b" + _LOADER_CALL + r"\s{0,200}\(" + _ARG_GAP + r"\s{0,200}`([^`$\s]+)`\s{0,200}[,)]",
             re.M,
         ),
         "_named_token_capture": re.compile(r"(?:import|export)\s+\{([^}]+)\}", re.M),

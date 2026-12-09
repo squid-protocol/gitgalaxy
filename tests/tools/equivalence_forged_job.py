@@ -179,12 +179,15 @@ def replay(classes: Path, lines: list[str]) -> list[dict[str, str]]:
 
 def chain_rcs(report: dict) -> dict[str, int | None]:
     """The chain's RC per case step: the COBOL return code (the Java agrees where `ok`), an IDCAMS step's `rc`, the
-    stop RC for the step IBM ended the job at, None where the chain holds no answer."""
+    stop RC for the step IBM ended the job at, None where the chain holds no answer (an ASSUMED outcome's code is not
+    one: the forged job's IDCAMS still refuses it, #10496)."""
     stop = (report.get("ibm_stop") or {}).get("step")
     out: dict[str, int | None] = {}
     for s in report["steps"]:
         if s["case"] == stop:
             out[s["case"]] = STOP_RC
+        elif s.get("assumed"):
+            out[s["case"]] = None
         elif isinstance(s.get("return_code"), dict) and s["return_code"].get("cobol") is not None:
             out[s["case"]] = int(s["return_code"]["cobol"])
         elif s.get("rc") is not None and not s.get("model_only"):

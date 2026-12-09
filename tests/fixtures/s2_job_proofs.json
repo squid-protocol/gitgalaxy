@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "6efa08de1",
+  "commit": "1c6f6d76f",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -319,16 +319,15 @@
       ],
       "steps": 2,
       "steps_passed": 1,
-      "verdict": "NOT_PROVEN",
+      "verdict": "ASSUMED",
       "passed": false,
-      "proven_jobs": [],
-      "failed_jobs": [
+      "assumed_jobs": [
         "POSTTRAN-TRANIDX"
       ],
+      "proven_jobs": [],
+      "failed_jobs": [],
       "not_reached": [],
-      "stopped": [
-        "carddemo-tranidx: the IDCAMS model refuses: the IDCAMS BLDINDEX record for the busiest key needs 4255 bytes, over RECORDSIZE maximum 350 (IDC1646I: IBM keeps the pointers that fit and states no condition code or which pointers; the outcome is not modelled)"
-      ]
+      "stopped": []
     },
     {
       "case": "carddemo-job-posttran-tranidx-onekey",
@@ -496,8 +495,11 @@
       ],
       "steps": 9,
       "steps_passed": 6,
-      "verdict": "NOT_PROVEN",
+      "verdict": "ASSUMED",
       "passed": false,
+      "assumed_jobs": [
+        "TRANIDX"
+      ],
       "proven_jobs": [
         "COMBTRAN",
         "CREASTMT",
@@ -505,16 +507,12 @@
         "POSTTRAN",
         "TRANBKP"
       ],
-      "failed_jobs": [
-        "TRANIDX"
-      ],
+      "failed_jobs": [],
       "not_reached": [
         "creastmt-step020",
         "carddemo-cbstm03a"
       ],
-      "stopped": [
-        "carddemo-tranidx: the IDCAMS model refuses: the IDCAMS BLDINDEX record for the busiest key needs 5055 bytes, over RECORDSIZE maximum 350 (IDC1646I: IBM keeps the pointers that fit and states no condition code or which pointers; the outcome is not modelled)"
-      ]
+      "stopped": []
     }
   ]
 }

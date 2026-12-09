@@ -2003,6 +2003,59 @@ def _expand_new_calls(
     return out, new_quals
 
 
+def _self_member(
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    bucket: "_Bucket | None",
+    caller: "_File",
+    cref: _Cref | None,
+    lineage: list[str],
+) -> tuple[bool, _Definition | None] | None:
+    """#10123: the method a message to the caller's own object (`m()`, `self.m`, `self.class.m`) reaches when the
+    caller's class leaf names classes in two or more modules (the leaf alone would take the nearest file's class).
+
+    The caller's class is `cref.scopes[0]`: its own method is in a file that declares that path (it may be reopened).
+    A method it lacks is looked up in its ancestors, unless the class name is shared or an ancestor's leaf names
+    two paths (the bases cannot be told apart). None: this rule has nothing to say. (True, d): the method. (False,
+    None): no edge, the class named is not certain or does not define it.
+    """
+    if bucket is None or cref is None or not lineage:
+        return None
+    if not cref.scopes or not _same_leaf_classes(index, group, _leaf(cref.scopes[0])[0]):
+        # the caller's own class leaf is unique: only an ancestor of a shared leaf can be taken for the wrong class
+        if bucket.by_owner.get(lineage[0]):
+            return None
+        for anc in lineage[1:]:
+            hits = bucket.by_owner.get(anc)
+            if not hits:
+                continue
+            shared = _same_leaf_classes(index, group, _leaf(anc)[0])
+            # a shared leaf on which only one module path defines the method is still told apart
+            hit_paths = {h.path for h in hits}
+            return (False, None) if shared and len({d.name for d in shared if d.path in hit_paths}) != 1 else None
+        return None
+    path = cref.scopes[0]
+    leaf = _leaf(path)[0]
+    defs = _same_leaf_classes(index, group, leaf)
+    mine = bucket.by_owner.get(_key(leaf, caller.lang)) or []
+    files = {d.path for d in defs if d.name == path}
+    if not files or files & {d.path for d in defs if d.name != path}:
+        return (False, None) if mine else None  # two of the leaf in one file: methods are owned by leaf
+    # a `class << self` method is owned by the singleton, in a file that declares the path
+    hits = [d for d in [*mine, *bucket.by_owner.get(_key("<< self", caller.lang), ())] if d.path in files]
+    if not hits:
+        for anc in lineage[1:]:
+            hits = list(bucket.by_owner.get(anc, ()))
+            if hits:
+                if cref.shared_name or _same_leaf_classes(index, group, _leaf(anc)[0]):
+                    return False, None  # the bases cannot be told apart
+                break
+    if not hits:
+        return (False, None) if mine else None
+    here = [d for d in hits if d.path == caller.path]
+    return True, here[0] if here else _nearest_of(hits, caller.parts) or min(hits, key=lambda d: d.path)
+
+
 def _lineage(owner: str | None, group: str, lang: str, parents: _Parents) -> list[str]:
     """The caller's class followed by its ancestors, nearest first (bounded)."""
     if not owner:
@@ -3701,6 +3754,17 @@ def resolve_calls(
                     _where: _Cref | None = cref,
                     _chains: dict[str, str] = chains,
                 ) -> tuple[str, _Definition | None, str | None]:
+                    if (
+                        _lang in _NEW_MESSAGE_LANGS
+                        and _kind == "call"
+                        and (not q or q in ("self", "self.class"))
+                        and _callee != "new"
+                        and "::" not in _callee
+                    ):
+                        # #10123: a message to the caller's own object, from a class whose leaf two modules share
+                        own = _self_member(index, _group, _bucket, _caller, _where, _lineage)
+                        if own is not None:
+                            return ("class" if own[0] else "none"), own[1], q
                     if _lang in _NEW_MESSAGE_LANGS and not q and _kind == "call" and "::" in _callee:
                         reopened = _reopened_class(index, _group, _bucket, _caller)
                         if reopened is not None:

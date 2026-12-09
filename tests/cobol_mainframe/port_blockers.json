@@ -2071,7 +2071,7 @@
         "HCAVDB01"
       ],
       "issue": 10580,
-      "fixed_by": null,
+      "fixed_by": "#10584",
       "refused_by_name": false,
       "new_class": false,
       "summary": "A model-written port passed a COMMAREA that is not base64 and the CICS harness raised binascii.Error: no report, so four programs of the #8372 model leg were booked not judged. Fix: a COMMAREA the harness cannot read (not base64, bytes with no form in the data page, a JSON array / number / boolean) fails its scenario with the reason."

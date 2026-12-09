@@ -1577,7 +1577,7 @@
 <text class="n" x="324" y="1549">n=1,011 imports</text>
 <text class="n" x="324" y="1561">repos 1 · files 514</text>
 </g>
-<g><title>typescript callee names: precision 100.0% of 27,515, recall 99.9% of 27,542</title>
+<g><title>typescript callee names: precision 100.0% of 27,520, recall 99.9% of 27,542</title>
 <text class="pr" x="426" y="1548.5">Precision</text>
 <rect class="track" x="472" y="1541" width="110" height="8" rx="2"/>
 <rect x="472" y="1541" width="110.0" height="8" rx="2" fill="#4a3aa7"/>

@@ -997,9 +997,15 @@ public final class Cobol {
     private static int cmpBytes(byte[] a, byte[] b, Charset cs) {
         byte sp = Codec.space(cs);
         int n = Math.max(a.length, b.length);
+        boolean trackExtremes = RuleTelemetry.isEnabled();
+        boolean sawExtreme = false;
         for (int i = 0; i < n; i++) {
             int x = (i < a.length ? a[i] : sp) & 0xFF;
             int y = (i < b.length ? b[i] : sp) & 0xFF;
+            if (trackExtremes && !sawExtreme && (x == 0x00 || y == 0x00 || x == 0xFF || y == 0xFF)) {
+                RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+                sawExtreme = true;
+            }
             if (x != y) return x < y ? -1 : 1;
         }
         return 0;
@@ -1018,9 +1024,15 @@ public final class Cobol {
     private static int cmpSlices(byte[] a, int aOff, int aLen, byte[] b, int bOff, int bLen, Charset cs) {
         byte sp = Codec.space(cs);
         int n = Math.max(aLen, bLen);
+        boolean trackExtremes = RuleTelemetry.isEnabled();
+        boolean sawExtreme = false;
         for (int i = 0; i < n; i++) {
             int x = (i < aLen ? a[aOff + i] : sp) & 0xFF;
             int y = (i < bLen ? b[bOff + i] : sp) & 0xFF;
+            if (trackExtremes && !sawExtreme && (x == 0x00 || y == 0x00 || x == 0xFF || y == 0xFF)) {
+                RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+                sawExtreme = true;
+            }
             if (x != y) return x < y ? -1 : 1;
         }
         return 0;
@@ -1275,12 +1287,21 @@ public final class Cobol {
 
     public static int compareFigurative(Field a, Figurative f, Charset cs, Sort.Collating coll) {
         if (f == Figurative.ZEROS && cat(a) == NUMERIC) return Integer.signum(cmpNum(a, cs).signum());
+        if (RuleTelemetry.isEnabled() && a.len == 0 && (f == Figurative.LOW_VALUES || f == Figurative.HIGH_VALUES)) {
+            RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+        }
         if (coll == null) {
             int fb = figByte(f, cs) & 0xFF;
             byte[] ab = a.st.bytes;
             int aOff = a.at();
+            boolean trackExtremes = RuleTelemetry.isEnabled();
+            boolean sawExtreme = false;
             for (int i = 0; i < a.len; i++) {
                 int x = ab[aOff + i] & 0xFF;
+                if (trackExtremes && !sawExtreme && (x == 0x00 || fb == 0x00 || x == 0xFF || fb == 0xFF)) {
+                    RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+                    sawExtreme = true;
+                }
                 if (x != fb) return x < fb ? -1 : 1;
             }
             return 0;

@@ -930,6 +930,9 @@ def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[s
         "commands": len(p["oracle_backing"]),
         "commands_backed": sum(b["backed"] for b in p["oracle_backing"]),
     }
+    row = m.get("row") or {}
+    if isinstance(row.get("readability"), dict):
+        p["readability"] = dict(row["readability"])
     return p
 
 
@@ -1206,6 +1209,28 @@ def validate(rep: dict[str, Any], strict: bool = False) -> list[str]:
         o = p["options"]
         if o.get("found", 0) + o.get("assumed", 0) != len(o.get("values", [])):
             errs.append(f"programs[{i}].options: found + assumed is not the number of values")
+    for i, p in enumerate(rep.get("programs", [])):
+        if "readability" not in p:
+            continue
+        rd = p["readability"]
+        errs += option_errors(
+            rd,
+            f"programs[{i}].readability",
+            (
+                "fields_lifted",
+                "fields_byte_backed",
+                "fields_total",
+                "lifted_share",
+                "runtime_calls",
+                "runtime_calls_per_statement",
+                "method_count",
+                "method_lines_median",
+                "method_lines_max",
+            ),
+        )
+        if isinstance(rd, dict) and {"fields_lifted", "fields_byte_backed", "fields_total"} <= set(rd):
+            if rd["fields_lifted"] + rd["fields_byte_backed"] != rd["fields_total"]:
+                errs.append(f"programs[{i}].readability: fields_lifted + fields_byte_backed != fields_total")
     for k in ("survey", "programs", "sweeps", "record_status", "det_coverage"):
         if k not in rep.get("measured", {}):
             errs.append(f"measured.{k} missing")
@@ -1607,6 +1632,14 @@ def program_section(p: dict[str, Any]) -> list[str]:
         out += [f"  - hole: {h}" for h in t["holes"]]
     if t["source_defects"]:
         out.append("  - named source defects: " + "; ".join(t["source_defects"]))
+    if "readability" in p:
+        rd = p["readability"]
+        out.append(
+            f"- **Readability (#4715):** {rd['fields_lifted']}/{rd['fields_total']} fields lifted "
+            f"({rd['lifted_share'] * 100:.1f}%), {rd['runtime_calls']} runtime calls "
+            f"({rd['runtime_calls_per_statement']:.2f}/stmt), "
+            f"{rd['method_count']} methods (median {rd['method_lines_median']} lines, max {rd['method_lines_max']})"
+        )
     if "ladder_exclusion" in p:
         x = p["ladder_exclusion"]
         out.append(f"- **Not a translator gap:** {x['kind_label']} ({x['issue']}): {x['reason']}")

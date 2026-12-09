@@ -2479,3 +2479,39 @@ expect = []
 [case.files]
 "lib/app.rb" = "class User\n  def main\n    Hash.new\n  end\nend\n"
 "far/foo.rb" = "module Foo\n  class Hash\n    def initialize\n      1\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-161"
+kind = "call"
+title = "decoy: Const.new where the repository's Const is a module"
+decoy = "name"
+shape = "call:new+no-parens"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.rb" = "def main\n  Util.new\nend\n"
+"far/util.rb" = "module Util\n  def initialize\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-162"
+kind = "call"
+title = "decoy: Scoped::Const.new where the scoped Const is a module"
+decoy = "name"
+shape = "call:new+no-parens"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.rb" = "def main\n  Foo::Util.new\nend\n"
+"far/util.rb" = "module Foo\n  module Util\n    def initialize\n      1\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-163"
+kind = "call"
+title = "a message to a module still resolves beside a module of the same file's class"
+shape = "call:new+no-parens"
+status = "supported"
+expect = ["lib/app.rb:main -> far/util.rb:helper", "lib/app.rb:main -> far/plain.rb:initialize"]
+[case.files]
+"lib/app.rb" = "def main\n  Util.helper\n  Plain.new\nend\n"
+"far/util.rb" = "module Util\n  def self.helper\n    1\n  end\nend\n"
+"far/plain.rb" = "class Plain\n  def initialize\n    1\n  end\nend\n"

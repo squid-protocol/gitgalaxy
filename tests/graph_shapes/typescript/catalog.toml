@@ -1756,3 +1756,35 @@ expect = []
 [case.files]
 "app.ts" = "const r = loader.require(/* c */ './helpers');\n"
 "helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+id = "CALL-TS-124"
+kind = "call"
+title = "for-of loop keyword before a parenthesized iterable is not a call of `of`"
+decoy = "name"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(node: any) {\n  for (const e of (node as any).elements) {\n    run();\n  }\n}\n"
+"helpers.ts" = "export function of(x: number) {\n  return x;\n}\nexport function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-125"
+kind = "call"
+title = "readonly type modifier before a parenthesized array type is not a call of `readonly`"
+decoy = "name"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:run"]
+[case.files]
+"app.ts" = "import { run } from './helpers';\nexport function main(p: readonly (string | number)[]) {\n  run();\n}\n"
+"helpers.ts" = "export function readonly(x: any) {\n  return x;\n}\nexport function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "CALL-TS-126"
+kind = "call"
+title = "a function named of and one named readonly are still called"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts:main -> helpers.ts:of", "app.ts:main -> helpers.ts:readonly"]
+[case.files]
+"app.ts" = "import { of, readonly } from './helpers';\nexport function main() {\n  return [of(1), readonly(2)];\n}\n"
+"helpers.ts" = "export function of(x: number) {\n  return x;\n}\nexport function readonly(x: any) {\n  return x;\n}\n"

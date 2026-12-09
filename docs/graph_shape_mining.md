@@ -460,7 +460,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 394 | 0 | 394 | `import:static+named+package` | bare-name | IMP-TS-019 |
 | 360 | 360 | 0 | `call:dotted-attribute+in-callback+name-argument` | receiver-qualified-call | **UNCOVERED** |
 | 339 | 339 | 0 | `new:name+name-argument` | constructor-call | **UNCOVERED** |
-| 318 | 0 | 318 | `import:static+named+relative` | relative-path | IMP-TS-001, IMP-TS-013, IMP-TS-014, IMP-TS-015, IMP-TS-016, IMP-TS-018 |
+| 318 | 0 | 318 | `import:static+named+relative` | relative-path | IMP-TS-001, IMP-TS-013, IMP-TS-014, IMP-TS-015, IMP-TS-016, IMP-TS-018, IMP-TS-037, IMP-TS-038 |
 | 288 | 0 | 288 | `import:static+namespace+package` | path-with-dirs | **UNCOVERED** |
 | 284 | 284 | 0 | `new:name+multiline` | constructor-call | **UNCOVERED** |
 | 279 | 279 | 0 | `new:name+type-args` | constructor-call | CALL-TS-004 |
@@ -4492,3 +4492,98 @@ Import and decorator tokens with no shape: 2743.
 | 13 | `evaluate/func` | no `new File(...)` given: no script file is named |
 | 8 | `evaluate/unit` | no `new File(...)` given: no script file is named |
 | 5 | `@/ERROR` | the grammar could not parse the statement |
+
+## crystal
+
+Source: `language-crucible@v1.9.0`, `crystal-ameba/ameba@7df23dba2fa90663ad22be7b5c66dc7ec52bc5b1` (392 files).
+
+76 shapes, 57 uncovered; 9455 of 20778 occurrences (45.5%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 4311 | 0 | 0 | `call:name+in-block` | other-call-shape | CALL-CR-007, CALL-CR-016 |
+| 3190 | 0 | 0 | `call:name+in-block+multiline` | other-call-shape | **UNCOVERED** |
+| 1815 | 0 | 0 | `call:method+no-parens` | other-call-shape | CALL-CR-014 |
+| 1716 | 0 | 0 | `call:method+in-block+no-parens` | other-call-shape | **UNCOVERED** |
+| 1538 | 0 | 0 | `call:chained+in-block` | other-call-shape | **UNCOVERED** |
+| 1219 | 0 | 0 | `call:method+in-block` | receiver-qualified-call | **UNCOVERED** |
+| 1209 | 0 | 0 | `call:name` | bare-name-call | CALL-CR-001, CALL-CR-002, CALL-CR-015, CALL-CR-017, CALL-CR-020 |
+| 593 | 0 | 0 | `call:chained+in-block+no-parens` | other-call-shape | **UNCOVERED** |
+| 560 | 0 | 0 | `call:method` | receiver-qualified-call | CALL-CR-006 |
+| 478 | 0 | 0 | `call:new+in-block` | receiver-qualified-call | **UNCOVERED** |
+| 355 | 0 | 0 | `call:name+multiline` | other-call-shape | CALL-CR-009 |
+| 340 | 0 | 0 | `call:new+in-block+no-parens` | other-call-shape | **UNCOVERED** |
+| 313 | 0 | 0 | `call:chained+no-parens` | other-call-shape | CALL-CR-010 |
+| 271 | 0 | 0 | `call:constant+in-block` | receiver-qualified-call | **UNCOVERED** |
+| 235 | 0 | 235 | `import:require+relative` | relative-path | IMP-CR-001, IMP-CR-002, IMP-CR-007 |
+| 233 | 0 | 0 | `call:chained` | receiver-qualified-call | **UNCOVERED** |
+| 171 | 0 | 0 | `call:name+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 165 | 0 | 0 | `call:ivar+no-parens` | other-call-shape | CALL-CR-011 |
+| 138 | 0 | 0 | `call:new+in-block+scoped` | receiver-qualified-call | **UNCOVERED** |
+| 121 | 0 | 0 | `call:name+no-parens` | other-call-shape | **UNCOVERED** |
+| 112 | 0 | 0 | `call:new+scoped` | receiver-qualified-call | CALL-CR-013 |
+| 107 | 0 | 0 | `call:ivar` | receiver-qualified-call | **UNCOVERED** |
+| 105 | 0 | 0 | `call:method+in-block+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 104 | 0 | 0 | `call:constant+in-block+no-parens` | other-call-shape | **UNCOVERED** |
+| 99 | 0 | 0 | `call:chained+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 96 | 0 | 0 | `call:new` | receiver-qualified-call | CALL-CR-005 |
+| 96 | 0 | 96 | `import:include+scoped` | scoped-name | IMP-CR-010, IMP-CR-016 |
+| 94 | 0 | 0 | `call:constant` | receiver-qualified-call | **UNCOVERED** |
+| 92 | 0 | 0 | `call:method+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 91 | 0 | 0 | `call:chained+in-block+multiline` | callee-not-written | **UNCOVERED** |
+| 73 | 0 | 0 | `call:constant+no-parens` | other-call-shape | CALL-CR-004 |
+| 66 | 0 | 0 | `call:method+in-block+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 66 | 0 | 0 | `call:new+in-block+no-parens+scoped` | other-call-shape | **UNCOVERED** |
+| 55 | 0 | 0 | `call:chained+in-block+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 50 | 0 | 0 | `call:constant+scoped` | receiver-qualified-call | **UNCOVERED** |
+| 40 | 0 | 0 | `call:chained+multiline` | callee-not-written | **UNCOVERED** |
+| 35 | 0 | 35 | `import:require` | bare-name | IMP-CR-005, IMP-CR-006 |
+| 30 | 0 | 0 | `call:name+in-block+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 27 | 0 | 0 | `call:method+multiline` | other-call-shape | **UNCOVERED** |
+| 26 | 0 | 0 | `call:name+in-block+no-parens` | other-call-shape | **UNCOVERED** |
+| 24 | 0 | 0 | `call:new+no-parens` | other-call-shape | **UNCOVERED** |
+| 24 | 0 | 0 | `call:new+no-parens+scoped` | other-call-shape | **UNCOVERED** |
+| 24 | 0 | 0 | `call:self+no-parens` | other-call-shape | CALL-CR-003 |
+| 22 | 0 | 22 | `import:include` | bare-name | IMP-CR-008 |
+| 18 | 0 | 0 | `call:constant+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 18 | 0 | 0 | `call:ivar+in-block+no-parens` | other-call-shape | **UNCOVERED** |
+| 17 | 0 | 0 | `call:constant+in-block+scoped` | receiver-qualified-call | **UNCOVERED** |
+| 17 | 0 | 0 | `call:new+in-block+multiline` | other-call-shape | **UNCOVERED** |
+| 17 | 0 | 17 | `import:require+relative+star` | relative-path | IMP-CR-003, IMP-CR-004 |
+| 15 | 0 | 0 | `call:ivar+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 14 | 0 | 0 | `call:constant+no-parens+scoped` | other-call-shape | CALL-CR-012 |
+| 13 | 0 | 0 | `call:new+in-block+multiline+scoped` | receiver-qualified-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:constant+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 12 | 0 | 0 | `call:ivar+in-block` | receiver-qualified-call | **UNCOVERED** |
+| 11 | 0 | 0 | `call:new+multiline+scoped` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 0 | `call:constant+in-block+no-parens+scoped` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 0 | `call:new+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:constant+in-block+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 9 | 0 | 0 | `call:constant+in-default+no-parens` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:method+in-default+no-parens` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:new+in-default+no-parens` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:self` | self-receiver-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:ivar+in-block+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:constant+in-block+multiline+no-parens` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:constant+in-default+no-parens+scoped` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:constant+multiline+no-parens+scoped` | callee-not-written | **UNCOVERED** |
+| 3 | 0 | 0 | `call:new+in-default+no-parens+scoped` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:self+in-block+no-parens` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 3 | `import:require+star` | path-with-dirs | **UNCOVERED** |
+| 2 | 0 | 0 | `call:constant+in-block+multiline+no-parens+scoped` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:self+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 2 | `import:include+generic` | bare-name | IMP-CR-011 |
+| 1 | 0 | 0 | `call:constant+in-block+multiline+scoped` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:constant+in-default` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:constant+multiline+scoped` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:extend` | bare-name | IMP-CR-009 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 11.
+
+| count | node structure | why |
+|---:|---|---|
+| 9 | `extend/call` | the operand is no module name: nothing is mixed in |
+| 1 | `include/ERROR` | `include` is a name here, not a statement |
+| 1 | `require/call` | the operand is no module name: nothing is mixed in |

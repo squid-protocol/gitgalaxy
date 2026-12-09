@@ -330,3 +330,32 @@ def test_offline_is_refused_by_name_for_every_subcommand(sub, project, monkeypat
     monkeypatch.setenv("GITGALAXY_OFFLINE", "1")
     with pytest.raises(SystemExit, match="port_runner refuses --offline"):
         pr.main([sub, str(project)])
+
+
+def test_the_bare_prompt_carries_source_and_api_but_none_of_the_scaffold(project, tmp_path):
+    """#10581: the model-only leg gets the COBOL, the class to fill and what it imports -- no rules, facts or worklist."""
+    ticket = pr.load_ticket(project, "POSTIT")
+    system, user = pr.build_bare_prompt(project, ticket)
+    assert "```java fenced block" in system and "COMPUTE / ADD / SUBTRACT" not in system
+    assert "public int runBatch(List<Dd> dds, String parm)" in user
+    assert "## Java class it may use: src/main/java/com/gitgalaxy/modernized/batch/Dd.java" in user
+    assert "TR-AMT" in user and "Verified facts" not in user and "Worklist" not in user
+    assert "batch/CobolAbend.java" not in user  # an extra runtime helper is scaffold, not API
+    src = tmp_path / "estate"
+    (src / ticket["source"]["program"]["file"]).parent.mkdir(parents=True, exist_ok=True)
+    (src / ticket["source"]["program"]["file"]).write_text("RAW-SOURCE-MARKER\n", encoding="utf-8")
+    _, raw = pr.build_bare_prompt(project, ticket, src)
+    assert "RAW-SOURCE-MARKER" in raw and "   14 |        PROCEDURE DIVISION." not in raw
+
+
+def test_an_anthropic_call_keeps_its_stop_reason_and_usage(monkeypatch, tmp_path):
+    """#10581: a cut-off answer is told from a finished one, and a run's spend is exact."""
+    out = {"content": [{"type": "text", "text": "x"}], "stop_reason": "max_tokens",
+           "usage": {"input_tokens": 10, "output_tokens": 32000}}  # fmt: skip
+    monkeypatch.setattr(pr, "_post", lambda *a, **k: out)
+    monkeypatch.setenv("GG_TEST_KEY", "k")
+    import argparse
+
+    opts = argparse.Namespace(model="m", max_tokens=5, base_url=None, api_key_env="GG_TEST_KEY", timeout=5)
+    assert pr.ask("anthropic", "s", "u", opts, tmp_path) == "x"
+    assert pr.LAST_CALL == {"stop_reason": "max_tokens", "usage": {"input_tokens": 10, "output_tokens": 32000}}

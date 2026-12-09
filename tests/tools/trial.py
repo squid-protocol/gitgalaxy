@@ -19,6 +19,8 @@ one-shot measurement at a named, frozen system.
     python tests/tools/trial.py verify <trial-id> [--no-oracle]          # re-check the frozen system, read-only (#8322)
     python tests/tools/trial.py tickets <trial-id> --estate-path P --work W  # tickets at the frozen engine (#8322)
     python tests/tools/trial.py run <trial-id> --estate-path P --work W [--runs A,B]   # det port + proofs (#8322)
+    python tests/tools/trial.py rehearse <estate-id> --estate-path P --work W [--legs det,scaffold,bare] [--samples N]
+                                     # the comparison legs at the CURRENT engine (#10581): a rehearsal, no ledger
     python tests/tools/trial.py report [--write]                         # the page + the SVG chart + a page per estate
     python tests/tools/trial.py check                                    # ledger valid, report current (CI)
 
@@ -1826,6 +1828,103 @@ def cmd_run(opts: argparse.Namespace) -> int:
     return 0
 
 
+# ---- rehearse (#10581): the comparison legs at the current engine, never first-try, never the ledger ----------
+# leg -> (port_runner backend, prompt): the det translator; the model given our whole ticket; the model given only
+# the source and the classes the port compiles against (port_runner.build_bare_prompt).
+LEGS = {"det": ("det", "scaffold"), "scaffold": ("anthropic", "scaffold"), "bare": ("anthropic", "bare")}
+
+
+def leg_usage(events: list[dict[str, Any]]) -> dict[str, int]:
+    """Token totals of a leg's model calls and how many answers hit the output cap. Pure."""
+    out = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0,
+           "cache_creation_input_tokens": 0, "stopped_at_max_tokens": 0}  # fmt: skip
+    for e in events:
+        if e.get("event") not in ("proposed", "no-port") or e.get("backend") == "det":
+            continue
+        out["calls"] += 1
+        for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"):
+            out[k] += int((e.get("usage") or {}).get(k) or 0)
+        out["stopped_at_max_tokens"] += e.get("stop_reason") == "max_tokens"
+    return out
+
+
+def rehearse_plan(legs: list[str], samples: int) -> list[tuple[str, int]]:
+    """[(leg, sample)] to run: det is deterministic, so it runs once whatever --samples says. Pure."""
+    unknown = sorted(set(legs) - set(LEGS))
+    if unknown or not legs:
+        raise SystemExit(f"--legs takes {sorted(LEGS)}; got {legs}")
+    return [(leg, n) for leg in legs for n in range(1, (1 if LEGS[leg][0] == "det" else samples) + 1)]
+
+
+def cmd_rehearse(opts: argparse.Namespace) -> int:
+    """Each leg's first attempt per program at the CURRENT checkout's engine, proved by the harness at the same
+    checkout, each leg and sample on its own project copy. A rehearsal: it reads and writes no ledger and is never a
+    first-try figure (the estate may be burned). Writes rehearsal_summary.json in --work. Resumable."""
+    import os
+    import shutil
+
+    from gitgalaxy.tools.cobol_to_java import port_runner
+
+    plan = rehearse_plan([x for x in opts.legs.split(",") if x], opts.samples)
+    if any(LEGS[leg][0] != "det" for leg, _n in plan) and not os.environ.get(opts.api_key_env):
+        raise SystemExit(f"the model legs need ${opts.api_key_env} (a key and spend only the owner grants)")
+    work, estate, repo = opts.work.resolve(), opts.estate_path.resolve(), opts.repo.resolve()
+    decl = work / "declaration.json"
+    if not decl.exists():
+        project, eligible, out = scan_and_declare(estate, work, {}, set())
+        decl.write_text(json.dumps({"project": str(project), "eligible": eligible, "out_of_scope": out},
+                                   indent=1, sort_keys=True) + "\n", encoding="utf-8")  # fmt: skip
+    d = json.loads(decl.read_text(encoding="utf-8"))
+    base = Path(d["project"])
+    cases = case_map(opts.estate)
+    eligible = [k for k in d["eligible"] if k in cases]
+    if opts.program:
+        unknown = sorted(set(opts.program) - set(eligible))
+        if unknown:
+            raise SystemExit(f"--program names programs that are not eligible or have no case: {unknown}")
+        eligible = [k for k in eligible if k in set(opts.program)]
+    env = {**os.environ, "PYTHONPATH": str(repo)}
+    summary: dict[str, Any] = {"rehearsal": True, "estate": opts.estate, "engine_commit": git(repo, "rev-parse", "HEAD"),
+                               "model": opts.model, "max_tokens": opts.max_tokens, "eligible": eligible,
+                               "no_case": sorted(set(d["eligible"]) - set(cases)), "legs": {}}  # fmt: skip
+    for leg, n in plan:
+        backend, prompt = LEGS[leg]
+        proj = work / f"java_h2_{leg}_{n}"
+        if not proj.exists():
+            shutil.copytree(base, proj, symlinks=True, ignore=shutil.ignore_patterns("ports"))
+        for key in eligible:  # 1. propose: attempt 1 only, no feedback
+            if any(e.get("ticket") == key for e in port_runner.events(proj)):
+                continue
+            argv = [sys.executable, "-m", "gitgalaxy.tools.cobol_to_java.port_runner", "run", str(proj), "--ticket",
+                    key, "--backend", backend, "--source-root", str(estate)]  # fmt: skip
+            if backend != "det":
+                argv += ["--model", opts.model, "--api-key-env", opts.api_key_env, "--prompt", prompt,
+                         "--max-tokens", str(opts.max_tokens)]  # fmt: skip
+            proc = subprocess.run(argv, capture_output=True, text=True, check=False, cwd=repo, env=env)  # noqa: S603
+            print(f"[{leg} {n}] {(proc.stdout or proc.stderr).strip().splitlines()[-1:] or [key]}")
+        for key in eligible:  # 2. prove with the harness at this checkout
+            if _verdict_count(proj, key) or not any(e.get("ticket") == key and e.get("event") == "proposed"
+                                                     for e in port_runner.events(proj)):  # fmt: skip
+                continue
+            cmd = (f"env PYTHONPATH={repo} {sys.executable} {repo}/tests/tools/equivalence.py run {cases[key]} "
+                   "--port {port_dir} --keep {report_dir}")  # fmt: skip
+            argv = [sys.executable, "-m", "gitgalaxy.tools.cobol_to_java.port_runner", "prove", str(proj), "--ticket",
+                    key, "--command", cmd]  # fmt: skip
+            proc = subprocess.run(argv, capture_output=True, text=True, check=False, cwd=repo, env=env)  # noqa: S603
+            print(f"[{leg} {n}] {(proc.stdout or proc.stderr).strip().splitlines()[:1]}")
+        evs = port_runner.events(proj)
+        summary["legs"].setdefault(leg, []).append(
+            {"sample": n, **summarize_run(evs, eligible), "usage": leg_usage(evs)}
+        )
+    (work / "rehearsal_summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    for leg, runs in summary["legs"].items():
+        for r in runs:
+            print(
+                f"{leg} sample {r['sample']}: proven {r['counts']['proven']} of {len(eligible)} {r['counts']} {r['usage']}"
+            )
+    return 0
+
+
 # ---- CLI -------------------------------------------------------------------------------
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1884,6 +1983,16 @@ def main(argv: list[str] | None = None) -> int:
                          "left out of the first-try denominator, instead of counting as a failure")  # fmt: skip
     cl.add_argument("--case", action="append", help=cl_help)
     cl.add_argument("--proof-blockers", type=Path, help=pb_help)
+    rh = sub.add_parser("rehearse", help="the comparison legs at the current engine (#10581); a rehearsal, no ledger")
+    rh.add_argument("estate", help="the estate id (its equivalence cases are selected by it)")
+    rh.add_argument("--estate-path", type=Path, required=True)
+    rh.add_argument("--work", type=Path, required=True)
+    rh.add_argument("--legs", default="det,scaffold,bare", help=f"comma-separated, of {sorted(LEGS)}")
+    rh.add_argument("--samples", type=int, default=1, help="samples per model leg (det runs once)")
+    rh.add_argument("--program", action="append", help="only this program (repeatable)")
+    rh.add_argument("--model", default="claude-sonnet-5-5")
+    rh.add_argument("--api-key-env", default="ANTHROPIC_API_KEY", help="the NAME of the variable holding the key")
+    rh.add_argument("--max-tokens", type=int, default=32000)
     rp = sub.add_parser("report")
     rp.add_argument("--write", action="store_true")
     sub.add_parser("check")
@@ -1913,13 +2022,15 @@ def main(argv: list[str] | None = None) -> int:
     opts = ap.parse_args([a for a in raw if a != "--offline"])
     if wants_offline:
         # #8624: `run` launches `port_runner run` (det or a model backend), which refuses offline by name: refuse here too.
-        if opts.cmd == "run":
+        if opts.cmd in ("run", "rehearse"):
             raise SystemExit(
-                "trial run refuses --offline / GITGALAXY_OFFLINE=1: it launches port_runner run (model API, network)"
+                f"trial {opts.cmd} refuses --offline / GITGALAXY_OFFLINE=1: it launches port_runner run (model API, network)"
             )
         offline.enable_if_requested(raw)
     if opts.cmd == "run":
         return cmd_run(opts)
+    if opts.cmd == "rehearse":
+        return cmd_rehearse(opts)
     if opts.cmd == "start":
         return cmd_start(opts)
     if opts.cmd == "preview":

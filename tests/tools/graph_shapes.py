@@ -70,6 +70,7 @@ LANG_CODES = {
     "julia": "JL",
     "ocaml": "ML",
     "fsharp": "FS",
+    "r": "R",
 }
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")

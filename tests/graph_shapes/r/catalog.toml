@@ -1,0 +1,268 @@
+# R import and call shapes (#10127). Every source here is ours.
+# The engine draws no `source` edge and no R call edge today (both are gaps, #10127).
+# The engine reads `library` / `require` / `requireNamespace` / `loadNamespace` / `source`. A bare package name fans
+# out to the `R/*.R` files of a package whose `DESCRIPTION` names it; `source("f.R")` points at the file.
+
+[[case]]
+id = "IMP-R-001"
+kind = "import"
+title = "source a file in the same directory"
+shape = "import:source"
+status = "gap"
+issue = 10127
+expect = ["app.R -> util.R"]
+observed = []
+[case.files]
+"app.R" = '''
+source("util.R")
+'''
+"util.R" = '''
+helper <- function(x) x
+'''
+
+[[case]]
+id = "IMP-R-002"
+kind = "import"
+title = "source a file in a subdirectory"
+shape = "import:source"
+status = "gap"
+issue = 10127
+expect = ["src/app.R -> src/lib/util.R"]
+observed = []
+[case.files]
+"src/app.R" = '''
+source("lib/util.R")
+'''
+"src/lib/util.R" = '''
+helper <- function(x) x
+'''
+
+[[case]]
+id = "IMP-R-003"
+kind = "import"
+title = "library of a package the repo holds"
+shape = "import:library+bare"
+status = "supported"
+expect = ["scripts/run.R -> R/core.R"]
+[case.files]
+"DESCRIPTION" = '''
+Package: mypkg
+Version: 0.1
+'''
+"R/core.R" = '''
+core <- function() 1
+'''
+"scripts/run.R" = '''
+library(mypkg)
+'''
+
+[[case]]
+id = "IMP-R-004"
+kind = "import"
+title = "library of a quoted package name"
+shape = "import:library"
+status = "supported"
+expect = ["scripts/run.R -> R/core.R"]
+[case.files]
+"DESCRIPTION" = '''
+Package: mypkg
+'''
+"R/core.R" = '''
+core <- function() 1
+'''
+"scripts/run.R" = '''
+library("mypkg")
+'''
+
+[[case]]
+id = "IMP-R-005"
+kind = "import"
+title = "require of a package the repo holds"
+shape = "import:require+bare"
+status = "supported"
+expect = ["scripts/run.R -> R/core.R"]
+[case.files]
+"DESCRIPTION" = '''
+Package: mypkg
+'''
+"R/core.R" = '''
+core <- function() 1
+'''
+"scripts/run.R" = '''
+require(mypkg)
+'''
+
+[[case]]
+id = "IMP-R-006"
+kind = "import"
+title = "requireNamespace of a package the repo holds"
+shape = "import:requireNamespace"
+status = "supported"
+expect = ["scripts/run.R -> R/core.R"]
+[case.files]
+"DESCRIPTION" = '''
+Package: mypkg
+'''
+"R/core.R" = '''
+core <- function() 1
+'''
+"scripts/run.R" = '''
+requireNamespace("mypkg")
+'''
+
+[[case]]
+id = "IMP-R-007"
+kind = "import"
+title = "loadNamespace of a package the repo holds"
+shape = "import:loadNamespace"
+status = "supported"
+expect = ["scripts/run.R -> R/core.R"]
+[case.files]
+"DESCRIPTION" = '''
+Package: mypkg
+'''
+"R/core.R" = '''
+core <- function() 1
+'''
+"scripts/run.R" = '''
+loadNamespace("mypkg")
+'''
+
+[[case]]
+id = "IMP-R-008"
+kind = "import"
+title = "library of a package the repo does not hold"
+shape = "import:library+bare"
+status = "supported"
+expect = []
+[case.files]
+"app.R" = '''
+library(ggplot2)
+'''
+"util.R" = '''
+helper <- function(x) x
+'''
+
+[[case]]
+id = "IMP-R-009"
+kind = "import"
+title = "library written inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.R" = '''
+s <- "source(\"util.R\")"
+'''
+"util.R" = '''
+helper <- function(x) x
+'''
+
+[[case]]
+id = "IMP-R-010"
+kind = "import"
+title = "source and library written in comments"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.R" = '''
+# source("util.R")
+# library(mypkg)
+x <- 1
+'''
+"util.R" = '''
+helper <- function(x) x
+'''
+
+[[case]]
+id = "CALL-R-001"
+kind = "call"
+title = "call a function of the same file"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.R:main -> app.R:helper"]
+observed = []
+[case.files]
+"app.R" = '''
+helper <- function(x) x
+main <- function() helper(1)
+'''
+
+[[case]]
+id = "CALL-R-002"
+kind = "call"
+title = "call a function of a sourced file"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.R:main -> util.R:helper"]
+observed = []
+[case.files]
+"app.R" = '''
+source("util.R")
+main <- function() helper(1)
+'''
+"util.R" = '''
+helper <- function(x) x
+'''
+
+[[case]]
+id = "CALL-R-003"
+kind = "call"
+title = "call written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.R" = '''
+helper <- function(x) x
+main <- function() {
+  # helper(1)
+  1
+}
+'''
+
+[[case]]
+id = "CALL-R-004"
+kind = "call"
+title = "call written in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.R" = '''
+helper <- function(x) x
+main <- function() "helper(1)"
+'''
+
+[[case]]
+id = "IMP-R-011"
+kind = "import"
+title = "a value whose name holds library"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.R" = '''
+library_count <- 1
+n <- library_count
+'''
+"util.R" = '''
+helper <- function(x) x
+'''
+
+[[case]]
+id = "CALL-R-005"
+kind = "call"
+title = "a value whose name holds a function name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.R" = '''
+helper <- function(x) x
+helpers <- 1
+z <- helpers
+'''

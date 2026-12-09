@@ -245,6 +245,7 @@ expect = ["app.jl -> Util.jl"]
 [case.files]
 "app.jl" = '''
 module App
+include("Util.jl")
 using .Util
 end
 '''
@@ -262,6 +263,7 @@ status = "supported"
 expect = ["app.jl -> Util.jl"]
 [case.files]
 "app.jl" = '''
+include("Util.jl")
 module App
 using ..Util
 end

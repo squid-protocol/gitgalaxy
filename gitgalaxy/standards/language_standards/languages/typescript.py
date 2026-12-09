@@ -31,11 +31,20 @@ from .javascript import _js_calls_out_pre_shield
 # #10124: `require` / `import` is the loader only when it is not the tail of another name. A member
 # (`loader.require(`, `a?.require(`, `this.#import(`) or `$require(` is someone's own function. Kept: a
 # spread (`...require(`) and the host's loader (`module.`, `window.`, `global.`, `globalThis.`, `System.import`).
-_LOADER_CALL = (
-    r"(?:require(?:(?<![$#.]require)|(?<=\.\.\.require)|(?<=(?<![\w$#.])module\.require)"
-    r"|(?<=(?<![\w$#.])window\.require)|(?<=(?<![\w$#.])global\.require)|(?<=(?<![\w$#.])globalThis\.require))"
-    r"|import(?:(?<![$#.]import)|(?<=\.\.\.import)|(?<=(?<![\w$#.])System\.import)))"
+# #10124: the host's own loader, spelled with `.` or `?.` (`module?.require(`, `require.main.require(`).
+_HOST_REQUIRE = tuple(
+    rf"{h}{d}"
+    for h in ("module", "window", "global", "globalThis", r"require\.main", r"process\.mainModule")
+    for d in (r"\.", r"\?\.")
 )
+_LOADER_CALL = (
+    r"(?:require(?:(?<![$#.]require)|(?<=\.\.\.require)"
+    + "".join(rf"|(?<=(?<![\w$#.]){p}require)" for p in _HOST_REQUIRE)
+    + r")|import(?:(?<![$#.]import)|(?<=\.\.\.import)|(?<=(?<![\w$#.])System\.import)))"
+)
+# #10124: block and line comments between the `(` and the specifier (`import(/* webpackChunkName: "x" */ "./m")`);
+# bounded, so a long comment run cannot backtrack.
+_ARG_GAP = r"(?:\s{0,200}(?:/\*(?:(?!\*/)[\s\S]){0,500}\*/|//[^\n]{0,500}(?:\n|$))){0,5}"
 
 # #10128: `readonly (A | B)[]` is a type modifier before a parenthesized array element type, not a call of `readonly(`.
 # Only that shape (the closing `)` is followed by `[`) after a type position token is blanked: a Vue `readonly(obj)`
@@ -885,9 +894,9 @@ DEFINITION: dict[str, Any] = {
             # =====================================================================
             r"\b(?<![$#.])(?:import(?![ \t\n]{0,200}['\"])(?:[ \t\n]+type)?|export(?:[ \t\n]+type)?)\b"
             r"(?:(?!\n[ \t]{0,200}import[ \t]{0,200}['\"])[^;])*?\bfrom[ \t\n]*['\"]([^'\"]+)['\"]"
-            r"|\b" + _LOADER_CALL + r"[ \t\n]*\([ \t\n]*['\"]([^'\"]+)['\"]"
+            r"|\b" + _LOADER_CALL + r"[ \t\n]*\(" + _ARG_GAP + r"[ \t\n]*['\"]([^'\"]+)['\"]"
             r"|(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
-            r"|\b" + _LOADER_CALL + r"[ \t\n]{0,200}\([ \t\n]{0,200}`([^`$\s]+)`[ \t\n]{0,200}[,)]",
+            r"|\b" + _LOADER_CALL + r"[ \t\n]{0,200}\(" + _ARG_GAP + r"[ \t\n]{0,200}`([^`$\s]+)`[ \t\n]{0,200}[,)]",
             re.M,
         ),
         "_named_token_capture": re.compile(

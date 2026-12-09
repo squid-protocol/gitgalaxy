@@ -1,0 +1,10 @@
+{
+  "kind": "job",
+  "job": "READCARD",
+  "steps": [
+    {
+      "case": "carddemo-readcard"
+    }
+  ],
+  "notes": "#10497: CardDemo job READCARD (app/jcl/READCARD.jcl), its one program step STEP05 (CBACT02C) run as the step case carddemo-readcard. Assumption: the JCL wiring is this file, not a read job (register F4)."
+}

@@ -31,8 +31,7 @@ document their commands in the module docstring: read the first 20 lines before 
 - **CICS:** `cics_crucible.py` (runner against cics-crucible), `cics_census.py` (`check`, `survey`, `blockers`),
   `cics_preflight.py`, `cics_spec_status.py`. Census runs: `census_nightly.py`, `census_check.py`.
 - **Family validity** (#8863): `family_oracle.py` (does each signal count what its name says), the
-  `family_oracle_*.py` language specs, `family_decoy_runner.py`, `family_planted_runner.py`, `family_sweep_nightly.py`,
-  `family_validity_refresh.py` (main regenerates the planted and SOP-001 decoy rows; a PR is gated on regressions only).
+  `family_oracle_*.py` language specs, `family_decoy_runner.py`, `family_planted_runner.py`, `family_sweep_nightly.py`.
 - **Call graph and accuracy:** `callgraph_check.py` (the chain in one command), `call_graph_accuracy.py`,
   `call_graph_resolution.py`, `tri_comparison_*.py`, `ground_truth_ledger.py`, `fact_crosscheck.py`.
 - **Reports and generated docs:** `generated_docs.py` (pages rendered in CI, never committed), `generated_branch.py`

@@ -74,11 +74,8 @@ perfect recall has a lower bound of only 57%, so **the printed score is a floor 
    set's score is the headline.
 6. **Independent review.** A second LLM reads only the contract and the case set (not the rule, not the results) and tries to name one fake-out
    class and one plant form the set misses. Add what it finds as `added_after_run`.
-7. **Score; main records.** `python tests/tools/family_planted_runner.py --cases <file>` prints the row (counts, scores, intervals,
-   per-class table, case-set hash, `"protocol": "SOP-004-v1"`): quote it in the PR body, but do not commit it. The `planted` section of
-   `tests/family_validity_baseline.json` is regenerated on main from every committed case set by `family-validity-refresh.yml`
-   (`tests/tools/family_validity_refresh.py`); a PR that commits the rows conflicts with its neighbours. The PR gate
-   (`tests/tools/test_family_validity_refresh.py`) fails only when a committed row gets worse.
+7. **Score and record** in `tests/family_validity_baseline.json`, a new top-level `planted` section keyed `{language: {family: {...}}}`
+   with the counts, scores, intervals, per-class table, case-set hash and `"protocol": "SOP-004-v1"`.
 
 ## 4. Plant forms: at least 5 distinct, chosen from the contract
 
@@ -140,7 +137,7 @@ Work 1 to 3 languages per PR, one family per case set; a first PR can be one lan
 - [ ] Case set committed before the rule was read (hash in the baseline row); at least 5 plant forms, 5 fake-out classes, 3 mixed cases
 - [ ] Every snippet parses with the language's own parser or compiler, named in the docstring
 - [ ] Every engine miss or false hit has a filed issue and `xfail(strict=True, reason=...)`
-- [ ] Score, interval, per-class table and `added_after_run` count quoted in the PR body (main records the `planted` row after merge)
+- [ ] Score, interval, per-class table and `added_after_run` count recorded in the `planted` baseline section
 - [ ] Independent review by a second LLM recorded
 - [ ] `pytest tests/planted/test_planted_<lang>.py` passes (xfails strict)
 - [ ] Engine-fix PRs: section 10 followed (construct named, complete vocabulary, neighbours swept or listed open, every case edit listed with its ruling)

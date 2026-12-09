@@ -474,15 +474,15 @@
 <text class="n" x="324" y="529">n=5 imports</text>
 <text class="n" x="324" y="541">repos 2 · files 82</text>
 </g>
-<g><title>fsharp callee names: precision 94.3% of 441, recall 53.0% of 785</title>
+<g><title>fsharp callee names: precision 96.2% of 681, recall 83.4% of 785 (raw 96.2% / 83.4%; 1 shapes without a verdict)</title>
 <text class="pr" x="426" y="528.5">Precision</text>
 <rect class="track" x="472" y="521" width="110" height="8" rx="2"/>
-<rect x="472" y="521" width="103.7" height="8" rx="2" fill="#4a3aa7"/>
-<text class="val" x="587" y="529">94.3%</text>
+<rect x="472" y="521" width="105.8" height="8" rx="2" fill="#4a3aa7"/>
+<text class="val" x="587" y="529">96.2%*</text>
 <text class="pr" x="426" y="540.5">Recall</text>
 <rect class="track" x="472" y="533" width="110" height="8" rx="2"/>
-<rect x="472" y="533" width="58.3" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="587" y="541">53.0%</text>
+<rect x="472" y="533" width="91.7" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="587" y="541">83.4%</text>
 <text class="n" x="630" y="529">n=785 calls</text>
 <text class="n" x="630" y="541">functions 262</text>
 </g>

@@ -13,12 +13,12 @@ an unfinished log, not a clean estate.
 | round | estate | blockers | cumulative | new classes | repeats | programs named | blockers per program named | refused by name |
 |---|---|---|---|---|---|---|---|---|
 | 2 | cics-banking-sample-application-cbsa | 19 | 19 | 7 | 12 | 14 | 1.36 | 0 |
-| 3 | aws-mainframe-modernization-carddemo | 37 | 56 | 3 | 34 | 26 | 1.42 | 3 |
-| 4 | cics-genapp | 7 | 63 | 0 | 7 | 4 | 1.75 | 0 |
-| 5 | zecs | 9 | 72 | 0 | 9 | 4 | 2.25 | 0 |
-| 7 | dbb-mortgage-application | 4 | 76 | 0 | 4 | 3 | 1.33 | 0 |
-| 8 | cics-async-api-credit-card-application-example | 4 | 80 | 0 | 4 | 8 | 0.50 | 0 |
-| 9 | example-health-apis | 7 | 87 | 0 | 7 | 15 | 0.47 | 0 |
+| 3 | aws-mainframe-modernization-carddemo | 38 | 57 | 3 | 35 | 26 | 1.46 | 4 |
+| 4 | cics-genapp | 7 | 64 | 0 | 7 | 4 | 1.75 | 0 |
+| 5 | zecs | 9 | 73 | 0 | 9 | 4 | 2.25 | 0 |
+| 7 | dbb-mortgage-application | 4 | 77 | 0 | 4 | 3 | 1.33 | 0 |
+| 8 | cics-async-api-credit-card-application-example | 4 | 81 | 0 | 4 | 8 | 0.50 | 0 |
+| 9 | example-health-apis | 7 | 88 | 0 | 7 | 15 | 0.47 | 0 |
 
 No single estate: 49 (P123 by sibling sweep after round 5, P005 by sibling sweep after round 8, P065 by sibling sweep after round 8, P066 by review after round 8, P067 by review after round 8, P068 by review after round 8, P069 by sibling sweep after round 8, P070 by sibling sweep after round 8, P071 by sibling sweep after round 8, P072 by sibling sweep after round 8, P073 by sibling sweep after round 8, P074 by sibling sweep after round 8, P075 by sibling sweep after round 8, P076 by sibling sweep after round 8, P079 by sibling sweep after round 8, P081 by sibling sweep after round 8, P082 by sibling sweep after round 8, P083 by review after round 8, P084 by review after round 8, P085 by review after round 8, P086 by review after round 8, P087 by review after round 8, P088 by review after round 8, P089 by review after round 8, P090 by crucible after round 8, P091 by crucible after round 8, P092 by sibling sweep after round 8, P093 by sibling sweep after round 8, P095 by crucible after round 8, P096 by crucible after round 8, P097 by crucible after round 8, P098 by crucible after round 8, P099 by crucible after round 8, P100 by crucible after round 8, P101 by crucible after round 8, P102 by crucible after round 8, P103 by review after round 8, P104 by crucible after round 8, P105 by review after round 8, P106 by review after round 8, P108 by sibling sweep after round 8, P109 by sibling sweep after round 8, P110 by sibling sweep after round 8, P111 by sibling sweep after round 8, P112 by sibling sweep after round 8, P113 by sibling sweep after round 8, P114 by sibling sweep after round 8, P115 by sibling sweep after round 8, P116 by sibling sweep after round 8).
 
@@ -29,12 +29,12 @@ No single estate: 49 (P123 by sibling sweep after round 5, P005 by sibling sweep
 | det | 72 | | cics-command | 27 | P024 |
 | transaction-forge | 5 | | cobol-dialect | 24 | P006 |
 | facade | 8 | | commarea-bytes | 24 | P028 |
-| harness | 45 | | data-layout | 9 | P027 |
+| harness | 46 | | data-layout | 9 | P027 |
 | runtime | 6 | | control-flow | 7 | P015 |
 |  |  | | db2 | 11 | P026 |
 |  |  | | vsam | 13 | P019 |
 |  |  | | eib-fact | 1 | P005 |
-|  |  | | oracle-model | 13 | P025 |
+|  |  | | oracle-model | 14 | P025 |
 |  |  | | ci-gate | 4 | P001 |
 |  |  | | ims-mq | 3 | P040 |
 
@@ -46,67 +46,67 @@ logged blockers per program. A blocker with no estate is counted on its own row,
 | round | estate | programs | blockers | per program | cumulative blockers | new classes | classes seen | rounds since a new class |
 |---|---|---|---|---|---|---|---|---|
 | 2 | cics-banking-sample-application-cbsa | 31 | 19 | 0.61 | 19 | 7 | 7 | 0 |
-| 3 | aws-mainframe-modernization-carddemo | 44 | 37 | 0.84 | 56 | 3 | 10 | 0 |
-| 4 | cics-genapp | 31 | 7 | 0.23 | 63 | 0 | 10 | 1 |
-| 5 | zecs | 5 | 9 | 1.80 | 72 | 0 | 10 | 2 |
-| 7 | dbb-mortgage-application | 6 | 4 | 0.67 | 76 | 0 | 10 | 3 |
-| 8 | cics-async-api-credit-card-application-example | 10 | 4 | 0.40 | 80 | 0 | 10 | 4 |
-| 9 | example-health-apis | 29 | 7 | 0.24 | 87 | 0 | 10 | 5 |
-| 5 | none (sibling sweep, P123) | | 1 | | 88 | 0 | 10 | |
-| 8 | none (sibling sweep, P005) | | 1 | | 89 | 1 | 11 | |
-| 8 | none (sibling sweep, P065) | | 1 | | 90 | 0 | 11 | |
-| 8 | none (review, P066) | | 1 | | 91 | 0 | 11 | |
-| 8 | none (review, P067) | | 1 | | 92 | 0 | 11 | |
-| 8 | none (review, P068) | | 1 | | 93 | 0 | 11 | |
-| 8 | none (sibling sweep, P069) | | 1 | | 94 | 0 | 11 | |
-| 8 | none (sibling sweep, P070) | | 1 | | 95 | 0 | 11 | |
-| 8 | none (sibling sweep, P071) | | 1 | | 96 | 0 | 11 | |
-| 8 | none (sibling sweep, P072) | | 1 | | 97 | 0 | 11 | |
-| 8 | none (sibling sweep, P073) | | 1 | | 98 | 0 | 11 | |
-| 8 | none (sibling sweep, P074) | | 1 | | 99 | 0 | 11 | |
-| 8 | none (sibling sweep, P075) | | 1 | | 100 | 0 | 11 | |
-| 8 | none (sibling sweep, P076) | | 1 | | 101 | 0 | 11 | |
-| 8 | none (sibling sweep, P079) | | 1 | | 102 | 0 | 11 | |
-| 8 | none (sibling sweep, P081) | | 1 | | 103 | 0 | 11 | |
-| 8 | none (sibling sweep, P082) | | 1 | | 104 | 0 | 11 | |
-| 8 | none (review, P083) | | 1 | | 105 | 0 | 11 | |
-| 8 | none (review, P084) | | 1 | | 106 | 0 | 11 | |
-| 8 | none (review, P085) | | 1 | | 107 | 0 | 11 | |
-| 8 | none (review, P086) | | 1 | | 108 | 0 | 11 | |
-| 8 | none (review, P087) | | 1 | | 109 | 0 | 11 | |
-| 8 | none (review, P088) | | 1 | | 110 | 0 | 11 | |
-| 8 | none (review, P089) | | 1 | | 111 | 0 | 11 | |
-| 8 | none (crucible, P090) | | 1 | | 112 | 0 | 11 | |
-| 8 | none (crucible, P091) | | 1 | | 113 | 0 | 11 | |
-| 8 | none (sibling sweep, P092) | | 1 | | 114 | 0 | 11 | |
-| 8 | none (sibling sweep, P093) | | 1 | | 115 | 0 | 11 | |
-| 8 | none (crucible, P095) | | 1 | | 116 | 0 | 11 | |
-| 8 | none (crucible, P096) | | 1 | | 117 | 0 | 11 | |
-| 8 | none (crucible, P097) | | 1 | | 118 | 0 | 11 | |
-| 8 | none (crucible, P098) | | 1 | | 119 | 0 | 11 | |
-| 8 | none (crucible, P099) | | 1 | | 120 | 0 | 11 | |
-| 8 | none (crucible, P100) | | 1 | | 121 | 0 | 11 | |
-| 8 | none (crucible, P101) | | 1 | | 122 | 0 | 11 | |
-| 8 | none (crucible, P102) | | 1 | | 123 | 0 | 11 | |
-| 8 | none (review, P103) | | 1 | | 124 | 0 | 11 | |
-| 8 | none (crucible, P104) | | 1 | | 125 | 0 | 11 | |
-| 8 | none (review, P105) | | 1 | | 126 | 0 | 11 | |
-| 8 | none (review, P106) | | 1 | | 127 | 0 | 11 | |
-| 8 | none (sibling sweep, P108) | | 1 | | 128 | 0 | 11 | |
-| 8 | none (sibling sweep, P109) | | 1 | | 129 | 0 | 11 | |
-| 8 | none (sibling sweep, P110) | | 1 | | 130 | 0 | 11 | |
-| 8 | none (sibling sweep, P111) | | 1 | | 131 | 0 | 11 | |
-| 8 | none (sibling sweep, P112) | | 1 | | 132 | 0 | 11 | |
-| 8 | none (sibling sweep, P113) | | 1 | | 133 | 0 | 11 | |
-| 8 | none (sibling sweep, P114) | | 1 | | 134 | 0 | 11 | |
-| 8 | none (sibling sweep, P115) | | 1 | | 135 | 0 | 11 | |
-| 8 | none (sibling sweep, P116) | | 1 | | 136 | 0 | 11 | |
+| 3 | aws-mainframe-modernization-carddemo | 44 | 38 | 0.86 | 57 | 3 | 10 | 0 |
+| 4 | cics-genapp | 31 | 7 | 0.23 | 64 | 0 | 10 | 1 |
+| 5 | zecs | 5 | 9 | 1.80 | 73 | 0 | 10 | 2 |
+| 7 | dbb-mortgage-application | 6 | 4 | 0.67 | 77 | 0 | 10 | 3 |
+| 8 | cics-async-api-credit-card-application-example | 10 | 4 | 0.40 | 81 | 0 | 10 | 4 |
+| 9 | example-health-apis | 29 | 7 | 0.24 | 88 | 0 | 10 | 5 |
+| 5 | none (sibling sweep, P123) | | 1 | | 89 | 0 | 10 | |
+| 8 | none (sibling sweep, P005) | | 1 | | 90 | 1 | 11 | |
+| 8 | none (sibling sweep, P065) | | 1 | | 91 | 0 | 11 | |
+| 8 | none (review, P066) | | 1 | | 92 | 0 | 11 | |
+| 8 | none (review, P067) | | 1 | | 93 | 0 | 11 | |
+| 8 | none (review, P068) | | 1 | | 94 | 0 | 11 | |
+| 8 | none (sibling sweep, P069) | | 1 | | 95 | 0 | 11 | |
+| 8 | none (sibling sweep, P070) | | 1 | | 96 | 0 | 11 | |
+| 8 | none (sibling sweep, P071) | | 1 | | 97 | 0 | 11 | |
+| 8 | none (sibling sweep, P072) | | 1 | | 98 | 0 | 11 | |
+| 8 | none (sibling sweep, P073) | | 1 | | 99 | 0 | 11 | |
+| 8 | none (sibling sweep, P074) | | 1 | | 100 | 0 | 11 | |
+| 8 | none (sibling sweep, P075) | | 1 | | 101 | 0 | 11 | |
+| 8 | none (sibling sweep, P076) | | 1 | | 102 | 0 | 11 | |
+| 8 | none (sibling sweep, P079) | | 1 | | 103 | 0 | 11 | |
+| 8 | none (sibling sweep, P081) | | 1 | | 104 | 0 | 11 | |
+| 8 | none (sibling sweep, P082) | | 1 | | 105 | 0 | 11 | |
+| 8 | none (review, P083) | | 1 | | 106 | 0 | 11 | |
+| 8 | none (review, P084) | | 1 | | 107 | 0 | 11 | |
+| 8 | none (review, P085) | | 1 | | 108 | 0 | 11 | |
+| 8 | none (review, P086) | | 1 | | 109 | 0 | 11 | |
+| 8 | none (review, P087) | | 1 | | 110 | 0 | 11 | |
+| 8 | none (review, P088) | | 1 | | 111 | 0 | 11 | |
+| 8 | none (review, P089) | | 1 | | 112 | 0 | 11 | |
+| 8 | none (crucible, P090) | | 1 | | 113 | 0 | 11 | |
+| 8 | none (crucible, P091) | | 1 | | 114 | 0 | 11 | |
+| 8 | none (sibling sweep, P092) | | 1 | | 115 | 0 | 11 | |
+| 8 | none (sibling sweep, P093) | | 1 | | 116 | 0 | 11 | |
+| 8 | none (crucible, P095) | | 1 | | 117 | 0 | 11 | |
+| 8 | none (crucible, P096) | | 1 | | 118 | 0 | 11 | |
+| 8 | none (crucible, P097) | | 1 | | 119 | 0 | 11 | |
+| 8 | none (crucible, P098) | | 1 | | 120 | 0 | 11 | |
+| 8 | none (crucible, P099) | | 1 | | 121 | 0 | 11 | |
+| 8 | none (crucible, P100) | | 1 | | 122 | 0 | 11 | |
+| 8 | none (crucible, P101) | | 1 | | 123 | 0 | 11 | |
+| 8 | none (crucible, P102) | | 1 | | 124 | 0 | 11 | |
+| 8 | none (review, P103) | | 1 | | 125 | 0 | 11 | |
+| 8 | none (crucible, P104) | | 1 | | 126 | 0 | 11 | |
+| 8 | none (review, P105) | | 1 | | 127 | 0 | 11 | |
+| 8 | none (review, P106) | | 1 | | 128 | 0 | 11 | |
+| 8 | none (sibling sweep, P108) | | 1 | | 129 | 0 | 11 | |
+| 8 | none (sibling sweep, P109) | | 1 | | 130 | 0 | 11 | |
+| 8 | none (sibling sweep, P110) | | 1 | | 131 | 0 | 11 | |
+| 8 | none (sibling sweep, P111) | | 1 | | 132 | 0 | 11 | |
+| 8 | none (sibling sweep, P112) | | 1 | | 133 | 0 | 11 | |
+| 8 | none (sibling sweep, P113) | | 1 | | 134 | 0 | 11 | |
+| 8 | none (sibling sweep, P114) | | 1 | | 135 | 0 | 11 | |
+| 8 | none (sibling sweep, P115) | | 1 | | 136 | 0 | 11 | |
+| 8 | none (sibling sweep, P116) | | 1 | | 137 | 0 | 11 | |
 
 ## Expected for the next estate
 
 Logged blockers per program over the last 3 estates: 0.33 pooled (range 0.24 to 0.67); over all 7 estates 0.56. For a next estate of N programs that is about 0.3*N logged blockers (between 0.2*N and 0.7*N): 3.3 per 10 programs, 13 for 40.
 
-New classes: 11 of the 136 logged blockers opened a class, and the last 5 estate(s) opened none, so a next estate is expected to bring repeats of known classes, not a new one. The class vocabulary is coarse (zECS used unseen API areas and still logged only repeats), so read that as a floor on novelty, not a guarantee.
+New classes: 11 of the 137 logged blockers opened a class, and the last 5 estate(s) opened none, so a next estate is expected to bring repeats of known classes, not a new one. The class vocabulary is coarse (zECS used unseen API areas and still logged only repeats), so read that as a floor on novelty, not a guarantee.
 
 Read this as an order of magnitude. The ledger is a partial backfill (the issue's keyword count is ~1.3 blockers per program on the first port falling to ~0.25 on the fifth, zECS excepted for new API areas, which is higher than the logged rate here), so the logged rate is a lower bound. There are 7 data points and no variance model: the range is the spread of the last 3, not a confidence interval.
 
@@ -170,6 +170,7 @@ Read this as an order of magnitude. The ledger is a partial backfill (the issue'
 | P134 | 3 | aws-mainframe-modernization-carddemo | harness | vsam | no |  | #10543 | no | The DEFGDGD job could not be a job case: both IDCAMS implementations refused DEFINE GENERATIONDATAGROUP, and the harness refused COND= and an IEBGENER step after an IDCAMS step. Fix: both take the GDG define (register F6), and the harness accepts COND=(0,NE) and writes the first generation of a base defined above (no Java side for the copy). |
 | P135 | 3 | aws-mainframe-modernization-carddemo | harness | oracle-model | no |  | #8888 | yes | #10497: INTRDRJ1 is not a job case. It copies AWS.M2.CARDEMO.FTP.TEST, which the estate does not ship and gives no record length for, and submits INTRDRJ2 with IEBGENER to SYSOUT=(A,INTRDR); neither the harness nor the Java side models the internal reader. The harness refuses any DD of a job-case deck routed to INTRDR by name. INTRDRJ2 is a job case (carddemo-job-intrdrj2) on made-up data and a made-up record length, as the owner ruling of 2026-12-08 on #10497 allows for these two jobs. Not fixed for INTRDRJ1. |
 | P136 | 3 | aws-mainframe-modernization-carddemo | transaction-forge | ims-mq | no | DBUNLDGS, PAUDBUNL | #10494 / #10573 | yes | CardDemo's UNLDGSAM and UNLDPADB steps forged as utility holes: their DFSRRC00 PARM has N at position 14, and det/ims_region.py refused every value past the PSB. Position 14 of a DLI / DBB region is DBRC= (IMS 15.5 System Definition pp.615, 642, 543). Fix: that exact value is accepted by name (register F4); BMP position 14 (IMSID) and every other option stay refused. |
+| P137 | 3 | aws-mainframe-modernization-carddemo | harness | oracle-model | no |  | #10497 | yes | CardDemo PRTCATBL has no job case. Its SORT step's OUTREC converts a ZD balance with EDIT=(TTTTTTTTT.TT), which det/dfsort.py refuses by name (OUTREC format conversion). The OUTREC fields as written also build 41 bytes against SORTOUT LRECL=40; what DFSORT does then needs an IBM citation (register F4) before any case. |
 | P002 | 4 | cics-genapp | harness | oracle-model | no | lgtestp4 | #4652 / #4693 | no | A space-filled zoned item moved to a binary host variable: GnuCOBOL gave 931773840, the det port 0; IBM documents no result for non-digit data (oracle assumption C11). |
 | P007 | 4 | cics-genapp | transaction-forge | control-flow | no |  | #3510 | no | Forge reachability treated an exhaustive EVALUATE whose every branch transfers control as falling through. |
 | P009 | 4 | cics-genapp | harness | db2 | no |  | #4173 | no | The equivalence harness could not inject SQL faults, so SQLCODE error branches were never proven (register M2). |

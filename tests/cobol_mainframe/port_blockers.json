@@ -2057,6 +2057,19 @@
       "refused_by_name": true,
       "new_class": false,
       "summary": "CardDemo's UNLDGSAM and UNLDPADB steps forged as utility holes: their DFSRRC00 PARM has N at position 14, and det/ims_region.py refused every value past the PSB. Position 14 of a DLI / DBB region is DBRC= (IMS 15.5 System Definition pp.615, 642, 543). Fix: that exact value is accepted by name (register F4); BMP position 14 (IMSID) and every other option stay refused."
+    },
+    {
+      "id": "P137",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "oracle-model",
+      "programs": [],
+      "issue": 10497,
+      "fixed_by": null,
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "CardDemo PRTCATBL has no job case. Its SORT step's OUTREC converts a ZD balance with EDIT=(TTTTTTTTT.TT), which det/dfsort.py refuses by name (OUTREC format conversion). The OUTREC fields as written also build 41 bytes against SORTOUT LRECL=40; what DFSORT does then needs an IBM citation (register F4) before any case."
     }
   ]
 }

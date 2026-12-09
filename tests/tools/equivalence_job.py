@@ -46,7 +46,9 @@ an output only, the records read through that path in alternate-key order (#8881
 deck holds all of a job's IDCAMS commands (TRANIDX STEP20-30).
 
 A job of IDCAMS steps only (#10497, CardDemo's file loads) has no step case to name its corpus, so it says `"corpus"`, and it
-may be one step. Its `deck` may be `@corpus/<jcl>`: EVERY step of that JCL job, in JCL order, each one its own IDCAMS run with
+may be one step. So may a job whose one step is a lowered DFSORT case (SORTTEST: a utility step, not a program with a
+proof of its own); a one-step COBOL program job stays refused. An IDCAMS job's `deck` may be `@corpus/<jcl>`: EVERY step
+of that JCL job, in JCL order, each one its own IDCAMS run with
 its own DDs and condition code, the catalog carried from step to step (the Java driver carries its own the same way).
 A `PGM=SDSF` step whose in-stream ISFIN only opens, closes, enables or disables CICS files (CARDFILE, CUSTFILE,
 TRANFILE) runs on neither side: its commands are listed in the report as not issued (register X79, ASSUMED).
@@ -524,7 +526,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     steps = job.get("steps") or []
     names = step_names(job)
     program_less = bool(steps) and all("idcams" in s for s in steps)
-    if len(steps) < 2 and not program_less:  # a utility step has no case of its own to be proven as (#10497)
+    # a utility step has no case of its own to be proven as (#10497): IDCAMS, or a DFSORT step lowered to a case
+    one_sort = len(steps) == 1 and (cases.get(names[0]) or {}).get("program") == DFSORT_PROGRAM
+    if len(steps) < 2 and not (program_less or one_sort):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
     if job.get("corpus") and not program_less:
         raise Unsupported("a job-level corpus is for a job of utility steps only: a program step's case names its own")

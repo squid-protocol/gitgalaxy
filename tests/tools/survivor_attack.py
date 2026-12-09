@@ -148,6 +148,7 @@ def port_fact(text: str, mutant: dict[str, Any]) -> dict[str, str] | None:
         eib_calen_unread,
         caback_noop,
         caback_after_end,
+        caback_commarea_unwritten,
         refusal_text,
         exception_ctor,
     ):
@@ -1255,6 +1256,45 @@ def caback_after_end(
             continue
         return None
     return {"result": "caback-after-end", "fact": "the tail's caBack.run() runs only when the task has not ended, and every Goback follows a RETURN or a successful XCTL (each ends the task) or the never-entered PERFORM tail: the guard is always false, the deleted call is never seen"}  # fmt: skip
+
+
+_DFHCA_FIELD = re.compile(r"^\s*private final Field (\w+) = Field\.\w+\(s_DFHCOMMAREA\b")
+_DFHCA_PLUMB = re.compile(
+    r"in_\w+\(\w+, s_DFHCOMMAREA, 0\)|fill_\w+\(\w+, s_DFHCOMMAREA, 0\)"
+    r"|DetCics\.(?:loadCommarea|restoreCommarea)\(s_DFHCOMMAREA, "
+    r"|s_DFHCOMMAREA\.bytes\.length|s_DFHCOMMAREA\.bytes = java\.util\.Arrays\.copyOf\(caWhole, calen\)"
+    r"|= s_DFHCOMMAREA\.bytes;|s_DFHCOMMAREA\.beyond (?:= null|!= null)"
+    r"|System\.arraycopy\(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA\.bytes, 0, IMAGE_s_DFHCOMMAREA\.length\)"
+    r"|System\.arraycopy\(s_DFHCOMMAREA\.(?:bytes|beyond), 0, raw, "
+    r"|IMAGE_s_DFHCOMMAREA|Storage s_DFHCOMMAREA = new Storage\("
+)
+
+
+def caback_commarea_unwritten(
+    text: str, spans: dict[str, list[tuple[int, int]]], mutant: dict[str, Any]
+) -> dict[str, str] | None:
+    """`caBack.run();` deleted in a port whose LINKAGE area (`s_DFHCOMMAREA`) the program never writes: the hand-back
+    copies the area back to the caller's, so with the area unchanged it hands back the bytes the caller passed. Withheld
+    unless every use of `s_DFHCOMMAREA` is the loading / restoring plumbing or a Field declared over it, and every
+    such Field appears only as the SOURCE (first argument) of a `Cobol.move(`; any other use, in any form, is a write."""
+    if not _CABACK_RUN.match(mutant.get("before") or "") or not (mutant.get("after") or "").strip().startswith("/*"):
+        return None
+    lines = text.splitlines()
+    names = [m.group(1) for m in (_DFHCA_FIELD.match(ln) for ln in lines) if m]
+    if not names or "s_DFHCOMMAREA" not in text:
+        return None
+    for ln in lines:
+        if "s_DFHCOMMAREA" in _DFHCA_PLUMB.sub("", ln) and not _DFHCA_FIELD.match(ln):
+            return None
+    for name in names:
+        for ln in lines:
+            if _DFHCA_FIELD.match(ln):
+                continue
+            for m in re.finditer(rf"\b{re.escape(name)}\b", ln):
+                src = re.compile(rf"Cobol\.move\({re.escape(name)}(?:\.ref\([^;]*?\))?, (?!{re.escape(name)}\b)")
+                if m.start() < 11 or not src.match(ln, m.start() - 11):
+                    return None
+    return {"result": "caback-commarea-unwritten", "fact": "the program never writes its LINKAGE area (every use of it is the loading plumbing or a Cobol.move source), so caBack.run() hands back the bytes the caller passed: the deleted call is never seen"}  # fmt: skip
 
 
 # ---- the likeliest wrong verdicts -------------------------------------------------------------------------------

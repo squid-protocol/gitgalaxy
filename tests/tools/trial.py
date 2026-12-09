@@ -806,6 +806,7 @@ def cmd_start(opts: argparse.Namespace) -> int:
     excludes = _parse_pairs(opts.exclude, "--exclude")
     figures = parse_forecast(opts.forecast)  # refused before any scan: no forecast, no trial
     legs = build_legs(opts.leg, opts.model, opts.model_version, opts.max_tokens) if opts.leg else None
+    leg_figures: dict[str, list[int]] = {}
     if legs:
         leg_figures = parse_leg_forecast(opts.leg_forecast, legs)  # refused before any scan, like --forecast
         model_legs = [v for v in legs.values() if v["model"]]

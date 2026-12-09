@@ -860,3 +860,11 @@ no language, 56 of the 57 string probes count a hit (the 57th, `hlasm`, counts 0
 Seven languages outside the masked set still read a quoted value (`html`, `agc_assembly`, `clist`, `m4`, `jcl`, `bms`, `csd`): each
 needs a verified literal shield first (`docs/agents/literal-shield-validation.md`); the test pins that set so a change shows up.
 `nix` has no `fragile_debt` rule. A YAML plain scalar (`x: TODO`) is not a string, so it counts.
+
+### planned_debt across every string-masked language (#9640, 2026-12-09)
+
+`tests/test_string_mask_planned_debt_9640.py` pins `planned_debt` (TODO and similar markers) the same way as `fragile_debt`: all 57 languages in
+`STRING_MASKED_LANGS` that carry a `planned_debt` rule get one string-literal probe (counts 0) and one comment probe (counts at least 1).
+With masking switched off in the check, 56 of the 57 string probes count a hit (`hlasm` counts 0 even unmasked, so its pin only guards against a new hit).
+Eight languages outside the masked set still read a quoted value (`html`, `agc_assembly`, `clist`, `m4`, `jcl`, `bms`, `csd`, `easytrieve`); the test pins
+that set. `nix` has no `planned_debt` rule.

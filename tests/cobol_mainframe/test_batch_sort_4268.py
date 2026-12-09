@@ -12,7 +12,9 @@ FILE = "jcl/SRT.jcl"
 DATASETS = [{"dd": "SORTIN", "dsn": "APP.IN"}, {"dd": "SORTOUT", "dsn": "APP.OUT"}]  # no DCB stated
 
 
-def _forge(program: str, decks: dict[str, str], dds: list[dict] | None = None) -> BatchForge:
+def _forge(
+    program: str, decks: dict[str, str], dds: list[dict] | None = None, members: dict[str, str] | None = None
+) -> BatchForge:
     steps = [
         {"step": "RUN", "ordinal": 1, "line": 2, "program": "POSTIT"},
         {"step": "SRT", "ordinal": 2, "line": 4, "program": program},
@@ -25,7 +27,9 @@ def _forge(program: str, decks: dict[str, str], dds: list[dict] | None = None) -
         },
     }
     skeletons = {"POSTIT": {"program": {"program_ids": ["POSTIT"], "file": "cbl/POSTIT.cbl"}}}
-    return BatchForge(skeletons, {"sections": sections}, "com.gitgalaxy", load_target(None))
+    return BatchForge(
+        skeletons, {"sections": sections, "control_members": members or {}}, "com.gitgalaxy", load_target(None)
+    )
 
 
 def _line(forge: BatchForge) -> str:

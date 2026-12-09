@@ -1,5 +1,5 @@
 {
- "commit": "ebce6827e",
+ "commit": "9d3850fbb",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,15 +1122,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T12:15:48Z",
+  "as_of": "2026-12-09T12:26:51Z",
   "core": {
-   "closed": 277,
-   "open": 13,
-   "total": 290
+   "closed": 279,
+   "open": 12,
+   "total": 291
   },
   "core_last_window": {
-   "closed": 9,
-   "net_closed": 1,
+   "closed": 11,
+   "net_closed": 3,
    "opened": 8
   },
   "core_milestone": {
@@ -1146,7 +1146,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "91 days",
+  "eta": "28 days",
   "frontier": {
    "closed": 155,
    "found_last_window": 19,
@@ -1384,16 +1384,16 @@
     "total": 13
    },
    {
-    "closed": 33,
+    "closed": 34,
     "number": 34,
-    "open": 2,
+    "open": 1,
     "title": "Blind Playthrough 1 \ud83d\ude48 \u2014 example-health-apis",
     "total": 35
    },
    {
-    "closed": 17,
+    "closed": 18,
     "number": 35,
-    "open": 3,
+    "open": 2,
     "title": "Survival Mode \ud83e\udddf \u2014 L5 Mutation Survivors",
     "total": 20
    },

@@ -1,5 +1,5 @@
 {
- "commit": "f6accaf91",
+ "commit": "40f1307b0",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T03:46:04Z",
+  "as_of": "2026-12-09T03:56:43Z",
   "core": {
    "closed": 276,
    "open": 14,
@@ -1621,8 +1621,8 @@
      ],
      "jobs": 55,
      "levels": {
-      "S0": 4,
-      "S1": 12,
+      "S0": 3,
+      "S1": 13,
       "S2": 21,
       "S3": null,
       "S4": null
@@ -1645,13 +1645,13 @@
        "ftp": 1,
        "ims-utility": 1,
        "runner": 2,
-       "utility": 3
+       "utility": 2
       },
       "jobs": 55,
-      "no_hole": 41,
+      "no_hole": 42,
       "not_measured": 0,
       "tested": 55,
-      "wired_both": 41
+      "wired_both": 42
      },
      "s2_without_s1": [],
      "wired_jobs": [
@@ -1678,6 +1678,7 @@
       "MNTTRDB2",
       "OPENFIL",
       "POSTTRAN",
+      "PRTCATBL",
       "READACCT",
       "READCARD",
       "READCUST",

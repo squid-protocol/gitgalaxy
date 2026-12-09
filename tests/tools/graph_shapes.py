@@ -72,6 +72,7 @@ LANG_CODES = {
     "fsharp": "FS",
     "r": "R",
     "groovy": "GV",
+    "matlab": "MAT",
     "crystal": "CR",
 }
 KINDS = {"import": "IMP", "call": "CALL"}

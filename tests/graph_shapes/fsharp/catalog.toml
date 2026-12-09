@@ -1,0 +1,350 @@
+# F# import and call shapes (#10127). Every source here is ours.
+# `status` is what the engine draws today, checked by graph_shapes.py; a gap names its `observed` edges.
+
+[[case]]
+id = "IMP-FS-001"
+kind = "import"
+title = "open a module of the same project"
+shape = "import:open"
+status = "supported"
+expect = ["app.fs -> util.fs"]
+[case.files]
+"app.fs" = '''
+module App
+open Util
+'''
+"util.fs" = '''
+module Util
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-FS-002"
+kind = "import"
+title = "open a dotted namespace"
+shape = "import:open"
+status = "supported"
+expect = ["app.fs -> Lib/Util.fs"]
+[case.files]
+"app.fs" = '''
+module App
+open Lib.Util
+'''
+"Lib/Util.fs" = '''
+module Lib.Util
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-FS-003"
+kind = "import"
+title = "open type"
+shape = "import:open+type"
+status = "supported"
+expect = ["app.fs -> Lib.fs"]
+[case.files]
+"app.fs" = '''
+module App
+open type Lib.Util
+'''
+"Lib.fs" = '''
+module Lib
+type Util() =
+    static member Helper x = x
+'''
+
+[[case]]
+id = "IMP-FS-004"
+kind = "import"
+title = "open inside a nested module"
+shape = "import:open+in-module"
+status = "supported"
+expect = ["app.fs -> util.fs"]
+[case.files]
+"app.fs" = '''
+module App
+module M =
+    open Util
+    let run () = helper 1
+'''
+"util.fs" = '''
+module Util
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-FS-005"
+kind = "import"
+title = "open under a namespace"
+shape = "import:open+in-namespace"
+status = "supported"
+expect = ["app.fs -> util.fs"]
+[case.files]
+"app.fs" = '''
+namespace App
+open Util
+'''
+"util.fs" = '''
+module Util
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-FS-006"
+kind = "import"
+title = "open written inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.fs" = '''
+module App
+let s = "open Util"
+'''
+"util.fs" = '''
+module Util
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-FS-007"
+kind = "import"
+title = "open written in comments"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.fs" = '''
+module App
+// open Util
+(* open Util *)
+let x = 1
+'''
+"util.fs" = '''
+module Util
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-FS-008"
+kind = "import"
+title = "a value whose name holds open"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.fs" = '''
+module App
+let opened = 1
+let reopen = opened
+'''
+"util.fs" = '''
+module Util
+let helper x = x
+'''
+
+[[case]]
+id = "CALL-FS-001"
+kind = "call"
+title = "call a function of the same file"
+shape = "call:name"
+status = "supported"
+expect = ["app.fs:main -> app.fs:helper"]
+[case.files]
+"app.fs" = '''
+module App
+let helper x = x
+let main () = helper 1
+'''
+
+[[case]]
+id = "CALL-FS-002"
+kind = "call"
+title = "call a function of an opened module"
+shape = "call:name"
+status = "supported"
+expect = ["app.fs:main -> util.fs:helper"]
+[case.files]
+"app.fs" = '''
+module App
+open Util
+let main () = helper 1
+'''
+"util.fs" = '''
+module Util
+let helper x = x
+'''
+
+[[case]]
+id = "CALL-FS-003"
+kind = "call"
+title = "module-qualified call"
+shape = "call:qualified"
+status = "gap"
+issue = 10127
+expect = ["app.fs:main -> util.fs:helper"]
+observed = []
+[case.files]
+"app.fs" = '''
+module App
+let main () = Util.helper 1
+'''
+"util.fs" = '''
+module Util
+let helper x = x
+'''
+
+[[case]]
+id = "CALL-FS-004"
+kind = "call"
+title = "curried call with two arguments"
+shape = "call:name"
+status = "supported"
+expect = ["app.fs:main -> app.fs:add"]
+[case.files]
+"app.fs" = '''
+module App
+let add a b = a + b
+let main () = add 1 2
+'''
+
+[[case]]
+id = "CALL-FS-005"
+kind = "call"
+title = "forward pipe into a function"
+shape = "call:pipe+forward"
+status = "supported"
+expect = ["app.fs:main -> app.fs:helper"]
+[case.files]
+"app.fs" = '''
+module App
+let helper x = x
+let main () = 1 |> helper
+'''
+
+[[case]]
+id = "CALL-FS-006"
+kind = "call"
+title = "backward pipe into a function"
+shape = "call:pipe+backward"
+status = "supported"
+expect = ["app.fs:main -> app.fs:helper"]
+[case.files]
+"app.fs" = '''
+module App
+let helper x = x
+let main () = helper <| 1
+'''
+
+[[case]]
+id = "CALL-FS-007"
+kind = "call"
+title = "call inside a lambda"
+shape = "call:name+in-lambda"
+status = "gap"
+issue = 10127
+expect = ["app.fs:main -> app.fs:helper"]
+observed = []
+[case.files]
+"app.fs" = '''
+module App
+let helper x = x
+let main xs = List.map (fun v -> helper v) xs
+'''
+
+[[case]]
+id = "CALL-FS-008"
+kind = "call"
+title = "call with the arguments on the next line"
+shape = "call:name+multiline"
+status = "gap"
+issue = 10127
+expect = ["app.fs:main -> app.fs:helper"]
+observed = []
+[case.files]
+"app.fs" = '''
+module App
+let helper x = x
+let main () =
+    helper
+        1
+'''
+
+[[case]]
+id = "CALL-FS-009"
+kind = "call"
+title = "method call on a value"
+shape = "call:qualified"
+status = "gap"
+issue = 10127
+expect = ["app.fs:main -> app.fs:Run"]
+observed = []
+[case.files]
+"app.fs" = '''
+module App
+type T() =
+    member this.Run() = 1
+let main (t: T) = t.Run()
+'''
+
+[[case]]
+id = "CALL-FS-010"
+kind = "call"
+title = "construct with new"
+shape = "call:new"
+status = "gap"
+issue = 10127
+expect = ["app.fs:main -> app.fs:T"]
+observed = []
+[case.files]
+"app.fs" = '''
+module App
+type T() =
+    member this.Run() = 1
+let main () = new T()
+'''
+
+[[case]]
+id = "CALL-FS-011"
+kind = "call"
+title = "call written inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.fs" = '''
+module App
+let helper x = x
+let s = "helper 1"
+'''
+
+[[case]]
+id = "CALL-FS-012"
+kind = "call"
+title = "call written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.fs" = '''
+module App
+let helper x = x
+// helper 1
+(* helper 2 *)
+let y = 1
+'''
+
+[[case]]
+id = "CALL-FS-013"
+kind = "call"
+title = "a value whose name holds a function name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.fs" = '''
+module App
+let helper x = x
+let helpers = 1
+let z = helpers
+'''

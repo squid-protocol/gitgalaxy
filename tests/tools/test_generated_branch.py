@@ -106,6 +106,7 @@ def test_publish_refuses_a_missing_file(remote_and_clone):
 # copy: new bot output goes to `generated` through tests/tools/generated_branch.py.
 STILL_COMMITS_TO_MAIN = {
     "evidence-refresh.yml",  # evidence records + det-sweep ledger: inputs of human approval, must be on main (its report is MOVED)
+    "family-validity-refresh.yml",  # #8863 planted + SOP-001 decoy rows: every PR's regression gate reads them, must be on main
     "release-crucible-archive.yml",  # opens its PR in language-crucible, not in this repo
 }
 

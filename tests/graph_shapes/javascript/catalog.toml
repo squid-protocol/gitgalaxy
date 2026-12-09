@@ -1895,3 +1895,58 @@ expect = ["app.js:<module> -> helpers.js:tag", "app.js:main -> helpers.js:tag [d
 [case.files]
 "app.js" = "import { tag, run } from './helpers';\nexport class A {\n  @tag() main = () => {\n    run();\n  };\n}\n"
 "helpers.js" = "export function tag() {\n  return (target) => target;\n}\nexport function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-050"
+kind = "import"
+title = "dynamic import with a magic comment"
+shape = "import:dynamic+comment+relative"
+status = "supported"
+expect = ["app.js -> helpers.js"]
+[case.files]
+"app.js" = "const m = import(/* webpackChunkName: \"h\" */ './helpers');\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-051"
+kind = "import"
+title = "require with a comment before the specifier"
+shape = "import:require+comment+relative"
+status = "supported"
+expect = ["app.js -> helpers.js"]
+[case.files]
+"app.js" = "const h = require(/* c */ './helpers');\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-052"
+kind = "import"
+title = "optional module.require"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js -> helpers.js"]
+[case.files]
+"app.js" = "const h = module?.require('./helpers');\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-053"
+kind = "import"
+title = "require.main.require"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js -> helpers.js"]
+[case.files]
+"app.js" = "const h = require.main.require('./helpers');\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-054"
+kind = "import"
+title = "user member require with a comment"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const r = loader.require(/* c */ './helpers');\n"
+"helpers.js" = "export function run() {\n  return 1;\n}\n"

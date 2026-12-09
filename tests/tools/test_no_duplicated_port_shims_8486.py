@@ -65,6 +65,8 @@ ALLOWED_COMMITTED_DUPLICATES: frozenset[tuple[str, str]] = frozenset({
     ("readCxacaix", "2346fd398675"),
     ("readUsrsec", "0f454e8a5a5c"),
     ("handleTransaction", "b40ee02b15b1"),  # the lowered-DFSORT ports (#8884: a third)
+    ("perform", "3b19c0edb451"),  # the lowered-DFSORT ports with an OUTREC build (#10497: PRTCATBL, a third)
+    ("run", "3b5bdafc5590"),  # same
 })
 
 _SAMPLE_STUB = """package com.example.service;

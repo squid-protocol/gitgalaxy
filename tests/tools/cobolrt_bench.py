@@ -143,6 +143,92 @@ public final class CobolrtBench {
         });
     }
 
+    public static void runTelemetryBench(int iters) {
+        Charset ebcdic = Cobol.recordCharset(Charset.forName("IBM037"));
+        Storage sPack = new Storage(6);
+        Field fPack = Field.packed(sPack, 0, 11, 2, true);
+        Cobol.store(fPack, new BigDecimal("12345.67"), false, ebcdic);
+
+        Storage sZonedE = new Storage(11);
+        Field fZonedE = Field.zoned(sZonedE, 0, 11, 2, true, false, false);
+        Cobol.store(fZonedE, new BigDecimal("12345.67"), false, ebcdic);
+
+        Storage sBin = new Storage(4);
+        Field fBin = Field.binary(sBin, 0, 9, 0, true, false);
+        Cobol.store(fBin, new BigDecimal("12345"), false, ebcdic);
+
+        Storage sA = new Storage(8);
+        Field fA = Field.alphanumeric(sA, 0, 8, false);
+        Cobol.move("ABCDEF01", fA, ebcdic);
+        Storage sB = new Storage(8);
+        Field fB = Field.alphanumeric(sB, 0, 8, false);
+        Cobol.move("ABCDEF02", fB, ebcdic);
+
+        BigDecimal delta = new BigDecimal("1.05");
+        BigDecimal deltaInt = new BigDecimal("1");
+        int warmup = Math.min(20_000, Math.max(1_000, iters / 10));
+
+        String[] names = {"packed_add_store", "zoned_ebcdic_add_store", "binary_add_store", "compare_alnum"};
+        BenchOp[] ops = {
+            n -> {
+                long acc = 0;
+                for (int i = 0; i < n; i++) {
+                    BigDecimal v = Cobol.num(fPack, ebcdic);
+                    BigDecimal r = Cobol.add(v, delta);
+                    Cobol.store(fPack, r, false, ebcdic);
+                    acc += sPack.bytes[5] & 0xFF;
+                }
+                return acc;
+            },
+            n -> {
+                long acc = 0;
+                for (int i = 0; i < n; i++) {
+                    BigDecimal v = Cobol.num(fZonedE, ebcdic);
+                    BigDecimal r = Cobol.add(v, delta);
+                    Cobol.store(fZonedE, r, false, ebcdic);
+                    acc += sZonedE.bytes[10] & 0xFF;
+                }
+                return acc;
+            },
+            n -> {
+                long acc = 0;
+                for (int i = 0; i < n; i++) {
+                    BigDecimal v = Cobol.num(fBin, ebcdic);
+                    BigDecimal r = Cobol.add(v, deltaInt);
+                    Cobol.store(fBin, r, false, ebcdic);
+                    acc += sBin.bytes[3] & 0xFF;
+                }
+                return acc;
+            },
+            n -> {
+                long acc = 0;
+                for (int i = 0; i < n; i++) {
+                    acc += Cobol.compare(fA, fB, ebcdic);
+                }
+                return acc;
+            }
+        };
+
+        boolean prev = RuleTelemetry.swapEnabled(false);
+        try {
+            for (int i = 0; i < names.length; i++) {
+                RuleTelemetry.swapEnabled(false);
+                RuleTelemetry.reset();
+                double offNs = measureNsPerOp(names[i] + "[off]", warmup, iters, 3, ops[i]);
+                RuleTelemetry.swapEnabled(true);
+                RuleTelemetry.reset();
+                double onNs = measureNsPerOp(names[i] + "[on]", warmup, iters, 3, ops[i]);
+                double deltaNs = onNs - offNs;
+                double pct = offNs > 0 ? (deltaNs / offNs) * 100.0 : 0.0;
+                System.out.printf("TELEMETRY_OVERHEAD %-24s off=%7.1f ns/op  on=%7.1f ns/op  delta=%+6.1f ns/op (%+5.1f%%)%n",
+                        names[i], offNs, onNs, deltaNs, pct);
+            }
+        } finally {
+            RuleTelemetry.swapEnabled(prev);
+            RuleTelemetry.reset();
+        }
+    }
+
     private static int refCompareFields(Field a, Field b, Charset cs) {
         byte[] ab = a.raw();
         byte[] bb = b.raw();
@@ -872,6 +958,9 @@ public final class CobolrtBench {
         if ("profile".equals(mode)) {
             runProfileBench(iters);
         }
+        if ("telemetry".equals(mode)) {
+            runTelemetryBench(iters);
+        }
     }
 }
 """
@@ -916,7 +1005,7 @@ def run(mode: str = "both", iters: int = 200_000, fuzz: int = 5_000) -> subproce
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="CPU-time benchmark and A/B parity harness for cobolrt")
-    ap.add_argument("--mode", choices=("parity", "bench", "compare", "batch", "profile", "both"), default="both")
+    ap.add_argument("--mode", choices=("parity", "bench", "compare", "batch", "profile", "telemetry", "both"), default="both")
     ap.add_argument("--iters", type=int, default=200_000)
     ap.add_argument("--fuzz", type=int, default=5_000)
     args = ap.parse_args(argv)

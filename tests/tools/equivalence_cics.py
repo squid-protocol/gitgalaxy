@@ -3536,9 +3536,26 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
             String why = "handleLink of " + p + " takes a " + type.getName() + ", the LINK passed a "
                     + ca.getClass().getName();
             try {
-                Method to = ca.getClass().getMethod("toCommarea");
                 Method from = type.getMethod("fromCommarea", byte[].class);
-                if (to.getReturnType() != byte[].class || !java.lang.reflect.Modifier.isStatic(from.getModifiers())) {
+                if (!java.lang.reflect.Modifier.isStatic(from.getModifiers())) {
+                    throw new FacadeRefused(why + " (no layout converts one into the other)");
+                }
+                if (ca instanceof byte[] || ca instanceof String) {
+                    // #10645: a COMMAREA is bytes in CICS: a raw byte[] is the target's layout as it is, a String is
+                    // those bytes in the port's page. Read through the target's DTO like any other area; a length
+                    // that does not fill its record is refused by fromCommarea, never padded or guessed
+                    byte[] raw;
+                    if (ca instanceof byte[] b) {
+                        raw = b;
+                    } else {
+                        java.nio.charset.Charset page = (java.nio.charset.Charset)
+                                Class.forName("__PKG__.entity.vsam.CobolRecords").getMethod("charset").invoke(null);
+                        raw = ((String) ca).getBytes(page);
+                    }
+                    return from.invoke(null, (Object) raw);
+                }
+                Method to = ca.getClass().getMethod("toCommarea");
+                if (to.getReturnType() != byte[].class) {
                     throw new FacadeRefused(why + " (no layout converts one into the other)");
                 }
                 return from.invoke(null, (Object) to.invoke(ca));
@@ -3546,7 +3563,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
                 throw new FacadeRefused(why + " (no layout converts one into the other)");
             } catch (java.lang.reflect.InvocationTargetException e) {
                 throw new FacadeRefused(why + ": " + e.getCause());
-            } catch (IllegalAccessException e) {
+            } catch (IllegalAccessException | ClassNotFoundException e) {
                 throw new FacadeRefused(why + ": " + e);
             }
         }

@@ -857,7 +857,17 @@ def liftable(records: list, excluded: set[str], rc: L.Item) -> dict[int, str]:
 
 
 _RUNTIME_CALL_RE = re.compile(r"\b(?:Cobol|Funcs|DetCics|DetSql|DetDli)\.[A-Za-z_]\w*\s*\(")
-_METHOD_START_RE = re.compile(r"^    (?:public|private|protected)\s+.*\(.*\)\s*(?:throws\s+[^{]+)?\{$")
+
+
+def _is_method_start(line: str) -> bool:
+    """Linear-time check for a top-level class method header in generated Java (avoids regex backtracking)."""
+    if not line.startswith(("    public ", "    private ", "    protected ")) or not line.endswith("{"):
+        return False
+    open_p = line.find("(")
+    if open_p < 0:
+        return False
+    close_p = line.rfind(")")
+    return close_p > open_p
 
 
 def compute_readability(java: str, statements: int, lifted_by_kind: dict[str, int]) -> dict[str, Any]:
@@ -876,7 +886,7 @@ def compute_readability(java: str, statements: int, lifted_by_kind: dict[str, in
             fields_byte_backed += 1
         runtime_calls += len(_RUNTIME_CALL_RE.findall(line))
         if not in_method:
-            if _METHOD_START_RE.match(line):
+            if _is_method_start(line):
                 in_method = True
                 depth = line.count("{") - line.count("}")
                 method_lines = 1

@@ -175,9 +175,10 @@ def test_generated_java_compiles_with_javac(tmp_path: Path) -> None:
     out_dir.mkdir()
     java_files = [str(p) for p in src_root.rglob("*.java")]
     proc = subprocess.run(
-        ["javac", "-d", str(out_dir), *java_files],
+        ["javac", "-encoding", "UTF-8", "-d", str(out_dir), *java_files],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     assert proc.returncode == 0, f"javac failed:\n{proc.stderr}"

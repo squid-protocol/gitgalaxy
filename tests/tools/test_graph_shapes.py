@@ -13,6 +13,7 @@ import graph_shape_miner as miner  # noqa: E402
 import graph_shapes as gs  # noqa: E402
 
 LANGS = sorted(gs.LANG_CODES)
+CALLLESS = {"hcl"}  # the engine reads no calls in these languages, so only imports have decoys
 TAGGED = [
     lang for lang in LANGS if lang in miner.TAGS_QUERIES
 ]  # Scheme has no tags.scm; C's tags.scm names definitions only
@@ -51,7 +52,8 @@ def test_shape(lang, case, edges):
 @pytest.mark.parametrize("lang", LANGS)
 def test_every_decoy_kind_guards_both_edge_kinds(lang):
     guarded = {(c["kind"], c["decoy"]) for c in CATALOGS[lang] if c.get("decoy")}
-    assert guarded == {(kind, decoy) for kind in gs.KINDS for decoy in gs.DECOYS}
+    kinds = ("import",) if lang in CALLLESS else tuple(gs.KINDS)
+    assert guarded == {(kind, decoy) for kind in kinds for decoy in gs.DECOYS}
 
 
 def _entry(**changes):
@@ -1695,6 +1697,49 @@ def test_ada_a_with_that_is_no_context_clause_has_no_import_shape():
     assert [k for k in _ada_keys(source) if k.startswith("import:")] == []
 
 
+def _hcl_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.hcl_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_hcl_module_source_forms_have_their_own_shapes():
+    source = (
+        b'module "a" {\n  source = "./a"\n}\nmodule "b" {\n  source = "../b"\n}\nmodule "c" {\n  source = "."\n}\n'
+        b'module "d" {\n  source = "ns/name/aws"\n}\nmodule "e" {\n  source = "git::https://x.io/e.git"\n}\n'
+        b'module "f" {\n  source = "github.com/o/f"\n}\nmodule "g" {\n  source = "https://x.io/g.zip"\n}\n'
+    )
+    assert _hcl_keys(source) == [
+        "import:module+local",
+        "import:module+parent",
+        "import:module+dot",
+        "import:module+registry",
+        "import:module+git",
+        "import:module+host",
+        "import:module+url",
+    ]
+
+
+def test_hcl_where_source_stands_and_an_interpolation_have_their_own_shapes():
+    source = (
+        b'module "a" {\n  count = 1\n  source = "./a"\n}\n'
+        b'module "b" {\n  providers = { aws = aws.e }\n  source = "./b"\n}\n'
+        b'module "c" {\n  source = "${path.module}/c"\n}\n'
+    )
+    assert _hcl_keys(source) == [
+        "import:module+after-attrs+local",
+        "import:module+after-nested+local",
+        "import:module+interpolated",
+    ]
+
+
+def test_hcl_text_that_only_looks_like_a_module_call_has_no_shape():
+    source = (
+        b'# module "a" {\n#   source = "./a"\n# }\nresource "r" "n" {\n  source = "./b"\n  module "c" {\n    source = "./c"\n  }\n}\n'
+        b'module "d" {\n  version = "1"\n}\nvariable "v" {\n  default = "module \\"e\\" { source = \\"./e\\" }"\n}\nmodule = 1\n'
+    )
+    assert _hcl_keys(source) == []
+
+
 def _nim_keys(source):
     pytest.importorskip("tree_sitter_language_pack")
     return [s.key for s in sorted(miner.nim_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
@@ -1802,6 +1847,7 @@ def test_crystal_load_words_that_load_nothing_have_no_import_shape():
 
 
 CALL_FIXTURES = {
+    "hcl": b'module "a" {\n  source = "./a"\n}\n',  # no calls: the source of a module block stands in
     "nim": b"proc r() =\n  a(1)\n  b.c(2)\n  d 3\n  g(1).h(2)\n  i(\n    5)\n",
     "ada": b"package body P is\n  procedure R is\n  begin\n    A;\n    B (1);\n    Q.C;\n    X := E (3) + Q.F (4);\n    G (1,\n      2);\n  end R;\nend P;\n",
     "matlab": b"function f(o)\n  a(1);\n  o.b(2);\n  p.q.c(3);\n  d(1).e(2);\n  g = @(t) h(t);\n  j(1, ...\n    2);\nend\n",
@@ -1925,6 +1971,12 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "hcl": (
+        b'module "a" {\n  source = "./a"\n}\nmodule "b" {\n  source = "../b"\n}\nmodule "c" {\n  source = "."\n}\n'
+        b'module "d" {\n  source = "ns/d/aws"\n}\nmodule "e" {\n  source = "git::https://x.io/e.git"\n}\n'
+        b'module "f" {\n  source = "github.com/o/f"\n}\nmodule "g" {\n  source = "https://x.io/g.zip"\n}\n'
+        b'module "h" {\n  count = 1\n  source = "./h"\n}\nmodule "i" {\n  source = "${path.module}/i"\n}\n'
+    ),
     "nim": (
         b'import a\nimport b, c\nimport d/e\nimport f/[g, h]\nimport ./i\nimport "j"\nimport k as l\n'
         b"import m except n\nfrom o import p\nfrom q/r import s, t\ninclude u\nexport v\n# import w\n"
@@ -2208,6 +2260,12 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "with/aspect_specification",
             "an aspect specification: no unit is loaded",
         ),
+        (
+            "hcl",
+            b'module "m" {\n  version = "1"\n}\n',
+            "module/block",
+            "a module block with no `source`: nothing is named",
+        ),
         ("nim", b"import\n", "import/ERROR", "the grammar did not parse the statement: no module is named"),
         ("matlab", b"import\n", "import/command", "no operand: no class or package is named"),
         ("crystal", b"require = 1\n", "require/ERROR", "`require` is a name here, not a statement"),
@@ -2308,6 +2366,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("hcl", b'# module "a" {\n#   source = "./a"\n# }\ns = "module"\nmodulex = 1\n'),
         ("nim", b'# import a\n#[ include b ]#\nlet s = "from c import d"\nlet importer = 1\nexport e\n'),
         ("ada", b'-- with A;\npackage P is\n  S : constant String := "with B;";\n  Without : Integer;\nend P;\n'),
         ("matlab", b"% import a.B\ns = 'import c.D';\nimporter = 1;\nimport_all(1);\nx = @import;\n"),

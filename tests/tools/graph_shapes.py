@@ -74,6 +74,7 @@ LANG_CODES = {
     "groovy": "GV",
     "matlab": "MAT",
     "ada": "ADA",
+    "hcl": "HCL",
     "nim": "NIM",
     "crystal": "CR",
 }

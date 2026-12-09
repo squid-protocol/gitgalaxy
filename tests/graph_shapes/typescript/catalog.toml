@@ -185,10 +185,8 @@ id = "IMP-TS-017"
 kind = "import"
 title = "specifier of a declaration file"
 shape = "import:static+named+relative+type"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.ts -> types.d.ts"]
-observed = []
 [case.files]
 "app.ts" = "import type { Shape } from './types';\n"
 "types.d.ts" = "export interface Shape {\n  n: number;\n}\n"
@@ -209,10 +207,8 @@ id = "IMP-TS-019"
 kind = "import"
 title = "tsconfig paths alias"
 shape = "import:static+named+package"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.ts -> src/lib/helpers.ts"]
-observed = []
 [case.files]
 "app.ts" = "import { run } from '@lib/helpers';\n"
 "tsconfig.json" = "{\n  \"compilerOptions\": {\n    \"baseUrl\": \".\",\n    \"paths\": { \"@lib/*\": [\"src/lib/*\"] }\n  }\n}\n"

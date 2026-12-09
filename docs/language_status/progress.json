@@ -1,5 +1,5 @@
 {
- "commit": "b0726cdb8",
+ "commit": "848231fa6",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T22:38:30Z",
+  "as_of": "2026-12-09T22:44:36Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1148,9 +1148,9 @@
   },
   "eta": "28 days",
   "frontier": {
-   "closed": 159,
+   "closed": 160,
    "found_last_window": 8,
-   "open": 77,
+   "open": 76,
    "total": 236
   },
   "frontier_milestone": {
@@ -1479,7 +1479,7 @@
     "total": 153
    },
    "cobol": {
-    "closed": 152,
+    "closed": 153,
     "total": 161
    }
   },

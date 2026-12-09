@@ -4505,6 +4505,188 @@ def fsharp_shapes(source: bytes) -> list[Shape]:
     return shapes
 
 
+# ------------------------------------------------------------------------------------------------ r
+
+_R_LOADS = frozenset({"library", "require", "requireNamespace", "loadNamespace", "source"})
+_R_QUOTERS = frozenset({"quote", "expression", "substitute"})  # code held as data, not run
+_R_ASSIGNS = frozenset({"<-", "<<-", "=", "->", "->>"})
+_R_PIPES = frozenset({"|>", "%>%", "%<>%", "%T>%", "%!>%"})
+
+
+def _r_name(node: Any) -> str:
+    return _text(node).strip("`")
+
+
+def _r_function(call: Any) -> Any:
+    return call.child_by_field_name("function")
+
+
+def _r_load_word(call: Any) -> tuple[str, bool] | None:
+    """(load word, written `pkg::word`) when a call is a package or file load, else None."""
+    callee = _r_function(call)
+    if callee is None:
+        return None
+    if callee.type == "identifier" and _text(callee) in _R_LOADS:
+        return _text(callee), False
+    if callee.type == "namespace_operator":
+        rhs = callee.child_by_field_name("rhs")
+        if rhs is not None and rhs.type == "identifier" and _text(rhs) in _R_LOADS:
+            return _text(rhs), True
+    return None
+
+
+def _r_operand(call: Any, word: str) -> tuple[Any, set[str]]:
+    """(the node naming the package or file, the argument names present) of a load call."""
+    arguments = call.child_by_field_name("arguments")
+    given = [a for a in (arguments.named_children if arguments is not None else []) if a.type == "argument"]
+    named = {_r_name(a.child_by_field_name("name")): a for a in given if a.child_by_field_name("name") is not None}
+    first = "file" if word == "source" else "package"
+    chosen = named.get(first) or next((a for a in given if a.child_by_field_name("name") is None), None)
+    value = chosen.child_by_field_name("value") if chosen is not None else None
+    return value, set(named)
+
+
+def _r_import(call: Any, word: str) -> tuple[set[str], str] | None:
+    """(features, the operand as written) of a load call, or None when it names nothing (`library()`)."""
+    value, named = _r_operand(call, word)
+    if value is None:
+        return None
+    features: set[str] = set()
+    if value.type == "string":
+        token = "".join(_text(c) for c in value.named_children if c.type == "string_content")
+    else:
+        token = _text(value)
+        features.add("bare" if value.type == "identifier" and word in ("library", "require") else "computed")
+    if "character.only" in named:
+        features.add("character-only")
+    if word == "source":
+        features |= {"local", "chdir"} & named
+    return features, token
+
+
+def _r_named_function(function: Any, parent: Any) -> bool:
+    """A `function` written as the value of an assignment names a definition; any other one is a lambda."""
+    if parent is None or parent.type != "binary_operator":
+        return False
+    operator = parent.child_by_field_name("operator")
+    if operator is None or _text(operator) not in _R_ASSIGNS:
+        return False
+    side = "lhs" if _text(operator).startswith("->") else "rhs"
+    return parent.child_by_field_name(side) == function
+
+
+def _r_in_lambda(ancestors: list[Any], node: Any) -> bool:
+    chain = [*ancestors, node]
+    return any(
+        chain[i].type == "function_definition" and not _r_named_function(chain[i], chain[i - 1] if i else None)
+        for i in range(len(chain))
+    )
+
+
+def _r_quoted(ancestors: list[Any]) -> bool:
+    for a in ancestors:
+        if a.type == "call":
+            callee = _r_function(a)
+            if callee is not None and callee.type == "identifier" and _text(callee) in _R_QUOTERS:
+                return True
+    return False
+
+
+def _r_callee(callee: Any) -> tuple[str, str, set[str]]:
+    """(shape head, callee name, features)."""
+    if callee.type == "identifier":
+        return "name", _r_name(callee), set()
+    if callee.type == "string":
+        return "name", "".join(_text(c) for c in callee.named_children if c.type == "string_content"), {"string"}
+    if callee.type == "namespace_operator":
+        rhs = callee.child_by_field_name("rhs")
+        features = {"internal"} if any(c.type == ":::" for c in callee.children) else set()
+        return "qualified", _r_name(rhs) if rhs is not None else _text(callee), features
+    if callee.type == "extract_operator":
+        rhs = callee.child_by_field_name("rhs")
+        features = {"slot"} if any(c.type == "@" for c in callee.children) else set()
+        return "method", _r_name(rhs) if rhs is not None else _text(callee), features
+    return "expression", _text(callee), set()
+
+
+def _r_pipe_target(node: Any) -> Any:
+    """The right-hand operand of a pipe operator, else None."""
+    if node is None or node.type != "binary_operator":
+        return None
+    operator = node.child_by_field_name("operator")
+    return node.child_by_field_name("rhs") if operator is not None and _text(operator) in _R_PIPES else None
+
+
+def r_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "r")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if not node.is_named or node.type in ("comment", "string") or _r_quoted(ancestors):
+            continue
+        line = node.start_point[0] + 1
+        multiline = {"multiline"} if node.start_point[0] != node.end_point[0] else set()
+        parent = ancestors[-1] if ancestors else None
+        if node.type == "call":
+            loaded = _r_load_word(node)
+            found = _r_import(node, loaded[0]) if loaded else None
+            if loaded and found:
+                features, token = found
+                features |= multiline
+                if loaded[1]:
+                    features.add("qualified")
+                if any(a.type == "function_definition" for a in ancestors):
+                    features.add("in-function")
+                if any(a.type == "if_statement" for a in ancestors):
+                    features.add("in-if")
+                if parent is not None and parent.type == "argument":
+                    features.add("in-call")
+                shapes.append(Shape(_key("import", loaded[0], features), import_shape(token), line, anchor=_span(node)))
+                continue
+            head, name, features = _r_callee(_r_function(node))
+            if _r_pipe_target(parent) == node:
+                features.add("piped")
+        elif node.type == "binary_operator":
+            target = _r_pipe_target(node)
+            if target is None or target.type not in ("identifier", "namespace_operator", "extract_operator"):
+                continue  # a call on the right is counted where it is written
+            kind, name, features = _r_callee(target)
+            head = "pipe"
+            if kind != "name":
+                features.add(kind)
+        else:
+            continue
+        if _r_in_lambda(ancestors, node):
+            features.add("in-lambda")
+        shapes.append(
+            Shape(_key("call", head, features | multiline), shape_family(lines[line - 1], name), line, _span(node))
+        )
+    return shapes
+
+
+def _r_called(node: Any, ancestors: list[Any]) -> bool:
+    """Is this load-word leaf the thing a call calls, bare or `pkg::`-qualified?"""
+    callee, above = node, ancestors
+    if above[-1].type == "namespace_operator" and above[-1].child_by_field_name("rhs") == node:
+        callee, above = above[-1], above[:-1]
+    return bool(above) and above[-1].type == "call" and _r_function(above[-1]) == callee
+
+
+def _r_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why an R load word heads no import."""
+    if _r_quoted(ancestors):
+        return "quoted code is data, not run"
+    if not _r_called(node, ancestors):
+        return f"`{word}` is named, not called"
+    at = -2 if ancestors[-1].type == "namespace_operator" else -1
+    if _r_import(ancestors[at], word) is None:
+        return "no operand: no package or file is named"
+    return "UNSEEN"
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -4541,6 +4723,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "julia": ((".jl",), julia_shapes),
     "ocaml": ((".ml", ".mli"), ocaml_shapes),
     "fsharp": ((".fs", ".fsi", ".fsx"), fsharp_shapes),
+    "r": ((".r", ".R"), r_shapes),
 }
 
 
@@ -4682,6 +4865,7 @@ _HEAD_WORDS = {
     "erlang": _ERL_HEAD_WORDS,  # the anonymous keyword leaf: an atom so spelled is named
     "julia": _JL_HEAD_WORDS,  # `@` calls a macro, never heads a decorator
     "fsharp": _FS_HEAD_WORDS,  # the anonymous `open` leaf
+    "r": _R_LOADS,  # `@` is a slot access, never a decorator
     "ocaml": _ML_HEAD_WORDS,  # the anonymous keyword leaf; `@`, `[@` are attributes, never decorators here
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -4752,6 +4936,7 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             "perl",
             "objective-c",
             "julia",
+            "r",
         ):  # Swift: attribute, Perl: sigil, ObjC: `@class`, Julia: a macro call
             found.append((word, node, ancestors))
             continue
@@ -4930,6 +5115,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _ml_reason(node, parent)
     if lang == "fsharp":
         return _fs_reason(node, parent)
+    if lang == "r":
+        return _r_reason(word, node, ancestors)
     if lang == "haskell" and parent.type == "foreign_import":
         return "a foreign import binds a foreign symbol: it loads no module"
     if lang == "shell":
@@ -5035,6 +5222,8 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
                 # Elixir names the callee `target`
                 or (lang == "elixir" and ancestors[-1].child_by_field_name("target") == node)
             )
+            if lang == "r":  # a load word that is only named heads nothing
+                heads = _r_called(node, ancestors)
             around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
             if around:
                 best = min(around, key=lambda a: a[0][1] - a[0][0])

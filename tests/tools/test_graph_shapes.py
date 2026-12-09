@@ -1477,7 +1477,70 @@ def test_fsharp_text_that_only_looks_like_a_call_has_no_shape():
     assert [k for k in _fsharp_keys(source) if not k.startswith("call:expression")] == []
 
 
+def _r_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.r_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_r_import_forms_have_their_own_shapes():
+    source = (
+        b'library(a)\nlibrary("b")\nbase::require(c)\nrequireNamespace("d")\nloadNamespace("e")\n'
+        b'library(f, character.only = TRUE)\nlibrary(package = "g")\nsource("h.R", local = TRUE, chdir = TRUE)\n'
+        b'source(file.path("i", "j.R"))\nlibrary()\n'
+        b"k <- function() {\n  library(l)\n}\nif (!require(m)) stop()\nsuppressMessages(library(n))\n"
+    )
+    assert [k for k in _r_keys(source) if k.startswith("import:")] == [
+        "import:library+bare",
+        "import:library",
+        "import:require+bare+qualified",
+        "import:requireNamespace",
+        "import:loadNamespace",
+        "import:library+bare+character-only",
+        "import:library",
+        "import:source+chdir+local",
+        "import:source+computed",
+        "import:library+bare+in-function",
+        "import:require+bare+in-if",
+        "import:library+bare+in-call",
+    ]
+
+
+def test_r_call_heads_and_the_places_that_hold_them():
+    source = (
+        b'f <- function(x) {\n  a(1)\n  B::c(2)\n  B:::d(3)\n  x$e(4)\n  x@g(5)\n  "h"(6)\n  i(1)(2)\n}\n'
+        b"xs |> j() |> k(1)\nxs %>% l %>% M::n %>% o()\nlapply(xs, function(v) p(v))\nlapply(xs, \\(v) q(v))\n"
+        b"r(\n  1)\n"
+    )
+    assert _r_keys(source) == [
+        "call:name",
+        "call:qualified",
+        "call:qualified+internal",
+        "call:method",
+        "call:method+slot",
+        "call:name+string",
+        "call:name",
+        "call:expression",
+        "call:name+piped",
+        "call:name+piped",
+        "call:pipe",
+        "call:pipe+qualified",
+        "call:name+piped",
+        "call:name",
+        "call:name+in-lambda",
+        "call:name",
+        "call:name+in-lambda",
+        "call:name+multiline",
+    ]
+
+
+def test_r_quoted_code_and_text_that_only_looks_like_a_call_has_no_shape():
+    source = b'quote(a(1))\n# b(2)\nc <- "d(3)"\ne <- function(x) x\nf = g\nlibrary <- 1\nh(source = 2)\n'
+    assert [k for k in _r_keys(source) if k not in ("call:name", "call:name+piped")] == []
+    assert _r_keys(source) == ["call:name", "call:name"]
+
+
 CALL_FIXTURES = {
+    "r": b"f <- function() {\n  a(1)\n  B::c(2)\n  x$d(3)\n  y |> e()\n  library(g)\n  h(\n    4)\n}\n",
     "fsharp": b"let f () =\n  a 1 2\n  B.c 2\n  3 |> d\n  new E(1)\n  g\n    4\n",
     "ocaml": b"let f () =\n  a 1;\n  B.c 2;\n  3 |> d;\n  e ~x:1 2;\n  g\n    4\n",
     "julia": b'a()\nB.c()\nd.(x)\n@e f\nx |> g\nh"s"\n',
@@ -1595,6 +1658,12 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "r": (
+        b'library(a)\nlibrary("b")\nbase::require(c)\nrequireNamespace("d")\nloadNamespace("e")\n'
+        b'source("f.R")\nlibrary(g, character.only = TRUE)\nsource("h.R", local = TRUE)\n'
+        b"k <- function() {\n  library(l)\n}\nif (!require(m)) stop()\nsuppressMessages(library(n))\n"
+        b'# library(o)\ns <- "source(p)"\n'
+    ),
     "fsharp": b'namespace N\nopen A\nopen type B.C\nopen G.H\nopen type I\nopen Z\nmodule M =\n  open D\n  open J\n  open K.L\n// open E\nlet s = "open F"\n',
     "ocaml": (
         b"open A\nopen! B\ninclude C\nlet f () =\n  let open D in\n  d ()\nmodule type S = sig\n  open E\n  include F\nend\n"
@@ -1850,6 +1919,11 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "using/using_statement",
             "a `using` statement or declaration disposes a resource, loads no file",
         ),
+        ("r", b"library <- 1\n", "library/binary_operator", "`library` is named, not called"),
+        ("r", b"f(source = 2)\n", "source/argument", "`source` is named, not called"),
+        ("r", b"x$require\n", "require/extract_operator", "`require` is named, not called"),
+        ("r", b"quote(library(a))\n", "library/call", "quoted code is data, not run"),
+        ("r", b"library()\n", "library/call", "no operand: no package or file is named"),
         ("rust", b"mod inline { fn q() {} }\n", "mod/mod_item", "an inline module loads no file"),
         ("rust", b'extern "C" { fn c(); }\n', "extern/extern_modifier", "`extern` ABI or block loads no crate"),
         ("perl", b"use v5.36;\n", "use/use_version_statement", "a version requirement loads no module"),
@@ -1941,6 +2015,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("r", b'# library(a)\ns <- "source(b)"\nopened <- 1\n'),
         ("fsharp", b'// open A\n(* open B *)\nlet s = "open C"\nlet opened = 1\n'),
         ("ocaml", b'(* open A *)\nlet s = "include B"\nlet o = {|open C|}\nlet opened = 1\n'),
         ("julia", b'# using a\n#= include("b") =#\ns = "import c"\nincluded = my_include(1)\n@using_it x\n'),

@@ -26,6 +26,7 @@ from .._shared_patterns import (
     JS_LLM_VECTOR_STORE,
     commented_keyword_statement,
 )
+from .javascript import _js_calls_out_pre_shield
 
 # #10124: `require` / `import` is the loader only when it is not the tail of another name. A member
 # (`loader.require(`, `a?.require(`, `this.#import(`) or `$require(` is someone's own function. Kept: a
@@ -35,6 +36,20 @@ _LOADER_CALL = (
     r"|(?<=(?<![\w$#.])window\.require)|(?<=(?<![\w$#.])global\.require)|(?<=(?<![\w$#.])globalThis\.require))"
     r"|import(?:(?<![$#.]import)|(?<=\.\.\.import)|(?<=(?<![\w$#.])System\.import)))"
 )
+
+# #10128: `readonly (A | B)[]` is a type modifier before a parenthesized array element type, not a call of `readonly(`.
+# Only that shape (the closing `)` is followed by `[`) after a type position token is blanked: a Vue `readonly(obj)`
+# stays a call. The `of` of a `for ... of (` header is blanked as in javascript.
+_READONLY_TYPE = re.compile(
+    r"((?:[:|&<]|\b(?:as|extends|keyof))[ \t\n]*(?:\([ \t\n]*)*)readonly(?=[ \t\n]*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)[ \t\n]*\[)"
+)
+
+
+def _ts_calls_out_pre_shield(text: str) -> str:
+    """`_calls_out_pre_shield`: blank a type-position `readonly` and a for-of `of`, keeping every length."""
+    text = _js_calls_out_pre_shield(text)
+    return _READONLY_TYPE.sub(lambda m: m.group(1) + " " * 8, text)
+
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -89,6 +104,7 @@ DEFINITION: dict[str, Any] = {
         # #3644: type-argument lists before `(` (`static_cast<int>(`, `new Array<T>()`).
         "calls_out": CALLS_OUT_TYPESCRIPT,
         # #3359 (contract C2): keywords and special forms, never calls
+        "_calls_out_pre_shield": _ts_calls_out_pre_shield,  # #10128
         "_calls_out_ignore": frozenset(
             {
                 "throw",  # #3645: a keyword here; a real function in go/matlab/haskell

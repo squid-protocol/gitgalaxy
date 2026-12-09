@@ -18,7 +18,7 @@
 #   openai     any OpenAI-compatible chat endpoint (vLLM, Ollama, Azure, a gateway): --base-url, --model,
 #              --api-key-env (the NAME of the variable holding the key; the key is never stored,
 #              goes only over https -- or plain http to localhost -- and never follows a redirect)
-#   anthropic  the Anthropic Messages API: --model, --api-key-env
+#   anthropic  the Anthropic Messages API: --model, --api-key-env; --stream (automatic for a long --max-tokens)
 #   command    any CLI that reads the prompt file and prints the answer: --command, with {prompt_file}
 #              and {prompt_dir} placeholders (an in-house model, `agy -p`, `ollama run` ...)
 #   det        no model: the deterministic translator (cobol_to_java/det) writes the port from the COBOL
@@ -228,6 +228,58 @@ def _post(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: i
         return json.loads(resp.read().decode())
 
 
+def _post_stream(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: int) -> dict[str, Any]:
+    """POST with `stream: true` and fold the Server-Sent Events into the one message a plain call returns
+    (content, stop_reason, usage). A long answer (the 64000-token model legs, #10651) needs it: the API
+    refuses a non-streaming request that may run past ten minutes. `timeout` bounds each read, not the whole
+    answer; an `error` event or a stream that ends before `message_stop` raises, never a short answer."""
+    headers = {"Content-Type": "application/json", "Accept": "text/event-stream", **headers}
+    req = urllib.request.Request(  # noqa: S310
+        check_url(url), data=json.dumps({**payload, "stream": True}).encode(), headers=headers
+    )
+    opener = urllib.request.build_opener(_NoRedirect)
+    text: list[str] = []
+    usage: dict[str, Any] = {}
+    stop_reason: str | None = None
+    done = False
+    # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+    with opener.open(req, timeout=timeout) as resp:
+        for raw in resp:
+            line = raw.decode("utf-8", "replace").strip()
+            if not line.startswith("data:"):
+                continue
+            try:
+                ev = json.loads(line[5:].strip())
+            except ValueError:
+                continue
+            kind = ev.get("type")
+            if kind == "message_start":
+                usage.update((ev.get("message") or {}).get("usage") or {})
+            elif kind == "content_block_delta":
+                delta = ev.get("delta") or {}
+                if delta.get("type") == "text_delta":
+                    text.append(delta.get("text", ""))
+            elif kind == "message_delta":
+                stop_reason = (ev.get("delta") or {}).get("stop_reason") or stop_reason
+                usage.update(ev.get("usage") or {})
+            elif kind == "message_stop":
+                done = True
+            elif kind == "error":
+                raise SystemExit(f"the backend stream failed: {json.dumps(ev.get('error'))[:500]}")
+    if not done:
+        raise SystemExit("the backend stream ended before message_stop (a cut connection, not a finished answer)")
+    return {"content": [{"type": "text", "text": "".join(text)}], "stop_reason": stop_reason, "usage": usage}
+
+
+STREAM_ABOVE_TOKENS = 21333  # the API's non-streaming limit: a request that may take over ten minutes must stream
+
+
+def streams(opts: argparse.Namespace) -> bool:
+    """--stream / --no-stream, else automatic: stream when max_tokens could run past the non-streaming limit."""
+    explicit = getattr(opts, "stream", None)
+    return explicit if explicit is not None else opts.max_tokens > STREAM_ABOVE_TOKENS
+
+
 def _key(env: str | None) -> str:
     if not env:
         return ""
@@ -257,7 +309,7 @@ def ask(backend: str, system: str, user: str, opts: argparse.Namespace, work: Pa
     if backend == "anthropic":
         body = {"model": opts.model, "max_tokens": opts.max_tokens, "system": system,
                 "messages": [{"role": "user", "content": user}]}  # fmt: skip
-        out = _post((opts.base_url or "https://api.anthropic.com").rstrip("/") + "/v1/messages", body,
+        out = (_post_stream if streams(opts) else _post)((opts.base_url or "https://api.anthropic.com").rstrip("/") + "/v1/messages", body,
                     {"x-api-key": _key(opts.api_key_env or "ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01"},
                     opts.timeout)  # fmt: skip
         LAST_CALL.update({"stop_reason": out.get("stop_reason"), "usage": out.get("usage")})
@@ -799,6 +851,9 @@ def main(argv: list[str] | None = None) -> int:
         x.add_argument("--command", help="command backend: argv with {prompt_file} / {prompt_dir}")
         x.add_argument("--timeout", type=int, default=3600)
         x.add_argument("--max-tokens", type=int, default=32000)
+        x.add_argument("--stream", action=argparse.BooleanOptionalAction, default=None,
+                       help="anthropic: stream the answer (default: when --max-tokens exceeds the API's "
+                            "non-streaming limit; the 64000-token trial legs always do, #10651)")  # fmt: skip
     r.add_argument("--source-root", type=Path,
                    help="det: the COBOL estate the project was generated from; --prompt bare: where the raw source is read")  # fmt: skip
     r.add_argument("--prompt", choices=("scaffold", "bare"), default="scaffold",

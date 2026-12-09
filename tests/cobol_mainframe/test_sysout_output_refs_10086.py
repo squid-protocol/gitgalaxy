@@ -60,3 +60,27 @@ def test_the_forged_job_refuses_it_by_name_and_keeps_the_resolved_ones_spooled(t
     text = forge_mod.BatchForge._dds(st)
     assert 'Dd.unbindable("D", "a SYSOUT DD whose OUTPUT=*.NOPE names no OUTPUT statement of the job")' in text
     assert 'Dd.spool("A", "*", "*.STEPOUT")' in text and 'Dd.spool("F", "*", null)' in text
+
+
+def test_a_procedures_sysout_dd_reaches_only_the_procedures_own_preceding_output_statement(tmp_path):
+    # JCL Reference (DD OUTPUT, "Location in the JCL"): a sysout DD in a procedure cannot refer to an OUTPUT statement
+    # in the calling step; the referenced one must precede the DD in the procedure
+    jcl = [
+        "//J        JOB 1",
+        "//JOBOUT   OUTPUT DEST=X",
+        "//P        PROC",
+        "//POUT     OUTPUT DEST=Z",
+        "//R        EXEC PGM=RPT",
+        "//A        DD SYSOUT=*,OUTPUT=*.POUT",
+        "//B        DD SYSOUT=*,OUTPUT=*.JOBOUT",
+        "//LATE     OUTPUT DEST=W",
+        "//C        DD SYSOUT=*,OUTPUT=*.LATE",
+        "//         PEND",
+        "//S1       EXEC PROC=P",
+    ]
+    repo = tmp_path / "repo"
+    (repo / "jcl").mkdir(parents=True)
+    (repo / "jcl/J.jcl").write_text("\n".join(jcl) + "\n")
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    got = {d["dd"]: d.get("output_unresolved") for d in ir.job_dds() if d["step"] == "S1"}
+    assert got == {"A": None, "B": ["*.JOBOUT"], "C": None}

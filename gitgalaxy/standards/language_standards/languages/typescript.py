@@ -186,6 +186,7 @@ DEFINITION: dict[str, Any] = {
     # mini.ts fixture). network_risk_sensor.py resolves one only when its path, less
     # an `@/` / `~/` / `#` alias prefix, is the tail of a real file path.
     "bare_import_names_package": True,
+    "import_strip_quotes": True,  # #10124: `importScripts("a", "b")` captures the quoted argument list
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).
     "calls_out_receiver_types": True,
@@ -468,7 +469,10 @@ DEFINITION: dict[str, Any] = {
             # member-signature return type. The type keywords (`void`,
             # `string`, ...) stay excluded: they are never valid bare arrow
             # bodies in JS/TS in either context.
-            r"(?=[ \t\n]*=[ \t\n]*(?:async\s*)?(?:<(?:[^<>]|<[^<>]*>)*>\s*)?(?:function(?:\s*\*)?\b|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)(?:[^=;{()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*=>[ \t\n]*(?:[{<]|\(|!|$|["
+            # #10128: in the `IDENT = arrow` shape a body may also open with `[` (`(e) => [e]`) or a backtick
+            # (`(e) => \`${f(e)}\``): a value, never a type (a type alias is not matched here). The `:` branch
+            # below keeps them out: `c: (x: T) => [A, B]` is a member signature's tuple return type.
+            r"(?=[ \t\n]*=[ \t\n]*(?:async\s*)?(?:<(?:[^<>]|<[^<>]*>)*>\s*)?(?:function(?:\s*\*)?\b|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)(?:[^=;{()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*=>[ \t\n]*(?:[{<\[`]|\(|!|$|["
             + ID_START
             + r"$]["
             + ID_CONTINUE
@@ -480,7 +484,7 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"$]["
             + ID_CONTINUE
-            + r"$]*[ \t\n]*=>[ \t\n]*(?:[{<]|\(|!|$|["
+            + r"$]*[ \t\n]*=>[ \t\n]*(?:[{<\[`]|\(|!|$|["
             + ID_START
             + r"$]["
             + ID_CONTINUE
@@ -1006,6 +1010,10 @@ DEFINITION: dict[str, Any] = {
             + _ARG_GAP
             + r"[ \t\n]*['\"]([^'\"]+)['\"][ \t\n]*,[ \t\n]*import\.meta\.url"
             r"|(?<![\w$#.])(?:(?:self|globalThis)\.)?importScripts[ \t\n]*\("
+            + _ARG_GAP
+            + r"[ \t\n]*((?:'[^'\n]{1,500}'|\"[^\"\n]{1,500}\")(?:[ \t\n]{0,50},[ \t\n]{0,50}(?:'[^'\n]{1,500}'|\"[^\"\n]{1,500}\")){0,50})"
+            # #10124: `createRequire(import.meta.url)('./x')`, the immediate call, is a require load.
+            r"|(?<![\w$#.])createRequire[ \t\n]*\((?:[^()\n]|\([^()\n]{0,200}\)){0,300}\)[ \t\n]*\("
             + _ARG_GAP
             + r"[ \t\n]*['\"]([^'\"]+)['\"]",
             re.M,

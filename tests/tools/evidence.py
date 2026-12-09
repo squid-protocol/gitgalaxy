@@ -75,6 +75,8 @@ CRUCIBLE_PORTS = REPO_ROOT / "tests" / "cics_crucible" / "ports"
 CRUCIBLE_COVERAGE = REPO_ROOT / "tests" / "cics_crucible" / "coverage.json"
 CORPORA = REPO_ROOT / "tests" / "cobol_mainframe" / "corpora.json"
 MUTATION_SCORES = REPO_ROOT / "docs" / "language_status" / "mutation_scores.json"
+RULES_CATALOGUE = REPO_ROOT / "docs" / "language_status" / "cobolrt_rules.json"
+RULES_REL = "docs/language_status/cobolrt_rules.json"
 PAGES = REPO_ROOT / "docs" / "language_status" / "evidence"
 RECORD_NAME = "evidence.json"
 FORMAT = "gitgalaxy-evidence/1"
@@ -92,13 +94,18 @@ ATTESTATION = ("I reviewed this evidence summary (scenarios run, coverage, unpro
                "and accept it for {purpose}.")  # fmt: skip
 
 # ---- the inputs a proof is fingerprinted against ---------------------------------------------------------------------
-INPUTS = ("port", "case", "corpus", "differences", "options", "harness", "oracle", "generator")
+INPUTS = ("port", "case", "corpus", "differences", "options", "harness", "oracle", "generator", "rules")
 # Q1: stale here fails CI (the PR re-proves). #4704: "options" is the program's resolved compile / runtime options
 # (gitgalaxy.core.estate_options.effective_options: installation defaults, the estate's PARM, the case's compiler_options,
 # LE / Db2 / CICS options), so changing what an estate compiles or runs under makes its proofs stale. The program's own
 # CBL / PROCESS cards are source: the corpus pin fixes them.
 BLOCKING = ("port", "case", "corpus", "differences", "options")
-SCHEDULED = ("harness", "oracle", "generator")  # Q1: stale here is re-proven by the scheduled job
+SCHEDULED = (
+    "harness",
+    "oracle",
+    "generator",
+    "rules",
+)  # Q1: stale here is re-proven by the scheduled job (#4713: rules)
 MUTATION_INPUTS = ("port", "case", "corpus", "harness", "oracle")  # Q3: the generator alone keeps a score
 HARNESS = ("tests/tools/equivalence.py", "tests/tools/equivalence_common.py", "tests/tools/equivalence_java.py",
            "tests/tools/equivalence_inputs.py", "tests/tools/equivalence_cics.py",
@@ -664,14 +671,30 @@ def spec_inputs(t: Target, files: Any, read: Any = None, names: Any = None) -> d
     return out
 
 
+def rules_input(exercised_rules: Iterable[str] | None = None, read: Any = None) -> dict[str, Any]:
+    """#4713: Fingerprint of docs/language_status/cobolrt_rules.json, plus per-rule digests for exercised rules."""
+    raw = read(RULES_REL) if read is not None else (RULES_CATALOGUE.read_bytes() if RULES_CATALOGUE.is_file() else b"")
+    out: dict[str, Any] = {"path": RULES_REL, "sha256": hashlib.sha256(raw).hexdigest()}
+    ids = sorted({str(r) for r in (exercised_rules or ()) if r})
+    if ids and raw:
+        try:
+            cat = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            cat = {}
+        by_id = {r["id"]: r for r in cat.get("rules", []) if isinstance(r, dict) and "id" in r}
+        out["by_id"] = {rid: json_sha256(by_id.get(rid)) for rid in ids}
+    return out
+
+
 def compute_inputs(t: Target, differences: list[Any] | None = None, files: Any = None,
-                   read: Any = None) -> dict[str, Any]:  # fmt: skip
+                   read: Any = None, exercised_rules: Iterable[str] | None = None) -> dict[str, Any]:  # fmt: skip
     """The fingerprints of the target's inputs in the tree now (or, with files / read, at a commit)."""
     files = files if files is not None else _files_now()
     out = spec_inputs(t, files, read)
     out["corpus"] = {**t.corpus, "sha256": json_sha256(t.corpus)}
     out["differences"] = {"sha256": json_sha256(differences or [])}
     out["options"] = options_input(t)
+    out["rules"] = rules_input(exercised_rules, read=read)
     out["digest"] = json_sha256({k: out[k]["sha256"] for k in INPUTS})
     return out
 
@@ -711,6 +734,20 @@ def changed(stored: dict[str, Any] | None, now: dict[str, Any], names: tuple[str
             # changes no option the harness acts on. The next proof stores the full input.
             if now[n]["semantic_sha256"] != now[n]["legacy_semantic_sha256"]:
                 out.append(n)
+        elif n == "rules":
+            # #4713: a record from before this input existed stays current until its next proof records `rules`.
+            # Once recorded, changing any exercised rule's catalogue entry (or the whole catalogue when `by_id` is absent)
+            # marks the record stale on `rules`.
+            sr = stored.get(n)
+            if not sr:
+                continue
+            if sr.get("sha256") != now[n]["sha256"]:
+                s_by, n_by = sr.get("by_id"), now[n].get("by_id")
+                if isinstance(s_by, dict) and isinstance(n_by, dict):
+                    if any(s_by.get(rid) != n_by.get(rid) for rid in s_by):
+                        out.append(n)
+                else:
+                    out.append(n)
         elif (stored.get(n) or {}).get("sha256") != now[n]["sha256"]:
             comps = component_changed(stored.get(n) or {}, now[n])
             if comps is None or comps:  # (None: a whole-input record; [] only a component this target never uses)
@@ -994,7 +1031,9 @@ def record_proof(t: Target, report: dict[str, Any], work: Path | None = None) ->
     ]
     rec["differences"] += report.get("option_differences") or []
     rec["differences"] += report.get("declared_differences") or []  # #7646: the case's declared_differences
-    inputs = compute_inputs(t, rec.get("differences"))
+    rt_rules = report.get("runtime_rules")
+    exercised_ids = sorted((rt_rules or {}).get("counts", {})) or None
+    inputs = compute_inputs(t, rec.get("differences"), exercised_rules=exercised_ids)
     own = port_files(t)
     rec.update({
         "port": {"paths": own, "sha256": tree_sha256(own),
@@ -1008,6 +1047,10 @@ def record_proof(t: Target, report: dict[str, Any], work: Path | None = None) ->
         "oracle": oracle_section(t, report.get("oracle")),
         "provenance": provenance_section(t),
     })  # fmt: skip
+    if rt_rules:
+        rec["runtime_rules"] = rt_rules
+    else:
+        rec.pop("runtime_rules", None)
     rec["port"]["entry_points"] = rec["reach"]["entry_points"]
     save(t, rec)
     return rec
@@ -1051,7 +1094,9 @@ def record_det_port(t: Target, ledger: dict[str, Any] | None = None, mutation: A
     entry = ledger[t.case]
     pc, pl, bc, bt = last["coverage"]
     rec = load(t) or new_record(t)
-    inputs = compute_inputs(t, rec.get("differences"))
+    rt_rules = entry.get("runtime_rules")
+    exercised_ids = sorted((rt_rules or {}).get("counts", {})) or None
+    inputs = compute_inputs(t, rec.get("differences"), exercised_rules=exercised_ids)
     if mutation is None:
         import det_mutation as dm
 
@@ -1078,6 +1123,10 @@ def record_det_port(t: Target, ledger: dict[str, Any] | None = None, mutation: A
     if mutation:
         rec["proof"]["det_mutation"] = {k: mutation.get(k) for k in ("score", "survived", "accounted", "unaccounted",
                                                                       "l5", "current") if k in mutation}  # fmt: skip
+    if rt_rules:
+        rec["runtime_rules"] = rt_rules
+    else:
+        rec.pop("runtime_rules", None)
     save(t, rec)
     return rec
 
@@ -1123,7 +1172,8 @@ def status(rec: dict[str, Any] | None, t: Target, *, live: bool = True,
     reasons: list[str] = []
     stale: list[str] = []
     sections: dict[str, str] = {}
-    now = compute_inputs(t, rec.get("differences")) if live else None
+    exercised_ids = sorted(((rec.get("runtime_rules") or {}).get("counts") or {}).keys()) or None
+    now = compute_inputs(t, rec.get("differences"), exercised_rules=exercised_ids) if live else None
     proof = rec.get("proof")
     if now is not None and proof:
         stale = changed(rec.get("inputs"), now)
@@ -1325,8 +1375,8 @@ def render_page(t: Target, rec: dict[str, Any]) -> str:
              f"| inputs digest | `{inp.get('digest', '-')}` |"]  # fmt: skip
     for k in INPUTS:
         v = inp.get(k) or {}
-        if k == "options" and not v:
-            continue  # #4704: proven before the options input existed
+        if k in ("options", "rules") and not v:
+            continue  # #4704 / #4713: proven before this input existed
         what = f"{v['name']} @ `{v['ref']}`" if k == "corpus" else (f"{v.get('files')} files" if "files" in v else "")
         lines.append(f"| {k} | {what} `{(v.get('sha256') or '-')[:16]}` |")
         if k == "options" and (rl := runtime_line(v)):  # #4707: only when the record holds runtime options
@@ -1378,8 +1428,17 @@ def render_page(t: Target, rec: dict[str, Any]) -> str:
     c = rec.get("coverage") or {}
     if c.get("uncovered_branches"):
         lines += ["", "## Uncovered branches", "", "| line | kind | outcome | paragraph |", "|---|---|---|---|"]
-        lines += [f"| {u['line']} | {u['kind'] or ''} | {u['outcome']} | {u['unit'] or ''} |"
-                  for u in c["uncovered_branches"]]
+        lines += [
+            f"| {u['line']} | {u['kind'] or ''} | {u['outcome']} | {u['unit'] or ''} |" for u in c["uncovered_branches"]
+        ]
+    rr = rec.get("runtime_rules") or {}
+    if rr.get("rules"):
+        lines += ["", "## Runtime rules (#4713)", "", rr.get("summary", ""), "",
+                  "| rule | hits | status | calibration | title |", "|---|---:|---|---|---|"]  # fmt: skip
+        lines += [
+            f"| `{x['id']}` | {x['hits']} | {x['status']} | {x['calibration']} | {x.get('title', '')} |"
+            for x in rr["rules"]
+        ]
     lines += ["", "## Approvals", ""]
     if not rec.get("approvals"):
         lines.append(
@@ -1453,8 +1512,8 @@ def validate(rec: dict[str, Any]) -> list[str]:
         errs.append(f"kind {rec.get('kind')!r}")
     inp = rec.get("inputs") or {}
     for k in INPUTS:
-        if k == "options" and k not in inp:
-            continue  # #4704: a record proven before the options input existed; its next proof stores it
+        if k in ("options", "rules") and k not in inp:
+            continue  # #4704 / #4713: a record proven before this input existed; its next proof stores it
         if not _SHA.match(str((inp.get(k) or {}).get("sha256", ""))):
             errs.append(f"inputs.{k}.sha256 is not a sha256")
     for k in COMPONENT_INPUTS:  # #4731: optional; a record proven before it has none

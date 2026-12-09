@@ -4485,9 +4485,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "abort",
+    "keyword": "abort()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -4661,9 +4661,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "time_t",
+    "keyword": "clock_gettime()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -5646,9 +5646,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "sleep",
+    "keyword": "sleep()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -6327,6 +6327,17 @@
     "inline_comment": "pass",
     "keyword": "using System.Linq;",
     "protocol": "SOP-002-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
+   "io": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "new FileStream",
+    "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
    },
@@ -9376,7 +9387,7 @@
   },
   "fsharp": {
    "api": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -9387,7 +9398,7 @@
     "string_counts": false
    },
    "auth_middleware": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9398,7 +9409,7 @@
     "string_counts": false
    },
    "bitwise_ops": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -9409,7 +9420,7 @@
     "string_counts": false
    },
    "branch": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9420,7 +9431,7 @@
     "string_counts": false
    },
    "cleanup": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9431,7 +9442,7 @@
     "string_counts": false
    },
    "closures": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9442,7 +9453,7 @@
     "string_counts": false
    },
    "comprehensions": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -9453,7 +9464,7 @@
     "string_counts": false
    },
    "concurrency": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9464,7 +9475,7 @@
     "string_counts": false
    },
    "debug_prints": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9475,7 +9486,7 @@
     "string_counts": false
    },
    "dependency_injection": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9486,7 +9497,7 @@
     "string_counts": false
    },
    "encapsulation": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9497,7 +9508,7 @@
     "string_counts": false
    },
    "events": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9508,7 +9519,7 @@
     "string_counts": false
    },
    "explicit_casts": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9519,7 +9530,7 @@
     "string_counts": false
    },
    "globals": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -9530,7 +9541,7 @@
     "string_counts": false
    },
    "high_risk_execution": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9541,7 +9552,7 @@
     "string_counts": false
    },
    "import": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -9552,7 +9563,7 @@
     "string_counts": false
    },
    "io": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9563,7 +9574,7 @@
     "string_counts": false
    },
    "ipc_rpc_bridges": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -9574,7 +9585,7 @@
     "string_counts": false
    },
    "listeners": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9585,7 +9596,7 @@
     "string_counts": false
    },
    "macros": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -9596,7 +9607,7 @@
     "string_counts": false
    },
    "memory_alloc": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9607,7 +9618,7 @@
     "string_counts": false
    },
    "panics_and_aborts": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9618,7 +9629,7 @@
     "string_counts": false
    },
    "pointers": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9629,7 +9640,7 @@
     "string_counts": false
    },
    "reflection_metaprogramming": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9640,7 +9651,7 @@
     "string_counts": false
    },
    "regex_execution": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9651,7 +9662,7 @@
     "string_counts": false
    },
    "safety": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9662,7 +9673,7 @@
     "string_counts": false
    },
    "safety_bypasses": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -9673,7 +9684,7 @@
     "string_counts": false
    },
    "scientific": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9684,7 +9695,7 @@
     "string_counts": false
    },
    "serialization_parsing": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9695,7 +9706,7 @@
     "string_counts": false
    },
    "ssr_boundaries": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9706,7 +9717,7 @@
     "string_counts": false
    },
    "state_mutation": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9717,7 +9728,7 @@
     "string_counts": false
    },
    "sync_locks": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -9728,7 +9739,7 @@
     "string_counts": false
    },
    "system_config_mutation": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -9739,7 +9750,7 @@
     "string_counts": false
    },
    "telemetry": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9750,7 +9761,7 @@
     "string_counts": false
    },
    "test": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9761,7 +9772,7 @@
     "string_counts": false
    },
    "test_skip": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9772,7 +9783,7 @@
     "string_counts": false
    },
    "thread_sleeps": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": null,
@@ -9783,7 +9794,7 @@
     "string_counts": false
    },
    "time_date_logic": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9794,7 +9805,7 @@
     "string_counts": false
    },
    "ui_framework": {
-    "block_comment": "leak",
+    "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
@@ -9942,9 +9953,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "any",
+    "keyword": "Array[Int]",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -10173,9 +10184,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Mutex",
+    "keyword": "sync.Map",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -10187,17 +10198,6 @@
     "ident_boundary": null,
     "inline_comment": "pass",
     "keyword": "trace.Span",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": false
-   },
-   "test": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "t.Run",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12139,17 +12139,6 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
-   "closures": {
-    "block_comment": "pass",
-    "comment": "pass",
-    "corpus": "decoy-suite",
-    "ident_boundary": null,
-    "inline_comment": "pass",
-    "keyword": "\\x -> x",
-    "protocol": "SOP-001-v1",
-    "string_comment_boundary": "pass",
-    "string_counts": true
-   },
    "comprehensions": {
     "block_comment": "pass",
     "comment": "pass",
@@ -12167,7 +12156,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "synchronized",
+    "keyword": "VirtualThread",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12220,9 +12209,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "ApplicationEvent",
+    "keyword": "@EventListener",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12464,7 +12453,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": "pass",
     "inline_comment": "pass",
-    "keyword": "mutex",
+    "keyword": "synchronized",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12517,9 +12506,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "LocalDate",
+    "keyword": "TimeUnit.of()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12642,7 +12631,7 @@
     "corpus": "decoy-suite",
     "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "console.log",
+    "keyword": "console.log()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12695,9 +12684,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "emit",
+    "keyword": "emit()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12827,9 +12816,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "on",
+    "keyword": "on()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12926,9 +12915,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "try",
+    "keyword": "Array.isArray",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -12937,9 +12926,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "with",
+    "keyword": "with()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -13047,9 +13036,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "sleep",
+    "keyword": "sleep()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -13889,9 +13878,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "File",
+    "keyword": "File()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -14120,9 +14109,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "LocalDate",
+    "keyword": "System.currentTimeMillis",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -17836,9 +17825,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "fopen",
+    "keyword": "fopen()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -19747,9 +19736,9 @@
     "block_comment": null,
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "timedelta",
+    "keyword": "timedelta()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -20523,9 +20512,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "puts",
+    "keyword": "puts()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -20644,9 +20633,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "File",
+    "keyword": "File.read",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -20860,13 +20849,24 @@
     "string_comment_boundary": "pass",
     "string_counts": false
    },
+   "thread_sleeps": {
+    "block_comment": "pass",
+    "comment": "pass",
+    "corpus": "decoy-suite",
+    "ident_boundary": null,
+    "inline_comment": "pass",
+    "keyword": "Kernel.sleep",
+    "protocol": "SOP-001-v1",
+    "string_comment_boundary": "pass",
+    "string_counts": false
+   },
    "time_date_logic": {
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "sleep",
+    "keyword": "Process.clock_gettime",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -21440,9 +21440,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "println",
+    "keyword": "println()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -21561,9 +21561,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "Source",
+    "keyword": "Http()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24094,9 +24094,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "fetch",
+    "keyword": "fetch()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -24347,9 +24347,9 @@
     "block_comment": "pass",
     "comment": "pass",
     "corpus": "decoy-suite",
-    "ident_boundary": "pass",
+    "ident_boundary": null,
     "inline_comment": "pass",
-    "keyword": "sleep",
+    "keyword": "sleep()",
     "protocol": "SOP-001-v1",
     "string_comment_boundary": "pass",
     "string_counts": false
@@ -28124,31 +28124,31 @@
      "F6_other_family": "pass",
      "F7_docstring": "pass",
      "F8_decorator_matmul": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
-     "P2_idiomatic": "fail",
+     "P2_idiomatic": "pass",
      "P3_rare_forms": "pass",
-     "P4_augmented": "fail",
-     "P5_repeated": "fail"
+     "P4_augmented": "pass",
+     "P5_repeated": "pass"
     },
     "extra": 0,
-    "hits": 21,
+    "hits": 30,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 5,
     "precision": 1.0,
     "precision_ci": [
-     0.845,
+     0.886,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.7,
+    "recall": 1.0,
     "recall_ci": [
-     0.521,
-     0.833
+     0.886,
+     1.0
     ],
-    "score": 0.7,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "branch": {
     "added_after_run": 1,
@@ -28196,36 +28196,36 @@
      "F1_line_comment": "pass",
      "F3_string": "pass",
      "F4_identifier": "pass",
-     "F5_near_miss": "fail",
+     "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_docstring": "pass",
      "F8_shadowing": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
-     "P3_pprint_trace": "fail",
+     "P3_pprint_trace": "pass",
      "P4_layout": "pass",
      "P5_repeated": "pass",
      "P6_qualified": "pass"
     },
-    "extra": 2,
-    "hits": 14,
+    "extra": 0,
+    "hits": 19,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.875,
+    "precision": 1.0,
     "precision_ci": [
-     0.64,
-     0.965
+     0.832,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.737,
+    "recall": 1.0,
     "recall_ci": [
-     0.512,
-     0.882
+     0.832,
+     1.0
     ],
-    "score": 0.737,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "decorators": {
     "added_after_run": 1,
@@ -28274,33 +28274,33 @@
      "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_docstring": "pass",
-     "F8_definition_named_emit": "fail",
-     "M_mixed": "fail",
+     "F8_definition_named_emit": "pass",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
-     "P2_idiomatic": "fail",
-     "P3_broker_client": "fail",
-     "P4_layout_multiline": "fail",
-     "P5_repeated": "fail",
-     "P6_django_signal_send": "fail"
+     "P2_idiomatic": "pass",
+     "P3_broker_client": "pass",
+     "P4_layout_multiline": "pass",
+     "P5_repeated": "pass",
+     "P6_django_signal_send": "pass"
     },
-    "extra": 2,
-    "hits": 5,
+    "extra": 0,
+    "hits": 13,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.714,
+    "precision": 1.0,
     "precision_ci": [
-     0.359,
-     0.918
+     0.772,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.385,
+    "recall": 1.0,
     "recall_ci": [
-     0.177,
-     0.645
+     0.772,
+     1.0
     ],
-    "score": 0.385,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "generics": {
     "added_after_run": 1,
@@ -28312,32 +28312,32 @@
      "F5_indexing": "pass",
      "F6_list_literals": "pass",
      "F7_docstring": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
-     "P3_pep695": "fail",
+     "P3_pep695": "pass",
      "P4_multi_arg": "pass",
      "P5_repeated": "pass",
      "P6_qualified": "pass"
     },
-    "extra": 1,
-    "hits": 16,
+    "extra": 0,
+    "hits": 18,
     "n_fakeouts": 6,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.941,
+    "precision": 1.0,
     "precision_ci": [
-     0.73,
-     0.99
+     0.824,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.889,
+    "recall": 1.0,
     "recall_ci": [
-     0.672,
-     0.969
+     0.824,
+     1.0
     ],
-    "score": 0.889,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "io": {
     "added_after_run": 1,
@@ -28349,32 +28349,32 @@
      "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_docstring": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
-     "P3_network_call": "fail",
-     "P4_terminal_input": "fail",
+     "P3_network_call": "pass",
+     "P4_terminal_input": "pass",
      "P5_repeated": "pass",
-     "P6_aliased": "fail"
+     "P6_aliased": "pass"
     },
     "extra": 0,
-    "hits": 8,
+    "hits": 12,
     "n_fakeouts": 6,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.676,
+     0.757,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.667,
+    "recall": 1.0,
     "recall_ci": [
-     0.391,
-     0.862
+     0.757,
+     1.0
     ],
-    "score": 0.667,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "listeners": {
     "added_after_run": 1,
@@ -28386,33 +28386,33 @@
      "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_docstring": "pass",
-     "F8_definition_named_subscribe": "fail",
-     "M_mixed": "fail",
-     "P1_minimal": "fail",
-     "P2_idiomatic": "fail",
-     "P3_on_handler": "fail",
-     "P4_os_signal": "fail",
+     "F8_definition_named_subscribe": "pass",
+     "M_mixed": "pass",
+     "P1_minimal": "pass",
+     "P2_idiomatic": "pass",
+     "P3_on_handler": "pass",
+     "P4_os_signal": "pass",
      "P5_repeated": "pass",
-     "P6_receiver_decorator": "fail"
+     "P6_receiver_decorator": "pass"
     },
-    "extra": 4,
-    "hits": 7,
+    "extra": 0,
+    "hits": 13,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.636,
+    "precision": 1.0,
     "precision_ci": [
-     0.354,
-     0.848
+     0.772,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.538,
+    "recall": 1.0,
     "recall_ci": [
-     0.291,
-     0.768
+     0.772,
+     1.0
     ],
-    "score": 0.538,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "panics_and_aborts": {
     "added_after_run": 1,
@@ -28424,31 +28424,31 @@
      "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_docstring": "pass",
-     "F8_shadowing": "fail",
+     "F8_shadowing": "pass",
      "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
-     "P3_exit_calls": "fail",
+     "P3_exit_calls": "pass",
      "P4_reraise_chain": "pass",
      "P5_builtin_exit": "pass"
     },
-    "extra": 2,
-    "hits": 14,
+    "extra": 0,
+    "hits": 15,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 5,
-    "precision": 0.875,
+    "precision": 1.0,
     "precision_ci": [
-     0.64,
-     0.965
+     0.796,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.933,
+    "recall": 1.0,
     "recall_ci": [
-     0.702,
-     0.988
+     0.796,
+     1.0
     ],
-    "score": 0.875,
+    "score": 1.0,
     "side": "P"
    },
    "reflection_metaprogramming": {
@@ -28462,32 +28462,32 @@
      "F6_other_family": "pass",
      "F7_docstring": "pass",
      "F8_static_class": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_inspect": "pass",
-     "P4_dynamic_type": "fail",
+     "P4_dynamic_type": "pass",
      "P5_repeated": "pass",
      "P6_dict_access": "pass"
     },
     "extra": 0,
-    "hits": 14,
+    "hits": 16,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.785,
+     0.806,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.875,
+    "recall": 1.0,
     "recall_ci": [
-     0.64,
-     0.965
+     0.806,
+     1.0
     ],
-    "score": 0.875,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "regex_execution": {
     "added_after_run": 1,
@@ -28499,32 +28499,32 @@
      "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_docstring": "pass",
-     "F8_method_named_search": "fail",
-     "M_mixed": "fail",
+     "F8_method_named_search": "pass",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_split_findall": "pass",
      "P4_compile_and_use": "pass",
      "P5_repeated": "pass",
-     "P6_aliased_import": "fail"
+     "P6_aliased_import": "pass"
     },
-    "extra": 2,
-    "hits": 18,
+    "extra": 0,
+    "hits": 19,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.9,
+    "precision": 1.0,
     "precision_ci": [
-     0.699,
-     0.972
+     0.832,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.947,
+    "recall": 1.0,
     "recall_ci": [
-     0.754,
-     0.991
+     0.832,
+     1.0
     ],
-    "score": 0.9,
+    "score": 1.0,
     "side": "P"
    },
    "safety": {
@@ -28538,32 +28538,32 @@
      "F6_other_family": "pass",
      "F7_docstring": "pass",
      "F8_shadowing": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_try_typed_except": "pass",
      "P3_hasattr": "pass",
-     "P4_failure_handler": "fail",
+     "P4_failure_handler": "pass",
      "P5_repeated": "pass",
-     "P6_multi_typed_handler": "fail"
+     "P6_multi_typed_handler": "pass"
     },
     "extra": 0,
-    "hits": 17,
+    "hits": 21,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
     "precision": 1.0,
     "precision_ci": [
-     0.816,
+     0.845,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.81,
+    "recall": 1.0,
     "recall_ci": [
-     0.6,
-     0.923
+     0.845,
+     1.0
     ],
-    "score": 0.81,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "safety_bypasses": {
     "added_after_run": 1,
@@ -28575,33 +28575,33 @@
      "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_docstring": "pass",
-     "F8_shadowing": "fail",
-     "M_mixed": "fail",
+     "F8_shadowing": "pass",
+     "M_mixed": "pass",
      "P1_any_type": "pass",
      "P2_swallowed_error": "pass",
      "P3_unchecked_cast": "pass",
-     "P4_type_ignore": "fail",
-     "P5_noqa": "fail",
-     "P6_pylint_disable": "fail"
+     "P4_type_ignore": "pass",
+     "P5_noqa": "pass",
+     "P6_pylint_disable": "pass"
     },
-    "extra": 2,
-    "hits": 8,
+    "extra": 0,
+    "hits": 12,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.8,
+    "precision": 1.0,
     "precision_ci": [
-     0.49,
-     0.943
+     0.757,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.667,
+    "recall": 1.0,
     "recall_ci": [
-     0.391,
-     0.862
+     0.757,
+     1.0
     ],
-    "score": 0.667,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "short_circuit": {
     "added_after_run": 1,
@@ -28651,31 +28651,31 @@
      "F7_docstring": "pass",
      "F8_binders_not_assignments": "pass",
      "F9_annotation_only": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
-     "P3_subscript_augmented": "fail",
-     "P4_layout": "fail",
+     "P3_subscript_augmented": "pass",
+     "P4_layout": "pass",
      "P5_repeated": "pass"
     },
     "extra": 0,
-    "hits": 27,
+    "hits": 30,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 5,
     "precision": 1.0,
     "precision_ci": [
-     0.875,
+     0.886,
      1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.9,
+    "recall": 1.0,
     "recall_ci": [
-     0.744,
-     0.965
+     0.886,
+     1.0
     ],
-    "score": 0.9,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "test": {
     "added_after_run": 1,
@@ -28688,32 +28688,32 @@
      "F6_other_family": "pass",
      "F7_docstring": "pass",
      "F8_prefix_names": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
-     "P2_unittest_class": "fail",
-     "P3_fixture": "fail",
-     "P4_framework_assertion": "fail",
-     "P5_repeated": "fail",
+     "P2_unittest_class": "pass",
+     "P3_fixture": "pass",
+     "P4_framework_assertion": "pass",
+     "P5_repeated": "pass",
      "P6_mock_patch": "pass"
     },
-    "extra": 3,
-    "hits": 9,
+    "extra": 0,
+    "hits": 15,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.75,
+    "precision": 1.0,
     "precision_ci": [
-     0.468,
-     0.911
+     0.796,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.6,
+    "recall": 1.0,
     "recall_ci": [
-     0.357,
-     0.802
+     0.796,
+     1.0
     ],
-    "score": 0.6,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "thread_sleeps": {
     "added_after_run": 1,
@@ -28725,33 +28725,33 @@
      "F5_near_miss": "pass",
      "F6_other_family": "pass",
      "F7_docstring": "pass",
-     "F8_method_def_named_sleep": "fail",
-     "M_mixed": "fail",
+     "F8_method_def_named_sleep": "pass",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_async_sleep": "pass",
-     "P4_timed_wait": "fail",
+     "P4_timed_wait": "pass",
      "P5_repeated": "pass",
-     "P6_aliased": "fail"
+     "P6_aliased": "pass"
     },
-    "extra": 1,
-    "hits": 8,
+    "extra": 0,
+    "hits": 13,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.889,
+    "precision": 1.0,
     "precision_ci": [
-     0.565,
-     0.98
+     0.772,
+     1.0
     ],
     "protocol": "SOP-004-v1",
-    "recall": 0.615,
+    "recall": 1.0,
     "recall_ci": [
-     0.355,
-     0.823
+     0.772,
+     1.0
     ],
-    "score": 0.615,
-    "side": "R"
+    "score": 1.0,
+    "side": "P"
    },
    "time_date_logic": {
     "added_after_run": 1,
@@ -28760,11 +28760,11 @@
      "F1_line_comment": "pass",
      "F3_string": "pass",
      "F4_identifier": "pass",
-     "F5_annotations_only": "fail",
+     "F5_annotations_only": "pass",
      "F6_other_family": "pass",
      "F7_docstring": "pass",
      "F8_shadowing": "pass",
-     "M_mixed": "fail",
+     "M_mixed": "pass",
      "P1_minimal": "pass",
      "P2_idiomatic": "pass",
      "P3_epoch_and_today": "pass",
@@ -28772,15 +28772,15 @@
      "P5_repeated": "pass",
      "P6_aliased": "pass"
     },
-    "extra": 3,
+    "extra": 0,
     "hits": 19,
     "n_fakeouts": 7,
     "n_mixed": 3,
     "n_plants": 6,
-    "precision": 0.864,
+    "precision": 1.0,
     "precision_ci": [
-     0.667,
-     0.953
+     0.832,
+     1.0
     ],
     "protocol": "SOP-004-v1",
     "recall": 1.0,
@@ -28788,7 +28788,7 @@
      0.832,
      1.0
     ],
-    "score": 0.864,
+    "score": 1.0,
     "side": "P"
    }
   }

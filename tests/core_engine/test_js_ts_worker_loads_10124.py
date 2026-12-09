@@ -86,3 +86,30 @@ def test_a_worker_load_does_not_hide_the_next_load(language):
 )
 def test_a_long_run_stays_fast(language, source):
     assert_cpu_below(lambda: tokens(language, source), 1.0, what=f"{language} _dependency_capture")
+
+
+@pytest.mark.parametrize("language", LANGS)
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("importScripts('./a', \"./b\",\n  './c')", {"./a", "./b", "./c"}),
+        ("self.importScripts('./a','./b')", {"./a", "./b"}),
+        ("createRequire(import.meta.url)('./x')", {"./x"}),
+        ('createRequire(fileURLToPath(import.meta.url))("./x")', {"./x"}),
+        ("module.createRequire(import.meta.url)('./x')", set()),
+        ("const r = createRequire(import.meta.url); r('./y')", set()),
+        ("createRequire(import.meta.url)(name)", set()),
+        ("const s = \"createRequire(u)('./x')\"", set()),
+    ],
+)
+def test_multi_arg_importscripts_and_immediate_createrequire(language, source, expected):
+    assert tokens(language, source) == expected
+
+
+@pytest.mark.parametrize("language", LANGS)
+@pytest.mark.parametrize(
+    "source",
+    ["importScripts(" + "'a'," * 30000, "createRequire(" + "(a)" * 30000, "createRequire(" + "x" * 100000],
+)
+def test_new_load_arms_are_linear(language, source):
+    assert_cpu_below(lambda: tokens(language, source), 3.0)

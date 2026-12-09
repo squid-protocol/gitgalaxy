@@ -359,3 +359,80 @@ def test_an_anthropic_call_keeps_its_stop_reason_and_usage(monkeypatch, tmp_path
     opts = argparse.Namespace(model="m", max_tokens=5, base_url=None, api_key_env="GG_TEST_KEY", timeout=5)
     assert pr.ask("anthropic", "s", "u", opts, tmp_path) == "x"
     assert pr.LAST_CALL == {"stop_reason": "max_tokens", "usage": {"input_tokens": 10, "output_tokens": 32000}}
+
+
+def _sse(*events):
+    out = []
+    for e in events:  # the wire is line by line: event, data, blank
+        out += [f"event: {e['type']}\n".encode(), f"data: {json.dumps(e)}\n".encode(), b"\n"]
+    return out
+
+
+class _FakeStream:
+    def __init__(self, lines):
+        self.lines = lines
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def __iter__(self):
+        return iter(self.lines)
+
+
+def _fake_opener(monkeypatch, lines, seen=None):
+    class _Opener:
+        def open(self, req, timeout=None):
+            if seen is not None:
+                seen.update(body=json.loads(req.data), timeout=timeout, headers=dict(req.header_items()))
+            return _FakeStream(lines)
+
+    monkeypatch.setattr(pr.urllib.request, "build_opener", lambda *a: _Opener())
+
+
+_STREAM_OK = _sse(
+    {"type": "message_start", "message": {"usage": {"input_tokens": 10, "output_tokens": 1}}},
+    {"type": "ping"},
+    {"type": "content_block_delta", "delta": {"type": "text_delta", "text": "ab"}},
+    {"type": "content_block_delta", "delta": {"type": "text_delta", "text": "cd"}},
+    {"type": "message_delta", "delta": {"stop_reason": "end_turn"}, "usage": {"output_tokens": 70000}},
+    {"type": "message_stop"},
+)
+
+
+def test_a_64000_token_anthropic_call_streams_and_folds_the_events(monkeypatch, tmp_path):
+    """#10651: the model legs ask for 64000 tokens, which the API only serves streamed."""
+    import argparse
+
+    seen: dict = {}
+    _fake_opener(monkeypatch, _STREAM_OK, seen)
+    monkeypatch.setenv("GG_TEST_KEY", "k")
+    opts = argparse.Namespace(model="m", max_tokens=64000, base_url=None, api_key_env="GG_TEST_KEY", timeout=5)
+    assert pr.ask("anthropic", "s", "u", opts, tmp_path) == "abcd"
+    assert seen["body"]["stream"] is True and seen["body"]["max_tokens"] == 64000
+    assert pr.LAST_CALL == {"stop_reason": "end_turn", "usage": {"input_tokens": 10, "output_tokens": 70000}}
+
+
+def test_streaming_is_automatic_only_for_a_long_answer_and_can_be_forced():
+    import argparse
+
+    def mk(**kw):
+        return argparse.Namespace(**{"max_tokens": 5, **kw})
+
+    assert not pr.streams(mk()) and pr.streams(mk(max_tokens=64000))
+    assert pr.streams(mk(stream=True)) and not pr.streams(mk(max_tokens=64000, stream=False))
+
+
+def test_a_stream_that_errors_or_stops_early_is_refused_not_returned_short(monkeypatch):
+    err = _sse({"type": "content_block_delta", "delta": {"type": "text_delta", "text": "ab"}},
+               {"type": "error", "error": {"type": "overloaded_error", "message": "x"}})  # fmt: skip
+    _fake_opener(monkeypatch, err)
+    with pytest.raises(SystemExit, match="overloaded_error"):
+        pr._post_stream("https://api.anthropic.com/v1/messages", {}, {}, 5)
+    _fake_opener(monkeypatch, _STREAM_OK[:-3])
+    with pytest.raises(SystemExit, match="before message_stop"):
+        pr._post_stream("https://api.anthropic.com/v1/messages", {}, {}, 5)
+    with pytest.raises(SystemExit, match="https"):
+        pr._post_stream("http://example.com/v1/messages", {}, {}, 5)

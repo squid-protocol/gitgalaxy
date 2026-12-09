@@ -199,7 +199,7 @@ Source: `language-crucible@v1.9.0`, `expressjs/express@9a34acf03cb818ff3f8bc40e4
 | 1379 | 1379 | 0 | `call:attribute` | receiver-qualified-call | IMP-JS-043, CALL-JS-005, CALL-JS-006, CALL-JS-012, CALL-JS-014, CALL-JS-028, CALL-JS-050, CALL-JS-100, CALL-JS-102, CALL-JS-103 |
 | 1364 | 1364 | 0 | `call:attribute+in-callback+multiline` | receiver-qualified-call | CALL-JS-044 |
 | 1089 | 1089 | 0 | `call:chained+in-callback+name-argument` | bare-name-call | CALL-JS-045 |
-| 718 | 718 | 0 | `call:name` | bare-name-call | CALL-JS-001, CALL-JS-002, CALL-JS-003, CALL-JS-004, CALL-JS-007, CALL-JS-008, CALL-JS-017, CALL-JS-026, CALL-JS-029, CALL-JS-078, CALL-JS-095, CALL-JS-114, CALL-JS-115 |
+| 718 | 718 | 0 | `call:name` | bare-name-call | CALL-JS-001, CALL-JS-002, CALL-JS-003, CALL-JS-004, CALL-JS-007, CALL-JS-008, CALL-JS-017, CALL-JS-026, CALL-JS-029, CALL-JS-078, CALL-JS-095, CALL-JS-096, CALL-JS-114, CALL-JS-115 |
 | 615 | 615 | 0 | `call:attribute+await+in-callback` | receiver-qualified-call | CALL-JS-046 |
 | 513 | 513 | 0 | `new:name+in-callback` | constructor-call | CALL-JS-047 |
 | 500 | 500 | 0 | `call:attribute+await+in-callback+multiline` | receiver-qualified-call | CALL-JS-048 |
@@ -435,7 +435,7 @@ Source: `language-crucible@v1.9.0`, `colinhacks/zod@2bf7b0630d5378033e90bcee82cb
 | 6372 | 6372 | 0 | `call:attribute` | receiver-qualified-call | CALL-TS-002, CALL-TS-008, CALL-TS-021 |
 | 6328 | 6328 | 0 | `call:attribute+name-argument` | receiver-qualified-call | CALL-TS-035, CALL-TS-047, CALL-TS-052, CALL-TS-053, CALL-TS-054, CALL-TS-055, CALL-TS-063, CALL-TS-114, CALL-TS-115, CALL-TS-116, CALL-TS-117, CALL-TS-120 |
 | 5598 | 5598 | 0 | `call:name+in-callback+name-argument` | bare-name-call | CALL-TS-036 |
-| 5128 | 5128 | 0 | `call:name` | bare-name-call | CALL-TS-001, CALL-TS-011, CALL-TS-012, CALL-TS-068, CALL-TS-091, CALL-TS-092, CALL-TS-112, CALL-TS-113 |
+| 5128 | 5128 | 0 | `call:name` | bare-name-call | CALL-TS-001, CALL-TS-011, CALL-TS-012, CALL-TS-068, CALL-TS-091, CALL-TS-092, CALL-TS-093, CALL-TS-112, CALL-TS-113, CALL-TS-123 |
 | 5108 | 5108 | 0 | `call:name+in-callback` | bare-name-call | CALL-TS-037 |
 | 2764 | 2764 | 0 | `call:attribute+in-callback+name-argument` | receiver-qualified-call | CALL-TS-038 |
 | 2603 | 2603 | 0 | `call:name+multiline` | bare-name-call | CALL-TS-039 |
@@ -4161,6 +4161,117 @@ Source: `language-crucible@v1.9.0`, `ninenines/cowboy@29c1f222f5a22749fd0f47a0ef
 | 1 | 0 | 0 | `call:self-module+in-comprehension` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:spawn-mfa+multiline` | bare-name-call | **UNCOVERED** |
 | 1 | 0 | 0 | `call:variable+multiline` | bare-name-call | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.
+
+## julia
+
+Source: `language-crucible@v1.9.0`, `JuliaGraphs/Graphs.jl@dffc7a640133850569647851b4533a56fc7d40c8` (283 files).
+
+98 shapes, 82 uncovered; 8325 of 23465 occurrences (35.5%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 8538 | 0 | 0 | `call:name+in-macro` | bare-name-call | **UNCOVERED** |
+| 7157 | 0 | 0 | `call:name` | bare-name-call | CALL-JL-001, CALL-JL-002, CALL-JL-003 |
+| 3112 | 0 | 0 | `call:macro+in-macro` | other-call-shape | **UNCOVERED** |
+| 550 | 0 | 0 | `call:macro+in-macro+multiline` | other-call-shape | **UNCOVERED** |
+| 512 | 0 | 0 | `call:macro+multiline` | other-call-shape | **UNCOVERED** |
+| 437 | 0 | 0 | `call:name+multiline` | bare-name-call | **UNCOVERED** |
+| 407 | 0 | 0 | `call:parametrized` | other-call-shape | **UNCOVERED** |
+| 348 | 0 | 0 | `call:macro` | other-call-shape | CALL-JL-007 |
+| 287 | 0 | 0 | `call:qualified+in-macro` | receiver-qualified-call | **UNCOVERED** |
+| 241 | 0 | 0 | `call:qualified` | receiver-qualified-call | CALL-JL-004 |
+| 187 | 0 | 0 | `call:name+in-comprehension` | bare-name-call | CALL-JL-010 |
+| 175 | 0 | 0 | `call:parametrized+in-macro` | other-call-shape | **UNCOVERED** |
+| 160 | 0 | 160 | `import:include+in-module` | path-with-dirs | IMP-JL-005 |
+| 143 | 0 | 0 | `call:name+in-macro+multiline` | bare-name-call | **UNCOVERED** |
+| 136 | 0 | 0 | `call:name+in-comprehension+in-macro` | bare-name-call | **UNCOVERED** |
+| 96 | 0 | 0 | `call:name+in-lambda` | bare-name-call | **UNCOVERED** |
+| 81 | 0 | 0 | `call:name+broadcast+in-macro` | other-call-shape | **UNCOVERED** |
+| 76 | 0 | 0 | `call:name+broadcast` | other-call-shape | CALL-JL-005 |
+| 73 | 0 | 0 | `call:name+in-string` | bare-name-call | CALL-JL-009 |
+| 70 | 0 | 0 | `call:expression` | bare-name-call | **UNCOVERED** |
+| 54 | 0 | 0 | `call:name+in-macro+in-string` | bare-name-call | **UNCOVERED** |
+| 50 | 0 | 0 | `call:name+splat` | bare-name-call | **UNCOVERED** |
+| 40 | 0 | 0 | `call:expression+in-macro` | bare-name-call | **UNCOVERED** |
+| 39 | 0 | 0 | `call:macro+multiline+qualified` | other-call-shape | **UNCOVERED** |
+| 33 | 0 | 0 | `call:qualified+in-macro+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 29 | 0 | 0 | `call:name+in-lambda+in-macro` | receiver-qualified-call | **UNCOVERED** |
+| 29 | 0 | 0 | `call:string-macro` | other-call-shape | **UNCOVERED** |
+| 28 | 0 | 28 | `import:using` | bare-name | IMP-JL-008 |
+| 25 | 0 | 0 | `call:name+multiline+splat` | bare-name-call | **UNCOVERED** |
+| 24 | 0 | 0 | `call:name+do-block+multiline` | bare-name-call | CALL-JL-006 |
+| 22 | 0 | 0 | `call:name+broadcast+multiline` | other-call-shape | **UNCOVERED** |
+| 19 | 0 | 0 | `call:qualified+in-comprehension` | receiver-qualified-call | **UNCOVERED** |
+| 17 | 0 | 0 | `call:qualified+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 17 | 0 | 17 | `import:using+in-module+selected` | bare-name | **UNCOVERED** |
+| 15 | 0 | 0 | `call:qualified+in-comprehension+in-macro` | receiver-qualified-call | **UNCOVERED** |
+| 15 | 0 | 0 | `call:string-macro+in-macro` | other-call-shape | **UNCOVERED** |
+| 15 | 0 | 15 | `import:import+selected` | bare-name | **UNCOVERED** |
+| 14 | 0 | 14 | `import:using+in-module` | bare-name | **UNCOVERED** |
+| 14 | 0 | 14 | `import:using+selected` | bare-name | IMP-JL-010 |
+| 13 | 0 | 0 | `call:parametrized+in-comprehension` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 10 | `import:using+dotted` | dotted-module | IMP-JL-013 |
+| 9 | 0 | 0 | `call:name+in-macro+splat` | bare-name-call | **UNCOVERED** |
+| 8 | 0 | 8 | `import:import+in-module+selected` | bare-name | **UNCOVERED** |
+| 7 | 0 | 0 | `call:name+do-block+in-macro+multiline` | bare-name-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:parametrized+in-macro+multiline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:interpolated+in-macro` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:name+in-comprehension+multiline` | bare-name-call | **UNCOVERED** |
+| 6 | 0 | 0 | `call:qualified+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 6 | 0 | 6 | `import:include+computed+in-macro` | bare-name | **UNCOVERED** |
+| 5 | 0 | 0 | `call:name+in-macro+multiline+splat` | bare-name-call | **UNCOVERED** |
+| 5 | 0 | 0 | `call:parametrized+broadcast` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:parametrized+in-comprehension+in-macro` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:parametrized+multiline` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:macro+qualified` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 4 | `import:using+dotted+in-module+selected` | dotted-module | **UNCOVERED** |
+| 3 | 0 | 0 | `call:expression+multiline` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:macro+in-comprehension` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:macro+in-lambda` | bare-name-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:macro+in-macro+multiline+qualified` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:name+broadcast+in-macro+multiline` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:qualified+do-block+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 0 | 3 | `import:import+in-module+multiline+selected` | bare-name | **UNCOVERED** |
+| 3 | 0 | 3 | `import:using+dotted+selected` | dotted-module | **UNCOVERED** |
+| 2 | 0 | 0 | `call:expression+broadcast+in-macro` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:expression+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:interpolated+in-lambda+in-macro` | chained-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:macro+in-lambda+in-macro` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+broadcast+splat` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+in-comprehension+splat` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:name+in-lambda+splat` | bare-name-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:parametrized+in-lambda` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:qualified+broadcast` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 2 | `import:import` | bare-name | IMP-JL-009 |
+| 2 | 0 | 2 | `import:import+dotted` | dotted-module | **UNCOVERED** |
+| 2 | 0 | 2 | `import:include+in-if+in-macro+in-module` | path-with-dirs | **UNCOVERED** |
+| 2 | 0 | 2 | `import:using+dotted+in-module` | dotted-module | **UNCOVERED** |
+| 2 | 0 | 2 | `import:using+in-module+multiline+selected` | bare-name | **UNCOVERED** |
+| 2 | 0 | 2 | `import:using+in-module+relative` | dotted-module | IMP-JL-014 |
+| 1 | 0 | 0 | `call:expression+in-lambda+in-macro` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:expression+in-lambda+splat` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:expression+in-macro+multiline` | bare-name-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:macro+in-comprehension+in-macro` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:qualified+in-lambda+in-macro` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 0 | `call:qualified+in-macro+splat` | receiver-qualified-call | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+dotted+in-module+list+multiline` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+dotted+in-module+multiline+selected` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+dotted+list+multiline` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+dotted+selected` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+in-macro+selected` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:include+computed` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:include+joinpath` | bare-name | IMP-JL-004 |
+| 1 | 0 | 1 | `import:using+dotted+in-module+list+multiline` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:using+dotted+list` | dotted-module | **UNCOVERED** |
+| 1 | 0 | 1 | `import:using+in-if` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:using+in-macro+in-module+list` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:using+in-macro+selected` | bare-name | **UNCOVERED** |
+| 1 | 0 | 1 | `import:using+in-module+parent` | dotted-module | IMP-JL-015 |
+| 1 | 0 | 1 | `import:using+list` | bare-name | IMP-JL-011 |
 
 tags.scm call references with no shape: 0.
 

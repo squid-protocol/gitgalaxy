@@ -1,0 +1,564 @@
+# Julia import and call shapes (#10127). Every source here is ours.
+# The engine reads `using` / `import` (the first module of a statement) and no `include`. It draws no Julia call
+# edges: its profile declares `calls_out` unsupported (no extractor yet). So each call with a target is a gap, and the
+# call decoys guard the extractor that has not been written.
+
+[[case]]
+id = "IMP-JL-001"
+kind = "import"
+title = "include a file in the same directory"
+shape = "import:include"
+status = "gap"
+issue = 10127
+expect = ["app.jl -> util.jl"]
+observed = []
+[case.files]
+"app.jl" = '''
+include("util.jl")
+'''
+"util.jl" = '''
+helper(x) = x
+'''
+
+[[case]]
+id = "IMP-JL-002"
+kind = "import"
+title = "include a file in a subdirectory"
+shape = "import:include"
+status = "gap"
+issue = 10127
+expect = ["src/app.jl -> src/lib/util.jl"]
+observed = []
+[case.files]
+"src/app.jl" = '''
+include("lib/util.jl")
+'''
+"src/lib/util.jl" = '''
+helper(x) = x
+'''
+
+[[case]]
+id = "IMP-JL-003"
+kind = "import"
+title = "include through the parent directory"
+shape = "import:include"
+status = "gap"
+issue = 10127
+expect = ["test/runtests.jl -> src/util.jl"]
+observed = []
+[case.files]
+"test/runtests.jl" = '''
+include("../src/util.jl")
+'''
+"src/util.jl" = '''
+helper(x) = x
+'''
+
+[[case]]
+id = "IMP-JL-004"
+kind = "import"
+title = "include a joinpath of the source directory"
+shape = "import:include+joinpath"
+status = "gap"
+issue = 10127
+expect = ["app.jl -> lib/util.jl"]
+observed = []
+[case.files]
+"app.jl" = '''
+include(joinpath(@__DIR__, "lib", "util.jl"))
+'''
+"lib/util.jl" = '''
+helper(x) = x
+'''
+
+[[case]]
+id = "IMP-JL-005"
+kind = "import"
+title = "include inside a module body"
+shape = "import:include+in-module"
+status = "gap"
+issue = 10127
+expect = ["app.jl -> util.jl"]
+observed = []
+[case.files]
+"app.jl" = '''
+module App
+include("util.jl")
+end
+'''
+"util.jl" = '''
+helper(x) = x
+'''
+
+[[case]]
+id = "IMP-JL-006"
+kind = "import"
+title = "include into a named module"
+shape = "import:include+two-arguments"
+status = "gap"
+issue = 10127
+expect = ["app.jl -> util.jl"]
+observed = []
+[case.files]
+"app.jl" = '''
+include(Main, "util.jl")
+'''
+"util.jl" = '''
+helper(x) = x
+'''
+
+[[case]]
+id = "IMP-JL-007"
+kind = "import"
+title = "Base.include into a module"
+shape = "import:include+qualified+two-arguments"
+status = "gap"
+issue = 10127
+expect = ["app.jl -> util.jl"]
+observed = []
+[case.files]
+"app.jl" = '''
+Base.include(Main, "util.jl")
+'''
+"util.jl" = '''
+helper(x) = x
+'''
+
+[[case]]
+id = "IMP-JL-008"
+kind = "import"
+title = "using a package module of the repository"
+shape = "import:using"
+status = "supported"
+expect = ["test/runtests.jl -> src/MyPkg.jl"]
+[case.files]
+"test/runtests.jl" = '''
+using MyPkg
+'''
+"src/MyPkg.jl" = '''
+module MyPkg
+run() = 1
+end
+'''
+
+[[case]]
+id = "IMP-JL-009"
+kind = "import"
+title = "import a package module"
+shape = "import:import"
+status = "supported"
+expect = ["test/runtests.jl -> src/MyPkg.jl"]
+[case.files]
+"test/runtests.jl" = '''
+import MyPkg
+'''
+"src/MyPkg.jl" = '''
+module MyPkg
+run() = 1
+end
+'''
+
+[[case]]
+id = "IMP-JL-010"
+kind = "import"
+title = "using selected names"
+shape = "import:using+selected"
+status = "supported"
+expect = ["test/runtests.jl -> src/MyPkg.jl"]
+[case.files]
+"test/runtests.jl" = '''
+using MyPkg: run
+'''
+"src/MyPkg.jl" = '''
+module MyPkg
+run() = 1
+end
+'''
+
+[[case]]
+id = "IMP-JL-011"
+kind = "import"
+title = "using two modules in one statement"
+shape = "import:using+list"
+status = "gap"
+issue = 10127
+expect = ["app.jl -> Alpha.jl", "app.jl -> Beta.jl"]
+observed = ["app.jl -> Alpha.jl"]
+[case.files]
+"app.jl" = '''
+using Alpha, Beta
+'''
+"Alpha.jl" = '''
+module Alpha
+end
+'''
+"Beta.jl" = '''
+module Beta
+end
+'''
+
+[[case]]
+id = "IMP-JL-012"
+kind = "import"
+title = "import under another name"
+shape = "import:import+alias"
+status = "supported"
+expect = ["test/runtests.jl -> src/MyPkg.jl"]
+[case.files]
+"test/runtests.jl" = '''
+import MyPkg as P
+'''
+"src/MyPkg.jl" = '''
+module MyPkg
+run() = 1
+end
+'''
+
+[[case]]
+id = "IMP-JL-013"
+kind = "import"
+title = "using a submodule by a dotted path"
+shape = "import:using+dotted"
+status = "supported"
+expect = ["app.jl -> src/MyPkg/Sub.jl"]
+[case.files]
+"app.jl" = '''
+using MyPkg.Sub
+'''
+"src/MyPkg.jl" = '''
+module MyPkg
+run() = 1
+end
+'''
+"src/MyPkg/Sub.jl" = '''
+module Sub
+end
+'''
+
+[[case]]
+id = "IMP-JL-014"
+kind = "import"
+title = "using a relative module"
+shape = "import:using+in-module+relative"
+status = "supported"
+expect = ["app.jl -> Util.jl"]
+[case.files]
+"app.jl" = '''
+module App
+using .Util
+end
+'''
+"Util.jl" = '''
+module Util
+end
+'''
+
+[[case]]
+id = "IMP-JL-015"
+kind = "import"
+title = "using a parent module's sibling"
+shape = "import:using+in-module+parent"
+status = "supported"
+expect = ["app.jl -> Util.jl"]
+[case.files]
+"app.jl" = '''
+module App
+using ..Util
+end
+'''
+"Util.jl" = '''
+module Util
+end
+'''
+
+[[case]]
+id = "IMP-JL-016"
+kind = "import"
+title = "include written inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.jl" = '''
+s = "include(\"util.jl\")"
+'''
+"util.jl" = '''
+helper(x) = x
+'''
+
+[[case]]
+id = "IMP-JL-017"
+kind = "import"
+title = "include and using written in comments"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.jl" = '''
+# using MyPkg
+#=
+include("MyPkg.jl")
+=#
+x = 1
+'''
+"MyPkg.jl" = '''
+module MyPkg
+run() = 1
+end
+'''
+
+[[case]]
+id = "IMP-JL-018"
+kind = "import"
+title = "a function whose name holds include"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jl" = '''
+my_include("util.jl")
+'''
+"util.jl" = '''
+helper(x) = x
+'''
+
+[[case]]
+id = "CALL-JL-001"
+kind = "call"
+title = "call a function of the same file"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.jl:main -> app.jl:helper"]
+observed = []
+[case.files]
+"app.jl" = '''
+helper(x) = x
+
+function main()
+    helper(1)
+end
+'''
+
+[[case]]
+id = "CALL-JL-002"
+kind = "call"
+title = "call a function of an included file"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.jl:main -> util.jl:helper"]
+observed = []
+[case.files]
+"app.jl" = '''
+include("util.jl")
+
+function main()
+    helper(1)
+end
+'''
+"util.jl" = '''
+helper(x) = x
+'''
+
+[[case]]
+id = "CALL-JL-003"
+kind = "call"
+title = "call from a short-form definition"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.jl:main -> app.jl:helper"]
+observed = []
+[case.files]
+"app.jl" = '''
+helper(x) = x
+
+main() = helper(1)
+'''
+
+[[case]]
+id = "CALL-JL-004"
+kind = "call"
+title = "module-qualified call"
+shape = "call:qualified"
+status = "gap"
+issue = 10127
+expect = ["app.jl:main -> util.jl:helper"]
+observed = []
+[case.files]
+"app.jl" = '''
+include("util.jl")
+
+function main()
+    Util.helper(1)
+end
+'''
+"util.jl" = '''
+module Util
+helper(x) = x
+end
+'''
+
+[[case]]
+id = "CALL-JL-005"
+kind = "call"
+title = "broadcast call"
+shape = "call:name+broadcast"
+status = "gap"
+issue = 10127
+expect = ["app.jl:main -> app.jl:helper"]
+observed = []
+[case.files]
+"app.jl" = '''
+helper(x) = x
+
+function main(xs)
+    helper.(xs)
+end
+'''
+
+[[case]]
+id = "CALL-JL-006"
+kind = "call"
+title = "call with a do block"
+shape = "call:name+do-block+multiline"
+status = "gap"
+issue = 10127
+expect = ["app.jl:main -> app.jl:apply_to"]
+observed = []
+[case.files]
+"app.jl" = '''
+apply_to(f, x) = f(x)
+
+function main()
+    apply_to(1) do v
+        v
+    end
+end
+'''
+
+[[case]]
+id = "CALL-JL-007"
+kind = "call"
+title = "macro call"
+shape = "call:macro"
+status = "gap"
+issue = 10127
+expect = ["app.jl:main -> app.jl:twice"]
+observed = []
+[case.files]
+"app.jl" = '''
+macro twice(x)
+    x
+end
+
+function main()
+    @twice 1
+end
+'''
+
+[[case]]
+id = "CALL-JL-008"
+kind = "call"
+title = "pipe into a function"
+shape = "call:pipe"
+status = "gap"
+issue = 10127
+expect = ["app.jl:main -> app.jl:helper"]
+observed = []
+[case.files]
+"app.jl" = '''
+helper(x) = x
+
+function main()
+    1 |> helper
+end
+'''
+
+[[case]]
+id = "CALL-JL-009"
+kind = "call"
+title = "call in a string interpolation"
+shape = "call:name+in-string"
+status = "gap"
+issue = 10127
+expect = ["app.jl:main -> app.jl:helper"]
+observed = []
+[case.files]
+"app.jl" = '''
+helper(x) = x
+
+function main()
+    "v=$(helper(1))"
+end
+'''
+
+[[case]]
+id = "CALL-JL-010"
+kind = "call"
+title = "call in a comprehension"
+shape = "call:name+in-comprehension"
+status = "gap"
+issue = 10127
+expect = ["app.jl:main -> app.jl:helper"]
+observed = []
+[case.files]
+"app.jl" = '''
+helper(x) = x
+
+function main(xs)
+    [helper(x) for x in xs]
+end
+'''
+
+[[case]]
+id = "CALL-JL-011"
+kind = "call"
+title = "call written inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.jl" = '''
+helper(x) = x
+
+function main()
+    "helper(1)"
+end
+'''
+
+[[case]]
+id = "CALL-JL-012"
+kind = "call"
+title = "call written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.jl" = '''
+helper(x) = x
+
+function main()
+    # helper(1)
+    #= helper(2) =#
+    1
+end
+'''
+
+[[case]]
+id = "CALL-JL-013"
+kind = "call"
+title = "a definition head and a name that is not called"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.jl" = '''
+helper(x) = x
+
+function main()
+    f = helper
+    f
+end
+'''

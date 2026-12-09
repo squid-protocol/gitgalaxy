@@ -1300,7 +1300,83 @@ def test_erlang_text_that_only_looks_like_a_call_has_no_shape():
     assert _erlang_keys(source) == []
 
 
+def _julia_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.julia_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_julia_import_forms_have_their_own_shapes():
+    source = (
+        b"using A\nimport B\nusing C: c, d\nimport E as F\nusing G, H\nusing .I\nusing ..J\nusing K.L\n"
+        b'include("m.jl")\nBase.include(Main, "n.jl")\ninclude(joinpath(d, "o.jl"))\ninclude(p)\ninclude("$q.jl")\n'
+        b'module R\nusing S\nend\nif x\n    include("t.jl")\nend\nfunction u()\n    include("v.jl")\nend\n'
+    )
+    assert [k for k in _julia_keys(source) if k.startswith("import:")] == [
+        "import:using",
+        "import:import",
+        "import:using+selected",
+        "import:import+alias",
+        "import:using+list",
+        "import:using+relative",
+        "import:using+parent",
+        "import:using+dotted",
+        "import:include",
+        "import:include+qualified+two-arguments",
+        "import:include+joinpath",
+        "import:include+computed",
+        "import:include+computed",
+        "import:using+in-module",
+        "import:include+in-if",
+        "import:include+in-function",
+    ]
+
+
+def test_julia_call_heads_and_the_places_that_hold_them():
+    source = (
+        b'function f(xs)\n    a(); B.c(); D{Int}(); e.(xs); @g xs; B.@h xs; i"s"; xs |> j; k(xs...)\n'
+        b'    l(1) do v\n        v\n    end\n    "$(m())"\n    [n(x) for x in xs]\n    x -> o(x)\n    @p q()\nend\n'
+    )
+    assert _julia_keys(source) == [
+        "call:name",
+        "call:qualified",
+        "call:parametrized",
+        "call:name+broadcast",
+        "call:macro",
+        "call:macro+qualified",
+        "call:string-macro",
+        "call:pipe",
+        "call:name+splat",
+        "call:name+do-block+multiline",
+        "call:name+in-string",
+        "call:name+in-comprehension",
+        "call:name+in-lambda",
+        "call:macro",
+        "call:name+in-macro",
+    ]
+
+
+def test_julia_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"function a(x::B{C}) where {C}\n    x + 1\nend\nd(x)::Int = x\ne(x) where {T} = x\nmacro f(x)\n    x\nend\n"
+        b'g = :(h())\ni = quote\n    j()\n    include("k.jl")\nend\n# l()\n#= m() =#\nn = "o()"\n'
+    )
+    assert _julia_keys(source) == []
+
+
+def test_julia_include_tokens_that_load_nothing_are_named(tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    source = b'map(include, xs)\ninclude(x) = x\ninclude()\nq = :(include("a.jl"))\n'
+    _, unpaired = miner.token_check(_paths(tmp_path, "julia", [source]), "julia")
+    assert sorted(reason for _, reason in unpaired) == [
+        "`include` is named, not called",
+        "a method definition",
+        "no operand: no file is named",
+        "quoted code is data, not run",
+    ]
+
+
 CALL_FIXTURES = {
+    "julia": b'a()\nB.c()\nd.(x)\n@e f\nx |> g\nh"s"\n',
     "erlang": b"f(X) -> a(), b:c(), ?D(X), fun e/1, fun g:h/2, X:i().\n",
     "elixir": b"a(1)\nM.b()\n:c.d()\nx |> e\nf.(2)\ng(&H.i/1)\n",
     "haskell": b"f n = g n\nh = do\n  M.act\n  a `b` c\n  d $ e\n",
@@ -1415,6 +1491,10 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "julia": (
+        b'using A\nimport B\nusing C: c\nimport D as E\nusing F, G\nusing .H\ninclude("i.jl")\n'
+        b'Base.include(Main, "j.jl")\nmodule K\ninclude(l)\nend\n# using M\n'
+    ),
     "erlang": (
         b'-include("a.hrl").\n-include_lib("b/c.hrl").\n-import(d, [e/1]).\n-behaviour(f).\n-behavior(g).\n'
         b'-behaviour(?H).\n-ifdef(I).\n-include("j.hrl").\n-endif.\n-import(k,\n  [l/1]).\n%% -include("m.hrl").\n'
@@ -1751,6 +1831,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("julia", b'# using a\n#= include("b") =#\ns = "import c"\nincluded = my_include(1)\n@using_it x\n'),
         ("fortran", b"! use a\nC     include 'b'\nx = 'use c'\ny = \"#include d\"\nreused = 1\n"),
     ],
 )

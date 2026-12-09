@@ -6,21 +6,21 @@
         "jobs": 55,
         "not_measured": 0,
         "tested": 55,
-        "no_hole": 41,
+        "no_hole": 42,
         "holes_by_kind": {
           "build": 6,
           "db2-sql": 1,
           "ftp": 1,
           "ims-utility": 1,
           "runner": 2,
-          "utility": 3
+          "utility": 2
         },
         "flow_matches": 55,
         "flow": {
           "answered": 9,
           "modelled_no_tests": 46
         },
-        "wired_both": 41
+        "wired_both": 42
       },
       "census_jobs": [
         "ACCTFILE",
@@ -103,6 +103,7 @@
         "MNTTRDB2",
         "OPENFIL",
         "POSTTRAN",
+        "PRTCATBL",
         "READACCT",
         "READCARD",
         "READCUST",
@@ -148,6 +149,7 @@
         "app/jcl/INTRDRJ2.JCL#0",
         "app/jcl/OPENFIL.jcl#0",
         "app/jcl/POSTTRAN.jcl#0",
+        "app/jcl/PRTCATBL.jcl#0",
         "app/jcl/READACCT.jcl#0",
         "app/jcl/READCARD.jcl#0",
         "app/jcl/READCUST.jcl#0",

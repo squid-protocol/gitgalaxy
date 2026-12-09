@@ -705,3 +705,81 @@ def test_the_caller_s_scope_and_the_root_survive_a_delta_scan(tmp_path):
     cache = StateRehydrator(db).load_state("R")["ram_cache"]
     sites, _ = resolve_calls([{**node, "path": path, "lang_id": "ruby"} for path, node in cache.items()])
     assert {(s["src_name"], s["dst_path"]) for s in sites if s["dst_name"]} == want
+
+
+# #10123: every other message to a same-named class is looked up the same way as `new`.
+
+
+def _scoped(ns: str, body: str = INIT) -> str:
+    methods = "    def self.build\n      1\n    end\n\n    def hello\n      2\n    end\n"
+    return _nested(ns, body + methods)
+
+
+def _send(call: str, lang: str = "ruby", alpha: str = "", beta: str = "", **kw: str) -> set[str]:
+    edges = _from(_go(call, **kw), lang, alpha=alpha or _scoped("Alpha"), beta=beta or _scoped("Beta"))
+    return {e for e in edges if not e.endswith(":initialize")}
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+@pytest.mark.parametrize(
+    "call, name",
+    [
+        ("Widget.build", "build"),
+        ("Widget::build", "build"),
+        ("Widget.build(1)", "build"),
+        ("Alpha::Widget.build", "build"),
+        ("g = Widget.new\n      g.hello", "hello"),
+        ("g = Alpha::Widget.new\n      g.hello", "hello"),
+        ("Widget.new.hello", "hello"),
+    ],
+    ids=["constant", "colons", "args", "scoped", "local", "scoped-local", "chained"],
+)
+def test_a_message_reaches_the_enclosing_module_s_class(lang, ext, call, name):
+    assert _send(call, lang) == {f"a/a.{ext}:{name}"}
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+@pytest.mark.parametrize(
+    "call, name",
+    [
+        ("Beta::Widget.build", "build"),
+        ("::Beta::Widget.build", "build"),
+        ("g = ::Beta::Widget.new\n      g.hello", "hello"),
+        ("::Beta::Widget.new.hello", "hello"),
+    ],
+    ids=["scoped", "rooted", "rooted-local", "rooted-chain"],
+)
+def test_a_message_naming_another_module_reaches_it(lang, ext, call, name):
+    assert _send(call, lang) == {f"z/b.{ext}:{name}"}
+
+
+@pytest.mark.parametrize("call", ["::Widget.build", "g = ::Widget.new\n      g.build"])
+def test_a_rooted_receiver_is_the_top_level_class(call):
+    top = "class Widget\n  def self.build\n    1\n  end\nend\n"
+    assert _send(call, beta=top) - {"z/b.rb:Widget"} == {"z/b.rb:build"}  # `Widget`: its own construction
+
+
+@pytest.mark.parametrize(
+    "call, alpha",
+    [
+        ("Widget.build", _nested("Alpha")),
+        ("g = Widget.new\n      g.hello", _nested("Alpha")),
+        ("Widget.build", _scoped("Alpha") + _nested("Gamma")),
+    ],
+    ids=["no-such-method", "local-no-such-method", "two-in-one-file"],
+)
+def test_a_message_the_named_class_cannot_answer_picks_no_other(call, alpha):
+    if "def hello" not in alpha:  # the method exists, only on another Widget
+        alpha = alpha.replace("def initialize", "def other")
+    assert not {e for e in _send(call, alpha=alpha) if e.startswith("z/")}
+
+
+def test_a_method_in_a_reopening_file_is_reached():
+    files = {"z/app.rb": _go("Widget.build"), "a/a.rb": _nested("Alpha"), "a/more.rb": _scoped("Alpha", "")}
+    files["z/b.rb"] = _scoped("Beta")
+    assert {t for c, t in _edges(files) if c == "go"} == {"a/more.rb:build"}
+
+
+def test_one_module_s_class_and_a_top_level_caller_are_unchanged():
+    assert _send("Widget.build", alpha="module Alpha\nend\n") == {"z/b.rb:build"}
+    assert _from("def go\n  Widget.build\nend\n", alpha=_scoped("Alpha"), beta=_scoped("Beta")) == {"z/b.rb:build"}

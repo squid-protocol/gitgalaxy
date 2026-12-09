@@ -2359,3 +2359,27 @@ expect = ["app.rb:main -> greeter.rb:hello"]
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main =\n  [\n    hello(),\n  ]\n"
 "greeter.rb" = "def hello\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-151"
+kind = "call"
+title = "class method sent to an unscoped constant inside a module, a nearer file has that name in another module"
+shape = "call:constant+no-parens"
+status = "supported"
+expect = ["lib/app.rb:main -> far/alpha.rb:build"]
+[case.files]
+"lib/app.rb" = "module Alpha\n  def self.main\n    Widget.build\n  end\nend\n"
+"far/alpha.rb" = "module Alpha\n  class Widget\n    def self.build\n      1\n    end\n  end\nend\n"
+"lib/beta.rb" = "module Beta\n  class Widget\n    def self.build\n      2\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-152"
+kind = "call"
+title = "message to a local built from a scoped class, another module has a class of the same name"
+shape = "call:local+no-parens"
+status = "supported"
+expect = ["lib/app.rb:main -> far/alpha.rb:initialize", "lib/app.rb:main -> far/alpha.rb:hello"]
+[case.files]
+"lib/app.rb" = "def main\n  g = Alpha::Widget.new\n  g.hello\nend\n"
+"far/alpha.rb" = "module Alpha\n  class Widget\n    def initialize\n      @a = 1\n    end\n\n    def hello\n      1\n    end\n  end\nend\n"
+"lib/beta.rb" = "module Beta\n  class Widget\n    def initialize\n      @a = 2\n    end\n\n    def hello\n      2\n    end\n  end\nend\n"

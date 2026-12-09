@@ -1481,7 +1481,6 @@ def _call_qualifier(
     pos: int,
     separators: tuple[str, ...] = _QUALIFIER_SEPARATORS,
     root_scope: bool = False,
-    mark_root: bool = False,
 ) -> str:
     """The receiver chain written before the callee name that starts at `pos`.
 
@@ -1495,7 +1494,7 @@ def _call_qualifier(
 
     `root_scope` (Ruby, Crystal; #10123): a `::` with no name touching it on the left is the root scope
     (`::Foo.new`, `x = ::Api::Client.new`), not a join to whatever token precedes it: the walk ends there.
-    `mark_root` (a `new`) keeps it (`::Foo`): the caller's own scope must not rebind a rooted name.
+    It is kept (`::Foo`): the caller's own scope must not rebind a rooted name (the resolver drops it after).
     """
     segments: list[str] = []
     root = ""
@@ -1509,7 +1508,7 @@ def _call_qualifier(
             break
         k = j - len(sep)
         if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
-            root = "::" if mark_root and segments else ""
+            root = "::" if segments else ""
             break
         if sep == "." and text.startswith("...", k - 2):
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
@@ -3536,7 +3535,7 @@ _RB_ASSIGN = re.compile(
     r"(?:[ \t]{0,40}:[ \t]{0,40}[A-Z({:][^=\n]{0,80}=|[ \t]{0,40}(\|\||&&|<<|>>|[-+*/%|&^])?=)"
     r"(?![=~>])[ \t]{0,40}"
 )
-_RB_NEW = re.compile(r"(?:::)?(" + _RB_CONST_PATH + r")\.new\b")
+_RB_NEW = re.compile(r"((?:::)?" + _RB_CONST_PATH + r")\.new\b")
 _RB_MULTI_ASSIGN = re.compile(
     r"(?m)^[ \t]{0,200}\*?([a-z_]\w{0,63}(?:[ \t]{0,40},[ \t]{0,40}\*?[a-z_]\w{0,63}){1,20})[ \t]{0,40}=(?![=~>])"
 )
@@ -3598,7 +3597,9 @@ def _ruby_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
         name = m.group(1)
         ctor = None if m.group(2) else _RB_NEW.match(text, m.end())
         if ctor and _ruby_ctor_ends_expression(text, ctor.end()):
-            note(name, ctor.group(1).replace("::", "."))
+            chain = ctor.group(1)
+            root = "::" if chain.startswith("::") else ""  # #10123: kept, as on a call's own receiver
+            note(name, root + chain.removeprefix("::").replace("::", "."))
         else:
             note(name, None)
     return {k: v or "" for k, v in found.items()}
@@ -15253,9 +15254,7 @@ class StructuralExtractor:
                 if has_qualifiers:
                     name_start = _member_start(safe, m.start(1), self._call_lang())
                     rubyish = self._call_lang() in _RUBYISH
-                    qualifier = _call_qualifier(
-                        safe, name_start, _qualifier_separators(self._call_lang()), rubyish, callee == "new"
-                    )
+                    qualifier = _call_qualifier(safe, name_start, _qualifier_separators(self._call_lang()), rubyish)
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)
@@ -15813,7 +15812,6 @@ class StructuralExtractor:
                             name_start,
                             _qualifier_separators(self._call_lang()),
                             self._call_lang() in _RUBYISH,
-                            callee == "new",
                         )
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier

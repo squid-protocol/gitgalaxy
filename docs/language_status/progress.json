@@ -1,5 +1,5 @@
 {
- "commit": "ba5dc640a",
+ "commit": "f0ecee368",
  "components": {
   "capabilities": {
    "groups": [
@@ -230,7 +230,7 @@
      "group": "Batch",
      "have": "SORT, MERGE, COPY, INCLUDE, OMIT, OUTREC; 4 key formats",
      "name": "DFSORT",
-     "note": "5 sort equivalence cases",
+     "note": "6 sort equivalence cases",
      "of": null,
      "state": "partial",
      "unit": ""
@@ -283,7 +283,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "30 multi-step job case",
+     "have": "31 multi-step job case",
      "name": "JCL job execution",
      "note": "the programs' steps are wired by the case, not yet run from the JCL",
      "of": null,
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T15:57:11Z",
+  "as_of": "2026-12-09T15:59:36Z",
   "core": {
    "closed": 279,
    "open": 13,
@@ -1134,10 +1134,10 @@
    "opened": 9
   },
   "core_milestone": {
-   "closed": 93,
+   "closed": 75,
    "number": 28,
    "open": 0,
-   "total": 93
+   "total": 75
   },
   "epics": {
    "4890": "open",
@@ -1265,11 +1265,11 @@
     "total": 3
    },
    {
-    "closed": 46,
+    "closed": 37,
     "number": 18,
     "open": 0,
     "title": "Run Verified \u2705 \u2014 Pics or It Didn't Port",
-    "total": 46
+    "total": 37
    },
    {
     "closed": 21,
@@ -1335,11 +1335,11 @@
     "total": 27
    },
    {
-    "closed": 217,
+    "closed": 193,
     "number": 28,
     "open": 0,
     "title": "Training Montage \ud83c\udfcb\ufe0f \u2014 Prepping to one-shot our 4th CICS to Java translation attempt",
-    "total": 217
+    "total": 193
    },
    {
     "closed": 1,
@@ -1447,25 +1447,25 @@
     "total": 0
    },
    {
-    "closed": 95,
+    "closed": 107,
     "number": 44,
     "open": 24,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
-    "total": 119
+    "total": 131
    },
    {
-    "closed": 35,
+    "closed": 48,
     "number": 45,
     "open": 2,
     "title": "Translator \ud83d\udd04 \u2014 COBOL \u2192 Java Code",
-    "total": 37
+    "total": 50
    },
    {
-    "closed": 62,
+    "closed": 70,
     "number": 46,
     "open": 14,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Dialects, Subsystems & Eras",
-    "total": 76
+    "total": 84
    }
   ],
   "sweep": {
@@ -1629,6 +1629,7 @@
       "POSTTRAN-INTCALC-FORGED",
       "POSTTRAN-TRANIDX",
       "POSTTRAN-TRANIDX-ONEKEY",
+      "PRTCATBL",
       "READCARD",
       "READCUST",
       "READXREF",

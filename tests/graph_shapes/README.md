@@ -25,7 +25,7 @@ kind = "import"                         # import | call
 title = "from pkg import submodule"
 shape = "import:from"                   # the miner's key; not needed on a decoy
 status = "gap"
-issue = 3641                            # gap only
+issue = 3641                            # gap only: the engine-fix issue for its mechanism
 expect = ["app.py -> pkg/mod.py"]       # the right edges
 observed = ["app.py -> pkg/__init__.py"]  # gap / out-of-contract only: what the engine draws today
 [case.files]
@@ -58,6 +58,10 @@ defines the target it names, so that a false edge could be drawn.
 A gap that starts drawing `expect` fails too: set it to `supported` and delete `issue` and `observed`. There is no
 separate baseline file. The statuses and `observed` lists are the grid, so every change to it shows in the diff.
 Never edit `expect` to match the engine without reading why they differ.
+
+Gap cases are worked one mechanism at a time (super calls, calls outside a function body, calls in closures, ...):
+each mechanism has one issue in milestone "Compiler call-graph comparison", and the `graph-shape-gaps` skill
+(`.claude/skills/graph-shape-gaps/SKILL.md`) is the loop.
 
 ## Adding a case
 

@@ -98,7 +98,7 @@ kind = "import"
 title = "package import of the file's own package"
 shape = "import:import+package"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["lib/app.dart -> lib/helper.dart"]
 observed = []
 [case.files]
@@ -146,7 +146,7 @@ kind = "import"
 title = "part directive"
 shape = "import:part"
 status = "gap"
-issue = 10127
+issue = 10718
 expect = ["lib/app.dart -> lib/helper.dart"]
 observed = ["lib/app.dart -> lib/helper.dart", "lib/helper.dart -> lib/app.dart"]
 [case.files]
@@ -235,7 +235,7 @@ kind = "call"
 title = "call through an import prefix"
 shape = "call:selector+in-function"
 status = "gap"
-issue = 10127
+issue = 10713
 expect = ["lib/main.dart:go -> lib/helper.dart:run"]
 observed = []
 [case.files]
@@ -268,7 +268,7 @@ kind = "call"
 title = "call of a super method"
 shape = "call:super+in-function"
 status = "gap"
-issue = 10127
+issue = 10707
 expect = ["lib/main.dart:go -> lib/main.dart:helper"]
 observed = []
 [case.files]

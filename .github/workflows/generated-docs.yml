@@ -10,10 +10,15 @@ name: Generated Docs
 #
 # On a PR (render job, read-only, no write token): the pages must render, twice identically, from the PR's tree; the
 # diff against a render of the PR's base goes to the job summary and the `generated-docs-diff` artifact, so a reviewer
-# still sees the effect. On a push to main (every push, so the published pages always match main): the same render,
-# then the publish job pushes them to the `generated` branch with tests/tools/generated_branch.py (a no-op when no page
-# changed). Nothing here writes to main. Read the pages at:
+# still sees the effect. On a push to main that touches a page's sources (the same path list as a PR), nightly, and on
+# a dispatch from main: ONE job (publish) renders from main and pushes the pages to the `generated` branch with
+# tests/tools/generated_branch.py (a no-op when no page changed). It runs main's code only, never a PR's, so it may
+# hold the write token; the PR job never does (#4963). Before 2026-12-09 every push to main (about 600 a week) ran a
+# render job and a publish job; 272 of those pushes touched a page source. Pages whose sources are not in the list
+# (the graph-shape coverage pages) refresh with every run, so they lag main by at most a run. Nothing here writes to
+# main. Read the pages at:
 #   https://github.com/squid-protocol/gitgalaxy/tree/generated/docs/language_status
+# and the graph-shape coverage pages (tests/tools/graph_shape_coverage.py) at .../tree/generated/docs/graph_shapes
 # Locally, `python tests/tools/generated_docs.py render` writes the same (git-ignored) pages into the checkout.
 # First run: the push that merges this workflow publishes the first copies; workflow_dispatch from main re-publishes.
 
@@ -55,9 +60,51 @@ on:
       - "tests/tools/generated_docs.py"
       - "tests/tools/generated_branch.py"
       - "tests/tools/baselines_register.py"  # #9665: the tests/ root data sheet (docs/agents/baselines-register.md)
+      # Not the graph-shape coverage pages' sources (tests/graph_shapes/**, docs/graph_shapes/pool_counts.json): about
+      # 110 main commits a week touch the catalogs, and test_graph_shape_coverage.py already proves the pages render,
+      # deterministically, in the ordinary test gate. They render and publish on the push to main below, like every page.
       - ".github/workflows/generated-docs.yml"
   push:
     branches: [main]
+    paths:
+      - "docs/language_status/register/**"
+      - "docs/language_status/cics_spec_status.json"
+      - "docs/language_status/cics_command_spec.md"
+      - "docs/language_status/cobolrt_rules.json"
+      - "gitgalaxy/standards/cics/**"
+      - "gitgalaxy/tools/cobol_to_java/det/**"
+      - "tests/tools/equivalence_*.py"
+      - "tests/tools/register.py"
+      - "tests/tools/cics_spec_status.py"
+      - "tests/tools/cobolrt_rules.py"
+      - "tests/tools/readiness_report.py"
+      - "tests/tools/progress_report.py"
+      - "tests/tools/progress_slide.py"
+      - "tests/tools/s1_wired.py"
+      - "tests/tools/s2_job_proofs.py"
+      - "tests/fixtures/s1_wired.json"
+      - "tests/fixtures/s2_job_proofs.json"
+      - "tests/tools/job_class.py"
+      - "tests/fixtures/job_class.json"
+      - "tests/tools/family_validity_chart.py"  # #8863: the keyword-family charts and the language sheets
+      - "tests/tools/language_sheets.py"
+      - "tests/family_validity_baseline.json"
+      - "docs/language_sheets/notes/**"
+      - "docs/language_sheets/rosetta_snapshot.json"
+      - "gitgalaxy/standards/language_standards/**"
+      - "gitgalaxy/standards/signal_contracts.py"
+      - "gitgalaxy/tools/readiness/era_tags.py"
+      - "docs/language_status/mutation_scores.json"
+      - "tests/cics_crucible/coverage.json"
+      - "tests/estate_crucible/baseline.json"
+      - "tests/tools/det_port.py"
+      - "tests/tools/generated_docs.py"
+      - "tests/tools/generated_branch.py"
+      - "tests/tools/baselines_register.py"  # #9665: the tests/ root data sheet (docs/agents/baselines-register.md)
+      # Not the graph-shape coverage pages' sources (tests/graph_shapes/**, docs/graph_shapes/pool_counts.json): about
+      # 110 main commits a week touch the catalogs, and test_graph_shape_coverage.py already proves the pages render,
+      # deterministically, in the ordinary test gate. They render and publish on the push to main below, like every page.
+      - ".github/workflows/generated-docs.yml"
   schedule:
     - cron: "17 5 * * *"  # #5286: nightly, so the GitHub-fed numbers of the status slide (milestones, issue counts) stay fresh
   workflow_dispatch:
@@ -75,8 +122,9 @@ jobs:
   render:
     permissions:
       contents: read
-      issues: read  # #5280: progress_report.py counts scope:* issues (main runs only; a PR render stays hermetic)
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}  # #5104: draft PRs skip heavy CI
+      issues: read  # #5280: progress_report.py counts scope:* issues (non-PR runs only; a PR render stays hermetic)
+    # a PR (#5104: drafts skip heavy CI), or a dispatch from another branch (renders, publishes nothing); main is `publish`
+    if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.draft == false) || (github.event_name != 'pull_request' && github.ref != 'refs/heads/main') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -143,22 +191,15 @@ jobs:
           path: ${{ runner.temp }}/pages
           retention-days: 7
 
-      - name: Keep the rendered pages for the publish job (main)
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: generated-docs
-          path: ${{ runner.temp }}/pages
-          retention-days: 1
-
-  # A separate job so the job that runs PR code never holds a write token (#4963). Main's code only.
+  # Main only: render and publish in one job (one runner per run, no artifact hand-off). It runs main's code, never a
+  # PR's, so holding the write token here keeps #4963's rule: the job that runs PR code (render) never holds it.
   publish:
-    needs: [render]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write  # push to the `generated` branch only
+      issues: read  # #5280: progress_report.py counts scope:* issues
     steps:
       - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -166,11 +207,28 @@ jobs:
           path: main
           persist-credentials: true  # the publish step pushes to `generated` with this token; no PR code runs here
 
-      - name: Download the rendered pages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          name: generated-docs
-          path: main
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            main/pyproject.toml
+            main/ci/requirements/*.txt
+
+      - name: Install GitGalaxy (+ the translator's parser, read by cics_spec_status)
+        run: |
+          main/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r main/ci/requirements/bootstrap.txt
+          main/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r main/ci/requirements/treesitter.txt
+          main/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e ./main
+
+      - name: Render the pages into the checkout (must succeed and be deterministic)
+        env:
+          GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # the issue counts of progress.md
+        run: |
+          cd main
+          PYTHONPATH="$PWD" python tests/tools/generated_docs.py check --out .
 
       - name: Publish the pages to the generated branch
         run: |
@@ -187,5 +245,6 @@ jobs:
             docs/self_scan/family_validity_chart.svg \
             docs/self_scan/family_validity_matrix.svg \
             docs/language_sheets/*.md docs/language_sheets/*.svg \
-            docs/agents/baselines-register.md
+            docs/agents/baselines-register.md \
+            docs/graph_shapes/*.md docs/graph_shapes/*.svg
           echo "published the generated pages from main $GITHUB_SHA: https://github.com/${GITHUB_REPOSITORY}/tree/generated/docs/language_status" >> "$GITHUB_STEP_SUMMARY"

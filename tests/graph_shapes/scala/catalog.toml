@@ -74,7 +74,7 @@ kind = "import"
 title = "an import in a string"
 decoy = "string"
 status = "gap"
-issue = 10127
+issue = 10717
 expect = []
 observed = ["app/Main.scala -> util/Helper.scala"]
 [case.files]
@@ -129,7 +129,7 @@ kind = "call"
 title = "call through super"
 shape = "call:super+in-method"
 status = "gap"
-issue = 10127
+issue = 10707
 expect = ["Main.scala:go -> Main.scala:helper"]
 observed = []
 [case.files]
@@ -181,7 +181,7 @@ kind = "call"
 title = "infix call of a method"
 shape = "call:infix+in-method"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["Main.scala:go -> Main.scala:plus"]
 observed = []
 [case.files]

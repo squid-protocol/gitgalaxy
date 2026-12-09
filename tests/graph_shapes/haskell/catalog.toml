@@ -223,7 +223,7 @@ kind = "import"
 title = "a SOURCE import"
 shape = "import:module+source"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["App.hs -> Helper.hs"]
 observed = []
 [case.files]
@@ -394,7 +394,7 @@ kind = "import"
 title = "a bird-track literate file"
 shape = "import:module"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["App.lhs -> Helper.hs"]
 observed = []
 [case.files]
@@ -455,7 +455,7 @@ kind = "import"
 title = "an import written in a string"
 decoy = "string"
 status = "gap"
-issue = 10127
+issue = 10717
 expect = []
 observed = ["App.hs -> Helper.hs"]
 [case.files]
@@ -1011,7 +1011,7 @@ kind = "call"
 title = "a reverse application"
 shape = "call:operator-arg"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["App.hs:run -> Helper.hs:go"]
 observed = []
 [case.files]
@@ -1044,7 +1044,7 @@ kind = "call"
 title = "a backtick call"
 shape = "call:infix"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["App.hs:run -> Helper.hs:go"]
 observed = []
 [case.files]
@@ -1076,7 +1076,7 @@ kind = "call"
 title = "a backtick section"
 shape = "call:infix"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["App.hs:run -> Helper.hs:go"]
 observed = []
 [case.files]
@@ -1108,7 +1108,7 @@ kind = "call"
 title = "a bare action in do"
 shape = "call:do-action+in-do"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["App.hs:run -> Helper.hs:act"]
 observed = []
 [case.files]
@@ -1142,7 +1142,7 @@ kind = "call"
 title = "a bound action in do"
 shape = "call:do-action+in-do"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["App.hs:run -> Helper.hs:act"]
 observed = []
 [case.files]
@@ -1266,7 +1266,7 @@ kind = "call"
 title = "a caller with no type signature"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10713
 expect = ["App.hs:run -> Helper.hs:go"]
 observed = []
 [case.files]

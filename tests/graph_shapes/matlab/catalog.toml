@@ -260,7 +260,7 @@ kind = "call"
 title = "call a package function by its dotted name"
 shape = "call:method+dotted"
 status = "gap"
-issue = 10127
+issue = 10711
 expect = ["app.m:app -> +a/+b/fn.m:fn"]
 observed = []
 [case.files]

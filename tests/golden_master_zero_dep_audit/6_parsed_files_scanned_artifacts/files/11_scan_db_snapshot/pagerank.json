@@ -66745,7 +66745,7 @@
         "addExtra@36355": 9e-06,
         "addExtraAssumeCapacity@36361": 9e-06,
         "addFieldErrNote@2592": 9e-06,
-        "addInst@811": 0.000816,
+        "addInst@811": 0.000815,
         "addInstAsIndex@815": 0.000783,
         "addNoOp@591": 4.9e-05,
         "addNullTerminatedStrLit@5469": 9e-06,

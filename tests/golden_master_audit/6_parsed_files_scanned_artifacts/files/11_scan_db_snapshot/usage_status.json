@@ -56571,7 +56571,7 @@
         "bracket@1501": 1,
         "bracketW@1514": 0,
         "cbResolver@1487": 1,
-        "chainTaskOptionKW@408": 0,
+        "chainTaskOptionKW@408": 1,
         "filter@758": 0,
         "filterMap@759": 0,
         "fromIOEitherK@428": 0,

@@ -4854,9 +4854,9 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 4081.75
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 7826.6,
+      "typescript/fp-ts/Either.ts": 7826.7,
       "typescript/fp-ts/HKT.ts": 7971.51,
-      "typescript/fp-ts/TaskEither.ts": 7321.25,
+      "typescript/fp-ts/TaskEither.ts": 7321.21,
       "typescript/fp-ts/package.json": 7474.5,
       "typescript/fp-ts/pipeable.ts": 7475.56
     },

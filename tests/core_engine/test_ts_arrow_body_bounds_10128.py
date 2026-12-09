@@ -91,3 +91,29 @@ def test_unspaced_and_member_forms_stay_calls():
 def test_type_argument_scan_is_linear():
     src = "const f = (a) => x" + "<a, b" * 3000 + "\n"
     assert_cpu_below(lambda: units("typescript", src), 5.0, what="unclosed `<` run in an arrow body")
+
+
+CURRIED = [
+    "export const tv: P<URI> = <F>(F) => <A, B>(f) => <E>(ta): HKT<F, Either<E, B>> => isLeft(ta) ? F.of(f(ta)) : F.map(ta)\n",
+    "const tv = <A, B>(f) => <C, D>(x) => isLeft(f) ? F.of(x) : F.map(x)\n",
+    "const tv = (f) => <A, B>(x) => isLeft(f) ? F.of(x) : F.map(x)\n",
+    "const tv = async <A, B>(f) => isLeft(f) ? F.of(f) : F.map(f)\n",
+    "const tv = (f): Map<K, V> => isLeft(f) ? F.of(f) : F.map(f)\n",
+    "const tv = (f) =>\n  <A, B>(x) =>\n    isLeft(f) ? F.of(x) : F.map(x);\n",
+]
+
+
+@pytest.mark.parametrize("lang", ["typescript", "javascript"])
+@pytest.mark.parametrize("src", CURRIED)
+def test_curried_generic_arrow_keeps_its_calls(lang, src):
+    if lang == "javascript" and ("<" in src):
+        pytest.skip("generic heads are TypeScript syntax")
+    got = units(lang, src + "const after = () => lastOne();\n")
+    assert {"isLeft", "of", "map"} <= set(got["tv"]["calls_out_to"])
+    assert got["after"]["calls_out_to"] == ["lastOne"]
+
+
+def test_comparison_after_arrow_is_not_a_generic_head():
+    got = units("typescript", "const f = (a) => a < b, stray(a);\nconst g = () => keep();\n")
+    assert "stray" not in got["f"]["calls_out_to"]
+    assert got["g"]["calls_out_to"] == ["keep"]

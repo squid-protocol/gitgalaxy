@@ -716817,6 +716817,34 @@
         },
         {
           "Control Flow Branches": 1,
+          "Control Flow Ratio": "16.7%",
+          "End Line": 714,
+          "Function Name": "traverse",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 28,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 687,
+          "Structural Impact": 4.2
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "16.7%",
+          "End Line": 740,
+          "Function Name": "sequence",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 27,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 714,
+          "Structural Impact": 4.2
+        },
+        {
+          "Control Flow Branches": 1,
           "Control Flow Ratio": "12.5%",
           "End Line": 750,
           "Function Name": "bimap",
@@ -717280,34 +717308,6 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 689,
-          "Function Name": "traverse",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 3,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 687,
-          "Structural Impact": 1.6
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 716,
-          "Function Name": "sequence",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 3,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 714,
-          "Structural Impact": 1.6
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
           "End Line": 250,
           "Function Name": "getSemigroup",
           "Has Header Comment": 1,
@@ -717503,6 +717503,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 249,
           "Structural Impact": 2.6
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 428,
+          "Function Name": "chainTaskOptionKW",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 21,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 408,
+          "Structural Impact": 2.5
         },
         {
           "Control Flow Branches": 0,
@@ -717867,20 +717881,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1624,
           "Structural Impact": 1.7
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 410,
-          "Function Name": "chainTaskOptionKW",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 3,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 408,
-          "Structural Impact": 1.6
         }
       ],
       "typescript/fp-ts/package.json": [],

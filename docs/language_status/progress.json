@@ -1,5 +1,5 @@
 {
- "commit": "a9dbd54f7",
+ "commit": "77384fd92",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T08:13:13Z",
+  "as_of": "2026-12-09T08:57:24Z",
   "core": {
    "closed": 277,
    "open": 13,
@@ -1148,9 +1148,9 @@
   },
   "eta": "46 days",
   "frontier": {
-   "closed": 154,
+   "closed": 155,
    "found_last_window": 19,
-   "open": 82,
+   "open": 81,
    "total": 236
   },
   "frontier_milestone": {
@@ -1419,9 +1419,9 @@
     "total": 30
    },
    {
-    "closed": 1,
+    "closed": 2,
     "number": 39,
-    "open": 4,
+    "open": 3,
     "title": "CICS Security - Full CICS Cross-Program SAST",
     "total": 5
    },
@@ -1461,7 +1461,7 @@
   },
   "title_counts": {
    "cics": {
-    "closed": 138,
+    "closed": 139,
     "total": 152
    },
    "cobol": {

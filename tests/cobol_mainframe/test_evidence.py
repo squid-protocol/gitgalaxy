@@ -37,6 +37,7 @@ MUTATION_PENDING: dict[str, str] = {
     "carddemo-sort-creastmt": "#8885: a det batch port of a lowered DFSORT step (the nightly's CREASTMT STEP010); its L5 mutation run (det_mutation.py run) is a follow-up",
     "carddemo-sort-creastmt-padded": "#8884: a det batch port of a lowered DFSORT step; its L5 mutation run (det_mutation.py run) is a follow-up",
     "carddemo-sort-sorttest": "#10497: a det batch port of a lowered DFSORT step; its L5 mutation run (det_mutation.py run) is a follow-up",
+    "carddemo-sort-prtcatbl": "#10497: a det batch port of a lowered DFSORT step; its L5 mutation run (det_mutation.py run) is a follow-up",
 }
 
 

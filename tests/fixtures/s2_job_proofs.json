@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "7e1c06ebe",
+  "commit": "b16f01505",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -382,6 +382,24 @@
       "proven_jobs": [
         "POSTTRAN-TRANIDX-ONEKEY"
       ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-prtcatbl",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "PRTCATBL"
+      ],
+      "steps": 3,
+      "steps_passed": 2,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
+        "PRTCATBL"
+      ],
+      "proven_jobs": [],
       "failed_jobs": [],
       "not_reached": [],
       "stopped": []

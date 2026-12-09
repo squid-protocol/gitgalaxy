@@ -130,7 +130,7 @@ kind = "import"
 title = "cInclude of a header in the repository"
 shape = "import:cinclude"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["src/main.zig -> src/helper.h"]
 observed = []
 [case.files]
@@ -219,7 +219,7 @@ kind = "call"
 title = "call straight off @import"
 shape = "call:import-member+in-function"
 status = "gap"
-issue = 10127
+issue = 10711
 expect = ["src/main.zig:go -> src/helper.zig:run"]
 observed = []
 [case.files]
@@ -262,7 +262,7 @@ kind = "call"
 title = "call of a generic type function and a method on its result"
 shape = "call:chained+in-function"
 status = "gap"
-issue = 10127
+issue = 10710
 expect = ["src/main.zig:go -> src/main.zig:Box", "src/main.zig:go -> src/main.zig:make"]
 observed = ["src/main.zig:go -> src/main.zig:Box"]
 [case.files]
@@ -344,7 +344,7 @@ kind = "call"
 title = "call in a test block"
 shape = "call:selector+in-test"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["src/main.zig:<module> -> src/helper.zig:run"]
 observed = []
 [case.files]
@@ -357,7 +357,7 @@ kind = "call"
 title = "call in a top-level comptime block"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["src/main.zig:<module> -> src/main.zig:helper"]
 observed = []
 [case.files]
@@ -389,7 +389,7 @@ kind = "call"
 title = "@call of a function"
 shape = "call:at-call+in-function"
 status = "gap"
-issue = 10127
+issue = 10712
 expect = ["src/main.zig:go -> src/main.zig:helper"]
 observed = []
 [case.files]
@@ -401,7 +401,7 @@ kind = "call"
 title = "a builtin is not the function of the same name"
 shape = "call:builtin+in-function"
 status = "gap"
-issue = 10127
+issue = 10712
 expect = []
 observed = ["src/main.zig:go -> src/main.zig:intCast"]
 [case.files]

@@ -12,7 +12,8 @@ publishes them to the `generated` branch (tests/tools/generated_branch.py). No w
     render                  write the pages into the working tree (git-ignored; for reading locally)
 
 Published copies: https://github.com/squid-protocol/gitgalaxy/tree/generated/docs/language_status, .../docs/language_sheets and
-.../docs/self_scan (the two keyword-family charts)
+.../docs/self_scan (the two keyword-family charts), and .../docs/graph_shapes (the graph-shape coverage
+pages)
 """
 
 from __future__ import annotations
@@ -112,6 +113,26 @@ def _sheet_names() -> list[str]:
 SHEETS = "docs/language_sheets/"
 
 
+def _graph_shape_page(name: str) -> Callable[[], str]:
+    """One file of the graph-shape coverage pages: the committed pool counts joined with the live shape catalogs."""
+
+    def render() -> str:
+        import graph_shape_coverage  # tests/tools/graph_shape_coverage.py
+
+        return graph_shape_coverage.build()[name]
+
+    return render
+
+
+def _graph_shape_names() -> list[str]:
+    import graph_shape_coverage
+
+    return graph_shape_coverage.page_names()
+
+
+GRAPH_SHAPES = "docs/graph_shapes/"
+
+
 def _baselines_register() -> str:
     import baselines_register
 
@@ -134,6 +155,8 @@ PAGES: dict[str, Callable[[], str]] = {
     **{SHEETS + name: _language_sheet(name) for name in _sheet_names()},
     # alignment audit 2026-11-29: which tool writes, and which workflow reads, each data file at tests/ root.
     "docs/agents/baselines-register.md": _baselines_register,
+    # the state of calls and imports: every shape real code writes, how often, and its catalog status
+    **{GRAPH_SHAPES + name: _graph_shape_page(name) for name in _graph_shape_names()},
 }
 
 

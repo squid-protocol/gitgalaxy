@@ -1360,7 +1360,9 @@ class NetworkRiskSensor:
         hit = self._manifest_entry(directory, curr_path)
         if hit is None:
             want = posixpath.join(directory, "index")
-            same = [c for c in dict.fromkeys(resolution_map.get("index", ())) if self._stem_path(c) == want]
+            same = [
+                c for c in dict.fromkeys(resolution_map.get(posixpath.basename(want), ())) if self._stem_path(c) == want
+            ]
             if len(same) > 1 and file_facts:
                 same = [c for c in same if (file_facts.get(c) or ("", False))[0] == src_lang] or same
             hit = same[0] if len(same) == 1 else None

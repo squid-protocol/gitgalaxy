@@ -20,6 +20,8 @@ from gitgalaxy.core.source_text import read_source
 _MAX_CONFIG_BYTES = 1_000_000
 _MAX_EXTENDS = 8  # configs read per `extends` chain, which also ends a cycle
 _MAX_TARGETS = 24  # substitutions tried per specifier
+# The keys of the compiler's own file format.
+_EXTENDS, _OPTIONS, _BASE_URL, _PATHS = "extends", "compilerOptions", "baseUrl", "paths"
 
 # A config is JSON with comments and trailing commas. A string is matched first and kept, so `"@lib/*"` opens no
 # comment; an unterminated comment or string runs to the end, so no position is rescanned.
@@ -72,7 +74,7 @@ def _load(root: str, config: str, seen: set[str]) -> _Mapping:
     if not isinstance(data, dict):
         return mapping
     here = posixpath.dirname(config)
-    parents = data.get("extends")
+    parents = data.get(_EXTENDS)
     for parent in parents if isinstance(parents, list) else [parents]:
         if not isinstance(parent, str) or not parent.startswith(("./", "../")):
             continue
@@ -86,12 +88,12 @@ def _load(root: str, config: str, seen: set[str]) -> _Mapping:
             mapping.base_url = inherited.base_url
         if inherited.paths is not None:
             mapping.paths, mapping.paths_dir = inherited.paths, inherited.paths_dir
-    options = data.get("compilerOptions")
+    options = data.get(_OPTIONS)
     if isinstance(options, dict):
-        base_url = options.get("baseUrl")
+        base_url = options.get(_BASE_URL)
         if isinstance(base_url, str):
             mapping.base_url = _inside(here, base_url)
-        paths = options.get("paths")
+        paths = options.get(_PATHS)
         if isinstance(paths, dict):
             mapping.paths, mapping.paths_dir = paths, here
     return mapping

@@ -624,7 +624,9 @@ def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
         if not (known and wanted):
             raise Unsupported(f"step {name}: idcams assume must list codes of {sorted(idc.ASSUMABLE)}, not {wanted!r}")
         if deck.startswith(CORPUS_PREFIX) or spec.get("generations") or step.get("gdg_out"):
-            raise Unsupported(f"step {name}: idcams assume needs a deck file beside the case, no generations or gdg_out")
+            raise Unsupported(
+                f"step {name}: idcams assume needs a deck file beside the case, no generations or gdg_out"
+            )
     for dd, rel in step.get("inputs", {}).items():  # #10497: a shipped fixed-block file, read byte for byte
         d = spec["dds"].get(dd)
         if (

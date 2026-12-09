@@ -234,16 +234,39 @@ public final class QueueManager {
         return out;
     }
 
+    /** Hconn validity (W10): the only handle the model hands out or accepts is MQHC_DEF_HCONN (0), the CICS default
+     *  connection (also what MQCONN returns here); any other value is MQRC_HCONN_ERROR (2018, "Connection handle not
+     *  valid", listed on every call). A call that answers 2018 still counts as a call of its verb (planned). */
     // [rule RT-MQ-CONNECTION]
-    private static void hconnOk(String call, Ref hconn) {
-        if (be32(hconn, 0) != 0) {  // MQHC_DEF_HCONN: CICS needs no MQCONN, W6
-            throw refused(call, "an Hconn other than MQHC_DEF_HCONN (0) (MQCONN)");
-        }
+    private static int hconnReason(Ref hconn, int plannedReason) {
+        return be32(hconn, 0) != 0 ? 2018 : plannedReason;
     }
 
-    /** IBM: MQCC_WARNING for the two truncation reasons modelled, MQCC_FAILED for every other reason */
+    private boolean connected;  // an MQCONN has been issued (W10)
+
+    /** MQCONN (QMgrName, Hconn, CompCode, Reason): accepted under CICS, QMgrName ignored, the handle MQHC_DEF_HCONN, a
+     *  repeat MQCC_WARNING / MQRC_ALREADY_CONNECTED (IBM MQCONN usage 3, 6). The twin of ggmq.c's MQCONN. */
+    // [rule RT-MQ-CONNECTION]
+    public void mqconn(Ref qmgrName, Ref hconn, Ref cc, Ref rc) {
+        int r = connected ? 2002 : 0;  // MQRC_ALREADY_CONNECTED
+        connected = true;
+        put32(hconn, 0, 0);
+        done(cc, rc, r);
+        sink.event("MQCONN", "queue", "", "cc", comp(r), "rc", r, "hconn", 0);
+    }
+
+    /** MQDISC (Hconn, CompCode, Reason): "no effect" from a CICS application (IBM MQDISC): the connection, the open
+     *  handles and the unit of work stay, and Hconn is left as it was (assumed; IBM: "undefined" on z/OS). */
+    // [rule RT-MQ-CONNECTION]
+    public void mqdisc(Ref hconn, Ref cc, Ref rc) {
+        int r = hconnReason(hconn, 0);
+        done(cc, rc, r);
+        sink.event("MQDISC", "queue", "", "cc", comp(r), "rc", r);
+    }
+
+    /** IBM: MQCC_WARNING for the two truncation reasons and ALREADY_CONNECTED modelled, MQCC_FAILED for every other reason */
     private static int comp(int r) {
-        return r == 0 ? 0 : (r == 2079 || r == 2080) ? 1 : 2;
+        return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002) ? 1 : 2;
     }
 
     private static void done(Ref cc, Ref rc, int r) {
@@ -282,9 +305,8 @@ public final class QueueManager {
     /** MQOPEN (Hconn, ObjDesc, Options, Hobj, CompCode, Reason) */
     // [rule RT-MQ-OPEN]
     public void mqopen(Ref hconn, Ref od, Ref options, Ref hobj, Ref cc, Ref rc) {
-        hconnOk("MQOPEN", hconn);
         int o = be32(options, 0);
-        int fr = planned("MQOPEN");
+        int fr = hconnReason(hconn, planned("MQOPEN"));
         if (fr != 0) {
             done(cc, rc, fr);
             sink.event("MQOPEN", "queue", name48(od, 12), "cc", comp(fr), "rc", fr, "options", o, "hobj", 0);
@@ -328,8 +350,7 @@ public final class QueueManager {
     /** MQCLOSE (Hconn, Hobj, Options, CompCode, Reason) */
     // [rule RT-MQ-CLOSE]
     public void mqclose(Ref hconn, Ref hobj, Ref options, Ref cc, Ref rc) {
-        hconnOk("MQCLOSE", hconn);
-        int fr = planned("MQCLOSE");
+        int fr = hconnReason(hconn, planned("MQCLOSE"));
         if (fr != 0) {
             int fh = handle(hobj);
             done(cc, rc, fr);
@@ -353,8 +374,7 @@ public final class QueueManager {
     /** MQGET (Hconn, Hobj, MsgDesc, GetMsgOpts, BufferLength, Buffer, DataLength, CompCode, Reason) */
     // [rule RT-MQ-GET]
     public void mqget(Ref hconn, Ref hobj, Ref md, Ref gmo, Ref buflen, Ref buffer, Ref datalen, Ref cc, Ref rc) {
-        hconnOk("MQGET", hconn);
-        int fr = planned("MQGET");
+        int fr = hconnReason(hconn, planned("MQGET"));
         if (fr != 0) {
             int fh = handle(hobj);
             done(cc, rc, fr);
@@ -514,8 +534,7 @@ public final class QueueManager {
     /** MQPUT (Hconn, Hobj, MsgDesc, PutMsgOpts, BufferLength, Buffer, CompCode, Reason) */
     // [rule RT-MQ-PUT]
     public void mqput(Ref hconn, Ref hobj, Ref md, Ref pmo, Ref buflen, Ref buffer, Ref cc, Ref rc) {
-        hconnOk("MQPUT", hconn);
-        int fr = planned("MQPUT");
+        int fr = hconnReason(hconn, planned("MQPUT"));
         if (fr != 0) {
             int fh = handle(hobj);
             done(cc, rc, fr);
@@ -538,8 +557,7 @@ public final class QueueManager {
 
     /** MQPUT1 (Hconn, ObjDesc, MsgDesc, PutMsgOpts, BufferLength, Buffer, CompCode, Reason): open, put, close */
     public void mqput1(Ref hconn, Ref od, Ref md, Ref pmo, Ref buflen, Ref buffer, Ref cc, Ref rc) {
-        hconnOk("MQPUT1", hconn);
-        int fr = planned("MQPUT1");
+        int fr = hconnReason(hconn, planned("MQPUT1"));
         if (fr != 0) {
             done(cc, rc, fr);
             putEvent("MQPUT1", name48(od, 12), fr, md, buffer, be32(buflen, 0));

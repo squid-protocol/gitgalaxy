@@ -502,7 +502,25 @@ javac half is not:
   10.6 / 10.7 s, a CDS archive of the compiler's classes 9.9 / 10.5 / 10.4 s (same class files), `-Xms512m -Xmn256m`
   9.8 / 9.8 / 9.6 s (load rose from 2 to 5 during the runs; class files not compared). Neither was kept. Reusing the
   229 shared files' classes across cases is not done: an unchanged file's class can depend on a changed one (inlined
-  constants, signatures, Lombok), so it needs a proof of equal output first.
+  constants, signatures, Lombok), so it needs a proof of equal output first. What is kept (#8599): a build whose main and
+  test source bytes, classpath jars (size and mtime), javac options and JDK all match an earlier build takes that
+  build's class files (`equivalence_java._class_cache_dir`, under the equivalence cache's `classes/`, newest 6; off with
+  `GITGALAXY_EQUIV_CACHE=off`). Same inputs to a deterministic javac: `test_equivalence_javac_build.py` compares the
+  kept classes with a fresh compile byte for byte. It saves the ~10 s only where the whole project is unchanged (a
+  re-run of one case's port); two cases still compile their differing ports, and the partial reuse is not done.
+
+**A two-case batch, measured with the project and class caches in place (2026-12-09, #8599).** `det_mutation.py run
+cbsa-updcust cbsa-inqcust --sample 10 --seed 1 --jobs 2`, nyx, load about 1, n=1. Translating both (239 scenarios) is
+one `det_port.py run --translate-only` call and the estate scan is the once-per-corpus `equivalence_cache.refactor`, so
+neither repeats per case. The two baseline proofs (47 s and 28 s wall) each spent `java_javac` 12.0 / 12.2 s,
+`java_direct` 8.6 / 8.6 s (two runs), `cobol_cics` 1.7 / 2.1 s and `java_generate` 0.2 / 0.2 s (a hit on the entry the
+first case built). So what a batch still repeats per case is javac of the whole project (the class cache cannot hit:
+each case's three services differ) and two `java_direct` JVM starts, about 20 of ~28 s. Sharing the baseline proof
+across cases is therefore not a driver change: it needs `equivalence.py run` to judge several cases from one build
+(a harness change, which stales proof records) or javac of only the files that differ, which needs the equal-output
+proof above. Neither was built and no default moved, so no `compare` gate applied. The checklist line stays open for
+that harness form. (The run was cut at 10 min by the tool's limit during INQCUST's mutants; the figures above are the
+baselines' own `phases.json`.)
 
 ## Scores
 

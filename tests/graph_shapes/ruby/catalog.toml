@@ -2419,3 +2419,15 @@ expect = ["lib/app.rb:main -> far/top.rb:build"]
 "lib/app.rb" = "def main\n  Widget.build\nend\n"
 "far/top.rb" = "class Widget\n  def self.build\n    3\n  end\nend\n"
 "lib/beta.rb" = "module Beta\n  class Widget\n    def self.build\n      2\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-156"
+kind = "call"
+title = "self-directed bare call from a scoped class whose own file lacks the method, another module has a class of that leaf with it"
+shape = "call:self+no-parens"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.rb" = "module Alpha\n  class Widget\n    def run_a\n      self.helper\n    end\n  end\nend\n"
+"far/alpha.rb" = "module Alpha\n  class Widget\n    def other\n      1\n    end\n  end\nend\n"
+"lib/beta.rb" = "module Beta\n  class Widget\n    def helper\n      2\n    end\n  end\nend\n"

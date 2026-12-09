@@ -151,14 +151,117 @@ def porting_rules_hash() -> tuple[str, int]:
     return hashlib.sha256(text.encode("utf-8")).hexdigest(), TICKET_VERSION
 
 
-def frozen_system(repo: Path, model: str, backend: str, model_version: str | None) -> dict[str, Any]:
+# ---- the registered comparison legs (#10651) ----------------------------------------------
+# leg -> (port_runner backend, prompt): the det translator; the model given our whole ticket; the model given only
+# the source and the classes the port compiles against (port_runner.build_bare_prompt).
+LEGS = {"det": ("det", "scaffold"), "scaffold": ("anthropic", "scaffold"), "bare": ("anthropic", "bare")}
+MODEL_LEG_SAMPLES = 3  # registered before the draw: det is deterministic (1), a model leg is sampled
+MODEL_LEG_MIN_TOKENS = 64000  # the 12-09 rehearsal's two cut-offs both stopped at max_tokens 32000
+_LEG_KEYS = ("translator", "prompt", "model", "model_version", "max_tokens", "samples", "streams")
+
+
+def build_legs(names: list[str] | None, model: str | None, model_version: str | None, max_tokens: int,
+               streams: bool = True) -> dict[str, dict[str, Any]]:  # fmt: skip
+    """`--leg NAME` (repeatable) -> the registered legs. Pure. Effort is left at the model default and is not a field."""
+    names = list(names or [])
+    unknown = sorted(set(names) - set(LEGS))
+    if unknown or len(names) != len(set(names)):
+        raise SystemExit(f"--leg takes each of {sorted(LEGS)} at most once; got {names}")
+    legs: dict[str, dict[str, Any]] = {}
+    for name in names:
+        if LEGS[name][0] == "det":
+            legs[name] = {"translator": "det", "prompt": None, "model": None, "model_version": None,
+                          "max_tokens": None, "samples": 1, "streams": False}  # fmt: skip
+        else:
+            if not (model and model_version):
+                raise SystemExit(
+                    f"leg {name} is a model leg: --model and --model-version (the exact version) are required"
+                )
+            legs[name] = {"translator": "model", "prompt": LEGS[name][1], "model": model, "model_version": model_version,
+                          "max_tokens": max_tokens, "samples": MODEL_LEG_SAMPLES, "streams": streams}  # fmt: skip
+    return legs
+
+
+def legs_hash(declared: str, legs: dict[str, Any]) -> str:
+    """The declaration's hash plus the legs: a leg changed after the draw no longer matches."""
+    return hashlib.sha256(json.dumps({"declared": declared, "legs": legs}, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def validate_legs(t: dict[str, Any]) -> list[str]:
+    legs = t.get("system", {}).get("legs")
+    if legs is None:
+        return []
+    if not isinstance(legs, dict) or not legs:
+        return ["system.legs is a non-empty object of registered legs"]
+    errors: list[str] = []
+    for name, spec in legs.items():
+        if name not in LEGS or not isinstance(spec, dict) or sorted(spec) != sorted(_LEG_KEYS):
+            errors.append(f"leg {name}: a registered leg is one of {sorted(LEGS)} with exactly {list(_LEG_KEYS)}")
+            continue
+        if LEGS[name][0] == "det":
+            if (spec["translator"], spec["samples"]) != ("det", 1) or spec["model"] or spec["streams"]:
+                errors.append(f"leg {name}: det is one deterministic sample with no model")
+        elif (spec["translator"], spec["prompt"]) != ("model", LEGS[name][1]) or not (
+            spec["model"] and spec["model_version"]
+        ):
+            errors.append(f"leg {name}: a model leg names its model, exact version and the {LEGS[name][1]} prompt")
+        elif not (
+            isinstance(spec["max_tokens"], int)
+            and spec["max_tokens"] >= MODEL_LEG_MIN_TOKENS
+            and spec["streams"] is True
+        ):
+            errors.append(f"leg {name}: max_tokens at least {MODEL_LEG_MIN_TOKENS} with streaming")
+        elif not (isinstance(spec["samples"], int) and spec["samples"] >= MODEL_LEG_SAMPLES):
+            errors.append(f"leg {name}: at least {MODEL_LEG_SAMPLES} samples")
+    if t.get("legs_hash") != legs_hash(str(t.get("declared")), legs):
+        errors.append("the legs changed after the draw (legs_hash no longer matches the declaration plus the legs)")
+    fl = (t.get("forecast") or {}).get("legs")
+    if not isinstance(fl, dict) or sorted(fl) != sorted(legs):
+        errors.append("one first_try_proof forecast per registered leg (forecast.legs)")
+    else:
+        over = t["forecast"].get("over", 0)
+        for name, v in fl.items():
+            if not (
+                isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) for x in v) and 0 <= v[0] <= v[1] <= over
+            ):
+                errors.append(f"leg forecast {name} is [low, high] programs with 0 <= low <= high <= {over}")
+    return errors
+
+
+def registered_leg(t: dict[str, Any], leg: str, sample: int) -> dict[str, Any]:
+    """The registered spec a run uses; a leg or sample the trial did not register is refused before any call."""
+    legs = t["system"].get("legs")
+    if not legs:
+        raise SystemExit(f"{t['id']} registered no legs: it runs its one backend, not --leg")
+    if leg not in legs:
+        raise SystemExit(f"{t['id']} registered legs {sorted(legs)}, not {leg!r}")
+    if not 1 <= sample <= legs[leg]["samples"]:
+        raise SystemExit(f"{t['id']} registered {legs[leg]['samples']} sample(s) of leg {leg}, not sample {sample}")
+    return dict(legs[leg])
+
+
+def parse_leg_forecast(items: list[str] | None, legs: dict[str, Any]) -> dict[str, list[int]]:
+    """`--leg-forecast LEG=LOW-HIGH` -> {leg: [low, high]} of first_try_proof programs; every registered leg, once."""
+    out: dict[str, list[int]] = {}
+    for item in items or []:
+        m = re.fullmatch(r"([a-z]{1,16})=(\d{1,6})-(\d{1,6})", item)
+        if not m or m.group(1) not in legs or m.group(1) in out:
+            raise SystemExit(f"--leg-forecast {item!r}: LEG=LOW-HIGH, once, for a registered leg {sorted(legs)}")
+        out[m.group(1)] = [int(m.group(2)), int(m.group(3))]
+    if sorted(out) != sorted(legs):
+        raise SystemExit(f"one --leg-forecast per registered leg {sorted(legs)}; got {sorted(out)}")
+    return out
+
+
+def frozen_system(repo: Path, model: str, backend: str, model_version: str | None,
+                  legs: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
     """The system a trial runs under. It must be a commit: an uncommitted engine or tool is not a named version."""
     dirty = git(repo, "status", "--porcelain", "--", *[p for p in ("gitgalaxy", "tests/tools") if (repo / p).exists()])
     if dirty:
         raise SystemExit(f"the engine has uncommitted changes -- a trial runs on a commit:\n{dirty}")
     rules_hash, ticket_version = porting_rules_hash()
     harness = git(repo, "log", "-1", "--format=%H", "--", *HARNESS_PATHS) or git(repo, "rev-parse", "HEAD")
-    return {
+    system = {
         "engine_commit": git(repo, "rev-parse", "HEAD"),
         "engine_version": _engine_version(repo),
         "porting_rules_hash": rules_hash,
@@ -168,6 +271,9 @@ def frozen_system(repo: Path, model: str, backend: str, model_version: str | Non
         "backend": backend,
         "harness_commit": harness,
     }
+    if legs:
+        system["legs"] = legs
+    return system
 
 
 def _engine_version(repo: Path) -> str:
@@ -528,7 +634,7 @@ _SYSTEM_KEYS = ("engine_commit", "engine_version", "porting_rules_hash", "ticket
 
 
 def _validate_trial(ledger: dict[str, Any], t: dict[str, Any]) -> list[str]:
-    errors = _validate_harness(t)
+    errors = _validate_harness(t) + validate_legs(t)
     estate = _estate(ledger, t.get("estate", ""))
     if estate is None:
         errors.append(f"unknown estate {t.get('estate')}")
@@ -699,10 +805,22 @@ def cmd_start(opts: argparse.Namespace) -> int:
         raise SystemExit(f"{opts.estate} is recorded at ref {estate['ref']}, not {opts.ref}")
     excludes = _parse_pairs(opts.exclude, "--exclude")
     figures = parse_forecast(opts.forecast)  # refused before any scan: no forecast, no trial
-    system = frozen_system(opts.repo, opts.model, opts.backend, opts.model_version)
+    legs = build_legs(opts.leg, opts.model, opts.model_version, opts.max_tokens) if opts.leg else None
+    if legs:
+        leg_figures = parse_leg_forecast(opts.leg_forecast, legs)  # refused before any scan, like --forecast
+        model_legs = [v for v in legs.values() if v["model"]]
+        model, version = (model_legs[0]["model"], model_legs[0]["model_version"]) if model_legs else ("det", "det")
+        system = frozen_system(opts.repo, model, "anthropic" if model_legs else "det", version, legs)
+    elif opts.model and opts.backend:
+        system = frozen_system(opts.repo, opts.model, opts.backend, opts.model_version)
+    else:
+        raise SystemExit("start needs --leg (the registered comparison legs) or --model and --backend")
 
     project, eligible, out = scan_and_declare(path, opts.work, excludes, set(opts.shipped_data or []))
     trial_id = f"trial-{len(ledger['trials']) + 1:03d}"
+    forecast = build_forecast(figures, eligible, declaration_hash(eligible, out))
+    if legs:
+        forecast["legs"] = leg_figures
     ledger["trials"].append({
         "id": trial_id,
         "estate": opts.estate,
@@ -712,9 +830,11 @@ def cmd_start(opts: argparse.Namespace) -> int:
         "eligible": eligible,
         "out_of_scope": out,
         "declared": declaration_hash(eligible, out),
-        "forecast": build_forecast(figures, eligible, declaration_hash(eligible, out)),
+        "forecast": forecast,
         "programs": {k: {"attempts": [], "final": "open"} for k in eligible},
     })  # fmt: skip
+    if legs:
+        ledger["trials"][-1]["legs_hash"] = legs_hash(ledger["trials"][-1]["declared"], legs)
     # #3803: the estate joins the development set for good -- the moment it is seen, not when it is proven
     estate["status"] = "development"
     estate["trialled_by"] = trial_id
@@ -727,7 +847,7 @@ def cmd_start(opts: argparse.Namespace) -> int:
           f"{len(eligible)} eligible, {len(out)} out of scope; tickets in {project / 'ai_agent_jobs'}")  # fmt: skip
     print(f"  eligible: {', '.join(eligible) or '(none)'}")
     print(f"  per program: python -m gitgalaxy.tools.cobol_to_java.port_runner run {project} --ticket PROG "
-          f"--backend {opts.backend} --model {opts.model} ...; then `port_runner prove` (the equivalence harness); "
+          f"--backend {system['backend']} --model {system['model']} ...; then `port_runner prove` (the equivalence harness); "
           f"then python tests/tools/trial.py sync {trial_id} --project {project}")  # fmt: skip
     return 0
 
@@ -1202,6 +1322,18 @@ def trial_page(
         out[i:i] = ["## Forecast (registered at start) beside measured", "",
                     "| figure | forecast (programs) | measured |", "|---|---|---|",
                     *[f"| {a} | {b} | {c} |" for a, b, c in rows], ""]  # fmt: skip
+    legs = trial.get("system", {}).get("legs")
+    if (
+        legs and not rehearsal
+    ):  # #10651: registered before the draw; results per leg and sample come with the run booking
+        i = out.index("## Run status")
+        fl = (trial.get("forecast") or {}).get("legs", {})
+        out[i:i] = ["## Registered comparison legs", "",
+                    "| leg | translator | prompt | model (exact version) | max_tokens | samples | streams | first_try_proof forecast |",
+                    "|---|---|---|---|---|---|---|---|",
+                    *[f"| {n} | {v['translator']} | {v['prompt'] or '-'} | {v['model_version'] or '-'} | "
+                      f"{v['max_tokens'] or '-'} | {v['samples']} | {'yes' if v['streams'] else 'no'} | "
+                      f"{fl[n][0]}-{fl[n][1]} of {trial['forecast']['over']} |" for n, v in legs.items()], ""]  # fmt: skip
     out += [
         f"- {st}: {counts.get(st, 0)}" for st in ("proven", "differs", "couldn't run", "not attempted", "withdrawn")
     ]
@@ -1756,8 +1888,19 @@ def cmd_run(opts: argparse.Namespace) -> int:
     t = _trial(ledger, opts.trial)
     work = opts.work.resolve()
     backend = getattr(opts, "backend", "det")
-    suffix = "" if backend == "det" else f"_{backend}"
-    if backend != "det":
+    leg, sample = getattr(opts, "leg", None), getattr(opts, "sample", 1)
+    spec: dict[str, Any] | None = None
+    if leg:  # #10651: a registered leg and sample only; anything else is refused before any call
+        spec = registered_leg(t, leg, sample)
+        backend = LEGS[leg][0]
+        suffix = "" if backend == "det" else f"_{leg}_{sample}"
+        if backend != "det" and not os.environ.get(opts.api_key_env):
+            raise SystemExit(f"the {leg} leg needs ${opts.api_key_env} (a key and spend only the owner grants)")
+    elif backend != "det" and t["system"].get("legs"):
+        raise SystemExit(f"{t['id']} registered legs {sorted(t['system']['legs'])}: run one with --leg, not --backend")
+    else:
+        suffix = "" if backend == "det" else f"_{backend}"
+    if backend != "det" and spec is None:
         # the model leg spends money and is only a first-try measurement of the REGISTERED system: refuse before any call
         reg = t["system"]
         if reg.get("backend") != backend or not reg.get("model"):
@@ -1793,12 +1936,16 @@ def cmd_run(opts: argparse.Namespace) -> int:
                 "--backend", backend]  # fmt: skip
         if backend == "det":
             argv += ["--source-root", str(estate)]
+        elif spec is not None:
+            argv += ["--model", spec["model"], "--api-key-env", opts.api_key_env, "--prompt", spec["prompt"],
+                     "--max-tokens", str(spec["max_tokens"])]  # fmt: skip
         else:
             argv += ["--model", t["system"]["model"], "--api-key-env", opts.api_key_env]
         proc = subprocess.run(argv, capture_output=True, text=True, check=False, cwd=tree, env=_frozen_env(tree))  # noqa: S603
         print((proc.stdout or proc.stderr).strip().splitlines()[-1:] or [key])
     # 2. prove, per run, on a copy
     summary: dict[str, Any] = {"trial": t["id"], "engine_commit": t["system"]["engine_commit"], "backend": backend,
+                               "leg": leg, "sample": sample if leg else None,
                                "harness_inlined": sorted(flagged), "runs": {}}  # fmt: skip
     for run in opts.runs:
         rproj = work / f"run{run}{suffix}"
@@ -1829,11 +1976,6 @@ def cmd_run(opts: argparse.Namespace) -> int:
 
 
 # ---- rehearse (#10581): the comparison legs at the current engine, never first-try, never the ledger ----------
-# leg -> (port_runner backend, prompt): the det translator; the model given our whole ticket; the model given only
-# the source and the classes the port compiles against (port_runner.build_bare_prompt).
-LEGS = {"det": ("det", "scaffold"), "scaffold": ("anthropic", "scaffold"), "bare": ("anthropic", "bare")}
-
-
 def leg_usage(events: list[dict[str, Any]]) -> dict[str, int]:
     """Token totals of a leg's model calls and how many answers hit the output cap. Pure."""
     out = {"calls": 0, "input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0,
@@ -1935,9 +2077,17 @@ def main(argv: list[str] | None = None) -> int:
     st.add_argument("estate")
     st.add_argument("--estate-path", type=Path, required=True)
     st.add_argument("--work", type=Path, required=True, help="where the clean room and the Java project go")
-    st.add_argument("--model", required=True)
-    st.add_argument("--model-version", help="the model's exact version string (default: --model)")
-    st.add_argument("--backend", required=True, choices=("openai", "anthropic", "command", "manual"))
+    st.add_argument("--model")
+    st.add_argument(
+        "--model-version", help="the model's exact version string (default: --model; required by a model leg)"
+    )
+    st.add_argument("--backend", choices=("openai", "anthropic", "command", "manual"))
+    st.add_argument("--leg", action="append", choices=sorted(LEGS),
+                    help="register a comparison leg (#10651), repeatable: det, scaffold, bare; replaces --backend")  # fmt: skip
+    st.add_argument(
+        "--leg-forecast", action="append", help="LEG=LOW-HIGH first_try_proof programs, one per registered leg"
+    )
+    st.add_argument("--max-tokens", type=int, default=MODEL_LEG_MIN_TOKENS, help="a model leg's output cap (streamed)")
     st.add_argument("--kind", choices=KINDS, default="public")
     st.add_argument("--repo-url", help="a public estate's repository (default: its git origin)")
     st.add_argument("--ref", help="a public estate's commit (default: its git HEAD)")
@@ -2016,6 +2166,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="which runs to prove: A (frozen harness), B (current main), default A,B")  # fmt: skip
     rn.add_argument("--backend", choices=("det", "anthropic"), default="det",
                     help="det (default) or the registered model leg, det-then-model: needs the key and spend")  # fmt: skip
+    rn.add_argument("--leg", choices=sorted(LEGS), help="run a leg the trial registered (#10651); replaces --backend")
+    rn.add_argument("--sample", type=int, default=1, help="which registered sample of the leg (1..samples)")
     rn.add_argument("--api-key-env", default="ANTHROPIC_API_KEY", help="the NAME of the variable holding the key")
     raw = list(sys.argv[1:] if argv is None else argv)
     wants_offline = offline.requested(raw)

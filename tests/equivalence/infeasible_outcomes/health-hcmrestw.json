@@ -1,0 +1,37 @@
+{
+  "format": "infeasible-outcomes/2",
+  "case": "health-hcmrestw",
+  "entries": [
+    {
+      "unit": "PUT-RESPONSE-ROOT-DATA",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "family": "U",
+      "reason": "PUT-RESPONSE-ROOT-DATA is performed only at line 207, inside the unclosed `IF CA-NUM-MEDICATIONS > 0` of GET-DATA (line 187: the IF has no END-IF, so it runs to the period after the PERFORM at line 207), so it is entered only after a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication)."
+    },
+    {
+      "unit": "GET-DATA",
+      "line": 187,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "U",
+      "reason": "`IF CA-NUM-MEDICATIONS > 0` after the LINK to HCM1BI01 is true only when a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication)."
+    },
+    {
+      "unit": "PUT-RESPONSE-ROOT-DATA",
+      "line": 335,
+      "kind": "IF",
+      "outcome": "false",
+      "family": "U",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication)."
+    },
+    {
+      "unit": "PUT-RESPONSE-ROOT-DATA",
+      "line": 335,
+      "kind": "IF",
+      "outcome": "true",
+      "family": "U",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication)."
+    }
+  ]
+}

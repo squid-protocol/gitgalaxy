@@ -1,0 +1,200 @@
+# JCL graph shapes (#10722). Forms from the z/OS MVS JCL Reference (EXEC, INCLUDE, JCLLIB) and the TSO batch
+# RUN command. A step's program or procedure is a file-level `[exec]` edge (core/invocation_resolver.py).
+
+[[case]]
+id = "CALL-JCL-001"
+kind = "call"
+title = "EXEC PGM= runs a program in the repository"
+shape = "call:exec-pgm"
+status = "supported"
+expect = ["RUNJOB.jcl -> MAINPGM.cbl [exec]"]
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC PGM=MAINPGM\n//SYSOUT   DD SYSOUT=*\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-002"
+kind = "call"
+title = "EXEC PGM= with PARM and COND, continued onto a second line"
+shape = "call:exec-pgm"
+status = "supported"
+expect = ["RUNJOB.jcl -> MAINPGM.cbl [exec]"]
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC PGM=MAINPGM,PARM='A,B',\n//             COND=(4,LT)\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-003"
+kind = "call"
+title = "EXEC PGM= inside a cataloged procedure"
+shape = "call:exec-pgm+in-proc"
+status = "supported"
+expect = ["MYPROC.prc -> MAINPGM.cbl [exec]"]
+
+[case.files]
+"MYPROC.prc" = "//MYPROC   PROC\n//S1       EXEC PGM=MAINPGM\n//         PEND\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-004"
+kind = "call"
+title = "EXEC of a cataloged procedure by name"
+shape = "call:exec-proc"
+status = "gap"
+issue = 10727
+expect = ["MYPROC.prc -> MAINPGM.cbl [exec]", "RUNJOB.jcl -> MYPROC.prc [exec]"]
+observed = ["MYPROC.prc -> MAINPGM.cbl [exec]"]
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC MYPROC\n"
+"MYPROC.prc" = "//MYPROC   PROC\n//S1       EXEC PGM=MAINPGM\n//         PEND\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-005"
+kind = "call"
+title = "EXEC PROC= of a cataloged procedure"
+shape = "call:exec-proc"
+status = "gap"
+issue = 10727
+expect = ["MYPROC.prc -> MAINPGM.cbl [exec]", "RUNJOB.jcl -> MYPROC.prc [exec]"]
+observed = ["MYPROC.prc -> MAINPGM.cbl [exec]"]
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC PROC=MYPROC\n"
+"MYPROC.prc" = "//MYPROC   PROC\n//S1       EXEC PGM=MAINPGM\n//         PEND\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-006"
+kind = "call"
+title = "a TSO batch step (IKJEFT01) that RUNs a Db2 program"
+shape = "call:exec-pgm"
+status = "supported"
+expect = ["RUNJOB.jcl -> MAINPGM.cbl [exec]"]
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC PGM=IKJEFT01\n//SYSTSPRT DD SYSOUT=*\n//SYSTSIN  DD *\n  DSN SYSTEM(DB2P)\n  RUN PROGRAM(MAINPGM) PLAN(P1)\n  END\n/*\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-007"
+kind = "call"
+title = "EXEC PGM= of a symbolic parameter: the program is chosen at submission"
+shape = "call:exec-pgm+symbolic"
+status = "supported"
+expect = []
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC PGM=&PGM\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-008"
+kind = "call"
+title = "EXEC PGM= of a system utility that is not in the repository"
+shape = "call:exec-pgm"
+status = "supported"
+expect = []
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC PGM=IEFBR14\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-009"
+kind = "call"
+title = "an EXEC in a comment statement"
+decoy = "comment"
+status = "supported"
+expect = []
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//*        EXEC PGM=MAINPGM\n//STEP1    EXEC PGM=IEFBR14\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-010"
+kind = "call"
+title = "PGM= spelled inside a PARM string"
+decoy = "string"
+status = "supported"
+expect = []
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC PGM=IEFBR14,PARM='PGM=MAINPGM'\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-011"
+kind = "call"
+title = "a step named like a program"
+decoy = "name"
+status = "supported"
+expect = []
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//MAINPGM  EXEC PGM=IEFBR14\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "IMP-JCL-001"
+kind = "import"
+title = "INCLUDE MEMBER= of a JCL member"
+shape = "import:include"
+status = "supported"
+expect = ["RUNJOB.jcl -> COMMON.jcl"]
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//         INCLUDE MEMBER=COMMON\n//STEP1    EXEC PGM=IEFBR14\n"
+"COMMON.jcl" = "//SYSOUT   DD SYSOUT=*\n"
+
+[[case]]
+id = "IMP-JCL-002"
+kind = "import"
+title = "JCLLIB ORDER= names procedure libraries, not a file"
+shape = "import:jcllib"
+status = "supported"
+expect = []
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//         JCLLIB ORDER=(MY.PROCLIB)\n//STEP1    EXEC PGM=IEFBR14\n"
+"COMMON.jcl" = "//SYSOUT   DD SYSOUT=*\n"
+
+[[case]]
+id = "IMP-JCL-003"
+kind = "import"
+title = "an INCLUDE in a comment statement"
+decoy = "comment"
+status = "supported"
+expect = []
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//*        INCLUDE MEMBER=COMMON\n//STEP1    EXEC PGM=IEFBR14\n"
+"COMMON.jcl" = "//SYSOUT   DD SYSOUT=*\n"
+
+[[case]]
+id = "IMP-JCL-004"
+kind = "import"
+title = "INCLUDE MEMBER= spelled inside a PARM string"
+decoy = "string"
+status = "supported"
+expect = []
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC PGM=IEFBR14,PARM='INCLUDE MEMBER=COMMON'\n"
+"COMMON.jcl" = "//SYSOUT   DD SYSOUT=*\n"
+
+[[case]]
+id = "IMP-JCL-005"
+kind = "import"
+title = "a DD statement named like a member"
+decoy = "name"
+status = "supported"
+expect = []
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC PGM=IEFBR14\n//COMMON   DD DUMMY\n"
+"COMMON.jcl" = "//SYSOUT   DD SYSOUT=*\n"

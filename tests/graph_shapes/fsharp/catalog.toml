@@ -348,3 +348,34 @@ let helper x = x
 let helpers = 1
 let z = helpers
 '''
+
+[[case]]
+id = "CALL-FS-014"
+kind = "call"
+title = "apply a lambda written in place"
+shape = "call:expression"
+status = "supported"
+expect = []
+[case.files]
+"app.fs" = '''
+module App
+let main () = (fun x -> x + 1) 2
+'''
+
+[[case]]
+id = "CALL-FS-015"
+kind = "call"
+title = "method called on the result of another call"
+shape = "call:method"
+status = "gap"
+issue = 10127
+expect = ["app.fs:main -> app.fs:Run"]
+observed = ["app.fs:main -> app.fs:make"]
+[case.files]
+"app.fs" = '''
+module App
+type T() =
+    member this.Run(n: int) = n
+let make () = T()
+let main () = (make ()).Run(2)
+'''

@@ -4496,7 +4496,7 @@ def fsharp_shapes(source: bytes) -> list[Shape]:
             continue
         shapes.append(
             Shape(
-                _key("call", head, features | contexts | multiline),
+                _key("call", head, features | (contexts & {"in-lambda"}) | multiline),
                 shape_family(lines[line - 1], name),
                 line,
                 _span(node),

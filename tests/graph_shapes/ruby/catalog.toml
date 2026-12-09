@@ -2424,7 +2424,7 @@ expect = ["lib/app.rb:main -> far/top.rb:build"]
 id = "CALL-RB-156"
 kind = "call"
 title = "Const.new on a path reopened in two files, another module has a nearer class of that name"
-shape = "call:constant+no-parens"
+shape = "call:new+no-parens"
 status = "supported"
 expect = ["lib/app.rb:main -> far/again.rb:initialize"]
 [case.files]

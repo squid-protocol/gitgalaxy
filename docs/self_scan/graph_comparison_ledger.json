@@ -34808,11 +34808,9 @@
         "fp:ts-parse-error": 86
       },
       "typescript": {
-        "fn:bare-name-call": 1,
         "fn:computed-callee-call": 4,
         "fn:computed-callee-call+generic": 1,
-        "fn:engine-attributes-to-another-function": 18,
-        "fn:receiver-qualified-call": 1,
+        "fn:engine-attributes-to-another-function": 10,
         "fp:nested-named-function": 5
       },
       "zig": {

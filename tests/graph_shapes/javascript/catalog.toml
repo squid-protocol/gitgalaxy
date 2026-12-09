@@ -317,10 +317,8 @@ id = "IMP-JS-029"
 kind = "import"
 title = "bare dot names the directory index"
 shape = "import:static+bare-directory+named"
-status = "gap"
-issue = 3641
+status = "supported"
 expect = ["app.js -> index.js"]
-observed = []
 [case.files]
 "app.js" = "import { run } from '.';\n"
 "index.js" = "export function run() {\n  return 1;\n}\n"

@@ -2364,20 +2364,20 @@
       "avg_exposures": {
         "api_exposure": 3.21,
         "churn": 0.0,
-        "cognitive_load": 11.5,
+        "cognitive_load": 11.0,
         "concurrency": 23.71,
         "dead_code": 0.0,
-        "documentation": 28.12,
+        "documentation": 28.58,
         "safety_score": 17.42,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 14.99,
-        "tech_debt": 57.42,
-        "verification": 30.62
+        "tech_debt": 59.88,
+        "verification": 34.15
       },
       "file_count": 22,
-      "total_mass": 1375.84
+      "total_mass": 1670.94
     },
     "go": {
       "avg_exposures": {
@@ -4699,9 +4699,9 @@
     },
     "ocaml/janestreet_base": {
       "avg_exposures": {
-        "api_exposure": 1.76,
+        "api_exposure": 3.38,
         "churn": 0.0,
-        "cognitive_load": 5.99,
+        "cognitive_load": 5.98,
         "concurrency": 0.0,
         "dead_code": 0.0,
         "documentation": 23.59,
@@ -4709,12 +4709,12 @@
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 48.39,
-        "state_flux": 25.77,
+        "state_flux": 25.74,
         "tech_debt": 16.11,
-        "verification": 9.76
+        "verification": 12.27
       },
       "file_count": 31,
-      "total_mass": 1012.08
+      "total_mass": 1428.28
     },
     "perl": {
       "avg_exposures": {

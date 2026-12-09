@@ -166,20 +166,18 @@
   },
   "fsharp": {
     "families": {
-      "fn:engine-attributes-to-another-function": 28,
-      "fn:no-callee-field": 227,
-      "fn:no-callee-field+generic": 17,
-      "fp:nested-named-function": 6,
-      "fp:not-a-call-in-ts": 22,
-      "fp:outside-ts-function": 43
+      "fn:engine-attributes-to-another-function": 34,
+      "fn:no-callee-field": 65,
+      "fn:no-callee-field+generic": 31,
+      "fp:not-a-call-in-ts": 26
     },
-    "fn": 272,
-    "fp": 71,
-    "matched_functions": 197,
+    "fn": 130,
+    "fp": 26,
+    "matched_functions": 262,
     "parse_failures": 0,
-    "precision_pct": 80.8,
-    "recall_pct": 52.3,
-    "tp": 298
+    "precision_pct": 96.2,
+    "recall_pct": 83.4,
+    "tp": 655
   },
   "go": {
     "families": {

@@ -2075,6 +2075,19 @@
       "refused_by_name": false,
       "new_class": false,
       "summary": "A model-written port passed a COMMAREA that is not base64 and the CICS harness raised binascii.Error: no report, so four programs of the #8372 model leg were booked not judged. Fix: a COMMAREA the harness cannot read (not base64, bytes with no form in the data page, a JSON array / number / boolean) fails its scenario with the reason."
+    },
+    {
+      "id": "P138",
+      "estate": "aws-mainframe-modernization-carddemo",
+      "after_round": 3,
+      "side": "harness",
+      "class": "oracle-model",
+      "programs": [],
+      "issue": 4890,
+      "fixed_by": null,
+      "refused_by_name": true,
+      "new_class": false,
+      "summary": "CardDemo PRTCATBL has no job case (#10497 batch). Its SORT step's OUTREC converts a ZD balance with EDIT=(TTTTTTTTT.TT), which det/dfsort.py refuses by name (OUTREC format conversion). The OUTREC fields as written also build 41 bytes against SORTOUT LRECL=40; what DFSORT does then needs an IBM citation (register F4) before any case."
     }
   ]
 }

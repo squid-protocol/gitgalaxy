@@ -1481,7 +1481,6 @@ def _call_qualifier(
     pos: int,
     separators: tuple[str, ...] = _QUALIFIER_SEPARATORS,
     root_scope: bool = False,
-    mark_root: bool = False,
 ) -> str:
     """The receiver chain written before the callee name that starts at `pos`.
 
@@ -1495,7 +1494,7 @@ def _call_qualifier(
 
     `root_scope` (Ruby, Crystal; #10123): a `::` with no name touching it on the left is the root scope
     (`::Foo.new`, `x = ::Api::Client.new`), not a join to whatever token precedes it: the walk ends there.
-    `mark_root` (a `new`) keeps it (`::Foo`): the caller's own scope must not rebind a rooted name.
+    It is kept (`::Foo`): the caller's own scope must not rebind a rooted name (the resolver drops it after).
     """
     segments: list[str] = []
     root = ""
@@ -1509,7 +1508,7 @@ def _call_qualifier(
             break
         k = j - len(sep)
         if root_scope and sep == "::" and not (k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$")):
-            root = "::" if mark_root and segments else ""
+            root = "::" if segments else ""
             break
         if sep == "." and text.startswith("...", k - 2):
             # #3787: `...f()` / `...ns.f()` is a spread (rest of a call or an object), not a
@@ -1939,6 +1938,26 @@ def _ruby_qualified_names(classes: list[_ClassInfoWithBounds], spans: dict[int, 
         if open_scopes and stream[start - 2 : start] != "::":  # `class ::Foo` is top level wherever it is written
             name = cls["qualified_name"] = f"{open_scopes[-1][1]}::{name}"
         open_scopes.append((end, name))
+
+
+def _ruby_singleton_scopes(classes: list[_ClassInfoWithBounds], methods: dict[int, list[Any]]) -> None:
+    """#10123: tell the resolver which class a `class << self` unit is written in (`@scope`, its full path): the
+    unit's own owner is the `<< self` record, which names no module."""
+    for cls in classes:
+        if not _RUBY_SINGLETON_CLASS.fullmatch(cls["name"]):
+            continue
+        outer = [
+            c
+            for c in classes
+            if not _RUBY_SINGLETON_CLASS.fullmatch(c["name"])
+            and c["_start_line"] <= cls["_start_line"] <= c["_end_line"]
+        ]
+        if outer:
+            host = max(outer, key=lambda c: c["_start_line"])
+            for func in methods[id(cls)]:
+                if func.get("calls_out_to"):
+                    full = host.get("qualified_name") or host["name"]
+                    func.setdefault("calls_out_receiver_types", {})["@scope"] = full
 
 
 def _ruby_target_is(target: str, name: str, stream: str) -> bool:
@@ -3536,7 +3555,7 @@ _RB_ASSIGN = re.compile(
     r"(?:[ \t]{0,40}:[ \t]{0,40}[A-Z({:][^=\n]{0,80}=|[ \t]{0,40}(\|\||&&|<<|>>|[-+*/%|&^])?=)"
     r"(?![=~>])[ \t]{0,40}"
 )
-_RB_NEW = re.compile(r"(?:::)?(" + _RB_CONST_PATH + r")\.new\b")
+_RB_NEW = re.compile(r"((?:::)?" + _RB_CONST_PATH + r")\.new\b")
 _RB_MULTI_ASSIGN = re.compile(
     r"(?m)^[ \t]{0,200}\*?([a-z_]\w{0,63}(?:[ \t]{0,40},[ \t]{0,40}\*?[a-z_]\w{0,63}){1,20})[ \t]{0,40}=(?![=~>])"
 )
@@ -3598,7 +3617,9 @@ def _ruby_receiver_types(text: str, receivers: set[str]) -> dict[str, str]:
         name = m.group(1)
         ctor = None if m.group(2) else _RB_NEW.match(text, m.end())
         if ctor and _ruby_ctor_ends_expression(text, ctor.end()):
-            note(name, ctor.group(1).replace("::", "."))
+            chain = ctor.group(1)
+            root = "::" if chain.startswith("::") else ""  # #10123: kept, as on a call's own receiver
+            note(name, root + chain.removeprefix("::").replace("::", "."))
         else:
             note(name, None)
     return {k: v or "" for k, v in found.items()}
@@ -5004,6 +5025,71 @@ def _ts_is_signature(safe: str, closer: int) -> bool:
     return False
 
 
+def _ts_js_block_walker(safe: str, typed: bool) -> Callable[[int], list | None]:
+    """A function giving the innermost block open at a position of the brace-safe stream `safe`, None at top level.
+
+    Positions are asked in ascending order: one pass over the braces, shared by all of them, so the cost stays linear.
+    A block is [is a class body, is an object literal, paren cursor, paren depth, may hold signatures, may hold members].
+    """
+    braces = re.finditer(r"[{};]", safe)
+    brace = next(braces, None)
+    class_opens = _ts_js_body_opens(safe, _TS_JS_CLASS_WORD)
+    interface_opens = _ts_js_body_opens(safe, _TS_INTERFACE_WORD) if typed else set()
+    open_blocks: list[list] = []
+    statement_start = 0
+
+    def enclosing(pos: int) -> list | None:
+        nonlocal brace, statement_start
+        while brace is not None and brace.start() < pos:
+            if brace.group() == "{":
+                is_class = brace.start() in class_opens
+                is_literal = holds_signatures = holds_members = False
+                if not is_class:
+                    head = safe[max(statement_start, brace.start() - 200) : brace.start()]
+                    case_label = head.rstrip().endswith(":") and _TS_JS_CASE_LABEL.match(head)
+                    if _TS_JS_LITERAL_OPENER.search(head) and not case_label:
+                        is_literal = True
+                    elif head.rstrip().endswith(":") and open_blocks and open_blocks[-1][1]:
+                        is_literal = True  # a property value inside a literal, not a label
+                    type_opener = head.rstrip().endswith(_TS_TYPE_OPENERS) and not case_label
+                    holds_signatures = typed and (is_literal or type_opener or brace.start() in interface_opens)
+                    # #10124: `a || {`, `a && {` and `c ? a : {` open literals too (javascript included)
+                    holds_members = is_literal or holds_signatures or type_opener
+                open_blocks.append([is_class, is_literal, brace.end(), 0, holds_signatures, is_class or holds_members])
+            elif brace.group() == "}" and open_blocks:
+                open_blocks.pop()
+            statement_start = brace.end()
+            brace = next(braces, None)
+        return open_blocks[-1] if open_blocks else None
+
+    return enclosing
+
+
+# #10124: statement words that are also legal member names, so the func_start and args rules match them
+# (`catch(e)` with its `{` on the next line, `with(o) {`, `case (A): {`). `if`, `for`, `while` and `switch` are
+# excluded by the rules themselves.
+_TS_JS_STATEMENT_HEAD = re.compile(r"\s*(?:catch|return|throw|with|case|do|else|await|void|yield)(?![\w$])\s*[(<]")
+
+
+def _ts_js_drop_statements(matches: list[re.Match[str]], safe: str, lang_id: str) -> list[re.Match[str]]:
+    """`matches` (in file order) without the control statements read as declarations (#10124).
+
+    A match that starts with a statement word, with no modifier before it, declares a member only when its block can
+    hold members: a class body, object literal, interface or type literal. `safe` is the brace-safe stream.
+    """
+    enclosing: Callable[[int], list | None] | None = None
+    kept: list[re.Match[str]] = []
+    for match in matches:
+        head = _TS_JS_STATEMENT_HEAD.match(safe, match.start())
+        if head:
+            enclosing = enclosing or _ts_js_block_walker(safe, lang_id == "typescript")
+            block = enclosing(head.end() - 1)
+            if block is None or not block[5]:
+                continue
+        kept.append(match)
+    return kept
+
+
 def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str], str]]:
     """(match, parameter text) for each keyword-named method directly in a class body or an object literal,
     and for each typescript signature of one in a class, interface or type literal.
@@ -5013,38 +5099,11 @@ def _ts_js_keyword_methods(safe: str, lang_id: str) -> list[tuple[re.Match[str],
     """
     typed = lang_id == "typescript"
     found: list[tuple[re.Match[str], str]] = []
-    braces = re.finditer(r"[{};]", safe)
-    brace = next(braces, None)
-    class_opens = _ts_js_body_opens(safe, _TS_JS_CLASS_WORD)
-    interface_opens = _ts_js_body_opens(safe, _TS_INTERFACE_WORD) if typed else set()
-    # per open block: [is a class body, is an object literal, paren cursor, paren depth, may hold signatures]
-    open_blocks: list[list] = []
-    statement_start = 0
+    enclosing = _ts_js_block_walker(safe, typed)
     for match in _TS_JS_KEYWORD_METHOD.finditer(safe):
-        while brace is not None and brace.start() < match.start(1):
-            if brace.group() == "{":
-                is_class = brace.start() in class_opens
-                is_literal = holds_signatures = False
-                if not is_class:
-                    head = safe[max(statement_start, brace.start() - 200) : brace.start()]
-                    case_label = head.rstrip().endswith(":") and _TS_JS_CASE_LABEL.match(head)
-                    if _TS_JS_LITERAL_OPENER.search(head) and not case_label:
-                        is_literal = True
-                    elif head.rstrip().endswith(":") and open_blocks and open_blocks[-1][1]:
-                        is_literal = True  # a property value inside a literal, not a label
-                    holds_signatures = typed and (
-                        is_literal
-                        or (head.rstrip().endswith(_TS_TYPE_OPENERS) and not case_label)
-                        or brace.start() in interface_opens
-                    )
-                open_blocks.append([is_class, is_literal, brace.end(), 0, holds_signatures])
-            elif brace.group() == "}" and open_blocks:
-                open_blocks.pop()
-            statement_start = brace.end()
-            brace = next(braces, None)
-        if not open_blocks:
+        top = enclosing(match.start(1))
+        if top is None:
             continue
-        top = open_blocks[-1]
         is_class, is_literal, holds_signatures = top[0], top[1], top[4]
         if not (is_class or is_literal or holds_signatures):
             continue
@@ -7054,6 +7113,7 @@ class StructuralExtractor:
 
             if self.primary_lang_id in ("ruby", "crystal"):
                 _ruby_qualified_names(classes, class_body_spans, code_stream)
+                _ruby_singleton_scopes(classes, class_methods_by_id)
 
             for cls in classes:
                 class_methods = class_methods_by_id[id(cls)]
@@ -8391,6 +8451,14 @@ class StructuralExtractor:
                         if class_methods and _TS_JS_KEYWORD_METHOD.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
                             matches = _ts_js_merge_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
+                        # #10124: drop control statements, as the slicer does; `args` counts them too.
+                        if (
+                            rule_name in ("func_start", "args")
+                            and seg_lang in ("javascript", "typescript")
+                            and any(_TS_JS_STATEMENT_HEAD.match(seg_code, m.start()) for m in matches)
+                        ):
+                            safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
+                            matches = _ts_js_drop_statements(matches, safe_seg, seg_lang)
                         member_starts: dict[int, int] = {}
                         if class_methods and _JS_LINE_DECORATOR.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
@@ -10558,7 +10626,7 @@ class StructuralExtractor:
         object_owners: _TsJsObjectOwners | None = None  # #10124: built at the first object member
         if lang_id in ("javascript", "typescript"):
             keyword_methods = _ts_js_keyword_methods(safe_code, lang_id)
-            matches = _ts_js_merge_matches(matches, keyword_methods)
+            matches = _ts_js_drop_statements(_ts_js_merge_matches(matches, keyword_methods), safe_code, lang_id)
             keyword_params = {m.end(1): params for m, params in keyword_methods}
         member_starts: dict[int, int] = {}  # #10124: same-line decorated members, by where the name ends
         member_safe = safe_code
@@ -15253,9 +15321,7 @@ class StructuralExtractor:
                 if has_qualifiers:
                     name_start = _member_start(safe, m.start(1), self._call_lang())
                     rubyish = self._call_lang() in _RUBYISH
-                    qualifier = _call_qualifier(
-                        safe, name_start, _qualifier_separators(self._call_lang()), rubyish, callee == "new"
-                    )
+                    qualifier = _call_qualifier(safe, name_start, _qualifier_separators(self._call_lang()), rubyish)
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)
@@ -15813,7 +15879,6 @@ class StructuralExtractor:
                             name_start,
                             _qualifier_separators(self._call_lang()),
                             self._call_lang() in _RUBYISH,
-                            callee == "new",
                         )
                     qualifier = _mark_macro_qualifier(
                         self.primary_lang_id, safe_block, callee_pos + len(callee), qualifier

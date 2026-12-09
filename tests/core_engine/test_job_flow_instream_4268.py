@@ -116,8 +116,8 @@ def test_a_systsin_deck_keeps_its_runs_channel():
     assert [r["instream"] for r in rows if r["kind"] == "INSTREAM"] == ["  RUN PROGRAM(P)"]
 
 
-def test_other_in_stream_dds_and_a_bare_deck_are_not_kept():
-    assert _rows("//J JOB\n//S EXEC PGM=X\n//SYSUT1 DD *\n  DATA\n/*\n//SORTIN DD *\n  D\n/*\n") == []
+def test_a_utilitys_other_in_stream_dds_and_a_bare_deck_are_not_kept():
+    assert _rows("//J JOB\n//S EXEC PGM=SORT\n//SYSUT1 DD *\n  DATA\n/*\n//SORTIN DD *\n  D\n/*\n") == []
     ((row),) = _rows("//J JOB\n//S EXEC PGM=X\n//SYSIN DD *\n")
     assert row["instream"] == ""
 
@@ -265,7 +265,7 @@ def test_a_single_line_dd_keeps_its_own_line():
 
 def test_an_unnamed_in_stream_member_takes_the_name_of_the_dd_above_it():
     """#10086: `//SYSIN DD *` then `//  DD *` is a concatenation: both decks are SYSIN's; a data DD's stays unkept."""
-    jcl = "//J JOB 1\n//S1 EXEC PGM=P\n//SYSIN DD *\nA\n//  DD *\nB\n//SORTIN DD *\nC\n//  DD *\nD\n/*\n"
+    jcl = "//J JOB 1\n//S1 EXEC PGM=SORT\n//SYSIN DD *\nA\n//  DD *\nB\n//SORTIN DD *\nC\n//  DD *\nD\n/*\n"
     rows = [r for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
     assert [(r["dd_name"], r["instream"]) for r in rows] == [("SYSIN", "A"), ("SYSIN", "B")]
 
@@ -285,3 +285,10 @@ def test_the_data_flow_refuses_a_concatenation_of_in_stream_members_alone():
     flow = FlowResult(steps={"S1": StepResult("S1", "run")})
     with pytest.raises(JclDataflowRefused, match="names no dataset"):
         resolve_dataflow(jcl_job_flow(jcl), "J", flow)
+
+
+def test_a_user_programs_in_stream_data_dd_is_a_row_of_card_images():
+    """#10086: `//INFILE DD *` of a step running an estate program is carried; a qualified (call override) one is not."""
+    jcl = "//J JOB 1\n//S1 EXEC PGM=MYPROG\n//INFILE DD *\nREC1  \n  REC2\n/*\n//S2 EXEC PROC=P\n//S.IN DD *\nX\n/*\n"
+    rows = [(r["step_name"], r["dd_name"], r["instream"]) for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
+    assert rows == [("S1", "INFILE", "REC1\n  REC2\n")]

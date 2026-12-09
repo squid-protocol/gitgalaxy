@@ -55,9 +55,9 @@
     "tests/tools/equivalence_ims.py"
    ],
    "files": 27,
-   "sha256": "7ff115e108ade7ea134b777f47e67944a9da0bfd476830453528e6bd7a131b68",
+   "sha256": "9afe172d55506d40751bbb98d0bd952e2431c1aaf5fa4c68cef3186f2532073f",
    "components": {
-    "harness:cics": "2b9abd4a470328abe99664e752889df4abc5efdbdf7db163d3749eeb9c1db4a3",
+    "harness:cics": "46eb5b5aab25ac55866bc607f7c03a05d86348d6cd94aab6be63708da95d6052",
     "harness:core": "10f260350d74bbe5161b643a15343061c21800f57b1bcade32b71ae71f6ae678"
    }
   },
@@ -74,7 +74,7 @@
     "tests/equivalence/ims/ggdli.c"
    ],
    "files": 60,
-   "sha256": "bae6742cd156fa2481d4d60a524edbe19ceb004615284c55fef6e2a73ff6ae05",
+   "sha256": "9debbd5ce5d60c89dc2ecf9b365780884e96696da3c5d34c19401563d96646db",
    "components": {
     "oracle:cics-stub": "1e3d3fd454ee2b3ae6cd0cffd0d9c3829a1711b99c1872395b0a477fba00f9cd",
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
@@ -86,7 +86,7 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 154,
-   "sha256": "ef3bff2d344fab5ed88676f96a2c9d010e60f6e7359312725a3789ee3c642b0e",
+   "sha256": "d4861ef35cee83549c228cff2965ae748a6e98bed51ed25056503358efc41770",
    "components": {
     "generator:core": "342303f3d1dd9ebb414226ecdf61d58cdf463c227c680e8780924f85b0c49e2d",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
@@ -180,10 +180,10 @@
    },
    "runtime_sha256": "2e95aa6a2e154fc7484ae5d8606234b3805b29adfb9904a541b19799806537c3"
   },
-  "digest": "b6edac56acdfdd6df8a90daacaa120b7ba7d696ca54c0e19fdaad9bcebf9900f"
+  "digest": "e367bb0631442f0f4bc91ccea8fc4cf8eacf1ab7e91adfcd3d367d8db0f4b9e2"
  },
  "proof": {
-  "at": "2026-12-08T20:31:15Z",
+  "at": "2026-12-09T01:38:19Z",
   "verdict": "proven",
   "source": "det-sweep",
   "runs": 15,
@@ -201,8 +201,8 @@
    ],
    "scenarios": 15
   },
-  "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
-  "inputs_digest": "b6edac56acdfdd6df8a90daacaa120b7ba7d696ca54c0e19fdaad9bcebf9900f",
+  "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+  "inputs_digest": "e367bb0631442f0f4bc91ccea8fc4cf8eacf1ab7e91adfcd3d367d8db0f4b9e2",
   "det_mutation": {
    "score": 0.4979,
    "survived": 242,
@@ -227,7 +227,7 @@
    "total": null
   },
   "source": "det sweep at 57a9ca5f11f3de9f2c663c6bee0fa66d5661e5b4 (det_coverage_ledger.py)",
-  "inputs_digest": "b6edac56acdfdd6df8a90daacaa120b7ba7d696ca54c0e19fdaad9bcebf9900f"
+  "inputs_digest": "e367bb0631442f0f4bc91ccea8fc4cf8eacf1ab7e91adfcd3d367d8db0f4b9e2"
  },
  "reach": null,
  "mutation": null,

@@ -1810,14 +1810,14 @@
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": 0,
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": 0,
-      "groovy/godot_android_gradle/java_app_build.gradle": 0,
-      "groovy/godot_android_gradle/java_app_settings.gradle": 0,
+      "groovy/godot_android_gradle/java_app_build.gradle": 1,
+      "groovy/godot_android_gradle/java_app_settings.gradle": 1,
       "groovy/godot_android_gradle/java_editor_build.gradle": 0,
-      "groovy/godot_android_gradle/java_lib_build.gradle": 0,
+      "groovy/godot_android_gradle/java_lib_build.gradle": 1,
       "groovy/godot_android_gradle/java_nativeSrcsConfigs_build.gradle": 0,
       "groovy/godot_android_gradle/java_scripts_publish-module.gradle": 0,
       "groovy/godot_android_gradle/java_scripts_publish-root.gradle": 0,
-      "groovy/godot_android_gradle/java_settings.gradle": 0
+      "groovy/godot_android_gradle/java_settings.gradle": 1
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 32,
@@ -1858,7 +1858,7 @@
       "groovy/gradle_dsl_snippets/codeQuality_codeQuality_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": 1,
-      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": 0,
+      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": 1,
       "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": 1,
       "groovy/gradle_dsl_snippets/developingPlugins_capabilitiesVsConventions_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/ear_earWithWar_groovy_build.gradle": 0,
@@ -1871,7 +1871,7 @@
       "groovy/gradle_dsl_snippets/maven-publish_conditional-publishing_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/modelRules_basicRuleSourcePlugin_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/native-binaries_assembler_groovy_build.gradle": 0,
-      "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": 0,
+      "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": 1,
       "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": 1,
       "groovy/gradle_dsl_snippets/scala_compilerPlugin_groovy_build.gradle": 0,
       "groovy/gradle_dsl_snippets/tasks_accessFromTaskContainer_groovy_build.gradle": 0,

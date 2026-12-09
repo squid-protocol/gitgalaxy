@@ -688,3 +688,14 @@ def f
   g2
 end
 '''
+
+[[case]]
+id = "CALL-CR-022"
+kind = "call"
+title = "bare name taking a block after a block's closing |x|"
+shape = "call:name+in-block+multiline+no-parens"
+status = "supported"
+expect = ["app.cr:main -> helpers.cr:wrap"]
+[case.files]
+"app.cr" = "require \"./helpers\"\n\ndef main(xs)\n  xs.each do |x| wrap do\n    x\n  end\n  end\nend\n"
+"helpers.cr" = "def wrap\n  yield\nend\n"

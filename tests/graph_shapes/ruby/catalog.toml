@@ -2515,3 +2515,27 @@ expect = ["lib/app.rb:main -> far/util.rb:helper", "lib/app.rb:main -> far/plain
 "lib/app.rb" = "def main\n  Util.helper\n  Plain.new\nend\n"
 "far/util.rb" = "module Util\n  def self.helper\n    1\n  end\nend\n"
 "far/plain.rb" = "class Plain\n  def initialize\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-164"
+kind = "call"
+title = "decoy: Hash.new in a repository whose other class defines a class-level new"
+decoy = "name"
+shape = "call:new+no-parens"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.rb" = "def main\n  Hash.new\nend\n"
+"lib/other.rb" = "class Other\n  def self.new(x)\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-165"
+kind = "call"
+title = "decoy: Net::HTTP.new (a library constant no repository class carries) beside a repository new"
+decoy = "name"
+shape = "call:new+no-parens"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.rb" = "def main\n  Net::HTTP.new\nend\n"
+"lib/other.rb" = "class Other\n  def self.new(x)\n    1\n  end\nend\n"

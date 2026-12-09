@@ -1270,7 +1270,7 @@
       "crystal/crystal_stdlib_http/headers.cr": 4,
       "crystal/crystal_stdlib_http/log.cr": 1,
       "crystal/crystal_stdlib_http/params.cr": 1,
-      "crystal/crystal_stdlib_http/request.cr": 4,
+      "crystal/crystal_stdlib_http/request.cr": 3,
       "crystal/crystal_stdlib_http/server.cr": 1,
       "crystal/crystal_stdlib_http/server_context.cr": 1,
       "crystal/crystal_stdlib_http/server_handler.cr": 3,

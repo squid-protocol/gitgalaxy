@@ -1,0 +1,690 @@
+# Crystal import and call shapes (#10127). Every source here is ours.
+# `status` is what the engine draws today, checked by graph_shapes.py; a gap names its `observed` edges.
+
+[[case]]
+id = "IMP-CR-001"
+kind = "import"
+title = "require of a sibling file"
+shape = "import:require+relative"
+status = "supported"
+expect = ["app.cr -> b.cr"]
+[case.files]
+"app.cr" = '''
+require "./b"
+'''
+"b.cr" = '''
+class B
+end
+'''
+
+[[case]]
+id = "IMP-CR-002"
+kind = "import"
+title = "require of a parent-directory file"
+shape = "import:require+relative"
+status = "supported"
+expect = ["sub/app.cr -> b.cr"]
+[case.files]
+"sub/app.cr" = '''
+require "../b"
+'''
+"b.cr" = '''
+class B
+end
+'''
+
+[[case]]
+id = "IMP-CR-003"
+kind = "import"
+title = "require with a star"
+shape = "import:require+relative+star"
+status = "supported"
+expect = ["app.cr -> lib/a.cr", "app.cr -> lib/b.cr"]
+[case.files]
+"app.cr" = '''
+require "./lib/*"
+'''
+"lib/a.cr" = '''
+class A
+end
+'''
+"lib/b.cr" = '''
+class B
+end
+'''
+
+[[case]]
+id = "IMP-CR-004"
+kind = "import"
+title = "require with a double star"
+shape = "import:require+relative+star"
+status = "supported"
+expect = ["app.cr -> lib/a.cr", "app.cr -> lib/deep/b.cr"]
+[case.files]
+"app.cr" = '''
+require "./lib/**"
+'''
+"lib/a.cr" = '''
+class A
+end
+'''
+"lib/deep/b.cr" = '''
+class B
+end
+'''
+
+[[case]]
+id = "IMP-CR-005"
+kind = "import"
+title = "require of a shard-style path"
+shape = "import:require"
+status = "supported"
+expect = ["app.cr -> src/a/b.cr"]
+[case.files]
+"app.cr" = '''
+require "a/b"
+'''
+"src/a/b.cr" = '''
+class B
+end
+'''
+
+[[case]]
+id = "IMP-CR-006"
+kind = "import"
+title = "require of a bare name"
+shape = "import:require"
+status = "supported"
+expect = ["app.cr -> b.cr"]
+[case.files]
+"app.cr" = '''
+require "b"
+'''
+"b.cr" = '''
+class B
+end
+'''
+
+[[case]]
+id = "IMP-CR-007"
+kind = "import"
+title = "require of a directory"
+shape = "import:require+relative"
+status = "supported"
+expect = ["app.cr -> lib/lib.cr"]
+[case.files]
+"app.cr" = '''
+require "./lib"
+'''
+"lib/lib.cr" = '''
+class L
+end
+'''
+
+[[case]]
+id = "IMP-CR-008"
+kind = "import"
+title = "include a module of the project"
+shape = "import:include"
+status = "supported"
+expect = ["app.cr -> m.cr"]
+[case.files]
+"app.cr" = '''
+class K
+  include M
+end
+'''
+"m.cr" = '''
+module M
+end
+'''
+
+[[case]]
+id = "IMP-CR-009"
+kind = "import"
+title = "extend a module of the project"
+shape = "import:extend"
+status = "supported"
+expect = ["app.cr -> m.cr"]
+[case.files]
+"app.cr" = '''
+class K
+  extend M
+end
+'''
+"m.cr" = '''
+module M
+end
+'''
+
+[[case]]
+id = "IMP-CR-010"
+kind = "import"
+title = "include a scoped module"
+shape = "import:include+scoped"
+status = "gap"
+issue = 10127
+expect = ["app.cr -> m.cr"]
+observed = []
+[case.files]
+"app.cr" = '''
+class K
+  include N::M
+end
+'''
+"m.cr" = '''
+module N::M
+end
+'''
+
+[[case]]
+id = "IMP-CR-011"
+kind = "import"
+title = "include a generic module"
+shape = "import:include+generic"
+status = "supported"
+expect = ["app.cr -> m.cr"]
+[case.files]
+"app.cr" = '''
+class K
+  include M(Int32)
+end
+'''
+"m.cr" = '''
+module M(T)
+end
+'''
+
+[[case]]
+id = "IMP-CR-012"
+kind = "import"
+title = "extend a scoped module"
+shape = "import:extend+scoped"
+status = "gap"
+issue = 10127
+expect = ["app.cr -> m.cr"]
+observed = []
+[case.files]
+"app.cr" = '''
+class K
+  extend N::M
+end
+'''
+"m.cr" = '''
+module N::M
+end
+'''
+
+[[case]]
+id = "IMP-CR-016"
+kind = "import"
+title = "include a scoped module declared by nesting"
+shape = "import:include+scoped"
+status = "gap"
+issue = 10127
+expect = ["app.cr -> m.cr"]
+observed = []
+[case.files]
+"app.cr" = '''
+class K
+  include N::M
+end
+'''
+"m.cr" = '''
+module N
+  module M
+  end
+end
+'''
+
+[[case]]
+id = "IMP-CR-013"
+kind = "import"
+title = "a require inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.cr" = '''
+puts "require \"./b\""
+'''
+"b.cr" = '''
+class B
+end
+'''
+
+[[case]]
+id = "IMP-CR-014"
+kind = "import"
+title = "a require in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.cr" = '''
+# require "./b"
+'''
+"b.cr" = '''
+class B
+end
+'''
+
+[[case]]
+id = "IMP-CR-015"
+kind = "import"
+title = "a variable named like require"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.cr" = '''
+requirement = 1
+puts requirement
+'''
+"b.cr" = '''
+class requirement
+end
+'''
+
+[[case]]
+id = "CALL-CR-001"
+kind = "call"
+title = "a bare call to a method of the same file"
+shape = "call:name"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+def g
+  1
+end
+
+def f
+  g()
+end
+'''
+
+[[case]]
+id = "CALL-CR-002"
+kind = "call"
+title = "a call to a method of a required file"
+shape = "call:name"
+status = "supported"
+expect = ["app.cr:f -> b.cr:g"]
+[case.files]
+"app.cr" = '''
+require "./b"
+
+def f
+  g(1)
+end
+'''
+"b.cr" = '''
+def g(x)
+  x
+end
+'''
+
+[[case]]
+id = "CALL-CR-003"
+kind = "call"
+title = "a call on self"
+shape = "call:self+no-parens"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+class K
+  def g
+    1
+  end
+
+  def f
+    self.g
+  end
+end
+'''
+
+[[case]]
+id = "CALL-CR-004"
+kind = "call"
+title = "a call on a class"
+shape = "call:constant+no-parens"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+class K
+  def self.g
+    1
+  end
+end
+
+def f
+  K.g
+end
+'''
+
+[[case]]
+id = "CALL-CR-005"
+kind = "call"
+title = "a construction"
+shape = "call:new"
+status = "supported"
+expect = ["app.cr:f -> app.cr:initialize"]
+[case.files]
+"app.cr" = '''
+class K
+  def initialize(@x : Int32)
+  end
+end
+
+def f
+  K.new(1)
+end
+'''
+
+[[case]]
+id = "CALL-CR-006"
+kind = "call"
+title = "a call on a local variable"
+shape = "call:method"
+status = "supported"
+expect = ["app.cr:f -> app.cr:K", "app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+class K
+  def g
+    1
+  end
+end
+
+def f
+  k = K.new
+  k.g()
+end
+'''
+
+[[case]]
+id = "CALL-CR-007"
+kind = "call"
+title = "a call in a block"
+shape = "call:name+in-block"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+def g(x)
+  x
+end
+
+def f(xs)
+  xs.each { |x| g(x) }
+end
+'''
+
+[[case]]
+id = "CALL-CR-008"
+kind = "call"
+title = "a call in a default value"
+shape = "call:name+in-default"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+def g
+  1
+end
+
+def f(a = g())
+  a
+end
+'''
+
+[[case]]
+id = "CALL-CR-009"
+kind = "call"
+title = "a call spread over lines"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+def g(a, b)
+  a
+end
+
+def f
+  g(
+    1,
+    2)
+end
+'''
+
+[[case]]
+id = "CALL-CR-010"
+kind = "call"
+title = "a chained call on a call result"
+shape = "call:chained+no-parens"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g", "app.cr:f -> app.cr:mk", "app.cr:mk -> app.cr:K"]
+[case.files]
+"app.cr" = '''
+class K
+  def g
+    1
+  end
+end
+
+def mk
+  K.new
+end
+
+def f
+  mk().g
+end
+'''
+
+[[case]]
+id = "CALL-CR-011"
+kind = "call"
+title = "a call on an instance variable"
+shape = "call:ivar+no-parens"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+class K
+  def g
+    1
+  end
+
+  def f
+    @k.g
+  end
+end
+'''
+
+[[case]]
+id = "CALL-CR-012"
+kind = "call"
+title = "a call on a scoped class"
+shape = "call:constant+no-parens+scoped"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+module N
+  class K
+    def self.g
+      1
+    end
+  end
+end
+
+def f
+  N::K.g
+end
+'''
+
+[[case]]
+id = "CALL-CR-013"
+kind = "call"
+title = "a construction of a scoped class"
+shape = "call:new+scoped"
+status = "supported"
+expect = ["app.cr:f -> app.cr:initialize"]
+[case.files]
+"app.cr" = '''
+module N
+  class K
+    def initialize(@x : Int32)
+    end
+  end
+end
+
+def f
+  N::K.new(1)
+end
+'''
+
+[[case]]
+id = "CALL-CR-014"
+kind = "call"
+title = "a call with no parentheses"
+shape = "call:method+no-parens"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+class K
+  def g
+    1
+  end
+end
+
+def f(k : K)
+  k.g
+end
+'''
+
+[[case]]
+id = "CALL-CR-015"
+kind = "call"
+title = "a command call with no parentheses"
+shape = "call:name"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+def g(x)
+  x
+end
+
+def f
+  g 1
+end
+'''
+
+[[case]]
+id = "CALL-CR-016"
+kind = "call"
+title = "a call in a proc literal"
+shape = "call:name+in-block"
+status = "supported"
+expect = ["app.cr:f -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+def g(x)
+  x
+end
+
+def f
+  ->(x : Int32) { g(x) }
+end
+'''
+
+[[case]]
+id = "CALL-CR-017"
+kind = "call"
+title = "a call at the top of the file"
+shape = "call:name"
+status = "supported"
+expect = ["app.cr:<module> -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+def g
+  1
+end
+
+g()
+'''
+
+[[case]]
+id = "CALL-CR-018"
+kind = "call"
+title = "a call in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.cr" = '''
+def g
+  1
+end
+
+puts "g(1)"
+'''
+
+[[case]]
+id = "CALL-CR-019"
+kind = "call"
+title = "a call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.cr" = '''
+def g
+  1
+end
+
+# g(1)
+'''
+
+[[case]]
+id = "CALL-CR-020"
+kind = "call"
+title = "a call in a macro body"
+shape = "call:name"
+status = "supported"
+expect = ["app.cr:m -> app.cr:g"]
+[case.files]
+"app.cr" = '''
+def g
+  1
+end
+
+macro m
+  g(1)
+end
+'''
+
+[[case]]
+id = "CALL-CR-021"
+kind = "call"
+title = "a name that only looks like a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.cr" = '''
+def g(x)
+  x
+end
+
+def f
+  g2 = 1
+  g2
+end
+'''

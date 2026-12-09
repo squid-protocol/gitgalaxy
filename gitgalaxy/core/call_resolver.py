@@ -1987,6 +1987,16 @@ def _reopened_class(
     return True, here[0] if here else _nearest_of(defs, caller.parts) or min(defs, key=lambda d: d.path)
 
 
+def _is_library_constant(index: dict[tuple[str, str], "_Bucket"], group: str, chain: str, lang: str) -> bool:
+    """#10123: True when `chain` is a constant path (`Hash`, `::Net::HTTP`) whose leaf no repository class or module
+    carries, so `chain.new` is a library class's constructor and no repository `new`."""
+    segments = chain.removeprefix("::").split(".")
+    if not all(s[:1].isupper() and s.isidentifier() for s in segments):
+        return False
+    leaf = segments[-1]
+    return not _is_class(index, group, leaf, lang) and (group, "@module::" + leaf) not in index
+
+
 def _expand_new_calls(
     calls: list[str],
     quals: dict[str, list[str]],
@@ -2015,6 +2025,9 @@ def _expand_new_calls(
             hit = _constructed_class(index, group, chain, lang, owner) or _path_class(index, group, chain, lang)
         built[q] = hit
     classes = list(dict.fromkeys(c for c in built.values() if c))
+    if "new" in calls and not classes and all(_is_library_constant(index, group, q, lang) for q in chains):
+        # #10123: `Hash.new`, `Net::HTTP.new`: a constant no repository class or module carries is a library class
+        return [c for c in calls if c != "new"], {k: v for k, v in quals.items() if k != "new"}
     if "new" not in calls or not classes:
         return calls, {**quals, "new": list(dict.fromkeys(q.removeprefix("::") for q in chains))}
     rest = list(dict.fromkeys(q.removeprefix("::") for q in chains if not built.get(q)))

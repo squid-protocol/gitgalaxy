@@ -1950,3 +1950,91 @@ expect = []
 [case.files]
 "app.js" = "const r = loader.require(/* c */ './helpers');\n"
 "helpers.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-055"
+kind = "import"
+title = "new Worker(new URL)"
+shape = "new:name"
+status = "supported"
+expect = ["app.js -> worker.js"]
+[case.files]
+"app.js" = "const w = new Worker(new URL('./worker', import.meta.url), { type: 'module' });\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-056"
+kind = "import"
+title = "new SharedWorker(new URL) over several lines, with a comment"
+shape = "new:name+multiline"
+status = "supported"
+expect = ["app.js -> worker.js"]
+[case.files]
+"app.js" = "const w = new SharedWorker(\n  new URL(/* why */ './worker', import.meta.url)\n);\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-057"
+kind = "import"
+title = "importScripts in a worker"
+shape = "call:name"
+status = "supported"
+expect = ["app.js -> worker.js"]
+[case.files]
+"app.js" = "importScripts('./worker');\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-058"
+kind = "import"
+title = "self.importScripts"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js -> worker.js"]
+[case.files]
+"app.js" = "self.importScripts('./worker');\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-059"
+kind = "import"
+title = "new URL asset reference with no worker"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const u = new URL('./worker', import.meta.url);\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-060"
+kind = "import"
+title = "new Worker(new URL) against a base that is not import.meta.url"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const w = new Worker(new URL('./worker', base));\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-061"
+kind = "import"
+title = "user member importScripts"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "loader.importScripts('./worker');\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-062"
+kind = "import"
+title = "new Worker(new URL) inside a string"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const s = \"new Worker(new URL('./worker', import.meta.url))\";\n"
+"worker.js" = "export function run() {\n  return 1;\n}\n"

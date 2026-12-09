@@ -71,6 +71,9 @@ LANG_CODES = {
     "ocaml": "ML",
     "fsharp": "FS",
     "r": "R",
+    "groovy": "GV",
+    "matlab": "MAT",
+    "crystal": "CR",
 }
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")

@@ -205,7 +205,8 @@ PORTING_RULES = [
         "PGMIDERR 27). A screen field shows what the symbolic map's O field would hold: text "
         "as moved, an edited PICTURE formatted as COBOL formats it. A COMMAREA is the generated DTO of its "
         "record; an area no generated DTO describes (a plain PIC X(n) item) is passed as a String of its n "
-        "characters, or a byte[] of its EBCDIC bytes (#3989)."
+        "characters, or a byte[] of its EBCDIC bytes (#3989); the COMMAREA of an EXEC CICS LINK to a program "
+        "with a generated DTO is that DTO (the LINK rule below, #10645)."
     ),
     (
         "CICS condition and abend handling (#3989): HANDLE CONDITION, IGNORE CONDITION, HANDLE AID and RESP are "
@@ -533,6 +534,49 @@ def _carrying_class(record: Any, file: Any, fields: list[Any], classes: dict[str
     return None
 
 
+def link_target_facts(skeleton: dict[str, Any], java_dir: Path, package: str) -> list[dict[str, Any]]:
+    """#10645: every program this one reaches by EXEC CICS LINK (a `navigation` row `from` this file, or a
+    `commarea_contracts` row whose caller it is), with the generated contract DTO of the target's DFHCOMMAREA
+    (None: no generated class carries it). `CicsTask.link` takes Object, but the facade refuses anything but
+    that DTO, so the ticket must name it."""
+    sections = skeleton.get("sections", {})
+    me = (skeleton.get("program") or {}).get("file")
+    targets: dict[str, int] = {}
+    for sec, src, dst in (("navigation", "from", "to"), ("commarea_contracts", "caller", "callee")):
+        for r in (sections.get(sec) or {}).get("facts") or []:
+            if r.get("verb") == "LINK" and r.get(src) == me and r.get(dst):
+                targets.setdefault(str(r[dst]), r.get("line") or 0)
+    classes = _contract_classes(java_dir, package)
+    out = []
+    for callee in sorted(targets):
+        head = re.compile(rf"^ \* (?:COBOL record|PL/I structure) DFHCOMMAREA \({re.escape(callee)}\), ", re.M)
+        path = next((p for p, java in classes.items() if head.search(java)), None)
+        name = path.rsplit("/", 1)[1][: -len(".java")] if path else None
+        out.append({"program": callee, "line": targets[callee], "class": name,
+                    "fqcn": f"{package}.{DTO_SUBPACKAGE}.{name}" if name else None, "file": path})  # fmt: skip
+    return out
+
+
+def link_rules(links: list[dict[str, Any]]) -> list[str]:
+    """#10645: one rule naming each LINK target's contract DTO; `task.link` is handed that DTO, never a String."""
+    if not links:
+        return []
+    with_dto = [lk for lk in links if lk["class"]]
+    without = [lk["program"] for lk in links if not lk["class"]]
+    text = "EXEC CICS LINK PROGRAM(x) COMMAREA(area): "
+    if with_dto:
+        text += (
+            "build the area as the linked program's generated contract DTO (set its fields, as the COBOL moves "
+            "them into the area) and pass that DTO to task.link(...), never a String or byte[]: the facade "
+            "refuses any other type. LINK targets and their DTOs: "
+            + "; ".join(f"{lk['program']} -> {lk['class']} ({lk['fqcn']}, {lk['file']})" for lk in with_dto)
+            + "."
+        )
+    if without:
+        text += f" No generated DTO carries the COMMAREA of {', '.join(sorted(without))}: pass its area as a String or byte[]."
+    return [text + " (#10645)"]
+
+
 def reference_generated(ticket: dict[str, Any], java_dir: Path, package: str) -> None:
     """#3930: a record layout the generated code already carries is referenced, not inlined -- always, not
     only over budget (#3863's item 2). The COMMAREA and each container layout of `facts.interface` become
@@ -714,10 +758,16 @@ def build_ticket(key: str, skeleton: dict[str, Any], java_dir: Path, package: st
     paragraphs = [{"name": u.get("name"), "start_line": u.get("start_line"), "lines": u.get("loc")} for u in units]
     tied = sorted({(a["file"], a["symbol"]) for a in (manifest or {}).get("artifacts", [])
                    if any(str(f.get("source") or "").split(":")[0] == prog.get("file") for f in a.get("facts", []))})  # fmt: skip
-    generated = {
+    links = link_target_facts(skeleton, java_dir, package)  # #10645
+    generated: dict[str, Any] = {
         "imports": [{"class": c, "file": _class_path(c)} for c in _imports(java, package)],
         "traced_to_this_program": [{"file": f, "symbol": s} for f, s in tied],
     }
+    if links:
+        known = {i["class"] for i in generated["imports"]}
+        generated["link_targets"] = links
+        generated["imports"] += [{"class": lk["fqcn"], "file": _class_path(lk["fqcn"])}
+                                 for lk in links if lk["class"] and lk["fqcn"] not in known]  # fmt: skip
     methods = _public_methods(java)
     # #4255: port only what the proof drives; the other TODO methods are left as generated
     entry = [m["signature"] for m in methods if _method_name(m["signature"]) in PROOF_ENTRY_POINTS]
@@ -735,6 +785,7 @@ def build_ticket(key: str, skeleton: dict[str, Any], java_dir: Path, package: st
     rules += multibyte_rules(target.get("data"))  # #3985
     rules += bidi_rules(target.get("data"))  # #3987
     rules += db2_fault_rules(_imports(java, package), key)  # #10482
+    rules += link_rules(links)
     if (target.get("culture") or {}).get("rounding") == "half_even":  # #3819: a declared deviation
         rules.append(
             "This migration declares culture.rounding: half_even (a deviation from COBOL): a plain ROUNDED "
@@ -848,6 +899,16 @@ def ticket_markdown(t: dict[str, Any]) -> str:
     md += ["", "## Worklist items for this program", ""]
     md += [f"- **{w['id']}** ({w['category']}) `{w['file']}:{w['line']}`: {w['text']}" for w in t["worklist"]]
     md += ["", "## Generated code it builds on", ""] + [f"- `{g['class']}`" for g in t["generated"]["imports"]]
+    if t["generated"].get("link_targets"):  # #10645
+        md += [
+            "",
+            "## LINK targets (EXEC CICS LINK)",
+            "",
+            "| line | program | contract DTO | file |",
+            "|---:|---|---|---|",
+        ]
+        md += [f"| {lk['line']} | {lk['program']} | {('`' + lk['class'] + '`') if lk['class'] else 'none (String / byte[])'} "
+               f"| {lk['file'] or ''} |" for lk in t["generated"]["link_targets"]]  # fmt: skip
     md += ["", "## Verified facts", ""]
     for name, sec in sorted(t["facts"].get("sections", {}).items()):
         md.append(f"- **{name}** ({sec.get('field_testing', 'untested')}): {len(sec.get('facts') or [])} facts")

@@ -14630,10 +14630,10 @@
     "typescript/excalidraw_text_wrapping": {
       "Average Risk Exposures": {
         "API Exposure": "5.42%",
-        "Cognitive Load Exposure": "29.05%",
+        "Cognitive Load Exposure": "29.62%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "0.0%",
-        "Documentation Exposure": "8.11%",
+        "Documentation Exposure": "6.25%",
         "Error & Exception Exposure": "60.29%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "50.0%",
@@ -14643,7 +14643,7 @@
         "Testing Exposure": "80.0%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 259.04,
+      "Directory Group Magnitude": 271.54,
       "Ecosystem Fingerprint (Archetypes)": {
         "file_cluster_0": "100.0%"
       },
@@ -14664,11 +14664,11 @@
         "Instability Exposure": "40.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "3.48%",
-        "Tech Debt Exposure": "4.31%",
+        "Tech Debt Exposure": "4.84%",
         "Testing Exposure": "48.46%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1698.06,
+      "Directory Group Magnitude": 1704.16,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "20.0%",
         "file_cluster_0": "20.0%",

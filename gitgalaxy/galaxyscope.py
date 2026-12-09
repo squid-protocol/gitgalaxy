@@ -554,6 +554,35 @@ def css_import_tokens(code: str) -> set[str]:
     return tokens
 
 
+# #10124: TypeScript `/// <reference path="x.d.ts" />` names a file. The compiler reads it only in the file's leading
+# comment block (before any code), so the scan walks that block of the RAW source and stops at the first code line.
+_REFERENCE_PATH = re.compile(r"""///[ \t]*<reference[ \t]+path[ \t]*=[ \t]*(?:"([^"\n]{1,500})"|'([^'\n]{1,500})')""")
+
+
+def reference_directive_tokens(content: str) -> set[str]:
+    """Relative import tokens of the leading `/// <reference path="...">` directives of `content`."""
+    tokens: set[str] = set()
+    in_block = False
+    for line in content.lstrip("\ufeff").splitlines():
+        text = line.strip()
+        if in_block:
+            in_block = "*/" not in text
+            continue
+        if not text:
+            continue
+        if text.startswith("///"):
+            found = _REFERENCE_PATH.match(text)
+            if found:
+                path = (found.group(1) or found.group(2)).strip().replace("\\", "/")
+                if path and not path.startswith("/") and "://" not in path:
+                    tokens.add(path if path.startswith(("./", "../")) else "./" + path)
+        elif text.startswith("/*"):
+            in_block = "*/" not in text
+        elif not text.startswith("//"):
+            break
+    return tokens
+
+
 def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def: dict[str, Any]) -> set[str]:
     """The import tokens a language's `_dependency_capture` finds in `content`.
 
@@ -1652,6 +1681,8 @@ def _process_file_worker(rel_path: str) -> dict[str, Any]:
                     raw_imports.update(
                         extract_raw_imports(import_regex, cast(str, import_source), lang_defs.get(lang_id, {}))
                     )
+                    if lang_defs.get(lang_id, {}).get("imports_follow_reference_directives"):
+                        raw_imports.update(reference_directive_tokens(content_buffer))
                     if lang_defs.get(lang_id, {}).get("import_library_qualifier"):
                         import_libraries = extract_import_libraries(import_regex, cast(str, import_source))
                 except Exception:

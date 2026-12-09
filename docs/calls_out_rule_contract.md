@@ -109,9 +109,11 @@ reaches `Alpha::Widget`, written nested or as `class Alpha::Widget`, when exactl
 longer path ends in it. An unscoped or partly scoped name (`Widget.new`, `Inner::Widget.new`) is looked up from
 where the call is written (#10123): the innermost enclosing module or class that declares it wins (Ruby: the nesting
 as written; Crystal: every namespace of the path), and when that class cannot be pinned no other one is picked. A
-rooted `::Widget.new` is never rebound this way. A path declared in two files, two such classes in one file, a name
-found only through an ancestor or at top level, a call inside `class << self`, and a message sent to the object built
-are not told apart.
+rooted `::Widget.new` is never rebound this way. Every other message to such a class follows the same lookup
+(#10123): `Widget.build`, `Widget::build`, `Widget.new.hello`, and a message to a local built with `Widget.new`; a
+method defined only on another class of the name draws no edge. Not told apart: `new` on a path declared in two
+files, two such classes in one file, a name found only through an ancestor, a mixin or at top level, and a call
+inside `class << self`.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a

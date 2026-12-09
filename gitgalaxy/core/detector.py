@@ -189,6 +189,8 @@ class _ClassInfoWithBounds(ClassInfo, total=False):
     field_types: dict[str, str]
     # #10123: Ruby / Crystal full module path of a nested class (`Alpha::Widget`)
     qualified_name: str
+    # #10123: Ruby modules the class `prepend`s, nearest first
+    prepends: list[str]
     # #10123: Ruby / Crystal `module` (or Crystal `lib`): a namespace, never constructed with `.new`
     is_module: bool
 
@@ -1835,6 +1837,11 @@ _RUBY_OPENS_BODY = re.compile(
     r"|(?<![.:" + ID_CONTINUE + r"])do(?![?!:" + ID_CONTINUE + r"])"
 )
 _RUBY_END = re.compile(r"end(?![?!:" + ID_CONTINUE + r"])")
+_RUBY_FIRST_WORD = re.compile(r"[a-z_]+(?![?!:" + ID_CONTINUE + r"])")
+_RUBY_ENDS_LINE = re.compile(r"(?<![.:" + ID_CONTINUE + r"])end[ \t]*+(?:#.*)?$")
+_RUBY_CONDITIONAL_OPENERS = frozenset({"if", "unless", "case", "begin"})
+# a keyword that continues the block opened above it, at that block's own indent
+_RUBY_BRANCH_CONTINUES = frozenset({"else", "elsif", "when", "in", "rescue", "ensure"})
 
 
 def _ruby_statements(stream: str, start: int, line_end: int) -> Iterator[tuple[int, str]]:
@@ -1895,6 +1902,7 @@ def _ruby_class_mixins(
                 return _ruby_mixin_order(found, verbs)  # a one-line body
             read(at)
     body_indent = -1
+    frames: list[tuple[int, bool]] = []  # open blocks below the body's indent: (indent, a conditional)
     pos = head_end + 1
     while pos < body_end:
         nl = stream.find("\n", pos, body_end)
@@ -1905,9 +1913,26 @@ def _ruby_class_mixins(
             indent = len(line) - len(code)
             if body_indent < 0:
                 body_indent = indent
-            if indent == body_indent:
+            first = _RUBY_FIRST_WORD.match(code)
+            word = first.group(0) if first else ""
+            # #10123: a mixin inside a body-level `if` / `unless` / `case` / `begin` is the class's own (it may run);
+            # one inside any other block (`def`, `do`, a loop, a brace block) is not
+            drop_from = indent + 1 if word in _RUBY_BRANCH_CONTINUES else indent
+            while frames and frames[-1][0] >= drop_from:
+                frames.pop()
+            if (indent == body_indent and not frames) or (
+                frames and indent > body_indent and all(c for _, c in frames)
+            ):
                 for at, _ in _ruby_statements(stream, pos + indent, line_end):
                     read(at)
+            if (
+                _RUBY_OPENS_BODY.search(code)
+                and not _RUBY_ENDS_LINE.search(code)
+                and word not in _RUBY_BRANCH_CONTINUES
+            ):
+                frames.append((indent, word in _RUBY_CONDITIONAL_OPENERS))
+            elif code.count("{") > code.count("}"):
+                frames.append((indent, False))
         pos = line_end + 1
     return _ruby_mixin_order(found, verbs)
 
@@ -6993,6 +7018,12 @@ class StructuralExtractor:
                     classes[-1]["inheritance"] = (
                         _ruby_class_mixins(class_safe_stream, start_idx, end_idx, outside=outside) + inheritance
                     )
+                    # #10123: a prepended module answers before the class's own methods; `inheritance` keeps it as an ancestor
+                    prepends = _ruby_class_mixins(
+                        class_safe_stream, start_idx, end_idx, ("prepend",), [o for o in outside if o[1] == "prepend"]
+                    )
+                    if prepends:
+                        classes[-1]["prepends"] = prepends
                 elif self.primary_lang_id == "crystal":
                     classes[-1]["inheritance"] = _crystal_class_ancestors(
                         class_safe_stream, start_idx, match.end(), end_idx
@@ -7087,9 +7118,7 @@ class StructuralExtractor:
                     func["parent_class_name"] = impl_owner
                 if main_mixins and func.get("calls_out_to") and (innermost_cls is None or func.get("calls_only")):
                     func.setdefault("calls_out_receiver_types", {})["@mixins"] = " ".join(main_mixins)
-                if self.primary_lang_id in _RUBYISH and (
-                    func["name"] == "new" or "new" in func.get("calls_out_to", ())
-                ):
+                if self.primary_lang_id in _RUBYISH:
                     # #10123: in a singleton method `self` is the class, so a bare `new` builds the owner and an
                     # explicit `self.class.new` builds `Class`. A `class << self` body is the same: its owner is
                     # the nearest enclosing class that is not itself a `<< self`.
@@ -7108,11 +7137,11 @@ class StructuralExtractor:
                     if head and head.group(1) not in (None, "self"):
                         host = head.group(1)  # `def Maker.x`: `self` is Maker, wherever it is written
                     if host is not None or head:
-                        # a class-level `new` is marked with its class: only it stands in for `Class.new`
-                        if func["name"] == "new":
-                            of = host or (innermost_cls["name"].rsplit("::", 1)[-1] if innermost_cls else None)
-                            if of:
-                                func["def_shape"] = SINGLETON_NEW_SHAPE + of
+                        # a class-level method is marked with its class: only a `new` stands in for `Class.new`, and
+                        # no bare call from an instance method reaches one
+                        of = host or (innermost_cls["name"].rsplit("::", 1)[-1] if innermost_cls else None)
+                        if of:
+                            func["def_shape"] = SINGLETON_NEW_SHAPE + of
                         nq = func.get("calls_out_qualifiers", {}).get("new")
                         if nq:
                             own = host or "self.class"

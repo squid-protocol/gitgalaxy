@@ -778,7 +778,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 348 | 345 | 0 | `call:chained+in-block+no-parens` | other-call-shape | CALL-RB-050 |
 | 331 | 331 | 0 | `call:chained+in-block+multiline+parenthesized` | bare-name-call | CALL-RB-065 |
 | 309 | 309 | 0 | `call:name+command` | other-call-shape | CALL-RB-002 |
-| 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150 |
+| 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150, CALL-RB-166, CALL-RB-167, CALL-RB-168 |
 | 249 | 249 | 0 | `call:name+command+in-block` | other-call-shape | CALL-RB-047 |
 | 239 | 238 | 0 | `call:local+no-parens` | other-call-shape | CALL-RB-007, CALL-RB-112, CALL-RB-142, CALL-RB-152 |
 | 206 | 206 | 0 | `call:name+block+command` | other-call-shape | CALL-RB-028 |
@@ -4670,3 +4670,57 @@ Source: `language-crucible@v1.9.0`, `terraform-aws-modules/terraform-aws-eks@91b
 tags.scm call references with no shape: 0.
 
 Import and decorator tokens with no shape: 0.
+
+## nim
+
+Source: `language-crucible@v1.9.0`, `status-im/nim-chronos@ae78c35474bc98b1a40825b7860368d38a580dab` (132 files).
+
+37 shapes, 19 uncovered; 27993 of 28197 occurrences (99.3%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 12889 | 0 | 0 | `call:name` | bare-name-call | CALL-NIM-001 |
+| 7687 | 0 | 0 | `call:qualified` | receiver-qualified-call | CALL-NIM-003 |
+| 5161 | 0 | 0 | `call:name+command` | other-call-shape | CALL-NIM-002 |
+| 639 | 0 | 0 | `call:name+multiline` | bare-name-call | CALL-NIM-006 |
+| 569 | 0 | 0 | `call:name+command+multiline` | callee-not-written | CALL-NIM-007 |
+| 505 | 0 | 0 | `call:qualified+chained` | chained-call | CALL-NIM-005 |
+| 213 | 0 | 0 | `call:qualified+multiline` | receiver-qualified-call | CALL-NIM-008 |
+| 109 | 0 | 109 | `import:import+path` | path-with-dirs | IMP-NIM-003 |
+| 74 | 0 | 0 | `call:qualified+command+multiline` | callee-not-written | **UNCOVERED** |
+| 69 | 0 | 0 | `call:qualified+command` | other-call-shape | CALL-NIM-004 |
+| 46 | 0 | 46 | `import:import+bracket+path` | path-with-dirs | IMP-NIM-004 |
+| 45 | 0 | 45 | `import:import` | bare-name | IMP-NIM-001 |
+| 27 | 0 | 27 | `import:from+path` | path-with-dirs | IMP-NIM-012 |
+| 18 | 0 | 0 | `call:qualified+chained+multiline` | chained-call | **UNCOVERED** |
+| 15 | 0 | 15 | `import:import+relative` | relative-path | IMP-NIM-005 |
+| 14 | 0 | 14 | `import:import+bracket+relative` | relative-path | **UNCOVERED** |
+| 13 | 0 | 13 | `import:from+multi+path` | path-with-dirs | **UNCOVERED** |
+| 13 | 0 | 13 | `import:import+bracket+path+relative` | relative-path | **UNCOVERED** |
+| 12 | 0 | 12 | `import:import+bracket+path+string` | path-with-dirs | **UNCOVERED** |
+| 12 | 0 | 12 | `import:import+path+relative` | relative-path | **UNCOVERED** |
+| 11 | 0 | 11 | `import:import+multi+relative` | relative-path | **UNCOVERED** |
+| 11 | 0 | 11 | `import:import+path+string` | path-with-dirs | **UNCOVERED** |
+| 9 | 0 | 9 | `import:import+multi` | bare-name | IMP-NIM-002 |
+| 8 | 0 | 8 | `import:import+bracket+multi+path` | path-with-dirs | **UNCOVERED** |
+| 4 | 0 | 4 | `import:include` | bare-name | IMP-NIM-011 |
+| 3 | 0 | 0 | `call:qualified+chained+command+multiline` | callee-not-written | **UNCOVERED** |
+| 3 | 0 | 3 | `import:from` | bare-name | IMP-NIM-009 |
+| 3 | 0 | 3 | `import:from+multi+path+relative` | relative-path | **UNCOVERED** |
+| 3 | 0 | 3 | `import:import+multi+path+string` | path-with-dirs | **UNCOVERED** |
+| 3 | 0 | 3 | `import:include+path+relative` | relative-path | **UNCOVERED** |
+| 2 | 0 | 2 | `import:import+multi+path` | path-with-dirs | **UNCOVERED** |
+| 2 | 0 | 2 | `import:include+string` | dotted-module | IMP-NIM-013 |
+| 1 | 0 | 1 | `import:from+multi` | bare-name | IMP-NIM-010 |
+| 1 | 0 | 1 | `import:from+path+string` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:from+relative` | relative-path | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+bracket+multi+path+string` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+bracket+multi+relative` | relative-path | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 5.
+
+| count | node structure | why |
+|---:|---|---|
+| 5 | `import/ERROR` | the grammar did not parse the statement: no module is named |

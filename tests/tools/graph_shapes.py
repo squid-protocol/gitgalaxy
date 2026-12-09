@@ -75,6 +75,7 @@ LANG_CODES = {
     "matlab": "MAT",
     "ada": "ADA",
     "hcl": "HCL",
+    "nim": "NIM",
     "crystal": "CR",
 }
 KINDS = {"import": "IMP", "call": "CALL"}

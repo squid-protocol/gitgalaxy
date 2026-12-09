@@ -1749,10 +1749,6 @@
       ]
     },
     "fsharp/giraffe_web": {
-      "fsharp/giraffe_web/EndpointRouting.fs": [
-        "fcall:fsharp/giraffe_web/FormatExpressions.fs",
-        "fcall:fsharp/giraffe_web/Routing.fs"
-      ],
       "fsharp/giraffe_web/HttpContextExtensions.fs": [
         "fcall:fsharp/giraffe_web/Helpers.fs"
       ],

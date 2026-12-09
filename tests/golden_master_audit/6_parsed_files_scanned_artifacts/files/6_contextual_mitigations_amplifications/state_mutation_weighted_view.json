@@ -1171,7 +1171,7 @@
     },
     "ocaml/janestreet_base": {
       "ocaml/janestreet_base/applicative.ml": 17,
-      "ocaml/janestreet_base/array.ml": 91,
+      "ocaml/janestreet_base/array.ml": 89,
       "ocaml/janestreet_base/array0.ml": 3,
       "ocaml/janestreet_base/avltree.ml": 80
     },

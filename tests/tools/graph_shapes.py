@@ -73,6 +73,7 @@ LANG_CODES = {
     "r": "R",
     "groovy": "GV",
     "matlab": "MAT",
+    "crystal": "CR",
 }
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")

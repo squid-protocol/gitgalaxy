@@ -4882,6 +4882,132 @@ def _gv_reason(word: str, node: Any, ancestors: list[Any]) -> str:
     return "no `new File(...)` given: no script file is named"
 
 
+# ------------------------------------------------------------------------------------------------ crystal
+
+_CR_MIXINS = frozenset({"include", "extend"})
+_CR_LOADS = frozenset({"require"}) | _CR_MIXINS
+# words the grammar parses as a call but that declare something or are language forms: no call edge.
+# A macro's body is counted: the engine draws its calls from the macro.
+_CR_DECLARERS = frozenset(
+    {
+        "macro", "private", "protected", "getter", "setter", "property", "class_getter", "class_setter",
+        "class_property", "record", "lib", "fun", "annotation", "raise", "typeof", "sizeof", "instance_sizeof",
+        "pointerof", "previous_def", "super", "forward_missing_to", "delegate",
+    }
+)  # fmt: skip
+
+
+def _cr_path(node: Any) -> str | None:
+    """The literal path a `require` names: a plain string, no interpolation."""
+    string = next((c for c in node.named_children if c.type == "string"), None)
+    if string is None or any(c.type == "interpolation" for c in string.named_children):
+        return None
+    return _text(string)[1:-1]
+
+
+def _cr_mixin(node: Any) -> tuple[set[str], str] | None:
+    """(features, module name) of an `include X` / `extend X` call with no receiver, or None."""
+    callee = node.child_by_field_name("method")
+    arguments = node.child_by_field_name("arguments")
+    if (
+        node.child_by_field_name("receiver") is not None
+        or callee is None
+        or _text(callee) not in _CR_MIXINS
+        or arguments is None
+        or not arguments.named_children
+    ):
+        return None
+    target = arguments.named_children[0]
+    if target.type not in ("constant", "generic_instance_type"):
+        return None
+    features = {"generic"} if target.type == "generic_instance_type" else set()
+    name = _text(target.named_children[0]) if features else _text(target)
+    if "::" in name:
+        features.add("scoped")
+    return features, name
+
+
+def _cr_head(node: Any) -> tuple[str, set[str]]:
+    receiver = node.child_by_field_name("receiver")
+    name = _text(node.child_by_field_name("method"))
+    if receiver is None:
+        return "name", set()
+    if receiver.type == "self":
+        return "self", set()
+    if receiver.type == "constant":
+        return ("new" if name == "new" else "constant"), ({"scoped"} if "::" in _text(receiver) else set())
+    if receiver.type == "call":
+        return "chained", set()
+    if receiver.type in ("instance_var", "class_var"):
+        return "ivar", set()
+    return "method", set()
+
+
+def crystal_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "crystal")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "require" and node.child_count > 1:
+            path = _cr_path(node)
+            if path is None:
+                continue
+            features = {"relative"} if path.startswith(("./", "../")) else set()
+            if "*" in path:
+                features.add("star")
+            shapes.append(Shape(_key("import", "require", features), import_shape(path), line, anchor=_span(node)))
+        elif node.type == "call":
+            method = node.child_by_field_name("method")
+            if method is None:
+                continue
+            mixin = _cr_mixin(node)
+            if mixin is not None:
+                features, name = mixin
+                key = _key("import", _text(method), features)
+                shapes.append(Shape(key, import_shape(name), line, anchor=_span(node)))
+                continue
+            name = _text(method)
+            if name in _CR_DECLARERS or name in _CR_MIXINS or not (name[:1].isalpha() or name[:1] == "_"):
+                continue
+            head, features = _cr_head(node)
+            if any(a.type in ("block", "proc") for a in ancestors):
+                features.add("in-block")
+            if any(a.type == "param" for a in ancestors):
+                features.add("in-default")
+            if node.start_point[0] != node.end_point[0]:
+                features.add("multiline")
+            if node.child_by_field_name("arguments") is None:
+                features.add("no-parens")
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return shapes
+
+
+def _cr_loads(node: Any, ancestors: list[Any]) -> bool:
+    """Does this head token start an import the extractor counts?"""
+    parent = ancestors[-1]
+    if parent.type == "require":
+        return _cr_path(parent) is not None
+    return parent.type == "call" and _cr_mixin(parent) is not None and parent.child_by_field_name("method") == node
+
+
+def _cr_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why a Crystal load word heads no import, or UNSEEN."""
+    parent = ancestors[-1]
+    if _cr_loads(node, ancestors):
+        return "UNSEEN"
+    if parent.type == "require":
+        return "the path is not a plain string: no file is named"
+    if parent.type != "call" or parent.child_by_field_name("method") != node:
+        return f"`{word}` is a name here, not a statement"
+    if parent.child_by_field_name("receiver") is not None:
+        return f"`{word}` is a method of another object, not a mixin"
+    return "the operand is no module name: nothing is mixed in"
+
+
 # ------------------------------------------------------------------------------------------------ matlab
 
 _MAT_LOADS = frozenset({"import"})  # `addpath`, `run` and `load` are calls: the engine reads only the `import` command
@@ -5001,6 +5127,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "fsharp": ((".fs", ".fsi", ".fsx"), fsharp_shapes),
     "r": ((".r", ".R"), r_shapes),
     "groovy": ((".groovy", ".gradle"), groovy_shapes),
+    "crystal": ((".cr",), crystal_shapes),
     "matlab": ((".m",), matlab_shapes),
 }
 
@@ -5146,6 +5273,7 @@ _HEAD_WORDS = {
     "r": _R_LOADS,  # `@` is a slot access, never a decorator
     "groovy": _GV_LOADS,  # `@Annotation` is no import
     "matlab": _MAT_LOADS,  # `@` is a function handle, never a decorator
+    "crystal": _CR_LOADS,  # `@[Annotation]` is metadata, never a decorator here
     "ocaml": _ML_HEAD_WORDS,  # the anonymous keyword leaf; `@`, `[@` are attributes, never decorators here
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -5221,6 +5349,7 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             "objective-c",
             "julia",
             "r",
+            "crystal",
         ):  # Swift: attribute, Perl: sigil, ObjC: `@class`, Julia: a macro call
             found.append((word, node, ancestors))
             continue
@@ -5405,6 +5534,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _gv_reason(word, node, ancestors)
     if lang == "matlab":
         return _mat_reason(node, ancestors)
+    if lang == "crystal":
+        return _cr_reason(word, node, ancestors)
     if lang == "haskell" and parent.type == "foreign_import":
         return "a foreign import binds a foreign symbol: it loads no module"
     if lang == "shell":
@@ -5514,6 +5645,8 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
                 heads = _r_called(node, ancestors)
             if lang == "groovy":
                 heads = _gv_loads(source, node, ancestors, word)
+            if lang == "crystal":
+                heads = _cr_loads(node, ancestors)
             around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
             if around:
                 best = min(around, key=lambda a: a[0][1] - a[0][0])

@@ -1,0 +1,132 @@
+name: Family Validity Refresh
+
+# #8863: the derived rows of tests/family_validity_baseline.json -- `planted` (SOP-004 case sets scored through the engine) and
+# the SOP-001 rows of `decoys` (the automated decoy battery) -- are regenerated HERE, on main, and not in feature PRs. Every
+# engine-fix PR used to re-run them and commit the result, and in the late-November keyword-family burst parallel PRs
+# conflicted on those rows (each conflict a fix run); the charts made from them already moved to the `generated` branch
+# (#9490, generated-docs.yml). On a PR, tests/tools/test_family_validity_refresh.py runs the same measurement and fails only
+# on a regression against the committed rows; a stale-but-better row passes and is recorded by this job after merge.
+#
+# One run: measure main (tests/tools/family_validity_refresh.py --write, ~15 s, no corpus, no tree-sitter), and when a row
+# changed, open or update ONE bot PR from auto/family-validity-refresh onto main and enable squash auto-merge on it. No
+# change: no PR (an open one whose diff is gone is closed). The parser-measured `cells` stay with the box's nightly sweep
+# (family_sweep_nightly.py, bot/family-validity-baseline); SOP-002 decoy rows are hand-promoted and never rewritten.
+# The churn driver's `bot_prs` mapping ("auto/family-validity-refresh": "family-validity-refresh.yml") re-dispatches this
+# workflow when the bot PR conflicts or goes stale.
+
+on:
+  push:
+    branches: [main]
+    paths:  # what the rows are a function of (push-only: a PR never starts this workflow)
+      - "gitgalaxy/core/**"
+      - "gitgalaxy/standards/**"
+      - "tests/planted/**"
+      - "tests/tools/family_*.py"
+      - "tests/family_validity_baseline.json"
+      - ".github/workflows/family-validity-refresh.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Main runs queue in order and are never cancelled mid-publish; each one measures main as it is when it starts.
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'squid-protocol/gitgalaxy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main  # the newest main, not the pushed SHA: a queued run must not publish rows older than main
+          path: gitgalaxy
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: |
+            gitgalaxy/pyproject.toml
+            gitgalaxy/ci/requirements/*.txt
+
+      - name: Install GitGalaxy
+        run: |
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e ./gitgalaxy
+
+      - name: Regenerate the derived rows
+        id: refresh
+        env:
+          GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
+        run: |
+          cd gitgalaxy
+          sha=$(git rev-parse HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          PYTHONPATH="$PWD" python tests/tools/family_validity_refresh.py --write --sha "$sha" --summary "$RUNNER_TEMP/summary.md"
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          # a regression that reached main (a PR's gate passed, yet main measures worse) waits for a person: no auto-merge
+          if grep -qE '^### (Regressed|Decoy rows dropped)' "$RUNNER_TEMP/summary.md"; then
+            echo "regressed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "regressed=false" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "body<<FVR_EOF"
+            head -c 50000 "$RUNNER_TEMP/summary.md"
+            echo "FVR_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      # promoter-bot#64: the squid-shepherd App has its own API quota (the PAT stays the fallback; a failed mint leaves it empty).
+      - name: Mint the squid-shepherd App token
+        id: app-token
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.SHEPHERD_APP_ID }}
+          private-key: ${{ secrets.SHEPHERD_APP_KEY }}
+
+      - name: Open or update the bot PR with the refreshed rows
+        id: cpr
+        uses: squid-protocol/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # forked from peter-evans/create-pull-request v8.1.1
+        with:
+          token: ${{ steps.app-token.outputs.token || secrets.AUTOMATION_PAT }}
+          path: gitgalaxy
+          base: main
+          commit-message: "family validity: refresh the derived rows as of main ${{ steps.refresh.outputs.sha }}"
+          title: "family validity: refresh the planted and SOP-001 decoy rows"
+          draft: false  # auto-merge cannot be enabled on a draft
+          body: |
+            Automated refresh of the derived rows of `tests/family_validity_baseline.json` (#8863): the planted (SOP-004)
+            rows and the SOP-001 decoy rows, re-measured on main by `tests/tools/family_validity_refresh.py --write`.
+            Feature PRs do not commit these rows (they conflicted); their CI fails only on a regression. The charts and
+            language sheets are rendered from the baseline and published to the `generated` branch after this merges.
+            Squash auto-merge is enabled unless a row below regressed (then a person reads it first); a conflict or a stale
+            PR is rebuilt from main by re-running this workflow.
+
+            ${{ steps.refresh.outputs.body }}
+          branch: auto/family-validity-refresh
+          delete-branch: true
+          add-paths: |
+            tests/family_validity_baseline.json
+
+      - name: Enable squash auto-merge on the bot PR
+        # The bot PR merges through its own GitHub auto-merge, never `shepherd:merge` (#6693, as evidence-refresh.yml).
+        if: steps.cpr.outputs.pull-request-number != '' && steps.cpr.outputs.pull-request-operation != 'closed' && steps.refresh.outputs.regressed == 'false'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.AUTOMATION_PAT }}
+          PR: ${{ steps.cpr.outputs.pull-request-number }}
+          REPO: ${{ github.repository }}
+        run: |
+          for i in $(seq 1 20); do
+            if out=$(gh pr merge "$PR" --repo "$REPO" --auto --squash 2>&1); then echo "$out"; exit 0; fi
+            echo "$out"
+            case "$out" in *"clean status"*) sleep 30 ;; *) exit 1 ;; esac
+          done
+          echo "::warning title=Family validity refresh::auto-merge could not be enabled (checks never registered); PR #$PR left open"

@@ -5180,6 +5180,21 @@ def _ts_js_merge_matches(matches: list[re.Match[str]], extra: list[tuple[re.Matc
     return sorted(matches + [m for m, _ in extra if m.end(1) not in named], key=lambda m: m.start())
 
 
+def _ts_js_merge_args_matches(
+    matches: list[re.Match[str]], extra: list[tuple[re.Match[str], str]]
+) -> list[re.Match[str]]:
+    """`args` matches plus the keyword-method headers (#10124); the rule excludes these names, so only a span overlap repeats one."""
+    spans = sorted((m.start(), m.end()) for m in matches)
+    starts = [a for a, _ in spans]
+    fresh = []
+    for m, _ in extra:
+        i = bisect.bisect_right(starts, m.end(1)) - 1
+        # a span can only hold the name if it starts before it; spans do not nest in practice, so check the nearest few
+        if not any(spans[j][0] <= m.end(1) <= spans[j][1] for j in range(max(0, i - 3), i + 1)):
+            fresh.append(m)
+    return sorted(matches + fresh, key=lambda m: m.start())
+
+
 # #10124: what a TS header may carry between the start of its statement and the method or function name
 _TS_JS_HEADER_PREFIX = re.compile(
     r"(?:(?<![.\w$])(?:public|private|protected|static|override|abstract|readonly|async|get|set|declare|export|default|function)"
@@ -8451,6 +8466,14 @@ class StructuralExtractor:
                         if class_methods and _TS_JS_KEYWORD_METHOD.search(seg_code):
                             safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
                             matches = _ts_js_merge_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
+                        # #10124: the file-level `args` count includes the same keyword-named method headers.
+                        if (
+                            rule_name == "args"
+                            and seg_lang in ("javascript", "typescript")
+                            and _TS_JS_KEYWORD_METHOD.search(seg_code)
+                        ):
+                            safe_seg = self._build_brace_safe_stream(seg_code, seg_lang)
+                            matches = _ts_js_merge_args_matches(matches, _ts_js_keyword_methods(safe_seg, seg_lang))
                         # #10124: drop control statements, as the slicer does; `args` counts them too.
                         if (
                             rule_name in ("func_start", "args")

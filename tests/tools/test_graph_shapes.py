@@ -1375,7 +1375,72 @@ def test_julia_include_tokens_that_load_nothing_are_named(tmp_path):
     ]
 
 
+def _ocaml_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.ocaml_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_ocaml_import_forms_have_their_own_shapes():
+    source = (
+        b"open A\nopen! B\ninclude C\nopen D.E\nlet f () =\n  let open G in\n  g ()\n"
+        b"module M = struct\n  open H\n  include I\nend\nmodule type S = sig\n  open J\n  include K\nend\n"
+    )
+    assert [k for k in _ocaml_keys(source) if k.startswith("import:")] == [
+        "import:open",
+        "import:open+override",
+        "import:include",
+        "import:open",
+        "import:open+in-expression",
+        "import:open+in-module",
+        "import:include+in-module",
+        "import:open+in-signature",
+        "import:include+in-signature",
+    ]
+
+
+def test_ocaml_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"let f xs =\n  a 1; B.c 2; x |> d; e @@ x; g ~k:1 z; xs |> L.h;\n  List.map (fun v -> i v) xs; M.(j 1);\n"
+        b"  o#k 1; (fun v -> v) 1;\n  l\n    2\n"
+    )
+    assert _ocaml_keys(source) == [
+        "call:name",
+        "call:qualified",
+        "call:pipe+forward",
+        "call:pipe+backward",
+        "call:name+labeled",
+        "call:pipe+forward+qualified",
+        "call:qualified",
+        "call:name+in-lambda",
+        "call:name+in-local-open",
+        "call:method",
+        "call:expression",
+        "call:name+multiline",
+    ]
+
+
+def test_ocaml_tokens_that_name_no_module_path_are_named(tmp_path):
+    pytest.importorskip("tree_sitter_language_pack")
+    source = (
+        b"open Util\ninclude struct let x = 1 end\nopen Make(X)\nmodule type S = sig include (module type of M) end\n"
+    )
+    seen, unpaired = miner.token_check(_paths(tmp_path, "ocaml", [source]), "ocaml")
+    assert sum(seen.values()) == 1
+    reasons = {reason for _, reason in unpaired}
+    assert reasons == {"the operand is a structure, functor application or signature: no module path is named"}
+    assert sum(unpaired.values()) == 3
+
+
+def test_ocaml_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b'let a = "b 1"\nlet c x = x\nlet d = e\nlet f = Some 1\nlet g = (1, 2)\n(* h 1 *)\n(* open I *)\n'
+        b"let j = {|k 1|}\nlet (+++) x y = x + y\nlet m = x |> (fun v -> v)\n"
+    )
+    assert [k for k in _ocaml_keys(source) if not k.startswith("call:expression")] == []
+
+
 CALL_FIXTURES = {
+    "ocaml": b"let f () =\n  a 1;\n  B.c 2;\n  3 |> d;\n  e ~x:1 2;\n  g\n    4\n",
     "julia": b'a()\nB.c()\nd.(x)\n@e f\nx |> g\nh"s"\n',
     "erlang": b"f(X) -> a(), b:c(), ?D(X), fun e/1, fun g:h/2, X:i().\n",
     "elixir": b"a(1)\nM.b()\n:c.d()\nx |> e\nf.(2)\ng(&H.i/1)\n",
@@ -1491,6 +1556,11 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "ocaml": (
+        b"open A\nopen! B\ninclude C\nlet f () =\n  let open D in\n  d ()\nmodule type S = sig\n  open E\n  include F\nend\n"
+        b"open I.J\nmodule K = struct\n  open L\n  include M\nend\n"
+        b'(* open G *)\nlet s = "include H"\n'
+    ),
     "julia": (
         b'using A\nimport B\nusing C: c\nimport D as E\nusing F, G\nusing .H\ninclude("i.jl")\n'
         b'Base.include(Main, "j.jl")\nmodule K\ninclude(l)\nend\n# using M\n'
@@ -1831,6 +1901,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("ocaml", b'(* open A *)\nlet s = "include B"\nlet o = {|open C|}\nlet opened = 1\n'),
         ("julia", b'# using a\n#= include("b") =#\ns = "import c"\nincluded = my_include(1)\n@using_it x\n'),
         ("fortran", b"! use a\nC     include 'b'\nx = 'use c'\ny = \"#include d\"\nreused = 1\n"),
     ],

@@ -2423,6 +2423,32 @@ expect = ["lib/app.rb:main -> far/top.rb:build"]
 [[case]]
 id = "CALL-RB-156"
 kind = "call"
+title = "Const.new on a path reopened in two files, another module has a nearer class of that name"
+shape = "call:new+no-parens"
+status = "supported"
+expect = ["lib/app.rb:main -> far/again.rb:initialize"]
+[case.files]
+"lib/app.rb" = "module Alpha\n  class User\n    def main\n      Widget.new\n    end\n  end\nend\n"
+"far/alpha.rb" = "module Alpha\n  class Widget\n    def hello\n      1\n    end\n  end\nend\n"
+"far/again.rb" = "module Alpha\n  class Widget\n    def initialize\n      @a = 1\n    end\n  end\nend\n"
+"lib/beta.rb" = "module Beta\n  class Widget\n    def initialize\n      @a = 2\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-157"
+kind = "call"
+title = "class method only the superclass defines, another module has a nearer class of that name"
+shape = "call:constant+no-parens"
+status = "supported"
+expect = ["lib/app.rb:main -> far/base.rb:build"]
+[case.files]
+"lib/app.rb" = "module Alpha\n  class User\n    def main\n      Widget.build\n    end\n  end\nend\n"
+"far/alpha.rb" = "module Alpha\n  class Widget < Base\n    def initialize\n      @a = 1\n    end\n  end\nend\n"
+"far/base.rb" = "class Base\n  def self.build\n    1\n  end\nend\n"
+"lib/beta.rb" = "module Beta\n  class Widget\n    def self.build\n      2\n    end\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-158"
+kind = "call"
 title = "self-directed bare call from a scoped class whose own file lacks the method, another module has a class of that leaf with it"
 shape = "call:self+no-parens"
 status = "supported"

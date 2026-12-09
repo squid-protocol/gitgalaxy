@@ -21090,7 +21090,7 @@
         "new@156": 0
       },
       "crystal/crystal_stdlib_http/server_context.cr": {
-        "initialize@41": 0
+        "initialize@41": 2
       },
       "crystal/crystal_stdlib_http/server_handler.cr": {
         "call_next@28": 3

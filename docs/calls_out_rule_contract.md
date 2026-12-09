@@ -115,8 +115,10 @@ method defined only on another class of the name draws no edge. After the enclos
 caller class's ancestors (mixins, then superclass; Crystal tries them before the outer namespaces), then the
 top-level class of that name (#10123). A method in `class << self` looks up from the class the block opens, without
 that class's superclass. An ancestor match draws no edge when the ancestor's name fits two paths or another class
-has the caller class's name. Not told apart: `new` on a path declared in two files, two such classes in one file,
-and a method reached only by inheritance.
+has the caller class's name. A class reopened in several files is one class (#10123): a message reaches the file that
+defines the method, `new` reaches the one file that defines `initialize` (two files defining it draw no edge: load
+order decides), and a method the named class lacks is looked up in the bases that class itself declares (mixins, then
+superclass), never another same-named class's. Not told apart: two such classes in one file.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a
@@ -195,7 +197,7 @@ A Python receiver whose first name the file imports outside every function, and 
 binds as a variable, is that variable, not the module of the same name: `def f(h): h.g()` draws no module edge (CALL-PY-048). A name the function
 imports itself, loads with `import_module` / `__import__`, declares `global` or takes as `h=h` stays the module. A plain assignment also binds a module: `h = importlib.import_module("a.b")`, `h = __import__("a.b")` (the top package) or `h = m` / `h = pkg.mod` for an imported module (CALL-PY-079 to 084). It is read only when no other bare use of `h` (or `m`) in the file could rebind it: anything but `h.x`, `h = None`, `return h`, `global h` or `h is None` leaves the call unlinked (CALL-PY-085 to 093).
 A JS/TS receiver that names a local object resolves in its own file (#10124): when the file binds `api` once, to an object literal or by `api.run = function`, `api.run()` links to that member, and so does `this.run()` in a sibling member that is not an arrow (CALL-JS-028, 100 to 104). Any doubt about what the name holds (a second binding, a parameter of that name, a reassignment, a spread, an import, a wrapped or nested literal) draws no such link. An imported object is not followed.
-A Ruby/Crystal self-directed message (`m()`, `self.m`, `self.class.m`) from a class whose leaf name another module also uses (#10123) reaches only a method in a file that declares the caller's own full path (`A::W`), or an ancestor of it that no other module shares; a reopening file of `A::W` without `m`, or a subclass of a shared leaf, draws no edge rather than the nearest same-leaf class's `m` (CALL-RB-156).
+A Ruby/Crystal self-directed message (`m()`, `self.m`, `self.class.m`) from a class whose leaf name another module also uses (#10123) reaches only a method in a file that declares the caller's own full path (`A::W`), or an ancestor of it that no other module shares; a reopening file of `A::W` without `m`, or a subclass of a shared leaf, draws no edge rather than the nearest same-leaf class's `m` (CALL-RB-158).
 
 **C7 · Strings and comments are not calls, and blind is declared, not guessed.**
 `calls_out` is the one rule that runs after `_apply_literal_shield`, so a name inside a string

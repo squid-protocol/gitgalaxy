@@ -2088,6 +2088,24 @@
       "refused_by_name": true,
       "new_class": false,
       "summary": "CardDemo PRTCATBL has no job case (#10497 batch). Its SORT step's OUTREC converts a ZD balance with EDIT=(TTTTTTTTT.TT), which det/dfsort.py refuses by name (OUTREC format conversion). The OUTREC fields as written also build 41 bytes against SORTOUT LRECL=40; what DFSORT does then needs an IBM citation (register F4) before any case."
+    },
+    {
+      "id": "P139",
+      "estate": null,
+      "found_by": "sibling sweep",
+      "after_round": 8,
+      "side": "harness",
+      "class": "commarea-bytes",
+      "programs": [
+        "hcmrestw",
+        "hcprestw",
+        "hctrestw"
+      ],
+      "issue": 9631,
+      "fixed_by": null,
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "The REST trio's LINK HCM1BI01 COMMAREA(item) LENGTH(32500) over a 7280-byte item read 25076 bytes of adjacent storage in the GnuCOBOL stub (Java holds zeros), so the LINK event compare differed; the stub now reports the item size and the compare reads the item only (register X80). Still blocking the trio: HCM1BU01 is not in the corpus and the case data is not written."
     }
   ]
 }

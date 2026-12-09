@@ -394,3 +394,22 @@ def test_file_args_counts_a_one_line_class_and_does_not_double_count(lang):
 )
 def test_file_args_ignores_statements(lang, code):
     assert _args(lang, code) == _scan(lang, code)[1]
+
+
+# #10124: the file-level `args` count agrees with the unit list on the shapes the sibling slices fixed
+_ARGS_SIBLING_SHAPES = [
+    ("javascript", "const o = {\n  if(a, b) {},\n  go(a) {}\n};\n", 2),
+    ("typescript", "const o = {\n  if(a, b) {},\n  go(a) {}\n};\n", 2),
+    ("typescript", "interface I {\n  if(a: number, b: number): void;\n  go(a): void;\n}\n", 2),
+    ("typescript", "type T = {\n  while(a: number): void;\n};\n", 1),
+    ("javascript", "class A extends B<{ x: 1 }> {\n  if(a, b) {}\n}\n", 1),
+    ("typescript", "class A extends B<{ x: 1 }> {\n  if(a, b) {}\n}\n", 1),
+    ("typescript", "class A {\n  if(a, b): (x: number) => void {}\n}\n", 1),
+    ("javascript", "class A {\n  @d() if(a, b) {}\n}\n", 1),
+    ("typescript", "class A {\n  @d() if(a, b) {}\n}\n", 1),
+]
+
+
+@pytest.mark.parametrize(("lang", "code", "expected"), _ARGS_SIBLING_SHAPES)
+def test_file_args_agrees_with_units_on_sibling_shapes(lang, code, expected):
+    assert _args(lang, code) == _scan(lang, code)[1] == expected

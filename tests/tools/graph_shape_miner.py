@@ -3720,6 +3720,209 @@ def haskell_shapes(source: bytes) -> list[Shape]:
     return shapes
 
 
+# ------------------------------------------------------------------------------------------------ elixir
+
+_EX_LOADS = frozenset({"alias", "import", "require", "use"})
+_EX_DEFINERS = frozenset(
+    {"def", "defp", "defmacro", "defmacrop", "defguard", "defguardp", "defdelegate", "defn", "defnp"}
+)
+_EX_NOT_CALLS = _EX_DEFINERS | frozenset(
+    "defmodule defprotocol defimpl defstruct defexception defoverridable case cond if unless with for try receive "
+    "quote unquote unquote_splicing super raise reraise throw else".split()
+)
+_EX_TYPESPECS = frozenset({"spec", "type", "typep", "opaque", "callback", "macrocallback"})
+_EX_TESTS = frozenset({"test", "setup", "setup_all"})
+
+
+def _ex_target(node: Any) -> str:
+    """The name of a call whose target is a bare identifier, else ''."""
+    target = node.child_by_field_name("target") if node.type == "call" else None
+    return _text(target) if target is not None and target.type == "identifier" else ""
+
+
+def _ex_args(node: Any) -> Any:
+    return next((child for child in node.named_children if child.type == "arguments"), None)
+
+
+def _ex_operator(node: Any) -> str:
+    operator = node.child_by_field_name("operator") if node.type in ("binary_operator", "unary_operator") else None
+    return operator.type if operator is not None else ""
+
+
+def _ex_attribute(node: Any) -> str:
+    """The attribute name of an `@name ...` node, else ''."""
+    if _ex_operator(node) != "@":
+        return ""
+    operand = node.child_by_field_name("operand")
+    if operand is None:
+        return ""
+    return _ex_target(operand) or _text(operand)
+
+
+def _ex_is_head(node: Any, ancestors: list[Any]) -> bool:
+    """Whether a call is the name and parameters a `def` (or `defdelegate`, `defguard`) declares."""
+    child = node
+    for parent in reversed(ancestors):
+        if parent.type == "binary_operator" and _ex_operator(parent) == "when":
+            if parent.child_by_field_name("left") != child:
+                return False
+            child = parent
+            continue
+        return parent.type == "arguments" and parent.parent is not None and _ex_target(parent.parent) in _EX_DEFINERS
+    return False
+
+
+def _ex_skipped(node: Any, ancestors: list[Any]) -> str:
+    """Why a call-shaped node is no call at all ('' when it may be one)."""
+    chain = [*ancestors, node]
+    for index, parent in enumerate(chain[:-1]):
+        if _ex_attribute(parent) in _EX_TYPESPECS:
+            return "a typespec, not code"
+        if parent.type == "bitstring":
+            for inner, child in zip(chain[index + 1 :], chain[index + 2 :], strict=False):
+                if _ex_operator(inner) == "::" and inner.child_by_field_name("right") == child:
+                    return "a bitstring type specifier"
+    if ancestors and _ex_attribute(ancestors[-1]):
+        return "a module attribute, not a call"
+    if _ex_is_head(node, ancestors):
+        return "the head a definition declares"
+    if node.type == "call":
+        target = node.child_by_field_name("target")
+        if target is not None and target.type == "dot" and _ex_args(node) is None:
+            left, right = target.child_by_field_name("left"), target.child_by_field_name("right")
+            module = left is not None and (left.type in ("alias", "atom") or _text(left) == "__MODULE__")
+            piped = bool(ancestors) and _ex_operator(ancestors[-1]) == "|>"
+            if right is not None and not module and not piped:
+                return "a field read on a value (no parentheses)"
+    return ""
+
+
+def _ex_contexts(node: Any, ancestors: list[Any]) -> set[str]:
+    contexts: set[str] = set()
+    child = node
+    for parent in reversed(ancestors):
+        operator = _ex_operator(parent)
+        if child == node and operator == "|>" and parent.child_by_field_name("right") == node:
+            contexts.add("in-pipe")
+        elif operator == "when" and parent.child_by_field_name("right") == child:
+            contexts.add("in-guard")
+        elif parent.type == "pair" and parent.named_children and _text(parent.named_children[0]).strip() == "do:":
+            contexts.add("in-do-keyword")
+        elif parent.type == "anonymous_function":
+            contexts.add("in-fn")
+        elif parent.type == "interpolation":
+            contexts.add("in-interpolation")
+        elif _ex_attribute(parent):
+            contexts.add("in-attribute")
+        elif _ex_target(parent) == "quote":
+            contexts.add("in-quote")
+        elif _ex_target(parent) in _EX_TESTS:
+            contexts.add("in-test")
+        child = parent
+    args = _ex_args(node) if node.type == "call" else None
+    if args is not None and args.start_point[0] != args.end_point[0]:
+        contexts.add("multiline")
+    return contexts
+
+
+def _ex_import(node: Any, head: str, ancestors: list[Any]) -> tuple[set[str], str]:
+    """(features, module text) of one `alias` / `import` / `require` / `use`."""
+    args = _ex_args(node)
+    module, *rest = args.named_children
+    features: set[str] = set()
+    text = _text(module)
+    if module.type == "dot" and any(child.type == "tuple" for child in module.named_children):
+        features.add("multi")
+    if text.startswith("__MODULE__"):
+        features.add("module-self")
+    elif module.type == "atom":
+        features.add("erlang")
+    elif module.type not in ("alias", "dot") or "unquote" in text:
+        features.add("dynamic")
+    for options in (child for child in rest if child.type == "keywords"):
+        for pair in options.named_children:
+            name = _text(pair.named_children[0]).strip().rstrip(":")
+            features.add(name if name in ("as", "only", "except") else "opts")
+    for parent in ancestors:
+        if _ex_target(parent) in _EX_DEFINERS:
+            features.add("in-function")
+        elif _ex_target(parent) == "quote":
+            features.add("in-quote")
+    if node.start_point[0] != node.end_point[0]:
+        features.add("multiline")
+    return features, text
+
+
+def _ex_call_head(node: Any) -> tuple[str, str]:
+    """(shape head, callee name) of a call node that is a call."""
+    target = node.child_by_field_name("target")
+    if target.type == "identifier":
+        return ("apply" if _text(target) == "apply" else "name"), _text(target)
+    if target.type != "dot":
+        return "chained", _text(target)
+    left, right = target.child_by_field_name("left"), target.child_by_field_name("right")
+    if right is None:
+        return "anonymous", _text(left)
+    name = _text(right)
+    if left.type == "alias":
+        return "remote", name
+    if left.type == "atom":
+        return "erlang", name
+    if _text(left) == "__MODULE__":
+        return "self-module", name
+    if left.type == "call" and _ex_args(left) is not None:
+        return "chained", name
+    return "variable-module", name
+
+
+def elixir_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "elixir")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    captured: set[tuple[int, int]] = set()  # the `M.f` inside `&M.f/1`, already reported as the capture
+
+    def call(node: Any, head: str, name: str, ancestors: list[Any], span: tuple[int, int]) -> None:
+        line = node.start_point[0] + 1
+        key = _key("call", head, _ex_contexts(node, ancestors))
+        shapes.append(Shape(key, shape_family(lines[line - 1], name), line, span))
+
+    for node, ancestors in _walk(root):
+        if node.type == "call":
+            head = _ex_target(node)
+            if head == "defdelegate" and _ex_args(node) is not None:
+                call(node, "delegate", head, ancestors, _span(node))
+            if _ex_skipped(node, ancestors):
+                continue
+            if head in _EX_LOADS:
+                args = _ex_args(node)
+                if args is not None and args.named_children:
+                    features, text = _ex_import(node, head, ancestors)
+                    line = node.start_point[0] + 1
+                    shapes.append(Shape(_key("import", head, features), import_shape(text), line, anchor=_span(node)))
+                continue
+            if head in _EX_NOT_CALLS or _span(node) in captured:
+                continue
+            call(node, *_ex_call_head(node), ancestors, _span(node))
+        elif _ex_operator(node) == "|>":
+            right = node.child_by_field_name("right")
+            if right is not None and right.type == "identifier" and not _ex_skipped(node, ancestors):
+                call(node, "pipe-bare", _text(right), ancestors, _span(node))
+        elif _ex_operator(node) == "&":
+            slash = node.child_by_field_name("operand")
+            if slash is None or _ex_operator(slash) != "/" or slash.child_by_field_name("right").type != "integer":
+                continue
+            callee = slash.child_by_field_name("left")
+            if callee.type == "identifier":
+                call(node, "capture", _text(callee), ancestors, _span(node))
+            elif callee.type == "call":
+                captured.add(_span(callee))
+                call(node, "capture", _ex_call_head(callee)[1], ancestors, _span(callee))
+    return shapes
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -3751,6 +3954,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     ),
     "apex": ((".cls", ".trigger"), apex_shapes),
     "haskell": ((".hs", ".lhs", ".hsc"), haskell_shapes),
+    "elixir": ((".ex", ".exs"), elixir_shapes),
 }
 
 
@@ -3768,6 +3972,7 @@ TAGS_QUERIES = {
     "php": ("php",),
     "lua": ("lua",),
     "apex": ("apex",),
+    "elixir": ("elixir",),
 }
 _TAGS_CALLS = ("reference.call", "reference.class")  # not reference.type / reference.implementation: no call
 
@@ -3816,6 +4021,17 @@ def _skip_reason(node: Any, lang: str) -> str:
             return f"`{name}` is not counted as a call"
     if lang == "apex" and node.type == "local_variable_declaration":
         return "a declared variable's type is not a call"
+    if lang == "elixir":
+        ancestors: list[Any] = []
+        parent = node.parent
+        while parent is not None:
+            ancestors.insert(0, parent)
+            parent = parent.parent
+        skipped = _ex_skipped(node, ancestors)
+        if not skipped and _ex_target(node) in _EX_NOT_CALLS | _EX_LOADS:
+            # the query's `@ignore` patterns name these, but a raw query run does not apply them
+            skipped = "a directive, definer or special form, not a call"
+        return skipped or "UNSEEN"
     return "UNSEEN"
 
 
@@ -3876,6 +4092,7 @@ _HEAD_WORDS = {
     "apex": frozenset({"forname"}),  # an annotation is metadata, never a decorator: `@` is not a head word
     "haskell": frozenset({"import"}),  # `@` is an as-pattern or a type argument, never a decorator
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
+    "elixir": _EX_LOADS,  # `@` is a module attribute, never a decorator
 }
 # words that are a name, not a keyword: they head an import only as the thing called
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS | _LUA_LOADS
@@ -3914,6 +4131,10 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         if lang == "haskell":  # the keyword leaf only: the declaration node has the same type name
             if not node.is_named and node.type in words:
                 found.append((node.type, node, ancestors))
+            continue
+        if lang == "elixir":  # the directive is an identifier: an `alias` node is a module name
+            if node.type == "identifier" and _text(node) in words:
+                found.append((_text(node), node, ancestors))
             continue
         if lang == "apex":  # case-blind, and only the loader's name
             if node.type == "identifier" and _text(node).lower() in words:
@@ -4059,6 +4280,18 @@ def _perl_reason(word: str, parent: Any) -> str:
     return "UNSEEN"
 
 
+def _ex_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why an Elixir `alias`, `import`, `require` or `use` loads nothing."""
+    call = ancestors[-1]
+    if call.type != "call" or call.child_by_field_name("target") != node:
+        return f"`{word}` is a name here, not a directive"
+    skipped = _ex_skipped(call, ancestors[:-1])
+    if skipped:
+        return skipped
+    args = _ex_args(call)
+    return "no operand: no module is named" if args is None or not args.named_children else "UNSEEN"
+
+
 def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
     """Why an unpaired token heads no import or decorator, or UNSEEN."""
     parent = ancestors[-1]
@@ -4070,6 +4303,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _ftn_reason(word, node, ancestors)
     if lang == "apex":
         return _apex_reason(node, parent)
+    if lang == "elixir":
+        return _ex_reason(word, node, ancestors)
     if lang == "haskell" and parent.type == "foreign_import":
         return "a foreign import binds a foreign symbol: it loads no module"
     if lang == "shell":
@@ -4161,6 +4396,8 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
                 lang in ("php", "scheme", "perl", "tcl", "fortran")  # `include` is a Ruby mixin word too
                 or word not in _CALLED_WORDS
                 or _call_of(node, ancestors) is not None
+                # Elixir names the callee `target`
+                or (lang == "elixir" and ancestors[-1].child_by_field_name("target") == node)
             )
             around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
             if around:

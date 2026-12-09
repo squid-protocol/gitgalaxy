@@ -123,9 +123,10 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.AUTOMATION_PAT }}
           PR: ${{ steps.cpr.outputs.pull-request-number }}
           REPO: ${{ github.repository }}
+        # ci_retry.sh rides out an API hiccup on each call; the loop waits for the checks to register ("clean status").
         run: |
           for i in $(seq 1 20); do
-            if out=$(gh pr merge "$PR" --repo "$REPO" --auto --squash 2>&1); then echo "$out"; exit 0; fi
+            if out=$(gitgalaxy/tests/tools/ci_retry.sh 2 5 -- gh pr merge "$PR" --repo "$REPO" --auto --squash 2>&1); then echo "$out"; exit 0; fi
             echo "$out"
             case "$out" in *"clean status"*) sleep 30 ;; *) exit 1 ;; esac
           done

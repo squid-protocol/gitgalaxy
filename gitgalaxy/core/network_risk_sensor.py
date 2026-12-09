@@ -51,6 +51,7 @@ from gitgalaxy.core.path_proximity import proximity_rank
 from gitgalaxy.core.r_packages import RPackages
 from gitgalaxy.core.rust_modules import RustModules
 from gitgalaxy.core.source_text import read_source
+from gitgalaxy.core.tsconfig_paths import TsConfigPaths
 from gitgalaxy.core.unicode_paths import nfc
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
@@ -212,6 +213,8 @@ _C_INCLUDE_DIR_NAMES = frozenset({"include", "inc"})
 # (`./x.js` for x.ts); the compiler maps it back to one of these.
 _ESM_EMITTED_EXTS = frozenset({".js", ".jsx", ".mjs", ".cjs"})
 _ESM_SOURCE_EXTS = (".ts", ".tsx", ".mts", ".cts", ".d.ts", ".js", ".jsx", ".mjs", ".cjs")
+# #10124: the declaration files a TypeScript import names when no source sits at the path, by the spelled extension.
+_DECLARATION_EXTS = {"": (".d.ts", ".d.mts", ".d.cts"), ".js": (".d.ts",), ".mjs": (".d.mts",), ".cjs": (".d.cts",)}
 
 # #4943: languages whose files are configuration, data or prose -- never the module an
 # import names. `_resolve_target` accepts one only when the token spells its extension.
@@ -364,6 +367,8 @@ class NetworkRiskSensor:
         # #3789: scan-relative directory -> the package.json that owns it (None: none does)
         self._packages: dict[str, Package | None] = {}
         self._workspace_pkgs: dict[str, Package] | None = None
+        # #10124: the tsconfig / jsconfig path mappings, read on first use
+        self._tsconfig: TsConfigPaths | None = None
         # #10124: scan-relative directory -> the dependencies its package.json declares
         self._dependencies: dict[str, frozenset[str]] = {}
         # #4265: the estate's declared COPY libraries (galaxyscope --copy-libraries), or None: the
@@ -401,6 +406,7 @@ class NetworkRiskSensor:
         self._packages = {}
         self._workspace_pkgs = None
         self._dependencies = {}
+        self._tsconfig = None
         self._declared_in = defaultdict(list)
         self._flat_decl_langs = set()
         self._dir_tails = None
@@ -748,7 +754,8 @@ class NetworkRiskSensor:
         # segment one that mirrors a real file path is local (see the flag).
         if src_def.get("bare_import_names_package") and not is_relative and not target_token.startswith("/"):
             return (
-                self._resolve_self_reference(target_token, curr_path)
+                self._resolve_tsconfig(target_token, curr_path, resolution_map, src_lang, file_facts)
+                or self._resolve_self_reference(target_token, curr_path)
                 or self._resolve_workspace_sibling(target_token, curr_path)
                 or self._resolve_path_mirror(target_token, resolution_map, src_lang, file_facts)
             )
@@ -1266,6 +1273,7 @@ class NetworkRiskSensor:
         base = posixpath.normpath(posixpath.join(posixpath.dirname(curr_path.replace("\\", "/")), token))
         if base == ".." or base.startswith("../"):
             return None
+        js = bool(LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("bare_import_names_package"))
         exact = self._by_norm_path.get(base)
         if exact is not None:
             return exact
@@ -1273,10 +1281,13 @@ class NetworkRiskSensor:
         # The one exception is the ESM spelling of a TypeScript source (#3552).
         ext = posixpath.splitext(base)[1].lower()
         if ext and ext not in _ESM_EMITTED_EXTS:
-            return None
+            if not js:
+                return None
+            ext = ""  # #10124: a dotted module name (`./user.service`), not an extension
         allowed = _ESM_SOURCE_EXTS if ext else None
         target_exts = LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get("import_target_extensions")
-        for want in (_without_extension(base), posixpath.join(base, "index")):
+        stem = _without_extension(base) if ext else base
+        for want in (stem, posixpath.join(base, "index")):
             name = posixpath.basename(want)
             same = [
                 c
@@ -1289,6 +1300,41 @@ class NetworkRiskSensor:
                 same = [c for c in same if (file_facts.get(c) or ("", False))[0] == src_lang] or same
             if len(same) == 1:
                 return same[0]
+            # #10124: `x.d.ts` before `x/index`, as the compiler tries them.
+            if not same and (want == stem or not ext):
+                hit = self._declaration_file(want, ext, src_lang)
+                if hit is not None:
+                    return hit
+        return None
+
+    def _declaration_file(self, stem: str, ext: str, src_lang: str | None) -> str | None:
+        """#10124: the declaration file at `stem`, for a TypeScript importer only: it holds no code Node can load."""
+        if src_lang != "typescript":
+            return None
+        for suffix in _DECLARATION_EXTS.get(ext, ()):
+            hit = self._by_norm_path.get(stem + suffix)
+            if hit is not None:
+                return hit
+        return None
+
+    def _resolve_tsconfig(
+        self,
+        specifier: str,
+        curr_path: str,
+        resolution_map: dict[str, list[str]],
+        src_lang: str | None,
+        file_facts: dict[str, tuple[str, bool]] | None,
+    ) -> str | None:
+        """#10124: a bare specifier a tsconfig / jsconfig `paths` or `baseUrl` places in the repository."""
+        if self.root is None:
+            return None
+        if self._tsconfig is None:
+            self._tsconfig = TsConfigPaths(self.root)
+        for path in self._tsconfig.candidates(specifier, curr_path, src_lang == "javascript"):
+            # A scan-relative path is a relative import from the root.
+            hit = self._resolve_from_importer_dir("./" + path, "", resolution_map, src_lang, file_facts)
+            if hit is not None and hit != curr_path:
+                return hit
         return None
 
     def _resolve_module_tree(self, module: str, curr_path: str) -> str | None:

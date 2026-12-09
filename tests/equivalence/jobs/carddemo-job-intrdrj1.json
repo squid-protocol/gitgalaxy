@@ -1,0 +1,32 @@
+{
+  "kind": "job",
+  "job": "INTRDRJ1",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "steps": [
+    {
+      "case": "carddemo-intrdrj1-idcams",
+      "idcams": {
+        "deck": "@corpus/app/jcl/INTRDRJ1.JCL",
+        "dds": {"IN": {"reclen": 80}, "OUT": {"reclen": 80, "compare": true}}
+      },
+      "made_up": {
+        "IN": {
+          "dsn": "AWS.M2.CARDEMO.FTP.TEST",
+          "file": "intrdrj1-ftp-test-madeup.txt",
+          "why": "CardDemo ships no AWS.M2.CARDEMO.FTP.TEST and states no record length for it"
+        }
+      },
+      "submits": {"AWS.M2.CARDDEMO.JCL(INTRDRJ2)": "@corpus/app/jcl/INTRDRJ2.JCL"}
+    },
+    {
+      "case": "carddemo-intrdrj1-intrdrj2-idcams",
+      "job": "INTRDRJ2",
+      "idcams": {
+        "deck": "@corpus/app/jcl/INTRDRJ2.JCL",
+        "dds": {"IN": {"reclen": 80}, "OUT": {"reclen": 80, "compare": true}}
+      },
+      "feeds": {"IN": {"step": "carddemo-intrdrj1-idcams", "dd": "OUT"}}
+    }
+  ],
+  "notes": "#10497, owner ruling 2026-12-08: the data and the record length (80) are made up, because CardDemo ships no AWS.M2.CARDEMO.FTP.TEST. INTRDRJ1 copies it and submits INTRDRJ2 through the internal reader (register F6): the submit has no Java side, that JES runs the submitted job is assumed, the BKUP datasets start empty (assumed), and app/jcl/INTRDRJ2.JCL standing for AWS.M2.CARDDEMO.JCL(INTRDRJ2) is this case's mapping."
+}

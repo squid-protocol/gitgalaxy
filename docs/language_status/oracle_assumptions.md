@@ -192,6 +192,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | X77 | COBOL | JSON PARSE source [WITH DETAIL] INTO group [NAME OF ... IS] [SUPPRESS item] over DISPLAY alphanumeric text and fixed-point numbers (DISPLAY, COMP, COMP-3 / PACKED-DECIMAL, COMP-5) and floating-point (COMP-1, COMP-2) is generated as a runtime call that reads one JSON object and stores its members by name. GnuCOBOL has no JSON statement, so nothing backs it: no L2+ claim. ON EXCEPTION / NOT ON EXCEPTION are modelled for malformed text, a non-object, a type mismatch, empty text, text after the closing brace and no name matching (the exception condition). JSON-CODE after an exception (100 invalid text, 101 empty, 102 text after the closing brace, 104 incompatible value, 106 no name matched) is set from IBM's Programming Guide table; JSON-STATUS is set to the nonexception bits seen so far, after a success or after an exception (malformed text and an exception with no stated code stay runtime Holes); SUPPRESS WHEN / EVERY, IGNORING / INDICATING, NAME OMITTED, an ODO table inside another table, an elementary receiver (IBM allows it, its pages say no mapping) and any character beyond ASCII stay holes or runtime Holes | ASSUMED | no (no burned program uses JSON; fixture tests/cobol_mainframe/test_det_json_parse.py) |
 | X78 | CICS | EXEC CICS DELAY INTERVAL / FOR with HOURS above 99, MINUTES, SECONDS or MILLISECS past the range that depends on whether another of them is given, or INTERVAL's mm / ss above 59, answers INVREQ with RESP2 4 (hours), 5 (minutes), 6 (seconds) or 22 (milliseconds); no child is dispatched and the clock does not move. Several out of range at once report the first of HOURS, MINUTES, SECONDS, MILLISECS (assumed: IBM does not order them). An INTERVAL hours part above 99 or a negative interval has no IBM range and keeps its earlier handling | ASSUMED | no (no burned program issues an out-of-range DELAY; both runtimes agree, test_cics_runtimes.py) |
 | X79 | CICS | a batch SDSF step that only opens / closes / enables / disables CICS files does nothing, RC 0 | ASSUMED | — |
+| X80 | CICS | EXEC CICS LINK COMMAREA(item) LENGTH(n) with n larger than the item: the stub's event carries n bytes (item plus whatever storage follows it); the comparison reads only the item's own bytes | ASSUMED | — |
 | L1 | LE | CEEDAYS: numeric date pictures (YYYY MM DD in any order, YYYY DDD) read as their span; date characters past the span ignored (documented), an all-blank picture tail ignored (assumed), the slack past a picture item blank (assumed, CRECUST), a non-blank tail refused; open conditions refused by name | MATCHED / ASSUMED / REFUSED | yes (CardDemo carddemo-dateutil; CBSA cbsa-crecust, cbsa-bnk1ccs, #4952, #5089) |
 | L2 | LE | CEE3ABD abend codes | MATCHED | yes |
 | L3 | LE | WORKING-STORAGE with no VALUE clause: GnuCOBOL's spaces vs LE's STORAGE option on z/OS | ASSUMED | yes (CardDemo READACCT OUTFILE, 2 bytes; CBSA CRDTAGY1-5 container-short, WS-CONT-IN past a short container) |
@@ -6466,6 +6467,22 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   SDSF steps run on neither side, and the report lists the commands not issued.
 - **Declared difference.** z/OS issues the command to the region; the generated job does not.
 
+### X80. A LINK LENGTH past its COMMAREA item: the tail is undefined by IBM, the compare reads the item only (#9631)
+- **What.** `LINK PROGRAM('HCM1BI01') COMMAREA(HCPAPP-PATIENT-DETAILS) LENGTH(32500)` in the health REST service
+  HCMRESTW names an item declared as 7270 bytes (the issue says 7280: the oracle pads it) and a 32500-byte length. The GnuCOBOL stub records the area as issued, so its event
+  holds 32500 bytes: the item, then whatever working storage the compiler placed after it. The Java side holds the
+  item's own bytes and zeros after them, so the event compare reported 25076 differing bytes from byte 7280 (#9631).
+  The stub now adds `item=N` (the item's static size, an ODO table at its maximum) to a LINK event whose LENGTH is larger, and the
+  harness keeps only the first N bytes of the COBOL area. The LENGTH itself is still compared.
+- **Not proven.** What the callee does with bytes past the item. The callees seen read the item's fields only, so
+  the answer does not depend on the tail. A callee that read the tail would be reading storage IBM does not define.
+- **IBM (document).** CICS TS, EXEC CICS LINK: COMMAREA names the data passed to the program and LENGTH its length
+  in bytes; the storage past a data area's declared end is not part of the area and its content is not defined.
+- **Declared difference.** The bytes past the item are compared on neither side. The size comes from laying the
+  item out from its declaration (`LENGTH OF` would give an `OCCURS DEPENDING ON` group's current size); an item that
+  cannot be laid out (a `COPY ... REPLACING` in the program, a non-01 item) gives no size, and its LINK is compared
+  whole as before.
+
 ## Language Environment
 
 ### L1. CEEDAYS — MATCHED where documented, a blank picture tail and the slack past an item ASSUMED, REFUSED otherwise
@@ -8248,4 +8265,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 151 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 152 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

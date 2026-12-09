@@ -14658,17 +14658,17 @@
         "Cognitive Load Exposure": "3.49%",
         "Commented Logic Exposure": "0.0%",
         "Concurrency Exposure": "4.28%",
-        "Documentation Exposure": "23.87%",
+        "Documentation Exposure": "24.47%",
         "Error & Exception Exposure": "46.84%",
         "Hardcoded Payload Artifacts": "0.0%",
         "Instability Exposure": "40.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "3.48%",
-        "Tech Debt Exposure": "21.31%",
+        "Tech Debt Exposure": "4.31%",
         "Testing Exposure": "48.46%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 1685.16,
+      "Directory Group Magnitude": 1685.66,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "20.0%",
         "file_cluster_0": "20.0%",
@@ -14779,7 +14779,7 @@
     "typescript/typescript_compiler": {
       "Average Risk Exposures": {
         "API Exposure": "18.14%",
-        "Cognitive Load Exposure": "28.81%",
+        "Cognitive Load Exposure": "32.48%",
         "Commented Logic Exposure": "3.73%",
         "Concurrency Exposure": "3.42%",
         "Documentation Exposure": "60.23%",
@@ -14792,7 +14792,7 @@
         "Testing Exposure": "57.14%",
         "Volatility Exposure": "0.0%"
       },
-      "Directory Group Magnitude": 76944.33,
+      "Directory Group Magnitude": 78174.33,
       "Ecosystem Fingerprint (Archetypes)": {
         "Static: Literature & Documentation": "28.6%",
         "file_cluster_0": "14.3%",

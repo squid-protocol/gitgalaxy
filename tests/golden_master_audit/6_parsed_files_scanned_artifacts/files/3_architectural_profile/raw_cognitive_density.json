@@ -4856,7 +4856,7 @@
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": 0.122,
       "typescript/fp-ts/HKT.ts": 0.08,
-      "typescript/fp-ts/TaskEither.ts": 0.119,
+      "typescript/fp-ts/TaskEither.ts": 0.118,
       "typescript/fp-ts/package.json": 0.0,
       "typescript/fp-ts/pipeable.ts": 0.288
     },
@@ -4882,7 +4882,7 @@
     },
     "typescript/typescript_compiler": {
       "typescript/typescript_compiler/LICENSE.txt": 0.0,
-      "typescript/typescript_compiler/binder.ts": 0.783,
+      "typescript/typescript_compiler/binder.ts": 1.103,
       "typescript/typescript_compiler/checker.ts": 1.039,
       "typescript/typescript_compiler/emitter.ts": 0.661,
       "typescript/typescript_compiler/package.json": 0.0,

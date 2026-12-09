@@ -1940,6 +1940,26 @@ def _ruby_qualified_names(classes: list[_ClassInfoWithBounds], spans: dict[int, 
         open_scopes.append((end, name))
 
 
+def _ruby_singleton_scopes(classes: list[_ClassInfoWithBounds], methods: dict[int, list[Any]]) -> None:
+    """#10123: tell the resolver which class a `class << self` unit is written in (`@scope`, its full path): the
+    unit's own owner is the `<< self` record, which names no module."""
+    for cls in classes:
+        if not _RUBY_SINGLETON_CLASS.fullmatch(cls["name"]):
+            continue
+        outer = [
+            c
+            for c in classes
+            if not _RUBY_SINGLETON_CLASS.fullmatch(c["name"])
+            and c["_start_line"] <= cls["_start_line"] <= c["_end_line"]
+        ]
+        if outer:
+            host = max(outer, key=lambda c: c["_start_line"])
+            for func in methods[id(cls)]:
+                if func.get("calls_out_to"):
+                    full = host.get("qualified_name") or host["name"]
+                    func.setdefault("calls_out_receiver_types", {})["@scope"] = full
+
+
 def _ruby_target_is(target: str, name: str, stream: str) -> bool:
     """#10123: True when `App.include`'s `target` names the class recorded as `name` in this file: the same leaf, and
     each enclosing name of a scoped target declared here."""
@@ -7093,6 +7113,7 @@ class StructuralExtractor:
 
             if self.primary_lang_id in ("ruby", "crystal"):
                 _ruby_qualified_names(classes, class_body_spans, code_stream)
+                _ruby_singleton_scopes(classes, class_methods_by_id)
 
             for cls in classes:
                 class_methods = class_methods_by_id[id(cls)]

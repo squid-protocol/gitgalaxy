@@ -24,6 +24,24 @@ _MIXIN = (
     r"(?:include|extend)(?:[ \t]++|[ \t]*+\([ \t]*+)"
     r"((?:::)?" + _CONSTANT + r"(?:::" + _CONSTANT + r"){0,15}+)(?![.\[:" + ID_CONTINUE + r"])"
 )
+# #10123: a generic receiver (`Box(Int32).new`, `Hash(String, Array(Int32)).new`, `A::Box(T)::new`) is a type, not a
+# call to `Box` and not an expression: its argument list (one level of nesting, bounded) is blanked, so the
+# receiver reads as the constant and the calls_out scan sees no `Box(`.
+_GENERIC_RECEIVER = re.compile(
+    r"(?<!["
+    + ID_CONTINUE
+    + r"])([A-Z]["
+    + ID_CONTINUE
+    + r"]{0,63})\(((?:[^()\n]|\([^()\n]{0,80}\)){1,160})\)(?=[ \t]*(?:\.|::))"
+)
+
+
+def crystal_blank_generic_args(text: str) -> str:
+    """Crystal's `_calls_out_rewrite` (#10123): same-length blanking of a generic receiver's `(...)` type arguments, the
+    name moved to the end so it still touches the `.` or `::` after it."""
+    return _GENERIC_RECEIVER.sub(lambda m: " " * (len(m.group(0)) - len(m.group(1))) + m.group(1), text)
+
+
 # A method name: an identifier with an optional `=` / `?` / `!`, or an operator method (`def [](i)`, `def <=>(o)`).
 _METHOD = r"(" + _NAME + r"[=!?]?|\[\]=?\??|<<|>>|<=>|===?|!=|=~|!~|<=?|>=?|\*\*|[+\-*/%&|^~!])"
 _PARAMS = (
@@ -59,6 +77,7 @@ DEFINITION: dict[str, Any] = {
     "import_capture_raw": True,
     "rules": {
         "calls_out": CALLS_OUT_RUBY,
+        "_calls_out_rewrite": crystal_blank_generic_args,  # #10123: `Box(Int32).new` is a type, no call
         # Crystal keywords the shared ruby pattern's own keyword list lacks: never calls.
         "_calls_out_ignore": frozenset(
             {

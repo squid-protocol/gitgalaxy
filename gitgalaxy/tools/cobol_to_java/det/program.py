@@ -780,21 +780,36 @@ def _attempt(*args) -> Result | G.LiftViolation:
         return v
 
 
-def liftable(records: list, excluded: set[str], rc: L.Item) -> dict[int, str]:
-    """The WORKING-STORAGE items a typed field can hold: elementary, named, its name its own, no OCCURS above or at
-    it, no REDEFINES at, above or overlapping it, not JUSTIFIED -- PIC X (a String) or a binary integer (a long).
-    An item inside a group qualifies too: any use of the group as a whole is a LiftViolation (gen.field_expr)."""
-    from collections import Counter
-
+def liftable_with_reasons(records: list, excluded: set[str], rc: L.Item) -> tuple[dict[int, str], dict[int, str]]:
+    """The WORKING-STORAGE / LOCAL-STORAGE items a typed field can hold (#4715): elementary, named, its name its own,
+    no OCCURS above or at it, no REDEFINES at, above or overlapping it, not JUSTIFIED -- PIC X/A (a String), an
+    unscaled binary integer (a long), or a PACKED / DISPLAY numeric (a BigDecimal).
+    An item inside a group qualifies too: any use of the group as a whole is a LiftViolation (gen.field_expr).
+    Returns ``(kinds, reasons)`` both keyed by ``id(item)``; every lifted item carries a safety justification."""
     names = Counter(it.name for r in records for it in r.walk())
     out: dict[int, str] = {}
+    reasons: dict[int, str] = {}
     images: dict[int, bytes] = {}
+    # Top-level 01-level REDEFINES spans: a shorter 01-level record that REDEFINES `rec` only overlays
+    # bytes [0, max_redef_end) of `rec`; items strictly past that span are provably disjoint (#4715).
+    top_redef_end: dict[str, int] = {}
+    for r in records:
+        if r.redefines:
+            end = r.size * r.occurs
+            if end > top_redef_end.get(r.redefines, 0):
+                top_redef_end[r.redefines] = end
     for rec in records:
-        if rec is rc or rec.section != "WORKING-STORAGE" or rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB"):
+        if (
+            rec is rc
+            or rec.section not in ("WORKING-STORAGE", "LOCAL-STORAGE")
+            or rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB")
+        ):
             continue
-        if rec.redefines or any(r.redefines == rec.name for r in records):
-            continue  # a whole record shared with another
+        if rec.redefines:
+            continue  # a redefiner record shares storage with its target
         spans = [(x.offset, x.offset + x.size * x.occurs) for x in rec.walk() if x.redefines]
+        if rec.name in top_redef_end:
+            spans.append((0, top_redef_end[rec.name]))
         for it in rec.walk():
             if it.children or not it.pic or it.name == "FILLER" or it.justified or names[it.name] > 1:
                 continue
@@ -809,8 +824,11 @@ def liftable(records: list, excluded: set[str], rc: L.Item) -> dict[int, str]:
             lo, hi = it.offset, it.offset + it.size
             if any(s < hi and lo < e for s, e in spans):  # overlapped by (or overlapping) a REDEFINES
                 continue
-            if it.category == "ALPHANUMERIC" and it.usage == "DISPLAY":
+            if it.category in ("ALPHANUMERIC", "ALPHABETIC") and it.usage == "DISPLAY":
                 out[id(it)] = "X"
+                reasons[id(it)] = (
+                    f"{rec.section} elementary {it.category} DISPLAY, no REDEFINES/OCCURS/JUSTIFIED overlap -> String"
+                )
             elif (
                 it.category == "NUMERIC"
                 and it.usage in ("BINARY", "COMP-5")
@@ -818,13 +836,82 @@ def liftable(records: list, excluded: set[str], rc: L.Item) -> dict[int, str]:
                 and (it.signed or it.size < 8)
             ):  # an unsigned doubleword holds up to 2 ** 64 - 1, past a long (#4684)
                 out[id(it)] = "BIN"
-            elif it.category == "NUMERIC" and (
-                it.usage == "PACKED" or (it.usage == "DISPLAY" and not it.sign_separate)
-            ):
+                reasons[id(it)] = (
+                    f"{rec.section} elementary unscaled {it.usage} fitting signed 64-bit, no overlap -> long"
+                )
+            elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY"):
                 image = images.setdefault(id(rec), L.image(rec))
                 if L.decode_number(it, image[it.offset : it.offset + it.size]) is not None:
                     out[id(it)] = "NUM"  # (initial bytes that are no number of it: not lifted)
-    return out
+                    sign_note = " SIGN SEPARATE" if it.sign_separate else ""
+                    reasons[id(it)] = (
+                        f"{rec.section} elementary NUMERIC {it.usage}{sign_note} with valid initial value, "
+                        f"no overlap -> BigDecimal"
+                    )
+    return out, reasons
+
+
+def liftable(records: list, excluded: set[str], rc: L.Item) -> dict[int, str]:
+    """The WORKING-STORAGE / LOCAL-STORAGE items a typed field can hold (see :func:`liftable_with_reasons`)."""
+    return liftable_with_reasons(records, excluded, rc)[0]
+
+
+_RUNTIME_CALL_RE = re.compile(r"\b(?:Cobol|Funcs|DetCics|DetSql|DetDli)\.[A-Za-z_]\w*\s*\(")
+_METHOD_START_RE = re.compile(r"^    (?:public|private|protected)\s+.*\(.*\)\s*(?:throws\s+[^{]+)?\{$")
+
+
+def compute_readability(java: str, statements: int, lifted_by_kind: dict[str, int]) -> dict[str, Any]:
+    """Per-port readability metrics (#4715): lifted-field share, runtime calls per statement, and method sizes."""
+    fields_lifted = sum(lifted_by_kind.values())
+    fields_byte_backed = 0
+    runtime_calls = 0
+    method_sizes: list[int] = []
+    in_method = False
+    depth = 0
+    method_lines = 0
+    for line in java.splitlines():
+        if line.startswith("import "):
+            continue
+        if line.startswith("    private Field ") or line.startswith("    private final Field "):
+            fields_byte_backed += 1
+        runtime_calls += len(_RUNTIME_CALL_RE.findall(line))
+        if not in_method:
+            if _METHOD_START_RE.match(line):
+                in_method = True
+                depth = line.count("{") - line.count("}")
+                method_lines = 1
+                if depth <= 0:
+                    method_sizes.append(method_lines)
+                    in_method = False
+        else:
+            method_lines += 1
+            depth += line.count("{") - line.count("}")
+            if depth <= 0:
+                method_sizes.append(method_lines)
+                in_method = False
+    fields_total = fields_lifted + fields_byte_backed
+    lifted_share = round(fields_lifted / fields_total, 4) if fields_total else 0.0
+    calls_per_stmt = round(runtime_calls / statements, 3) if statements else 0.0
+    if method_sizes:
+        ordered = sorted(method_sizes)
+        mid = len(ordered) // 2
+        median_lines = ordered[mid] if len(ordered) % 2 == 1 else round((ordered[mid - 1] + ordered[mid]) / 2, 1)
+        max_lines = ordered[-1]
+    else:
+        median_lines = 0
+        max_lines = 0
+    return {
+        "fields_lifted": fields_lifted,
+        "fields_byte_backed": fields_byte_backed,
+        "fields_total": fields_total,
+        "lifted_share": lifted_share,
+        "runtime_calls": runtime_calls,
+        "runtime_calls_per_statement": calls_per_stmt,
+        "method_count": len(method_sizes),
+        "method_lines_median": median_lines,
+        "method_lines_max": max_lines,
+        "lifted_by_kind": {k: lifted_by_kind.get(k, 0) for k in ("X", "BIN", "NUM")},
+    }
 
 
 def _pcs_figuratives(records: list[L.Item], gen: G.Gen) -> None:
@@ -1143,9 +1230,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             gen.comp5_held.setdefault(root_id, []).extend(held)
     if comp5_idle and not gen.comp5_held:
         gen.zos_comp5 = False  # #7709: the default acts only where a COMP-5 item is held; the SQLCA's order follows it
+    lift_reasons_by_id: dict[int, str] = {}
     if typed:
         gen.sync_groups = groups
-        gen.lifted = liftable(records, excluded | {"GG-SORT-RETURN"}, rc)
+        gen.lifted, lift_reasons_by_id = liftable_with_reasons(records, excluded | {"GG-SORT-RETURN"}, rc)
     gen.alphabets, gen.program_collating = alphabets(lines)
     _pcs_figuratives(records, gen)
     gen.copy_dirs = [program.parent, *copy_dirs, C.COPY]
@@ -1928,6 +2016,16 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     java = with_trunc(java, tmode, pfd, extend, gen.zos_comp5)
     if lilian:
         java = with_intdate_lilian(java)
+    lifted_by_kind = Counter(gen.lifted.values())
+    stats["readability"] = compute_readability(java, int(stats.get("statements", 0)), dict(lifted_by_kind))
+    if gen.lifted:
+        lift_reasons: dict[str, str] = {}
+        for rec in records:
+            for it in rec.walk():
+                if id(it) in gen.lifted and id(it) in lift_reasons_by_id:
+                    lift_reasons[it.name] = lift_reasons_by_id[id(it)]
+        if lift_reasons:
+            stats["lift_reasons"] = dict(sorted(lift_reasons.items()))
     return Result(java, service, stats, siblings_out)
 
 

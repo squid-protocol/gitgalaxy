@@ -1938,7 +1938,8 @@ def cmd_run(opts: argparse.Namespace) -> int:
             argv += ["--source-root", str(estate)]
         elif spec is not None:
             argv += ["--model", spec["model"], "--api-key-env", opts.api_key_env, "--prompt", spec["prompt"],
-                     "--max-tokens", str(spec["max_tokens"])]  # fmt: skip
+                     "--max-tokens", str(spec["max_tokens"]),
+                     "--stream" if spec["streams"] else "--no-stream"]  # fmt: skip
         else:
             argv += ["--model", t["system"]["model"], "--api-key-env", opts.api_key_env]
         proc = subprocess.run(argv, capture_output=True, text=True, check=False, cwd=tree, env=_frozen_env(tree))  # noqa: S603
@@ -2041,7 +2042,7 @@ def cmd_rehearse(opts: argparse.Namespace) -> int:
                     key, "--backend", backend, "--source-root", str(estate)]  # fmt: skip
             if backend != "det":
                 argv += ["--model", opts.model, "--api-key-env", opts.api_key_env, "--prompt", prompt,
-                         "--max-tokens", str(opts.max_tokens)]  # fmt: skip
+                         "--max-tokens", str(opts.max_tokens), "--stream"]  # fmt: skip
             proc = subprocess.run(argv, capture_output=True, text=True, check=False, cwd=repo, env=env)  # noqa: S603
             print(f"[{leg} {n}] {(proc.stdout or proc.stderr).strip().splitlines()[-1:] or [key]}")
         for key in eligible:  # 2. prove with the harness at this checkout

@@ -2038,3 +2038,128 @@ expect = []
 [case.files]
 "app.js" = "const s = \"new Worker(new URL('./worker', import.meta.url))\";\n"
 "worker.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-070"
+kind = "import"
+title = "jest.requireActual in a test"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js -> m.js"]
+[case.files]
+"app.js" = "jest.requireActual('./m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-071"
+kind = "import"
+title = "jest.requireMock"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.js -> m.js"]
+[case.files]
+"app.js" = "const m = jest.requireMock(\"./m\");\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-072"
+kind = "import"
+title = "vi.importActual, awaited"
+shape = "call:attribute+await"
+status = "supported"
+expect = ["app.js -> m.js"]
+[case.files]
+"app.js" = "const m = await vi.importActual('./m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-073"
+kind = "import"
+title = "vi.importMock with a comment before the specifier"
+shape = "call:attribute+await"
+status = "supported"
+expect = ["app.js -> m.js"]
+[case.files]
+"app.js" = "await vi.importMock(/* why */ './m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-074"
+kind = "import"
+title = "jest.mock only names the path"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "jest.mock('./m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-075"
+kind = "import"
+title = "user member jest.requireActual"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "helpers.jest.requireActual('./m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-076"
+kind = "import"
+title = "jest.requireActual inside a string"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const s = \"jest.requireActual('./m')\";\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-077"
+kind = "import"
+title = "import.meta.resolve names a path"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "const u = import.meta.resolve('./m');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-078"
+kind = "import"
+title = "import.meta.glob is a pattern"
+shape = "call:expression-attribute"
+status = "out-of-contract"
+why = "a glob names a set of files the engine does not expand for JS / TS: a sibling gap of #10124, no edge is drawn"
+expect = ["app.js -> m.js"]
+observed = []
+[case.files]
+"app.js" = "const all = import.meta.glob('./m*.js');\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-079"
+kind = "import"
+title = "require.context is a pattern"
+shape = "call:attribute"
+status = "out-of-contract"
+why = "a directory pattern, not a file: a sibling gap of #10124, no edge is drawn"
+expect = ["app.js -> m.js"]
+observed = []
+[case.files]
+"app.js" = "const all = require.context('./dir', true);\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-080"
+kind = "import"
+title = "JSDoc import type in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "/** @type {import('./m').T} */\nlet z;\n"
+"m.js" = "export function run() {\n  return 1;\n}\n"

@@ -115,8 +115,10 @@ method defined only on another class of the name draws no edge. After the enclos
 caller class's ancestors (mixins, then superclass; Crystal tries them before the outer namespaces), then the
 top-level class of that name (#10123). A method in `class << self` looks up from the class the block opens, without
 that class's superclass. An ancestor match draws no edge when the ancestor's name fits two paths or another class
-has the caller class's name. Not told apart: `new` on a path declared in two files, two such classes in one file,
-and a method reached only by inheritance.
+has the caller class's name. A class reopened in several files is one class (#10123): a message reaches the file that
+defines the method, `new` reaches the one file that defines `initialize` (two files defining it draw no edge: load
+order decides), and a method the named class lacks is looked up in the bases that class itself declares (mixins, then
+superclass), never another same-named class's. Not told apart: two such classes in one file.
 A *pattern* is not a call, even though it is spelled like one (#3641, decided by Joe
 2026-09-25): rust `Data::Struct(x) =>` and `Ok(t) =>` in a `match`, and any destructuring
 pattern that only tests or binds, construct nothing. The same `Ok(t)` in an expression is a

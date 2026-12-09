@@ -1,5 +1,5 @@
 {
- "commit": "4a921e4ba",
+ "commit": "2e2cd336d",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T15:43:17Z",
+  "as_of": "2026-12-09T15:45:17Z",
   "core": {
    "closed": 279,
    "open": 13,
@@ -1134,10 +1134,10 @@
    "opened": 9
   },
   "core_milestone": {
-   "closed": 133,
+   "closed": 131,
    "number": 28,
    "open": 0,
-   "total": 133
+   "total": 131
   },
   "epics": {
    "4890": "open",
@@ -1195,11 +1195,11 @@
     "total": 22
    },
    {
-    "closed": 64,
+    "closed": 63,
     "number": 6,
     "open": 0,
     "title": "Side Quests \ud83d\uddfa\ufe0f",
-    "total": 64
+    "total": 63
    },
    {
     "closed": 170,
@@ -1307,11 +1307,11 @@
     "total": 22
    },
    {
-    "closed": 15,
+    "closed": 13,
     "number": 24,
     "open": 0,
     "title": "Class Change \ud83d\udd04 \u2014 COBOL Becomes Java",
-    "total": 15
+    "total": 13
    },
    {
     "closed": 8,
@@ -1335,18 +1335,18 @@
     "total": 27
    },
    {
-    "closed": 299,
+    "closed": 294,
     "number": 28,
     "open": 0,
     "title": "Training Montage \ud83c\udfcb\ufe0f \u2014 Prepping to one-shot our 4th CICS to Java translation attempt",
-    "total": 299
+    "total": 294
    },
    {
-    "closed": 4,
+    "closed": 2,
     "number": 29,
     "open": 0,
     "title": "Open World \ud83d\uddfa\ufe0f \u2014 leaving the starter zone",
-    "total": 4
+    "total": 2
    },
    {
     "closed": 23,
@@ -1447,25 +1447,25 @@
     "total": 0
    },
    {
-    "closed": 10,
+    "closed": 15,
     "number": 44,
-    "open": 19,
+    "open": 20,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
-    "total": 29
+    "total": 35
    },
    {
-    "closed": 17,
+    "closed": 19,
     "number": 45,
     "open": 2,
     "title": "Translator \ud83d\udd04 \u2014 COBOL \u2192 Java Code",
-    "total": 19
+    "total": 21
    },
    {
-    "closed": 48,
+    "closed": 51,
     "number": 46,
-    "open": 19,
+    "open": 18,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Dialects, Subsystems & Eras",
-    "total": 67
+    "total": 69
    }
   ],
   "sweep": {

@@ -2057,6 +2057,24 @@
       "refused_by_name": true,
       "new_class": false,
       "summary": "CardDemo's UNLDGSAM and UNLDPADB steps forged as utility holes: their DFSRRC00 PARM has N at position 14, and det/ims_region.py refused every value past the PSB. Position 14 of a DLI / DBB region is DBRC= (IMS 15.5 System Definition pp.615, 642, 543). Fix: that exact value is accepted by name (register F4); BMP position 14 (IMSID) and every other option stay refused."
+    },
+    {
+      "id": "P137",
+      "estate": "example-health-apis",
+      "after_round": 9,
+      "side": "harness",
+      "class": "commarea-bytes",
+      "programs": [
+        "HCAPDB01",
+        "HCAPDB02",
+        "HCATDB01",
+        "HCAVDB01"
+      ],
+      "issue": 10580,
+      "fixed_by": "#10584",
+      "refused_by_name": false,
+      "new_class": false,
+      "summary": "A model-written port passed a COMMAREA that is not base64 and the CICS harness raised binascii.Error: no report, so four programs of the #8372 model leg were booked not judged. Fix: a COMMAREA the harness cannot read (not base64, bytes with no form in the data page, a JSON array / number / boolean) fails its scenario with the reason."
     }
   ]
 }

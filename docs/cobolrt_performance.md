@@ -59,7 +59,7 @@ Broader profile across 10 common CICS and batch runtime operations (same hardwar
 | `move_decimal_to_packed` | 72.0 ns/op | Direct `Codec.write` fast path (down from 338.5 ns/op) |
 | `funcs_numval` | 107.2 ns/op | `FUNCTION NUMVAL` |
 | `display_text_packed` | 199.8 ns/op | `DISPLAY` formatting |
-| `edit_currency_format` | 1,343.0 ns/op | `$$$,$$$,$$9.99` numeric editing (next optimization candidate) |
+| `edit_currency_format` | 835.0 ns/op | `$$$,$$$,$$9.99` numeric editing (cached `ParsedPic` + direct `edit()`, down from 1,343.0 ns/op) |
 
 ## 4. Batch-volume throughput (CardDemo-scale loops)
 

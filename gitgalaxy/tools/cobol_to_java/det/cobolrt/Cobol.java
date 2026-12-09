@@ -558,6 +558,11 @@ public final class Cobol {
             Codec.write(to, scaled.unscaledValue().abs(), numericLiteral.signum() < 0, cs);
             return;
         }
+        if (cat(to) == NUM_EDITED) {
+            BigDecimal v = numericLiteral.scale() < 0 ? numericLiteral.setScale(0) : numericLiteral;
+            edit(to, new Codec.Num(v.unscaledValue().abs(), v.scale(), v.signum() < 0), cs);
+            return;
+        }
         move(fill(literalField(numericLiteral), numericLiteral, cs), to, cs);
     }
 

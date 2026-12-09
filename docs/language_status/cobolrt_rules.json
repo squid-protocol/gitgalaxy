@@ -248,6 +248,7 @@
    "done": true,
    "about": "Numeric-edited PICTUREs.",
    "plumbing": [
+    "parsePic",
     "expandPic",
     "expand",
     "categoryName",

@@ -780,7 +780,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 309 | 309 | 0 | `call:name+command` | other-call-shape | CALL-RB-002 |
 | 265 | 256 | 0 | `call:name+parenthesized` | bare-name-call | CALL-RB-001, CALL-RB-018, CALL-RB-021, CALL-RB-034, CALL-RB-083, CALL-RB-084, CALL-RB-085, CALL-RB-086, CALL-RB-137, CALL-RB-149, CALL-RB-150 |
 | 249 | 249 | 0 | `call:name+command+in-block` | other-call-shape | CALL-RB-047 |
-| 239 | 238 | 0 | `call:local+no-parens` | other-call-shape | CALL-RB-007, CALL-RB-112, CALL-RB-142 |
+| 239 | 238 | 0 | `call:local+no-parens` | other-call-shape | CALL-RB-007, CALL-RB-112, CALL-RB-142, CALL-RB-152 |
 | 206 | 206 | 0 | `call:name+block+command` | other-call-shape | CALL-RB-028 |
 | 200 | 200 | 0 | `call:chained+in-block+multiline+no-parens` | other-call-shape | CALL-RB-066 |
 | 198 | 198 | 0 | `call:expression-attribute+in-block+no-parens` | other-call-shape | CALL-RB-067 |
@@ -815,7 +815,7 @@ Source: `language-crucible@v1.9.0`, `rack/rack@a9833c8f3bd6b6d1e0ab35de00a1f1a16
 | 54 | 54 | 0 | `call:new+block+in-block+parenthesized` | receiver-qualified-call | CALL-RB-128 |
 | 51 | 51 | 0 | `call:constant+in-block+no-parens` | other-call-shape | **UNCOVERED** |
 | 50 | 50 | 0 | `call:local+block+no-parens` | other-call-shape | **UNCOVERED** |
-| 47 | 47 | 0 | `call:constant+no-parens` | other-call-shape | CALL-RB-011 |
+| 47 | 47 | 0 | `call:constant+no-parens` | other-call-shape | CALL-RB-011, CALL-RB-151, CALL-RB-153, CALL-RB-154, CALL-RB-155 |
 | 46 | 46 | 0 | `call:ivar+in-block+no-parens` | other-call-shape | **UNCOVERED** |
 | 46 | 46 | 0 | `call:local+in-interpolation+no-parens` | other-call-shape | CALL-RB-056 |
 | 43 | 43 | 0 | `call:ivar+block+no-parens` | other-call-shape | **UNCOVERED** |
@@ -4272,6 +4272,122 @@ Source: `language-crucible@v1.9.0`, `JuliaGraphs/Graphs.jl@dffc7a640133850569647
 | 1 | 0 | 1 | `import:using+in-macro+selected` | bare-name | **UNCOVERED** |
 | 1 | 0 | 1 | `import:using+in-module+parent` | dotted-module | IMP-JL-015 |
 | 1 | 0 | 1 | `import:using+list` | bare-name | IMP-JL-011 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 0.
+
+## ocaml
+
+Source: `language-crucible@v1.9.0`, `dbuenzli/cmdliner@6b21decea3a0ade87fd9855f60b8fd54baa53c07` (81 files).
+
+49 shapes, 36 uncovered; 2951 of 4015 occurrences (73.5%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 1100 | 0 | 0 | `call:name` | other-call-shape | CALL-ML-001, CALL-ML-002, CALL-ML-004, CALL-ML-010 |
+| 870 | 0 | 0 | `call:qualified` | other-call-shape | CALL-ML-003 |
+| 408 | 0 | 0 | `call:name+in-lambda` | other-call-shape | CALL-ML-008 |
+| 321 | 0 | 0 | `call:name+labeled` | other-call-shape | CALL-ML-007 |
+| 224 | 0 | 0 | `call:qualified+in-lambda` | other-call-shape | **UNCOVERED** |
+| 218 | 0 | 0 | `call:qualified+labeled` | other-call-shape | **UNCOVERED** |
+| 97 | 0 | 0 | `call:name+in-lambda+multiline` | other-call-shape | **UNCOVERED** |
+| 92 | 0 | 0 | `call:name+in-local-open` | other-call-shape | CALL-ML-009 |
+| 78 | 0 | 0 | `call:name+in-lambda+in-local-open` | other-call-shape | **UNCOVERED** |
+| 77 | 0 | 0 | `call:name+in-local-open+labeled` | other-call-shape | **UNCOVERED** |
+| 63 | 0 | 63 | `import:open` | bare-name | IMP-ML-001, IMP-ML-004, IMP-ML-010, IMP-ML-011, IMP-ML-012 |
+| 58 | 0 | 0 | `call:qualified+in-lambda+labeled` | other-call-shape | **UNCOVERED** |
+| 54 | 0 | 0 | `call:name+in-lambda+labeled` | other-call-shape | **UNCOVERED** |
+| 48 | 0 | 0 | `call:expression` | other-call-shape | **UNCOVERED** |
+| 35 | 0 | 0 | `call:qualified+multiline` | other-call-shape | **UNCOVERED** |
+| 27 | 0 | 27 | `import:include+in-module` | bare-name | IMP-ML-007 |
+| 25 | 0 | 25 | `import:include` | dotted-module | IMP-ML-003 |
+| 24 | 0 | 24 | `import:include+in-module+in-signature` | bare-name | **UNCOVERED** |
+| 22 | 0 | 0 | `call:name+in-lambda+in-local-open+labeled` | other-call-shape | **UNCOVERED** |
+| 22 | 0 | 22 | `import:open+override` | bare-name | IMP-ML-002 |
+| 18 | 0 | 0 | `call:name+multiline` | other-call-shape | **UNCOVERED** |
+| 16 | 0 | 0 | `call:name+labeled+multiline` | other-call-shape | **UNCOVERED** |
+| 11 | 0 | 0 | `call:qualified+labeled+multiline` | other-call-shape | **UNCOVERED** |
+| 10 | 0 | 0 | `call:pipe+backward` | other-call-shape | CALL-ML-006 |
+| 10 | 0 | 0 | `call:pipe+backward+qualified` | other-call-shape | **UNCOVERED** |
+| 9 | 0 | 0 | `call:expression+labeled+multiline` | other-call-shape | **UNCOVERED** |
+| 8 | 0 | 0 | `call:pipe+backward+multiline` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:name+in-lambda+labeled+multiline` | other-call-shape | **UNCOVERED** |
+| 7 | 0 | 0 | `call:pipe+forward` | other-call-shape | CALL-ML-005 |
+| 6 | 0 | 0 | `call:expression+in-lambda` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:expression+labeled` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 0 | `call:name+in-extension+labeled` | other-call-shape | **UNCOVERED** |
+| 5 | 0 | 0 | `call:qualified+in-lambda+multiline` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:name+in-extension` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 0 | `call:name+in-local-open+labeled+multiline` | other-call-shape | **UNCOVERED** |
+| 4 | 0 | 4 | `import:open+in-module` | bare-name | IMP-ML-006 |
+| 3 | 0 | 0 | `call:pipe+backward+multiline+qualified` | other-call-shape | **UNCOVERED** |
+| 3 | 0 | 0 | `call:qualified+in-local-open` | receiver-qualified-call | **UNCOVERED** |
+| 2 | 0 | 0 | `call:expression+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:pipe+backward+in-local-open` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 0 | `call:qualified+in-lambda+labeled+multiline` | other-call-shape | **UNCOVERED** |
+| 2 | 0 | 2 | `import:open+in-expression` | bare-name | IMP-ML-005 |
+| 1 | 0 | 0 | `call:expression+in-local-open` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:pipe+backward+in-lambda` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:pipe+backward+in-lambda+multiline` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:pipe+backward+in-lambda+multiline+qualified` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:pipe+backward+in-lambda+qualified` | other-call-shape | **UNCOVERED** |
+| 1 | 0 | 0 | `call:pipe+forward+multiline+qualified` | callee-not-written | **UNCOVERED** |
+| 1 | 0 | 1 | `import:open+in-expression+in-module` | bare-name | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 51.
+
+| count | node structure | why |
+|---:|---|---|
+| 39 | `include/include_module_type` | the operand is a structure, functor application or signature: no module path is named |
+| 9 | `include/include_module` | the operand is a structure, functor application or signature: no module path is named |
+| 2 | `include/ERROR` | the grammar could not parse the statement |
+| 1 | `open/open_module` | the operand is a structure, functor application or signature: no module path is named |
+
+## fsharp
+
+Source: `language-crucible@v1.9.0`, `giraffe-fsharp/Giraffe@41d056027cba1b889732fa1e3ccd84a0b9dd6313`, `fsprojects/Argu@8dcad5bab1f49dd1eaac77ef9895daa0c9ca5744` (104 files).
+
+34 shapes, 22 uncovered; 8717 of 10939 occurrences (79.7%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 3335 | 0 | 0 | `call:name` | other-call-shape | CALL-FS-001, CALL-FS-002, CALL-FS-004 |
+| 1611 | 0 | 0 | `call:qualified` | receiver-qualified-call | CALL-FS-003, CALL-FS-009 |
+| 984 | 0 | 0 | `call:expression` | other-call-shape | CALL-FS-014 |
+| 782 | 0 | 0 | `call:method` | receiver-qualified-call | CALL-FS-015 |
+| 657 | 0 | 0 | `call:pipe+forward` | other-call-shape | CALL-FS-005 |
+| 501 | 0 | 0 | `call:name+in-lambda` | other-call-shape | CALL-FS-007 |
+| 495 | 0 | 0 | `call:expression+multiline` | callee-not-written | **UNCOVERED** |
+| 401 | 0 | 0 | `call:qualified+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 351 | 0 | 351 | `import:open` | dotted-module | IMP-FS-001, IMP-FS-002 |
+| 308 | 0 | 0 | `call:pipe+forward+multiline` | callee-not-written | **UNCOVERED** |
+| 271 | 0 | 0 | `call:new` | constructor-call | CALL-FS-010 |
+| 189 | 0 | 0 | `call:pipe+forward+qualified` | other-call-shape | **UNCOVERED** |
+| 152 | 0 | 0 | `call:pipe+forward+multiline+qualified` | callee-not-written | **UNCOVERED** |
+| 141 | 0 | 0 | `call:name+multiline` | other-call-shape | CALL-FS-008 |
+| 122 | 0 | 0 | `call:expression+in-lambda` | other-call-shape | **UNCOVERED** |
+| 121 | 0 | 0 | `call:method+in-lambda` | other-call-shape | **UNCOVERED** |
+| 114 | 0 | 114 | `import:open+in-module+in-namespace` | dotted-module | **UNCOVERED** |
+| 68 | 0 | 0 | `call:expression+in-lambda+multiline` | callee-not-written | **UNCOVERED** |
+| 66 | 0 | 66 | `import:open+in-namespace` | dotted-module | IMP-FS-005 |
+| 49 | 0 | 0 | `call:pipe+forward+in-lambda+multiline+qualified` | callee-not-written | **UNCOVERED** |
+| 47 | 0 | 0 | `call:qualified+multiline` | other-call-shape | **UNCOVERED** |
+| 38 | 0 | 0 | `call:pipe+forward+in-lambda` | other-call-shape | **UNCOVERED** |
+| 36 | 0 | 0 | `call:pipe+forward+in-lambda+qualified` | other-call-shape | **UNCOVERED** |
+| 26 | 0 | 0 | `call:method+multiline` | callee-not-written | **UNCOVERED** |
+| 20 | 0 | 0 | `call:pipe+forward+in-lambda+multiline` | callee-not-written | **UNCOVERED** |
+| 12 | 0 | 0 | `call:pipe+backward` | bare-name-call | CALL-FS-006 |
+| 12 | 0 | 0 | `call:qualified+in-lambda+multiline` | receiver-qualified-call | **UNCOVERED** |
+| 7 | 0 | 0 | `call:name+in-lambda+multiline` | other-call-shape | **UNCOVERED** |
+| 6 | 0 | 6 | `import:open+in-module` | dotted-module | IMP-FS-004 |
+| 5 | 0 | 0 | `call:new+multiline` | constructor-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:new+in-lambda` | constructor-call | **UNCOVERED** |
+| 4 | 0 | 0 | `call:pipe+backward+in-lambda` | receiver-qualified-call | **UNCOVERED** |
+| 3 | 0 | 0 | `call:method+in-lambda+multiline` | callee-not-written | **UNCOVERED** |
+| 1 | 0 | 0 | `call:new+in-lambda+multiline` | constructor-call | **UNCOVERED** |
 
 tags.scm call references with no shape: 0.
 

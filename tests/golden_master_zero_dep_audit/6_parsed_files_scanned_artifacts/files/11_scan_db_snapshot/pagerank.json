@@ -21039,7 +21039,7 @@
         "initialize@70": 9e-06,
         "keep_alive?@125": 9e-06,
         "method=@78": 9e-06,
-        "new@65": 0.000224,
+        "new@65": 0.000216,
         "parse_etags@410": 2.5e-05,
         "parse_request_line@195": 9e-06,
         "parse_request_line@231": 9e-06,
@@ -21090,7 +21090,7 @@
         "new@156": 9e-06
       },
       "crystal/crystal_stdlib_http/server_context.cr": {
-        "initialize@41": 9e-06
+        "initialize@41": 1.7e-05
       },
       "crystal/crystal_stdlib_http/server_handler.cr": {
         "call_next@28": 2.2e-05

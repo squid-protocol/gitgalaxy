@@ -4266,6 +4266,245 @@ def julia_shapes(source: bytes) -> list[Shape]:
     return shapes
 
 
+# ------------------------------------------------------------------------------------------------ ocaml
+
+_ML_HEAD_WORDS = frozenset({"open", "include"})
+_ML_LOADS = {
+    "open_module": "open",
+    "open_module_signature": "open",
+    "include_module": "include",
+    "include_module_type": "include",
+}
+_ML_NOT_CODE = frozenset({"comment", "string", "quoted_string", "character"})
+_ML_IMPORT_CONTEXTS = {
+    "let_expression": "in-expression",
+    "signature": "in-signature",
+    "structure": "in-module",
+    "module_definition": "in-module",
+    "functor": "in-functor",
+}
+_ML_CONTEXTS = {
+    "fun_expression": "in-lambda",
+    "function_expression": "in-lambda",
+    "extension": "in-extension",
+    "attribute_payload": "in-extension",
+    "local_open_expression": "in-local-open",
+}
+_ML_PIPES = {"|>": "forward", "@@": "backward"}
+
+
+def _ml_callee(callee: Any) -> tuple[str, str]:
+    """(shape head, callee name) of the function half of an application."""
+    if callee.type == "value_path":
+        names = [c for c in callee.named_children if c.type == "value_name" or c.type == "parenthesized_operator"]
+        name = _text(names[-1]) if names else _text(callee)
+        return ("qualified" if any(c.type == "module_path" for c in callee.named_children) else "name"), name
+    if callee.type == "method_invocation":
+        method = callee.child_by_field_name("method")
+        return "method", _text(method) if method is not None else _text(callee)
+    if callee.type == "parenthesized_expression":
+        return "expression", _text(callee)
+    return "expression", _text(callee)
+
+
+def _ml_pipe(node: Any) -> tuple[str, set[str]] | None:
+    """(callee name, features) of `x |> f` or `f @@ x` when the function is a plain name, else None. A function that
+    is itself an application, a lambda or a method is counted where it is written."""
+    parts = node.children
+    operators = [c for c in parts if c.type in ("rel_operator", "concat_operator")]
+    if len(operators) != 1 or _text(operators[0]) not in _ML_PIPES:
+        return None
+    direction = _ML_PIPES[_text(operators[0])]
+    operands = [c for c in node.named_children if c != operators[0]]
+    if len(operands) != 2:
+        return None
+    callee = operands[1] if direction == "forward" else operands[0]
+    if callee.type != "value_path":
+        return None
+    head, name = _ml_callee(callee)
+    features = {direction}
+    if head != "name":
+        features.add(head)
+    return name, features
+
+
+def _ml_reason(node: Any, parent: Any) -> str:
+    """Why an `open` / `include` keyword heads no shape."""
+    if parent.type == "ERROR":
+        return "the grammar could not parse the statement"
+    if parent.type in _ML_LOADS and not any(c.type.endswith("_path") for c in parent.named_children):
+        return "the operand is a structure, functor application or signature: no module path is named"
+    return "UNSEEN"
+
+
+def ocaml_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "ocaml")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if not node.is_named or node.type in _ML_NOT_CODE or any(a.type in _ML_NOT_CODE for a in ancestors):
+            continue
+        line = node.start_point[0] + 1
+        multiline = {"multiline"} if node.start_point[0] != node.end_point[0] else set()
+        if node.type in _ML_LOADS:
+            head = _ML_LOADS[node.type]
+            operand = next((c for c in node.named_children if c.type.endswith("_path")), None)
+            if operand is None:
+                continue
+            features = {_ML_IMPORT_CONTEXTS[a.type] for a in ancestors if a.type in _ML_IMPORT_CONTEXTS}
+            if node.type in ("open_module_signature", "include_module_type"):
+                features.add("in-signature")
+            if any(c.type == "!" for c in node.children):
+                features.add("override")
+            shapes.append(
+                Shape(
+                    _key("import", head, features | multiline), import_shape(_text(operand)), line, anchor=_span(node)
+                )
+            )
+            continue
+        head, name, features = "", "", set()
+        if node.type == "application_expression":
+            callee = node.child_by_field_name("function")
+            if callee is None or callee.type in ("constructor_path", "tag", "new_expression"):
+                continue  # a variant constructor builds a value, and `new c a` is counted as the `new`
+            head, name = _ml_callee(callee)
+            if any(c.type == "labeled_argument" for c in node.named_children):
+                features.add("labeled")
+        elif node.type == "infix_expression":
+            piped = _ml_pipe(node)
+            if piped is None:
+                continue
+            head, (name, features) = "pipe", piped
+        elif node.type == "new_expression":
+            head, name = "new", _text(node.named_children[-1]) if node.named_children else ""
+        else:
+            continue
+        features |= {_ML_CONTEXTS[a.type] for a in ancestors if a.type in _ML_CONTEXTS}
+        shapes.append(
+            Shape(_key("call", head, features | multiline), shape_family(lines[line - 1], name), line, _span(node))
+        )
+    return shapes
+
+
+# ------------------------------------------------------------------------------------------------ fsharp
+
+_FS_HEAD_WORDS = frozenset({"open"})
+_FS_NOT_CODE = frozenset({"line_comment", "block_comment", "string", "triple_quoted_string", "verbatim_string"})
+_FS_CONTEXTS = {
+    "fun_expression": "in-lambda",
+    "module_defn": "in-module",
+    "namespace": "in-namespace",
+}
+_FS_PIPES = {"|>": "forward", "||>": "forward", "|||>": "forward", "<|": "backward", "<||": "backward"}
+
+
+def _fs_callee(node: Any) -> Any:
+    """The function half of a curried application: `f a b` parses as application(application(f, a), b)."""
+    while node.type == "application_expression" and node.named_children:
+        node = node.named_children[0]
+    return node
+
+
+def _fs_name(callee: Any) -> tuple[str, str]:
+    """(shape head, callee name) of an application's function."""
+    if callee.type == "long_identifier_or_op":
+        path = next((c for c in callee.named_children if c.type == "long_identifier"), None)
+        if path is not None:
+            names = [c for c in path.named_children if c.type == "identifier"]
+            return ("qualified" if len(names) > 1 else "name"), _text(names[-1]) if names else _text(path)
+        return "name", _text(callee)
+    if callee.type == "dot_expression":
+        field = callee.child_by_field_name("field")
+        return "method", _text(field) if field is not None else _text(callee)
+    return "expression", _text(callee)
+
+
+def _fs_pipe(node: Any) -> tuple[str, set[str]] | None:
+    """(callee name, features) of `x |> f` or `f <| x` when the function is a plain name, else None."""
+    operators = [c for c in node.children if c.type == "infix_op"]
+    if len(operators) != 1 or _text(operators[0]) not in _FS_PIPES:
+        return None
+    direction = _FS_PIPES[_text(operators[0])]
+    operands = [c for c in node.named_children if c != operators[0]]
+    if len(operands) != 2:
+        return None
+    callee = operands[1] if direction == "forward" else operands[0]
+    if callee.type != "long_identifier_or_op":
+        return None
+    head, name = _fs_name(callee)
+    features = {direction}
+    if head != "name":
+        features.add(head)
+    return name, features
+
+
+def _fs_reason(node: Any, parent: Any) -> str:
+    """Why an `open` keyword heads no shape."""
+    if parent.type == "ERROR":
+        return "the grammar could not parse the statement"
+    return "UNSEEN"
+
+
+def fsharp_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "fsharp")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if not node.is_named or node.type in _FS_NOT_CODE or any(a.type in _FS_NOT_CODE for a in ancestors):
+            continue
+        line = node.start_point[0] + 1
+        multiline = {"multiline"} if node.start_point[0] != node.end_point[0] else set()
+        contexts = {_FS_CONTEXTS[a.type] for a in ancestors if a.type in _FS_CONTEXTS}
+        if node.type == "import_decl":
+            operand = next((c for c in node.named_children if c.type == "long_identifier"), None)
+            if operand is None:
+                continue
+            features = contexts | multiline
+            if any(c.type == "type" for c in node.children):
+                features.add("type")
+            shapes.append(
+                Shape(_key("import", "open", features), import_shape(_text(operand)), line, anchor=_span(node))
+            )
+            continue
+        head, name, features = "", "", set()
+        if node.type == "application_expression":
+            parent = ancestors[-1] if ancestors else None
+            if parent is not None and (
+                parent.type == "application_expression"
+                and parent.named_children
+                and parent.named_children[0] == node  # the inner half of a curried application
+                or parent.type == "prefixed_expression"
+                and any(c.type == "new" for c in parent.children)
+            ):
+                continue
+            head, name = _fs_name(_fs_callee(node))
+        elif node.type == "prefixed_expression" and any(c.type == "new" for c in node.children):
+            inner = next((c for c in node.named_children if c.type == "application_expression"), None)
+            head, name = "new", _text(_fs_callee(inner)) if inner is not None else ""
+        elif node.type == "infix_expression":
+            piped = _fs_pipe(node)
+            if piped is None:
+                continue
+            head, (name, features) = "pipe", piped
+        else:
+            continue
+        shapes.append(
+            Shape(
+                _key("call", head, features | (contexts & {"in-lambda"}) | multiline),
+                shape_family(lines[line - 1], name),
+                line,
+                _span(node),
+            )
+        )
+    return shapes
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -4300,6 +4539,8 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "elixir": ((".ex", ".exs"), elixir_shapes),
     "erlang": ((".erl", ".hrl", ".escript"), erlang_shapes),
     "julia": ((".jl",), julia_shapes),
+    "ocaml": ((".ml", ".mli"), ocaml_shapes),
+    "fsharp": ((".fs", ".fsi", ".fsx"), fsharp_shapes),
 }
 
 
@@ -4440,6 +4681,8 @@ _HEAD_WORDS = {
     "elixir": _EX_LOADS,  # `@` is a module attribute, never a decorator
     "erlang": _ERL_HEAD_WORDS,  # the anonymous keyword leaf: an atom so spelled is named
     "julia": _JL_HEAD_WORDS,  # `@` calls a macro, never heads a decorator
+    "fsharp": _FS_HEAD_WORDS,  # the anonymous `open` leaf
+    "ocaml": _ML_HEAD_WORDS,  # the anonymous keyword leaf; `@`, `[@` are attributes, never decorators here
 }
 # words that are a name, not a keyword: they head an import only as the thing called
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS | _LUA_LOADS
@@ -4474,6 +4717,10 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         if lang == "tcl":
             if node.type == "simple_word" and _text(node) in words and _tcl_runs(node, ancestors):
                 found.append((_text(node), node, ancestors))
+            continue
+        if lang in ("ocaml", "fsharp"):  # the keyword leaf only: `open` and `include` are reserved words, never names
+            if not node.is_named and node.type in words:
+                found.append((node.type, node, ancestors))
             continue
         if lang == "haskell":  # the keyword leaf only: the declaration node has the same type name
             if not node.is_named and node.type in words:
@@ -4679,6 +4926,10 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _ex_reason(word, node, ancestors)
     if lang == "julia":
         return _jl_reason(word, node, ancestors)
+    if lang == "ocaml":
+        return _ml_reason(node, parent)
+    if lang == "fsharp":
+        return _fs_reason(node, parent)
     if lang == "haskell" and parent.type == "foreign_import":
         return "a foreign import binds a foreign symbol: it loads no module"
     if lang == "shell":
@@ -4767,7 +5018,17 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
             anchors = free["decorator" if word == "@" else "import"]
             # a name that is not called heads nothing: it must not take the anchor of the statement around it
             heads = (
-                lang in ("php", "scheme", "perl", "tcl", "fortran", "erlang")  # `include` is a Ruby mixin word too
+                lang
+                in (
+                    "php",
+                    "scheme",
+                    "perl",
+                    "tcl",
+                    "fortran",
+                    "erlang",
+                    "ocaml",
+                    "fsharp",
+                )  # `include` is a Ruby mixin word too
                 or word not in _CALLED_WORDS
                 or _call_of(node, ancestors) is not None
                 or (lang == "julia" and _jl_called(node, ancestors))

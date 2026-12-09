@@ -811,6 +811,39 @@ def translate_dli(body: str) -> list[str]:
     return out
 
 
+# X80: a LINK's COMMAREA item -> its static size in bytes (an OCCURS DEPENDING ON table at its maximum), for the
+# items of the program being translated; an item that cannot be laid out (a COPY REPLACING, a non-01 item) is absent
+ITEM_BYTES: dict[str, int] = {}
+
+
+def _link_item_bytes(source: str, bodies: list[str], copy_dirs: list[Path]) -> dict[str, int]:
+    """The static size of each COMMAREA item a LINK names. `LENGTH OF` gives an ODO group's CURRENT size, which would
+    narrow the LINK compare to bytes the group does not yet hold, so the size is laid out from the declaration."""
+    import tempfile
+
+    names: list[str] = []
+    for body in bodies:
+        try:
+            opts = dict(_options(body))
+        except Unsupported:
+            continue
+        if body.split(None, 1)[0].upper() == "LINK" and opts.get("COMMAREA") and opts["COMMAREA"] not in names:
+            names.append(opts["COMMAREA"].upper())
+    out: dict[str, int] = {}
+    if not names:
+        return out
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "p.cbl").write_text(source, encoding="utf-8")
+        for name in names:
+            try:
+                fields = common.layout_fields(Path(tmp), "p.cbl", name, [Path(tmp), *copy_dirs], occurrences=True)
+            except (common.LayoutError, OSError, KeyError, ValueError):
+                continue
+            if fields:
+                out[name] = max(f["offset"] + f["bytes"] for f in fields)
+    return out
+
+
 def translate(source: str, copy_dirs: list[Path] | None = None) -> tuple[str, bool]:
     """A fixed-format CICS program -> (the program the stub runtime runs, whether it takes a
     COMMAREA through LINKAGE). Raises Unsupported naming each command it cannot model. #5119 (X56): an OS/VS COBOL
@@ -836,6 +869,8 @@ def translate(source: str, copy_dirs: list[Path] | None = None) -> tuple[str, bo
         raise Unsupported("WITH DEBUGGING MODE: debugging lines compiled as code (not modelled)", ["DEBUGGING MODE"])
     blocks = list(_exec_blocks(lines))
     cics_bodies = [b[3] for b in blocks if not b[3].startswith(_DLI_TAG)]
+    ITEM_BYTES.clear()
+    ITEM_BYTES.update(_link_item_bytes(source, cics_bodies, copy_dirs or []))  # X80
     labels = cics_conditions.handler_labels(cics_bodies)  # #4003: what GG-GOTO indexes, program-wide
     handle_aid = any(re.match(r"\s*HANDLE\s+AID\b", b_, re.I) for b_ in cics_bodies)  # #4007
     eibds = reads_eibds(lines)  # #5126 (X64)
@@ -2117,7 +2152,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
     common.require_ascii_runtime(case)  # #3815: an EBCDIC data page cannot run under GnuCOBOL
     enc = common.data_encoding(case)
     # #3815: read by the engine's ladder (or the declared page), staged in the encoding it was read in
-    program, staged = common.read_program(case, corpus / case["program_source"])
+    program, staged = common.read_program(case, common.program_file(case, corpus))
     source, option_flags = common.compile_options(case, program)
     source = inline_exec_copies(source, src)
     db2 = case.get("db2")
@@ -2126,7 +2161,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
         dirs = [corpus / d for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]]
         try:
             source, table = equivalence_sql.precompile(
-                source, dirs, corpus / case["program_source"], program=case["program"]
+                source, dirs, common.program_file(case, corpus), program=case["program"]
             )
         except equivalence_sql.Unsupported as e:
             raise Unsupported(f"EXEC SQL: {e}", ["EXEC SQL"]) from e
@@ -2192,7 +2227,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
         r"(?i)\bCALL\s+['\"]CEE|\bCOPY\s+CSDB2RPY\b|\bDSNTIAC\b|\bZUIDSTCK\b"
     )  # #5858: DSNTIAC's model too; #5945: ZUIDSTCK's
     calls_le = le_call.search(source) or any(
-        le_call.search(common.read_program(case, corpus / extra["program_source"])[0])
+        le_call.search(common.read_program(case, common.program_file(case, corpus, extra["program_source"]))[0])
         for extra in case.get("programs", [])
     )
     for model in sorted(LE_MODELS.glob("*.c")) if subs or calls_le else []:
@@ -2214,7 +2249,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
     # the program is; a LINK to any other is refused after the run (NOPROGRAM, below)
     linked: dict[str, bool] = {}
     for extra in case.get("programs", []):
-        x_text, _ = common.read_program(case, corpus / extra["program_source"])
+        x_text, _ = common.read_program(case, common.program_file(case, corpus, extra["program_source"]))
         x_source, _ = common.compile_options(case, x_text)
         x_source = inline_exec_copies(x_source, src)
         if re.search(r"\bEXEC\s+SQL\b", x_source, re.I):  # its statements join the task's table, ids of its own
@@ -2225,7 +2260,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
             have = stmts_file.read_text(encoding="latin-1")
             first = sql_first_id(have)
             try:
-                x_source, x_table = equivalence_sql.precompile(x_source, x_dirs, corpus / extra["program_source"],
+                x_source, x_table = equivalence_sql.precompile(x_source, x_dirs, common.program_file(case, corpus, extra["program_source"]),
                                                                first_id=first, program=extra["program"])  # fmt: skip
             except equivalence_sql.Unsupported as e:
                 raise Unsupported(f"{extra['program']}: EXEC SQL: {e}", ["EXEC SQL"]) from e
@@ -2246,7 +2281,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
         (src / f"{name}.cbl").write_text(x_translated, encoding=staged)
         subs.append(f"src/{name}.cbl")
         linked[name] = x_ca
-        linked_programs_cov.append({"name": name, "source": corpus / extra["program_source"], "original": x_text,
+        linked_programs_cov.append({"name": name, "source": common.program_file(case, corpus, extra["program_source"]), "original": x_text,
                                     "compiled": x_translated, "compiled_name": f"{name}.cbl"})  # fmt: skip
     if case_child_programs(case):  # #4950: a RUN TRANSID child runs its program through the dispatcher
         (src / "EQCICSDR.cbl").write_text(cics_driver(case["program"], has_commarea, True), encoding="ascii")
@@ -2511,7 +2546,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
 
     # #4023: how much of the program the scenarios execute, together (work/coverage.json)
     def coverage(names: list[str]) -> None:  # (again after the Java side, without tasks it could not judge: #4173)
-        cov.write_run_coverage(work / "coverage.json", extras=linked_programs_cov, source=corpus / case["program_source"],
+        cov.write_run_coverage(work / "coverage.json", extras=linked_programs_cov, source=common.program_file(case, corpus),
                                original=program, compiled=text, copybooks=corpus, encoding=staged,
                                traces=[work / "scenarios" / n / cov.TRACE_NAME for n in names],
                                compiled_name="PROGRAM.cbl")  # fmt: skip
@@ -4614,7 +4649,7 @@ def _run_facade(ej: Any, project: Path, work: Path, inputs: Path, props: str, se
 
 def _java_dli(case: dict[str, Any], corpus: Path, inputs: Path, sc: dict[str, Any]) -> dict[str, Any]:
     """#5278: a case whose program issues EXEC DLI: the databases' directory (the very files the stub reads) and their names."""
-    if not case.get("ims") or not DLI_CALL.search(common.read_program(case, corpus / case["program_source"])[0]):
+    if not case.get("ims") or not DLI_CALL.search(common.read_program(case, common.program_file(case, corpus))[0]):
         return {}
     where = f"dli-{sc['name']}" if sc.get("ims_seed") else "dli"  # #6072: a scenario's own seed, its own directory
     return {"dli": {"dir": where, "dbs": dli_stage(case, corpus, inputs / where, sc)}}
@@ -5455,8 +5490,14 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
 
     ir = load_galaxy_ir(equivalence_cache.scan_db(corpus, work / "scan"))  # (once per corpus and engine)
     symbols = install_symbols(case.get("install_symbols"))  # #5089: stated, never guessed
-    files = stub_files(ir, case["program_source"], case.get("datasets"), symbols)
+    # #9630: a program the case carries (`@case/<file>`, a stand-in caller) is in no corpus scan: it has no engine facts
+    carried = lambda rel: rel.startswith("@case/")  # noqa: E731
+    files = (
+        [] if carried(case["program_source"]) else stub_files(ir, case["program_source"], case.get("datasets"), symbols)
+    )
     for extra in case.get("programs", []):  # the programs the task LINKs to use files of their own
+        if carried(extra["program_source"]):
+            continue
         files += [f for f in stub_files(ir, extra["program_source"], case.get("datasets"), symbols)
                   if f["file"] not in {x["file"] for x in files}]  # fmt: skip
     case = equivalence_inputs.prepare_cics_case(case, corpus, files)  # #3804: generated files and scenarios

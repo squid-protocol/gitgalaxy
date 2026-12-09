@@ -142,27 +142,27 @@
   },
   "fortran": {
     "families": {
-      "fn:bare-name-call": 8,
+      "fn:bare-name-call": 7,
       "fn:engine-attributes-past-unit-end": 107,
       "fn:engine-attributes-to-another-function": 2,
       "fp:array-the-file-sizes": 7,
       "fp:empty-argument-call": 2,
-      "fp:function-of-this-file": 28,
-      "fp:indexed-assignment-target": 9,
+      "fp:function-of-this-file": 25,
+      "fp:indexed-assignment-target": 8,
       "fp:intrinsic-function": 10,
       "fp:keyword-argument-call": 3,
       "fp:non-integer-argument-call": 4,
-      "fp:not-a-call-in-ts": 132,
+      "fp:not-a-call-in-ts": 93,
       "fp:outside-ts-function": 2,
       "fp:use-only-imported-name": 2
     },
-    "fn": 117,
-    "fp": 199,
-    "matched_functions": 200,
+    "fn": 116,
+    "fp": 156,
+    "matched_functions": 199,
     "parse_failures": 0,
-    "precision_pct": 62.5,
-    "recall_pct": 73.9,
-    "tp": 331
+    "precision_pct": 64.2,
+    "recall_pct": 70.7,
+    "tp": 280
   },
   "fsharp": {
     "families": {

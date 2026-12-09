@@ -64,7 +64,7 @@ zig's `@intFromEnum(`. A load form that the `import` contract owns (`require(`, 
 `include`) is `import`'s, not a second signal here (COUNT_CONTRACT corollary 4). Keywords are per
 language: `throw` is one in C++, Java and JavaScript, but go's runtime `throw("...")`, matlab's
 and haskell's are functions, so it sits in each keyword language's `_calls_out_ignore`, never in
-the global set (#3645). A keyword written as a member name is a call:
+the global set (#3645). A contextual keyword is one only where it is read so: the `of` of `for (const x of (e))` and a type-position `readonly (A | B)[]` are no calls, while `of(x)` and `readonly(x)` are (javascript, typescript; #10128). A keyword written as a member name is a call:
 `p.catch(f)`, `module.if(x)`, `$q->unless(1)` (javascript, typescript, python's soft words, zig, php, perl; #3641;
 swift, groovy, lua's `.` and `:`, and the non-reserved words of dart, including its `..` cascade, and of scala; #10126). A
 word the language reserves even after the dot is not (`_NEVER_MEMBER_WORDS`). In javascript and typescript the

@@ -228835,7 +228835,6 @@
           "createIdentifier"
         ],
         "createTupleTargetType@17876": [
-          "readonly",
           "countWhere",
           "Array",
           "createTypeParameter",
@@ -228849,7 +228848,6 @@
           "getTypeListId"
         ],
         "createTupleType@17847": [
-          "readonly",
           "getTupleTargetType",
           "map",
           "createNormalizedTypeReference"
@@ -229579,7 +229577,6 @@
           "compareSignaturesIdentical"
         ],
         "findMatchingSignatures@14279": [
-          "readonly",
           "findMatchingSignature",
           "appendIfUnique"
         ],
@@ -231331,7 +231328,6 @@
         ],
         "getExcludedSymbolFlags@2653": [],
         "getExpandedParameters@14187": [
-          "readonly",
           "signatureHasRestParameter",
           "getTypeOfSymbol",
           "isTupleType",
@@ -234720,7 +234716,6 @@
           "getUnionType"
         ],
         "getTupleTargetType@17854": [
-          "readonly",
           "map",
           "join",
           "some",
@@ -235895,7 +235890,6 @@
           "createTypePredicate"
         ],
         "getUnionSignatures@14313": [
-          "readonly",
           "findMatchingSignature",
           "findMatchingSignatures",
           "forEach",
@@ -236812,7 +236806,6 @@
           "getSourceFiles",
           "bindSourceFile",
           "Map",
-          "readonly",
           "isExternalOrCommonJsModule",
           "get",
           "add",
@@ -250038,9 +250031,7 @@
         "createToken@8806": [],
         "createTrue@8815": [],
         "createTryStatement@9064": [],
-        "createTupleTypeNode@8894": [
-          "readonly"
-        ],
+        "createTupleTypeNode@8894": [],
         "createTypeAliasDeclaration@9077": [],
         "createTypeAssertion@8961": [],
         "createTypeCheck@9365": [],
@@ -250193,9 +250184,7 @@
         "getEnumMemberValue@5923": [],
         "getEnvironmentVariable@8190": [],
         "getExactOptionalProperties@5421": [],
-        "getExpandedParameters@5243": [
-          "readonly"
-        ],
+        "getExpandedParameters@5243": [],
         "getExportName@9439": [],
         "getExportSpecifierLocalTargetSymbol@5180": [],
         "getExportSymbolOfSymbol@5189": [],
@@ -250307,9 +250296,7 @@
         "getResolvedModule@5056": [],
         "getResolvedModuleFromModuleSpecifier@4734": [],
         "getResolvedProjectReferenceByPath@4930": [],
-        "getResolvedProjectReferences@4923": [
-          "readonly"
-        ],
+        "getResolvedProjectReferences@4923": [],
         "getResolvedSignature@5240": [],
         "getResolvedSignatureForSignatureHelp@5241": [],
         "getResolvedTypeReferenceDirective@4736": [],
@@ -250480,9 +250467,7 @@
         "parenthesizeConstituentTypesOfIntersectionType@8701": [],
         "parenthesizeConstituentTypesOfUnionType@8699": [],
         "parenthesizeElementTypeOfTupleType@8696": [],
-        "parenthesizeElementTypesOfTupleType@8695": [
-          "readonly"
-        ],
+        "parenthesizeElementTypesOfTupleType@8695": [],
         "parenthesizeExpressionForDisallowedComma@8686": [],
         "parenthesizeExpressionOfComputedPropertyName@8677": [],
         "parenthesizeExpressionOfExportDefault@8680": [],
@@ -250770,9 +250755,7 @@
         "updateTemplateSpan@9024": [],
         "updateThrowStatement@9063": [],
         "updateTryStatement@9065": [],
-        "updateTupleTypeNode@8895": [
-          "readonly"
-        ],
+        "updateTupleTypeNode@8895": [],
         "updateTypeAliasDeclaration@9078": [],
         "updateTypeAssertion@8962": [],
         "updateTypeLiteralNode@8891": [],

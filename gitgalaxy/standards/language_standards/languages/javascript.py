@@ -57,6 +57,31 @@ _NOT_LOOKUP_RECEIVER = "".join(
     )
 )  # fmt: skip
 
+# #10128: `of` in `for (const x of (expr))` is the loop keyword, not a call to `of(`, and with it gone the loop variable
+# would read as `x (expr)`. Both are blanked (same length) for the `calls_out` scan only, and only after a `for` header's
+# binding: a real `of(x)` (fp-ts, rxjs) stays a call.
+_FOR_OF = re.compile(
+    r"\bfor(?:[ \t\n]+await)?[ \t\n]*\([ \t\n]*(?!(?:void|typeof|new|delete|await|yield|in|instanceof)\b)"
+    r"(?:((?:(?:const|let|var)[ \t\n]+)?[\w$]+)[ \t\n]+"
+    r"|(?:(?:const|let|var)[ \t\n]+)?(?:[\w$.]+|\[[^\]]*\]|\{[^}]*\})[ \t\n]+)(of)(?=[ \t\n]*\()"
+)
+
+
+def _blank_for_of(m: "re.Match[str]") -> str:
+    out = list(m.group(0))
+    base = m.start()
+    for g in (1, 2):
+        if m.group(g) is not None:
+            for i in range(m.start(g) - base, m.end(g) - base):
+                out[i] = " "
+    return "".join(out)
+
+
+def _js_calls_out_pre_shield(text: str) -> str:
+    """`_calls_out_pre_shield`: the `of` of a `for ... of (` header, and a plain loop variable with its `const`/`let`/`var`, become spaces."""
+    return _FOR_OF.sub(_blank_for_of, text)
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "ES2025 / React 19 / Node 22+",
@@ -137,6 +162,7 @@ DEFINITION: dict[str, Any] = {
         # call, #3327 C2). It left the global ignore set because Python's
         # `super()` IS a call (a built-in function).
         "_calls_out_ignore": frozenset({"super", "throw"}),  # #3645: `throw` is a keyword here
+        "_calls_out_pre_shield": _js_calls_out_pre_shield,  # #10128: `for (x of (` is the loop keyword
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch (Control Flow / Branching)

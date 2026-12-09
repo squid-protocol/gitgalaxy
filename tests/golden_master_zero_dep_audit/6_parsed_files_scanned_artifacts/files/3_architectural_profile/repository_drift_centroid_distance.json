@@ -1257,7 +1257,7 @@
       "crystal/SOURCES.md": 0.0
     },
     "crystal/crystal_stdlib_http": {
-      "crystal/crystal_stdlib_http/client.cr": 7.66,
+      "crystal/crystal_stdlib_http/client.cr": 7.667,
       "crystal/crystal_stdlib_http/client_response.cr": 6.455,
       "crystal/crystal_stdlib_http/common.cr": 6.777,
       "crystal/crystal_stdlib_http/content.cr": 6.452,
@@ -4854,9 +4854,9 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 7.332
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 9.667,
+      "typescript/fp-ts/Either.ts": 9.669,
       "typescript/fp-ts/HKT.ts": 12.422,
-      "typescript/fp-ts/TaskEither.ts": 9.717,
+      "typescript/fp-ts/TaskEither.ts": 9.718,
       "typescript/fp-ts/package.json": 0.0,
       "typescript/fp-ts/pipeable.ts": 11.777
     },

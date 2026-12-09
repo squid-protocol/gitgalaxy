@@ -1,0 +1,486 @@
+# Groovy import and call shapes (#10127). Every source here is ours.
+# `status` is what the engine draws today, checked by graph_shapes.py; a gap names its `observed` edges.
+
+[[case]]
+id = "IMP-GV-001"
+kind = "import"
+title = "import a class of the same project"
+shape = "import:import"
+status = "supported"
+expect = ["app.groovy -> a/b/C.groovy"]
+[case.files]
+"app.groovy" = '''
+import a.b.C
+'''
+"a/b/C.groovy" = '''
+package a.b
+class C {}
+'''
+
+[[case]]
+id = "IMP-GV-002"
+kind = "import"
+title = "static import of a member"
+shape = "import:import+static"
+status = "gap"
+issue = 10127
+expect = ["app.groovy -> a/b/D.groovy"]
+observed = []
+[case.files]
+"app.groovy" = '''
+import static a.b.D.e
+'''
+"a/b/D.groovy" = '''
+package a.b
+class D {
+  static def e() { 1 }
+}
+'''
+
+[[case]]
+id = "IMP-GV-003"
+kind = "import"
+title = "import with an alias"
+shape = "import:import+as"
+status = "supported"
+expect = ["app.groovy -> a/b/C.groovy"]
+[case.files]
+"app.groovy" = '''
+import a.b.C as Z
+'''
+"a/b/C.groovy" = '''
+package a.b
+class C {}
+'''
+
+[[case]]
+id = "IMP-GV-004"
+kind = "import"
+title = "import of a package with a star"
+shape = "import:import+star"
+status = "supported"
+expect = []
+[case.files]
+"app.groovy" = '''
+import a.b.*
+'''
+"a/b/C.groovy" = '''
+package a.b
+class C {}
+'''
+
+[[case]]
+id = "IMP-GV-005"
+kind = "import"
+title = "import a Java class of the same project"
+shape = "import:import"
+status = "supported"
+expect = ["app.groovy -> a/b/J.java"]
+[case.files]
+"app.groovy" = '''
+import a.b.J
+'''
+"a/b/J.java" = '''
+package a.b;
+public class J {}
+'''
+
+[[case]]
+id = "IMP-GV-006"
+kind = "import"
+title = "evaluate a script file"
+shape = "import:evaluate+new-file"
+status = "supported"
+expect = ["app.groovy -> x.groovy"]
+[case.files]
+"app.groovy" = '''
+evaluate(new File("x.groovy"))
+'''
+"x.groovy" = '''
+def f() { 1 }
+'''
+
+[[case]]
+id = "IMP-GV-007"
+kind = "import"
+title = "loadScript a script file"
+shape = "import:loadScript+new-file"
+status = "supported"
+expect = ["app.groovy -> x.groovy"]
+[case.files]
+"app.groovy" = '''
+loadScript(new File("x.groovy"))
+'''
+"x.groovy" = '''
+def f() { 1 }
+'''
+
+[[case]]
+id = "IMP-GV-008"
+kind = "import"
+title = "runScript a script file"
+shape = "import:runScript+new-file"
+status = "supported"
+expect = ["app.groovy -> x.groovy"]
+[case.files]
+"app.groovy" = '''
+runScript(new File("x.groovy"))
+'''
+"x.groovy" = '''
+def f() { 1 }
+'''
+
+[[case]]
+id = "IMP-GV-009"
+kind = "import"
+title = "Jenkins load step"
+shape = "import:load"
+status = "supported"
+expect = ["app.groovy -> x.groovy"]
+[case.files]
+"app.groovy" = '''
+load 'x.groovy'
+'''
+"x.groovy" = '''
+def f() { 1 }
+'''
+
+[[case]]
+id = "IMP-GV-010"
+kind = "import"
+title = "Gradle apply from"
+shape = "import:apply+from"
+status = "supported"
+expect = ["build.gradle -> x.gradle"]
+[case.files]
+"build.gradle" = '''
+apply from: 'x.gradle'
+'''
+"x.gradle" = '''
+ext.v = 1
+'''
+
+[[case]]
+id = "IMP-GV-011"
+kind = "import"
+title = "import written in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.groovy" = '''
+def s = "import a.b.C"
+'''
+"a/b/C.groovy" = '''
+package a.b
+class C {}
+'''
+
+[[case]]
+id = "IMP-GV-012"
+kind = "import"
+title = "import written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.groovy" = '''
+// import a.b.C
+/* load 'x.groovy' */
+def x = 1
+'''
+"a/b/C.groovy" = '''
+package a.b
+class C {}
+'''
+"x.groovy" = '''
+def f() { 1 }
+'''
+
+[[case]]
+id = "IMP-GV-013"
+kind = "import"
+title = "name that only looks like an import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.groovy" = '''
+def imported = 1
+def loader = 2
+'''
+"a/b/C.groovy" = '''
+package a.b
+class C {}
+'''
+
+[[case]]
+id = "CALL-GV-001"
+kind = "call"
+title = "call a method of the same class"
+shape = "call:name"
+status = "supported"
+expect = ["app.groovy:main -> app.groovy:helper"]
+[case.files]
+"app.groovy" = '''
+class App {
+  def helper(x) { x }
+  def main() { helper(1) }
+}
+'''
+
+[[case]]
+id = "CALL-GV-002"
+kind = "call"
+title = "call a method of the same class through this"
+shape = "call:method+this"
+status = "supported"
+expect = ["app.groovy:main -> app.groovy:helper"]
+[case.files]
+"app.groovy" = '''
+class App {
+  def helper(x) { x }
+  def main() { this.helper(1) }
+}
+'''
+
+[[case]]
+id = "CALL-GV-003"
+kind = "call"
+title = "static call on a class of another file"
+shape = "call:method"
+status = "supported"
+expect = ["app.groovy:main -> util.groovy:help"]
+[case.files]
+"app.groovy" = '''
+class App {
+  def main() { Util.help(1) }
+}
+'''
+"util.groovy" = '''
+class Util {
+  static def help(x) { x }
+  def run(x) { x }
+}
+'''
+
+[[case]]
+id = "CALL-GV-004"
+kind = "call"
+title = "construct a class of another file"
+shape = "call:constructor"
+status = "supported"
+expect = ["app.groovy:main -> util.groovy:Util"]
+[case.files]
+"app.groovy" = '''
+class App {
+  def main() { new Util() }
+}
+'''
+"util.groovy" = '''
+class Util {
+  static def help(x) { x }
+  def run(x) { x }
+}
+'''
+
+[[case]]
+id = "CALL-GV-005"
+kind = "call"
+title = "call a method on a local built from a new"
+shape = "call:method"
+status = "supported"
+expect = ["app.groovy:main -> util.groovy:Util", "app.groovy:main -> util.groovy:run"]
+[case.files]
+"app.groovy" = '''
+class App {
+  def main() {
+    def u = new Util()
+    u.run(1)
+  }
+}
+'''
+"util.groovy" = '''
+class Util {
+  static def help(x) { x }
+  def run(x) { x }
+}
+'''
+
+[[case]]
+id = "CALL-GV-006"
+kind = "call"
+title = "call a method of another class from a closure"
+shape = "call:method+in-closure"
+status = "supported"
+expect = ["app.groovy:main -> util.groovy:help"]
+[case.files]
+"app.groovy" = '''
+class App {
+  def main(items) {
+    items.each { Util.help(it) }
+  }
+}
+'''
+"util.groovy" = '''
+class Util {
+  static def help(x) { x }
+  def run(x) { x }
+}
+'''
+
+[[case]]
+id = "CALL-GV-007"
+kind = "call"
+title = "call a script function from a closure"
+shape = "call:name+in-closure"
+status = "supported"
+expect = ["app.groovy:main -> app.groovy:helper"]
+[case.files]
+"app.groovy" = '''
+def helper(x) { x }
+def main(items) {
+  items.each { helper(it) }
+}
+'''
+
+[[case]]
+id = "CALL-GV-008"
+kind = "call"
+title = "call a script function from the script body"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.groovy:<module> -> app.groovy:helper"]
+observed = []
+[case.files]
+"app.groovy" = '''
+def helper(x) { x }
+helper(1)
+'''
+
+[[case]]
+id = "CALL-GV-009"
+kind = "call"
+title = "dotted receiver"
+shape = "call:method+dotted"
+status = "supported"
+expect = ["app.groovy:main -> util.groovy:help"]
+[case.files]
+"app.groovy" = '''
+class App {
+  def main() { pkg.Util.help(1) }
+}
+'''
+"util.groovy" = '''
+class Util {
+  static def help(x) { x }
+  def run(x) { x }
+}
+'''
+
+[[case]]
+id = "CALL-GV-010"
+kind = "call"
+title = "chained call"
+shape = "call:method+chained"
+status = "supported"
+expect = ["app.groovy:main -> util.groovy:make", "app.groovy:main -> util.groovy:run", "util.groovy:make -> util.groovy:Util"]
+[case.files]
+"app.groovy" = '''
+class App {
+  def main() { Util.make().run(1) }
+}
+'''
+"util.groovy" = '''
+class Util {
+  static def make() { new Util() }
+  def run(x) { x }
+}
+'''
+
+[[case]]
+id = "CALL-GV-011"
+kind = "call"
+title = "call across several lines"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["app.groovy:main -> app.groovy:helper"]
+[case.files]
+"app.groovy" = '''
+class App {
+  def helper(x, y) { x }
+  def main() {
+    helper(
+      1, 2)
+  }
+}
+'''
+
+[[case]]
+id = "CALL-GV-012"
+kind = "call"
+title = "call written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.groovy" = '''
+def helper(x) { x }
+def main() {
+  // helper(1)
+  1
+}
+'''
+
+[[case]]
+id = "CALL-GV-013"
+kind = "call"
+title = "call written in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.groovy" = '''
+def helper(x) { x }
+def main() {
+  def s = "helper(1)"
+  s
+}
+'''
+
+[[case]]
+id = "CALL-GV-014"
+kind = "call"
+title = "name that only looks like a call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.groovy" = '''
+def helper(x) { x }
+def main() {
+  def helper2 = 1
+  helper2
+}
+'''
+
+[[case]]
+id = "CALL-GV-015"
+kind = "call"
+title = "safe-navigation call"
+shape = "call:method"
+status = "supported"
+expect = ["app.groovy:main -> util.groovy:run"]
+[case.files]
+"app.groovy" = '''
+class App {
+  def main(u) { u?.run(1) }
+}
+'''
+"util.groovy" = '''
+class Util {
+  static def help(x) { x }
+  def run(x) { x }
+}
+'''

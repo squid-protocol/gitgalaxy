@@ -1789,3 +1789,115 @@ expect = ["app.ts:main -> helpers.ts:of", "app.ts:main -> helpers.ts:readonly"]
 [case.files]
 "app.ts" = "import { of, readonly } from './helpers';\nexport function main() {\n  return [of(1), readonly(2)];\n}\n"
 "helpers.ts" = "export function of(x: number) {\n  return x;\n}\nexport function readonly(x: any) {\n  return x;\n}\n"
+
+[[case]]
+id = "IMP-TS-037"
+kind = "import"
+title = "triple-slash reference path directive beside a static import"
+shape = "import:static+named+relative"
+status = "supported"
+expect = ["app.ts -> types.d.ts", "app.ts -> helpers.ts"]
+[case.files]
+"app.ts" = "/// <reference path=\"./types.d.ts\" />\nimport { run } from './helpers';\nexport const a = run();\n"
+"types.d.ts" = "export interface T {\n  a: number;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-038"
+kind = "import"
+title = "reference path without ./ after a license block"
+shape = "import:static+named+relative"
+status = "supported"
+expect = ["app.ts -> types.d.ts", "app.ts -> helpers.ts"]
+[case.files]
+"app.ts" = "/* license\n */\n/// <reference path='types.d.ts' />\nimport { run } from './helpers';\nexport const a = run();\n"
+"types.d.ts" = "export interface T {\n  a: number;\n}\n"
+"helpers.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-039"
+kind = "import"
+title = "new Worker(new URL)"
+shape = "new:name"
+status = "supported"
+expect = ["app.ts -> worker.ts"]
+[case.files]
+"app.ts" = "const w = new Worker(new URL('./worker', import.meta.url), { type: 'module' });\n"
+"worker.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-040"
+kind = "import"
+title = "new SharedWorker(new URL) over several lines, with a comment"
+shape = "new:name+multiline"
+status = "supported"
+expect = ["app.ts -> worker.ts"]
+[case.files]
+"app.ts" = "const w = new SharedWorker(\n  new URL(/* why */ './worker', import.meta.url)\n);\n"
+"worker.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-041"
+kind = "import"
+title = "importScripts in a worker"
+shape = "call:name"
+status = "supported"
+expect = ["app.ts -> worker.ts"]
+[case.files]
+"app.ts" = "importScripts('./worker');\n"
+"worker.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-042"
+kind = "import"
+title = "self.importScripts"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts -> worker.ts"]
+[case.files]
+"app.ts" = "self.importScripts('./worker');\n"
+"worker.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-043"
+kind = "import"
+title = "new URL asset reference with no worker"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "const u = new URL('./worker', import.meta.url);\n"
+"worker.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-044"
+kind = "import"
+title = "new Worker(new URL) against a base that is not import.meta.url"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "const w = new Worker(new URL('./worker', base));\n"
+"worker.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-045"
+kind = "import"
+title = "user member importScripts"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "loader.importScripts('./worker');\n"
+"worker.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-046"
+kind = "import"
+title = "new Worker(new URL) inside a string"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "const s = \"new Worker(new URL('./worker', import.meta.url))\";\n"
+"worker.ts" = "export function run() {\n  return 1;\n}\n"

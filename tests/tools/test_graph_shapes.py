@@ -1539,7 +1539,172 @@ def test_r_quoted_code_and_text_that_only_looks_like_a_call_has_no_shape():
     assert _r_keys(source) == ["call:name", "call:name"]
 
 
+def _groovy_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.groovy_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_groovy_import_forms_have_their_own_shapes():
+    source = (
+        b"import a.B\nimport static a.C.d\nimport a.E as F\nimport static a.G.h as i\n"
+        b'evaluate(new File("j.groovy"))\nloadScript(new File("k.groovy"))\nrunScript(new File("l.groovy"))\n'
+        b"load 'm.groovy'\napply from: 'n.gradle'\nimport a.o.*\n"
+    )
+    assert [k for k in _groovy_keys(source) if k.startswith("import:")] == [
+        "import:import",
+        "import:import+static",
+        "import:import+as",
+        "import:import+as+static",
+        "import:evaluate+new-file",
+        "import:loadScript+new-file",
+        "import:runScript+new-file",
+        "import:load",
+        "import:apply+from",
+        "import:import+star",
+    ]
+
+
+def test_groovy_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"class K {\n  def f(x) {\n    a(1)\n    this.b(2)\n    P.q.c(3)\n    d(1).e(2)\n    new G(4)\n"
+        b"    x.each { h(it) }\n    y.each { P.i(it) }\n    j(\n      5)\n  }\n}\n"
+    )
+    assert _groovy_keys(source) == [
+        "call:name",
+        "call:method+this",
+        "call:method+dotted",
+        "call:name",
+        "call:method+chained",
+        "call:constructor",
+        "call:name+in-closure",
+        "call:method+in-closure",
+        "call:name+multiline",
+    ]
+
+
+def test_groovy_declarations_keywords_and_text_that_only_looks_like_a_call_have_no_shape():
+    source = (
+        b"class K {\n  K() { this(1) }\n  def f(x) { if (x) { return 1 } }\n  String g() { 2 }\n"
+        b'  static void h() { }\n}\n// i(1)\ndef s = "j(2)"\ndef k = 1\n'
+    )
+    assert _groovy_keys(source) == []
+
+
+def test_groovy_load_words_that_load_nothing_have_no_import_shape():
+    source = b"def load = 1\nx.load('a.groovy')\nevaluate(\"b\")\nimportant()\n// import a.B\n"
+    assert [k for k in _groovy_keys(source) if k.startswith("import:")] == []
+
+
+def _matlab_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.matlab_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_matlab_import_forms_have_their_own_shapes():
+    source = (
+        b"import a.B\nimport a.b.*\nimport c.D e.F\nimport g.H; import i.J\n"
+        b"function f()\n  import k.L\n  import m.N o.*\nend\n"
+    )
+    assert _matlab_keys(source) == [
+        "import:import",
+        "import:import+star",
+        "import:import+multi",
+        "import:import",
+        "import:import",
+        "import:import+in-function",
+        "import:import+in-function+multi+star",
+    ]
+
+
+def test_matlab_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"function f(o)\n  a(1);\n  o.b(2);\n  p.q.c(3);\n  d(1).e(2);\n  g = @(t) h(t);\n"
+        b"  j(1, ...\n    2);\n  obj = obj@K(4);\nend\n"
+    )
+    assert _matlab_keys(source) == [
+        "call:name",
+        "call:method",
+        "call:method+dotted",
+        "call:name",
+        "call:method+chained",
+        "call:name+in-lambda",
+        "call:name+multiline",
+        "call:superclass",
+    ]
+
+
+def test_matlab_indexes_commands_and_text_that_only_looks_like_a_call_have_no_shape():
+    source = (
+        b"function f(c, s)\n  v = c{1};\n  w = c{1}(2);\n  x = s.(c)(3);\n  hold on\n  disp hello\n  k = o.run;\n"
+        b"  % i(1)\n  t = 'j(2)';\nend\n"
+    )
+    assert _matlab_keys(source) == []
+
+
+def test_matlab_an_import_command_with_no_operand_and_other_commands_have_no_import_shape():
+    source = b"import\nhold on\nimportant = 1;\nx = 'import a.B';\n% import c.D\n"
+    assert [k for k in _matlab_keys(source) if k.startswith("import:")] == []
+
+
+def _crystal_keys(source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(miner.crystal_shapes(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_crystal_import_forms_have_their_own_shapes():
+    source = (
+        b'require "a"\nrequire "./b"\nrequire "./c/*"\nrequire "./d/**"\n'
+        b"class K\n  include M\n  extend N::O\n  include P(Int32)\nend\n"
+    )
+    assert _crystal_keys(source) == [
+        "import:require",
+        "import:require+relative",
+        "import:require+relative+star",
+        "import:require+relative+star",
+        "import:include",
+        "import:extend+scoped",
+        "import:include+generic",
+    ]
+
+
+def test_crystal_call_heads_and_the_places_that_hold_them():
+    source = (
+        b"class K\n  def f(x)\n    a(1)\n    self.b(2)\n    P.c(3)\n    P::Q.d(4)\n    P.new(5)\n    @i.e(6)\n"
+        b"    x.each { |y| g(y) }\n    x.h\n    j(\n      1)\n    k 2\n  end\n  def m(a = n())\n  end\nend\n"
+    )
+    assert _crystal_keys(source) == [
+        "call:name",
+        "call:self",
+        "call:constant",
+        "call:constant+scoped",
+        "call:new",
+        "call:ivar",
+        "call:method+no-parens",
+        "call:name+in-block",
+        "call:method+no-parens",
+        "call:name+multiline",
+        "call:name",
+        "call:name+in-default",
+    ]
+
+
+def test_crystal_declarations_and_text_that_only_looks_like_a_call_have_no_shape():
+    source = (
+        b'class K\n  getter x : Int32\n  def initialize(@x)\n  end\nend\n# a(1)\ns = "b(2)"\n'
+        b"lib L\n  fun c : Int32\nend\n"
+    )
+    assert _crystal_keys(source) == []
+
+
+def test_crystal_load_words_that_load_nothing_have_no_import_shape():
+    source = b'requirement = 1\nx.require("a")\nrequire_it "b"\n# require "c"\ns = "require \\"d\\""\nrequire "#{e}"\n'
+    assert [k for k in _crystal_keys(source) if k.startswith("import:")] == []
+
+
 CALL_FIXTURES = {
+    "matlab": b"function f(o)\n  a(1);\n  o.b(2);\n  p.q.c(3);\n  d(1).e(2);\n  g = @(t) h(t);\n  j(1, ...\n    2);\nend\n",
+    "crystal": b"class K\n  def f(x)\n    a(1)\n    self.b(2)\n    P.c(3)\n    P.new(4)\n    x.each { |y| g(y) }\n    h(\n      5)\n  end\nend\n",
+    "groovy": b"class K {\n  def f() {\n    a(1)\n    this.b(2)\n    P.c(3)\n    new D(4)\n    x.each { e(it) }\n    g(\n      5)\n  }\n}\n",
     "r": b"f <- function() {\n  a(1)\n  B::c(2)\n  x$d(3)\n  y |> e()\n  library(g)\n  h(\n    4)\n}\n",
     "fsharp": b"let f () =\n  a 1 2\n  B.c 2\n  3 |> d\n  new E(1)\n  g\n    4\n",
     "ocaml": b"let f () =\n  a 1;\n  B.c 2;\n  3 |> d;\n  e ~x:1 2;\n  g\n    4\n",
@@ -1658,6 +1823,16 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "matlab": b"import a.B\nimport a.b.*\nimport c.D e.F\nimport l.M; import n.O\nimport P\nfunction f()\n  import g.H\n  import q.R s.*\nend\nimportant = 1;\n% import i.J\n",
+    "crystal": (
+        b'require "a"\nrequire "./b"\nrequire "./c/*"\nrequire "./d/**"\nrequire "e/f"\n# require "g"\ns = "require \\"h\\""\n'
+        b"class K\n  include M\n  extend N::O\n  include P(Int32)\n  extend Q\n  def requirement\n  end\nend\n"
+    ),
+    "groovy": (
+        b'import a.B\nimport static a.C.d\nimport a.E as F\n// import a.G\ndef s = "import a.H"\n'
+        b'evaluate(new File("j.groovy"))\nloadScript(new File("k.groovy"))\nrunScript(new File("l.groovy"))\n'
+        b"load 'm.groovy'\napply from: 'n.gradle'\ndef important = 1\nimport a.o.*\n"
+    ),
     "r": (
         b'library(a)\nlibrary("b")\nbase::require(c)\nrequireNamespace("d")\nloadNamespace("e")\n'
         b'source("f.R")\nlibrary(g, character.only = TRUE)\nsource("h.R", local = TRUE)\n'
@@ -1919,6 +2094,9 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "using/using_statement",
             "a `using` statement or declaration disposes a resource, loads no file",
         ),
+        ("matlab", b"import\n", "import/command", "no operand: no class or package is named"),
+        ("crystal", b"require = 1\n", "require/ERROR", "`require` is a name here, not a statement"),
+        ("groovy", b"def load = 1\n", "load/unit", "`load` loads a file only as a statement with a literal path"),
         ("r", b"library <- 1\n", "library/binary_operator", "`library` is named, not called"),
         ("r", b"f(source = 2)\n", "source/argument", "`source` is named, not called"),
         ("r", b"x$require\n", "require/extract_operator", "`require` is named, not called"),
@@ -2015,6 +2193,9 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("matlab", b"% import a.B\ns = 'import c.D';\nimporter = 1;\nimport_all(1);\nx = @import;\n"),
+        ("crystal", b'# require "a"\ns = "require \\"b\\""\nrequirement = 1\n'),
+        ("groovy", b"// import a.B\ns = \"load 'b.groovy'\"\nimporter = 1\n"),
         ("r", b'# library(a)\ns <- "source(b)"\nopened <- 1\n'),
         ("fsharp", b'// open A\n(* open B *)\nlet s = "open C"\nlet opened = 1\n'),
         ("ocaml", b'(* open A *)\nlet s = "include B"\nlet o = {|open C|}\nlet opened = 1\n'),

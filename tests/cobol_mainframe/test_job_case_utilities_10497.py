@@ -67,11 +67,12 @@ def test_the_reproc_deck_is_the_control_member_statement():
 
 
 def test_prtcatbl_edit_mask_is_modelled():
-    # app/jcl/PRTCATBL.jcl: #10590 models the OUTREC ZD EDIT=(T..) pattern, so it is no longer refused (#10564)
+    # app/jcl/PRTCATBL.jcl: #10564 models the ZD EDIT=(T..) OUTREC pattern (proof: test_dfsort_outrec_edit_10564.py)
     symnames = "TRANCAT-ACCT-ID,1,11,ZD\nTRANCAT-TYPE-CD,12,2,CH\nTRANCAT-CD,14,4,ZD\nTRAN-CAT-BAL,18,11,ZD\n"
     sysin = (
         " SORT FIELDS=(TRANCAT-ACCT-ID,A,TRANCAT-TYPE-CD,A,TRANCAT-CD,A)\n"
         " OUTREC FIELDS=(TRANCAT-ACCT-ID,X,TRANCAT-TYPE-CD,X,TRANCAT-CD,X,\n"
         "   TRAN-CAT-BAL,EDIT=(TTTTTTTTT.TT),9X)\n"
     )
-    assert dfsort.parse(sysin, symnames) is not None
+    ctl = dfsort.parse(sysin, symnames)
+    assert ctl.rebuilt and ctl.built_len(0) == 11 + 2 + 4 + 12 + 9 + 3

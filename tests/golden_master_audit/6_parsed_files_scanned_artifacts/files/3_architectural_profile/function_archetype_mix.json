@@ -15239,10 +15239,10 @@
     },
     "typescript/fp-ts": {
       "typescript/fp-ts/Either.ts": {
-        "Callbacks & Closures": 4,
+        "Callbacks & Closures": 2,
         "Compute Cores": 9,
         "Defensive Guards": 1,
-        "Generic / Templated Code": 48
+        "Generic / Templated Code": 50
       },
       "typescript/fp-ts/HKT.ts": {},
       "typescript/fp-ts/TaskEither.ts": {

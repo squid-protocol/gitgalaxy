@@ -3923,6 +3923,178 @@ def elixir_shapes(source: bytes) -> list[Shape]:
     return shapes
 
 
+# ------------------------------------------------------------------------------------------------ erlang
+
+_ERL_LOADS = {
+    "pp_include": "include",
+    "pp_include_lib": "include_lib",
+    "import_attribute": "import",
+    "behaviour_attribute": "behaviour",
+}
+_ERL_HEAD_WORDS = frozenset({"include", "include_lib", "import", "behaviour", "behavior"})
+# Forms that write call-shaped text which never runs: types, name/arity lists, attribute terms, preprocessor tests.
+_ERL_NOT_CODE = frozenset(
+    {
+        "spec",
+        "callback",
+        "type_alias",
+        "opaque",
+        "nominal",
+        "field_type",
+        "export_attribute",
+        "export_type_attribute",
+        "compile_options_attribute",
+        "wild_attribute",
+        "pp_if",
+        "pp_elif",
+    }
+)
+_ERL_CONTEXTS = {
+    "anonymous_fun": "in-fun",
+    "guard": "in-guard",
+    "pp_define": "in-macro-definition",
+    "macro_call_args": "in-macro-argument",
+    "list_comprehension": "in-comprehension",
+    "binary_comprehension": "in-comprehension",
+    "map_comprehension": "in-comprehension",
+    "record_decl": "in-record-default",
+}
+_ERL_SPAWNS = frozenset({"spawn", "spawn_link", "spawn_monitor", "spawn_opt"})
+_ERL_APPLIES = frozenset({"apply", "apply_after", "apply_interval", "apply_repeatedly"})
+
+
+def _erl_conditional_forms(root: Any) -> set[tuple[int, int]]:
+    """Spans of the top-level forms between an `-ifdef` / `-ifndef` / `-if` and its `-endif`. The grammar keeps
+    them siblings of the directives, so nesting is counted in source order."""
+    depth = 0
+    inside: set[tuple[int, int]] = set()
+    for form in root.named_children:
+        if form.type in ("pp_ifdef", "pp_ifndef", "pp_if"):
+            depth += 1
+        elif form.type == "pp_endif":
+            depth = max(depth - 1, 0)
+        elif depth:
+            inside.add(_span(form))
+    return inside
+
+
+def _erl_mfa(node: Any, name: str) -> str:
+    """'apply' or 'spawn-mfa' when a call names its target as module, function, arguments, else ''."""
+    if name not in _ERL_SPAWNS and name not in _ERL_APPLIES:
+        return ""
+    args = node.child_by_field_name("args")
+    values = args.named_children if args is not None else []
+    if name == "spawn_opt":
+        values = values[:-1]  # the options come after the argument list
+    if len(values) < 3:
+        return ""
+    module, function, arguments = values[-3:]
+    named = module.type in ("atom", "var", "macro_call_expr") and function.type in ("atom", "var")
+    if not named or arguments.type not in ("list", "var"):
+        return ""
+    return "spawn-mfa" if name in _ERL_SPAWNS else "apply"
+
+
+def _erl_module_head(module: Any) -> str:
+    if module.type == "atom":
+        return "remote"
+    if module.type == "var":
+        return "variable-module"
+    if module.type == "macro_call_expr":
+        return "self-module" if _text(module) == "?MODULE" else "macro-module"
+    return "expression-module"
+
+
+def _erl_call(node: Any, ancestors: list[Any]) -> tuple[str, str, set[str]] | None:
+    """(shape head, callee name, features) of a node that calls or names a function, else None."""
+    parent = ancestors[-1] if ancestors else None
+    if node.type == "remote":
+        target = node.child_by_field_name("fun")
+        qualifier = node.child_by_field_name("module")
+        module = qualifier.child_by_field_name("module") if qualifier is not None else None
+        if target is None or module is None or target.type not in ("call", "macro_call_expr"):
+            return None  # `m:f` with no arguments calls nothing
+        head = _erl_module_head(module)
+        if target.type == "macro_call_expr":
+            return head, _text(target.child_by_field_name("name")), {"macro-function"}
+        callee = target.child_by_field_name("expr")
+        name = _text(callee)
+        features = {"variable-function"} if callee.type == "var" else set()
+        mfa = _erl_mfa(target, name)
+        return (mfa, name, {"qualified"}) if mfa else (head, name, features)
+    if parent is not None and parent.type == "remote":
+        return None  # the module or function half of a qualified call, reported as the whole
+    if node.type == "call":
+        callee = node.child_by_field_name("expr")
+        if callee.type == "var":
+            return "variable", _text(callee), set()
+        if callee.type != "atom":
+            return "expression", _text(callee), set()
+        return _erl_mfa(node, _text(callee)) or "local", _text(callee), set()
+    if node.type == "macro_call_expr":
+        if node.child_by_field_name("args") is None:
+            return None  # `?NAME`: a constant, not a call
+        if parent is not None and parent.type == "function_clause" and parent.child_by_field_name("name") == node:
+            return None  # a clause head
+        return "macro", _text(node.child_by_field_name("name")), set()
+    if node.type == "internal_fun":
+        function = node.child_by_field_name("fun")
+        return "fun-ref", _text(function), set()
+    if node.type == "external_fun":
+        qualifier = node.child_by_field_name("module")
+        module = qualifier.child_by_field_name("name") if qualifier is not None else None
+        function = node.child_by_field_name("fun")
+        if module is None:
+            return None
+        features = {"variable-function"} if function.type == "var" else set()
+        if _erl_module_head(module) != "remote":
+            features.add(_erl_module_head(module))
+        return "external-fun-ref", _text(function), features
+    return None
+
+
+def _erl_contexts(node: Any, ancestors: list[Any]) -> set[str]:
+    contexts = {_ERL_CONTEXTS[a.type] for a in ancestors if a.type in _ERL_CONTEXTS}
+    if node.start_point[0] != node.end_point[0]:
+        contexts.add("multiline")
+    return contexts
+
+
+def erlang_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "erlang")
+    lines = source.decode("utf-8", "replace").split("\n")
+    conditional = _erl_conditional_forms(root)
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if any(a.type in _ERL_NOT_CODE for a in ancestors):
+            continue
+        line = node.start_point[0] + 1
+        if node.type in _ERL_LOADS:
+            head = _ERL_LOADS[node.type]
+            operand = node.child_by_field_name({"import": "module", "behaviour": "name"}.get(head, "file"))
+            if operand is None:
+                continue
+            if head == "behaviour" and any(c.type == "behavior" for c in node.children):
+                head = "behavior"
+            features = {"in-conditional"} if _span(node) in conditional else set()
+            if operand.type == "macro_call_expr":
+                features.add("macro-operand")
+            if node.start_point[0] != node.end_point[0]:
+                features.add("multiline")
+            shapes.append(Shape(_key("import", head, features), import_shape(_text(operand)), line, anchor=_span(node)))
+            continue
+        found = _erl_call(node, ancestors)
+        if found is None:
+            continue
+        head, name, features = found
+        key = _key("call", head, features | _erl_contexts(node, ancestors))
+        shapes.append(Shape(key, shape_family(lines[line - 1], name), line, _span(node)))
+    return shapes
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -3955,6 +4127,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "apex": ((".cls", ".trigger"), apex_shapes),
     "haskell": ((".hs", ".lhs", ".hsc"), haskell_shapes),
     "elixir": ((".ex", ".exs"), elixir_shapes),
+    "erlang": ((".erl", ".hrl", ".escript"), erlang_shapes),
 }
 
 
@@ -4093,6 +4266,7 @@ _HEAD_WORDS = {
     "haskell": frozenset({"import"}),  # `@` is an as-pattern or a type argument, never a decorator
     "scheme": frozenset({"import", "use-modules", "define-module", "require", *_SCM_LOADS}),
     "elixir": _EX_LOADS,  # `@` is a module attribute, never a decorator
+    "erlang": _ERL_HEAD_WORDS,  # the anonymous keyword leaf: an atom so spelled is named
 }
 # words that are a name, not a keyword: they head an import only as the thing called
 _CALLED_WORDS = frozenset({"__import__", "import_module", "require"}) | _RB_LOADS | _RB_MIXINS | _LUA_LOADS
@@ -4356,7 +4530,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return "a `using` statement or declaration disposes a resource, loads no file"
     if lang == "scheme":
         return _scheme_reason(word, node, ancestors)
-    if lang in ("php", "c", "cpp", "csharp", "objective-c") or word not in _CALLED_WORDS:
+    if lang in ("php", "c", "cpp", "csharp", "objective-c", "erlang") or word not in _CALLED_WORDS:
         return "UNSEEN"  # a PHP include is a keyword, never a call
     call = _call_of(node, ancestors)
     if call is None:
@@ -4393,7 +4567,7 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
             anchors = free["decorator" if word == "@" else "import"]
             # a name that is not called heads nothing: it must not take the anchor of the statement around it
             heads = (
-                lang in ("php", "scheme", "perl", "tcl", "fortran")  # `include` is a Ruby mixin word too
+                lang in ("php", "scheme", "perl", "tcl", "fortran", "erlang")  # `include` is a Ruby mixin word too
                 or word not in _CALLED_WORDS
                 or _call_of(node, ancestors) is not None
                 # Elixir names the callee `target`

@@ -783,3 +783,98 @@ def test_a_method_in_a_reopening_file_is_reached():
 def test_one_module_s_class_and_a_top_level_caller_are_unchanged():
     assert _send("Widget.build", alpha="module Alpha\nend\n") == {"z/b.rb:build"}
     assert _from("def go\n  Widget.build\nend\n", alpha=_scoped("Alpha"), beta=_scoped("Beta")) == {"z/b.rb:build"}
+
+
+TOP = "class Widget\n  def initialize\n    @a = 0\n  end\n\n  def self.build\n    1\n  end\n\n  def hello\n    2\n  end\nend\n"
+FORMS = [
+    ("Widget.new", "initialize"),
+    ("Widget.build", "build"),
+    ("Widget::build", "build"),
+    ("g = Widget.new\n      g.hello", "hello"),
+    ("Widget.new.hello", "hello"),
+]
+FORM_IDS = ["new", "constant", "colons", "local", "chained"]
+
+
+def _find(app: str, lang: str = "ruby", top: str = TOP, **more: str) -> set[str]:
+    """`go`'s targets with `Alpha::Widget` (a/a), `Beta::Widget` (z/b) and the top-level `Widget` (q/top)."""
+    ext = {"ruby": "rb", "crystal": "cr"}[lang]
+    files = {"z/app": app, "a/a": _scoped("Alpha"), "z/b": _scoped("Beta"), **({"q/top": top} if top else {}), **more}
+    return {t for c, t in _edges({f"{p}.{ext}": code for p, code in files.items()}, lang) if c == "go"}
+
+
+def _singleton(call: str, kind: str = "class") -> str:
+    # `def` indented inside the block: at the block's own indent the slicer gives the method to the class instead.
+    return f"module Alpha\n  {kind} User\n    class << self\n      def go\n        {call}\n      end\n    end\n  end\nend\n"
+
+
+@pytest.mark.parametrize("kind", ["class", "module"])
+@pytest.mark.parametrize("call, name", FORMS, ids=FORM_IDS)
+def test_a_singleton_class_body_looks_up_from_the_class_it_opens(kind, call, name):
+    found = _find(_singleton(call, kind), top="")
+    assert f"a/a.rb:{name}" in found and not any(t.startswith("z/") for t in found)
+
+
+def test_each_singleton_class_body_in_a_file_keeps_its_own_scope():
+    other = _singleton("Widget.build").replace("Alpha", "Beta").replace("def go", "def other")
+    files = {"z/app.rb": _singleton("Widget.build") + other, "a/a.rb": _scoped("Alpha"), "z/b.rb": _scoped("Beta")}
+    assert _edges(files) == {("go", "a/a.rb:build"), ("other", "z/b.rb:build")}
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+@pytest.mark.parametrize("head", ["class User < Alpha\n", "class User\n  include Alpha\n"], ids=["super", "include"])
+@pytest.mark.parametrize("call, name", FORMS, ids=FORM_IDS)
+def test_an_ancestor_s_class_comes_before_the_top_level_one(lang, ext, head, call, name):
+    found = _find(_go(call, head=head, tail="end\n"), lang)
+    assert f"a/a.{ext}:{name}" in found and all(t.startswith("a/") for t in found)
+
+
+def test_a_mixin_of_a_mixin_is_searched():
+    mixin = "module Helpers\n  include Alpha\nend\n"
+    app = _go("Widget.build", head="class User\n  include Helpers\n", tail="end\n")
+    assert _find(app, **{"m/helpers": mixin}) == {"a/a.rb:build"}
+
+
+def test_the_enclosing_module_comes_before_an_ancestor_in_ruby():
+    app = _go("Widget.build", head="module Beta\n  class User < Alpha\n")
+    assert _find(app) == {"z/b.rb:build"}
+
+
+@pytest.mark.parametrize("lang, ext", [("ruby", "rb"), ("crystal", "cr")])
+@pytest.mark.parametrize("head, tail", [("", ""), ("module Gamma\n  class User\n", "  end\nend\n")])
+@pytest.mark.parametrize("call, name", FORMS, ids=FORM_IDS)
+def test_a_name_no_scope_declares_is_the_top_level_class(lang, ext, head, tail, call, name):
+    found = _find(_go(call, head=head, tail=tail), lang)
+    assert f"q/top.{ext}:{name}" in found and all(t.startswith("q/") for t in found)
+
+
+def test_a_singleton_class_body_does_not_search_the_superclass():
+    app = _singleton("Widget.build").replace("class User", "class User < Beta").replace("Alpha", "Gamma")
+    assert _find(app) == {"q/top.rb:build"}
+
+
+def test_an_ancestor_two_paths_share_picks_none():
+    twice = _nested("Base").replace("module Base", "module Other::Base")
+    mine = _nested("Base")
+    app = _go("Widget.build", head="class User < Base\n", tail="end\n")
+    assert not _find(app, **{"m/base": mine, "m/other": twice})
+
+
+def test_a_caller_name_two_classes_share_does_not_borrow_ancestors():
+    other = "module Other\n  class User < Beta\n  end\nend\n"
+    app = _go("Widget.build", head="module Gamma\n  class User\n")
+    assert not _find(app, **{"m/other": other})
+
+
+def test_the_singleton_scope_survives_a_delta_scan(tmp_path):
+    app = _singleton("Widget.new")
+    parsed = _parse({"z/app.rb": app, "a/a.rb": ALPHA, "z/b.rb": BETA})
+    sites, stats = resolve_calls(parsed)
+    want = {("go", "a/a.rb")}
+    assert {(s["src_name"], s["dst_path"]) for s in sites if s["dst_name"]} == want
+    session = {"target": "R", "git_audit": {"commit_hash": "c10123c", "latest_commit_date": "2026-12-08T00:00:00Z"}}
+    db = str(tmp_path / "s.db")
+    RecordKeeper().record_mission(parsed, [], {}, session, db, fcall_sites=sites, call_resolution=stats)
+    cache = StateRehydrator(db).load_state("R")["ram_cache"]
+    sites, _ = resolve_calls([{**node, "path": path, "lang_id": "ruby"} for path, node in cache.items()])
+    assert {(s["src_name"], s["dst_path"]) for s in sites if s["dst_name"]} == want

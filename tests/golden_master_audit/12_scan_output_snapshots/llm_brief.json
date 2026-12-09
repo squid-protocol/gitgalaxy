@@ -1249,7 +1249,7 @@
     "  * Top Architectural Signatures: Structural Keywords (return/def/void/export) (structural_boundaries: 8), State Mutation (state_mutation: 5), Variable Declarations (core_var_decl: 5), UPPER_CASE Names (design_upper_case: 5)",
     "- `cobol/che-che4z_nist_ccvs85/NC1364.2.cbl` (COBOL) | Magnitude: 369.66 | Delta: **0.003** (centroid distance) | Secondary Pull: `file_cluster_12`",
     "  * Top Architectural Signatures: Space Indentation (indent_spaces: 433), State Mutation (state_mutation: 128), Structural Keywords (return/def/void/export) (structural_boundaries: 73), Function Declarations (func_start: 50)",
-    "- `groovy/godot_android_gradle/java_lib_build.gradle` (GROOVY) | Magnitude: 41.66 | Delta: **0.019** (centroid distance) | Secondary Pull: `file_cluster_12`",
+    "- `groovy/godot_android_gradle/java_lib_build.gradle` (GROOVY) | Magnitude: 41.66 | Delta: **0.022** (centroid distance) | Secondary Pull: `file_cluster_12`",
     "  * Top Architectural Signatures: Space Indentation (indent_spaces: 133), Variable Declarations (core_var_decl: 28), camelCase Names (design_camel_case: 23), State Mutation (state_mutation: 20)",
     "- `c/cpython/Makefile.pre.in` (MAKEFILE) | Magnitude: 641.0 | Delta: **0.027** (centroid distance) | Secondary Pull: `file_cluster_12`",
     "  * Top Architectural Signatures: Tab Indentation (indent_tabs: 1886), Structural Keywords (return/def/void/export) (structural_boundaries: 336), Variable Declarations (core_var_decl: 328), UPPER_CASE Names (design_upper_case: 268)",

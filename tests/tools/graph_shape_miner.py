@@ -5089,6 +5089,73 @@ def _mat_reason(node: Any, ancestors: list[Any]) -> str:
     return "no operand: no class or package is named"
 
 
+# ------------------------------------------------------------------------------------------------ ada
+
+_ADA_LOADS = frozenset({"with"})  # `use` opens a package already named by a `with`: the engine reads only `with`
+_ADA_CALLS = frozenset({"procedure_call_statement", "function_call"})
+
+
+def _ada_names(node: Any) -> list[Any]:
+    """The unit names of a `with` clause: identifiers and dotted names, no punctuation."""
+    return [c for c in node.named_children if c.type in ("identifier", "selected_component")]
+
+
+def _ada_callee(node: Any) -> Any | None:
+    """The name a call is made on, or None when the callee is no plain or dotted name."""
+    first = node.named_children[0] if node.named_children else None
+    return first if first is not None and first.type in ("identifier", "selected_component") else None
+
+
+def ada_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "ada")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, _ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "with_clause":
+            names = _ada_names(node)
+            if not names:
+                continue
+            features = {c.type for c in node.children if not c.is_named} & {"limited", "private"}
+            if len(names) > 1:
+                features.add("multi")
+            if names[0].type == "selected_component":
+                features.add("dotted")
+            shapes.append(Shape(_key("import", "with", features), import_shape(_text(names[0])), line, anchor=_span(node)))
+        elif node.type in _ADA_CALLS:
+            callee = _ada_callee(node)
+            if callee is None:
+                continue
+            features = set()
+            if node.type == "procedure_call_statement":
+                features.add("statement")
+                if not any(c.type == "actual_parameter_part" for c in node.named_children):
+                    features.add("no-parens")
+            if node.start_point[0] != node.end_point[0]:
+                features.add("multiline")
+            if callee.type == "selected_component":
+                head, name = "qualified", _text(callee.named_children[-1])
+            else:
+                head, name = "name", _text(callee)
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return shapes
+
+
+def _ada_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why an Ada `with` heads no import, or UNSEEN."""
+    parent = ancestors[-1]
+    if parent.type == "with_clause":
+        return "UNSEEN" if _ada_names(parent) else "no unit is named"
+    if parent.type == "aspect_specification":
+        return "an aspect specification: no unit is loaded"
+    if parent.type == "record_extension_part":
+        return "a type extension: no unit is loaded"
+    return "a generic formal or other `with` form: no unit is loaded"
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -5129,6 +5196,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "groovy": ((".groovy", ".gradle"), groovy_shapes),
     "crystal": ((".cr",), crystal_shapes),
     "matlab": ((".m",), matlab_shapes),
+    "ada": ((".adb", ".ads", ".ada"), ada_shapes),
 }
 
 
@@ -5272,6 +5340,7 @@ _HEAD_WORDS = {
     "fsharp": _FS_HEAD_WORDS,  # the anonymous `open` leaf
     "r": _R_LOADS,  # `@` is a slot access, never a decorator
     "groovy": _GV_LOADS,  # `@Annotation` is no import
+    "ada": _ADA_LOADS,  # `@` is no Ada token
     "matlab": _MAT_LOADS,  # `@` is a function handle, never a decorator
     "crystal": _CR_LOADS,  # `@[Annotation]` is metadata, never a decorator here
     "ocaml": _ML_HEAD_WORDS,  # the anonymous keyword leaf; `@`, `[@` are attributes, never decorators here
@@ -5315,6 +5384,10 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
                 found.append((node.type, node, ancestors))
             continue
         if lang == "haskell":  # the keyword leaf only: the declaration node has the same type name
+            if not node.is_named and node.type in words:
+                found.append((node.type, node, ancestors))
+            continue
+        if lang == "ada":  # the keyword leaf only: `with` also heads an aspect, a type extension and a generic formal
             if not node.is_named and node.type in words:
                 found.append((node.type, node, ancestors))
             continue
@@ -5532,6 +5605,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _r_reason(word, node, ancestors)
     if lang == "groovy":
         return _gv_reason(word, node, ancestors)
+    if lang == "ada":
+        return _ada_reason(word, node, ancestors)
     if lang == "matlab":
         return _mat_reason(node, ancestors)
     if lang == "crystal":

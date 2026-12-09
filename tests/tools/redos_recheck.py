@@ -7,6 +7,7 @@ in ci/recheck/, nothing vendored) for the worst-case complexity of each *changed
     npm ci --ignore-scripts --prefix ci/recheck
     python tests/tools/redos_recheck.py --base origin/main     # the patterns this branch changed
     python tests/tools/redos_recheck.py --all                  # every current pattern, report only (calibration)
+    python tests/tools/redos_recheck.py --sweep                # every current pattern, fail on one the baseline lacks
 
 Patterns are collected at the merge-base and in the working tree: every compiled (or lazy) pattern held by the
 language_standards package and by changed modules, string values directly under a `rules` dict, and literal patterns of
@@ -17,6 +18,14 @@ A `re.<function>(...)` pattern that is not a literal is built from the source wh
 string constants (own or imported), `+`, f-strings, `sep.join(...)` of a constant sequence (or of `sorted(...)`), and a
 local assigned once. `re.escape(x)` of an unknown `x` (alone or joined) is the stand-in word NAME: one real value of it,
 so such a pattern is judged like any other.
+
+The sweep (#10127) covers what a change run cannot: a pattern nobody touched. `--sweep` judges every current pattern
+as a new one (nothing to be "no worse than") and fails on an exact failing verdict that tests/redos_recheck_baseline.json
+does not list, keyed by (flags, source) so a moved pattern is the same entry. It is a two-way ratchet: a listed pattern
+that no longer fails (safe, advisory or gone) also fails, so the baseline only shrinks (`--write-baseline` regenerates
+it). It fails too when more than 2% of the patterns went over the time budget (a partial sweep is not a pass); it runs
+up to 4 node processes in parallel. It runs weekly from .github/workflows/redos-recheck-sweep.yml; a failure opens a
+`ci-red-main` issue through main-watch.
 
 OUT OF CONTRACT, with the reason:
 - A pattern built from a parameter, a config subscript, an attribute of `self`, a function call, a name bound more than
@@ -60,9 +69,11 @@ import tempfile
 import types
 from collections import Counter
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+BASELINE = REPO_ROOT / "tests" / "redos_recheck_baseline.json"
 PACKAGE = "gitgalaxy"
 REGISTRY = "gitgalaxy.standards.language_standards"
 RECHECK_DIR = REPO_ROOT / "ci" / "recheck"
@@ -80,6 +91,9 @@ SEARCH_FLAG_ARG = {
 }
 PER_PATTERN_MS = 10_000
 BUDGET_S = 600
+JOBS = 1  # node processes; --sweep raises it with --jobs
+SWEEP_BUDGET_S = 3000
+SWEEP_MAX_OVER_BUDGET = 0.02  # a sweep that left more of the registry unread than this is not a pass
 CONFIRM_SLOW_S, CONFIRM_TIMEOUT_S = 0.5, 10
 FAIL_RANK = 3  # polynomial degree; exponential ranks above any degree
 EXPONENTIAL = 1000
@@ -593,10 +607,7 @@ _CONFIRM = (
 )
 
 
-def run_recheck(items: list[dict]) -> list[dict]:
-    package = RECHECK_DIR / "node_modules" / "recheck"
-    if not package.is_dir():
-        raise AnalyserError("recheck is not installed: npm ci --ignore-scripts --prefix ci/recheck")
+def _run_shard(package: Path, items: list[dict]) -> list[dict]:
     try:
         proc = subprocess.run(
             ["node", "-e", _NODE, str(package), str(PER_PATTERN_MS), str(BUDGET_S * 1000)],
@@ -613,6 +624,22 @@ def run_recheck(items: list[dict]) -> list[dict]:
         raise AnalyserError(f"recheck runner failed: {proc.stderr[-2000:]}")
     # split("\n"), not splitlines(): JSON.stringify leaves U+2028 and U+0085 raw inside a string.
     return [json.loads(line) for line in proc.stdout.split("\n") if line]
+
+
+def run_recheck(items: list[dict]) -> list[dict]:
+    """One verdict per item, in order. JOBS > 1 deals the items round-robin to that many node processes."""
+    package = RECHECK_DIR / "node_modules" / "recheck"
+    if not package.is_dir():
+        raise AnalyserError("recheck is not installed: npm ci --ignore-scripts --prefix ci/recheck")
+    jobs = max(1, min(JOBS, len(items)))
+    if jobs == 1:
+        return _run_shard(package, items)
+    shards = [items[k::jobs] for k in range(jobs)]
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        answers = list(pool.map(lambda shard: _run_shard(package, shard), shards))
+    if any(len(a) != len(sh) for a, sh in zip(answers, shards, strict=True)):
+        raise AnalyserError("a recheck shard answered fewer verdicts than it was given")
+    return [answers[i % jobs][i // jobs] for i in range(len(items))]
 
 
 def rank(verdict: dict) -> int | None:
@@ -760,10 +787,22 @@ def every_pattern(repo: Path) -> tuple[list[dict], list[str]]:
     return changed({}, found["patterns"]), found["problems"] + run_time_notes([], found["run_time"])
 
 
+def baseline_key(entry: dict) -> str:
+    return f"{entry['flags']}:{entry['source']}"
+
+
 def main(argv: list[str] | None = None, runner: Callable[[list[dict]], list[dict]] = run_recheck) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default="origin/main", help="compare the working tree with its merge-base with this ref")
     ap.add_argument("--all", action="store_true", help="analyse every current pattern and never fail (calibration)")
+    ap.add_argument(
+        "--sweep", action="store_true", help="analyse every current pattern; fail on one the baseline lacks"
+    )
+    ap.add_argument("--write-baseline", action="store_true", help="with --sweep: rewrite the baseline from this run")
+    ap.add_argument(
+        "--jobs", type=int, default=0, help="node processes (default: 1, or the CPU count up to 4 with --sweep)"
+    )
+    ap.add_argument("--baseline", type=Path, default=BASELINE)
     ap.add_argument("--repo", type=Path, default=REPO_ROOT)
     ap.add_argument("--dump", type=Path, help=argparse.SUPPRESS)
     ap.add_argument("--out", type=Path, help=argparse.SUPPRESS)
@@ -773,7 +812,11 @@ def main(argv: list[str] | None = None, runner: Callable[[list[dict]], list[dict
         args.out.write_text(json.dumps(collect(args.dump, args.files)), encoding="utf-8")
         return 0
     repo = args.repo.resolve()
-    entries, problems = every_pattern(repo) if args.all else changed_patterns(repo, args.base)
+    global BUDGET_S, JOBS
+    JOBS = args.jobs or (min(4, os.cpu_count() or 1) if args.sweep else 1)
+    if args.sweep:
+        BUDGET_S = max(BUDGET_S, SWEEP_BUDGET_S)
+    entries, problems = every_pattern(repo) if args.all or args.sweep else changed_patterns(repo, args.base)
     try:
         results = judge(entries, runner)
     except AnalyserError as exc:
@@ -785,7 +828,33 @@ def main(argv: list[str] | None = None, runner: Callable[[list[dict]], list[dict
     if summary:
         with open(summary, "a", encoding="utf-8") as handle:
             handle.write(f"## Static ReDoS analysis of changed patterns\n\n````\n{text[:60000]}\n````\n")
+    if args.sweep:
+        return _sweep_verdict(results, args)
     return 1 if not args.all and any(outcome == "fail" for outcome, _, _ in results) else 0
+
+
+def _sweep_verdict(results: list[tuple[str, dict, str]], args: argparse.Namespace) -> int:
+    failing = sorted({baseline_key(e) for outcome, e, _ in results if outcome == "fail"})
+    over = sum(1 for o, _, _ in results if o == "over-budget")
+    incomplete = over > SWEEP_MAX_OVER_BUDGET * max(1, len(results))
+    if incomplete:
+        print(f"SWEEP INCOMPLETE: {over} of {len(results)} pattern(s) over budget; raise --jobs or SWEEP_BUDGET_S")
+    if args.write_baseline:
+        if incomplete:
+            return 1  # a baseline written from a partial sweep would list only what happened to be read
+        args.baseline.write_text(json.dumps({"failing": failing}, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+        print(f"recheck: baseline written, {len(failing)} pattern(s)")
+        return 0
+    listed = set(json.loads(args.baseline.read_text(encoding="utf-8"))["failing"]) if args.baseline.exists() else set()
+    new = [
+        f"{e['keys'][0]}: {e['source'][:200]!r}" for o, e, _ in results if o == "fail" and baseline_key(e) not in listed
+    ]
+    stale = sorted(listed - set(failing))
+    for line in new:
+        print(f"SWEEP NEW: {line}")
+    for key in stale:
+        print(f"SWEEP STALE (no longer fails; lower the baseline with --write-baseline): {key[:200]!r}")
+    return 1 if new or stale or incomplete else 0
 
 
 if __name__ == "__main__":

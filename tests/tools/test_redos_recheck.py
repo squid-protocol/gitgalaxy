@@ -5,6 +5,7 @@ CI the tool's own canary proves the installed analyser answers before any verdic
 """
 
 import itertools
+import json
 import re
 import shutil
 import subprocess
@@ -476,3 +477,65 @@ def test_only_a_new_run_time_pattern_is_noted(repo, capsys, monkeypatch):
     out = capsys.readouterr().out
     assert "NOTE: gitgalaxy/scan.py::g: q: built at run time, not analysed" in out
     assert "scan.py::f:" not in out
+
+
+# ---------------------------------------------------------------- the weekly sweep (#10127)
+
+
+def sweep(repo, runner, baseline, *extra):
+    return rr.main(["--repo", str(repo), "--sweep", "--baseline", str(baseline), *extra], runner=runner)
+
+
+def test_the_sweep_fails_on_an_untouched_bad_pattern_the_baseline_lacks(repo, capsys, monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    (repo / "gitgalaxy" / "scan.py").write_bytes(b'import re\ndef f(x):\n    return re.search("^(a+)+$", x)\n')
+    git(repo, "commit", "-q", "-a", "-m", "bad")
+    git(repo, "branch", "-f", "main")  # nothing changed against main: the change run is blind to it
+    assert run_main(repo, fake()) == 0
+    baseline = tmp_path / "baseline.json"
+    assert sweep(repo, fake(), baseline) == 1
+    assert "SWEEP NEW: gitgalaxy/scan.py::f#0" in capsys.readouterr().out
+    # --all stays report-only
+    assert run_main(repo, fake(), "--all") == 0
+
+
+def test_the_sweep_passes_on_a_baselined_pattern_and_fails_when_it_goes_stale(repo, capsys, monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    path = repo / "gitgalaxy" / "scan.py"
+    path.write_bytes(b'import re\ndef f(x):\n    return re.search("^(a+)+$", x)\n')
+    baseline = tmp_path / "baseline.json"
+    assert sweep(repo, fake(), baseline, "--write-baseline") == 0
+    assert json.loads(baseline.read_text(encoding="utf-8")) == {"failing": ["0:^(a+)+$"]}
+    assert sweep(repo, fake(), baseline) == 0
+    path.write_bytes(b'import re\ndef f(x):\n    return re.search("^a+$", x)\n')
+    assert sweep(repo, fake(), baseline) == 1
+    assert "SWEEP STALE" in capsys.readouterr().out
+
+
+def test_the_sweep_with_a_broken_analyser_exits_2(repo, tmp_path):
+    assert sweep(repo, lambda items: [dict(SAFE) for _ in items], tmp_path / "baseline.json") == 2
+
+
+def test_a_sweep_that_left_the_registry_unread_is_not_a_pass(repo, capsys, monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    baseline = tmp_path / "baseline.json"
+    baseline.write_text('{"failing": []}', encoding="utf-8")
+
+    def tired(items):
+        canary = [dict(v) for v in fake()(items[:2])]
+        return canary + [{"status": "over-budget"} for _ in items[2:]]
+
+    assert sweep(repo, tired, baseline) == 1
+    assert "SWEEP INCOMPLETE" in capsys.readouterr().out
+    assert sweep(repo, tired, baseline, "--write-baseline") == 1  # never bless a partial read
+    assert baseline.read_text(encoding="utf-8") == '{"failing": []}'
+
+
+def test_shards_are_dealt_and_rejoined_in_order(monkeypatch, tmp_path):
+    package = tmp_path / "node_modules" / "recheck"
+    package.mkdir(parents=True)
+    monkeypatch.setattr(rr, "RECHECK_DIR", tmp_path)
+    monkeypatch.setattr(rr, "JOBS", 3)
+    monkeypatch.setattr(rr, "_run_shard", lambda _pkg, shard: [{"echo": i["source"]} for i in shard])
+    items = [{"source": f"p{n}", "flags": ""} for n in range(8)]
+    assert [v["echo"] for v in rr.run_recheck(items)] == [i["source"] for i in items]

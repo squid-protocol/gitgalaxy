@@ -15254,9 +15254,7 @@ class StructuralExtractor:
                 if has_qualifiers:
                     name_start = _member_start(safe, m.start(1), self._call_lang())
                     rubyish = self._call_lang() in _RUBYISH
-                    qualifier = _call_qualifier(
-                        safe, name_start, _qualifier_separators(self._call_lang()), rubyish
-                    )
+                    qualifier = _call_qualifier(safe, name_start, _qualifier_separators(self._call_lang()), rubyish)
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)

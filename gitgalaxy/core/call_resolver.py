@@ -3406,7 +3406,9 @@ def resolve_calls(
                 receiver_types = {
                     q: c
                     if q.startswith("@") or not c
-                    else _constructed_class(index, group, str(c).removeprefix("::"), lang, func.get("parent_class_name"))
+                    else _constructed_class(
+                        index, group, str(c).removeprefix("::"), lang, func.get("parent_class_name")
+                    )
                     or ""
                     for q, c in receiver_types.items()
                 }

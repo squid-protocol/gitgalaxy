@@ -2364,7 +2364,7 @@ expect = ["app.rb:main -> greeter.rb:hello"]
 id = "CALL-RB-151"
 kind = "call"
 title = "class method sent to an unscoped constant inside a module, a nearer file has that name in another module"
-shape = "call:qualified+no-parens"
+shape = "call:constant+no-parens"
 status = "supported"
 expect = ["lib/app.rb:main -> far/alpha.rb:build"]
 [case.files]

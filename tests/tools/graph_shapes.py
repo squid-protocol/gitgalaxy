@@ -73,6 +73,8 @@ LANG_CODES = {
     "r": "R",
     "groovy": "GV",
     "matlab": "MAT",
+    "ada": "ADA",
+    "nim": "NIM",
     "crystal": "CR",
 }
 KINDS = {"import": "IMP", "call": "CALL"}

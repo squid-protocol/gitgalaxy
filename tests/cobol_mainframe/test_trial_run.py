@@ -147,3 +147,35 @@ def test_offline_runs_other_trial_subcommands_under_the_guard(monkeypatch):
     monkeypatch.setattr(trial, "cmd_verify", lambda opts: 0)
     assert trial.main(["verify", "t", "--offline"]) == 0
     assert seen
+
+
+def test_rehearse_runs_det_once_and_each_model_leg_per_sample():
+    """#10581: det is deterministic, so extra samples would only repeat it."""
+    assert trial.rehearse_plan(["det", "scaffold", "bare"], 3) == [
+        ("det", 1), ("scaffold", 1), ("scaffold", 2), ("scaffold", 3), ("bare", 1), ("bare", 2), ("bare", 3)]  # fmt: skip
+    with pytest.raises(SystemExit, match="--legs"):
+        trial.rehearse_plan(["det", "nope"], 1)
+
+
+def test_leg_usage_totals_model_calls_and_counts_cut_off_answers():
+    events = [
+        {"event": "proposed", "backend": "anthropic", "usage": {"input_tokens": 5, "output_tokens": 7}},
+        {"event": "no-port", "backend": "anthropic", "stop_reason": "max_tokens", "usage": {"output_tokens": 32000}},
+        {"event": "proposed", "backend": "det"},
+        {"event": "proven", "backend": "anthropic", "usage": {"input_tokens": 999}},
+    ]
+    u = trial.leg_usage(events)
+    assert (u["calls"], u["input_tokens"], u["output_tokens"], u["stopped_at_max_tokens"]) == (2, 5, 32007, 1)
+
+
+def test_rehearse_refuses_a_model_leg_without_a_key_before_any_work(tmp_path, monkeypatch):
+    import argparse
+
+    monkeypatch.delenv("GG_TEST_NO_SUCH_KEY", raising=False)
+    called = []
+    monkeypatch.setattr(trial.subprocess, "run", lambda *a, **k: called.append(a))
+    opts = argparse.Namespace(estate="e", estate_path=tmp_path, work=tmp_path / "w", repo=tmp_path, legs="det,bare",
+                              samples=1, program=None, model="m", api_key_env="GG_TEST_NO_SUCH_KEY", max_tokens=1)  # fmt: skip
+    with pytest.raises(SystemExit, match="GG_TEST_NO_SUCH_KEY"):
+        trial.cmd_rehearse(opts)
+    assert not called and not (tmp_path / "w").exists()

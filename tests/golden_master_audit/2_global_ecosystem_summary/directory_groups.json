@@ -7712,11 +7712,11 @@
         "spec_match": 0.0,
         "stability": 40.0,
         "state_flux": 3.48,
-        "tech_debt": 4.31,
+        "tech_debt": 4.84,
         "verification": 48.46
       },
       "file_count": 5,
-      "total_mass": 1698.06
+      "total_mass": 1704.16
     },
     "typescript/nx_util_ai": {
       "avg_exposures": {

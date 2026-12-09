@@ -10459,6 +10459,22 @@ class StructuralExtractor:
                 changed = True
         return "\n".join(lines) if changed else code
 
+    @staticmethod
+    def _ts_type_args_open(safe_code: str, pos: int, body_idx: int) -> bool:
+        """True when the `<` at `pos` can open a type-argument list: glued to a name (`f<A>`), or the head of a
+        generic arrow (`=> <A, B>(x) =>`, `async <A, B>(x) =>`), where only blanks separate it from the `=>`."""
+        prev = safe_code[pos - 1]
+        if prev.isalnum() or prev in "_$":
+            return True
+        if prev not in " \t\r\n":
+            return False
+        k = pos - 1
+        while k > body_idx and safe_code[k] in " \t\r\n":
+            k -= 1
+        if k <= body_idx:
+            return True  # first token of the body
+        return safe_code.startswith("=>", k - 1) or safe_code[max(k - 4, body_idx) : k + 1] == "async"
+
     def _ts_js_arrow_body_end(self, safe_code: str, body_idx: int, limit: int, opener: str, closer: str) -> int:
         """End of a TS/JS arrow function's body, starting just past its `=>` (#3339).
 
@@ -10490,8 +10506,9 @@ class StructuralExtractor:
                 if depth == 0:
                     return pos
                 depth -= 1
-            elif ch == "<" and pos > body_idx and (safe_code[pos - 1].isalnum() or safe_code[pos - 1] in "_$"):
-                # #10128: a type-argument list (`f<A, B>(x)`) holds commas that do not end the body
+            elif ch == "<" and pos > body_idx and self._ts_type_args_open(safe_code, pos, body_idx):
+                # #10128: a type-argument list (`f<A, B>(x)`, or a nested generic arrow head `=> <A, B>(x) =>`) holds
+                # commas that do not end the body
                 m = _TS_TYPE_ARGS_RE.match(safe_code, pos, min(limit, pos + 300))
                 if m:
                     pos = m.end()

@@ -7611,6 +7611,12 @@
           "Step Ordinal": 3
         },
         {
+          "DD": "EYUXDPRM",
+          "Kind": "INSTREAM",
+          "Line": 44,
+          "Step": "DREPINIT"
+        },
+        {
           "DD": "STEPLIB",
           "DISP": "SHR",
           "DSN": "<CPSMHLQ>.SEYUAUTH",
@@ -8121,6 +8127,12 @@
           "Step": "CMAS"
         },
         {
+          "DD": "EYUPARM",
+          "Kind": "INSTREAM",
+          "Line": 21,
+          "Step": "CMAS"
+        },
+        {
           "DD": "DFHCXRF",
           "Kind": "SYSOUT",
           "Line": 26,
@@ -8446,6 +8458,18 @@
           "Kind": "SYSOUT",
           "Line": 19,
           "SYSOUT": "*",
+          "Step": "GENAPP1"
+        },
+        {
+          "DD": "EYUWUI",
+          "Kind": "INSTREAM",
+          "Line": 20,
+          "Step": "GENAPP1"
+        },
+        {
+          "DD": "EYUPARM",
+          "Kind": "INSTREAM",
+          "Line": 32,
           "Step": "GENAPP1"
         },
         {

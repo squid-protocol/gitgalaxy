@@ -473,6 +473,8 @@ def _fail(msg: str, code: int = EXIT_USAGE) -> int:
 
 
 def run(args: argparse.Namespace) -> int:
+    from gitgalaxy.core.source_text import read_source
+
     offline.install()
     if not args.reports and not args.prevalence:
         return _fail("pass at least one assess report or --prevalence summary")
@@ -482,7 +484,7 @@ def run(args: argparse.Namespace) -> int:
         if not path.is_file():
             return _fail(f"{path} is not a file")
         try:
-            loaded_reports.append(json.loads(path.read_text(encoding="utf-8")))
+            loaded_reports.append(json.loads(read_source(path).text))
         except (OSError, json.JSONDecodeError) as exc:
             return _fail(f"{path}: {exc}")
 
@@ -491,7 +493,7 @@ def run(args: argparse.Namespace) -> int:
         if not path.is_file():
             return _fail(f"{path} is not a file")
         try:
-            loaded_prev.append(json.loads(path.read_text(encoding="utf-8")))
+            loaded_prev.append(json.loads(read_source(path).text))
         except (OSError, json.JSONDecodeError) as exc:
             return _fail(f"{path}: {exc}")
 

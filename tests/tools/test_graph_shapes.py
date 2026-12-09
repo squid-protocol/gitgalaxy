@@ -1684,7 +1684,7 @@ def test_ada_call_heads_and_the_forms_that_write_them():
 
 def test_ada_text_that_only_looks_like_a_clause_or_a_call_has_no_shape():
     source = (
-        b"package body P is\n  procedure R (X : Integer) with Pre => X > 0 is\n    S : constant String := \"A (1); with B;\";\n"
+        b'package body P is\n  procedure R (X : Integer) with Pre => X > 0 is\n    S : constant String := "A (1); with B;";\n'
         b"  begin\n    -- C (1); with D;\n    null;\n  end R;\nend P;\n"
     )
     assert _ada_keys(source) == []
@@ -2145,7 +2145,12 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "using/using_statement",
             "a `using` statement or declaration disposes a resource, loads no file",
         ),
-        ("ada", b"package P is\n  procedure R (X : Integer) with Pre => X > 0;\nend P;\n", "with/aspect_specification", "an aspect specification: no unit is loaded"),
+        (
+            "ada",
+            b"package P is\n  procedure R (X : Integer) with Pre => X > 0;\nend P;\n",
+            "with/aspect_specification",
+            "an aspect specification: no unit is loaded",
+        ),
         ("matlab", b"import\n", "import/command", "no operand: no class or package is named"),
         ("crystal", b"require = 1\n", "require/ERROR", "`require` is a name here, not a statement"),
         ("groovy", b"def load = 1\n", "load/unit", "`load` loads a file only as a statement with a literal path"),
@@ -2245,7 +2250,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
-        ("ada", b"-- with A;\npackage P is\n  S : constant String := \"with B;\";\n  Without : Integer;\nend P;\n"),
+        ("ada", b'-- with A;\npackage P is\n  S : constant String := "with B;";\n  Without : Integer;\nend P;\n'),
         ("matlab", b"% import a.B\ns = 'import c.D';\nimporter = 1;\nimport_all(1);\nx = @import;\n"),
         ("crystal", b'# require "a"\ns = "require \\"b\\""\nrequirement = 1\n'),
         ("groovy", b"// import a.B\ns = \"load 'b.groovy'\"\nimporter = 1\n"),

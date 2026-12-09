@@ -5124,7 +5124,9 @@ def ada_shapes(source: bytes) -> list[Shape]:
                 features.add("multi")
             if names[0].type == "selected_component":
                 features.add("dotted")
-            shapes.append(Shape(_key("import", "with", features), import_shape(_text(names[0])), line, anchor=_span(node)))
+            shapes.append(
+                Shape(_key("import", "with", features), import_shape(_text(names[0])), line, anchor=_span(node))
+            )
         elif node.type in _ADA_CALLS:
             callee = _ada_callee(node)
             if callee is None:

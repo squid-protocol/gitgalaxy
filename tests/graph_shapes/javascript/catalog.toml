@@ -2043,7 +2043,7 @@ expect = []
 id = "IMP-JS-063"
 kind = "import"
 title = "importScripts with several arguments"
-shape = "call:name+multi-arg"
+shape = "call:name"
 status = "supported"
 expect = ["app.js -> worker.js", "app.js -> other.js"]
 [case.files]
@@ -2055,7 +2055,7 @@ expect = ["app.js -> worker.js", "app.js -> other.js"]
 id = "IMP-JS-064"
 kind = "import"
 title = "createRequire(...)('./x') called immediately"
-shape = "call:chained"
+shape = "call:other"
 status = "supported"
 expect = ["app.js -> worker.js"]
 [case.files]

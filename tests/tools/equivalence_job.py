@@ -68,6 +68,10 @@ A cluster DD of an ESDS or RRDS says `"organization": "ESDS"|"RRDS"` and has no 
 the deck must DEFINE it, and it must end as declared. A DD name that stands for different datasets in different JCL steps is
 declared per step, `STEP.DD`. A sequential DD may serve two JCL steps only when neither changes its records (what one step
 writes is not carried to the next).
+Made-up input (owner ruling 2026-12-08, #10497): a sequential DD whose dataset the estate does not ship may say
+`"made_up": {DD: {"dsn", "file": beside the job case, "why"}}`, only for the (corpus, job, DSN) in `MADE_UP_INPUTS`.
+The file holds one record per line, each exactly `reclen` printable ASCII characters (written in cp037). The step
+report says the data and the record length are made up: the proof is of the step on that data, not on the real file.
 """
 
 from __future__ import annotations
@@ -110,6 +114,11 @@ _DD_KEYS = {
 }
 _DSNAME = re.compile(r"[A-Z@#$][A-Z0-9@#$-]{0,7}(\.[A-Z@#$][A-Z0-9@#$-]{0,7})*$")
 _CARD = 80  # an in-stream record is a card image
+
+# (corpus, job, DSN) the owner's ruling of 2026-12-08 on #10497 lets a case invent: CardDemo ships no
+# AWS.M2.CARDEMO.FTP.TEST, and INTRDRJ2 reads INTRDRJ1's copy of it. INTRDRJ1 is not here: no internal reader model.
+MADE_UP_INPUTS = frozenset({("aws-mainframe-modernization-carddemo", "INTRDRJ2", "AWS.M2.CARDEMO.FTP.TEST.BKUP")})
+MADE_UP_STATEMENT = "the data and the record length are made up (owner ruling 2026-12-08, #10497)"
 
 # The program id `det/dfsort.py` gives a lowered DFSORT step, and what IBM does when that step's fixed-length SORTOUT
 # LRECL is larger than the length OUTREC builds (#8884, register F4): the step ends, it never pads.
@@ -544,6 +553,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             what = "batch"
         else:
             what = case.get("kind") or ("db2" if "db2" in case else "ims" if "ims" in case else "batch")
+        _check_made_up(job, step)
         if what != "batch":
             raise Unsupported(f"step {name}: a {what} step is not modelled in a job case (batch steps only)")
         _check_subprograms(name, case)
@@ -579,6 +589,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "gdg_out",
         "idcams",
         "forged_job",
+        "made_up",
     }
     if unknown:
         raise Unsupported(f"unknown step key(s) {sorted(unknown)}")
@@ -659,6 +670,43 @@ def _source_records(spec: dict[str, Any], corpus: Path) -> dict[str, tuple[int, 
             raise Unsupported(f"source {dsn}: {len(data)} bytes are not whole records of {d['reclen']}")
         out[dsn] = (d["reclen"], data)
     return out
+
+
+def _check_made_up(job: dict[str, Any], step: dict[str, Any]) -> None:
+    """A step's `made_up` input: a sequential DD of an IDCAMS step on a corpus JCL, nothing else feeding it, for a
+    (corpus, job, DSN) in `MADE_UP_INPUTS`, with its file beside the job case and the reason stated."""
+    if "made_up" not in step:
+        return
+    name, made, spec = step["case"], step["made_up"], step.get("idcams")
+    if not spec or not spec["deck"].startswith(CORPUS_PREFIX) or not isinstance(made, dict) or not made:
+        raise Unsupported(f"step {name}: made_up is for the DDs of an IDCAMS step with a {CORPUS_PREFIX} JCL deck")
+    for dd, m in made.items():
+        d = spec["dds"].get(dd)
+        fed = any(dd in step.get(k, {}) for k in ("inputs", "gdg_in", "feeds"))
+        if d is None or "cluster" in d or "path" in d or fed:
+            raise Unsupported(f"step {name}: made_up {dd} must be a sequential DD that nothing else feeds")
+        if (
+            not isinstance(m, dict)
+            or set(m) != {"dsn", "file", "why"}
+            or not all(isinstance(v, str) and v.strip() for v in m.values())
+        ):
+            raise Unsupported(f"step {name}: made_up {dd} needs a dsn, a file and why it is made up")
+        if (job.get("corpus"), job.get("job"), m["dsn"]) not in MADE_UP_INPUTS:
+            raise Unsupported(
+                f"step {name}: made-up input for {m['dsn']} in job {job.get('job')} is not covered by an owner ruling"
+            )
+        if Path(m["file"]).name != m["file"] or not (JOBS / m["file"]).is_file():
+            raise Unsupported(f"step {name}: made_up {dd}: no file {m['file']} beside the job case")
+
+
+def _made_up_records(dd: str, name: str, reclen: int) -> bytes:
+    """The made-up file as fixed-block cp037 records: one line each, exactly `reclen` long, never padded or cut."""
+    lines = (JOBS / name).read_text(encoding="latin-1").split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    if not lines or any(len(x) != reclen or not (x.isascii() and x.isprintable()) for x in lines):
+        raise Unsupported(f"made-up input {dd}: every line of {name} must be {reclen} printable ASCII characters")
+    return "".join(lines).encode("cp037")
 
 
 def _check_subprograms(name: str, case: dict[str, Any]) -> None:
@@ -1009,7 +1057,7 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
             if dsn in carried:
                 lrecl, data = carried[dsn]
                 feed = None
-                if lrecl not in (None, d["reclen"]) or dd in step.get("inputs", {}):
+                if lrecl not in (None, d["reclen"]) or dd in {**step.get("inputs", {}), **step.get("made_up", {})}:
                     raise Unsupported(
                         f"DD {dd}: {dsn} was left by a utility step with LRECL {lrecl} and no other input"
                     )
@@ -1020,6 +1068,16 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                 data = b"".join(parts)
                 feed = None
                 fed[dd] = f"{what} ({len(data) // d['reclen']} records)"
+            elif dd in step.get("made_up", {}):
+                made = step["made_up"][dd]
+                if dsn != made["dsn"]:
+                    raise Unsupported(f"DD {dd}: the JCL names {dsn}, the made-up input is for {made['dsn']}")
+                data, feed = _made_up_records(dd, made["file"], d["reclen"]), None
+                count = len(data) // d["reclen"]
+                fed[dd] = f"{made['file']} ({count} records), made up"
+                entry.setdefault("made_up_input", []).append(
+                    {"dd": dd, **made, "reclen": d["reclen"], "records": count, "statement": MADE_UP_STATEMENT}
+                )
             elif dd in step.get("inputs", {}):
                 src = corpus / step["inputs"][dd][len(CORPUS_PREFIX) :]
                 if not src.is_file():

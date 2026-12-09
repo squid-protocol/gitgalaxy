@@ -2040,7 +2040,7 @@
       "fixed_by": null,
       "refused_by_name": true,
       "new_class": false,
-      "summary": "#10497: INTRDRJ1 and INTRDRJ2 are not job cases. Both read AWS.M2.CARDEMO.FTP.TEST (INTRDRJ2 through the copy INTRDRJ1 makes), for which the estate ships no data and states no record length; a case would invent both. INTRDRJ1 also submits INTRDRJ2 with IEBGENER to SYSOUT=(A,INTRDR), and neither the harness nor the Java side models the internal reader. The harness now refuses any DD of a job-case deck routed to INTRDR by name; INTRDRJ2's JCL has no such DD, so nothing refuses it: it lacks only its input. Not fixed."
+      "summary": "#10497: INTRDRJ1 is not a job case. It copies AWS.M2.CARDEMO.FTP.TEST, which the estate does not ship and gives no record length for, and submits INTRDRJ2 with IEBGENER to SYSOUT=(A,INTRDR); neither the harness nor the Java side models the internal reader. The harness refuses any DD of a job-case deck routed to INTRDR by name. INTRDRJ2 is a job case (carddemo-job-intrdrj2) on made-up data and a made-up record length, as the owner ruling of 2026-12-08 on #10497 allows for these two jobs. Not fixed for INTRDRJ1."
     },
     {
       "id": "P136",

@@ -716466,6 +716466,20 @@
           "Structural Impact": 14.7
         },
         {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "3.3%",
+          "End Line": 985,
+          "Function Name": "extend",
+          "Has Header Comment": 0,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 147,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 839,
+          "Structural Impact": 10.2
+        },
+        {
           "Control Flow Branches": 4,
           "Control Flow Ratio": "80.0%",
           "End Line": 230,
@@ -716478,20 +716492,6 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 229,
           "Structural Impact": 8.8
-        },
-        {
-          "Control Flow Branches": 1,
-          "Control Flow Ratio": "4.3%",
-          "End Line": 954,
-          "Function Name": "extend",
-          "Has Header Comment": 0,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 116,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 839,
-          "Structural Impact": 8.6
         },
         {
           "Control Flow Branches": 4,
@@ -716534,6 +716534,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 408,
           "Structural Impact": 7.3
+        },
+        {
+          "Control Flow Branches": 3,
+          "Control Flow Ratio": "30.0%",
+          "End Line": 1605,
+          "Function Name": "traverseReadonlyNonEmptyArrayWithIndex",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 25,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1581,
+          "Structural Impact": 6.9
         },
         {
           "Control Flow Branches": 2,
@@ -716746,6 +716760,20 @@
           "Structural Impact": 4.4
         },
         {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "25.0%",
+          "End Line": 1393,
+          "Function Name": "fromNullable",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 31,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1363,
+          "Structural Impact": 4.4
+        },
+        {
           "Control Flow Branches": 2,
           "Control Flow Ratio": "66.7%",
           "End Line": 265,
@@ -716841,6 +716869,20 @@
           "Lines of Code (LOC)": 11,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1325,
+          "Structural Impact": 3.4
+        },
+        {
+          "Control Flow Branches": 1,
+          "Control Flow Ratio": "20.0%",
+          "End Line": 1346,
+          "Function Name": "orElseW",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 12,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1335,
           "Structural Impact": 3.4
         },
         {
@@ -717266,48 +717308,6 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 1337,
-          "Function Name": "orElseW",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 3,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1335,
-          "Structural Impact": 1.6
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 1365,
-          "Function Name": "fromNullable",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 3,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1363,
-          "Structural Impact": 1.6
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 1583,
-          "Function Name": "traverseReadonlyNonEmptyArrayWithIndex",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 3,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1581,
-          "Structural Impact": 1.6
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
           "End Line": 250,
           "Function Name": "getSemigroup",
           "Has Header Comment": 1,
@@ -717489,6 +717489,20 @@
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 1501,
           "Structural Impact": 2.7
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
+          "End Line": 265,
+          "Function Name": "tryCatch",
+          "Has Header Comment": 1,
+          "Input Parameters": 2,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 17,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 249,
+          "Structural Impact": 2.6
         },
         {
           "Control Flow Branches": 0,
@@ -717703,20 +717717,6 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
-          "End Line": 250,
-          "Function Name": "tryCatch",
-          "Has Header Comment": 1,
-          "Input Parameters": 2,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 2,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 249,
-          "Structural Impact": 1.8
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
           "End Line": 433,
           "Function Name": "_map",
           "Has Header Comment": 0,
@@ -717857,6 +717857,20 @@
         {
           "Control Flow Branches": 0,
           "Control Flow Ratio": "0.0%",
+          "End Line": 1628,
+          "Function Name": "traverseReadonlyNonEmptyArrayWithIndexSeq",
+          "Has Header Comment": 1,
+          "Input Parameters": 1,
+          "Is Documented": 1,
+          "Is Public": 1,
+          "Lines of Code (LOC)": 5,
+          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
+          "Start Line": 1624,
+          "Structural Impact": 1.7
+        },
+        {
+          "Control Flow Branches": 0,
+          "Control Flow Ratio": "0.0%",
           "End Line": 410,
           "Function Name": "chainTaskOptionKW",
           "Has Header Comment": 1,
@@ -717866,20 +717880,6 @@
           "Lines of Code (LOC)": 3,
           "Metaprogramming (Macros, Reflection, goto) Hits": 0,
           "Start Line": 408,
-          "Structural Impact": 1.6
-        },
-        {
-          "Control Flow Branches": 0,
-          "Control Flow Ratio": "0.0%",
-          "End Line": 1626,
-          "Function Name": "traverseReadonlyNonEmptyArrayWithIndexSeq",
-          "Has Header Comment": 1,
-          "Input Parameters": 1,
-          "Is Documented": 1,
-          "Is Public": 1,
-          "Lines of Code (LOC)": 3,
-          "Metaprogramming (Macros, Reflection, goto) Hits": 0,
-          "Start Line": 1624,
           "Structural Impact": 1.6
         }
       ],

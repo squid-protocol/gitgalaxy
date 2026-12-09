@@ -1,0 +1,1415 @@
+# Haskell import and call shapes (#10127). Every source here is ours.
+
+[[case]]
+id = "IMP-HS-001"
+kind = "import"
+title = "a plain import"
+shape = "import:module"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-002"
+kind = "import"
+title = "an import with a list"
+shape = "import:module+list"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper (go)
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-003"
+kind = "import"
+title = "an import hiding names"
+shape = "import:module+hiding"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper hiding (go)
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-004"
+kind = "import"
+title = "a qualified import"
+shape = "import:qualified"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+import qualified Helper
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-005"
+kind = "import"
+title = "a qualified import with an alias"
+shape = "import:qualified+as"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+import qualified Helper as H
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-006"
+kind = "import"
+title = "qualified written after the module"
+shape = "import:qualified-post+as"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper qualified as H
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-007"
+kind = "import"
+title = "an unqualified alias"
+shape = "import:module+as"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper as H
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-008"
+kind = "import"
+title = "a package import"
+shape = "import:module+package"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+{-# LANGUAGE PackageImports #-}
+import "pkg" Helper
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-009"
+kind = "import"
+title = "a SOURCE import"
+shape = "import:module+source"
+status = "gap"
+issue = 10127
+expect = ["App.hs -> Helper.hs"]
+observed = []
+[case.files]
+"App.hs" = '''
+module App where
+import {-# SOURCE #-} Helper
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-010"
+kind = "import"
+title = "a safe import"
+shape = "import:module+safe"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+import safe Helper
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-011"
+kind = "import"
+title = "an import list over several lines"
+shape = "import:module+list+multiline"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+  ( go
+  , other
+  )
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-012"
+kind = "import"
+title = "the module name on the next line"
+shape = "import:qualified+multiline"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+import qualified
+  Helper
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-013"
+kind = "import"
+title = "an import under CPP"
+shape = "import:module+in-cpp"
+status = "supported"
+expect = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+{-# LANGUAGE CPP #-}
+#if defined(FAST)
+import Helper
+#endif
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-014"
+kind = "import"
+title = "a hierarchical module"
+shape = "import:module"
+status = "supported"
+expect = ["App.hs -> Data/Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+import Data.Helper
+'''
+"Data/Helper.hs" = '''
+module Data.Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-015"
+kind = "import"
+title = "a bird-track literate file"
+shape = "import:module"
+status = "gap"
+issue = 10127
+expect = ["App.lhs -> Helper.hs"]
+observed = []
+[case.files]
+"App.lhs" = '''
+The entry point.
+
+> module App where
+> import Helper
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-016"
+kind = "import"
+title = "a LaTeX literate file"
+shape = "import:module"
+status = "supported"
+expect = ["App.lhs -> Helper.hs"]
+[case.files]
+"App.lhs" = '''
+The entry point.
+\begin{code}
+module App where
+import Helper
+\end{code}
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-017"
+kind = "import"
+title = "an import written in a string"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["App.hs -> Helper.hs"]
+[case.files]
+"App.hs" = '''
+module App where
+note = "
+\
+import Helper"
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-018"
+kind = "import"
+title = "an import in a block comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"App.hs" = '''
+module App where
+{-
+import Helper
+-}
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "IMP-HS-019"
+kind = "import"
+title = "a name that starts with import"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"App.hs" = '''
+module App where
+important = 1
+importHelper = important
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-001"
+kind = "call"
+title = "an application"
+shape = "call:name"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = go n
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-002"
+kind = "call"
+title = "an application in parentheses"
+shape = "call:name"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go", "App.hs:run -> Helper.hs:other"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = other (go n)
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-003"
+kind = "call"
+title = "a module-qualified application"
+shape = "call:qualified"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = Helper.go n
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-004"
+kind = "call"
+title = "a call in a do block"
+shape = "call:name+in-do"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = do
+  print (go n)
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-005"
+kind = "call"
+title = "a call in a let"
+shape = "call:name+in-let"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n =
+  let m = go n
+   in m
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-006"
+kind = "call"
+title = "a call in a where binding"
+shape = "call:name+in-where"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = m
+  where
+    m = go n
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-007"
+kind = "call"
+title = "a call in a guard"
+shape = "call:name+in-guard"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n
+  | go n > 0 = 1
+  | otherwise = 0
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-008"
+kind = "call"
+title = "a call in a lambda"
+shape = "call:name+in-lambda"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run xs = map (\x -> go x) xs
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-009"
+kind = "call"
+title = "a call in an instance method"
+shape = "call:name+in-instance"
+status = "supported"
+expect = ["App.hs:show -> Helper.hs:other"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+data T = T Int
+
+instance Show T where
+  show (T n) = other n `seq` "t"
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-010"
+kind = "call"
+title = "a call in a class default"
+shape = "call:name+in-class"
+status = "supported"
+expect = ["App.hs:measure -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+class Sized a where
+  measure :: a -> Int
+  measure _ = go 1
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-011"
+kind = "call"
+title = "an application over several lines"
+shape = "call:name+multiline"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n =
+  go
+    n
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-012"
+kind = "call"
+title = "a call before $"
+shape = "call:dollar"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = go $ n + 1
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-013"
+kind = "call"
+title = "a composed function"
+shape = "call:composed"
+status = "out-of-contract"
+why = "calls_out_rule_contract C1: the operands of (.) are values passed to an operator, with no argument of their own"
+expect = ["App.hs:run -> Helper.hs:go", "App.hs:run -> Helper.hs:other"]
+observed = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = (go . other) n
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-014"
+kind = "call"
+title = "a function after fmap's operator"
+shape = "call:operator-arg"
+status = "out-of-contract"
+why = "calls_out_rule_contract C1: go is passed to <$> as a value, as in map go xs"
+expect = ["App.hs:run -> Helper.hs:go"]
+observed = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run m = go <$> m
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-015"
+kind = "call"
+title = "a function after bind"
+shape = "call:operator-arg"
+status = "out-of-contract"
+why = "calls_out_rule_contract C1: go is passed to >>= as a value"
+expect = ["App.hs:run -> Helper.hs:go"]
+observed = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run m = m >>= print . id >>= go
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-016"
+kind = "call"
+title = "a reverse application"
+shape = "call:operator-arg"
+status = "gap"
+issue = 10127
+expect = ["App.hs:run -> Helper.hs:go"]
+observed = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = n & go
+  where (&) = flip id
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-017"
+kind = "call"
+title = "a backtick call"
+shape = "call:infix"
+status = "gap"
+issue = 10127
+expect = ["App.hs:run -> Helper.hs:go"]
+observed = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run a b = a `go` b
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-018"
+kind = "call"
+title = "a backtick section"
+shape = "call:infix"
+status = "gap"
+issue = 10127
+expect = ["App.hs:run -> Helper.hs:go"]
+observed = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run xs = map (`go` 1) xs
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-019"
+kind = "call"
+title = "a bare action in do"
+shape = "call:do-action+in-do"
+status = "gap"
+issue = 10127
+expect = ["App.hs:run -> Helper.hs:act"]
+observed = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = do
+  act
+  pure n
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-020"
+kind = "call"
+title = "a bound action in do"
+shape = "call:do-action+in-do"
+status = "gap"
+issue = 10127
+expect = ["App.hs:run -> Helper.hs:act"]
+observed = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = do
+  r <- act
+  pure r
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-021"
+kind = "call"
+title = "a constructor application"
+shape = "call:constructor"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:Box"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = Box n
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-022"
+kind = "call"
+title = "a record construction"
+shape = "call:record"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:Box"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = Box { size = n }
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-023"
+kind = "call"
+title = "a qualified constructor"
+shape = "call:qualified-constructor"
+status = "supported"
+expect = ["App.hs:run -> Helper.hs:Box"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run n = Helper.Box n
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-024"
+kind = "call"
+title = "a caller with no type signature"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["App.hs:run -> Helper.hs:go"]
+observed = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run n = go n
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-025"
+kind = "call"
+title = "a caller whose type has no arrow"
+shape = "call:name"
+status = "supported"
+expect = ["App.hs:main -> Helper.hs:go"]
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+main :: IO ()
+main = print (go 1)
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-026"
+kind = "call"
+title = "a call named in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run = "go 1 $ other 2"
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-027"
+kind = "call"
+title = "a call named in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+-- go 1
+{- other $ 2 -}
+run = 1
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''
+
+[[case]]
+id = "CALL-HS-028"
+kind = "call"
+title = "a signature and a pattern"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"App.hs" = '''
+module App where
+import Helper
+
+run :: Int -> Int
+run :: Maybe Box -> Int
+run (Just (Box n)) = n
+run Nothing = 0
+'''
+"Helper.hs" = '''
+module Helper where
+
+go :: Int -> Int
+go x = x
+
+other :: Int -> Int
+other x = x
+
+act :: IO ()
+act = pure ()
+
+data Box = Box { size :: Int }
+'''

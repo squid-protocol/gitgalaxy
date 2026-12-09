@@ -441,6 +441,20 @@ _RUBY_CALLEE = rf"[{ID_START}][{ID_CONTINUE}]*(?:[?!](?![=~:]))?"
 # Crystal's `previous_def`, a `super`, and Sorbet's `sig`, which types the NEXT method from a
 # class body; counted, it was charged to an endless `def x = y` above it, whose span runs on).
 _RUBY_NOT_A_BLOCK_CALL = r"(?!(?:loop|previous_def|sig)(?![" + ID_CONTINUE + r"?!]))"
+# #10123 (CALL-RB-060): more places a bare `name do` opens a call on one line, beyond a line start, `;`, `{`, `(`, `&&`,
+# `||` and `=`: after a statement word (`then`, `do`, `else`, `begin`, `ensure`, `and`, `or`, `not`; whole word, a blank
+# follows, not a method or variable `x.do`), and after the closing `|x|` of a block's parameters, which the match
+# consumes (`do |x| wrap do`). The words are single lookbehinds: Python takes no alternation of unequal widths.
+_RUBY_NOT_WORD_START = r"(?<![" + ID_CONTINUE + r".:@$])"
+_RUBY_DO_AFTER = (
+    "".join(
+        r"|(?<=" + _RUBY_NOT_WORD_START + w + r")(?=[ \t])"
+        for w in ("then", "do", "else", "begin", "ensure", "and", "or", "not")
+    )
+    + r"|(?:"
+    + _RUBY_NOT_WORD_START
+    + r"do|\{)[ \t]*\|[^|\n]{0,100}\|"
+)
 CALLS_OUT_RUBY = re.compile(
     r"(?:(?<=\.)(?<=["
     + ID_CONTINUE
@@ -470,7 +484,9 @@ CALLS_OUT_RUBY = re.compile(
     + r"(?=[a-z_]["
     + ID_CONTINUE
     + r"]*[ \t]*\{(?![%{]))"
-    r"|(?:^|(?<=[;{])|(?<=(?<![=<>!~])=))[ \t]*(?!"
+    r"|(?:^|(?<=[;{(])|(?<=&&)|(?<=\|\|)|(?<=(?<![=<>!~])=)"
+    + _RUBY_DO_AFTER
+    + r")[ \t]*(?!"
     + _RUBY_KEYWORD
     + r")"
     + _RUBY_NOT_A_BLOCK_CALL
@@ -505,6 +521,18 @@ _RUBY_DEFINE_METHOD_SELF = re.compile(
 )
 
 
+# #10123: a loop header's own `do` (`while a && b do`) is optional syntax, not a block: blank it so the condition's
+# last operand is not read as `name do` after `&&`, `||`, `and`, `or` or `not`.
+_RUBY_LOOP_HEAD_DO = re.compile(
+    r"^([ \t]*(?:while|until|for)(?![" + ID_CONTINUE + r"?!:])[^\n]{0,300}?[ \t])do(?![" + ID_CONTINUE + r"?!:])", re.M
+)
+
+
+def ruby_blank_loop_do(text: str) -> str:
+    """Same-length blanking of the `do` that ends a `while` / `until` / `for` header line."""
+    return _RUBY_LOOP_HEAD_DO.sub(lambda m: m.group(1) + "  ", text)
+
+
 def ruby_open_writers(text: str) -> str:
     """Ruby's `_calls_out_rewrite` (#10123): mark attribute writes so CALLS_OUT_RUBY reads `name=`, and blank a
     `define_method` unit's own head.
@@ -520,6 +548,7 @@ def ruby_open_writers(text: str) -> str:
         return f".{m.group(1)}=\x01{m.group(2)}"
 
     text = _RUBY_DEFINE_METHOD_SELF.sub("", text)
+    text = ruby_blank_loop_do(text)
     text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]};{m[1]}{m[2]}{m[3]}=\x01", text)
     return _RUBY_PLAIN_WRITE.sub(plain, text)
 

@@ -141,7 +141,7 @@
       "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": 2.818,
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 0.674,
       "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": 2.041,
-      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.693,
+      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.664,
       "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 1.121
     },
     "agc_assembly/apollo-11_luminary099_lm": {
@@ -1718,7 +1718,7 @@
     "fsharp/giraffe_web": {
       "fsharp/giraffe_web/Auth.fs": -0.303,
       "fsharp/giraffe_web/ComputationExpressions.fs": 0.595,
-      "fsharp/giraffe_web/Core.fs": 0.817,
+      "fsharp/giraffe_web/Core.fs": 1.097,
       "fsharp/giraffe_web/Csrf.fs": 1.748,
       "fsharp/giraffe_web/DateTimeExtensions.fs": 0.107,
       "fsharp/giraffe_web/EndpointRouting.fs": -0.645,
@@ -4124,7 +4124,7 @@
       "rust/tokio/tokio_udp.rs": 1.411
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": -1.12
+      "rust/tokio_util_rand/rand.rs": -1.146
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": -0.664,

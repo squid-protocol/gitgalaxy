@@ -196,17 +196,20 @@ public final class Funcs {
 
     private static final java.time.LocalDate DAY_ZERO = java.time.LocalDate.of(1600, 12, 31);
 
-    /** FUNCTION INTEGER-OF-DATE: YYYYMMDD -> days since 31 December 1600 (1 January 1601 is day 1). */
+    /** FUNCTION INTEGER-OF-DATE: honours {@link CobolProfile#intdateLilian()} (ANSI: days since 1600-12-31;
+     *  LILIAN: days since 1582-10-14, +6653). */
     // [rule RT-FUNC-DATE-INTEGER]
     public static BigDecimal integerOfDate(BigDecimal yyyymmdd) {
+        java.time.LocalDate epoch = CobolProfile.current().intdateLilian() ? LILIAN_DAY_ZERO : DAY_ZERO;
         int v = yyyymmdd.intValue();
         java.time.LocalDate d = java.time.LocalDate.of(v / 10000, v / 100 % 100, v % 100);
-        return BigDecimal.valueOf(java.time.temporal.ChronoUnit.DAYS.between(DAY_ZERO, d));
+        return BigDecimal.valueOf(java.time.temporal.ChronoUnit.DAYS.between(epoch, d));
     }
 
-    /** FUNCTION DATE-OF-INTEGER: days since 31 December 1600 -> YYYYMMDD. */
+    /** FUNCTION DATE-OF-INTEGER: honours {@link CobolProfile#intdateLilian()} (ANSI or LILIAN epoch -> YYYYMMDD). */
     public static BigDecimal dateOfInteger(BigDecimal days) {
-        java.time.LocalDate d = DAY_ZERO.plusDays(days.longValue());
+        java.time.LocalDate epoch = CobolProfile.current().intdateLilian() ? LILIAN_DAY_ZERO : DAY_ZERO;
+        java.time.LocalDate d = epoch.plusDays(days.longValue());
         return BigDecimal.valueOf(d.getYear() * 10000L + d.getMonthValue() * 100L + d.getDayOfMonth());
     }
 

@@ -480,7 +480,8 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
               estate: dict[str, str] | None = None, project: Path | None = None,
               style: str = "dispatch", typed: bool = False, groups: bool = False,
               options: list[str] | None = None, unit: str | None = None, strict_copy: bool = False,
-              layouts: Any = None, zos_comp5: bool | None = None) -> Result:  # fmt: skip
+              layouts: Any = None, zos_comp5: bool | None = None,
+              estate_corpus: str | None = None) -> Result:  # fmt: skip
     """`zos_comp5` (#7646, register C7; default None = True since slice 5, #7709, owner ruling B): hold COMP-5 items
     big-endian as z/OS does (the VALUE image, Cobol.swapZosComp5 in every entry) and lift the refusals of a COMP-5 item's bytes: the oracle's bytes are the reverse, a declared
     difference the proof must state. Left at the default, the switch acts only on a program that holds a COMP-5 item of
@@ -500,6 +501,8 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
     typed too -- the group's bytes stay for those uses, packed from the typed fields before one and unpacked after
     a write; a typed number in a written group, or a write that can transfer control first, keeps byte storage.
     """
+    if estate_corpus:  # #4714: resolve the estate's options via #4704's single resolver
+        options = resolve_estate_options(estate_corpus, unit or program.stem.upper(), options)
     auto = zos_comp5 is None
     token = L.COMP5_BIG.set(auto or bool(zos_comp5))  # (sibling services translated below see it too)
     auto_token = COMP5_AUTO.set(auto)
@@ -618,6 +621,33 @@ def numproc_pfd(program: Path, options: list[str] | None = None, declared: str |
         options, read_source(program, declared=declared).text
     )  # (#4462: the estate's code page)
     return str(eff.get("NUMPROC") or "").upper() == "PFD"
+
+
+def zonedata_mode(program: Path, options: list[str] | None = None, declared: str | None = None) -> str:
+    """The ZONEDATA / INVDATA mode in effect (#4714): PFD, MIG or NOPFD -- the program's CBL / PROCESS cards over
+    `options` (resolved by #4704), else IBM's default, PFD."""
+    from gitgalaxy.core.compiler_options import effective_with_defaults
+    from gitgalaxy.core.source_text import read_source
+
+    eff = effective_with_defaults(options, read_source(program, declared=declared).text)
+    raw = str(eff.get("ZONEDATA") or "").upper()
+    if raw in ("PFD", "MIG", "NOPFD"):
+        return raw
+    inv = str(eff.get("INVDATA") or "").upper()
+    if inv and inv not in ("NOINVDATA", "OFF"):
+        return "NOPFD"
+    return "PFD"
+
+
+def resolve_estate_options(corpus: str | None, program_name: str, extra_options: list[str] | None = None) -> list[str]:
+    """#4714: Resolve an estate's effective compiler option layers via #4704's single resolver."""
+    from gitgalaxy.core.estate_options import effective_options
+
+    case = {"corpus": corpus, "program": program_name}
+    if extra_options:
+        case["compiler_options"] = list(extra_options)
+    eff = effective_options(case)
+    return list(eff.layers)
 
 
 _ENTRIES = re.compile(r"^    public (?:void runTask\(CicsTask task\)|int runBatch\(List<Dd> dds, String parm\)|"
@@ -1897,13 +1927,14 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     pfd = numproc_pfd(program, options, page)
     extend = arith_extend(program, options, page)
     lilian = intdate_lilian(program, options, page)
+    zmode = zonedata_mode(program, options, page)
     dcomma = bool(getattr(prog, "decimal_comma", False))
     cpage = page or "IBM037"
     stats["cobolrt_version"] = "0.1.0"
     stats["profile_fingerprint"] = (
         f"TRUNC={tmode};NUMPROC={'PFD' if pfd else 'NOPFD'};ARITH={'EXTEND' if extend else 'COMPAT'};"
         f"ZOS_COMP5={'true' if gen.zos_comp5 else 'false'};INTDATE={'LILIAN' if lilian else 'ANSI'};"
-        f"DECIMAL_POINT={'COMMA' if dcomma else 'PERIOD'};CODEPAGE={cpage}"
+        f"DECIMAL_POINT={'COMMA' if dcomma else 'PERIOD'};CODEPAGE={cpage};ZONEDATA={zmode}"
     )
     profile_const = (
         f"    public static final CobolProfile PROFILE = new CobolProfile("
@@ -1913,7 +1944,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         f"{'true' if gen.zos_comp5 else 'false'}, "
         f"{'true' if lilian else 'false'}, "
         f"{'true' if dcomma else 'false'}, "
-        f"{G.jstr(cpage)});\n"
+        f"{G.jstr(cpage)}, "
+        f"CobolProfile.ZonedataMode.{zmode});\n"
     )
     java = java.replace(
         f"import {pkg}.cobolrt.Funcs;\n",

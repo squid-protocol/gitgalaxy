@@ -127,6 +127,7 @@
    "done": true,
    "about": "MOVE, arithmetic stores and intermediates, comparisons, class tests, DISPLAY, STRING / UNSTRING / INSPECT, the LINK COMMAREA.",
    "plumbing": [
+    "decimalComma",
     "group",
     "array",
     "table",
@@ -426,6 +427,9 @@
    "about": "The item and storage model the other families work on.",
    "plumbing": [
     "decimalComma",
+    "zonedata",
+    "recordCharset",
+    "withZonedata",
     "decodeByte",
     "encodeChar",
     "group",

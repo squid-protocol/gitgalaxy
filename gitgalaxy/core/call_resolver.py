@@ -1575,6 +1575,10 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
             # #10123: the bases this one class declares, for same-named classes whose leaf rows merge above
             own = f"@{f.get('path')}|{cls.get('qualified_name') or name}"
             parents.setdefault((group, own), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
+            # #10123: the modules this class prepends, which answer before its own methods
+            pre = [_key(m, lang) for m in cls.get("prepends", []) or []]
+            if pre:
+                parents.setdefault((group, "^" + _key(name, lang)), {}).update(dict.fromkeys(pre))
     return parents
 
 
@@ -2169,8 +2173,10 @@ class _File:
         "parts",
         "path",
         "pkg",
+        "prepends",
         "rust",
         "shadowed",
+        "singleton",
         "super_stems",
         "this_object",
     )
@@ -2190,6 +2196,8 @@ class _File:
         self.shadowed: frozenset[str] = frozenset()
         # #10124: the object the unit being resolved is a non-arrow member of: what its `this` is
         self.this_object: str | None = None
+        self.prepends: list[str] = []  # #10123: the unit's class's prepended modules, nearest first
+        self.singleton = False  # #10123: the unit is a Ruby/Crystal class-level method
         # #8161 (X4): C/C++ -- how many include hops away each visible file is (a header's paired source counts
         # one past its header), and the files the caller's translation unit actually includes (its closure)
         self.depth = depth
@@ -2590,9 +2598,12 @@ def _resolve_one(
         return "none", None
     by_owner = bucket.by_owner
 
-    def owned(owner_key: str) -> _Definition | None:
-        """The caller's own file's definition on that class, else the nearest one."""
+    def owned(owner_key: str, instance: bool = False) -> _Definition | None:
+        """The caller's own file's definition on that class, else the nearest one. `instance`: a message the
+        caller sends its own instance (#10123, Ruby/Crystal), which no class-level `def self.x` answers."""
         defs = by_owner.get(owner_key)
+        if instance and defs and caller.lang in _NEW_MESSAGE_LANGS and not caller.singleton:
+            defs = [d for d in defs if not (d.shape or "").startswith(SINGLETON_NEW_SHAPE)]
         if defs and caller.lang == "go":
             # #8161 (G1): a Go type's methods are in its own package; another package's type of the same name is
             # reached only through that package's import name (`_go_package_call`)
@@ -2611,8 +2622,13 @@ def _resolve_one(
         an override, which the scan cannot pick, so it is the ambiguous `receiver`
         step (an implementation as the guess), never a confident link. The
         caller's own class is checked in its own file, where it is defined."""
+        if owners is lineage and caller.prepends:
+            for pre_key in caller.prepends:
+                d = owned(pre_key, True)
+                if d is not None:
+                    return "class", d
         for i, owner_key in enumerate(owners):
-            d = owned(owner_key)
+            d = owned(owner_key, True)
             if d is not None and (i or d.path == caller.path):
                 return "class", d
             if any(s.owner_key == owner_key and (i or s.path == caller.path) for s in bucket.signatures):
@@ -3597,6 +3613,11 @@ def resolve_calls(
             caller_end = caller_line + int(func.get("loc", 0) or 0) - 1
             lineage = _lineage(func.get("parent_class_name") or _leaf(caller_name)[1], group, lang, parents)
             own_lineage = lineage
+            caller.prepends = (
+                [c for p in parents.get((group, "^" + lineage[0]), {}) for c in _lineage(p, group, lang, parents)[:1]]
+                if lineage and lang in _NEW_MESSAGE_LANGS
+                else []
+            )
             # #10123: a top-level `include M` (the detector's `@mixins` fact) is searched after the unit's own class
             for mixed in str((func.get("calls_out_receiver_types") or {}).get("@mixins") or "").split():
                 lineage = [*lineage, *(c for c in _lineage(mixed, group, lang, parents) if c not in lineage)]
@@ -3626,6 +3647,7 @@ def resolve_calls(
             )
             shape = str(func.get("def_shape") or "")
             caller.this_object = _object_of(shape) if shape.startswith("member:") else None
+            caller.singleton = shape.startswith(SINGLETON_NEW_SHAPE)
             caller.shadowed = local_heads  # before the return-type look-ups below, which resolve through it too
             if lang == "cpp" and cpp_class_fields and lineage:
                 # Out-of-line C++ methods in `.cc` files inherit member field types declared in the class header.

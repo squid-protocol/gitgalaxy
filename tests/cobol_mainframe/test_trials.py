@@ -1246,3 +1246,108 @@ def test_the_forecast_range_sits_beside_the_measured_figure_8321(started):
     legacy = {**t, "forecast": None}
     assert trial.forecast_rows(legacy) == []  # a pre-rule trial shows no forecast block
     assert "beside measured" not in trial.trial_page(ledger, legacy)
+
+
+# ---- #10651: the comparison legs, registered before the draw ----------------------------------------------
+def _legged_trial() -> dict:
+    legs = trial.build_legs(["det", "scaffold", "bare"], "claude-sonnet-5-5", "claude-sonnet-5-5-20261201", 64000)
+    declared = trial.declaration_hash(["A", "B"], {})
+    return {"id": "trial-009", "declared": declared, "eligible": ["A", "B"], "system": {"legs": legs},
+            "legs_hash": trial.legs_hash(declared, legs),
+            "forecast": {"over": 2, "declared": declared, "legs": {"det": [0, 2], "scaffold": [0, 1], "bare": [0, 1]}}}  # fmt: skip
+
+
+def test_legs_are_registered_with_their_exact_settings():
+    legs = _legged_trial()["system"]["legs"]
+    assert legs["det"] == {"translator": "det", "prompt": None, "model": None, "model_version": None,
+                           "max_tokens": None, "samples": 1, "streams": False}  # fmt: skip
+    assert (legs["scaffold"]["prompt"], legs["bare"]["prompt"]) == ("scaffold", "bare")
+    for name in ("scaffold", "bare"):
+        assert legs[name]["samples"] == 3 and legs[name]["streams"] is True and legs[name]["max_tokens"] == 64000
+        assert legs[name]["model_version"] == "claude-sonnet-5-5-20261201"
+    assert trial._validate_trial({"estates": []}, _legged_trial())  # estate/system problems exist...
+    assert trial.validate_legs(_legged_trial()) == []  # ...but the legs themselves are valid
+    assert trial.validate_legs({"system": {}}) == []  # a trial without legs is the old shape
+
+
+def test_a_model_leg_needs_the_exact_version_and_unknown_or_repeated_legs_are_refused():
+    with pytest.raises(SystemExit, match="exact version"):
+        trial.build_legs(["bare"], "claude-sonnet-5-5", None, 64000)
+    with pytest.raises(SystemExit, match="at most once"):
+        trial.build_legs(["det", "det"], None, None, 64000)
+    with pytest.raises(SystemExit, match="at most once"):
+        trial.build_legs(["scaffolding"], "m", "v", 64000)
+    assert list(trial.build_legs(["det"], None, None, 64000)) == ["det"]  # det needs no model
+
+
+def test_a_leg_changed_after_the_draw_fails_the_check():
+    for edit in (lambda legs: legs["bare"].update(prompt="scaffold"), lambda legs: legs["bare"].update(samples=5),
+                 lambda legs: legs["scaffold"].update(model_version="other"),
+                 lambda legs: legs["scaffold"].update(max_tokens=70000)):  # fmt: skip
+        t = _legged_trial()
+        edit(t["system"]["legs"])
+        assert any("legs changed after the draw" in e or "prompt" in e for e in trial.validate_legs(t)), t
+    t = _legged_trial()
+    del t["system"]["legs"]["bare"]
+    assert any("legs changed after the draw" in e for e in trial.validate_legs(t))
+    t = _legged_trial()
+    t["system"]["legs"]["bare"]["max_tokens"] = 32000  # below the registered floor, hash recomputed
+    t["legs_hash"] = trial.legs_hash(t["declared"], t["system"]["legs"])
+    assert any("max_tokens at least 64000 with streaming" in e for e in trial.validate_legs(t))
+    t = _legged_trial()
+    t["system"]["legs"]["scaffold"]["streams"] = False
+    t["legs_hash"] = trial.legs_hash(t["declared"], t["system"]["legs"])
+    assert any("with streaming" in e for e in trial.validate_legs(t))
+
+
+def test_one_forecast_per_registered_leg():
+    t = _legged_trial()
+    del t["forecast"]["legs"]["bare"]
+    assert any("one first_try_proof forecast per registered leg" in e for e in trial.validate_legs(t))
+    t = _legged_trial()
+    t["forecast"]["legs"]["det"] = [0, 3]  # above the 2 eligible programs
+    assert any("leg forecast det" in e for e in trial.validate_legs(t))
+    legs = _legged_trial()["system"]["legs"]
+    assert trial.parse_leg_forecast(["det=0-2", "scaffold=0-1", "bare=1-1"], legs)["bare"] == [1, 1]
+    for bad in (["det=0-2"], ["det=0-2", "det=0-2", "scaffold=0-1", "bare=0-1"], ["det=0-2", "x=0-1", "scaffold=0-1"]):
+        with pytest.raises(SystemExit, match="--leg-forecast|one --leg-forecast"):
+            trial.parse_leg_forecast(bad, legs)
+
+
+def test_run_refuses_a_leg_or_sample_the_trial_did_not_register():
+    t = _legged_trial()
+    assert trial.registered_leg(t, "bare", 3)["prompt"] == "bare"
+    with pytest.raises(SystemExit, match="not sample 4"):
+        trial.registered_leg(t, "bare", 4)
+    with pytest.raises(SystemExit, match="not sample 2"):
+        trial.registered_leg(t, "det", 2)  # det is one deterministic sample
+    del t["system"]["legs"]["bare"]
+    with pytest.raises(SystemExit, match="registered legs .* not 'bare'"):
+        trial.registered_leg(t, "bare", 1)
+    with pytest.raises(SystemExit, match="registered no legs"):
+        trial.registered_leg({"id": "trial-001", "system": {}}, "det", 1)
+
+
+def test_start_with_legs_refuses_before_any_scan_without_a_leg_forecast_or_a_model_version(tmp_path):
+    ledger = _ledger(tmp_path / "trials.json")
+    common = ["--ledger", str(ledger), "start", "legs-estate", "--estate-path", str(tmp_path), "--work", str(tmp_path / "w"),
+              "--repo-url", "https://example.com/x", "--ref", "abc", *FORECAST]  # fmt: skip
+    before = ledger.read_bytes()
+    with pytest.raises(SystemExit, match="one --leg-forecast per registered leg"):
+        trial.main([*common, "--leg", "det"])
+    with pytest.raises(SystemExit, match="exact version"):
+        trial.main([*common, "--leg", "bare", "--leg-forecast", "bare=0-1"])
+    with pytest.raises(SystemExit, match="--leg .* or --model and --backend"):
+        trial.main(common)
+    assert ledger.read_bytes() == before
+
+
+def test_the_trial_page_lists_the_registered_legs():
+    t = _legged_trial()
+    t["forecast"]["figures"] = {f: [0, 2] for f in trial.FORECAST_FIGURES}
+    t.update(estate="e", programs={k: {"attempts": [], "final": "open"} for k in "AB"}, out_of_scope={})
+    t["system"].update(engine_version="v0", engine_commit="c", model="m", model_version="mv", backend="anthropic")
+    page = trial.trial_page({"estates": [{"id": "e", "kind": "public", "status": "development"}]}, t)
+    assert "## Registered comparison legs" in page
+    assert "| bare | model | bare | claude-sonnet-5-5-20261201 | 64000 | 3 | yes | 0-1 of 2 |" in page
+    assert "| det | det | - | - | - | 1 | no | 0-2 of 2 |" in page

@@ -2410,7 +2410,7 @@
       "javascript/react/ReactFiberBeginWork.js": 2361.84,
       "javascript/react/ReactFiberWorkLoop.js": 3026.12,
       "javascript/react/ReactFlightServer.js": 4451.3,
-      "javascript/react/ReactSymbols.js": 37.4,
+      "javascript/react/ReactSymbols.js": 37.3,
       "javascript/react/build.js": 468.56
     },
     "javascript/react_error_codes": {
@@ -4854,11 +4854,11 @@
       "typescript/excalidraw_text_wrapping/textWrapping.ts": 271.54
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": 382.76,
+      "typescript/fp-ts/Either.ts": 350.66,
       "typescript/fp-ts/HKT.ts": 31.5,
-      "typescript/fp-ts/TaskEither.ts": 266.24,
+      "typescript/fp-ts/TaskEither.ts": 263.94,
       "typescript/fp-ts/package.json": 1.52,
-      "typescript/fp-ts/pipeable.ts": 1022.14
+      "typescript/fp-ts/pipeable.ts": 1021.74
     },
     "typescript/nx_util_ai": {
       "typescript/nx_util_ai/nx-dev_pages_api_query-ai-handler.ts": 14.22,

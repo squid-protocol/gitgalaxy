@@ -119,3 +119,45 @@ def test_a_sort_assume_on_a_sort_whose_output_is_not_longer_is_refused():
     cases["carddemo-sort-prtcatbl"]["datasets"]["SORTOUT"]["reclen"] = 40
     with pytest.raises(equivalence_job.Unsupported):
         equivalence_job.check_job(job, cases)
+
+
+# app/jcl/PRTCATBL.jcl's DELDEF shape, ahead of a PROC step the utility runner stops at (#10497)
+DELDEF = (
+    "//PRTCATBL JOB 'X'\n"
+    "//DELDEF   EXEC PGM=IEFBR14\n"
+    "//THEFILE  DD DISP=(MOD,DELETE),UNIT=SYSDA,SPACE=(TRK,(1,1),RLSE),\n"
+    "//         DSN=A.TCATBALF.REPT\n"
+    "//STEP05R  EXEC PROC=REPROC\n"
+)
+
+
+def test_a_leading_mod_delete_of_an_absent_dataset_runs_and_is_logged():
+    assert equivalence_job.job_utility_steps(DELDEF, "PRTCATBL") == ["DELDEF: A.TCATBALF.REPT deleted"]
+
+
+@pytest.mark.parametrize(
+    ("jcl", "job", "refused"),
+    [
+        (DELDEF.replace("(MOD,DELETE)", "(MOD,CATLG)"), "PRTCATBL", "left behind"),
+        (DELDEF, "OTHERJOB", "the case's job is"),
+        ("//PRTCATBL JOB 'X'\n//S1 EXEC PGM=SORT\n", "PRTCATBL", "no leading IEFBR14"),
+        (DELDEF.replace("UNIT=SYSDA", "RETPD=1"), "PRTCATBL", "RETPD is not modelled"),
+        (DELDEF.replace("(MOD,DELETE)", "(OLD,DELETE)"), "PRTCATBL", "which no earlier step left"),
+    ],
+)
+def test_utility_steps_the_case_could_not_carry_are_refused(jcl, job, refused):
+    with pytest.raises(equivalence_job.Unsupported, match=refused):
+        equivalence_job.job_utility_steps(jcl, job)
+
+
+def test_the_prtcatbl_job_case_runs_its_deldef_step():
+    assert _job("carddemo-job-prtcatbl")["utility_steps"] == "@corpus/app/jcl/PRTCATBL.jcl"
+
+
+@pytest.mark.parametrize(("key", "value"), [("corpus", None), ("utility_steps", "carddemo-reproct.idc")])
+def test_utility_steps_need_a_corpus_and_a_corpus_path(key, value):
+    job = _job("carddemo-job-prtcatbl")
+    cases = _cases(job)
+    job[key] = value
+    with pytest.raises(equivalence_job.Unsupported):
+        equivalence_job.check_job(job, cases)

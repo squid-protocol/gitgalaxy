@@ -64,6 +64,9 @@ TRANFILE) runs on neither side: its commands are listed in the report as not iss
 Leading `PGM=IEFBR14` / `PGM=IEBGENER` steps (DUSRSECJ) run first, in the harness: sequential datasets are carried by DSN
 (every one starts absent), DISP creates and deletes them, and IEBGENER copies in-stream (80-byte cp037 cards), DUMMY or
 carried SYSUT1 to SYSUT2. That part has no Java side: only the IDCAMS steps after it are compared with Java.
+A job whose steps do not read the JCL's own deck (PRTCATBL) has those leading steps run when it says
+`"utility_steps": "@corpus/<jcl>"` (beside its job-level `corpus`): the JOB must be the case's `job`, and every dataset
+they touch must end deleted, since nothing would carry one into the case's steps.
 An `IEBGENER` step AFTER an IDCAMS step (DEFGDGD) is modelled only as a first generation: SYSUT2 `BASE(+1)` with
 DISP=(NEW,CATLG), BASE a generation data group an IDCAMS step before it defined, once per base; SYSUT1 is declared in
 `sources` ({DSN: {"file": `@corpus/<file>`, "reclen": n}}), each base in `generations` ({BASE: {"reclen": n}}), both checked
@@ -332,6 +335,22 @@ def jcl_utility_steps(text: str) -> tuple[dict[str, tuple[int | None, bytes]], l
     return data, ran, named, rest
 
 
+def job_utility_steps(text: str, job: str | None) -> list[str]:
+    """The leading utility steps of a job that declares `utility_steps` (#10497, PRTCATBL's DELDEF), run in the harness;
+    a line per allocation. Refused: another JOB than the case's, no such step, a dataset left behind."""
+    statements = job_flow._statements(text.replace("\r\n", "\n"))
+    if (names := [name for _, name, op, _ in statements if op == "JOB"]) != [job]:
+        raise Unsupported(f"utility_steps: the JCL's JOB is {names}, the case's job is {job!r}")
+    data, ran, named, _ = jcl_utility_steps(text)
+    if not named:
+        raise Unsupported(f"utility_steps: job {job} has no leading IEFBR14 / IEBGENER step naming a dataset")
+    if data:
+        raise Unsupported(
+            f"utility_steps: {sorted(data)[0]} is left behind, and nothing carries it to the case's steps"
+        )
+    return ran
+
+
 def _utility_dd(step: str, dd: str, operands: str, body: str | None) -> dict[str, Any]:
     ops = job_flow._split(operands)
     keys = {("DSN" if k == "DSNAME" else k): v for k, v in ops if k}
@@ -573,6 +592,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         for s in steps
     ):
         raise Unsupported("an IDCAMS step reading the corpus needs a job-level corpus (a job of utility steps only)")
+    if "utility_steps" in job and not (job.get("corpus") and str(job["utility_steps"]).startswith(CORPUS_PREFIX)):
+        raise Unsupported(f"utility_steps needs a job-level corpus and a {CORPUS_PREFIX}<jcl> path")
     if len(set(names)) != len(names):
         raise Unsupported(f"a step case appears twice ({sorted({n for n in names if names.count(n) > 1})}): "
                           "a feed names its source step by case")  # fmt: skip
@@ -874,6 +895,16 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
     if job.get("corpus"):
         (entry,) = mc.select([job["corpus"]])
         utility_corpus = mc.require_clone(entry)
+    if source := job.get("utility_steps"):  # #10497: the JCL's leading utility steps, ahead of the case's own
+        src = utility_corpus / source[len(CORPUS_PREFIX) :]
+        if not src.is_file():
+            raise SystemExit(f"{job['name']}: no corpus JCL {source}")
+        try:
+            report["utility_steps"] = job_utility_steps(src.read_text(encoding="latin-1"), job.get("job"))
+        except Unsupported as e:
+            raise SystemExit(f"{job['name']}: not runnable faithfully: {e}") from e
+        for line in report["utility_steps"]:
+            print(f"{job['name']} utility step {line}")
     ok = True
     stop = ibm_stop(job)
     stopped_job: str | None = None  # #8885: the JCL job IBM ended; its later steps are not reached, other jobs run

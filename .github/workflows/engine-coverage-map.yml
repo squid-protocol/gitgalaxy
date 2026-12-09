@@ -21,7 +21,9 @@ jobs:
   map:
     name: build the engine coverage map
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # #10723: worst run 82.5 min (62.8k tests under coverage; 41-58 min the week before), so 120 was 1.5x. A hung
+    # test is already cut by pytest's --timeout.
+    timeout-minutes: 180
     env:
       PYTHONUTF8: "1"
       GITGALAXY_LICENSE_KEY: "COMMUNITY_FREE_TIER"

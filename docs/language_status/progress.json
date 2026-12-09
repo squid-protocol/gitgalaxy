@@ -1,5 +1,5 @@
 {
- "commit": "826310119",
+ "commit": "9f331b99a",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T16:44:24Z",
+  "as_of": "2026-12-09T16:52:38Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1148,20 +1148,20 @@
   },
   "eta": "28 days",
   "frontier": {
-   "closed": 155,
+   "closed": 156,
    "found_last_window": 8,
-   "open": 81,
+   "open": 80,
    "total": 236
   },
   "frontier_milestone": {
-   "closed": 13,
+   "closed": 14,
    "number": 30,
-   "open": 25,
+   "open": 24,
    "total": 38
   },
   "infra": {
-   "closed": 565,
-   "open": 18,
+   "closed": 566,
+   "open": 17,
    "total": 583
   },
   "measured": true,
@@ -1349,9 +1349,9 @@
     "total": 1
    },
    {
-    "closed": 13,
+    "closed": 14,
     "number": 30,
-    "open": 25,
+    "open": 24,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
     "total": 38
    },
@@ -1405,9 +1405,9 @@
     "total": 25
    },
    {
-    "closed": 18,
+    "closed": 19,
     "number": 38,
-    "open": 12,
+    "open": 11,
     "title": "Charisma +10 \ud83d\udcac \u2014 Public Face & Product Presentation",
     "total": 30
    },

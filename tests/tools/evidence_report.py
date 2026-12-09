@@ -238,6 +238,7 @@ TRANSLATOR_INPUTS = (
     "gitgalaxy/core/compiler_options.py",
     "gitgalaxy/core/copy_libraries.py",  # the system-member text det/engine_layout lays out (#5649)
     "gitgalaxy/core/ebcdic_codecs.py",
+    "gitgalaxy/core/estate_options.py",
     "gitgalaxy/core/source_text.py",
     "tests/tools/det_survey.py",
 )  # fmt: skip

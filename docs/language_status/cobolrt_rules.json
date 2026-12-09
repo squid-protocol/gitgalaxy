@@ -128,6 +128,7 @@
    "about": "MOVE, arithmetic stores and intermediates, comparisons, class tests, DISPLAY, STRING / UNSTRING / INSPECT, the LINK COMMAREA.",
    "plumbing": [
     "cmpSlices",
+    "decimalComma",
     "group",
     "array",
     "table",
@@ -271,6 +272,7 @@
    "done": true,
    "about": "The intrinsic functions the translator calls.",
    "plumbing": [
+    "setIntdateLilian",
     "categoryName",
     "functionCategory",
     "ruleId"
@@ -428,6 +430,9 @@
    "about": "The item and storage model the other families work on.",
    "plumbing": [
     "decimalComma",
+    "zonedata",
+    "recordCharset",
+    "withZonedata",
     "decodeByte",
     "encodeChar",
     "group",

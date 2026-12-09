@@ -418,11 +418,15 @@ public final class Cobol {
                     break;
                 }
                 boolean zoned = to.kind == Field.Kind.NUMERIC_DISPLAY && fc != NUMERIC && fc != NUM_EDITED;
-                store(to, zoned ? alnumToDisplay(from.raw(), to, cs) : source(from, fc, to.decimalComma, cs), cs);
+                store(to, zoned ? alnumToDisplay(from.raw(), to, cs) : source(from, fc, decimalComma(to), cs), cs);
                 break;
             default:
-                edit(to, source(from, fc, to.decimalComma, cs), cs);
+                edit(to, source(from, fc, decimalComma(to), cs), cs);
         }
+    }
+
+    private static boolean decimalComma(Field f) {
+        return f.decimalComma || CobolProfile.current().decimalComma();
     }
 
     private static final BigInteger TWO_64 = BigInteger.ONE.shiftLeft(64);
@@ -741,9 +745,10 @@ public final class Cobol {
     private static Codec.Num alnumToDisplay(byte[] raw, Field to, Charset cs) {
         int total = to.digits;
         int scale = to.scale;
-        if (scale < 0 || scale > total) return parseAlnum(raw, cs, to.decimalComma);
-        char dp = to.decimalComma ? ',' : '.';  // #4462: DECIMAL-POINT IS COMMA swaps the point and the separator
-        char sep = to.decimalComma ? '.' : ',';
+        boolean dc = decimalComma(to);
+        if (scale < 0 || scale > total) return parseAlnum(raw, cs, dc);
+        char dp = dc ? ',' : '.';  // #4462: DECIMAL-POINT IS COMMA swaps the point and the separator
+        char sep = dc ? '.' : ',';
         String s = new String(raw, cs);
         int n = s.length();
         int i = 0;
@@ -847,11 +852,13 @@ public final class Cobol {
     }
 
     private static void edit(Field to, Codec.Num n, Charset cs) {
-        BigDecimal v = new BigDecimal(n.mag, n.scale).setScale(to.scale, RoundingMode.DOWN);
+        boolean dc = decimalComma(to);
+        int scale = dc && !to.decimalComma ? Editing.shape(to.pic, true)[1] : to.scale;
+        BigDecimal v = new BigDecimal(n.mag, n.scale).setScale(scale, RoundingMode.DOWN);
         if (n.neg) v = v.negate();
         String s;
         if (to.blankWhenZero && v.signum() == 0) s = " ".repeat(to.len);
-        else s = Editing.format(to.pic, v, to.decimalComma, null);
+        else s = Editing.format(to.pic, v, dc, null);
         padCopy(s.getBytes(cs), to, false, cs);
     }
 
@@ -863,7 +870,7 @@ public final class Cobol {
         switch (cat(f)) {
             case NUMERIC: return f.kind == Field.Kind.NUMERIC_DISPLAY ? Zoned.operand(f, cs) : Codec.readDecimal(f, cs);
             case NUM_EDITED: return deedit(f, cs).value();
-            default: return parseAlnum(f.raw(), cs, f.decimalComma).value();
+            default: return parseAlnum(f.raw(), cs, decimalComma(f)).value();
         }
     }
 
@@ -887,7 +894,8 @@ public final class Cobol {
     // [rule RT-CBL-RECEIVER-NONDIGIT-REFUSED]
     public static BigDecimal receiverNum(Field f, Charset cs) {
         if (f.kind == Field.Kind.NUMERIC_DISPLAY && Zoned.get(f, cs).dirty) {
-            throw Zoned.refuseReceiver();
+            CobolProfile.ZonedataMode zd = CobolProfile.current().zonedata();
+            throw new UnsupportedOperationException(Zoned.refuseReceiver().getMessage() + " [ZONEDATA(" + zd + ")]");
         }
         return num(f, cs);
     }
@@ -898,7 +906,8 @@ public final class Cobol {
     // [rule RT-CBL-COUNTER-NONDIGIT-REFUSED]
     public static BigDecimal counterNum(Field f, Charset cs) {
         if (f.kind == Field.Kind.NUMERIC_DISPLAY && Zoned.get(f, cs).dirty) {
-            throw Zoned.refuseCounter();
+            CobolProfile.ZonedataMode zd = CobolProfile.current().zonedata();
+            throw new UnsupportedOperationException(Zoned.refuseCounter().getMessage() + " [ZONEDATA(" + zd + ")]");
         }
         return num(f, cs);
     }

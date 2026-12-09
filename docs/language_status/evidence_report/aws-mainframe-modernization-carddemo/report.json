@@ -3141,10 +3141,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "9f331b99ab39b6917834c42131a92a09d23eb1be",
+   "sha": "06751b2842f93bfcae929dbbb44320560680f944",
    "translator": {
     "files": 191,
-    "sha256": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
+    "sha256": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
    }
   },
   "sweeps": {}
@@ -9294,7 +9294,7 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:018f9f74abced062c00d6dc9c2b7da71a7fd4ae6384957b2e42a6e2ced3b4b9a",
+       "oracle_image": "sha256:2a865b5bc9ad3a43b94b9ed15433bdd20bcac69e5003943c881dc148763f94f6",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
@@ -9345,7 +9345,7 @@
       "fault_runs": 14,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:018f9f74abced062c00d6dc9c2b7da71a7fd4ae6384957b2e42a6e2ced3b4b9a",
+      "oracle_image": "sha256:2a865b5bc9ad3a43b94b9ed15433bdd20bcac69e5003943c881dc148763f94f6",
       "oracle_matches_pin": true,
       "records_compared": 175,
       "records_equal": 175,
@@ -9887,7 +9887,7 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:018f9f74abced062c00d6dc9c2b7da71a7fd4ae6384957b2e42a6e2ced3b4b9a",
+       "oracle_image": "sha256:2a865b5bc9ad3a43b94b9ed15433bdd20bcac69e5003943c881dc148763f94f6",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
@@ -20043,20 +20043,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 8,
+    "accounted": 9,
     "chosen": 148,
     "current": true,
-    "det_port": "raw 93% (134/144 caught; 148 of 2190 mutants, seed 0); 2 of 10 survivors unaccounted",
+    "det_port": "raw 93% (134/144 caught; 148 of 2190 mutants, seed 0); 1 of 10 survivors unaccounted",
     "killed": 134,
     "l5": false,
     "mutants": 2190,
     "score": 0.9306,
     "stale_inputs": [],
     "survived": 10,
-    "unaccounted": 2
+    "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 93% (134/144 caught; 148 of 2190 mutants, seed 0); 2 of 10 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 93% (134/144 caught; 148 of 2190 mutants, seed 0); 1 of 10 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -26204,8 +26204,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 9f331b99ab39b6917834c42131a92a09d23eb1be",
-   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha 9f331b99ab39b6917834c42131a92a09d23eb1be",
+   "python tests/tools/cics_census.py survey --baseline --sha 06751b2842f93bfcae929dbbb44320560680f944",
+   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha 06751b2842f93bfcae929dbbb44320560680f944",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases carddemo-acctupdate,carddemo-acctview,carddemo-acctview-generated,carddemo-adminmenu,carddemo-adminmenu-generated,carddemo-adminmenu-linked,carddemo-billpay,carddemo-billpay-generated,carddemo-billpay-linked,carddemo-cardlist,carddemo-cardupdate,carddemo-cardview,carddemo-cardview-generated,carddemo-cbpaup0c,carddemo-cbstm03a,carddemo-cbstm03b,carddemo-coacct01,carddemo-cobswait,carddemo-cobtupdt,carddemo-cobtupdt-generated,carddemo-codate01,carddemo-copaua0c,carddemo-copaus0c,carddemo-copaus1c,carddemo-copaus2c,carddemo-copaus2c-generated,carddemo-cotrtlic,carddemo-cotrtlic-generated,carddemo-cotrtupc,carddemo-dailyval,carddemo-dateutil,carddemo-dbunldgs,carddemo-intcalc,carddemo-intcalc-generated,carddemo-menu,carddemo-menu-generated,carddemo-paudblod,carddemo-paudbunl,carddemo-posttran,carddemo-posttran-generated,carddemo-readacct,carddemo-readcard,carddemo-readcard-generated,carddemo-readcust,carddemo-readcust-generated,carddemo-readxref,carddemo-readxref-generated,carddemo-report,carddemo-report-generated,carddemo-signon,carddemo-signon-generated,carddemo-tranadd,carddemo-tranlist,carddemo-tranview,carddemo-tranview-generated,carddemo-tranview-linked,carddemo-trnrpt,carddemo-useradd,carddemo-useradd-generated,carddemo-userdel,carddemo-userdel-generated,carddemo-userlist,carddemo-userlist-linked,carddemo-userupd,carddemo-userupd-generated  # Db2 cases (8) need the Db2 container",
    "python tests/tools/evidence.py prove carddemo-acctview carddemo-acctview-generated carddemo-adminmenu carddemo-adminmenu-generated carddemo-billpay carddemo-billpay-generated carddemo-cardlist carddemo-cardview carddemo-cbpaup0c carddemo-cbstm03a carddemo-copaua0c carddemo-copaus0c carddemo-copaus1c carddemo-dailyval carddemo-dateutil carddemo-intcalc carddemo-menu carddemo-menu-generated carddemo-posttran carddemo-readacct carddemo-readcard carddemo-readcust carddemo-readxref carddemo-report carddemo-signon carddemo-signon-generated carddemo-tranadd carddemo-tranlist carddemo-tranview carddemo-tranview-generated carddemo-trnrpt carddemo-useradd carddemo-userdel carddemo-userlist carddemo-userupd",
@@ -26222,8 +26222,8 @@
   },
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
-   "sha256:018f9f74abced062c00d6dc9c2b7da71a7fd4ae6384957b2e42a6e2ced3b4b9a",
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
+   "sha256:2a865b5bc9ad3a43b94b9ed15433bdd20bcac69e5003943c881dc148763f94f6",
    "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
@@ -26231,13 +26231,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "9f331b99ab39b6917834c42131a92a09d23eb1be",
+   "sha": "06751b2842f93bfcae929dbbb44320560680f944",
    "translator": {
     "files": 191,
-    "sha256": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
+    "sha256": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
    }
   },
-  "translator_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be",
+  "translator_commit": "06751b2842f93bfcae929dbbb44320560680f944",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -26280,6 +26280,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
+  "fingerprint": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
  }
 }

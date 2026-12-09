@@ -2466,10 +2466,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "9f331b99ab39b6917834c42131a92a09d23eb1be",
+   "sha": "06751b2842f93bfcae929dbbb44320560680f944",
    "translator": {
     "files": 191,
-    "sha256": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
+    "sha256": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
    }
   },
   "sweeps": {}
@@ -4922,8 +4922,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 9f331b99ab39b6917834c42131a92a09d23eb1be",
-   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 9f331b99ab39b6917834c42131a92a09d23eb1be",
+   "python tests/tools/cics_census.py survey --baseline --sha 06751b2842f93bfcae929dbbb44320560680f944",
+   "python tests/tools/evidence_report.py dbb-mortgage-application --baseline --sha 06751b2842f93bfcae929dbbb44320560680f944",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases mortgage-cmort,mortgage-csmrt,mortgage-mlist,mortgage-mlist-generated,mortgage-mpmt,mortgage-nbrvl  # Db2 cases (1) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -4944,13 +4944,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "9f331b99ab39b6917834c42131a92a09d23eb1be",
+   "sha": "06751b2842f93bfcae929dbbb44320560680f944",
    "translator": {
     "files": 191,
-    "sha256": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
+    "sha256": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
    }
   },
-  "translator_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be",
+  "translator_commit": "06751b2842f93bfcae929dbbb44320560680f944",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -4993,6 +4993,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
+  "fingerprint": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
  }
 }

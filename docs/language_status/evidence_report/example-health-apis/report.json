@@ -2838,10 +2838,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "9f331b99ab39b6917834c42131a92a09d23eb1be",
+   "sha": "06751b2842f93bfcae929dbbb44320560680f944",
    "translator": {
     "files": 191,
-    "sha256": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
+    "sha256": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
    }
   },
   "sweeps": {}
@@ -16002,8 +16002,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 9f331b99ab39b6917834c42131a92a09d23eb1be",
-   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 9f331b99ab39b6917834c42131a92a09d23eb1be",
+   "python tests/tools/cics_census.py survey --baseline --sha 06751b2842f93bfcae929dbbb44320560680f944",
+   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 06751b2842f93bfcae929dbbb44320560680f944",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (26) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -16024,13 +16024,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "9f331b99ab39b6917834c42131a92a09d23eb1be",
+   "sha": "06751b2842f93bfcae929dbbb44320560680f944",
    "translator": {
     "files": 191,
-    "sha256": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
+    "sha256": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
    }
   },
-  "translator_commit": "9f331b99ab39b6917834c42131a92a09d23eb1be",
+  "translator_commit": "06751b2842f93bfcae929dbbb44320560680f944",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -16073,6 +16073,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "fa2f18a1108ddd1c87343b7402dfaeb05d7eaa51a9217389bf4ddca81dbdf9d8"
+  "fingerprint": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
  }
 }

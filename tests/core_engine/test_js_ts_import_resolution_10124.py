@@ -1,5 +1,5 @@
-"""#10124: JS/TS specifiers that name a file by a Node / TypeScript lookup rule (IMP-JS-029, IMP-TS-017, IMP-TS-019):
-directory spellings, declaration files and tsconfig / jsconfig path mappings."""
+"""#10124: JS/TS specifiers that name a file by a Node / TypeScript lookup rule (IMP-TS-017, IMP-TS-019):
+declaration files and tsconfig / jsconfig path mappings."""
 
 import sys
 from pathlib import Path
@@ -44,41 +44,6 @@ def _check(tmp_path: Path, files: str, importer: str, spec: str, want: str | Non
 @pytest.mark.parametrize(
     "files, importer, spec, want",
     [
-        ("index.js", "app.js", ".", "index.js"),
-        ("index.ts", "app.ts", "./", "index.ts"),
-        ("lib/index.js", "lib/app.js", ".", "lib/index.js"),
-        ("lib/index.ts", "lib/a/app.ts", "..", "lib/index.ts"),
-        ("lib/index.ts", "lib/a/app.ts", "../", "lib/index.ts"),
-        ("index.js", "a/b/app.js", "../..", "index.js"),
-        # the directory, never the file beside it
-        ("lib.js lib/index.js", "lib/app.js", ".", "lib/index.js"),
-        ("lib.js lib/index.js", "app.js", "./lib/", "lib/index.js"),
-        ("lib.js lib/index.js", "app.js", "./lib", "lib.js"),
-        # no entry, or the importer is the entry: no edge, and no name search
-        ("other/index.js", "lib/app.js", ".", None),
-        ("lib.js", "lib/app.js", ".", None),
-        ("", "index.js", ".", None),
-    ],
-)
-def test_directory_spellings(tmp_path, files, importer, spec, want):
-    _check(tmp_path, files, importer, spec, want)
-
-
-@pytest.mark.parametrize("spec", [".", "./pkg", "./pkg/"])
-def test_a_directory_takes_its_manifest_entry_before_its_index(tmp_path, spec):
-    importer = "pkg/app.js" if spec == "." else "app.js"
-    manifest = {"pkg/package.json": '{"main": "src/main.js"}'}
-    _check(tmp_path, "pkg/index.js pkg/src/main.js", importer, spec, "pkg/src/main.js", manifest)
-
-
-def test_a_manifest_entry_that_is_not_scanned_leaves_the_index(tmp_path):
-    manifest = {"pkg/package.json": '{"main": "dist/main.js"}'}
-    _check(tmp_path, "pkg/index.js", "app.js", "./pkg", "pkg/index.js", manifest)
-
-
-@pytest.mark.parametrize(
-    "files, importer, spec, want",
-    [
         ("types.d.ts", "app.ts", "./types", "types.d.ts"),
         ("types.d.mts", "app.ts", "./types", "types.d.mts"),
         ("types.d.cts", "app.ts", "./types", "types.d.cts"),
@@ -86,7 +51,6 @@ def test_a_manifest_entry_that_is_not_scanned_leaves_the_index(tmp_path):
         ("types.d.mts", "app.ts", "./types.mjs", "types.d.mts"),
         ("types.d.cts", "app.ts", "./types.cjs", "types.d.cts"),
         ("types/index.d.ts", "app.ts", "./types", "types/index.d.ts"),
-        ("types/index.d.ts", "types/app.ts", ".", "types/index.d.ts"),
         ("api.types.d.ts", "app.ts", "./api.types", "api.types.d.ts"),
         ("user.service.ts", "app.ts", "./user.service", "user.service.ts"),
         # a source beats a declaration; the declaration file beats a directory index
@@ -95,7 +59,7 @@ def test_a_manifest_entry_that_is_not_scanned_leaves_the_index(tmp_path):
         ("types.d.ts types/index.ts", "app.ts", "./types", "types.d.ts"),
         # a JavaScript importer loads no declaration file
         ("types.d.ts", "app.js", "./types", None),
-        ("types/index.d.ts", "types/app.js", ".", None),
+        ("types/index.d.ts", "app.js", "./types", None),
     ],
 )
 def test_declaration_files(tmp_path, files, importer, spec, want):

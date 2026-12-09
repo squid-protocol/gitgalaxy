@@ -315,7 +315,7 @@ cics_spec_status.json	tests/cobol_mainframe,tests/tools/cics_spec_status.py,test
 cics_spec_status.md	tests/tools/cics_spec_status.py,tests/tools/test_generated_docs.py
 clean_check.md	tests/tools/doom_speedrun
 cobolrt_api.json	tests/tools/cobolrt_api.py
-cobolrt_rules.json	gitgalaxy,tests/cobol_mainframe,tests/tools/cobolrt_exit_report.py,tests/tools/cobolrt_rules.py,tests/tools/progress_report.py,tests/tools/support_matrix.py
+cobolrt_rules.json	gitgalaxy,tests/cobol_mainframe,tests/tools/cobolrt_exit_report.py,tests/tools/cobolrt_rules.py,tests/tools/evidence.py,tests/tools/progress_report.py,tests/tools/support_matrix.py
 cobolrt_rules.md	tests/tools/cobolrt_rules.py
 construct_correspondence.md	tests/tools/test_progress_report.py
 core/README.md	gitgalaxy
@@ -340,7 +340,7 @@ docs/api_rule_contract.md	gitgalaxy
 docs/architecture.md	tests/core_engine
 docs/args_rule_contract.md	gitgalaxy
 docs/bad.md	tests/tools/test_gate_controls_docs.py
-docs/benchmarks/det-refine-	tests/tools/cobolrt_api.py
+docs/benchmarks/	tests/tools/cobolrt_api.py
 docs/benchmarks/det-refine-cbact02c/C.java	tests/cobol_mainframe
 docs/benchmarks/det-refine-cbact02c/Cbact02cService.refined.java/	tests/cobol_mainframe
 docs/benchmarks/det-refine-cbact02c/Cbact02cService.structured.java/	tests/cobol_mainframe
@@ -409,7 +409,7 @@ docs/language_status/cobol_move_matrix.md	gitgalaxy
 docs/language_status/cobol_sort_matrix.md	gitgalaxy
 docs/language_status/cobol_string_matrix.md	gitgalaxy
 docs/language_status/cobolrt_api.json	tests/tools/cobolrt_api.py
-docs/language_status/cobolrt_rules.json	gitgalaxy,tests/cobol_mainframe,tests/tools/cobolrt_exit_report.py,tests/tools/cobolrt_rules.py,tests/tools/progress_report.py,tests/tools/support_matrix.py
+docs/language_status/cobolrt_rules.json	gitgalaxy,tests/cobol_mainframe,tests/tools/cobolrt_exit_report.py,tests/tools/cobolrt_rules.py,tests/tools/evidence.py,tests/tools/progress_report.py,tests/tools/support_matrix.py
 docs/language_status/cobolrt_rules.md	tests/tools/cobolrt_rules.py,tests/tools/generated_docs.py,tests/tools/test_generated_branch.py
 docs/language_status/det_port_design.md	tests/cobol_mainframe,tests/tools/test_progress_report.py
 docs/language_status/det_survey.md	tests/tools/test_progress_report.py

@@ -1,0 +1,451 @@
+# OCaml import and call shapes (#10127). Every source here is ours.
+# The engine reads `open` / `include` of a module (the first path component that names a project file) and draws
+# no `#require` edge. It draws no OCaml call edges: its profile declares `calls_out` unsupported (no extractor yet).
+# So each call with a target is a gap, and the call decoys guard the extractor that has not been written.
+
+[[case]]
+id = "IMP-ML-001"
+kind = "import"
+title = "open a module of the same project"
+shape = "import:open"
+status = "supported"
+expect = ["app.ml -> util.ml"]
+[case.files]
+"app.ml" = '''
+open Util
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-002"
+kind = "import"
+title = "open! a module"
+shape = "import:open+override"
+status = "supported"
+expect = ["app.ml -> util.ml"]
+[case.files]
+"app.ml" = '''
+open! Util
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-003"
+kind = "import"
+title = "include a module"
+shape = "import:include"
+status = "supported"
+expect = ["app.ml -> util.ml"]
+[case.files]
+"app.ml" = '''
+include Util
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-004"
+kind = "import"
+title = "open a dotted module path"
+shape = "import:open"
+status = "supported"
+expect = ["app.ml -> util.ml"]
+[case.files]
+"app.ml" = '''
+open Util.Inner
+'''
+"util.ml" = '''
+module Inner = struct
+  let helper x = x
+end
+'''
+
+[[case]]
+id = "IMP-ML-005"
+kind = "import"
+title = "open in a let expression"
+shape = "import:open+in-expression"
+status = "supported"
+expect = ["app.ml -> util.ml"]
+[case.files]
+"app.ml" = '''
+let main () =
+  let open Util in
+  helper 1
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-006"
+kind = "import"
+title = "open inside a module structure"
+shape = "import:open+in-module"
+status = "supported"
+expect = ["app.ml -> util.ml"]
+[case.files]
+"app.ml" = '''
+module M = struct
+  open Util
+  let run () = helper 1
+end
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-007"
+kind = "import"
+title = "include inside a module structure"
+shape = "import:include+in-module"
+status = "supported"
+expect = ["app.ml -> util.ml"]
+[case.files]
+"app.ml" = '''
+module M = struct
+  include Util
+end
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-008"
+kind = "import"
+title = "open inside a module signature"
+shape = "import:open+in-signature"
+status = "supported"
+expect = ["app.ml -> util.ml"]
+[case.files]
+"app.ml" = '''
+module type S = sig
+  open Util
+  val v : int
+end
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-009"
+kind = "import"
+title = "include inside a module type signature"
+shape = "import:include+in-signature"
+status = "supported"
+expect = ["app.ml -> util.ml"]
+[case.files]
+"app.ml" = '''
+module type S = sig
+  include Util
+end
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-010"
+kind = "import"
+title = "open in an interface file"
+shape = "import:open"
+status = "supported"
+expect = ["app.mli -> util.ml"]
+[case.files]
+"app.mli" = '''
+open Util
+val v : int
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-011"
+kind = "import"
+title = "open a module that is not in the project"
+shape = "import:open"
+status = "supported"
+expect = []
+[case.files]
+"app.ml" = '''
+open Printf
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-012"
+kind = "import"
+title = "open the file's own module"
+shape = "import:open"
+status = "supported"
+expect = []
+[case.files]
+"util.ml" = '''
+open Util
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-013"
+kind = "import"
+title = "open written inside a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ml" = '''
+let s = "open Util"
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-014"
+kind = "import"
+title = "open and include written in comments"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.ml" = '''
+(* open Util *)
+(* include Util *)
+let x = 1
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "IMP-ML-015"
+kind = "import"
+title = "a value whose name holds open"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ml" = '''
+let reopen = 1
+let include_all = 2
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "CALL-ML-001"
+kind = "call"
+title = "call a function of the same file"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.ml:main -> app.ml:helper"]
+observed = []
+[case.files]
+"app.ml" = '''
+let helper x = x
+
+let main () = helper 1
+'''
+
+[[case]]
+id = "CALL-ML-002"
+kind = "call"
+title = "call a function of an opened module"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.ml:main -> util.ml:helper"]
+observed = []
+[case.files]
+"app.ml" = '''
+open Util
+
+let main () = helper 1
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "CALL-ML-003"
+kind = "call"
+title = "module-qualified call"
+shape = "call:qualified"
+status = "gap"
+issue = 10127
+expect = ["app.ml:main -> util.ml:helper"]
+observed = []
+[case.files]
+"app.ml" = '''
+let main () = Util.helper 1
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "CALL-ML-004"
+kind = "call"
+title = "call at top level"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.ml:<module> -> app.ml:helper"]
+observed = []
+[case.files]
+"app.ml" = '''
+let helper x = x
+
+let () = ignore (helper 1)
+'''
+
+[[case]]
+id = "CALL-ML-005"
+kind = "call"
+title = "call through the forward pipe"
+shape = "call:pipe+forward"
+status = "gap"
+issue = 10127
+expect = ["app.ml:main -> app.ml:helper"]
+observed = []
+[case.files]
+"app.ml" = '''
+let helper x = x
+
+let main () = 1 |> helper
+'''
+
+[[case]]
+id = "CALL-ML-006"
+kind = "call"
+title = "call through the application operator"
+shape = "call:pipe+backward"
+status = "gap"
+issue = 10127
+expect = ["app.ml:main -> app.ml:helper"]
+observed = []
+[case.files]
+"app.ml" = '''
+let helper x = x
+
+let main () = helper @@ 1
+'''
+
+[[case]]
+id = "CALL-ML-007"
+kind = "call"
+title = "call with labelled arguments"
+shape = "call:name+labeled"
+status = "gap"
+issue = 10127
+expect = ["app.ml:main -> app.ml:helper"]
+observed = []
+[case.files]
+"app.ml" = '''
+let helper ~x = x
+
+let main () = helper ~x:1
+'''
+
+[[case]]
+id = "CALL-ML-008"
+kind = "call"
+title = "call inside a lambda"
+shape = "call:name+in-lambda"
+status = "gap"
+issue = 10127
+expect = ["app.ml:main -> app.ml:helper"]
+observed = []
+[case.files]
+"app.ml" = '''
+let helper x = x
+
+let main xs = List.map (fun e -> helper e) xs
+'''
+
+[[case]]
+id = "CALL-ML-009"
+kind = "call"
+title = "call inside a local open"
+shape = "call:name+in-local-open"
+status = "gap"
+issue = 10127
+expect = ["app.ml:main -> util.ml:helper"]
+observed = []
+[case.files]
+"app.ml" = '''
+let main () = Util.(helper 1)
+'''
+"util.ml" = '''
+let helper x = x
+'''
+
+[[case]]
+id = "CALL-ML-010"
+kind = "call"
+title = "recursive call"
+shape = "call:name"
+status = "gap"
+issue = 10127
+expect = ["app.ml:loop -> app.ml:loop"]
+observed = []
+[case.files]
+"app.ml" = '''
+let rec loop n = if n = 0 then 0 else loop (n - 1)
+'''
+
+[[case]]
+id = "CALL-ML-011"
+kind = "call"
+title = "call named in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.ml" = '''
+let helper x = x
+
+let main () = print_string "helper 1"
+'''
+
+[[case]]
+id = "CALL-ML-012"
+kind = "call"
+title = "call named in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.ml" = '''
+let helper x = x
+
+(* helper 1 *)
+let main () = 1
+'''
+
+[[case]]
+id = "CALL-ML-013"
+kind = "call"
+title = "function named but not called"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ml" = '''
+let helper x = x
+
+let main () = helper
+'''

@@ -71,8 +71,11 @@ def command(
         )
         length = opts.get("LENGTH") or opts.get("FLENGTH") or (f"LENGTH OF {area}" if area else "0")
         ref = area or "GG-FLAGS"
+        # X80: GG-NUM is the item's static size (0: unknown), so the stub can say a LENGTH ran past it (the tail is undefined by IBM)
+        size = ec.ITEM_BYTES.get(area.upper(), 0) if area else 0
+        item = [f"MOVE {size} TO GG-NUM"]
         return ([ec._name(opts["PROGRAM"], "GG-NAME1"), f"MOVE {length} TO GG-LEN", f"MOVE {1 if area else 0} TO GG-ITEM"]
-                + chan + ec._call("GGCLINK", [f"BY REFERENCE {ref}"])
+                + item + chan + ec._call("GGCLINK", [f"BY REFERENCE {ref}"])
                 + ec._map_abend(labels)  # #6271 (X70): a planned abend at the LINK went to the exit, or ended the task
                 + ["IF GG-RESP = 0", f"    CALL 'GGCRUN' USING {ref}", "    CALL 'GGCLRET' USING GG-CICS"]
                 + [f"    {ln}" for ln in ec._transfer(labels)]

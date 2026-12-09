@@ -169,7 +169,7 @@ def _port_case(name: str, work: Path, project: Path, corpus: Path, style: str = 
     for extra in _extra_programs(case):  # the programs the task LINKs to, and those it CALLs: translated the same way
         x_stub = _service_stub(project, extra["program"], extra["program_source"])  # #6839: an HLASM LINK target too
         try:
-            x = P.translate(corpus / extra["program_source"], dirs, x_stub, PKG, P.estate_files(project), project,
+            x = P.translate(program_file(case, corpus, extra["program_source"]), dirs, x_stub, PKG, P.estate_files(project), project,
                             style, typed, groups, effective_options(case, program=extra["program"]).layers,
                             strict_copy=bool(case.get("strict_copy")),
                             layouts=engine_layouts(project, corpus, extra["program_source"]))  # fmt: skip

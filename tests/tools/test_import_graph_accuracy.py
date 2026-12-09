@@ -594,6 +594,27 @@ def test_groovy_script_loads_resolve_by_path_from_the_loaders_directory(tmp_path
     ]
 
 
+def test_groovy_variable_gradle_and_jenkins_loads_resolve_by_path(tmp_path):
+    g = _group(tmp_path, {"p/build.gradle": "", "p/a.groovy": "", "p/g/b.gradle": "", "c.gradle": "", "p/d.groovy": ""})
+    src = (
+        b'def f = new File("a.groovy")\n'
+        b'def unused = new File("d.groovy")\n'
+        b"loadScript(f)\n"
+        b"apply from: 'g/b.gradle'\n"
+        b'apply(from: file("$projectDir/../c.gradle"))\n'
+        b'apply from: "$rootDir/c.gradle"\n'
+        b"// apply from: 'g/b.gradle'\n"
+        b"def steps = load 'd.groovy'\n"
+        b"props.load('a.groovy')\n"
+    )
+    assert iga.groovy_imports(src, "p/build.gradle", g) == [
+        {"p/a.groovy"},
+        {"p/g/b.gradle"},
+        {"c.gradle"},
+        {"p/d.groovy"},
+    ]
+
+
 def test_groovy_resolves_by_package_and_declared_type_never_by_path(tmp_path):
     g = _group(
         tmp_path,

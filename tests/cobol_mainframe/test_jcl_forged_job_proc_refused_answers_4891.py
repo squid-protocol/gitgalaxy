@@ -84,14 +84,8 @@ CASES = {
         {"jcl/J.jcl": ["//J        JOB 1", "//C        EXEC PGM=X", "//D        DD DSN=&NOPE,DISP=SHR"]},
         "leaves the symbol &NOPE unsubstituted in DD D",
     ),
-    # refused: a SYSOUT override of a DD that names a DSN
-    "sysout_over_a_dsn": (
-        {
-            "jcl/J.jcl": ["//J        JOB 1", "//C        EXEC PR", "//A.D      DD SYSOUT=A"],
-            "proc/PR.prc": ["//PR       PROC", "//A        EXEC PGM=X", "//D        DD DSN=A.B,DISP=SHR"],
-        },
-        "overrides DD A.D, which names a dataset, with a statement that names none",
-    ),
+    # a SYSOUT override of a DD that names a DSN is no longer refused by the forge (#10086,
+    # tests/cobol_mainframe/test_sysout_override_of_proc_dd_10086.py); the evaluator still refuses it
     # refused: a SET inside a procedure for a symbol the call or the PROC statement assigns, or whose value holds a symbol
     "set_for_a_symbol_the_call_assigns": (
         {

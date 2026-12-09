@@ -1810,14 +1810,14 @@
     "groovy/godot_android_gradle": {
       "groovy/godot_android_gradle/LICENSE.txt": 0.0,
       "groovy/godot_android_gradle/java_app_assetPackInstallTime_build.gradle": 3.371,
-      "groovy/godot_android_gradle/java_app_build.gradle": 6.995,
-      "groovy/godot_android_gradle/java_app_settings.gradle": 2.882,
+      "groovy/godot_android_gradle/java_app_build.gradle": 6.982,
+      "groovy/godot_android_gradle/java_app_settings.gradle": 2.925,
       "groovy/godot_android_gradle/java_editor_build.gradle": 6.399,
-      "groovy/godot_android_gradle/java_lib_build.gradle": 6.895,
+      "groovy/godot_android_gradle/java_lib_build.gradle": 6.87,
       "groovy/godot_android_gradle/java_nativeSrcsConfigs_build.gradle": 3.663,
       "groovy/godot_android_gradle/java_scripts_publish-module.gradle": 4.862,
       "groovy/godot_android_gradle/java_scripts_publish-root.gradle": 5.88,
-      "groovy/godot_android_gradle/java_settings.gradle": 2.944
+      "groovy/godot_android_gradle/java_settings.gradle": 2.954
     },
     "groovy/gradle": {
       "groovy/gradle/DefaultPluginManager.java": 6.146,
@@ -1858,7 +1858,7 @@
       "groovy/gradle_dsl_snippets/codeQuality_codeQuality_groovy_build.gradle": 4.917,
       "groovy/gradle_dsl_snippets/configurationCache_disallowedTypesFixed_groovy_build.gradle": 4.351,
       "groovy/gradle_dsl_snippets/cpp_basic_groovy_build.gradle": 5.444,
-      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": 6.804,
+      "groovy/gradle_dsl_snippets/customPlugins_customPlugin_groovy_build.gradle": 6.755,
       "groovy/gradle_dsl_snippets/dependencyManagement_artifactTransforms-incremental_groovy_build.gradle": 9.127,
       "groovy/gradle_dsl_snippets/developingPlugins_capabilitiesVsConventions_groovy_build.gradle": 4.236,
       "groovy/gradle_dsl_snippets/ear_earWithWar_groovy_build.gradle": 3.691,
@@ -1871,7 +1871,7 @@
       "groovy/gradle_dsl_snippets/maven-publish_conditional-publishing_groovy_build.gradle": 6.759,
       "groovy/gradle_dsl_snippets/modelRules_basicRuleSourcePlugin_groovy_build.gradle": 6.505,
       "groovy/gradle_dsl_snippets/native-binaries_assembler_groovy_build.gradle": 6.063,
-      "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": 2.597,
+      "groovy/gradle_dsl_snippets/organizingGradleProjects_configureProjectUsingScript_groovy_build.gradle": 3.15,
       "groovy/gradle_dsl_snippets/plugins_buildscript_groovy_build.gradle": 6.582,
       "groovy/gradle_dsl_snippets/scala_compilerPlugin_groovy_build.gradle": 3.523,
       "groovy/gradle_dsl_snippets/tasks_accessFromTaskContainer_groovy_build.gradle": 6.019,

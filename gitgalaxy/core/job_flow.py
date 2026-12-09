@@ -53,7 +53,7 @@
 #     An in-stream control deck (`DD *` / `DD DATA` named SYSIN, SYMNAMES, SORTCNTL, DFSPARM, ICETOOL's TOOLIN and its USING(xxxx) xxxxCNTL, IKJEFT01's
 #     SYSTSIN, BPXBATCH's STDPARM / STDIN / STDENV, SDSF's ISFIN, #4268, #10493) is an INSTREAM row: step_name, dd_name, in_proc, line,
 #     instream (the body as written); `line` is the DD statement's last physical line (the body starts on the next). An unqualified SYSUT1 of PGM=IEBGENER / ICEGENER with no operand but DLM= is an INSTREAM row too (#10492), `instream` one
-#     newline-ended line per card, so a trailing blank card is kept. Other in-stream DDs (SORTIN, other SYSUT1 data) are not kept,
+#     newline-ended line per card, so a trailing blank card is kept. An unqualified in-stream data DD of a step whose program is no known utility (`_UTILITIES`) is an INSTREAM row too (#10086), `instream` card images as above. Other in-stream DDs (a utility's SORTIN, other SYSUT1 data) are not kept,
 #     except that a qualified (call override) one leaves a DD_STAR row: step_name, dd_name, in_proc, line (#4891). SYSTSIN's commands
 #     are also read by the runs / systsin_member channel (RUN PROGRAM).
 #   - Its own statement reader, bounded per statement: a DD with a dotted
@@ -175,6 +175,15 @@ _DLM = re.compile(r"DLM=(?:'(..)'|(..))", re.I)
 # The control-statement DDs a utility reads in-stream (DFSORT: SYSIN / SYMNAMES, SORTCNTL, DFSPARM; ICETOOL: TOOLIN;
 # IKJEFT01: SYSTSIN, the DSN / BIND subcommands; BPXBATCH: STDPARM, STDIN, STDENV, #4890; SDSF: ISFIN, #10493).
 _CARD_COPY = frozenset({"IEBGENER", "ICEGENER"})  # #10492: their in-stream SYSUT1 is the data they copy
+# #10086: IBM and vendor utilities, whose non-control in-stream DDs (SORTIN, a SYSUT1 not copied) stay unkept; the data DD
+# of any other program (an estate program the forge binds) is kept as card images.
+_UTILITIES = frozenset(
+    {"SORT", "ICEMAN", "ICETOOL", "SYNCSORT", "IDCAMS", "IEFBR14", "IEBCOPY", "IEBUPDTE", "IEBPTPCH", "IEBCOMPR",
+     "IEBDG", "IEBEDIT", "IEHLIST", "IEHPROGM", "IEHMOVE", "IKJEFT01", "IKJEFT1A", "IKJEFT1B", "BPXBATCH", "ADRDSSU",
+     "DSNUTILB", "IEWL", "HEWL", "IEWBLINK", "IGYCRCTL", "ASMA90", "IFOX00", "IRXJCL", "FTP", "AMASPZAP", "IEFBR15",
+     "SDSF", "ISFAFD", "DFHCSDUP", "DFHAUPLE", "DFSRRC00", "DSNTEP2", "DSNTEP4", "DSNTIAD", "DSNTIAUL", "IKJEFT1",
+     "IEBIMAGE", "IEBISAM", "IEBTCRIN", "IFASMFDP", "IFASMFDL", "SORTD", "ICKDSF", "DFSMSDSS", "ARCCMD"}
+)  # fmt: skip
 _PLAIN_INSTREAM = re.compile(r"(?:,DLM=(?:'..'|..))?", re.I)
 _CONTROL_DDS = frozenset(
     {"SYSIN", "SYMNAMES", "SORTCNTL", "DFSPARM", "TOOLIN", "SYSTSIN", "STDPARM", "STDIN", "STDENV", "ISFIN"}
@@ -688,6 +697,14 @@ def jcl_job_flow(code_stream: str) -> list[dict[str, Any]]:
             deck = bodies.get(line)
             if name.upper() == "SYSUT1" and step_program in _CARD_COPY:
                 deck = cards.get(line)
+            elif (
+                deck is None
+                and name
+                and "." not in name
+                and step_program
+                and step_program not in _UTILITIES | _CARD_COPY
+            ):
+                deck = cards.get(line)  # #10086: an unqualified data DD a user program reads, as card images
             if deck is not None:  # #4268: presence-keyed kind; no existing reader looks at it
                 rows.append(
                     dict(

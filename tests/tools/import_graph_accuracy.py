@@ -163,7 +163,9 @@ RESOLUTION RULES (the language's, never the engine's)
               blanked (the tree-sitter grammar parses `import` as a generic command and breaks on
               `a.b.*` followed by another import). A script file with no class declares its file stem.
               A script load is by path: `new File("x.groovy")` given to loadScript / runScript /
-              evaluate, or kept in a `File x =`, from the loader's directory (`${scriptDir}/` is it).
+              evaluate, or kept in a `File x =` (or in an untyped variable one of them takes later),
+              from the loader's directory (`${scriptDir}/` is it). Gradle's `apply from: 'f'` (bare,
+              `$projectDir/` or `file(..)`) and Jenkins' `load 'f.groovy'` are statements with a literal.
               A Java class is found by Java's rule (a/b/C.java); java.* / groovy.* are external.
 
   fortran     by MODULE NAME, never by path: `use m`, `use m, only: x` and `use :: m` are the files
@@ -2272,21 +2274,48 @@ _GV_LOAD = re.compile(
     r"(?:\b(?:loadScript|runScript|evaluate)\b[ \t]*\(?|\bFile[ \t]+\w+[ \t]*=)[ \t]*new[ \t]+File[ \t]*\(([^()\n]{1,400})\)"
 )
 
+# an untyped file variable, a load only where a loader takes that name further down
+_GV_FILE_VAR = re.compile(
+    r"^[ \t]*(?:@Field[ \t]+)?(?:(?:def|final)[ \t]+)?(\w+)[ \t]*=[ \t]*new[ \t]+File[ \t]*\(([^()\n]{1,400})\)", re.M
+)
+# Gradle `apply from:` and the Jenkins `load` step: the literal each names
+_GV_STEPS = (
+    re.compile(
+        r"^[ \t]*apply\b[ \t]*\(?[ \t]*from[ \t]*:[ \t]*(?:(?:project\.)?file[ \t]*\([ \t]*)?"
+        r"([\"'])(?:\$\{projectDir\}/|\$projectDir/)?([^\"'$:\n]+\.(?:gradle|groovy))\1(?![ \t]*\+)",
+        re.M,
+    ),
+    re.compile(
+        r"^[ \t]*(?:(?:def[ \t]+)?\w+[ \t]*=[ \t]*)?load\b[ \t]*\(?[ \t]*"
+        r"([\"'])([^\"'$:\n]+\.groovy)\1(?![ \t]*\+)",
+        re.M,
+    ),
+)
+
 
 def _gv_load_imports(src_text: str, rel: str, group: Group) -> list[set[str]]:
     """The scripts loaded by path: comments blanked, strings kept (the path is one)."""
     code = _GV_COMMENT_STRING.sub(
         lambda m: re.sub(r"[^\n]", " ", m.group(0)) if m.group(0).startswith("/") else m.group(0), src_text
     )
+    calls = [m.group(1) for m in _GV_LOAD.finditer(code)]
+    for m in _GV_FILE_VAR.finditer(code):
+        taken = rf"\b(?:loadScript|runScript|evaluate)\b[ \t]*\(?[ \t]*{re.escape(m.group(1))}\b"
+        if re.search(taken, code[m.end() :]):
+            calls.append(m.group(2))
     out = []
-    for m in _GV_LOAD.finditer(code):
-        args = [a.strip() for a in m.group(1).split(",")]
+    for call in calls:
+        args = [a.strip() for a in call.split(",")]
         if args[:-1] not in ([], ["scriptDir"]):
             continue
         literal = re.fullmatch(r"([\"'])(?:\$\{scriptDir\}/|\$scriptDir/)?([^\"'$]+\.groovy)\1", args[-1])
         if literal is None or literal.group(2).startswith("/"):
             continue
         out.append(group.exact(posixpath.join(posixpath.dirname(rel), literal.group(2))))
+    for step in _GV_STEPS:
+        for m in step.finditer(code):
+            if not m.group(2).startswith("/"):
+                out.append(group.exact(posixpath.join(posixpath.dirname(rel), m.group(2))))
     return out
 
 

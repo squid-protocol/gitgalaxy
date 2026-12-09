@@ -62,10 +62,10 @@
     "tests/tools/cics_crucible_compare.py"
    ],
    "files": 29,
-   "sha256": "4433c18887b3922d9d300eff58e7e4c4a4729141dbaf2715f575663b840a3b46",
+   "sha256": "90cebd23d452145ffe4715133a83d9b63e8fe7a1cfa6a92667990926005e85b6",
    "components": {
     "harness:call": "22a9b9c67b24087f24252494fdb064d120ff80bd9764ea94d4e24bee53093eaa",
-    "harness:cics": "2b9abd4a470328abe99664e752889df4abc5efdbdf7db163d3749eeb9c1db4a3",
+    "harness:cics": "46eb5b5aab25ac55866bc607f7c03a05d86348d6cd94aab6be63708da95d6052",
     "harness:core": "10f260350d74bbe5161b643a15343061c21800f57b1bcade32b71ae71f6ae678",
     "harness:crucible": "a3552e51ca389a9b3c77ce57c3f9dadd515a4a22d3357e3dd234428e0e08fab3",
     "harness:db2": "95df4f1862b475bb5de6fbdccda16962f8ee09682add0314bf31ae1fb3645fc4",
@@ -83,7 +83,7 @@
     "gitgalaxy/tools/cobol_to_java/**"
    ],
    "files": 154,
-   "sha256": "ef3bff2d344fab5ed88676f96a2c9d010e60f6e7359312725a3789ee3c642b0e",
+   "sha256": "d4861ef35cee83549c228cff2965ae748a6e98bed51ed25056503358efc41770",
    "components": {
     "generator:cobolrt/Accept.java": "4bc260fc6386c11e4654cc76eb67a87ca1fad76647373d1e75484ed61b6a0cf3",
     "generator:cobolrt/ArithSpec.java": "d4b515111d390800aa5fae88ea6505dc5aa91640a2a5c8cee3c8807fdf2aca89",
@@ -116,8 +116,8 @@
     "generator:cobolrt/cics/DetCics.java": "1988892e1059c018f3e442bafa01fa73a014a77d4e5fbd9f9b1093aeec6a0a48",
     "generator:cobolrt/cics/DetJustify.java": "ecf7fab2a14ac125e87f05d7be9bbb13610d1423fc7410c644d00b5767fb812a",
     "generator:cobolrt/cics/DetMq.java": "40204edf5e82cd78739db956e424860a0121cb3ec44e0a9c1e508ed41fcf3187",
-    "generator:cobolrt/dli/DetDli.java": "39d717436a958cfaffea1ae94e54fa099aa6702722de3a17370e07a2778a787d",
-    "generator:cobolrt/job/Idcams.java": "59b3633d269c1602cf00607fb861342383c01e9ca8a1cc5770bc74f17ab0c8a9",
+    "generator:cobolrt/dli/DetDli.java": "3007c3c7475bc60bf1ca1616aa0da7da5085704a45943885251d770c2a79b492",
+    "generator:cobolrt/job/Idcams.java": "08b5bf4a830af405dd8579aad4dad2b941e46ca4a31ccbc2f1e0a5eadf6efdaf",
     "generator:cobolrt/le/Ceecond.java": "f3b150f97d2220c267f4c783be81ac48542c14320ad17437cbd9bab4566414f0",
     "generator:cobolrt/le/Ceedate.java": "70613bf5c75dbdf02cc883a0ba74b4a83fd60292085c9ceae3fbc5b5c272d503",
     "generator:cobolrt/le/Ceedatm.java": "1585bc803db4c422637cad851a8bf3285d3a761d2b118badef6b006852f6e248",
@@ -169,8 +169,8 @@
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
     "generator:det/hlasm": "c7117c636ab25d2ccb7b4e2d7f23766ddacb9c9f7600c2fd6d894a49a60f4748",
     "generator:det/idcams": "51a9bbef4ed24288fc9abd58bae6c8795ac02d2b21700e750334a286acf2f577",
-    "generator:det/idcams_model": "ec5be5112293c821c72cb4cffb7aa441dd5d85fdc528987a28b1509444552c91",
-    "generator:det/ims_region": "05becbc32fac8a8ea4a7f480e3c69cddeacb8a240ff37bcc17d2cb0fdd052c91",
+    "generator:det/idcams_model": "8d1b65a2e64d47065e8d423810516ab5060dbab5afcf34e25fe44067f5707163",
+    "generator:det/ims_region": "97df6215f6c59589df76fb5df0e1cd1b853017ac9a6ac6c9952e599036afc040",
     "generator:det/layout": "df5eb9282474c285598602f753469270b4dccf210fb020532c88f093ecf082de",
     "generator:det/mq": "f657dc097af0127930c9dfc41b0687701f4300cdcb82b7e0a2f8884ab1c53083",
     "generator:det/osvs": "4ca3599a4d9a49bd17def291a921278d6f4f45858f65acaf75ae817c17644dd5",
@@ -218,10 +218,10 @@
    },
    "runtime_sha256": "7c2b870db10a743ccc413269481a8a87b2a85fb6515efcad194d907b8ef94764"
   },
-  "digest": "30081c96d7dbccf97087ccf3730ccdcb2802ea2270c3fbc7a8cc0b5089535631"
+  "digest": "9a5b3154788082ea004894eff0a96121e55f898148aa259e8bad6c906de26dc0"
  },
  "proof": {
-  "at": "2026-12-08T20:32:35Z",
+  "at": "2026-12-09T01:40:41Z",
   "verdict": "proven",
   "runs": 6,
   "fault_runs": 0,
@@ -260,8 +260,8 @@
   "sysout_compared": null,
   "attributes_compared": null,
   "java_failed": false,
-  "harness_commit": "46b93befaae92360c14f47e65d8f3e8594110545+uncommitted",
-  "inputs_digest": "30081c96d7dbccf97087ccf3730ccdcb2802ea2270c3fbc7a8cc0b5089535631"
+  "harness_commit": "2571e583bf383ebe5aa61de0f787ebaa65d096a8+uncommitted",
+  "inputs_digest": "9a5b3154788082ea004894eff0a96121e55f898148aa259e8bad6c906de26dc0"
  },
  "coverage": {
   "paragraphs": {
@@ -276,7 +276,7 @@
   "handler_labels": null,
   "source": "tests/cics_crucible/coverage.json#programs/pc-wizard/PCWIZ",
   "ledger_sha256": "90f306b56fbea5b71e0f3ef7dbb1cbc2a591698cb2c21e58fbe604545fb07576",
-  "inputs_digest": "30081c96d7dbccf97087ccf3730ccdcb2802ea2270c3fbc7a8cc0b5089535631"
+  "inputs_digest": "9a5b3154788082ea004894eff0a96121e55f898148aa259e8bad6c906de26dc0"
  },
  "reach": {
   "entry_points": [

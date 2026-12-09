@@ -143,7 +143,7 @@ rule was already inside the contract and is untouched.
 | `php` | 6096 -> 6328 | 2 | too broad/narrow: `global $x` (globals), `&$x`, `$a == $b`; `$a[] = v` did not count |
 | `powershell` | 5206 | 3 | agrees; c.ps1's 1 is the corpus's `probe_debt` assignment (corpus re-plant) |
 | `python` | 1490 -> 11647 | 2 | agrees (#2817): a plain assignment statement (`x = v`, `obj.attr = v`, `d[k] = v`) is a write; the space before `=` excludes `foo(x=1)`/`def f(x=1)`, `==` and annotated `x: int = 1` are not writes |
-| `ruby` | 64 -> 140 | 2 | agrees (#2817): local `x = v` now counts; `CONST = 1` (freeze_hits), `class << self`, `def delete`, heredocs and `=~`/`=>` still excluded |
+| `ruby` | 64 -> 140 | 2 | agrees (#2817): local `x = v` now counts; `CONST = 1` (Immutability, `freeze_hits`), `class << self`, `def delete`, heredocs and `=~`/`=>` still excluded |
 | `rust` | 2331 -> 636 | 2 -> 0 | too broad: every `mut` (`&mut self` 71 hits), `Cell::`/`RefCell::`/`Atomic*` types |
 | `scala` | 274 -> 322 | 2 -> 0 | too broad/narrow: `var` declarations, `mutable`/`Atomic*` imports; `+=` did not count |
 | `scheme` | 932 -> 944 | 3 | agrees; the corpus's third hit is the decoy's own `set!` (corpus re-plant) |
@@ -196,7 +196,7 @@ abapGit, more than half of them parameters.
   `(?![=~>])`), and the shared trailing-comma guard. That counts `x = v`, `obj.attr = v` and
   `d[k] = v`, and excludes `foo(x=1)`, `def f(x=1)`, `x == 1`, and annotated `x: int = 1` (a
   declaration-with-initializer). ruby keeps `CONST = 1` out (lowercase-initial lvalue -> constants
-  are freeze_hits). Repriced the corpus python 1490 -> 11647, embedded_python 191 -> 894, ruby
+  are Immutability, `freeze_hits`). Repriced the corpus python 1490 -> 11647, embedded_python 191 -> 894, ruby
   64 -> 140; the kwargs / multi-line-call false-positive rate is ~0.02% (a handful of last-argument
   spaced kwargs with no magic trailing comma in non-black multi-line calls). **Residual:** compound
   assignment (`x += 1`) and unspaced `x=1` are not counted -- the space anchor is deliberate.

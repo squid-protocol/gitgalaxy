@@ -4654,3 +4654,57 @@ Import and decorator tokens with no shape: 9932.
 | 16 | `with/extension_aggregate` | a generic formal or other `with` form: no unit is loaded |
 | 12 | `with/raise_expression` | a generic formal or other `with` form: no unit is loaded |
 | 6 | `with/formal_package_declaration` | a generic formal or other `with` form: no unit is loaded |
+
+## nim
+
+Source: `language-crucible@v1.9.0`, `status-im/nim-chronos@ae78c35474bc98b1a40825b7860368d38a580dab` (132 files).
+
+37 shapes, 19 uncovered; 27993 of 28197 occurrences (99.3%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 12889 | 0 | 0 | `call:name` | bare-name-call | CALL-NIM-001 |
+| 7687 | 0 | 0 | `call:qualified` | receiver-qualified-call | CALL-NIM-003 |
+| 5161 | 0 | 0 | `call:name+command` | other-call-shape | CALL-NIM-002 |
+| 639 | 0 | 0 | `call:name+multiline` | bare-name-call | CALL-NIM-006 |
+| 569 | 0 | 0 | `call:name+command+multiline` | callee-not-written | CALL-NIM-007 |
+| 505 | 0 | 0 | `call:qualified+chained` | chained-call | CALL-NIM-005 |
+| 213 | 0 | 0 | `call:qualified+multiline` | receiver-qualified-call | CALL-NIM-008 |
+| 109 | 0 | 109 | `import:import+path` | path-with-dirs | IMP-NIM-003 |
+| 74 | 0 | 0 | `call:qualified+command+multiline` | callee-not-written | **UNCOVERED** |
+| 69 | 0 | 0 | `call:qualified+command` | other-call-shape | CALL-NIM-004 |
+| 46 | 0 | 46 | `import:import+bracket+path` | path-with-dirs | IMP-NIM-004 |
+| 45 | 0 | 45 | `import:import` | bare-name | IMP-NIM-001 |
+| 27 | 0 | 27 | `import:from+path` | path-with-dirs | IMP-NIM-012 |
+| 18 | 0 | 0 | `call:qualified+chained+multiline` | chained-call | **UNCOVERED** |
+| 15 | 0 | 15 | `import:import+relative` | relative-path | IMP-NIM-005 |
+| 14 | 0 | 14 | `import:import+bracket+relative` | relative-path | **UNCOVERED** |
+| 13 | 0 | 13 | `import:from+multi+path` | path-with-dirs | **UNCOVERED** |
+| 13 | 0 | 13 | `import:import+bracket+path+relative` | relative-path | **UNCOVERED** |
+| 12 | 0 | 12 | `import:import+bracket+path+string` | path-with-dirs | **UNCOVERED** |
+| 12 | 0 | 12 | `import:import+path+relative` | relative-path | **UNCOVERED** |
+| 11 | 0 | 11 | `import:import+multi+relative` | relative-path | **UNCOVERED** |
+| 11 | 0 | 11 | `import:import+path+string` | path-with-dirs | **UNCOVERED** |
+| 9 | 0 | 9 | `import:import+multi` | bare-name | IMP-NIM-002 |
+| 8 | 0 | 8 | `import:import+bracket+multi+path` | path-with-dirs | **UNCOVERED** |
+| 4 | 0 | 4 | `import:include` | bare-name | IMP-NIM-011 |
+| 3 | 0 | 0 | `call:qualified+chained+command+multiline` | callee-not-written | **UNCOVERED** |
+| 3 | 0 | 3 | `import:from` | bare-name | IMP-NIM-009 |
+| 3 | 0 | 3 | `import:from+multi+path+relative` | relative-path | **UNCOVERED** |
+| 3 | 0 | 3 | `import:import+multi+path+string` | path-with-dirs | **UNCOVERED** |
+| 3 | 0 | 3 | `import:include+path+relative` | relative-path | **UNCOVERED** |
+| 2 | 0 | 2 | `import:import+multi+path` | path-with-dirs | **UNCOVERED** |
+| 2 | 0 | 2 | `import:include+string` | dotted-module | IMP-NIM-013 |
+| 1 | 0 | 1 | `import:from+multi` | bare-name | IMP-NIM-010 |
+| 1 | 0 | 1 | `import:from+path+string` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:from+relative` | relative-path | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+bracket+multi+path+string` | path-with-dirs | **UNCOVERED** |
+| 1 | 0 | 1 | `import:import+bracket+multi+relative` | relative-path | **UNCOVERED** |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 5.
+
+| count | node structure | why |
+|---:|---|---|
+| 5 | `import/ERROR` | the grammar did not parse the statement: no module is named |

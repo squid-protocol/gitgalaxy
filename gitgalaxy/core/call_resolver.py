@@ -1766,19 +1766,81 @@ def _lexical_class(
     segments = chain.split(".")
     if not scopes or not all(s[:1].isupper() for s in segments):
         return None
-    bucket = index.get((group, "::" + segments[-1]))
-    defs = bucket.defs if bucket else []
-    if len({d.name for d in defs}) < 2:
-        return None
+    defs = _same_leaf_classes(index, group, segments[-1])
+    path = _scope_path(index, group, segments, defs, scopes) if defs else None
+    if not path:
+        return path
+    found = [d for d in defs if d.name == path]
+    return path if len(found) == 1 and _one_file_class(index, group, found[0], defs, lang) else ""
+
+
+def _same_leaf_classes(index: dict[tuple[str, str], "_Bucket"], group: str, leaf: str) -> list[_Definition]:
+    """#10123: the classes named `leaf`, only when they have two or more module paths between them."""
+    bucket = index.get((group, "::" + leaf))
+    return bucket.defs if bucket and len({d.name for d in bucket.defs}) > 1 else []
+
+
+def _scope_path(
+    index: dict[tuple[str, str], "_Bucket"], group: str, segments: list[str], defs: list[_Definition], scopes: list[str]
+) -> str | None:
+    """#10123: the full path `segments` names from inside `scopes`; the innermost scope that declares it wins.
+
+    `""` when a scope declares the first segment but not the whole name, None when no scope declares either.
+    """
     head = index.get((group, "::" + segments[0]))
     for scope in scopes:
         path = "::".join([scope, *segments])
-        found = [d for d in defs if d.name == path]
-        if found:
-            return path if len(found) == 1 and _one_file_class(index, group, found[0], defs, lang) else ""
+        if any(d.name == path for d in defs):
+            return path
         if len(segments) > 1 and head and any(d.name == f"{scope}::{segments[0]}" for d in head.defs):
             return ""
     return None
+
+
+def _scoped_member(
+    index: dict[tuple[str, str], "_Bucket"],
+    group: str,
+    bucket: "_Bucket | None",
+    caller: "_File",
+    receiver: str,
+    scopes: list[str],
+) -> tuple[bool, _Definition | None] | None:
+    """#10123: the method a message reaches when its receiver's leaf names classes in two or more modules.
+
+    `receiver` is a constant as written (`Widget`, `Alpha.Widget`, `::Widget`), the constructor chain of a local, or
+    either followed by `.new`. It is looked up as `Const.new` is. None: this rule has nothing to say. (True, d): the
+    method of that class, in any file that reopens it. (False, None): another same-named class defines the method and
+    the named one does not, or the two cannot be told apart, so no edge.
+    """
+    chain = receiver.removeprefix("::")
+    rooted, built = chain != receiver, chain.endswith(".new")
+    segments = chain.removesuffix(".new").split(".")
+    if bucket is None or not all(s[:1].isupper() for s in segments):
+        return None
+    leaf = segments[-1]
+    defs = _same_leaf_classes(index, group, leaf)
+    mine = bucket.by_owner.get(_key(leaf, caller.lang))
+    if not defs or not mine:
+        return None
+    path = None if rooted else _scope_path(index, group, segments, defs, scopes)
+    if path is None:
+        # no scope declares it: the written path itself, unless a longer one also ends in it
+        written = "::".join(segments)
+        ends = {d.name for d in defs if d.name == written or d.name.endswith("::" + written)}
+        if written not in ends or not (rooted or (len(segments) > 1 and len(ends) == 1)):
+            return None
+        path = written
+    files = {d.path for d in defs if d.name == path}
+    if files & {d.path for d in defs if d.name != path}:
+        return False, None  # two of the leaf in one file: methods are owned by leaf
+    news = index.get((group, _key("new", caller.lang)))
+    if built and news and any(d.shape == SINGLETON_NEW_SHAPE + leaf and d.path in files for d in news.defs):
+        return None  # its own `new` may return anything
+    hits = [d for d in mine if d.path in files]
+    if not hits:
+        return False, None
+    here = [d for d in hits if d.path == caller.path]
+    return True, here[0] if here else _nearest_of(hits, caller.parts) or min(hits, key=lambda d: d.path)
 
 
 def _expand_new_calls(
@@ -3334,13 +3396,20 @@ def resolve_calls(
             # knows. A name the function binds itself with no known class ("")
             # hides the module's type for it rather than inheriting it.
             receiver_types = {**module_types, **(func.get("calls_out_receiver_types") or {})}
+            scopes: list[str] = []
+            chains: dict[str, str] = {}  # local -> the constructor chain it is bound to, as written
             if lang in _NEW_MESSAGE_LANGS:
+                scopes = _lexical_scopes(f.get("classes") or [], func.get("parent_class_name"), lang)
+                chains = {q: str(c) for q, c in receiver_types.items() if c and not q.startswith("@")}
                 # #10123: the detector records the constructor chain a local is bound to; it is that class only
                 # where `Const.new` is (the same guards: core names, a library namespace, an own `new`)
                 receiver_types = {
                     q: c
                     if q.startswith("@") or not c
-                    else _constructed_class(index, group, str(c), lang, func.get("parent_class_name")) or ""
+                    else _constructed_class(
+                        index, group, str(c).removeprefix("::"), lang, func.get("parent_class_name")
+                    )
+                    or ""
                     for q, c in receiver_types.items()
                 }
             local_heads = frozenset(
@@ -3509,7 +3578,17 @@ def resolve_calls(
                     _group: str = group,
                     _lang: str = lang,
                     _receiver_types: dict[str, str] = receiver_types,
+                    _scopes: list[str] = scopes,
+                    _chains: dict[str, str] = chains,
                 ) -> tuple[str, _Definition | None, str | None]:
+                    if _lang in _NEW_MESSAGE_LANGS and q:
+                        # #10123: a same-named class is picked by the receiver's module path, not the nearest file
+                        local = q in _chains
+                        member = _scoped_member(index, _group, _bucket, _caller, _chains.get(q, q), _scopes)
+                        q = q.removeprefix("::")  # the root mark is read above only
+                        if member is not None:
+                            step_ = ("typed" if local else "qualified") if member[0] else "none"
+                            return step_, member[1], q
                     if q == "<expr>" and _kind == "call" and _expr_chains.get(_callee):
                         best: tuple[str, _Definition | None, str | None] = ("none", None, q)
                         for ch in _expr_chains[_callee]:

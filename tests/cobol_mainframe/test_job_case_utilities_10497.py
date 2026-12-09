@@ -67,7 +67,7 @@ def test_the_reproc_deck_is_the_control_member_statement():
 
 
 def test_prtcatbl_edit_mask_is_modelled():
-    # app/jcl/PRTCATBL.jcl: #10590 modelled the OUTREC ZD EDIT=(T..) pattern, so it no longer refuses
+    # app/jcl/PRTCATBL.jcl: #10590 models the OUTREC ZD EDIT=(T..) pattern, so it is no longer refused (#10564)
     symnames = "TRANCAT-ACCT-ID,1,11,ZD\nTRANCAT-TYPE-CD,12,2,CH\nTRANCAT-CD,14,4,ZD\nTRAN-CAT-BAL,18,11,ZD\n"
     sysin = (
         " SORT FIELDS=(TRANCAT-ACCT-ID,A,TRANCAT-TYPE-CD,A,TRANCAT-CD,A)\n"

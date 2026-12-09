@@ -2117,7 +2117,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
     common.require_ascii_runtime(case)  # #3815: an EBCDIC data page cannot run under GnuCOBOL
     enc = common.data_encoding(case)
     # #3815: read by the engine's ladder (or the declared page), staged in the encoding it was read in
-    program, staged = common.read_program(case, corpus / case["program_source"])
+    program, staged = common.read_program(case, common.program_file(case, corpus))
     source, option_flags = common.compile_options(case, program)
     source = inline_exec_copies(source, src)
     db2 = case.get("db2")
@@ -2126,7 +2126,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
         dirs = [corpus / d for d in [*case.get("copy_dirs", []), *db2.get("include_dirs", [])]]
         try:
             source, table = equivalence_sql.precompile(
-                source, dirs, corpus / case["program_source"], program=case["program"]
+                source, dirs, common.program_file(case, corpus), program=case["program"]
             )
         except equivalence_sql.Unsupported as e:
             raise Unsupported(f"EXEC SQL: {e}", ["EXEC SQL"]) from e
@@ -2192,7 +2192,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
         r"(?i)\bCALL\s+['\"]CEE|\bCOPY\s+CSDB2RPY\b|\bDSNTIAC\b|\bZUIDSTCK\b"
     )  # #5858: DSNTIAC's model too; #5945: ZUIDSTCK's
     calls_le = le_call.search(source) or any(
-        le_call.search(common.read_program(case, corpus / extra["program_source"])[0])
+        le_call.search(common.read_program(case, common.program_file(case, corpus, extra["program_source"]))[0])
         for extra in case.get("programs", [])
     )
     for model in sorted(LE_MODELS.glob("*.c")) if subs or calls_le else []:
@@ -2214,7 +2214,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
     # the program is; a LINK to any other is refused after the run (NOPROGRAM, below)
     linked: dict[str, bool] = {}
     for extra in case.get("programs", []):
-        x_text, _ = common.read_program(case, corpus / extra["program_source"])
+        x_text, _ = common.read_program(case, common.program_file(case, corpus, extra["program_source"]))
         x_source, _ = common.compile_options(case, x_text)
         x_source = inline_exec_copies(x_source, src)
         if re.search(r"\bEXEC\s+SQL\b", x_source, re.I):  # its statements join the task's table, ids of its own
@@ -2225,7 +2225,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
             have = stmts_file.read_text(encoding="latin-1")
             first = sql_first_id(have)
             try:
-                x_source, x_table = equivalence_sql.precompile(x_source, x_dirs, corpus / extra["program_source"],
+                x_source, x_table = equivalence_sql.precompile(x_source, x_dirs, common.program_file(case, corpus, extra["program_source"]),
                                                                first_id=first, program=extra["program"])  # fmt: skip
             except equivalence_sql.Unsupported as e:
                 raise Unsupported(f"{extra['program']}: EXEC SQL: {e}", ["EXEC SQL"]) from e
@@ -2246,7 +2246,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
         (src / f"{name}.cbl").write_text(x_translated, encoding=staged)
         subs.append(f"src/{name}.cbl")
         linked[name] = x_ca
-        linked_programs_cov.append({"name": name, "source": corpus / extra["program_source"], "original": x_text,
+        linked_programs_cov.append({"name": name, "source": common.program_file(case, corpus, extra["program_source"]), "original": x_text,
                                     "compiled": x_translated, "compiled_name": f"{name}.cbl"})  # fmt: skip
     if case_child_programs(case):  # #4950: a RUN TRANSID child runs its program through the dispatcher
         (src / "EQCICSDR.cbl").write_text(cics_driver(case["program"], has_commarea, True), encoding="ascii")
@@ -2511,7 +2511,7 @@ def run_cobol_cics(case: dict[str, Any], corpus: Path, work: Path, files: list[d
 
     # #4023: how much of the program the scenarios execute, together (work/coverage.json)
     def coverage(names: list[str]) -> None:  # (again after the Java side, without tasks it could not judge: #4173)
-        cov.write_run_coverage(work / "coverage.json", extras=linked_programs_cov, source=corpus / case["program_source"],
+        cov.write_run_coverage(work / "coverage.json", extras=linked_programs_cov, source=common.program_file(case, corpus),
                                original=program, compiled=text, copybooks=corpus, encoding=staged,
                                traces=[work / "scenarios" / n / cov.TRACE_NAME for n in names],
                                compiled_name="PROGRAM.cbl")  # fmt: skip
@@ -4614,7 +4614,7 @@ def _run_facade(ej: Any, project: Path, work: Path, inputs: Path, props: str, se
 
 def _java_dli(case: dict[str, Any], corpus: Path, inputs: Path, sc: dict[str, Any]) -> dict[str, Any]:
     """#5278: a case whose program issues EXEC DLI: the databases' directory (the very files the stub reads) and their names."""
-    if not case.get("ims") or not DLI_CALL.search(common.read_program(case, corpus / case["program_source"])[0]):
+    if not case.get("ims") or not DLI_CALL.search(common.read_program(case, common.program_file(case, corpus))[0]):
         return {}
     where = f"dli-{sc['name']}" if sc.get("ims_seed") else "dli"  # #6072: a scenario's own seed, its own directory
     return {"dli": {"dir": where, "dbs": dli_stage(case, corpus, inputs / where, sc)}}
@@ -5455,8 +5455,14 @@ def run_case(case: dict[str, Any], corpus: Path, work: Path, port: bool = True, 
 
     ir = load_galaxy_ir(equivalence_cache.scan_db(corpus, work / "scan"))  # (once per corpus and engine)
     symbols = install_symbols(case.get("install_symbols"))  # #5089: stated, never guessed
-    files = stub_files(ir, case["program_source"], case.get("datasets"), symbols)
+    # #9630: a program the case carries (`@case/<file>`, a stand-in caller) is in no corpus scan: it has no engine facts
+    carried = lambda rel: rel.startswith("@case/")  # noqa: E731
+    files = (
+        [] if carried(case["program_source"]) else stub_files(ir, case["program_source"], case.get("datasets"), symbols)
+    )
     for extra in case.get("programs", []):  # the programs the task LINKs to use files of their own
+        if carried(extra["program_source"]):
+            continue
         files += [f for f in stub_files(ir, extra["program_source"], case.get("datasets"), symbols)
                   if f["file"] not in {x["file"] for x in files}]  # fmt: skip
     case = equivalence_inputs.prepare_cics_case(case, corpus, files)  # #3804: generated files and scenarios

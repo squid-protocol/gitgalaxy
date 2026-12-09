@@ -1,5 +1,5 @@
 {
- "commit": "7e1c06ebe",
+ "commit": "ba5dc640a",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T15:51:30Z",
+  "as_of": "2026-12-09T15:57:11Z",
   "core": {
    "closed": 279,
    "open": 13,
@@ -1134,10 +1134,10 @@
    "opened": 9
   },
   "core_milestone": {
-   "closed": 114,
+   "closed": 93,
    "number": 28,
    "open": 0,
-   "total": 114
+   "total": 93
   },
   "epics": {
    "4890": "open",
@@ -1154,10 +1154,10 @@
    "total": 236
   },
   "frontier_milestone": {
-   "closed": 17,
+   "closed": 15,
    "number": 30,
    "open": 25,
-   "total": 42
+   "total": 40
   },
   "infra": {
    "closed": 565,
@@ -1195,11 +1195,11 @@
     "total": 22
    },
    {
-    "closed": 50,
+    "closed": 43,
     "number": 6,
     "open": 0,
     "title": "Side Quests \ud83d\uddfa\ufe0f",
-    "total": 50
+    "total": 43
    },
    {
     "closed": 170,
@@ -1265,11 +1265,11 @@
     "total": 3
    },
    {
-    "closed": 47,
+    "closed": 46,
     "number": 18,
     "open": 0,
     "title": "Run Verified \u2705 \u2014 Pics or It Didn't Port",
-    "total": 47
+    "total": 46
    },
    {
     "closed": 21,
@@ -1335,11 +1335,11 @@
     "total": 27
    },
    {
-    "closed": 264,
+    "closed": 217,
     "number": 28,
     "open": 0,
     "title": "Training Montage \ud83c\udfcb\ufe0f \u2014 Prepping to one-shot our 4th CICS to Java translation attempt",
-    "total": 264
+    "total": 217
    },
    {
     "closed": 1,
@@ -1349,11 +1349,11 @@
     "total": 1
    },
    {
-    "closed": 17,
+    "closed": 15,
     "number": 30,
     "open": 25,
     "title": "Gap Atlas \ud83d\uddfa\ufe0f \u2014 mapped, not yet built",
-    "total": 42
+    "total": 40
    },
    {
     "closed": 51,
@@ -1447,25 +1447,25 @@
     "total": 0
    },
    {
-    "closed": 52,
+    "closed": 95,
     "number": 44,
     "open": 24,
     "title": "Runtimes \u2699\ufe0f \u2014 cobolrt, the COBOL Runtime for Java",
-    "total": 76
+    "total": 119
    },
    {
-    "closed": 23,
+    "closed": 35,
     "number": 45,
     "open": 2,
     "title": "Translator \ud83d\udd04 \u2014 COBOL \u2192 Java Code",
-    "total": 25
+    "total": 37
    },
    {
-    "closed": 60,
+    "closed": 62,
     "number": 46,
     "open": 14,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Dialects, Subsystems & Eras",
-    "total": 74
+    "total": 76
    }
   ],
   "sweep": {

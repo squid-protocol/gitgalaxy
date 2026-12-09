@@ -4687,6 +4687,201 @@ def _r_reason(word: str, node: Any, ancestors: list[Any]) -> str:
     return "UNSEEN"
 
 
+# ------------------------------------------------------------------------------------------------ groovy
+
+_GV_LOADS = frozenset({"import", "evaluate", "loadScript", "runScript", "load", "apply"})
+_GV_STATEMENT_LOADS = frozenset({"load", "apply"})  # Jenkins and Gradle steps: the engine reads them at a line's start
+_GV_CONTROL = frozenset(
+    {"if", "for", "while", "switch", "catch", "synchronized", "assert", "return", "throw", "super", "this"}
+)
+_GV_NOT_A_TYPE = frozenset({"new", "return", "throw", "else", "assert"})  # a unit before a block that is no declarator
+
+
+def _gv_line_tail(source: bytes, node: Any) -> str:
+    """The rest of the line a leaf starts, comment stripped."""
+    end = source.find(b"\n", node.end_byte)
+    tail = source[node.end_byte : len(source) if end < 0 else end].decode("utf-8", "replace")
+    return re.split(r"//|/\*", tail, maxsplit=1)[0].strip()
+
+
+def _gv_leader(source: bytes, node: Any) -> bool:
+    """Is this leaf the first thing on its line?"""
+    start = source.rfind(b"\n", 0, node.start_byte) + 1
+    return not source[start : node.start_byte].strip()
+
+
+def _gv_import(source: bytes, node: Any) -> tuple[set[str], str]:
+    tail = _gv_line_tail(source, node)
+    features: set[str] = set()
+    if re.match(r"static\b", tail):
+        features.add("static")
+        tail = tail[6:].strip()
+    if re.search(r"\bas\s+\w+\s*;?$", tail):
+        features.add("as")
+        tail = re.sub(r"\s+as\s+\w+\s*;?$", "", tail)
+    tail = tail.rstrip(";").strip()
+    if tail.endswith("*"):
+        features.add("star")
+    return features, tail
+
+
+def _gv_load_features(source: bytes, node: Any, word: str) -> tuple[set[str], str]:
+    tail = _gv_line_tail(source, node)
+    features: set[str] = set()
+    if "new File" in tail:
+        features.add("new-file")
+    if word == "apply":
+        features.add("from")
+        tail = re.sub(r"^\(?\s*from\s*:\s*", "", tail)
+    literal = re.search(r"[\"']([^\"']*)[\"']", tail)
+    if literal is None:
+        features.add("computed")
+    return features, literal.group(1) if literal else tail
+
+
+def _gv_func_name(func: Any) -> str:
+    first = func.named_children[0] if func.named_children else None
+    return _text(first) if first is not None and first.type == "identifier" else ""
+
+
+def _gv_class_names(ancestors: list[Any]) -> set[str]:
+    """The names of the classes around a node."""
+    names = set()
+    for a in ancestors:
+        if (
+            a.type == "command"
+            and len(a.named_children) > 1
+            and _text(a.named_children[0]) in ("class", "interface", "enum")
+        ):
+            body = a.named_children[1]
+            if body.type == "block" and body.named_children:
+                names.add(_text(body.named_children[0]))
+    return names
+
+
+def _gv_opens_body(unit: Any, ancestors: list[Any]) -> bool:
+    """Is this unit the head of a method body: `def f() {`, `String f() {`, or a constructor `K() {`?"""
+    if not ancestors or ancestors[-1].type != "block" or ancestors[-1].named_children[:1] != [unit]:
+        return False
+    if len(ancestors) < 2 or ancestors[-2].type != "command":
+        return False
+    before = [c for c in ancestors[-2].named_children if c.end_byte <= ancestors[-1].start_byte]
+    if before:
+        return before[-1].type == "unit" and _text(before[-1]) not in _GV_NOT_A_TYPE
+    func = next((c for c in unit.named_children if c.type == "func"), None)
+    return func is not None and _gv_func_name(func) in _gv_class_names(ancestors)
+
+
+def _gv_in_closure(ancestors: list[Any]) -> bool:
+    for i, a in enumerate(ancestors):
+        if a.type != "block":
+            continue
+        if any(c.type == "operators" and _text(c) == "->" for c in a.named_children):
+            return True
+        parent = ancestors[i - 1] if i else None
+        first = a.named_children[0] if a.named_children else None
+        opens_command = parent is not None and parent.type == "command" and parent.named_children[:1] == [a]
+        if opens_command and first is not None and first.type == "unit":
+            func = next((c for c in first.named_children if c.type == "func"), None)
+            if func is None or (
+                _gv_func_name(func) not in _GV_CONTROL and not _gv_opens_body(first, [*ancestors[:i], a])
+            ):
+                return True
+    return False
+
+
+def _gv_call(func: Any, unit: Any, ancestors: list[Any]) -> tuple[str, str, set[str]] | None:
+    """(head, callee name, features) of a `func` node, or None for a keyword or a declaration."""
+    name = _gv_func_name(func)
+    if not name or name in _GV_CONTROL:
+        return None
+    parts = unit.named_children if unit is not None and unit.type == "unit" else [func]
+    receivers = [p for p in parts[: parts.index(func)] if p.type == "identifier"]
+    features: set[str] = set()
+    if unit is not None and _gv_opens_body(unit, ancestors[:-1]):
+        return None
+    before = unit.parent.named_children if unit is not None and unit.parent is not None else []
+    index = before.index(unit) if unit in before else 0
+    if index and before[index - 1].type == "unit" and _text(before[index - 1]) == "new":
+        return "constructor", name, features
+    if not receivers:
+        if any(p.type == "func" for p in parts[: parts.index(func)]):
+            return "method", name, {"chained"}
+        return "name", name, features
+    if any(p.type == "func" for p in parts[: parts.index(func)]):
+        features.add("chained")
+    first = _text(receivers[0])
+    if first in ("this", "super"):
+        features.add(first)
+    elif len(receivers) > 1:
+        features.add("dotted")
+    return "method", name, features
+
+
+def groovy_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "groovy")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        multiline = {"multiline"} if node.start_point[0] != node.end_point[0] else set()
+        if node.type == "identifier" and _text(node) in _GV_LOADS and ancestors:
+            word = _text(node)
+            if not _gv_loads(source, node, ancestors, word):
+                continue
+            features, token = _gv_import(source, node) if word == "import" else _gv_load_features(source, node, word)
+            end = source.find(b"\n", node.end_byte)
+            anchor = (node.start_byte, len(source) if end < 0 else end)
+            shapes.append(Shape(_key("import", word, features), import_shape(token), line, anchor=anchor))
+        elif node.type == "func" and ancestors:
+            if _gv_func_name(node) in _GV_LOADS and _gv_loads(
+                source, node.named_children[0], [*ancestors, node], _gv_func_name(node)
+            ):
+                continue  # a load call is an import shape, counted above
+            unit = ancestors[-1] if ancestors[-1].type == "unit" else None
+            found = _gv_call(node, unit, ancestors)
+            if found is None:
+                continue
+            head, name, features = found
+            if _gv_in_closure(ancestors):
+                features.add("in-closure")
+            shapes.append(
+                Shape(_key("call", head, features | multiline), shape_family(lines[line - 1], name), line, _span(node))
+            )
+    return shapes
+
+
+def _gv_loads(source: bytes, node: Any, ancestors: list[Any], word: str) -> bool:
+    """Does this identifier head an import or a script load?"""
+    if word == "import":
+        return _gv_leader(source, node) and ancestors[-1].type == "unit" and len(ancestors[-1].named_children) == 1
+    callee_of_func = ancestors[-1].type == "func" and ancestors[-1].named_children[0] == node
+    head_of_command = ancestors[-1].type == "unit" and ancestors[-1].named_children[0] == node
+    if word in _GV_STATEMENT_LOADS:
+        return (callee_of_func or head_of_command) and _gv_leader(source, node) and _gv_literal_after(source, node)
+    return callee_of_func and "new File" in _gv_line_tail(source, node)
+
+
+def _gv_literal_after(source: bytes, node: Any) -> bool:
+    return bool(re.match(r"\(?\s*(?:from\s*:\s*)?(?:(?:project\.)?file\s*\(\s*)?[\"']", _gv_line_tail(source, node)))
+
+
+def _gv_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why a Groovy load word heads no import, or UNSEEN."""
+    if _gv_loads(ancestors[0].text, node, ancestors, word):
+        return "UNSEEN"
+    if ancestors[-1].type == "ERROR":
+        return "the grammar could not parse the statement"
+    if word == "import":
+        return "`import` is a name, not a statement"
+    if word in _GV_STATEMENT_LOADS:
+        return f"`{word}` loads a file only as a statement with a literal path"
+    return "no `new File(...)` given: no script file is named"
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -4724,6 +4919,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "ocaml": ((".ml", ".mli"), ocaml_shapes),
     "fsharp": ((".fs", ".fsi", ".fsx"), fsharp_shapes),
     "r": ((".r", ".R"), r_shapes),
+    "groovy": ((".groovy", ".gradle"), groovy_shapes),
 }
 
 
@@ -4866,6 +5062,7 @@ _HEAD_WORDS = {
     "julia": _JL_HEAD_WORDS,  # `@` calls a macro, never heads a decorator
     "fsharp": _FS_HEAD_WORDS,  # the anonymous `open` leaf
     "r": _R_LOADS,  # `@` is a slot access, never a decorator
+    "groovy": _GV_LOADS,  # `@Annotation` is no import
     "ocaml": _ML_HEAD_WORDS,  # the anonymous keyword leaf; `@`, `[@` are attributes, never decorators here
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -5117,6 +5314,8 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _fs_reason(node, parent)
     if lang == "r":
         return _r_reason(word, node, ancestors)
+    if lang == "groovy":
+        return _gv_reason(word, node, ancestors)
     if lang == "haskell" and parent.type == "foreign_import":
         return "a foreign import binds a foreign symbol: it loads no module"
     if lang == "shell":
@@ -5224,6 +5423,8 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
             )
             if lang == "r":  # a load word that is only named heads nothing
                 heads = _r_called(node, ancestors)
+            if lang == "groovy":
+                heads = _gv_loads(source, node, ancestors, word)
             around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
             if around:
                 best = min(around, key=lambda a: a[0][1] - a[0][0])

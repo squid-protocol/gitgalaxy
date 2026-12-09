@@ -324,7 +324,42 @@ SCRIPTS: list[tuple[str, dict, list[tuple[tuple[str, ...], str | None]]]] = [
         ],
     ),
     ("close-options-refused", state(q("A")), [(OPEN("A", OUTPUT), "0/0"), (CLOSE(1, 1), REFUSED)]),
-    ("hconn-refused", state(q("A")), [(("HCONN", "5"), None), (OPEN("A", OUTPUT), REFUSED)]),
+    (
+        "hconn-invalid",  # W10: an Hconn that is not MQHC_DEF_HCONN is MQRC_HCONN_ERROR on every call, not a refusal
+        state(q("A", "x")),
+        [
+            (OPEN("A", OUTPUT | INPUT_SHARED), "0/0"),
+            (("HCONN", "5"), None),
+            (OPEN("A", OUTPUT), "2/2018"),
+            (CLOSE(1), "2/2018"),
+            (GET(1, G_NOSYNC), "2/2018"),
+            (PUT(1, "x", P_NOSYNC), "2/2018"),
+            (PUT1("A", "x", P_NOSYNC), "2/2018"),
+            (("DISC",), "2/2018"),
+            (("HCONN", "0"), None),
+            (GET(1, G_NOSYNC), "0/0"),  # the failed calls changed nothing: the handle is open, the message still there
+            (("END",), None),
+        ],
+    ),
+    (
+        "conn-and-disc",  # W10: CICS accepts both; MQDISC has no effect; a repeated MQCONN is MQRC_ALREADY_CONNECTED
+        state(q("A", "x")),
+        [
+            (("CONN", "ANYNAME"), "0/0"),  # QMgrName is ignored under CICS: any value
+            (("CONN", "CSQ1"), "1/2002"),  # MQCC_WARNING, the same handle
+            (OPEN("A", INPUT_SHARED), "0/0"),
+            (("DISC",), "0/0"),  # no effect: the open handle stays, the get still works
+            (GET(1, G_NOSYNC), "0/0"),
+            (("CONN", "CSQ1"), "1/2002"),  # still connected: MQDISC did not disconnect
+            (("DISC",), "0/0"),
+            (("END",), None),
+        ],
+    ),
+    (
+        "conn-without-connect",  # W10: CICS needs no MQCONN: MQDISC with the default handle is accepted
+        state(q("A")),
+        [(("DISC",), "0/0"), (OPEN("A", OUTPUT), "0/0")],
+    ),
 ]
 
 C_DRIVER = r"""
@@ -339,6 +374,8 @@ int MQPUT(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsign
           unsigned char*);
 int MQPUT1(unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*, unsigned char*,
            unsigned char*);
+int MQCONN(unsigned char*, unsigned char*, unsigned char*, unsigned char*);
+int MQDISC(unsigned char*, unsigned char*, unsigned char*);
 void ggmq_uow_end(int);
 static void hx(const unsigned char *p, int n) { for (int i = 0; i < n; i++) printf("%02X", p[i]); }
 void ggcics_event(const char *line, const char *data, int len) {
@@ -363,6 +400,12 @@ int main(void) {
         if (sscanf(line, "%15s %49999s %1999s %1999s %49999s", verb, a, b, c, d) < 1) continue;
         l(cc, -9); l(rc, -9);
         if (!strcmp(verb, "HCONN")) { l(hconn, atoi(a)); continue; }
+        if (!strcmp(verb, "CONN")) {
+            char qm[49]; memset(qm, ' ', 48); memcpy(qm, a, strlen(a) < 48 ? strlen(a) : 48);
+            MQCONN((unsigned char *)qm, hconn, cc, rc);
+            printf("CONN %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue;
+        }
+        if (!strcmp(verb, "DISC")) { MQDISC(hconn, cc, rc); printf("DISC %d/%d hconn=%d\n", g(cc), g(rc), g(hconn)); continue; }
         if (!strcmp(verb, "UOW")) { ggmq_uow_end(atoi(a)); printf("UOW\n"); continue; }
         if (!strcmp(verb, "END")) { exit(0); }
         if (!strcmp(verb, "OPEN")) {
@@ -428,6 +471,14 @@ public class Probe {
                 byte[] cc = l(-9), rc = l(-9);
                 switch (t[0]) {
                     case "HCONN" -> hconn = l(Integer.parseInt(t[1]));
+                    case "CONN" -> {
+                        qm.mqconn(r(t[1].getBytes()), r(hconn), r(cc), r(rc));
+                        System.out.println("CONN " + g(cc) + "/" + g(rc) + " hconn=" + g(hconn));
+                    }
+                    case "DISC" -> {
+                        qm.mqdisc(r(hconn), r(cc), r(rc));
+                        System.out.println("DISC " + g(cc) + "/" + g(rc) + " hconn=" + g(hconn));
+                    }
                     case "UOW" -> { qm.uowEnd(t[1].equals("1")); System.out.println("UOW"); }
                     case "END" -> {
                         for (Map.Entry<String, List<String>> e : qm.end().entrySet()) {
@@ -815,6 +866,17 @@ def test_what_the_runtime_does_not_model_is_a_named_hole(prog, args, why):
     g, G = _gen(True)
     with pytest.raises(G.Untranslatable, match=why):
         mq.call(g, prog, _args(*args), "")
+
+
+def test_the_translator_still_refuses_the_modelled_connection_calls_w10():
+    """W10: the oracle and the runtime take MQCONN / MQDISC; the translator refuses them by name, so no port reaches the
+    model until a burned program needs it (none does: test_no_burned_program_is_batch_mq)."""
+    from gitgalaxy.tools.cobol_to_java.det import mq
+
+    g, G = _gen(True)
+    for prog, args in (("MQCONN", ("QM", "HC", "CC", "RC")), ("MQDISC", ("HC", "CC", "RC"))):
+        with pytest.raises(G.Untranslatable, match="batch MQ"):
+            mq.call(g, prog, _args(*args), "")
 
 
 def test_by_content_and_batch_mq_are_named_holes():

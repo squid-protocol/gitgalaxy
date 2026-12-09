@@ -4760,16 +4760,19 @@
   {
    "id": "RT-MQ-CONNECTION",
    "family": "MQ",
-   "title": "Only a CICS MQI call with Hconn MQHC_DEF_HCONN (0) is modelled; any other Hconn or MQI verb is refused by name",
+   "title": "Only a CICS MQI call is modelled: MQCONN / MQDISC are accepted, any Hconn other than MQHC_DEF_HCONN (0) is MQRC_HCONN_ERROR, any other MQI verb is refused by name",
    "methods": [
-    "hconnOk",
+    "hconnReason",
+    "mqconn",
+    "mqdisc",
     "refused"
    ],
    "ibm": null,
    "ibm_note": "the runtime stops by name outside the modelled calls",
    "options": [],
    "register": [
-    "W6"
+    "W6",
+    "W10"
    ],
    "status": "REFUSED",
    "calibration": "uncalibrated"

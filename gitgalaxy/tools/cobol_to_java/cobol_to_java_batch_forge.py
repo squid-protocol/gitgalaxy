@@ -853,6 +853,12 @@ class BatchForge:
             return f"is {st.program}, not DFSORT control statements the model reads"
         for dd in ("SORTCNTL", "DFSPARM"):
             if self._deck(unit, ordinal, st, dd) or any(d.get("dd") == dd and d.get("kind") != "DUMMY" for d in st.dds):
+                # #10527: a dataset that is a supplied library member is looked up like SYSIN's (#8009); it is not lowered:
+                # the merge with SYSIN (DFSPARM / SORTCNTL override) is not modelled, so the refusal says what was found
+                if not self._deck(unit, ordinal, st, dd) and any(d.get("dd") == dd and d.get("dsn") for d in st.dds):
+                    if self._sysin_member(st, dd) is not None:
+                        return f"has a {dd} member (read; its merge with the SYSIN is not modelled)"
+                    return f"has a {dd} in a dataset (not read: no member text supplied)"
                 return f"has a {dd} (control statements merged with its SYSIN, not read)"
         decks: list[str] = []
         for dd in ("SYSIN", "SYMNAMES"):

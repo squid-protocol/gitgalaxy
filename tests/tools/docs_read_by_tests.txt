@@ -340,7 +340,7 @@ docs/api_rule_contract.md	gitgalaxy
 docs/architecture.md	tests/core_engine
 docs/args_rule_contract.md	gitgalaxy
 docs/bad.md	tests/tools/test_gate_controls_docs.py
-docs/benchmarks/det-refine-	tests/tools/cobolrt_api.py
+docs/benchmarks/	tests/tools/cobolrt_api.py
 docs/benchmarks/det-refine-cbact02c/C.java	tests/cobol_mainframe
 docs/benchmarks/det-refine-cbact02c/Cbact02cService.refined.java/	tests/cobol_mainframe
 docs/benchmarks/det-refine-cbact02c/Cbact02cService.structured.java/	tests/cobol_mainframe

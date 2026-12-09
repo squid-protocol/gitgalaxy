@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `f77150b64` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `32322b280` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -40,17 +40,21 @@ Test estates, written to break the translator and so never in the denominator ab
 
 ## System ladder (S0-S4)
 
-Rated per JCL job (a second axis beside L0-L5). Source: S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S3 and S4 are not measured yet (#8888).
+Rated per JCL job (a second axis beside L0-L5). **S1 and up are counted over the operating jobs only**: a job
+that runs business work or loads data. Build / setup jobs (compile, link, bind, CSD, allocation) and the jobs
+the classification rule cannot read (unclassified) are shown in their own columns, never in the S bar
+(`tests/tools/job_class.py`, #10208). **The rungs are cumulative** like L0-L5: a job is at S2 only if it is also
+wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are cumulative (S2 needs S1); S3 and S4 are not measured yet (#8888).
 
-| Estate | Jobs | S0 | S1 (wired) | S1 detail (no hole / flow) | S2 (chain) | S3 | S4 |
-|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 55 | 14 | 22 | 41/55 no hole, 55/55 flow | 19 | not measured | not measured |
-| `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | not measured | not measured |
-| `cics-banking-sample-application-cbsa` | 46 | 46 | 0 | 0/46 no hole, 41/46 flow | 0 | not measured | not measured |
-| `cics-genapp` | 29 | 29 | 0 | 0/29 no hole, 29/29 flow | 0 | not measured | not measured |
-| `dbb-mortgage-application` | 3 | 3 | 0 | 0/3 no hole, 3/3 flow | 0 | not measured | not measured |
-| `example-health-apis` | 8 | 8 | 0 | 0/8 no hole, 8/8 flow | 0 | not measured | not measured |
-| `zecs` | 10 | 10 | 0 | 0/10 no hole, 10/10 flow | 0 | not measured | not measured |
+| Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `aws-mainframe-modernization-carddemo` | 55 | 13 | 5 | 37 | 4 | 14 | 41/55 no hole, 55/55 flow | 19 | not measured | not measured |
+| `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | not measured | not measured |
+| `cics-banking-sample-application-cbsa` | 46 | 39 | 5 | 2 | 2 | 0 | 0/46 no hole, 41/46 flow | 0 | not measured | not measured |
+| `cics-genapp` | 29 | 20 | 7 | 2 | 2 | 0 | 0/29 no hole, 29/29 flow | 0 | not measured | not measured |
+| `dbb-mortgage-application` | 3 | 1 | 2 | 0 | 0 | 0 | 0/3 no hole, 3/3 flow | 0 | not measured | not measured |
+| `example-health-apis` | 8 | 6 | 0 | 2 | 2 | 0 | 0/8 no hole, 8/8 flow | 0 | not measured | not measured |
+| `zecs` | 10 | 7 | 3 | 0 | 0 | 0 | 0/10 no hole, 10/10 flow | 0 | not measured | not measured |
 
 
 Code we had never seen when we met it, never in the denominator above. L1 is measured from first contact; L2
@@ -149,7 +153,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-09T00:57:43Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-09T01:02:45Z.
 
 - `scope:core`: 14 open, 276 closed.
 - Milestone 28: 0 open, 136 closed.

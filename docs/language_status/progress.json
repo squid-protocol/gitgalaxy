@@ -1,5 +1,5 @@
 {
- "commit": "f77150b64",
+ "commit": "32322b280",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T00:57:43Z",
+  "as_of": "2026-12-09T01:02:45Z",
   "core": {
    "closed": 276,
    "open": 14,
@@ -1377,9 +1377,9 @@
     "total": 21
    },
    {
-    "closed": 6,
+    "closed": 7,
     "number": 33,
-    "open": 7,
+    "open": 6,
     "title": "Training Montage 2 \ud83c\udfcb\ufe0f \u2014 Prepping for Blind Draw 2",
     "total": 13
    },
@@ -1585,6 +1585,12 @@
       "TRANTYPE",
       "XREFFILE"
      ],
+     "classes": {
+      "build": 13,
+      "operating": 37,
+      "unclassified": 5
+     },
+     "denominator": "operating",
      "job_cases": [
       "ACCTFILE",
       "CARDFILE",
@@ -1611,8 +1617,8 @@
      ],
      "jobs": 55,
      "levels": {
-      "S0": 14,
-      "S1": 22,
+      "S0": 4,
+      "S1": 14,
       "S2": 19,
       "S3": null,
       "S4": null
@@ -1622,6 +1628,7 @@
       "S1",
       "S2"
      ],
+     "of": 37,
      "s1_counts": {
       "flow": {
        "answered": 9,
@@ -1642,6 +1649,7 @@
       "tested": 55,
       "wired_both": 41
      },
+     "s2_without_s1": [],
      "wired_jobs": [
       "ACCTFILE",
       "CARDFILE",
@@ -1722,6 +1730,12 @@
     "stale": 0,
     "system": {
      "chain_proven": [],
+     "classes": {
+      "build": 0,
+      "operating": 0,
+      "unclassified": 0
+     },
+     "denominator": "operating",
      "job_cases": [],
      "jobs": 0,
      "levels": {
@@ -1736,6 +1750,7 @@
       "S1",
       "S2"
      ],
+     "of": 0,
      "s1_counts": {
       "flow": {},
       "flow_matches": 0,
@@ -1746,6 +1761,7 @@
       "tested": 0,
       "wired_both": 0
      },
+     "s2_without_s1": [],
      "wired_jobs": []
     },
     "translated_whole": 10
@@ -1784,10 +1800,16 @@
     "stale": 0,
     "system": {
      "chain_proven": [],
+     "classes": {
+      "build": 39,
+      "operating": 2,
+      "unclassified": 5
+     },
+     "denominator": "operating",
      "job_cases": [],
      "jobs": 46,
      "levels": {
-      "S0": 46,
+      "S0": 2,
       "S1": 0,
       "S2": 0,
       "S3": null,
@@ -1798,6 +1820,7 @@
       "S1",
       "S2"
      ],
+     "of": 2,
      "s1_counts": {
       "flow": {
        "modelled_no_tests": 40,
@@ -1818,6 +1841,7 @@
       "tested": 46,
       "wired_both": 0
      },
+     "s2_without_s1": [],
      "wired_jobs": []
     },
     "translated_whole": 31
@@ -1856,10 +1880,16 @@
     "stale": 0,
     "system": {
      "chain_proven": [],
+     "classes": {
+      "build": 20,
+      "operating": 2,
+      "unclassified": 7
+     },
+     "denominator": "operating",
      "job_cases": [],
      "jobs": 29,
      "levels": {
-      "S0": 29,
+      "S0": 2,
       "S1": 0,
       "S2": 0,
       "S3": null,
@@ -1870,6 +1900,7 @@
       "S1",
       "S2"
      ],
+     "of": 2,
      "s1_counts": {
       "flow": {
        "modelled_no_tests": 24,
@@ -1887,6 +1918,7 @@
       "tested": 29,
       "wired_both": 0
      },
+     "s2_without_s1": [],
      "wired_jobs": []
     },
     "translated_whole": 31
@@ -1925,10 +1957,16 @@
     "stale": 0,
     "system": {
      "chain_proven": [],
+     "classes": {
+      "build": 1,
+      "operating": 0,
+      "unclassified": 2
+     },
+     "denominator": "operating",
      "job_cases": [],
      "jobs": 3,
      "levels": {
-      "S0": 3,
+      "S0": 0,
       "S1": 0,
       "S2": 0,
       "S3": null,
@@ -1939,6 +1977,7 @@
       "S1",
       "S2"
      ],
+     "of": 0,
      "s1_counts": {
       "flow": {
        "modelled_no_tests": 1,
@@ -1955,6 +1994,7 @@
       "tested": 3,
       "wired_both": 0
      },
+     "s2_without_s1": [],
      "wired_jobs": []
     },
     "translated_whole": 5
@@ -1993,10 +2033,16 @@
     "stale": 0,
     "system": {
      "chain_proven": [],
+     "classes": {
+      "build": 6,
+      "operating": 2,
+      "unclassified": 0
+     },
+     "denominator": "operating",
      "job_cases": [],
      "jobs": 8,
      "levels": {
-      "S0": 8,
+      "S0": 2,
       "S1": 0,
       "S2": 0,
       "S3": null,
@@ -2007,6 +2053,7 @@
       "S1",
       "S2"
      ],
+     "of": 2,
      "s1_counts": {
       "flow": {
        "modelled_no_tests": 6,
@@ -2023,6 +2070,7 @@
       "tested": 8,
       "wired_both": 0
      },
+     "s2_without_s1": [],
      "wired_jobs": []
     },
     "translated_whole": 28
@@ -2061,10 +2109,16 @@
     "stale": 0,
     "system": {
      "chain_proven": [],
+     "classes": {
+      "build": 7,
+      "operating": 0,
+      "unclassified": 3
+     },
+     "denominator": "operating",
      "job_cases": [],
      "jobs": 10,
      "levels": {
-      "S0": 10,
+      "S0": 0,
       "S1": 0,
       "S2": 0,
       "S3": null,
@@ -2075,6 +2129,7 @@
       "S1",
       "S2"
      ],
+     "of": 0,
      "s1_counts": {
       "flow": {
        "modelled_no_tests": 10
@@ -2090,6 +2145,7 @@
       "tested": 10,
       "wired_both": 0
      },
+     "s2_without_s1": [],
      "wired_jobs": []
     },
     "translated_whole": 7
@@ -2212,6 +2268,6 @@
   "ladder": "docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch)",
   "mutation": "docs/language_status/mutation_scores.json",
   "rules": "docs/language_status/cobolrt_rules.json",
-  "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S3 and S4 are not measured yet (#8888)"
+  "system": "S0: the estate's JCL jobs (estate_size.py jcl_jobs); S1: s1_wired.py (tests/fixtures/s1_wired.json, no_hole and flow_matches); S2: s2_job_proofs.py (tests/fixtures/s2_job_proofs.json, per JCL job: its steps and every step before them equal in a job case of tests/equivalence/jobs/*.json and unequal in none, intersected with the JCL census); S1-S4 count the operating jobs only (job_class.py, tests/fixtures/job_class.json) and are cumulative (S2 needs S1); S3 and S4 are not measured yet (#8888)"
  }
 }

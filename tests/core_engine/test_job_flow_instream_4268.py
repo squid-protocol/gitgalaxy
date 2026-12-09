@@ -288,7 +288,7 @@ def test_the_data_flow_refuses_a_concatenation_of_in_stream_members_alone():
 
 
 def test_a_user_programs_in_stream_data_dd_is_a_row_of_card_images():
-    """#10086: `//INFILE DD *` of a step running an estate program is carried; a qualified (call override) one is not."""
+    """#10086: `//INFILE DD *` of a step running an estate program is carried; so is a qualified (call override) one of an EXEC PROC step (the forge decides by program)."""
     jcl = "//J JOB 1\n//S1 EXEC PGM=MYPROG\n//INFILE DD *\nREC1  \n  REC2\n/*\n//S2 EXEC PROC=P\n//S.IN DD *\nX\n/*\n"
     rows = [(r["step_name"], r["dd_name"], r["instream"]) for r in jcl_job_flow(jcl) if r["kind"] == "INSTREAM"]
-    assert rows == [("S1", "INFILE", "REC1\n  REC2\n")]
+    assert rows == [("S1", "INFILE", "REC1\n  REC2\n"), ("S", "IN", "X\n")]

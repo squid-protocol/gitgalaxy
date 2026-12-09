@@ -280,6 +280,8 @@ def survey_program(
         row["engine_layouts"] = r.stats[
             "engine_layouts"
         ]  # {"engine": records laid by the engine, "own": by the translator}
+    if r.stats.get("readability"):
+        row["readability"] = r.stats["readability"]
     return row
 
 

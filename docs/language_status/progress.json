@@ -1,5 +1,5 @@
 {
- "commit": "0d5971fc9",
+ "commit": "d8fc65370",
  "components": {
   "capabilities": {
    "groups": [
@@ -283,7 +283,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "36 multi-step job case",
+     "have": "37 multi-step job case",
      "name": "JCL job execution",
      "note": "the programs' steps are wired by the case, not yet run from the JCL",
      "of": null,
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T08:09:12Z",
+  "as_of": "2026-12-10T08:44:19Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1160,8 +1160,8 @@
    "total": 38
   },
   "infra": {
-   "closed": 566,
-   "open": 44,
+   "closed": 567,
+   "open": 43,
    "total": 610
   },
   "measured": true,
@@ -1244,9 +1244,9 @@
     "total": 13
    },
    {
-    "closed": 112,
+    "closed": 113,
     "number": 14,
-    "open": 23,
+    "open": 22,
     "title": "Compiler call-graph comparison",
     "total": 135
    },
@@ -1593,6 +1593,7 @@
       "INTRDRJ1",
       "INTRDRJ2",
       "LOADPADB",
+      "MNTTRDB2",
       "POSTTRAN",
       "READACCT",
       "READCARD",
@@ -1631,6 +1632,7 @@
       "INTRDRJ1",
       "INTRDRJ2",
       "LOADPADB",
+      "MNTTRDB2",
       "POSTTRAN",
       "POSTTRAN-INTCALC",
       "POSTTRAN-INTCALC-FORGED",
@@ -1655,8 +1657,8 @@
      "jobs": 55,
      "levels": {
       "S0": 3,
-      "S1": 4,
-      "S2": 30,
+      "S1": 3,
+      "S2": 31,
       "S3": null,
       "S4": null
      },

@@ -18,11 +18,11 @@ Context: legacy/mainframe
 |---|---|---|---|---|---|
 | Detection | 100% recall / 100% precision | 570 files | corpus-label | labelled language-crucible files | `tests/detection_accuracy_baseline.json` |
 | Functions | 100% precision / 100% recall | 2,527 units | answer-key | answer key over 9 corpora, 168 programs (paragraphs and sections); weakest tier cross_verified | `tests/cobol_mainframe/ground_truth_ledger.json` |
-| Call links | 100% precision / 92.9% recall | 2,717 edges | answer-key | answer key over 9 corpora, 168 programs (PERFORM and GO TO edges inside a program); weakest tier draft | `tests/cobol_mainframe/ground_truth_ledger.json` |
+| Call links | 100% precision / 99.7% recall | 2,717 edges | answer-key | answer key over 9 corpora, 168 programs (PERFORM and GO TO edges inside a program); weakest tier draft | `tests/cobol_mainframe/ground_truth_ledger.json` |
 | Imports | 98.1% precision / 100% recall | 503 copybook paths | answer-key | answer key over 9 corpora, 168 programs (COPY members resolved to a file); weakest tier cross_verified | `tests/cobol_mainframe/ground_truth_ledger.json` |
 | Keywords | 3 of 56 families: 3 >90; 35 more decoy-tested only | 3,895 oracle functions | tree-sitter | parser-labelled functions, lower of recall and precision per family | `tests/family_validity_baseline.json` |
 | Rosetta | 58 of 58 passed, 0 failed | 58 comparable cells | keyword-rosetta | the 12-probe program, engine a48ee0ad95 | `docs/language_sheets/rosetta_snapshot.json` |
-| Answer key | 100% precision / 99.5% recall; 18% of 41,057 facts cross-verified, weakest tier draft; blind review of 4,200 sampled items found 105 key errors (at most 2.9% at 95%) | 41,057 facts | answer-key | answer key over 9 corpora, 32 fields; weakest tier draft | `tests/cobol_mainframe/ground_truth_ledger.json` |
+| Answer key | 100% precision / 100% recall; 18% of 41,057 facts cross-verified, weakest tier draft; blind review of 4,200 sampled items found 105 key errors (at most 2.9% at 95%) | 41,057 facts | answer-key | answer key over 9 corpora, 32 fields; weakest tier draft | `tests/cobol_mainframe/ground_truth_ledger.json` |
 
 ## Answer key fields
 
@@ -37,7 +37,7 @@ weakest review behind a field in each corpus; the mix column counts facts per ti
 | CICS resources | 3,699 | 3,699 | 3,699 | 448 cross_verified, 3,251 sample_verified |
 | unit extents | 2,923 | 2,922 | 2,923 | 186 cross_verified, 2,024 llm_verified, 713 draft |
 | copybook layouts | 2,759 | 2,759 | 2,759 | 628 cross_verified, 2,131 sample_verified |
-| intra-program edges | 2,717 | 2,525 | 2,525 | 178 cross_verified, 1,811 llm_verified, 728 draft |
+| intra-program edges | 2,717 | 2,709 | 2,709 | 178 cross_verified, 1,811 llm_verified, 728 draft |
 | units of work and handlers | 2,643 | 2,643 | 2,643 | 882 cross_verified, 1,761 sample_verified |
 | units | 2,527 | 2,527 | 2,527 | 2,527 cross_verified |
 | CICS RIDFLD | 781 | 781 | 781 | 92 cross_verified, 689 sample_verified |

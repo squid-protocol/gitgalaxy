@@ -1,5 +1,5 @@
 {
- "commit": "f0941392b",
+ "commit": "6adf68fd5",
  "components": {
   "capabilities": {
    "groups": [
@@ -674,7 +674,7 @@
      "closed": 4,
      "closed_caught": 682,
      "closed_survived": 101,
-     "equivalent": 473,
+     "equivalent": 500,
      "l5": 4,
      "measured": 10,
      "mutants": 5658,
@@ -684,7 +684,7 @@
      "sampled": 5658,
      "sampled_pct": 100.0,
      "survived": 768,
-     "unreachable": 68
+     "unreachable": 73
     },
     "cics-banking-sample-application-cbsa": {
      "caught": 3776,
@@ -796,7 +796,7 @@
     "closed": 17,
     "closed_caught": 2870,
     "closed_survived": 1761,
-    "equivalent": 7340,
+    "equivalent": 7367,
     "l5": 17,
     "measured": 75,
     "mutants": 97077,
@@ -806,7 +806,7 @@
     "sampled": 40558,
     "sampled_pct": 41.8,
     "survived": 20451,
-    "unreachable": 1458
+    "unreachable": 1463
    }
   },
   "mutation": {
@@ -1122,15 +1122,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T06:15:24Z",
+  "as_of": "2026-12-10T06:46:48Z",
   "core": {
    "closed": 280,
    "open": 12,
    "total": 292
   },
   "core_last_window": {
-   "closed": 11,
-   "net_closed": 2,
+   "closed": 10,
+   "net_closed": 1,
    "opened": 9
   },
   "core_milestone": {
@@ -1146,7 +1146,7 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "42 days",
+  "eta": "84 days",
   "frontier": {
    "closed": 161,
    "found_last_window": 7,
@@ -1461,16 +1461,16 @@
     "total": 77
    },
    {
-    "closed": 177,
+    "closed": 178,
     "number": 46,
-    "open": 18,
+    "open": 17,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Languages, Dialects & Eras",
     "total": 195
    }
   ],
   "sweep": {
-   "closed": 114,
-   "open": 6,
+   "closed": 115,
+   "open": 5,
    "total": 120
   },
   "title_counts": {
@@ -1479,7 +1479,7 @@
     "total": 154
    },
    "cobol": {
-    "closed": 155,
+    "closed": 156,
     "total": 167
    }
   },

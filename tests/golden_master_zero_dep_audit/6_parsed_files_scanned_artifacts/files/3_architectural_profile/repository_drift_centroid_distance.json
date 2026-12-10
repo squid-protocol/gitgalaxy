@@ -1175,7 +1175,7 @@
       "cobol/gnucobol_internals/fileio.c": 7.903,
       "cobol/gnucobol_internals/numeric.c": 6.365,
       "cobol/gnucobol_internals/parser.y": 9.611,
-      "cobol/gnucobol_internals/scanner.l": 8.411,
+      "cobol/gnucobol_internals/scanner.l": 8.413,
       "cobol/gnucobol_internals/syn_misc.at": 4.14
     },
     "cobol/zECS": {
@@ -4975,7 +4975,7 @@
       "yacc/gnucobol_cobc/COPYING": 0.0,
       "yacc/gnucobol_cobc/cobc_pplex.l": 6.666,
       "yacc/gnucobol_cobc/cobc_ppparse.y": 8.322,
-      "yacc/gnucobol_cobc/cobc_scanner.l": 8.411
+      "yacc/gnucobol_cobc/cobc_scanner.l": 8.413
     },
     "yacc/prometheus_goyacc": {
       "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": 10.858,

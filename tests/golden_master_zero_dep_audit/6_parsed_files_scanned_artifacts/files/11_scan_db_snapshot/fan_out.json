@@ -6492,7 +6492,7 @@
         "Configlist_return@1542": 0,
         "Configlist_sort@1525": 2,
         "Configlist_sortbasis@1533": 2,
-        "Configtable_clear@6067": 1,
+        "Configtable_clear@6067": 0,
         "Configtable_find@6050": 2,
         "Configtable_init@5976": 3,
         "Configtable_insert@5995": 3,
@@ -18826,7 +18826,7 @@
         "error@1590": 0,
         "error@1682": 0,
         "error@1758": 0,
-        "freevar@2223": 1
+        "freevar@2223": 0
       }
     },
     "cobol/zECS": {
@@ -64217,7 +64217,7 @@
         "error@1590": 0,
         "error@1682": 0,
         "error@1758": 0,
-        "freevar@2223": 1
+        "freevar@2223": 0
       }
     },
     "yacc/prometheus_goyacc": {

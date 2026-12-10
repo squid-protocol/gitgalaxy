@@ -141,7 +141,7 @@
       "agc_assembly/apollo-11_comanche055_cm/ORBITAL_INTEGRATION.agc": 2.818,
       "agc_assembly/apollo-11_comanche055_cm/RCS-CSM_DIGITAL_AUTOPILOT.agc": 0.674,
       "agc_assembly/apollo-11_comanche055_cm/REENTRY_CONTROL.agc": 2.041,
-      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.664,
+      "agc_assembly/apollo-11_comanche055_cm/SERVICE_ROUTINES.agc": 0.693,
       "agc_assembly/apollo-11_comanche055_cm/T4RUPT_PROGRAM.agc": 1.121
     },
     "agc_assembly/apollo-11_luminary099_lm": {
@@ -4124,7 +4124,7 @@
       "rust/tokio/tokio_udp.rs": 1.411
     },
     "rust/tokio_util_rand": {
-      "rust/tokio_util_rand/rand.rs": -1.146
+      "rust/tokio_util_rand/rand.rs": -1.12
     },
     "rust/wasmtime": {
       "rust/wasmtime/wasmtime_component_macro.rs": -0.664,
@@ -4980,7 +4980,7 @@
     "yacc/prometheus_goyacc": {
       "yacc/prometheus_goyacc/model_textparse_openmetricslex.l": -0.674,
       "yacc/prometheus_goyacc/model_textparse_promlex.l": -0.731,
-      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": 0.216
+      "yacc/prometheus_goyacc/promql_parser_generated_parser.y": 0.069
     },
     "yacc/sqlite_lemon": {
       "yacc/sqlite_lemon/LICENSE.md": 0.0,

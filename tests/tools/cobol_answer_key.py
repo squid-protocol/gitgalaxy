@@ -138,6 +138,10 @@ _PERFORM = re.compile(rf"(?<![\w-])PERFORM\s+({NAME})(?:\s+(?:THRU|THROUGH)\s+({
 _PROCESSING_PROCEDURE = re.compile(
     rf"(?<![\w-])PROCESSING\s+PROCEDURE\s+(?:IS\s+)?({NAME})(?:\s+(?:THRU|THROUGH)\s+({NAME}))?"
 )
+# #10731: so do SORT / MERGE `INPUT|OUTPUT PROCEDURE`.
+_SORT_PROCEDURE = re.compile(
+    rf"(?<![\w-])(?:INPUT|OUTPUT)\s+PROCEDURE\s+(?:IS\s+)?({NAME})(?:\s+(?:THRU|THROUGH)\s+({NAME}))?"
+)
 _ALTER = re.compile(rf"(?<![\w-])ALTER\s+({NAME})\s+TO\s+(?:PROCEED\s+TO\s+)?({NAME})")
 # #4206: the target run is read in a lookahead, so it consumes nothing: a run of
 # names also spans the statements after it, and a consuming match swallowed every
@@ -576,6 +580,7 @@ def unit_edges(u: dict[str, Any], names: set[str]) -> list[dict[str, Any]]:
     that drops the inline PERFORM forms (`PERFORM VARYING|UNTIL|WITH TEST|TEST|
     n TIMES ...`, which name no procedure) without a keyword list. `line` is the
     verb's line, so an operand split onto the next line (#4300) still has one.
+    A SORT / MERGE procedure phrase is a PERFORM of its range (#10731).
     ALTER, CICS HANDLE labels and XML PARSE PROCESSING PROCEDURE are not edges
     here: they reach a unit (see `reachability`) without being a PERFORM or GO TO."""
     text = u["text"]
@@ -595,7 +600,7 @@ def unit_edges(u: dict[str, Any], names: set[str]) -> list[dict[str, Any]]:
         return u["body_lines"][lo]
 
     edges: list[tuple[int, dict[str, Any]]] = []
-    for m in _PERFORM.finditer(text):
+    for m in sorted([*_PERFORM.finditer(text), *_SORT_PROCEDURE.finditer(text)], key=lambda x: x.start()):
         if _EDGE_EXIT_PERFORM.search(text[max(0, m.start() - 40) : m.start()]) or m.group(1) not in names:
             continue
         edge: dict[str, Any] = {"verb": "PERFORM", "target": m.group(1), "line": line_at(m.start())}
@@ -815,7 +820,11 @@ def reachability(units: list[dict[str, Any]], cross_sections: bool = True) -> di
         while k < len(units):
             reached.setdefault(k, reason)
             u, here = units[k], units[k]["name"] or "(procedure division)"
-            for rx, verb in ((_PERFORM, "PERFORM"), (_PROCESSING_PROCEDURE, "XML PARSE PROCESSING PROCEDURE")):
+            for rx, verb in (
+                (_PERFORM, "PERFORM"),
+                (_SORT_PROCEDURE, "SORT/MERGE procedure"),
+                (_PROCESSING_PROCEDURE, "XML PARSE PROCESSING PROCEDURE"),
+            ):
                 for m in rx.finditer(u["text"]):
                     if m.group(1) in index:
                         a = index[m.group(1)]

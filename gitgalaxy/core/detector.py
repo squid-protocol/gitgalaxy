@@ -4096,9 +4096,13 @@ def _nested_unit_spans(sats: list[Any]) -> list[tuple[int, int]]:
 def _blank_nested_units(
     units: list[tuple[int, int]], unit_starts: list[int], code: str, sat: Any, block: str
 ) -> str | None:
-    """#3642 (C8): `block` with every unit nested strictly inside `sat` blanked out.
+    """#3642 (C8): `block` with every unit nested inside `sat` blanked out.
 
-    Each nested span becomes spaces (newlines kept, so lines still count).
+    Each nested span becomes spaces (newlines kept, so lines still count). When
+    `sat`'s body was cut at the size cap (#10128), a unit that starts inside it
+    and ends past it is nested too, and is blanked to the end of `block`. Under
+    the cap such an overlap is the inner unit's end running long, so `sat` keeps
+    its text.
     Returns None when nothing is nested, or when `block` cannot be anchored
     exactly in `code` at `sat`'s span (a slicer that rebuilt its block).
     """
@@ -4109,11 +4113,12 @@ def _blank_nested_units(
     base = lo + len(raw) - len(raw.lstrip())
     if not code.startswith(block, base):
         return None
+    cut = hi - lo >= _BODY_CUT_SPAN
     spans: list[tuple[int, int]] = []
     for ns, ne in units[bisect.bisect_left(unit_starts, lo) :]:
         if ns >= hi:
             break
-        if ne <= hi and (ns, ne) != (lo, hi):
+        if (ne <= hi or (cut and ns > lo)) and (ns, ne) != (lo, hi):
             a, b = max(ns - base, 0), min(ne - base, len(block))
             if spans and a <= spans[-1][1]:
                 spans[-1] = (spans[-1][0], max(spans[-1][1], b))
@@ -4132,6 +4137,8 @@ def _blank_nested_units(
 
 
 _NON_NEWLINE = re.compile(r"[^\n]")
+# `HANDSHAKE_LOOKAHEAD_LIMIT`: a scope with no close in reach is cut here.
+_BODY_CUT_SPAN = 50000
 
 # #10124: the JS/TS module unit (`StructuralExtractor._js_module_text`).
 _JS_MODULE_LANGS = ("javascript", "typescript")
@@ -6419,7 +6426,7 @@ class StructuralExtractor:
         }
 
         self.MAX_DEPTH = 50
-        self.HANDSHAKE_LOOKAHEAD_LIMIT = 50000
+        self.HANDSHAKE_LOOKAHEAD_LIMIT = _BODY_CUT_SPAN
         # #6266: a unit's brace scan is not an embedded-block scan. A 1,600-line C function is ~50 KB, so the
         # handshake limit cut it mid-body and every call past the cut was lost (doomretro M_Responder).
         self.BODY_LOOKAHEAD_LIMIT = 500000

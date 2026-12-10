@@ -1,0 +1,538 @@
+# HTML import shapes (#10127): `<script src>` and `<link href>`, read as URLs from the page (#10126). The engine
+# reads no calls in HTML. Every source here is ours. `status` is what the engine draws today, checked by
+# graph_shapes.py; a gap names its `observed` edges.
+
+[[case]]
+id = "IMP-HTML-001"
+kind = "import"
+title = "script src, a bare relative URL"
+shape = "import:script+relative"
+status = "supported"
+expect = ["web/index.html -> web/app.js"]
+[case.files]
+"web/index.html" = '''
+<script src="app.js"></script>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+"app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-002"
+kind = "import"
+title = "link stylesheet, a bare relative URL"
+shape = "import:link+relative"
+status = "supported"
+expect = ["web/index.html -> web/css/site.css"]
+[case.files]
+"web/index.html" = '''
+<link rel="stylesheet" href="css/site.css">
+'''
+"web/css/site.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-HTML-003"
+kind = "import"
+title = "a ./ URL"
+shape = "import:script+dot"
+status = "supported"
+expect = ["web/index.html -> web/app.js"]
+[case.files]
+"web/index.html" = '''
+<script src="./app.js"></script>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-004"
+kind = "import"
+title = "a ../ URL"
+shape = "import:script+parent"
+status = "supported"
+expect = ["web/index.html -> lib/app.js"]
+[case.files]
+"web/index.html" = '''
+<script src="../lib/app.js"></script>
+'''
+"lib/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-005"
+kind = "import"
+title = "a root-absolute URL, file at the scan root"
+shape = "import:script+rooted"
+status = "supported"
+expect = ["web/index.html -> lib/app.js"]
+[case.files]
+"web/index.html" = '''
+<script src="/lib/app.js"></script>
+'''
+"lib/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-006"
+kind = "import"
+title = "a root-absolute URL under the page's served root"
+shape = "import:script+rooted"
+status = "supported"
+expect = ["web/pages/a.html -> web/js/app.js"]
+[case.files]
+"web/pages/a.html" = '''
+<script src="/js/app.js"></script>
+'''
+"web/js/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-007"
+kind = "import"
+title = "a Razor ~/ URL"
+shape = "import:script+app-rooted"
+status = "supported"
+expect = ["Views/Home.html -> wwwroot/js/app.js"]
+[case.files]
+"Views/Home.html" = '''
+<script src="~/js/app.js"></script>
+'''
+"wwwroot/js/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-008"
+kind = "import"
+title = "a query string and a fragment are dropped"
+shape = "import:script+query+relative"
+status = "supported"
+expect = ["web/index.html -> web/app.js"]
+[case.files]
+"web/index.html" = '''
+<script src="app.js?v=3#x"></script>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-009"
+kind = "import"
+title = "a percent-encoded name"
+shape = "import:script+escaped+relative"
+status = "supported"
+expect = ["web/index.html -> web/my app.js"]
+[case.files]
+"web/index.html" = '''
+<script src="my%20app.js"></script>
+'''
+"web/my app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-010"
+kind = "import"
+title = "a backslash separator"
+shape = "import:script+backslash+relative"
+status = "supported"
+expect = ["web/index.html -> web/js/app.js"]
+[case.files]
+"web/index.html" = '''
+<script src="js\app.js"></script>
+'''
+"web/js/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-011"
+kind = "import"
+title = "a single-quoted value"
+shape = "import:script+relative+single-quoted"
+status = "supported"
+expect = ["web/index.html -> web/app.js"]
+[case.files]
+"web/index.html" = '''
+<script src='app.js'></script>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-012"
+kind = "import"
+title = "an unquoted value"
+shape = "import:script+relative+unquoted"
+status = "supported"
+expect = ["web/index.html -> web/app.js"]
+[case.files]
+"web/index.html" = '''
+<script src=app.js></script>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-013"
+kind = "import"
+title = "upper-case tag and attribute names"
+shape = "import:script+relative+uppercase"
+status = "supported"
+expect = ["web/index.html -> web/app.js"]
+[case.files]
+"web/index.html" = '''
+<SCRIPT SRC="app.js"></SCRIPT>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-014"
+kind = "import"
+title = "attributes before src, over several lines"
+shape = "import:script+multiline+relative"
+status = "supported"
+expect = ["web/index.html -> web/app.js"]
+[case.files]
+"web/index.html" = '''
+<script
+  type="module"
+  defer
+  src="app.js"
+></script>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-015"
+kind = "import"
+title = "a link that is not a stylesheet"
+shape = "import:link+other-rel+relative"
+status = "supported"
+expect = ["web/index.html -> web/logo.svg"]
+[case.files]
+"web/index.html" = '''
+<link rel="icon" href="logo.svg">
+'''
+"web/logo.svg" = '''
+<svg></svg>
+'''
+
+[[case]]
+id = "IMP-HTML-016"
+kind = "import"
+title = "a CDN URL with a local namesake"
+shape = "import:script+scheme"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<script src="https://cdn.example.com/app.js"></script>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-017"
+kind = "import"
+title = "a protocol-relative URL with a local namesake"
+shape = "import:script+protocol-relative"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<script src="//cdn.example.com/app.js"></script>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-018"
+kind = "import"
+title = "a template expression"
+shape = "import:script+template"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<script src="{{ static }}/app.js"></script>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-019"
+kind = "import"
+title = "a directory reference"
+shape = "import:link+directory+other-rel"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<link rel="home" href="docs/">
+'''
+"web/docs/index.html" = '''
+<p>d</p>
+'''
+
+[[case]]
+id = "IMP-HTML-020"
+kind = "import"
+title = "a relative URL that misses never binds a namesake"
+shape = "import:script+relative"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<script src="vendor/app.js"></script>
+'''
+"other/vendor/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-021"
+kind = "import"
+title = "a tag inside an HTML comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<!--
+<script src="app.js"></script>
+-->
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-022"
+kind = "import"
+title = "a tag inside a script's string"
+decoy = "string"
+status = "gap"
+issue = 10127
+why = "A tag spelled inside a `<script>` string is captured: script text is not shielded."
+expect = []
+observed = ["web/index.html -> web/site.css"]
+[case.files]
+"web/index.html" = '''
+<script>
+  var s = '<link rel="stylesheet" href="site.css">';
+</script>
+'''
+"web/site.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-HTML-023"
+kind = "import"
+title = "an <a href>, an <img src> and a <scripts src> are not loads"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<a href="app.js">a</a>
+<img src="app.js">
+<scripts src="app.js"></scripts>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-024"
+kind = "import"
+title = "a Razor .cshtml page, which the engine reads as C#"
+shape = "import:script+relative"
+status = "gap"
+issue = 10127
+why = "`.cshtml` is claimed by C# too: the page is read as C#, so its tags are never read."
+expect = ["Views/Home.cshtml -> Views/app.js"]
+observed = []
+[case.files]
+"Views/Home.cshtml" = '''
+<script src="app.js"></script>
+'''
+"Views/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-025"
+kind = "import"
+title = "data-src on a script is not a load"
+shape = "import:script+relative"
+status = "gap"
+issue = 10127
+why = "The capture's `\\bsrc` also matches after the `-` of `data-src` (`data-href` likewise)."
+expect = []
+observed = ["web/index.html -> web/app.js"]
+[case.files]
+"web/index.html" = '''
+<script data-src="app.js"></script>
+'''
+"web/app.js" = '''
+var a = 1;
+'''
+
+[[case]]
+id = "IMP-HTML-026"
+kind = "import"
+title = "a stylesheet link with a ../ URL"
+shape = "import:link+parent"
+status = "supported"
+expect = ["web/index.html -> css/a.css"]
+[case.files]
+"web/index.html" = '''
+<link rel="stylesheet" href="../css/a.css">
+'''
+"css/a.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-HTML-027"
+kind = "import"
+title = "a root-absolute stylesheet"
+shape = "import:link+rooted"
+status = "supported"
+expect = ["web/index.html -> web/css/a.css"]
+[case.files]
+"web/index.html" = '''
+<link rel="stylesheet" href="/css/a.css">
+'''
+"web/css/a.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-HTML-028"
+kind = "import"
+title = "a root-absolute icon"
+shape = "import:link+other-rel+rooted"
+status = "supported"
+expect = ["web/index.html -> web/a.svg"]
+[case.files]
+"web/index.html" = '''
+<link rel="icon" href="/a.svg">
+'''
+"web/a.svg" = '''
+<svg></svg>
+'''
+
+[[case]]
+id = "IMP-HTML-029"
+kind = "import"
+title = "a CDN stylesheet with a local namesake"
+shape = "import:link+scheme"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<link rel="stylesheet" href="https://cdn.example.com/a.css">
+'''
+"web/a.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-HTML-030"
+kind = "import"
+title = "a single-quoted CDN stylesheet"
+shape = "import:link+scheme+single-quoted"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<link rel="stylesheet" href='https://cdn.example.com/a.css'>
+'''
+"web/a.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-HTML-031"
+kind = "import"
+title = "a CDN stylesheet over several lines"
+shape = "import:link+multiline+scheme"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<link
+  rel="stylesheet"
+  href="https://cdn.example.com/a.css">
+'''
+"web/a.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-HTML-032"
+kind = "import"
+title = "a templated stylesheet"
+shape = "import:link+template"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<link rel="stylesheet" href="{{ static }}/a.css">
+'''
+"web/a.css" = '''
+a { color: red; }
+'''
+
+[[case]]
+id = "IMP-HTML-033"
+kind = "import"
+title = "a templated icon"
+shape = "import:link+other-rel+template"
+status = "supported"
+expect = []
+[case.files]
+"web/index.html" = '''
+<link rel="icon" href="{{ static }}/a.svg">
+'''
+"web/a.svg" = '''
+<svg></svg>
+'''
+
+[[case]]
+id = "IMP-HTML-034"
+kind = "import"
+title = "a ../ script over several lines"
+shape = "import:script+multiline+parent"
+status = "supported"
+expect = ["web/index.html -> lib/app.js"]
+[case.files]
+"web/index.html" = '''
+<script
+  src="../lib/app.js"></script>
+'''
+"lib/app.js" = '''
+var a = 1;
+'''

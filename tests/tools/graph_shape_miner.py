@@ -5653,7 +5653,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     ),
 }
 # Read without a tree-sitter grammar (the pack has none for JCL: graph_shape_mainframe.py reads it lexically), so the
-# tags.scm and head-token cross-checks and the recorded report skip it; test_graph_shape_mainframe.py tests its keys.
+# tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
 GRAMMARLESS = frozenset({"jcl"})
 
 

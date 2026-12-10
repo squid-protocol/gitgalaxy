@@ -13,7 +13,7 @@ import graph_shape_miner as miner  # noqa: E402
 import graph_shapes as gs  # noqa: E402
 
 LANGS = sorted(gs.LANG_CODES)
-# Read by a tree-sitter grammar: the head-token cross-checks parse with it (JCL is lexical: test_graph_shape_mainframe.py).
+# Read by a tree-sitter grammar: the head-token cross-checks parse with it (JCL is lexical, tested in its own file).
 PARSED = [x for x in LANGS if x not in miner.GRAMMARLESS]
 CALLLESS = {"hcl"}  # the engine reads no calls in these languages, so only imports have decoys
 TAGGED = [

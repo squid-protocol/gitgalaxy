@@ -770,9 +770,8 @@ def test_cobol_calls_out_strict():
     # #3362: GO TO is a transfer, not a call (contract C4) -- it has its own rule.
     assert calls_out.findall("GO TO ERROR-ROUTINE") == []
     transfers = cobol["rules"]["_transfers_out"]
-    assert transfers.findall("GO TO ERROR-ROUTINE") == ["ERROR-ROUTINE"]
-    assert transfers.findall("WHENEVER SQLERROR GO TO ERR-PARA") == []
-    assert_redos_immune(transfers, "GO TO " + ("A-" * 10000))
+    assert transfers("GO TO ERROR-ROUTINE") == ["ERROR-ROUTINE"]  # a line scanner (#10731)
+    assert transfers("WHENEVER SQLERROR GO TO ERR-PARA") == []
 
     # 2. Negative Tests (Issue #3202)
     assert calls_out.findall("WS-TAB(I)") == []  # no subscript captured

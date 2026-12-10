@@ -4898,6 +4898,31 @@
     "import:source+local": [1, 1, "dotted-module"]
    }
   },
+  "rexx": {
+   "crashed": 0,
+   "errors": 0,
+   "files": 121,
+   "repos": 13,
+   "skipped_large": 0,
+   "skipped_slow": 0,
+   "shapes": {
+    "call:function+builtin": [5008, 11, "routine"],
+    "call:function": [2119, 8, "routine"],
+    "call:call": [1670, 8, "routine"],
+    "call:call+builtin": [128, 2, "routine"],
+    "call:signal": [83, 3, "goto"],
+    "call:signal-on": [43, 2, "condition-trap"],
+    "call:host-link": [8, 1, "host-command"],
+    "call:call+string": [6, 1, "routine"],
+    "call:host-select+cmd": [5, 2, "host-command"],
+    "call:function+builtin+string": [4, 1, "routine"],
+    "import:include": [4, 2, "include"],
+    "call:signal+value": [3, 2, "goto"],
+    "call:host-exec+dynamic": [2, 2, "host-command"],
+    "import:requires": [2, 2, "include"],
+    "call:host-link+attach": [1, 1, "host-command"]
+   }
+  },
   "ruby": {
    "crashed": 0,
    "errors": 0,

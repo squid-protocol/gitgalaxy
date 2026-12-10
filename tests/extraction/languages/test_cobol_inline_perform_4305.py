@@ -5,7 +5,13 @@ callee: `PERFORM WS-N TIMES` / `PERFORM 3 TIMES` gave `WS-N` / `3`, `PERFORM FOR
 
 #10725: `PERFORM A THRU B` links, and keeps in use, every procedure from A to B."""
 
+import sys
+from pathlib import Path
+
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from _timing import assert_cpu_below  # noqa: E402
 
 from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.core.prism import Prism
@@ -180,3 +186,65 @@ def test_a_duplicated_middle_name_gets_no_edge():
         para("TWICE"),
     )
     assert "TWICE" not in calls(found)
+
+
+# #10731: GO without TO, GO TO ... DEPENDING ON, and the procedure phrases of SORT / MERGE.
+@pytest.mark.parametrize(
+    "text,targets",
+    [
+        ("GO TO P2.", ["P2"]),
+        ("GO P2.", ["P2"]),
+        ("go p2.", ["p2"]),
+        ("GO TO P2 P3 P4 DEPENDING ON WS-I.", ["P2", "P3", "P4"]),
+        ("GO P2, P3 DEPENDING WS-I.", ["P2", "P3"]),
+        ("GO TO P2\n001200            P3\n001300     DEPENDING ON WS-I.", ["P2", "P3"]),
+        ("GO TO P2 OF S1 P3 IN S2 DEPENDING ON WS-I.", ["P2", "P3"]),
+        ("IF A = 1 GO TO P2 ELSE GO TO P3 P4 DEPENDING ON WS-I.", ["P2", "P3", "P4"]),
+        ("IF A = 1 GO TO P2 MOVE 1 TO X GO P3.", ["P2", "P3"]),
+        ("EVALUATE A WHEN 1 GO TO P2 WHEN OTHER GO P3 END-EVALUATE.", ["P2", "P3"]),
+        # decoys
+        ("GOBACK.", []),
+        ("IF A GO TO END-PROGRAM END-IF.", ["END-PROGRAM"]),
+        ("GO TO P2 END-P3 DEPENDING ON WS-I.", ["P2", "END-P3"]),
+        ("GO TO.", []),
+        ("MOVE GO-FLAG TO WS-GO X-GO-Y.", []),
+        ("EXEC SQL WHENEVER SQLERROR GO TO P2 END-EXEC.", []),
+        ("EXEC SQL WHENEVER NOT FOUND GO P2 END-EXEC.", []),
+    ],
+)
+def test_go_to_targets(text, targets):
+    assert LANGUAGE_DEFINITIONS["cobol"]["rules"]["_transfers_out"](text) == targets
+
+
+@pytest.mark.parametrize(
+    "payload", ["GO TO " + "A-" * 20000, "GO " * 20000, "GO TO " + "P1 " * 20000, "GO" + " " * 40000]
+)
+def test_go_to_scan_is_linear(payload):
+    assert_cpu_below(lambda: LANGUAGE_DEFINITIONS["cobol"]["rules"]["_transfers_out"](payload), 1.0)
+
+
+@pytest.mark.parametrize(
+    "statement,calls",
+    [
+        ("SORT SW ON ASCENDING KEY K INPUT PROCEDURE IS P2 GIVING F.", ["P2"]),
+        ("SORT SW ON ASCENDING KEY K USING F OUTPUT PROCEDURE P3.", ["P3"]),
+        ("MERGE SW ON ASCENDING KEY K USING A B OUTPUT PROCEDURE IS\n               P3.", ["P3"]),
+        ("SORT SW INPUT PROCEDURE P2 THRU P4 OUTPUT PROCEDURE IS P5.", ["P2", "P5", "P3", "P4"]),
+        ("MERGE SW OUTPUT PROCEDURE IS P2 THROUGH P3.", ["P2", "P3"]),
+        # decoys
+        ("DISPLAY 'INPUT PROCEDURE IS P2'.", []),
+        ("*> OUTPUT PROCEDURE IS P2\n           CONTINUE.", []),
+        ("MOVE X TO INPUT-PROCEDURE-FLAG.", []),
+    ],
+)
+def test_procedure_phrases_call_their_range(statement, calls):
+    names = ["P2", "P3", "P4", "P5"]
+    src = HEAD.format("PROCS") + para("MAIN-PARA", statement, "STOP RUN.") + "".join(para(n) for n in names)
+    st = P.split_streams(src, "cobol")
+    out = StructuralExtractor("cobol", LANGUAGE_DEFINITIONS).splice(
+        code_stream=st["code_stream"],
+        comment_stream=st["comment_stream"],
+        raw_content=src,
+        positional_comment_stream=P.split_positional_comment_stream(src, "cobol"),
+    )
+    assert sorted({f["name"]: f["calls_out_to"] for f in out["functions"]}["MAIN-PARA"]) == sorted(calls)

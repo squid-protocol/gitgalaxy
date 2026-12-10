@@ -946,8 +946,8 @@
       "cobol/che-che4z_nist_ccvs85/SM1064.2.cbl": 0,
       "cobol/che-che4z_nist_ccvs85/SM1074.2.cbl": 10,
       "cobol/che-che4z_nist_ccvs85/SQ3034.2.cbl": 0,
-      "cobol/che-che4z_nist_ccvs85/ST1084.2.cbl": 29,
-      "cobol/che-che4z_nist_ccvs85/ST1184.2.cbl": 29,
+      "cobol/che-che4z_nist_ccvs85/ST1084.2.cbl": 1,
+      "cobol/che-che4z_nist_ccvs85/ST1184.2.cbl": 1,
       "cobol/che-che4z_nist_ccvs85/ST3014.2.cbl": 0
     },
     "cobol/cics-banking-sample-application-cbsa": {

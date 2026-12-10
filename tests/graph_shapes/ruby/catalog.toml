@@ -2672,3 +2672,58 @@ expect = []
 [case.files]
 "app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  while xs && wrap do\n    xs = nil\n  end\nend\n"
 "helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "IMP-RB-063"
+kind = "import"
+title = "File.join with two literal segments"
+shape = "import:require+computed"
+status = "supported"
+expect = ["lib/app.rb -> lib/sub/helpers.rb"]
+[case.files]
+"lib/app.rb" = "require File.join(__dir__, \"sub\", \"helpers\")\n"
+"lib/sub/helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-064"
+kind = "import"
+title = "File.join climbing with a .. segment"
+shape = "import:require+computed"
+status = "supported"
+expect = ["lib/app.rb -> util/helpers.rb"]
+[case.files]
+"lib/app.rb" = "require File.join(File.dirname(__FILE__), \"..\", \"util\", \"helpers\")\n"
+"util/helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-065"
+kind = "import"
+title = "paren-less File.join with several segments"
+shape = "import:require+computed"
+status = "supported"
+expect = ["lib/app.rb -> lib/sub/helpers.rb"]
+[case.files]
+"lib/app.rb" = "require File.join __dir__, \"sub\", \"helpers\"\n"
+"lib/sub/helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-066"
+kind = "import"
+title = "File.expand_path around File.join"
+shape = "import:require+computed"
+status = "supported"
+expect = ["lib/app.rb -> util/helpers.rb"]
+[case.files]
+"lib/app.rb" = "require File.expand_path(File.join(__dir__, \"..\", \"util\", \"helpers\"))\n"
+"util/helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-067"
+kind = "import"
+title = "File.join segments followed by a concatenation"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.rb" = "require File.join(__dir__, \"sub\", \"helpers\") + suffix\n"
+"lib/sub/helpers.rb" = "def run\n  1\nend\n"

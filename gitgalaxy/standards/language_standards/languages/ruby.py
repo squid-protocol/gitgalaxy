@@ -33,17 +33,31 @@ _RB_LOAD_CALL = (
 )
 # A path built from the loading file's own directory around ONE literal. Every prefix ends before that literal,
 # so one group holds it (`module_path_capture_group`: recorded as `./x` / `../x`). The lookaheads require the
-# rest of the expression: a further `File.join` segment or `+` would make the literal only part of the path.
+# rest of the expression: `+` would make the literal only part of the path.
 _RB_OWN_DIR = r"(?:__dir__|File\.dirname\([ \t]*__FILE__[ \t]*\))"
 _RB_PART = r"[^'\"\n#]{1,300}['\"]"
 _RB_DIR_PREFIX = (
-    r"(?:(?:::)?File\.join(?:[ \t]*\([ \t\n]*|[ \t]++)" + _RB_OWN_DIR + r"[ \t]*,[ \t\n]*['\"]/?"
-    r"(?=" + _RB_PART + r"(?:[ \t\n]*\)|[ \t]*+(?:$|;|\b(?:if|unless)\b)))"
-    r"|(?:::)?File\.expand_path[ \t]*\([ \t\n]*['\"](?=" + _RB_PART + r"[ \t]*,[ \t\n]*" + _RB_OWN_DIR + r"[ \t\n]*\))"
+    r"(?:(?:::)?File\.expand_path[ \t]*\([ \t\n]*['\"](?="
+    + _RB_PART
+    + r"[ \t]*,[ \t\n]*"
+    + _RB_OWN_DIR
+    + r"[ \t\n]*\))"
     # against `__FILE__` itself the first `../` only steps from the file to its directory
     r"|(?:::)?File\.expand_path[ \t]*\([ \t\n]*['\"]\.\./(?=" + _RB_PART + r"[ \t]*,[ \t\n]*__FILE__[ \t\n]*\))"
     r"|" + _RB_OWN_DIR + r"[ \t]*\+[ \t]*['\"]/(?=" + _RB_PART + r"(?![ \t]*(?:\+|<<)))"
     r"|\"#\{[ \t]*" + _RB_OWN_DIR + r"[ \t]*\}/(?=" + _RB_PART + r"(?![ \t]*(?:\+|<<))))"
+)
+# #10123: `File.join` of the own directory and one or more literals, also inside a one-argument `File.expand_path`.
+# One group holds the whole literal list (`module_path_segments_group`: joined, `..` resolved). The lookahead
+# requires the list to be the rest of the join: a variable segment or `+` would make it only part of the path.
+_RB_SEGMENT = r"['\"][^'\"\n#]{1,300}['\"]"
+_RB_JOIN_PATH = (
+    r"(?:(?:::)?File\.expand_path(?:[ \t]*+\([ \t\n]*+|[ \t]++))?"
+    r"(?:::)?File\.join(?:[ \t]*+\([ \t\n]*+|[ \t]++)"
+    # against `__FILE__` itself a first `".."` segment only steps from the file to its directory
+    r"(?:__FILE__[ \t]*+,[ \t\n]*+['\"]\.\./?['\"]|" + _RB_OWN_DIR + r")[ \t]*+,[ \t\n]*+"
+    r"(" + _RB_SEGMENT + r"(?:[ \t]*+,[ \t\n]*+" + _RB_SEGMENT + r"){0,15})"
+    r"(?=[ \t\n]*+\)(?:[ \t]*+\))?+(?![ \t]*+(?:\+|<<))|[ \t]*+(?:$|;|#|\b(?:if|unless)\b))"
 )
 # #10123: the modules `include` / `extend` / `prepend` name, as a constant or a comma list of constants. The lookahead
 # refuses an expression that only starts with one (`include Foo.build`). `prepend` is also a String and Array method,
@@ -113,6 +127,8 @@ DEFINITION: dict[str, Any] = {
     # #3641: group 1 of `_dependency_capture` is a path from the loading file's own directory
     # (`File.join(__dir__, "x")`), recorded as `./x`. A `./` or `../` token is never a gem.
     "module_path_capture_group": 1,
+    # #10123: group 5 is the literal list of a `File.join` from that directory (`"..", "lib", "x"`)
+    "module_path_segments_group": 5,
     "local_import_prefixes": ("./", "../"),
     # #10123: a captured constant (`include Util::Helpers`) names util/helpers.rb, when that file declares it.
     "imports_name_modules_by_constant": True,
@@ -409,13 +425,17 @@ DEFINITION: dict[str, Any] = {
             # Ruby methods do not require parentheses (e.g., `require 'json'` vs `require('json')`).
             # `autoload` takes a constant name before the path (`autoload :MyMod, 'path'`); only the path
             # is captured. Group 1: a path from the file's own directory. Group 2 / 3: a written literal. Group 4: mixins.
+            # Group 5: the literal segments of a `File.join` from the file's own directory.
             # =====================================================================
             _RB_LOAD_CALL
             + _RB_DIR_PREFIX
             + r"([^'\"\n#]{1,300})['\"]|"
             + _RB_LOAD_CALL
             + r"(?:['\"]([^'\"]+)['\"]|%[qQwW]\W([^ \t\n\W]+)\W)|"
-            + _RB_MIXIN_CAPTURE,
+            + _RB_MIXIN_CAPTURE
+            + r"|"
+            + _RB_LOAD_CALL
+            + _RB_JOIN_PATH,
             re.M,
         ),
         # 25. ownership (Authorship Metadata)

@@ -5655,10 +5655,14 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
         mainframe.REXX_SUFFIXES,
         lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.rexx_shapes(source)],
     ),
+    "pli": (
+        mainframe.PLI_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.pli_shapes(source)],
+    ),
 }
-# Read without a tree-sitter grammar (the pack has none for JCL or REXX: graph_shape_mainframe.py reads them), so the
+# Read without a tree-sitter grammar (the pack has none for JCL, REXX or PL/I: graph_shape_mainframe.py reads them), so the
 # tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
-GRAMMARLESS = frozenset({"jcl", "rexx"})
+GRAMMARLESS = frozenset({"jcl", "pli", "rexx"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm

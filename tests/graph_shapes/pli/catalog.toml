@@ -1,0 +1,679 @@
+# Graph shapes for PL/I (#10722, #10127). Our own fixtures; `expect` is what Enterprise PL/I for z/OS does (Language
+# Reference), `observed` what the engine draws today. Run: python tests/tools/graph_shapes.py pli
+
+[[case]]
+id = "IMP-PLI-001"
+kind = "import"
+title = "%INCLUDE of a member"
+shape = "import:include"
+status = "supported"
+expect = ["MAIN.pli -> MEMB.plinc"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+ %INCLUDE MEMB;
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+
+[[case]]
+id = "IMP-PLI-002"
+kind = "import"
+title = "%INCLUDE ddname(member)"
+shape = "import:include+ddname"
+status = "supported"
+expect = ["MAIN.pli -> MEMB.plinc"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+ %INCLUDE SYSLIB(MEMB);
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+
+[[case]]
+id = "IMP-PLI-003"
+kind = "import"
+title = "%INCLUDE of a quoted file name"
+shape = "import:include+literal"
+status = "supported"
+expect = ["MAIN.pli -> MEMB.plinc"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+ %INCLUDE 'MEMB.plinc';
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+
+[[case]]
+id = "IMP-PLI-004"
+kind = "import"
+title = "%INCLUDE of two members in one directive"
+shape = "import:include+list"
+status = "gap"
+issue = 10722
+expect = ["MAIN.pli -> MEMB.plinc", "MAIN.pli -> OTHER.plinc"]
+observed = ["MAIN.pli -> MEMB.plinc"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+ %INCLUDE MEMB, OTHER;
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+"OTHER.plinc" = '''
+   DCL OTHERV CHAR(8);
+'''
+
+[[case]]
+id = "IMP-PLI-005"
+kind = "import"
+title = "%XINCLUDE of a member"
+shape = "import:xinclude"
+status = "supported"
+expect = ["MAIN.pli -> MEMB.plinc"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+ %XINCLUDE MEMB;
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+
+[[case]]
+id = "IMP-PLI-006"
+kind = "import"
+title = "%INCLUDE inside a DECLARE statement"
+shape = "import:include"
+status = "supported"
+expect = ["MAIN.pli -> MEMB.plinc"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL 1 REC,
+ %INCLUDE MEMB;
+   ;
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+
+[[case]]
+id = "IMP-PLI-007"
+kind = "import"
+title = "EXEC SQL INCLUDE of a member"
+shape = "import:sql-include"
+status = "supported"
+expect = ["MAIN.pli -> MEMB.plinc"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   EXEC SQL INCLUDE MEMB;
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+
+[[case]]
+id = "IMP-PLI-008"
+kind = "import"
+title = "EXEC SQL INCLUDE SQLCA is the Db2 precompiler's own"
+shape = "import:sql-include+system"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   EXEC SQL INCLUDE SQLCA;
+ END MAIN;
+'''
+
+[[case]]
+id = "IMP-PLI-009"
+kind = "import"
+title = "++INCLUDE (CA Panvalet)"
+shape = "import:panvalet"
+status = "gap"
+issue = 10726
+expect = ["MAIN.pli -> MEMB.plinc"]
+observed = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+++INCLUDE MEMB
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+
+[[case]]
+id = "IMP-PLI-010"
+kind = "import"
+title = "-INC (CA Librarian) in column 1"
+shape = "import:librarian"
+status = "gap"
+issue = 10726
+expect = ["MAIN.pli -> MEMB.plinc"]
+observed = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+-INC MEMB
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+
+[[case]]
+id = "IMP-PLI-011"
+kind = "import"
+title = "%INCLUDE written in a string"
+decoy = "string"
+status = "gap"
+issue = 10722
+expect = []
+observed = ["MAIN.pli -> MEMB.plinc"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL S CHAR(20) INIT('%INCLUDE MEMB;');
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+
+[[case]]
+id = "IMP-PLI-012"
+kind = "import"
+title = "%INCLUDE written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   /* %INCLUDE MEMB; */
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+
+[[case]]
+id = "IMP-PLI-013"
+kind = "import"
+title = "a variable named INCLUDE is no directive"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL (INCLUDE, MEMB) FIXED BIN;
+   INCLUDE = MEMB;
+ END MAIN;
+'''
+"MEMB.plinc" = '''
+   DCL SHARED CHAR(8);
+'''
+
+[[case]]
+id = "CALL-PLI-001"
+kind = "call"
+title = "CALL of an internal procedure"
+shape = "call:call+internal"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> MAIN.pli:HELPER"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   CALL HELPER;
+ HELPER: PROC;
+ END HELPER;
+ END MAIN;
+'''
+
+[[case]]
+id = "CALL-PLI-002"
+kind = "call"
+title = "CALL of a declared external entry"
+shape = "call:call+external"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL SUB EXTERNAL ENTRY;
+   CALL SUB;
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-003"
+kind = "call"
+title = "CALL of an undeclared external procedure"
+shape = "call:call+undeclared"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   CALL SUB;
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-004"
+kind = "call"
+title = "CALL after THEN"
+shape = "call:call+internal"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> MAIN.pli:HELPER"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL I FIXED BIN;
+   IF I = 0 THEN CALL HELPER;
+ HELPER: PROC;
+ END HELPER;
+ END MAIN;
+'''
+
+[[case]]
+id = "CALL-PLI-005"
+kind = "call"
+title = "CALL in an ON-unit"
+shape = "call:call+internal"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> MAIN.pli:HELPER"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   ON ERROR CALL HELPER;
+ HELPER: PROC;
+ END HELPER;
+ END MAIN;
+'''
+
+[[case]]
+id = "CALL-PLI-006"
+kind = "call"
+title = "CALL after WHEN in SELECT"
+shape = "call:call+internal"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> MAIN.pli:HELPER"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL I FIXED BIN;
+   SELECT (I);
+     WHEN (1) CALL HELPER;
+     OTHERWISE;
+   END;
+ HELPER: PROC;
+ END HELPER;
+ END MAIN;
+'''
+
+[[case]]
+id = "CALL-PLI-007"
+kind = "call"
+title = "function reference to an internal procedure"
+shape = "call:function+internal"
+status = "gap"
+issue = 10722
+expect = ["MAIN.pli:MAIN -> MAIN.pli:HELPER"]
+observed = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL I FIXED BIN(31);
+   I = HELPER();
+ HELPER: PROC;
+ END HELPER;
+ END MAIN;
+'''
+
+[[case]]
+id = "CALL-PLI-008"
+kind = "call"
+title = "function reference to a declared external entry"
+shape = "call:function+external"
+status = "gap"
+issue = 10722
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+observed = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL SUB ENTRY RETURNS(FIXED BIN(31));
+   DCL I FIXED BIN(31);
+   I = SUB();
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC RETURNS(FIXED BIN(31));
+   RETURN(1);
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-009"
+kind = "call"
+title = "a built-in function is no call"
+shape = "call:function+builtin"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL S CHAR(8);
+   S = SUBSTR(S, 1, 4);
+ END MAIN;
+'''
+
+[[case]]
+id = "CALL-PLI-010"
+kind = "call"
+title = "a built-in subroutine is no call"
+shape = "call:call+builtin"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   CALL PLIDUMP('TFHS');
+ END MAIN;
+'''
+
+[[case]]
+id = "CALL-PLI-011"
+kind = "call"
+title = "INITIAL CALL in a DECLARE"
+shape = "call:initial-call+internal"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> MAIN.pli:HELPER"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL I FIXED BIN INITIAL CALL HELPER;
+ HELPER: PROC;
+ END HELPER;
+ END MAIN;
+'''
+
+[[case]]
+id = "CALL-PLI-012"
+kind = "call"
+title = "CALL of the second label of a procedure"
+shape = "call:call+internal"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> MAIN.pli:OTHER"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   CALL OTHER;
+ HELPER: OTHER: PROC;
+ END HELPER;
+ END MAIN;
+'''
+
+[[case]]
+id = "CALL-PLI-013"
+kind = "call"
+title = "CALL through an entry variable"
+shape = "call:call+variable"
+status = "out-of-contract"
+why = "the target is the entry value assigned at run time; the graph draws edges for names the source calls"
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+observed = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL SUB ENTRY EXTERNAL;
+   DCL V ENTRY VARIABLE;
+   V = SUB;
+   CALL V;
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-014"
+kind = "call"
+title = "FETCH and CALL of a load module"
+shape = "call:fetch"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL SUB ENTRY;
+   FETCH SUB;
+   CALL SUB;
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-015"
+kind = "call"
+title = "FETCH with TITLE loads another module"
+shape = "call:fetch+title"
+status = "gap"
+issue = 10722
+expect = ["MAIN.pli:MAIN -> REALMOD.pli:REALMOD"]
+observed = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL SUB ENTRY;
+   FETCH SUB TITLE('REALMOD');
+   CALL SUB;
+ END MAIN;
+'''
+"REALMOD.pli" = '''
+ REALMOD: PROC;
+ END REALMOD;
+'''
+
+[[case]]
+id = "CALL-PLI-016"
+kind = "call"
+title = "EXTERNAL('name') renames the entry"
+shape = "call:call+external"
+status = "gap"
+issue = 10722
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+observed = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL ALIAS EXTERNAL('SUB') ENTRY;
+   CALL ALIAS;
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-017"
+kind = "call"
+title = "EXEC CICS LINK with a literal program"
+shape = "call:cics-link+literal"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   EXEC CICS LINK PROGRAM('SUB');
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-018"
+kind = "call"
+title = "EXEC CICS XCTL with a literal program"
+shape = "call:cics-xctl+literal"
+status = "supported"
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB [transfer]"]
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   EXEC CICS XCTL PROGRAM('SUB');
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-019"
+kind = "call"
+title = "EXEC CICS LINK with a program name in a variable"
+shape = "call:cics-link+identifier"
+status = "out-of-contract"
+why = "the program name is data at run time"
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+observed = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL PGM CHAR(8) INIT('SUB');
+   EXEC CICS LINK PROGRAM(PGM);
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-020"
+kind = "call"
+title = "EXEC SQL CALL of a stored procedure"
+shape = "call:sql-call+literal"
+status = "gap"
+issue = 10722
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+observed = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   EXEC SQL CALL SUB();
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-021"
+kind = "call"
+title = "EXEC SQL CALL with the name in a host variable"
+shape = "call:sql-call+identifier"
+status = "out-of-contract"
+why = "the procedure name is data at run time"
+expect = ["MAIN.pli:MAIN -> SUB.pli:SUB"]
+observed = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL PNAME CHAR(8) INIT('SUB');
+   EXEC SQL CALL :PNAME;
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''
+
+[[case]]
+id = "CALL-PLI-022"
+kind = "call"
+title = "CALL written in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL S CHAR(20) INIT('CALL HELPER;');
+ HELPER: PROC;
+ END HELPER;
+ END MAIN;
+'''
+
+[[case]]
+id = "CALL-PLI-023"
+kind = "call"
+title = "CALL written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   /* CALL HELPER; */
+ HELPER: PROC;
+ END HELPER;
+ END MAIN;
+'''
+
+[[case]]
+id = "CALL-PLI-024"
+kind = "call"
+title = "a subscript of an array named like a procedure is no call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.pli" = '''
+ MAIN: PROC OPTIONS(MAIN);
+   DCL SUB(4) FIXED BIN;
+   DCL I FIXED BIN;
+   I = SUB(2);
+ END MAIN;
+'''
+"SUB.pli" = '''
+ SUB: PROC;
+ END SUB;
+'''

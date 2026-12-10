@@ -26,7 +26,7 @@ statuses are read from the catalogs at render time.
 | [c](#c) | 259,086 | 166 | 20 | 81.5% | 0.0% | 2.9% | 15.6% | 3 | 99.9% | 0.0% | 0.1% | 0.0% |
 | [cobol](#cobol) | 6,007 | 33 | 32 | 99.6% | 0.0% | 0.0% | 0.0% | 7 | 99.4% | 0.0% | 0.0% | 0.6% |
 | [cpp](#cpp) | 65,455 | 83 | 36 | 91.6% | 0.0% | 0.3% | 8.2% | 3 | 100% | 0.0% | 0.0% | 0.0% |
-| [crystal](#crystal) | 2,533 | 5 | 83 | 51.4% | 0.0% | 0.0% | 48.6% | 11 | 94.2% | 0.0% | 5.4% | 0.3% |
+| [crystal](#crystal) | 2,533 | 5 | 83 | 51.7% | 0.0% | 0.0% | 48.3% | 11 | 94.2% | 0.0% | 5.4% | 0.3% |
 | [csharp](#csharp) | 55,205 | 33 | 124 | 80.6% | 0.0% | 0.0% | 19.4% | 5 | 100% | 0.0% | 0.0% | 0.0% |
 | [dart](#dart) | 32,692 | 7 | 144 | 46.2% | 15.2% | 0.4% | 38.2% | 38 | 36.3% | 53.8% | 0.8% | 9.0% |
 | [elixir](#elixir) | 812 | 7 | 249 | 2.5% | 0.0% | 32.6% | 65.0% | 67 | 87.0% | 0.0% | 3.3% | 9.8% |
@@ -209,11 +209,11 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | `call:method+in-block` | 14,478 | 5 | receiver-qualified-call |
 | `call:constant` | 3,388 | 5 | receiver-qualified-call |
 | `call:constant+in-block+no-parens` | 935 | 5 | other-call-shape |
-| `call:method+multiline+no-parens` | 861 | 5 | other-call-shape |
 | `call:name+multiline+no-parens` | 431 | 5 | other-call-shape |
 | `call:new+no-parens` | 423 | 5 | other-call-shape |
 | `call:new+no-parens+scoped` | 265 | 5 | other-call-shape |
 | `call:chained+in-block+no-parens` | 6,496 | 4 | other-call-shape |
+| `call:constant+in-block` | 6,241 | 4 | receiver-qualified-call |
 
 Known gaps by uses:
 
@@ -966,7 +966,7 @@ Known gaps by uses:
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
 | `call:local+no-parens` | 57,172 | 17 | Partly supported | CALL-RB-007, CALL-RB-112, CALL-RB-142, CALL-RB-152 |
-| `call:writer` | 11,375 | 11 | Partly supported | CALL-RB-032, CALL-RB-102, CALL-RB-103, CALL-RB-104, CALL-RB-105, CALL-RB-107, CALL-RB-113 |
+| `call:writer` | 11,375 | 11 | Partly supported | CALL-RB-032, CALL-RB-102, CALL-RB-103, CALL-RB-104, CALL-RB-105, CALL-RB-107, CALL-RB-113, CALL-RB-196 |
 | `call:new+no-parens` | 4,355 | 12 | Partly supported | CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099, CALL-RB-141, CALL-RB-148, CALL-RB-156, CALL-RB-159, CALL-RB-160, CALL-RB-161, CALL-RB-162, CALL-RB-163, CALL-RB-164, CALL-RB-165 |
 | `call:new+no-parens+safe-nav` | 1 | 1 | Known gap | CALL-RB-101 |
 

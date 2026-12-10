@@ -23,11 +23,11 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 83 shapes, 259,338 uses. Supported 51.4%, partly 0.0%, known gap 0.0%, untested 48.6%</text>
-<rect x="64.0" y="104.0" width="456.3" height="16.0" rx="0" fill="#0aac23"><title>Supported: 133,253 of 259,338 uses (51.4%), 15 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">51.4%</text>
-<rect x="522.3" y="104.0" width="431.7" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 126,085 of 259,338 uses (48.6%), 68 shapes</title></rect>
-<text class="small" x="526.3" y="116.0">48.6%</text>
+<text class="head" x="20" y="96">Calls: 83 shapes, 259,338 uses. Supported 51.7%, partly 0.0%, known gap 0.0%, untested 48.3%</text>
+<rect x="64.0" y="104.0" width="459.3" height="16.0" rx="0" fill="#0aac23"><title>Supported: 134,114 of 259,338 uses (51.7%), 16 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">51.7%</text>
+<rect x="525.3" y="104.0" width="428.7" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 125,224 of 259,338 uses (48.3%), 67 shapes</title></rect>
+<text class="small" x="529.3" y="116.0">48.3%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="252.0" y2="252.0"/>
@@ -50,9 +50,9 @@
 <rect x="142.1" y="166.0" width="9.2" height="116.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-block: 7,331 uses in 3 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="153.2" y="167.6" width="9.2" height="114.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:chained+in-block+no-parens: 6,496 uses in 4 repos (other-call-shape); Untested</title></rect>
 <rect x="164.4" y="168.1" width="9.2" height="113.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:constant+in-block: 6,241 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
-<rect x="175.5" y="168.4" width="9.2" height="113.6" rx="2" fill="#0aac23"><title>call:method: 6,099 uses in 5 repos (receiver-qualified-call); Supported; CALL-CR-006</title></rect>
+<rect x="175.5" y="168.4" width="9.2" height="113.6" rx="2" fill="#0aac23"><title>call:method: 6,099 uses in 5 repos (receiver-qualified-call); Supported; CALL-CR-006, CALL-CR-034</title></rect>
 <rect x="186.7" y="172.9" width="9.2" height="109.1" rx="2" fill="#0aac23"><title>call:chained+no-parens: 4,323 uses in 4 repos (other-call-shape); Supported; CALL-CR-010</title></rect>
-<rect x="197.8" y="174.8" width="9.2" height="107.2" rx="2" fill="#0aac23"><title>call:name+multiline: 3,752 uses in 4 repos (other-call-shape); Supported; CALL-CR-009</title></rect>
+<rect x="197.8" y="174.8" width="9.2" height="107.2" rx="2" fill="#0aac23"><title>call:name+multiline: 3,752 uses in 4 repos (other-call-shape); Supported; CALL-CR-009, CALL-CR-033</title></rect>
 <rect x="209.0" y="176.1" width="9.2" height="105.9" rx="2" fill="#0aac23"><title>call:ivar+no-parens: 3,398 uses in 4 repos (other-call-shape); Supported; CALL-CR-011</title></rect>
 <rect x="220.1" y="176.1" width="9.2" height="105.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:constant: 3,388 uses in 5 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="231.2" y="176.5" width="9.2" height="105.5" rx="2" fill="#0aac23"><title>call:new: 3,282 uses in 5 repos (receiver-qualified-call); Supported; CALL-CR-005</title></rect>
@@ -66,7 +66,7 @@
 <rect x="320.4" y="192.3" width="9.2" height="89.7" rx="2" fill="#0aac23"><title>call:constant+no-parens: 978 uses in 5 repos (other-call-shape); Supported; CALL-CR-004</title></rect>
 <rect x="331.6" y="192.6" width="9.2" height="89.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-block+no-parens+scoped: 958 uses in 4 repos (other-call-shape); Untested</title></rect>
 <rect x="342.8" y="192.9" width="9.2" height="89.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:constant+in-block+no-parens: 935 uses in 5 repos (other-call-shape); Untested</title></rect>
-<rect x="353.9" y="193.9" width="9.2" height="88.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:method+multiline+no-parens: 861 uses in 5 repos (other-call-shape); Untested</title></rect>
+<rect x="353.9" y="193.9" width="9.2" height="88.1" rx="2" fill="#0aac23"><title>call:method+multiline+no-parens: 861 uses in 5 repos (other-call-shape); Supported; CALL-CR-032</title></rect>
 <rect x="365.1" y="194.3" width="9.2" height="87.7" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:constant+scoped: 838 uses in 4 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="376.2" y="195.9" width="9.2" height="86.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:new+in-block+no-parens: 740 uses in 2 repos (other-call-shape); Untested</title></rect>
 <rect x="387.4" y="196.0" width="9.2" height="86.0" rx="2" fill="#0aac23"><title>call:new+scoped: 738 uses in 4 repos (receiver-qualified-call); Supported; CALL-CR-013</title></rect>

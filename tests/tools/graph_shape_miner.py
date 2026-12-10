@@ -5359,7 +5359,9 @@ def html_shapes(source: bytes) -> list[Shape]:
             features.add("other-rel")
         if tag.start_point[0] != tag.end_point[0]:
             features.add("multiline")
-        shapes.append(Shape(_key("import", head, features), import_shape(url), tag.start_point[0] + 1, anchor=_span(tag)))
+        shapes.append(
+            Shape(_key("import", head, features), import_shape(url), tag.start_point[0] + 1, anchor=_span(tag))
+        )
     return shapes
 
 
@@ -5381,6 +5383,15 @@ _CSS_STATEMENTS = ("import_statement", "use_statement", "forward_statement", "po
 _CSS_SUFFIXES = (".css", ".scss", ".less", ".pcss")
 
 
+# Sass `with (...)` configuration: the scss grammar turns the whole `@use` / `@forward` statement into an ERROR, so it
+# is blanked (same length, newlines kept) before the parse. One level of nested parentheses (a map value).
+_CSS_WITH = re.compile(rb"(?<![\w-])with\s*\([^()]*(?:\([^()]*\)[^()]*)*\)")
+
+
+def _css_source(source: bytes) -> bytes:
+    return _CSS_WITH.sub(lambda m: re.sub(rb"[^\n]", b" ", m.group()), source)
+
+
 def _css_targets(statement: Any) -> list[tuple[str, Any, bool]]:
     """(target, its node, whether it is a `url()`) for each file the statement names, in source order."""
     found: list[tuple[str, Any, bool]] = []
@@ -5392,7 +5403,9 @@ def _css_targets(statement: Any) -> list[tuple[str, Any, bool]]:
             stack.extend(reversed(node.children))
             continue
         if found:  # a further target only directly after a comma: anything else is a condition or `with` value
-            between = statement.text[found[-1][1].end_byte - statement.start_byte : node.start_byte - statement.start_byte]
+            between = statement.text[
+                found[-1][1].end_byte - statement.start_byte : node.start_byte - statement.start_byte
+            ]
             if between.strip() != b",":
                 break
         text = _text(node)[4:-1].strip() if url else _text(node)
@@ -5422,7 +5435,7 @@ def _css_kind(target: str) -> str:
 def css_shapes(source: bytes) -> list[Shape]:
     from import_graph_accuracy import import_shape
 
-    root, _ = _parse(source, "scss")
+    root, _ = _parse(_css_source(source), "scss")
     shapes: list[Shape] = []
     for node, ancestors in _walk(root):
         if node.type not in _CSS_STATEMENTS or not node.children:
@@ -5443,22 +5456,25 @@ def css_shapes(source: bytes) -> list[Shape]:
             shared.add("list")
         if node.text[len(keyword) : targets[0][1].start_byte - node.start_byte].strip().startswith(b"("):
             shared.add("options")
-        rest = node.text[targets[-1][1].end_byte - node.start_byte :].decode("utf-8", "replace").strip(" \t\r\n;")
+        tail = source[targets[-1][1].end_byte : node.end_byte].decode("utf-8", "replace").split("(")[0]
+        rest = tail.strip(" \t\r\n;")
         if rest and head == "@import":
             shared.add("conditions")
         elif rest:
             shared.update(w for w in ("as", "with", "show", "hide") if re.search(rf"(?<![\w-]){w}(?![\w-])", rest))
-        for target, _node, url in targets:
-            kind = _css_kind(target)
-            features = shared | {kind}
-            if url:
-                features.add("url")
-            if kind in ("dot", "path", "bare", "rooted"):
-                if posixpath.splitext(target.split("?")[0])[1].lower() in (*_CSS_SUFFIXES, ".sass"):
-                    features.add("ext")
-                if posixpath.basename(target).startswith("_"):
-                    features.add("partial")
-            shapes.append(Shape(_key("import", head, features), import_shape(target), node.start_point[0] + 1, anchor=_span(node)))
+        target, _node, url = targets[0]  # one shape per statement (one keyword): a list keys by its first
+        kind = _css_kind(target)
+        features = shared | {kind}
+        if url:
+            features.add("url")
+        if kind in ("dot", "path", "bare", "rooted"):
+            if posixpath.splitext(target.split("?")[0])[1].lower() in (*_CSS_SUFFIXES, ".sass"):
+                features.add("ext")
+            if posixpath.basename(target).startswith("_"):
+                features.add("partial")
+        shapes.append(
+            Shape(_key("import", head, features), import_shape(target), node.start_point[0] + 1, anchor=_span(node))
+        )
     return shapes
 
 
@@ -6113,6 +6129,8 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
         source = _ftn_source(source)
     if lang == "haskell":
         source = _hs_source(source)
+    if lang == "css":
+        source = _css_source(source)
     root, _ = _parse(source, _GRAMMARS.get(lang, lang))
     words = _HEAD_WORDS[lang]
     found = []

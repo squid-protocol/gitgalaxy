@@ -384,18 +384,21 @@ var a = 1;
 [[case]]
 id = "IMP-HTML-025"
 kind = "import"
-title = "data-src on a script is not a load"
+title = "a data-src before the real src is not the load"
 shape = "import:script+relative"
 status = "gap"
 issue = 10127
-why = "The capture's `\\bsrc` also matches after the `-` of `data-src` (`data-href` likewise)."
-expect = []
+why = "The capture's `\\bsrc` also matches after the `-` of `data-src` so it hides the real `src` (`data-href` likewise)."
+expect = ["web/index.html -> web/main.js"]
 observed = ["web/index.html -> web/app.js"]
 [case.files]
 "web/index.html" = '''
-<script data-src="app.js"></script>
+<script data-src="app.js" src="main.js"></script>
 '''
 "web/app.js" = '''
+var a = 1;
+'''
+"web/main.js" = '''
 var a = 1;
 '''
 

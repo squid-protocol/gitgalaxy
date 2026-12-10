@@ -61,6 +61,8 @@ jobs:
           GITGALAXY_LICENSE_KEY: COMMUNITY_FREE_TIER
         run: |
           cd main
+          # #8033: a re-proof that moved only fingerprints and times is a receipt on `generated`, not a record change
+          python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json
           PYTHONPATH="$PWD" python tests/tools/evidence.py render
 
       # #4925: only main may write `generated`. A workflow_dispatch from any other ref lays the rendered pages into a

@@ -492,7 +492,7 @@ jobs:
 
       - name: Fetch the coverage-ledger receipts from the generated branch (#8033)
         # the published report was built with them; without them the advisory deltas would see every harness-only re-check as stale
-        run: python tests/tools/generated_branch.py fetch tests/equivalence/det_sweep_receipts.json tests/equivalence/det_mutation_receipts.json
+        run: python tests/tools/generated_branch.py fetch tests/equivalence/det_sweep_receipts.json tests/equivalence/det_mutation_receipts.json tests/equivalence/evidence_receipts.json
 
       - name: Evidence report level deltas (advisory, #4703)
         run: python tests/tools/evidence_report.py --deltas --live >> "$GITHUB_STEP_SUMMARY"

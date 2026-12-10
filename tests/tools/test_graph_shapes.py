@@ -1985,7 +1985,65 @@ def test_crystal_load_words_that_load_nothing_have_no_import_shape():
     assert [k for k in _crystal_keys(source) if k.startswith("import:")] == []
 
 
+def test_makefile_include_forms_have_their_own_shapes():
+    source = (
+        b"include a.mk\n-include b.mk\nsinclude c.mk\ninclude d.mk e.mk\ninclude $(top)/f.mk\ninclude mk/*.mk\n"
+        b"include Rules\n  include g.mk\nifdef X\ninclude h.mk\nendif\ninclude \\\n    i.mk \\\n    j.mk\n"
+    )
+    assert _page_keys(miner.makefile_shapes, source) == [
+        "import:include",
+        "import:include+optional",
+        "import:include+sinclude",
+        "import:include+multiple",
+        "import:include+variable",
+        "import:include+wildcard",
+        "import:include+no-extension",
+        "import:include+indented",
+        "import:include+in-conditional",
+        "import:include+continuation+multiple",
+    ]
+
+
+def test_makefile_calls_are_keyed_by_where_they_stand_and_how_they_are_written():
+    source = (
+        b"a:\n\t$(call f,1)\nb = $(call g)\n$(call h)\n$(eval $(call i,x))\ndefine j\n$(call k)\nendef\n"
+        b"l:\n\t$(foreach x,y,$(call m,$(x)))\n\t${call n}\n\t$(call o.p)\n\t$(call q_$(r))\n\t$(call \\\n\t\ts)\n"
+        b"t: $(call u)\nifeq ($(call v),1)\nendif\n"
+    )
+    assert _page_keys(miner.makefile_shapes, source) == [
+        "call:call+in-recipe",
+        "call:call+in-variable",
+        "call:call",
+        "call:call+in-eval",
+        "call:call+in-define",
+        "call:call+in-recipe+nested",
+        "call:call+braces+in-recipe",
+        "call:call+dotted-name+in-recipe",
+        "call:call+computed-name+in-recipe",
+        "call:call+continuation+in-recipe",
+        "call:call+in-prerequisite",
+        "call:call+in-condition",
+    ]
+
+
+def test_makefile_text_that_only_looks_like_an_include_or_a_call_has_no_shape():
+    source = (
+        b"# include a.mk\n# $(call b)\nincluded := c.mk\nX = include d.mk\ninclude:\n\techo $$(call e)\n"
+        b"f:\n# $(call g)\n\t$(callers) $(subst call,h,i) call j\n"
+    )
+    assert _page_keys(miner.makefile_shapes, source) == []
+
+
+def test_files_named_without_a_suffix_are_found_by_name(tmp_path):
+    for name in ("Makefile", "GNUmakefile", "Kbuild", "a.mk", "Makefile.bak", "notes.txt"):
+        (tmp_path / name).write_bytes(b"include x.mk\n")
+    suffixes = miner.EXTRACTORS["makefile"][0]
+    found = sorted(path.name for path in tmp_path.iterdir() if miner.named_by(path, suffixes))
+    assert found == ["GNUmakefile", "Kbuild", "Makefile", "a.mk"]
+
+
 CALL_FIXTURES = {
+    "makefile": b"a:\n\t$(call f,1)\n",
     "html": b'<script src="a.js"></script>\n',  # no calls: a load stands in
     "css": b'@use "a";\n',
     "hcl": b'module "a" {\n  source = "./a"\n}\n',  # no calls: the source of a module block stands in
@@ -2113,6 +2171,10 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "makefile": (
+        b"include a.mk\n-include b.mk\nsinclude c.mk\ninclude d.mk e.mk\ninclude $(top)/f.mk\ninclude Rules\n"
+        b"  include g.mk\nifdef X\ninclude h.mk\nendif\n# include i.mk\nincluded := j\n"
+    ),
     "html": (
         b'<script src="a.js"></script>\n<script src="./b.js"></script>\n<script src="../c.js"></script>\n'
         b'<SCRIPT SRC="/d.js"></SCRIPT>\n<link rel="stylesheet" href="e.css">\n<link rel="icon" href="f.svg" />\n'
@@ -2329,6 +2391,7 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
 @pytest.mark.parametrize(
     ("lang", "source", "structure", "reason"),
     [
+        ("makefile", b"include:\n", "include/ERROR", "a name here: no file is included"),
         ("python", b"x = a @ b\n", "@/binary_operator", "`@` as an operator"),
         ("python", b"x = import_module\n", "import_module/assignment", "`import_module` is named, not called"),
         ("javascript", b"x = import.meta.url;\n", "import/meta_property", "`import.meta` loads no module"),

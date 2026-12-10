@@ -224,8 +224,7 @@
     "ruby/homebrew_ruby": {
       "ruby/homebrew_ruby/Library_Homebrew_abstract_command.rb": "AbstractCommand",
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": "AbstractCommand",
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "FormulaCop",
-      "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": "Formula"
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "FormulaCop"
     },
     "ruby/rails": {
       "ruby/rails/base.rb": "StandardError",

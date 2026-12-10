@@ -3873,6 +3873,17 @@ _DECLARATOR_BUILTIN_TYPES = frozenset(
 # nothing; only the type KEYWORDS (`size_t` and the stdint names are ordinary identifiers).
 _FUNCTIONAL_CAST_KEYWORDS = _DECLARATOR_BUILTIN_TYPES - {"auto", "void", "size_t"}
 _DECLARATOR_MAX_SCAN = 200
+# #10128: reserved words that are no variable name, so the line above `if (` is no declared type: an
+# annotation macro on its own line (`LOCK` / `if (x)`) was read as `LOCK if(x)` and became the callee.
+_DECLARATOR_NEVER_NAMES = frozenset(
+    {"if", "for", "while", "switch", "return", "sizeof", "alignof", "catch", "else", "do", "delete", "new",
+     "throw", "co_return", "co_await", "co_yield", "decltype", "typeid", "noexcept", "static_assert", "asm",
+     "static_cast", "dynamic_cast", "const_cast", "reinterpret_cast"}
+)  # fmt: skip
+# #10128: after a built-in type, `(*name)(` or `(&name)[..](` declares a function pointer, it casts nothing
+_FNPTR_DECLARATOR_RE = re.compile(
+    r"\s{0,8}\(\s{0,8}[*&^]\s{0,8}(?:const\s{1,8})?[A-Za-z_]\w{0,200}\s{0,8}(?:\[[^][]{0,80}\]\s{0,8})?\)\s{0,8}\("
+)
 
 
 def _ident_before(text: str, end: int) -> tuple[str, int]:
@@ -16047,9 +16058,15 @@ class StructuralExtractor:
                             default_spans = _default_arg_spans(safe_block)
                         if any(lo <= callee_pos < hi for lo, hi in default_spans):
                             continue
+                    if callee in _DECLARATOR_BUILTIN_TYPES and _FNPTR_DECLARATOR_RE.match(safe_block, m.end(1)):
+                        continue
                     arity_at: int | None = None
                     if 0 <= body_start < callee_pos:
-                        declared = _declarator_type_callee(safe_block, callee_pos)
+                        declared = (
+                            None
+                            if callee in _DECLARATOR_NEVER_NAMES
+                            else _declarator_type_callee(safe_block, callee_pos)
+                        )
                         if declared is not None:
                             if not declared[0]:
                                 continue
@@ -16102,6 +16119,8 @@ class StructuralExtractor:
                             # #3772: the header `Foo<T>::m(` is qualified `Foo<T>`, the unit `Foo::m`
                             or (
                                 self.primary_lang_id == "cpp"
+                                # #10128: `<expr>` (`cast<A *>(p)->m()`) is no template list to strip
+                                and qualifier != "<expr>"
                                 and _CPP_TEMPLATE_ARGS_RE.sub("", qualifier) in own_qualifiers
                             )
                         )

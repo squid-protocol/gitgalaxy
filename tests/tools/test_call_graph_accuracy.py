@@ -1121,3 +1121,9 @@ def test_split_labels_a_fortran_name_imported_by_a_use_only_list(uses, expected)
     source = f"subroutine run()\n {uses}\n x = join_path(a, b)\nend subroutine run\n".encode()
     fn = next(node for name, _, _, node in cga.ts_functions(source, "fortran", audit) if name == "run")
     assert cga._split_cause(label, fn, "join_path", fn, "fortran", audit, []) == (expected or label)
+
+
+def test_crystal_block_shorthand_is_a_call_and_when_dot_is_not():
+    # #10123: `&.name` is an `implicit_object_call` block argument; `when .name?` is the same node, uncounted.
+    src = "def run(xs, c)\n  xs.map(&.name)\n  xs.sum(0, &.size)\n  case c\n  when .digit?\n    1\n  end\nend\n"
+    assert _calls("crystal", src) == {"run": {"map", "name", "sum", "size"}}

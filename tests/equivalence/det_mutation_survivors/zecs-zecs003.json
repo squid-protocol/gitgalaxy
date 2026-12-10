@@ -2250,6 +2250,32 @@
    "reason": "PARAGRAPHS map is only looked up by paragraph(name) for dynamic condition handling; dynamic condition dispatching is unused."
   },
   {
+   "id": "239fd2e0f8",
+   "op": "AOR",
+   "line": 423,
+   "before": "d.setCaType(Cobol.text(Field.alphanumeric(s, base + 0, 3, false), CS));",
+   "after": "d.setCaType(Cobol.text(Field.alphanumeric(s, base - 0, 3, false), CS));",
+   "verdict": "equivalent",
+   "reason": "base - 0 and base + 0 are both base: the offset operand is the literal 0 at this site, so the sign change cannot alter the address read or written.",
+   "tried": [
+    "dto-raw-long-type",
+    "dto-raw-long-uri"
+   ]
+  },
+  {
+   "id": "a2dcef1d30",
+   "op": "DEL",
+   "line": 429,
+   "before": "fill_Zecs003Dfhcommarea(d, s, base);",
+   "after": "/* fill_Zecs003Dfhcommarea(d, s, base); */",
+   "verdict": "unreachable",
+   "reason": "The mutant deletes the fill_Zecs003Dfhcommarea(d, s, base) call inside out_Zecs003Dfhcommarea, a generated typed-view helper nothing in the port calls (write-back goes through caBack, which a26df492ed covers); no input can run it.",
+   "tried": [
+    "dto-raw-long-type",
+    "dto-raw-long-uri"
+   ]
+  },
+  {
    "id": "ff9bea7e82",
    "op": "DEL",
    "line": 458,
@@ -2275,42 +2301,6 @@
    "after": "Cobol.move(d.getCaType() == null ? \"\" : d.getCaType(), Field.alphanumeric(s, base + 0, 4, false), CS);",
    "verdict": "unreachable",
    "reason": "in_Zecs003Dfhcommarea DTO field check; ZECS003 equivalence scenarios pass commarea: null or byte[]."
-  },
-  {
-   "id": "239fd2e0f8",
-   "op": "AOR",
-   "line": 465,
-   "before": "d.setCaType(Cobol.text(Field.alphanumeric(s, base + 0, 3, false), CS));",
-   "after": "d.setCaType(Cobol.text(Field.alphanumeric(s, base - 0, 3, false), CS));",
-   "verdict": "harness-gap",
-   "reason": "fill_Zecs003Dfhcommarea DTO setter; caller COMMAREA writeback uncompared by equivalence harness"
-  },
-  {
-   "id": "93cad285a8",
-   "op": "DEL",
-   "line": 465,
-   "before": "d.setCaType(Cobol.text(Field.alphanumeric(s, base + 0, 3, false), CS));",
-   "after": "/* d.setCaType(Cobol.text(Field.alphanumeric(s, base + 0, 3, false), CS)); */",
-   "verdict": "harness-gap",
-   "reason": "fill_Zecs003Dfhcommarea DTO setter; caller COMMAREA writeback uncompared by equivalence harness"
-  },
-  {
-   "id": "c037b75f0a",
-   "op": "DEL",
-   "line": 466,
-   "before": "d.setCaUriField01(Cobol.text(Field.alphanumeric(s, base + 3, 10, false), CS));",
-   "after": "/* d.setCaUriField01(Cobol.text(Field.alphanumeric(s, base + 3, 10, false), CS)); */",
-   "verdict": "harness-gap",
-   "reason": "fill_Zecs003Dfhcommarea DTO setter; caller COMMAREA writeback uncompared by equivalence harness"
-  },
-  {
-   "id": "a2dcef1d30",
-   "op": "DEL",
-   "line": 471,
-   "before": "fill_Zecs003Dfhcommarea(d, s, base);",
-   "after": "/* fill_Zecs003Dfhcommarea(d, s, base); */",
-   "verdict": "harness-gap",
-   "reason": "fill_Zecs003Dfhcommarea DTO setter; caller COMMAREA writeback uncompared by equivalence harness"
   },
   {
    "id": "c220b728a9",
@@ -2860,6 +2850,19 @@
    "reason": "EIB task header fields populated on startup but never read or referenced in ZECS003 program logic."
   },
   {
+   "id": "66faac7426",
+   "op": "DEL",
+   "line": 604,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "unreachable",
+   "reason": "caBack.run() sits in the if (!task.ended()) fall-through after the paragraph run. ZECS003 has no GOBACK or STOP RUN: every exit is PERFORM 9000-RETURN, an EXEC CICS RETURN that ends the task (IBM: RETURN ends the task and returns control to CICS) and runs caBack at that site, so the fall-through is never entered.",
+   "tried": [
+    "dto-raw-long-type",
+    "dto-raw-long-uri"
+   ]
+  },
+  {
    "id": "8dedd380e4",
    "op": "DEL",
    "line": 604,
@@ -2912,15 +2915,6 @@
    "after": "int calen = 1;",
    "verdict": "equivalent",
    "reason": "COMMAREA initialization and linkArea handling for null/byte[] commarea has identical runtime behavior."
-  },
-  {
-   "id": "7cbffe22c9",
-   "op": "DEL",
-   "line": 612,
-   "before": "caBack = () -> fill_Zecs003Dfhcommarea(x, s_DFHCOMMAREA, 0);",
-   "after": "/* caBack = () -> fill_Zecs003Dfhcommarea(x, s_DFHCOMMAREA, 0); */",
-   "verdict": "harness-gap",
-   "reason": "fill_Zecs003Dfhcommarea DTO setter; caller COMMAREA writeback uncompared by equivalence harness"
   },
   {
    "id": "0d4ffc7e22",

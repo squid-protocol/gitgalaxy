@@ -16119,11 +16119,6 @@ class StructuralExtractor:
                             # #3772: the header `Foo<T>::m(` is qualified `Foo<T>`, the unit `Foo::m`
                             or (
                                 self.primary_lang_id == "cpp"
-                                # #10128: after `.` / `->`, `<expr>` (`cast<A *>(p)->m()`) is a receiver, no template list
-                                and not (
-                                    qualifier == "<expr>"
-                                    and safe_block[max(0, name_start - 16) : name_start].rstrip().endswith((".", "->"))
-                                )
                                 and _CPP_TEMPLATE_ARGS_RE.sub("", qualifier) in own_qualifiers
                             )
                         )

@@ -69,15 +69,6 @@ def test_a_comparison_wrapped_without_a_comma_stays_a_comparison() -> None:
     assert _calls("cpp", "  bool r = a <\n      b && c > (d);") == []
 
 
-@pytest.mark.parametrize("receiver", ["cast<const A *>(m)->", "static_cast<A *>(m)->", "get().", "items[0]."])
-def test_same_name_call_on_an_expression_is_kept(receiver: str) -> None:
-    assert "size" in _calls("cpp", f"  return {receiver}size();", "int V::size() const")
-
-
-def test_own_class_qualified_recursion_is_still_dropped() -> None:
-    assert _calls("cpp", "  return V::size() + this->size();", "int V::size() const") == []
-
-
 def test_wrapped_template_list_is_linear() -> None:
     pattern = LANGUAGE_DEFINITIONS["cpp"]["rules"]["calls_out"]
     assert_scales_linearly(

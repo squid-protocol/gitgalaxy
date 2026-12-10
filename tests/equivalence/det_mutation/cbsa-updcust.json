@@ -5,18 +5,18 @@
  "case": "cbsa-updcust",
  "entry": {
   "program": "UPDCUST",
-  "commit": "efc5cc7798c0a17cc0fe73367e15bcedf8fffc76+uncommitted",
-  "date": "2026-12-05",
+  "commit": "917c86b00eda213e010c0910266bb0ae6a2b94f8+uncommitted",
+  "date": "2026-12-10",
   "mode": "fast+one-jvm",
   "seed": 0,
-  "mutants": 684,
+  "mutants": 685,
   "out_of_scope": 12,
-  "chosen": 684,
+  "chosen": 685,
   "coverage": "proven on 59 scenarios, covering 7/7 paragraphs and 28/28 branches",
   "counts": {
-   "killed": 396,
+   "killed": 389,
    "timeout": 1,
-   "survived": 263,
+   "survived": 271,
    "stillborn": 24,
    "error": 0,
    "pending": 0
@@ -28,6 +28,7 @@
    "0251710cd7",
    "02695f0295",
    "0319d69e16",
+   "03700aa901",
    "040f172576",
    "05d451a194",
    "05eed96933",
@@ -43,7 +44,6 @@
    "0c511879b8",
    "0c5fb7030f",
    "0c72794466",
-   "0cd0d9dd9e",
    "0db24f23b1",
    "0e13d99227",
    "0e4d7d1e73",
@@ -64,13 +64,11 @@
    "17a78b908f",
    "17eab1250a",
    "1847592bc0",
-   "188a4dbc52",
    "190ec40418",
    "19618816eb",
    "19b0a808fa",
    "1a00994a26",
    "1a1b3cb4fc",
-   "1a4c656d64",
    "1a50e4302e",
    "1abdb073c7",
    "1b34f0de8a",
@@ -85,7 +83,6 @@
    "2203e6f612",
    "220751533c",
    "2239909ce2",
-   "22b8343144",
    "2361ff9a05",
    "238e1b3cc6",
    "23b4a808e1",
@@ -113,7 +110,9 @@
    "31b1376b59",
    "323c08735d",
    "3357721dbc",
+   "33b51d64aa",
    "34512c88fc",
+   "34c5beff4b",
    "361d455c2b",
    "383829ddff",
    "38956161c1",
@@ -143,11 +142,11 @@
    "4ae1cbd6af",
    "4ae42212e0",
    "4b7a35ff78",
-   "4baca97577",
    "4c17e0a802",
    "4d56974f45",
    "4dd7a92174",
    "517a30a6f2",
+   "52adc5e414",
    "52d309ce70",
    "52e35e7776",
    "531e4a8f8f",
@@ -161,12 +160,10 @@
    "579c46b059",
    "57b252cfb0",
    "57d9151547",
-   "5963a1a006",
    "5967a47114",
    "59d718a2eb",
    "5a05959a3a",
    "5ac25d8c0b",
-   "5ad92934d5",
    "5b2cce6011",
    "5cd52c4381",
    "5d20f05402",
@@ -176,7 +173,6 @@
    "5ee790e538",
    "6014d8b1b8",
    "60b9b306b5",
-   "610a94dd1f",
    "621c31364f",
    "62b7332b9c",
    "62d787721f",
@@ -186,7 +182,6 @@
    "67d8215338",
    "68b9a2150f",
    "68f30dc717",
-   "691ac47b0c",
    "694c8a9ade",
    "696e57509f",
    "697a579ef0",
@@ -196,7 +191,6 @@
    "6bdb693d7f",
    "6c280ecc05",
    "6ccda20307",
-   "6d2ce6f694",
    "6d3187d28b",
    "6d4dd5e9ba",
    "6d72b22002",
@@ -206,12 +200,13 @@
    "6fcf6b4386",
    "71730c9662",
    "72c1c9cada",
+   "730343866f",
    "7350b0147f",
    "74811244f2",
    "754ec9eb69",
-   "76009d4168",
    "76285cea2a",
    "769e71c2c4",
+   "77c349d240",
    "77ee1d7aa0",
    "780c3981eb",
    "784f005bf3",
@@ -242,10 +237,10 @@
    "8a65c9e1ee",
    "8b58902574",
    "8b80b70dcc",
+   "8b8be44c31",
    "8bd4c0aad4",
    "8c81bd248a",
    "8cc4e20cb7",
-   "8d31497882",
    "8d334bfb5d",
    "8dcc5f22d1",
    "8de07e64d5",
@@ -280,30 +275,30 @@
    "9eda69a7f4",
    "a23ff25029",
    "a247009bc6",
-   "a33601da35",
    "a358b49dbf",
    "a404c5068e",
    "a427c6f930",
-   "a4f29625e3",
+   "a43fe1ee2c",
    "a504facf50",
    "a5d2d2e363",
-   "a62046f1ab",
-   "a7900060f4",
+   "a5e9830b4b",
    "a900649921",
    "a92734bb55",
    "a9d6a6c638",
    "aae2bf8b85",
    "abf5960a01",
+   "aca5bedd53",
    "acecb73d1d",
    "ad565119c9",
    "ad6be86570",
    "ad73217b00",
    "ae1fd5fa6c",
    "b05c5118f4",
+   "b0b85df2ff",
    "b1509c29ea",
+   "b1b76d0278",
    "b303a80b8e",
    "b397e5a78b",
-   "b3be3262af",
    "b4112f1287",
    "b4fa3468db",
    "b5a7857ab9",
@@ -313,16 +308,15 @@
    "b6beb98c8f",
    "b6f23202dc",
    "b84ebc2377",
-   "b8692c460e",
    "b97b30c01b",
    "ba038b9cbf",
    "baa0eed661",
    "bb20130715",
    "bb67a11282",
-   "bba50a6adb",
    "bbecc0aea2",
    "bc44ed12ea",
    "bc49185ce8",
+   "bceff63d2d",
    "bd9e8c8526",
    "bdf87b3416",
    "be4f2c5a19",
@@ -334,12 +328,10 @@
    "c3c1fdab1c",
    "c47094ac57",
    "c5eec89f58",
-   "c601c79693",
    "c6925b2649",
    "c6f7e10fa7",
    "c792097617",
    "c823deb890",
-   "c86456ea22",
    "c87643fe3d",
    "c8a5ebd401",
    "c91d1562f4",
@@ -361,8 +353,8 @@
    "d232969cec",
    "d33954ee88",
    "d4e3b7e875",
+   "d55a6b752a",
    "d5b3beaa67",
-   "d5d5495300",
    "d6e26c979a",
    "d6fdf2c7c7",
    "d7356e4ac6",
@@ -372,10 +364,10 @@
    "db1a1a4bb6",
    "dbe735e7ab",
    "dc3a56c36d",
+   "dcd1640581",
    "dd0748eb31",
    "dd3a40c3f5",
    "de4cbb6f7f",
-   "ded309cfea",
    "df502aa278",
    "dffc3ab969",
    "e091cc90f2",
@@ -386,15 +378,16 @@
    "e3e7188460",
    "e3ef59e89d",
    "e57e4faddd",
-   "e5e878c4a1",
    "e61e9e0184",
    "e6503d2514",
    "e675278450",
+   "e6f241c5f6",
    "e78f6d7676",
    "e81224123e",
    "e9d3689b99",
    "ea85118dc0",
    "ec4e08f738",
+   "ed33cc2388",
    "edbc0018e2",
    "eea66e9418",
    "ef1e95f144",
@@ -407,7 +400,6 @@
    "f367587f2f",
    "f3940193b3",
    "f5037ce106",
-   "f655ac774f",
    "f84b079706",
    "f9d123ccf4",
    "f9de342d00",
@@ -415,9 +407,10 @@
    "faa00e2634",
    "fac25a7705",
    "fb1515c8c9",
-   "fb27093779",
+   "fc78d4e2c5",
    "fd1bdd42c0",
    "fdc5ce7de0",
+   "fe0330a7f5",
    "fe8e4670f8"
   ],
   "stillborn": [
@@ -472,14 +465,6 @@
     "after": "private static final int GOTO = 1 << 21;"
    },
    {
-    "id": "4d41faa551",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 43,
-    "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
-    "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");"
-   },
-   {
     "id": "600caa9ded",
     "op": "LIT",
     "file": "service/UpdcustService.java",
@@ -504,26 +489,10 @@
     "after": "\"XCAgIDAwMDAwMDAwMDAwMDAwMDAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwMDAwMDAwMDAwMA==\"));"
    },
    {
-    "id": "dadeea2ec0",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 54,
-    "before": "\"MDAwMDAwMDAwMDAw\"));",
-    "after": "\"XDAwMDAwMDAwMDAw\"));"
-   },
-   {
-    "id": "95cc4e9254",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 56,
-    "before": "\"MDAwMDAwMDAw\"));",
-    "after": "\"XDAwMDAwMDAw\"));"
-   },
-   {
     "id": "49ba5d2c4e",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 58,
+    "line": 54,
     "before": "\"MDAwMDAwMDAwMDAwMDAwMA==\"));",
     "after": "\"XDAwMDAwMDAwMDAwMDAwMA==\"));"
    },
@@ -531,7 +500,7 @@
     "id": "7b164cd176",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 60,
+    "line": 86,
     "before": "\"AAA=\"));",
     "after": "\"XAA=\"));"
    },
@@ -539,7 +508,7 @@
     "id": "d5bc4add7c",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 62,
+    "line": 56,
     "before": "\"AAAAAAAAAAw=\"));",
     "after": "\"XAAAAAAAAAw=\"));"
    },
@@ -547,7 +516,7 @@
     "id": "52399223de",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 64,
+    "line": 58,
     "before": "\"ICAgICAgICAgIA==\"));",
     "after": "\"XCAgICAgICAgIA==\"));"
    },
@@ -555,23 +524,15 @@
     "id": "23f3758c85",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 66,
+    "line": 60,
     "before": "\"ICAuICAuICAgIA==\"));",
     "after": "\"XCAuICAuICAgIA==\"));"
-   },
-   {
-    "id": "f14d941155",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 68,
-    "before": "\"ICA=\"));",
-    "after": "\"XCA=\"));"
    },
    {
     "id": "21e546575f",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 70,
+    "line": 62,
     "before": "\"ICAgIDAwMDAwMCAgIA==\"));",
     "after": "\"XCAgIDAwMDAwMCAgIA==\"));"
    },
@@ -579,7 +540,7 @@
     "id": "73b7562a1a",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 72,
+    "line": 64,
     "before": "\"ICAgICAg\"));",
     "after": "\"XCAgICAg\"));"
    },
@@ -587,55 +548,31 @@
     "id": "f732b1b316",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 74,
+    "line": 66,
     "before": "\"MDAwMDAwMDAwMDAwMDA=\"));",
     "after": "\"XDAwMDAwMDAwMDAwMDA=\"));"
-   },
-   {
-    "id": "33e081aeb3",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 76,
-    "before": "\"ICAgICAgICAgICAgICAgICAgICA=\"));",
-    "after": "\"XCAgICAgICAgICAgICAgICAgICA=\"));"
    },
    {
     "id": "5374152a26",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 78,
+    "line": 68,
     "before": "\"ICAgICAgICAg\"));",
     "after": "\"XCAgICAgICAg\"));"
-   },
-   {
-    "id": "e1d7179624",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 80,
-    "before": "\"IA==\"));",
-    "after": "\"XA==\"));"
    },
    {
     "id": "e9d17a779f",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 82,
+    "line": 70,
     "before": "\"MDAwMDAw\"));",
     "after": "\"XDAwMDAw\"));"
-   },
-   {
-    "id": "72787758a5",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 84,
-    "before": "\"QUJORFBST0M=\"));",
-    "after": "\"XUJORFBST0M=\"));"
    },
    {
     "id": "16df1ba026",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 86,
+    "line": 72,
     "before": "\"AAAAAAAAAAwwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKzAwMDAwMDAwKzAwMDAwMDAwKzAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
     "after": "\"XAAAAAAAAAwwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgKzAwMDAwMDAwKzAwMDAwMDAwKzAwMDAwMDAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\","
    },
@@ -643,7 +580,7 @@
     "id": "219d36e0af",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 87,
+    "line": 73,
     "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\",",
     "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\","
    },
@@ -651,7 +588,7 @@
     "id": "7ce0a7b46c",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 88,
+    "line": 74,
     "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));",
     "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg\"));"
    },
@@ -659,7 +596,7 @@
     "id": "c34eb0b2c4",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 90,
+    "line": 76,
     "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwMDAwMDAwMDAwMCAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
     "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgMDAwMDAwMDAwMDAwMDAwMDAwMCAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\","
    },
@@ -667,7 +604,7 @@
     "id": "7630324828",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 91,
+    "line": 77,
     "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
     "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\","
    },
@@ -675,7 +612,7 @@
     "id": "1dfe570f3e",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 92,
+    "line": 78,
     "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
     "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\","
    },
@@ -683,7 +620,7 @@
     "id": "7fecc4b0d3",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 93,
+    "line": 79,
     "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
     "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\","
    },
@@ -691,7 +628,7 @@
     "id": "99f5640ef0",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 94,
+    "line": 80,
     "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
     "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\","
    },
@@ -699,7 +636,7 @@
     "id": "53f37c4931",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 95,
+    "line": 81,
     "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",",
     "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\","
    },
@@ -707,7 +644,7 @@
     "id": "5603a7c49e",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 96,
+    "line": 82,
     "before": "\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"));",
     "after": "\"XAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"));"
    },
@@ -715,23 +652,15 @@
     "id": "e85902a0e5",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 98,
+    "line": 84,
     "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
     "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));"
-   },
-   {
-    "id": "86d0b75579",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 100,
-    "before": "\"AAA=\"));",
-    "after": "\"XAA=\"));"
    },
    {
     "id": "51a770983e",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 127,
+    "line": 106,
     "before": "private final Field f12_WS_CUST_DATA = Field.group(s_WS_CUST_DATA, 0, 259);",
     "after": "private final Field f12_WS_CUST_DATA = Field.group(s_WS_CUST_DATA, 0, 260);"
    },
@@ -739,7 +668,7 @@
     "id": "62e3c9cd10",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 128,
+    "line": 107,
     "before": "private final Field f14_CUSTOMER_EYECATCHER = Field.alphanumeric(s_WS_CUST_DATA, 0, 4, false);",
     "after": "private final Field f14_CUSTOMER_EYECATCHER = Field.alphanumeric(s_WS_CUST_DATA, 0, 5, false);"
    },
@@ -747,7 +676,7 @@
     "id": "b3f38205f1",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 129,
+    "line": 108,
     "before": "private final Field f16_CUSTOMER_SORTCODE = Field.zoned(s_WS_CUST_DATA, 4, 6, 0, false, false, false);",
     "after": "private final Field f16_CUSTOMER_SORTCODE = Field.zoned(s_WS_CUST_DATA, 4, 7, 0, false, false, false);"
    },
@@ -755,7 +684,7 @@
     "id": "24e696dcc0",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 129,
+    "line": 108,
     "before": "private final Field f16_CUSTOMER_SORTCODE = Field.zoned(s_WS_CUST_DATA, 4, 6, 0, false, false, false);",
     "after": "private final Field f16_CUSTOMER_SORTCODE = Field.zoned(s_WS_CUST_DATA, 4, 6, 1, false, false, false);"
    },
@@ -763,7 +692,7 @@
     "id": "457f685da0",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 130,
+    "line": 109,
     "before": "private final Field f17_CUSTOMER_NUMBER = Field.zoned(s_WS_CUST_DATA, 10, 10, 0, false, false, false);",
     "after": "private final Field f17_CUSTOMER_NUMBER = Field.zoned(s_WS_CUST_DATA, 10, 11, 0, false, false, false);"
    },
@@ -771,7 +700,7 @@
     "id": "6328bcc5f2",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 130,
+    "line": 109,
     "before": "private final Field f17_CUSTOMER_NUMBER = Field.zoned(s_WS_CUST_DATA, 10, 10, 0, false, false, false);",
     "after": "private final Field f17_CUSTOMER_NUMBER = Field.zoned(s_WS_CUST_DATA, 10, 10, 1, false, false, false);"
    },
@@ -779,23 +708,15 @@
     "id": "53a94c82a7",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 136,
+    "line": 115,
     "before": "private final Field f33_DESIRED_CUST_KEY = Field.group(s_DESIRED_CUST_KEY, 0, 16);",
     "after": "private final Field f33_DESIRED_CUST_KEY = Field.group(s_DESIRED_CUST_KEY, 0, 17);"
-   },
-   {
-    "id": "977c3c6e17",
-    "op": "CON",
-    "file": "service/UpdcustService.java",
-    "line": 139,
-    "before": "private final Field f36_WS_CUST_REC_LEN = Field.binary(s_WS_CUST_REC_LEN, 0, 4, 0, true, false);",
-    "after": "private final Field f36_WS_CUST_REC_LEN = Field.binary(s_WS_CUST_REC_LEN, 0, 4, 1, true, false);"
    },
    {
     "id": "1f63a8471b",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 140,
+    "line": 118,
     "before": "private final Field f37_WS_U_TIME = Field.packed(s_WS_U_TIME, 0, 15, 0, true);",
     "after": "private final Field f37_WS_U_TIME = Field.packed(s_WS_U_TIME, 1, 15, 0, true);"
    },
@@ -803,7 +724,7 @@
     "id": "03258ba51f",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 140,
+    "line": 118,
     "before": "private final Field f37_WS_U_TIME = Field.packed(s_WS_U_TIME, 0, 15, 0, true);",
     "after": "private final Field f37_WS_U_TIME = Field.packed(s_WS_U_TIME, 0, 16, 0, true);"
    },
@@ -811,7 +732,7 @@
     "id": "aecbfca88f",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 140,
+    "line": 118,
     "before": "private final Field f37_WS_U_TIME = Field.packed(s_WS_U_TIME, 0, 15, 0, true);",
     "after": "private final Field f37_WS_U_TIME = Field.packed(s_WS_U_TIME, 0, 15, 1, true);"
    },
@@ -819,7 +740,7 @@
     "id": "777a3bbe8f",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 141,
+    "line": 119,
     "before": "private final Field f38_WS_ORIG_DATE = Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
     "after": "private final Field f38_WS_ORIG_DATE = Field.alphanumeric(s_WS_ORIG_DATE, 1, 10, false);"
    },
@@ -827,7 +748,7 @@
     "id": "0696297b79",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 141,
+    "line": 119,
     "before": "private final Field f38_WS_ORIG_DATE = Field.alphanumeric(s_WS_ORIG_DATE, 0, 10, false);",
     "after": "private final Field f38_WS_ORIG_DATE = Field.alphanumeric(s_WS_ORIG_DATE, 0, 11, false);"
    },
@@ -835,7 +756,7 @@
     "id": "de82c444ed",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 144,
+    "line": 121,
     "before": "private final Field f70_WS_TIME_NOW = Field.zoned(s_WS_TIME_DATA, 0, 6, 0, false, false, false);",
     "after": "private final Field f70_WS_TIME_NOW = Field.zoned(s_WS_TIME_DATA, 1, 6, 0, false, false, false);"
    },
@@ -843,7 +764,7 @@
     "id": "a1b4c5dc28",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 144,
+    "line": 121,
     "before": "private final Field f70_WS_TIME_NOW = Field.zoned(s_WS_TIME_DATA, 0, 6, 0, false, false, false);",
     "after": "private final Field f70_WS_TIME_NOW = Field.zoned(s_WS_TIME_DATA, 0, 7, 0, false, false, false);"
    },
@@ -851,7 +772,7 @@
     "id": "04798328a7",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 144,
+    "line": 121,
     "before": "private final Field f70_WS_TIME_NOW = Field.zoned(s_WS_TIME_DATA, 0, 6, 0, false, false, false);",
     "after": "private final Field f70_WS_TIME_NOW = Field.zoned(s_WS_TIME_DATA, 0, 6, 1, false, false, false);"
    },
@@ -859,7 +780,7 @@
     "id": "fa39859d4d",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 145,
+    "line": 122,
     "before": "private final Field f91_COMM_EYE = Field.alphanumeric(s_DFHCOMMAREA, 0, 4, false);",
     "after": "private final Field f91_COMM_EYE = Field.alphanumeric(s_DFHCOMMAREA, 0, 5, false);"
    },
@@ -867,7 +788,7 @@
     "id": "f57c3ee83e",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 147,
+    "line": 124,
     "before": "private final Field f93_COMM_CUSTNO = Field.alphanumeric(s_DFHCOMMAREA, 10, 10, false);",
     "after": "private final Field f93_COMM_CUSTNO = Field.alphanumeric(s_DFHCOMMAREA, 10, 11, false);"
    },
@@ -875,7 +796,7 @@
     "id": "db34c17895",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 148,
+    "line": 125,
     "before": "private final Field f94_COMM_NAME = Field.alphanumeric(s_DFHCOMMAREA, 20, 60, false);",
     "after": "private final Field f94_COMM_NAME = Field.alphanumeric(s_DFHCOMMAREA, 20, 61, false);"
    },
@@ -883,7 +804,7 @@
     "id": "5f948268d1",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 149,
+    "line": 126,
     "before": "private final Field f95_COMM_ADDR = Field.alphanumeric(s_DFHCOMMAREA, 80, 160, false);",
     "after": "private final Field f95_COMM_ADDR = Field.alphanumeric(s_DFHCOMMAREA, 80, 161, false);"
    },
@@ -891,7 +812,7 @@
     "id": "0222f05c68",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 155,
+    "line": 132,
     "before": "private final Field f110_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f110_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);"
    },
@@ -899,7 +820,7 @@
     "id": "d426d514e4",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 155,
+    "line": 132,
     "before": "private final Field f110_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f110_EIBTIME = Field.packed(s_DFHEIBLK, 0, 8, 0, true);"
    },
@@ -907,7 +828,7 @@
     "id": "f34c8d66e9",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 155,
+    "line": 132,
     "before": "private final Field f110_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
     "after": "private final Field f110_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);"
    },
@@ -915,7 +836,7 @@
     "id": "faec04f2d5",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 156,
+    "line": 133,
     "before": "private final Field f111_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f111_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);"
    },
@@ -923,7 +844,7 @@
     "id": "383b7a7917",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 156,
+    "line": 133,
     "before": "private final Field f111_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f111_EIBDATE = Field.packed(s_DFHEIBLK, 4, 8, 0, true);"
    },
@@ -931,7 +852,7 @@
     "id": "95ef22e507",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 156,
+    "line": 133,
     "before": "private final Field f111_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
     "after": "private final Field f111_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);"
    },
@@ -939,7 +860,7 @@
     "id": "73434bc589",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 157,
+    "line": 134,
     "before": "private final Field f112_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
     "after": "private final Field f112_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);"
    },
@@ -947,7 +868,7 @@
     "id": "68b765ee50",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 157,
+    "line": 134,
     "before": "private final Field f112_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
     "after": "private final Field f112_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);"
    },
@@ -955,7 +876,7 @@
     "id": "e5d6b891d4",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 158,
+    "line": 135,
     "before": "private final Field f113_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f113_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);"
    },
@@ -963,7 +884,7 @@
     "id": "95f84ed868",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 158,
+    "line": 135,
     "before": "private final Field f113_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f113_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 8, 0, true);"
    },
@@ -971,7 +892,7 @@
     "id": "cddc8a3b19",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 158,
+    "line": 135,
     "before": "private final Field f113_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
     "after": "private final Field f113_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);"
    },
@@ -979,7 +900,7 @@
     "id": "e59d610ea4",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 159,
+    "line": 136,
     "before": "private final Field f114_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
     "after": "private final Field f114_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 17, 4, false);"
    },
@@ -987,7 +908,7 @@
     "id": "ae10fce111",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 159,
+    "line": 136,
     "before": "private final Field f114_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
     "after": "private final Field f114_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);"
    },
@@ -995,7 +916,7 @@
     "id": "04e9439b3c",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 160,
+    "line": 137,
     "before": "private final Field f117_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f117_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);"
    },
@@ -1003,7 +924,7 @@
     "id": "30d5a485bc",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 160,
+    "line": 137,
     "before": "private final Field f117_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f117_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);"
    },
@@ -1011,7 +932,7 @@
     "id": "93fc536735",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 160,
+    "line": 137,
     "before": "private final Field f117_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
     "after": "private final Field f117_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);"
    },
@@ -1019,7 +940,7 @@
     "id": "739fdccaff",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 161,
+    "line": 138,
     "before": "private final Field f138_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f138_EIBRESP = Field.binary(s_DFHEIBLK, 77, 8, 0, true, false);"
    },
@@ -1027,7 +948,7 @@
     "id": "12f7ac814b",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 161,
+    "line": 138,
     "before": "private final Field f138_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f138_EIBRESP = Field.binary(s_DFHEIBLK, 76, 9, 0, true, false);"
    },
@@ -1035,7 +956,7 @@
     "id": "8341054004",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 161,
+    "line": 138,
     "before": "private final Field f138_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
     "after": "private final Field f138_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 1, true, false);"
    },
@@ -1043,7 +964,7 @@
     "id": "3896dd63fb",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 162,
+    "line": 139,
     "before": "private final Field f139_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f139_EIBRESP2 = Field.binary(s_DFHEIBLK, 81, 8, 0, true, false);"
    },
@@ -1051,7 +972,7 @@
     "id": "e0fcd33e14",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 162,
+    "line": 139,
     "before": "private final Field f139_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f139_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);"
    },
@@ -1059,7 +980,7 @@
     "id": "726ded4664",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 162,
+    "line": 139,
     "before": "private final Field f139_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
     "after": "private final Field f139_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 1, true, false);"
    },
@@ -1067,7 +988,7 @@
     "id": "9a462e0e8e",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 163,
+    "line": 140,
     "before": "private final Field f141_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f141_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);"
    },
@@ -1075,7 +996,7 @@
     "id": "1aeed515b6",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 163,
+    "line": 140,
     "before": "private final Field f141_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f141_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);"
    },
@@ -1083,7 +1004,7 @@
     "id": "d8b9d13522",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 163,
+    "line": 140,
     "before": "private final Field f141_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
     "after": "private final Field f141_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);"
    },
@@ -1091,7 +1012,7 @@
     "id": "a9b00f1408",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 186,
+    "line": 198,
     "before": "@SuppressWarnings(\"unchecked\")",
     "after": "@SuppressWarnings(\"Xnchecked\")"
    },
@@ -1099,7 +1020,7 @@
     "id": "cfabd0be0f",
     "op": "COR",
     "file": "service/UpdcustService.java",
-    "line": 188,
+    "line": 200,
     "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
     "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {"
    },
@@ -1107,7 +1028,7 @@
     "id": "82a69ae99c",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 192,
+    "line": 204,
     "before": "case \"CUSTOMER\" -> new DetCics.Store<OutputData>(outputDataRepository::findAll, e -> e.toRecord(CS), b -> OutputData.fromRecord(b, CS), e -> task.write(\"CUSTOMER\", () -> outputDataRepository.save(e)), e -> task.write(\"CUSTOMER\", () -> outputDataRepository.delete(e)), 4, 16, CS).withFindById(rec -> outputDataRepository.findById(id_OutputData(rec))).withLengths(CicsTask.recordLengths(\"OutputData\"));",
     "after": "case \"CUSTOMER\" -> new DetCics.Store<OutputData>(outputDataRepository::findAll, e -> e.toRecord(CS), b -> OutputData.fromRecord(b, CS), e -> task.write(\"XUSTOMER\", () -> outputDataRepository.save(e)), e -> task.write(\"CUSTOMER\", () -> outputDataRepository.delete(e)), 4, 16, CS).withFindById(rec -> outputDataRepository.findById(id_OutputData(rec))).withLengths(CicsTask.recordLengths(\"OutputData\"));"
    },
@@ -1115,7 +1036,7 @@
     "id": "5162e79f27",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 192,
+    "line": 204,
     "before": "case \"CUSTOMER\" -> new DetCics.Store<OutputData>(outputDataRepository::findAll, e -> e.toRecord(CS), b -> OutputData.fromRecord(b, CS), e -> task.write(\"CUSTOMER\", () -> outputDataRepository.save(e)), e -> task.write(\"CUSTOMER\", () -> outputDataRepository.delete(e)), 4, 16, CS).withFindById(rec -> outputDataRepository.findById(id_OutputData(rec))).withLengths(CicsTask.recordLengths(\"OutputData\"));",
     "after": "case \"CUSTOMER\" -> new DetCics.Store<OutputData>(outputDataRepository::findAll, e -> e.toRecord(CS), b -> OutputData.fromRecord(b, CS), e -> task.write(\"CUSTOMER\", () -> outputDataRepository.save(e)), e -> task.write(\"XUSTOMER\", () -> outputDataRepository.delete(e)), 4, 16, CS).withFindById(rec -> outputDataRepository.findById(id_OutputData(rec))).withLengths(CicsTask.recordLengths(\"OutputData\"));"
    },
@@ -1123,7 +1044,7 @@
     "id": "5846c830f5",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 192,
+    "line": 204,
     "before": "case \"CUSTOMER\" -> new DetCics.Store<OutputData>(outputDataRepository::findAll, e -> e.toRecord(CS), b -> OutputData.fromRecord(b, CS), e -> task.write(\"CUSTOMER\", () -> outputDataRepository.save(e)), e -> task.write(\"CUSTOMER\", () -> outputDataRepository.delete(e)), 4, 16, CS).withFindById(rec -> outputDataRepository.findById(id_OutputData(rec))).withLengths(CicsTask.recordLengths(\"OutputData\"));",
     "after": "case \"CUSTOMER\" -> new DetCics.Store<OutputData>(outputDataRepository::findAll, e -> e.toRecord(CS), b -> OutputData.fromRecord(b, CS), e -> task.write(\"CUSTOMER\", () -> outputDataRepository.save(e)), e -> task.write(\"CUSTOMER\", () -> outputDataRepository.delete(e)), 4, 16, CS).withFindById(rec -> outputDataRepository.findById(id_OutputData(rec))).withLengths(CicsTask.recordLengths(\"XutputData\"));"
    },
@@ -1131,7 +1052,7 @@
     "id": "4af24fcbc9",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 193,
+    "line": 205,
     "before": "default -> throw new Hole(\"CICS file \" + n + \": no store in the generated project\");",
     "after": "default -> throw new Hole(\"XICS file \" + n + \": no store in the generated project\");"
    },
@@ -1139,7 +1060,7 @@
     "id": "3b2ba5b2b7",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 193,
+    "line": 205,
     "before": "default -> throw new Hole(\"CICS file \" + n + \": no store in the generated project\");",
     "after": "default -> throw new Hole(\"CICS file \" + n + \"X no store in the generated project\");"
    },
@@ -1147,7 +1068,7 @@
     "id": "b48c5951fe",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 198,
+    "line": 210,
     "before": "java.util.Map.entry(\"PTD999\", 11),",
     "after": "java.util.Map.entry(\"XTD999\", 11),"
    },
@@ -1155,7 +1076,7 @@
     "id": "61731bf2c8",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 198,
+    "line": 210,
     "before": "java.util.Map.entry(\"PTD999\", 11),",
     "after": "java.util.Map.entry(\"PTD999\", 12),"
    },
@@ -1163,7 +1084,7 @@
     "id": "26d678d188",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 199,
+    "line": 211,
     "before": "java.util.Map.entry(\"PTD010\", 10),",
     "after": "java.util.Map.entry(\"XTD010\", 10),"
    },
@@ -1171,7 +1092,7 @@
     "id": "e6c9adb555",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 199,
+    "line": 211,
     "before": "java.util.Map.entry(\"PTD010\", 10),",
     "after": "java.util.Map.entry(\"PTD010\", 11),"
    },
@@ -1179,7 +1100,7 @@
     "id": "0f8606b419",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 200,
+    "line": 212,
     "before": "java.util.Map.entry(\"POPULATE-TIME-DATE\", 9),",
     "after": "java.util.Map.entry(\"XOPULATE-TIME-DATE\", 9),"
    },
@@ -1187,7 +1108,7 @@
     "id": "1fbe6f2414",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 200,
+    "line": 212,
     "before": "java.util.Map.entry(\"POPULATE-TIME-DATE\", 9),",
     "after": "java.util.Map.entry(\"POPULATE-TIME-DATE\", 10),"
    },
@@ -1195,7 +1116,7 @@
     "id": "ad28a8fcaf",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 201,
+    "line": 213,
     "before": "java.util.Map.entry(\"GMOOH999\", 8),",
     "after": "java.util.Map.entry(\"XMOOH999\", 8),"
    },
@@ -1203,7 +1124,7 @@
     "id": "100f9e8592",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 201,
+    "line": 213,
     "before": "java.util.Map.entry(\"GMOOH999\", 8),",
     "after": "java.util.Map.entry(\"GMOOH999\", 9),"
    },
@@ -1211,7 +1132,7 @@
     "id": "87a17cda5a",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 202,
+    "line": 214,
     "before": "java.util.Map.entry(\"GMOOH010\", 7),",
     "after": "java.util.Map.entry(\"XMOOH010\", 7),"
    },
@@ -1219,7 +1140,7 @@
     "id": "98f0750f45",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 202,
+    "line": 214,
     "before": "java.util.Map.entry(\"GMOOH010\", 7),",
     "after": "java.util.Map.entry(\"GMOOH010\", 8),"
    },
@@ -1227,7 +1148,7 @@
     "id": "2403d886cf",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 203,
+    "line": 215,
     "before": "java.util.Map.entry(\"GET-ME-OUT-OF-HERE\", 6),",
     "after": "java.util.Map.entry(\"XET-ME-OUT-OF-HERE\", 6),"
    },
@@ -1235,7 +1156,7 @@
     "id": "c790905c90",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 203,
+    "line": 215,
     "before": "java.util.Map.entry(\"GET-ME-OUT-OF-HERE\", 6),",
     "after": "java.util.Map.entry(\"GET-ME-OUT-OF-HERE\", 7),"
    },
@@ -1243,7 +1164,7 @@
     "id": "12780d34b3",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 204,
+    "line": 216,
     "before": "java.util.Map.entry(\"UCV999\", 5),",
     "after": "java.util.Map.entry(\"XCV999\", 5),"
    },
@@ -1251,7 +1172,7 @@
     "id": "2cae779392",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 204,
+    "line": 216,
     "before": "java.util.Map.entry(\"UCV999\", 5),",
     "after": "java.util.Map.entry(\"UCV999\", 6),"
    },
@@ -1259,7 +1180,7 @@
     "id": "8808415591",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 205,
+    "line": 217,
     "before": "java.util.Map.entry(\"UCV010\", 4),",
     "after": "java.util.Map.entry(\"XCV010\", 4),"
    },
@@ -1267,7 +1188,7 @@
     "id": "92f91d1a16",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 205,
+    "line": 217,
     "before": "java.util.Map.entry(\"UCV010\", 4),",
     "after": "java.util.Map.entry(\"UCV010\", 5),"
    },
@@ -1275,7 +1196,7 @@
     "id": "3fef1154ff",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 206,
+    "line": 218,
     "before": "java.util.Map.entry(\"UPDATE-CUSTOMER-VSAM\", 3),",
     "after": "java.util.Map.entry(\"XPDATE-CUSTOMER-VSAM\", 3),"
    },
@@ -1283,7 +1204,7 @@
     "id": "66fc93a3e2",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 206,
+    "line": 218,
     "before": "java.util.Map.entry(\"UPDATE-CUSTOMER-VSAM\", 3),",
     "after": "java.util.Map.entry(\"UPDATE-CUSTOMER-VSAM\", 4),"
    },
@@ -1291,7 +1212,7 @@
     "id": "476ddea3a3",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 207,
+    "line": 219,
     "before": "java.util.Map.entry(\"A999\", 2),",
     "after": "java.util.Map.entry(\"X999\", 2),"
    },
@@ -1299,7 +1220,7 @@
     "id": "30b9115e2f",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 207,
+    "line": 219,
     "before": "java.util.Map.entry(\"A999\", 2),",
     "after": "java.util.Map.entry(\"A999\", 3),"
    },
@@ -1307,7 +1228,7 @@
     "id": "ff1754ec36",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 208,
+    "line": 220,
     "before": "java.util.Map.entry(\"A010\", 1),",
     "after": "java.util.Map.entry(\"X010\", 1),"
    },
@@ -1315,7 +1236,7 @@
     "id": "a680436c1b",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 208,
+    "line": 220,
     "before": "java.util.Map.entry(\"A010\", 1),",
     "after": "java.util.Map.entry(\"A010\", 2),"
    },
@@ -1323,7 +1244,7 @@
     "id": "c52c92c038",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 209,
+    "line": 221,
     "before": "java.util.Map.entry(\"PREMIERE\", 0)",
     "after": "java.util.Map.entry(\"XREMIERE\", 0)"
    },
@@ -1331,7 +1252,7 @@
     "id": "046c72a18b",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 209,
+    "line": 221,
     "before": "java.util.Map.entry(\"PREMIERE\", 0)",
     "after": "java.util.Map.entry(\"PREMIERE\", 1)"
    },
@@ -1339,7 +1260,7 @@
     "id": "f90155f065",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 223,
+    "line": 235,
     "before": "return;",
     "after": "/* return; */"
    },
@@ -1347,7 +1268,7 @@
     "id": "e77ea37f87",
     "op": "AOR",
     "file": "service/UpdcustService.java",
-    "line": 225,
+    "line": 237,
     "before": "Cobol.move(d.getCommEye() == null ? \"\" : d.getCommEye(), Field.alphanumeric(s, base + 0, 4, false), CS);",
     "after": "Cobol.move(d.getCommEye() == null ? \"\" : d.getCommEye(), Field.alphanumeric(s, base - 0, 4, false), CS);"
    },
@@ -1355,7 +1276,7 @@
     "id": "4bce43ff75",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 225,
+    "line": 237,
     "before": "Cobol.move(d.getCommEye() == null ? \"\" : d.getCommEye(), Field.alphanumeric(s, base + 0, 4, false), CS);",
     "after": "Cobol.move(d.getCommEye() == null ? \"\" : d.getCommEye(), Field.alphanumeric(s, base + 0, 5, false), CS);"
    },
@@ -1363,7 +1284,7 @@
     "id": "43346555b0",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 226,
+    "line": 238,
     "before": "Cobol.move(d.getCommScode() == null ? \"\" : d.getCommScode(), Field.alphanumeric(s, base + 4, 6, false), CS);",
     "after": "Cobol.move(d.getCommScode() != null ? \"\" : d.getCommScode(), Field.alphanumeric(s, base + 4, 6, false), CS);"
    },
@@ -1371,7 +1292,7 @@
     "id": "fbf72dd84d",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 226,
+    "line": 238,
     "before": "Cobol.move(d.getCommScode() == null ? \"\" : d.getCommScode(), Field.alphanumeric(s, base + 4, 6, false), CS);",
     "after": "Cobol.move(d.getCommScode() == null ? \"\" : d.getCommScode(), Field.alphanumeric(s, base + 5, 6, false), CS);"
    },
@@ -1379,7 +1300,7 @@
     "id": "32991c3f85",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 226,
+    "line": 238,
     "before": "Cobol.move(d.getCommScode() == null ? \"\" : d.getCommScode(), Field.alphanumeric(s, base + 4, 6, false), CS);",
     "after": "Cobol.move(d.getCommScode() == null ? \"\" : d.getCommScode(), Field.alphanumeric(s, base + 4, 7, false), CS);"
    },
@@ -1387,7 +1308,7 @@
     "id": "a0f656b989",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 227,
+    "line": 239,
     "before": "Cobol.move(d.getCommCustno() == null ? \"\" : d.getCommCustno(), Field.alphanumeric(s, base + 10, 10, false), CS);",
     "after": "Cobol.move(d.getCommCustno() == null ? \"\" : d.getCommCustno(), Field.alphanumeric(s, base + 10, 11, false), CS);"
    },
@@ -1395,7 +1316,7 @@
     "id": "46ff47ea57",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 228,
+    "line": 240,
     "before": "Cobol.move(d.getCommName() == null ? \"\" : d.getCommName(), Field.alphanumeric(s, base + 20, 60, false), CS);",
     "after": "Cobol.move(d.getCommName() == null ? \"\" : d.getCommName(), Field.alphanumeric(s, base + 20, 61, false), CS);"
    },
@@ -1403,7 +1324,7 @@
     "id": "8da46f9aa4",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 229,
+    "line": 241,
     "before": "Cobol.move(d.getCommAddr() == null ? \"\" : d.getCommAddr(), Field.alphanumeric(s, base + 80, 160, false), CS);",
     "after": "Cobol.move(d.getCommAddr() == null ? \"\" : d.getCommAddr(), Field.alphanumeric(s, base + 80, 161, false), CS);"
    },
@@ -1411,7 +1332,7 @@
     "id": "fa56238aa8",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 233,
+    "line": 245,
     "before": "Cobol.move(d.getCommUpdSuccess() == null ? \"\" : d.getCommUpdSuccess(), Field.alphanumeric(s, base + 259, 1, false), CS);",
     "after": "Cobol.move(d.getCommUpdSuccess() != null ? \"\" : d.getCommUpdSuccess(), Field.alphanumeric(s, base + 259, 1, false), CS);"
    },
@@ -1419,7 +1340,7 @@
     "id": "50903b7619",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 233,
+    "line": 245,
     "before": "Cobol.move(d.getCommUpdSuccess() == null ? \"\" : d.getCommUpdSuccess(), Field.alphanumeric(s, base + 259, 1, false), CS);",
     "after": "Cobol.move(d.getCommUpdSuccess() == null ? \"\" : d.getCommUpdSuccess(), Field.alphanumeric(s, base + 260, 1, false), CS);"
    },
@@ -1427,7 +1348,7 @@
     "id": "7712145c4e",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 233,
+    "line": 245,
     "before": "Cobol.move(d.getCommUpdSuccess() == null ? \"\" : d.getCommUpdSuccess(), Field.alphanumeric(s, base + 259, 1, false), CS);",
     "after": "Cobol.move(d.getCommUpdSuccess() == null ? \"\" : d.getCommUpdSuccess(), Field.alphanumeric(s, base + 259, 2, false), CS);"
    },
@@ -1435,7 +1356,7 @@
     "id": "65dc511a48",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 234,
+    "line": 246,
     "before": "Cobol.move(d.getCommUpdFailCd() == null ? \"\" : d.getCommUpdFailCd(), Field.alphanumeric(s, base + 260, 1, false), CS);",
     "after": "Cobol.move(d.getCommUpdFailCd() == null ? \"\" : d.getCommUpdFailCd(), Field.alphanumeric(s, base + 260, 2, false), CS);"
    },
@@ -1443,7 +1364,7 @@
     "id": "0df6a254dc",
     "op": "AOR",
     "file": "service/UpdcustService.java",
-    "line": 238,
+    "line": 250,
     "before": "d.setCommEye(Cobol.text(Field.alphanumeric(s, base + 0, 4, false), CS));",
     "after": "d.setCommEye(Cobol.text(Field.alphanumeric(s, base - 0, 4, false), CS));"
    },
@@ -1451,7 +1372,7 @@
     "id": "a03470d50a",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 240,
+    "line": 252,
     "before": "d.setCommCustno(Cobol.text(Field.alphanumeric(s, base + 10, 10, false), CS));",
     "after": "/* d.setCommCustno(Cobol.text(Field.alphanumeric(s, base + 10, 10, false), CS)); */"
    },
@@ -1459,7 +1380,7 @@
     "id": "01566f08d7",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 241,
+    "line": 253,
     "before": "d.setCommName(Cobol.text(Field.alphanumeric(s, base + 20, 60, false), CS));",
     "after": "/* d.setCommName(Cobol.text(Field.alphanumeric(s, base + 20, 60, false), CS)); */"
    },
@@ -1467,7 +1388,7 @@
     "id": "29d45490bb",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 242,
+    "line": 254,
     "before": "d.setCommAddr(Cobol.text(Field.alphanumeric(s, base + 80, 160, false), CS));",
     "after": "/* d.setCommAddr(Cobol.text(Field.alphanumeric(s, base + 80, 160, false), CS)); */"
    },
@@ -1475,7 +1396,7 @@
     "id": "515b578cbe",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 252,
+    "line": 264,
     "before": "fill_UpdcustDfhcommarea(d, s, base);",
     "after": "/* fill_UpdcustDfhcommarea(d, s, base); */"
    },
@@ -1483,7 +1404,7 @@
     "id": "b1cd54ad34",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 272,
+    "line": 284,
     "before": "System.arraycopy(IMAGE_s_WS_CICS_WORK_AREA, 0, s_WS_CICS_WORK_AREA.bytes, 0, IMAGE_s_WS_CICS_WORK_AREA.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_CICS_WORK_AREA, 0, s_WS_CICS_WORK_AREA.bytes, 0, IMAGE_s_WS_CICS_WORK_AREA.length); */"
    },
@@ -1491,7 +1412,7 @@
     "id": "d8fc4bece9",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 273,
+    "line": 285,
     "before": "System.arraycopy(IMAGE_s_DB2_DATE_REFORMAT, 0, s_DB2_DATE_REFORMAT.bytes, 0, IMAGE_s_DB2_DATE_REFORMAT.length);",
     "after": "/* System.arraycopy(IMAGE_s_DB2_DATE_REFORMAT, 0, s_DB2_DATE_REFORMAT.bytes, 0, IMAGE_s_DB2_DATE_REFORMAT.length); */"
    },
@@ -1499,47 +1420,23 @@
     "id": "6d20c953e9",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 274,
+    "line": 286,
     "before": "System.arraycopy(IMAGE_s_WS_CUST_DATA, 0, s_WS_CUST_DATA.bytes, 0, IMAGE_s_WS_CUST_DATA.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_CUST_DATA, 0, s_WS_CUST_DATA.bytes, 0, IMAGE_s_WS_CUST_DATA.length); */"
-   },
-   {
-    "id": "08f98ae229",
-    "op": "DEL",
-    "file": "service/UpdcustService.java",
-    "line": 275,
-    "before": "System.arraycopy(IMAGE_s_WS_EIBTASKN12, 0, s_WS_EIBTASKN12.bytes, 0, IMAGE_s_WS_EIBTASKN12.length);",
-    "after": "/* System.arraycopy(IMAGE_s_WS_EIBTASKN12, 0, s_WS_EIBTASKN12.bytes, 0, IMAGE_s_WS_EIBTASKN12.length); */"
-   },
-   {
-    "id": "4a1771898c",
-    "op": "DEL",
-    "file": "service/UpdcustService.java",
-    "line": 276,
-    "before": "System.arraycopy(IMAGE_s_WS_SQLCODE_DISP, 0, s_WS_SQLCODE_DISP.bytes, 0, IMAGE_s_WS_SQLCODE_DISP.length);",
-    "after": "/* System.arraycopy(IMAGE_s_WS_SQLCODE_DISP, 0, s_WS_SQLCODE_DISP.bytes, 0, IMAGE_s_WS_SQLCODE_DISP.length); */"
    },
    {
     "id": "86c0de956e",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 277,
+    "line": 287,
     "before": "System.arraycopy(IMAGE_s_DESIRED_CUST_KEY, 0, s_DESIRED_CUST_KEY.bytes, 0, IMAGE_s_DESIRED_CUST_KEY.length);",
     "after": "/* System.arraycopy(IMAGE_s_DESIRED_CUST_KEY, 0, s_DESIRED_CUST_KEY.bytes, 0, IMAGE_s_DESIRED_CUST_KEY.length); */"
-   },
-   {
-    "id": "feb7a03d55",
-    "op": "DEL",
-    "file": "service/UpdcustService.java",
-    "line": 278,
-    "before": "System.arraycopy(IMAGE_s_WS_CUST_REC_LEN, 0, s_WS_CUST_REC_LEN.bytes, 0, IMAGE_s_WS_CUST_REC_LEN.length);",
-    "after": "/* System.arraycopy(IMAGE_s_WS_CUST_REC_LEN, 0, s_WS_CUST_REC_LEN.bytes, 0, IMAGE_s_WS_CUST_REC_LEN.length); */"
    },
    {
     "id": "5d3965b1b0",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 279,
+    "line": 288,
     "before": "System.arraycopy(IMAGE_s_WS_U_TIME, 0, s_WS_U_TIME.bytes, 0, IMAGE_s_WS_U_TIME.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_U_TIME, 0, s_WS_U_TIME.bytes, 0, IMAGE_s_WS_U_TIME.length); */"
    },
@@ -1547,7 +1444,7 @@
     "id": "ef9a00fd52",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 280,
+    "line": 289,
     "before": "System.arraycopy(IMAGE_s_WS_ORIG_DATE, 0, s_WS_ORIG_DATE.bytes, 0, IMAGE_s_WS_ORIG_DATE.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_ORIG_DATE, 0, s_WS_ORIG_DATE.bytes, 0, IMAGE_s_WS_ORIG_DATE.length); */"
    },
@@ -1555,23 +1452,15 @@
     "id": "17e6aa77c9",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 281,
+    "line": 290,
     "before": "System.arraycopy(IMAGE_s_WS_ORIG_DATE_GRP_X, 0, s_WS_ORIG_DATE_GRP_X.bytes, 0, IMAGE_s_WS_ORIG_DATE_GRP_X.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_ORIG_DATE_GRP_X, 0, s_WS_ORIG_DATE_GRP_X.bytes, 0, IMAGE_s_WS_ORIG_DATE_GRP_X.length); */"
-   },
-   {
-    "id": "b5e1fa1bb2",
-    "op": "DEL",
-    "file": "service/UpdcustService.java",
-    "line": 282,
-    "before": "System.arraycopy(IMAGE_s_REJ_REASON, 0, s_REJ_REASON.bytes, 0, IMAGE_s_REJ_REASON.length);",
-    "after": "/* System.arraycopy(IMAGE_s_REJ_REASON, 0, s_REJ_REASON.bytes, 0, IMAGE_s_REJ_REASON.length); */"
    },
    {
     "id": "62ed276e1b",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 283,
+    "line": 291,
     "before": "System.arraycopy(IMAGE_s_WS_PASSED_DATA, 0, s_WS_PASSED_DATA.bytes, 0, IMAGE_s_WS_PASSED_DATA.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_PASSED_DATA, 0, s_WS_PASSED_DATA.bytes, 0, IMAGE_s_WS_PASSED_DATA.length); */"
    },
@@ -1579,7 +1468,7 @@
     "id": "c4b74c9dea",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 284,
+    "line": 292,
     "before": "System.arraycopy(IMAGE_s_WS_SORT_DIV, 0, s_WS_SORT_DIV.bytes, 0, IMAGE_s_WS_SORT_DIV.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_SORT_DIV, 0, s_WS_SORT_DIV.bytes, 0, IMAGE_s_WS_SORT_DIV.length); */"
    },
@@ -1587,55 +1476,31 @@
     "id": "ccdd1c8884",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 285,
+    "line": 293,
     "before": "System.arraycopy(IMAGE_s_CUSTOMER_KY, 0, s_CUSTOMER_KY.bytes, 0, IMAGE_s_CUSTOMER_KY.length);",
     "after": "/* System.arraycopy(IMAGE_s_CUSTOMER_KY, 0, s_CUSTOMER_KY.bytes, 0, IMAGE_s_CUSTOMER_KY.length); */"
-   },
-   {
-    "id": "fcfb8e8ee0",
-    "op": "DEL",
-    "file": "service/UpdcustService.java",
-    "line": 286,
-    "before": "System.arraycopy(IMAGE_s_STORM_DRAIN_CONDITION, 0, s_STORM_DRAIN_CONDITION.bytes, 0, IMAGE_s_STORM_DRAIN_CONDITION.length);",
-    "after": "/* System.arraycopy(IMAGE_s_STORM_DRAIN_CONDITION, 0, s_STORM_DRAIN_CONDITION.bytes, 0, IMAGE_s_STORM_DRAIN_CONDITION.length); */"
    },
    {
     "id": "a2ee928257",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 287,
+    "line": 294,
     "before": "System.arraycopy(IMAGE_s_WS_UNSTR_TITLE, 0, s_WS_UNSTR_TITLE.bytes, 0, IMAGE_s_WS_UNSTR_TITLE.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_UNSTR_TITLE, 0, s_WS_UNSTR_TITLE.bytes, 0, IMAGE_s_WS_UNSTR_TITLE.length); */"
-   },
-   {
-    "id": "4997326274",
-    "op": "DEL",
-    "file": "service/UpdcustService.java",
-    "line": 288,
-    "before": "System.arraycopy(IMAGE_s_WS_TITLE_VALID, 0, s_WS_TITLE_VALID.bytes, 0, IMAGE_s_WS_TITLE_VALID.length);",
-    "after": "/* System.arraycopy(IMAGE_s_WS_TITLE_VALID, 0, s_WS_TITLE_VALID.bytes, 0, IMAGE_s_WS_TITLE_VALID.length); */"
    },
    {
     "id": "c547c7518e",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 289,
+    "line": 295,
     "before": "System.arraycopy(IMAGE_s_WS_TIME_DATA, 0, s_WS_TIME_DATA.bytes, 0, IMAGE_s_WS_TIME_DATA.length);",
     "after": "/* System.arraycopy(IMAGE_s_WS_TIME_DATA, 0, s_WS_TIME_DATA.bytes, 0, IMAGE_s_WS_TIME_DATA.length); */"
-   },
-   {
-    "id": "9751ef2a4b",
-    "op": "DEL",
-    "file": "service/UpdcustService.java",
-    "line": 290,
-    "before": "System.arraycopy(IMAGE_s_WS_ABEND_PGM, 0, s_WS_ABEND_PGM.bytes, 0, IMAGE_s_WS_ABEND_PGM.length);",
-    "after": "/* System.arraycopy(IMAGE_s_WS_ABEND_PGM, 0, s_WS_ABEND_PGM.bytes, 0, IMAGE_s_WS_ABEND_PGM.length); */"
    },
    {
     "id": "b69df3bb11",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 291,
+    "line": 296,
     "before": "System.arraycopy(IMAGE_s_ABNDINFO_REC, 0, s_ABNDINFO_REC.bytes, 0, IMAGE_s_ABNDINFO_REC.length);",
     "after": "/* System.arraycopy(IMAGE_s_ABNDINFO_REC, 0, s_ABNDINFO_REC.bytes, 0, IMAGE_s_ABNDINFO_REC.length); */"
    },
@@ -1643,7 +1508,7 @@
     "id": "466b545878",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 292,
+    "line": 297,
     "before": "System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length);",
     "after": "/* System.arraycopy(IMAGE_s_DFHCOMMAREA, 0, s_DFHCOMMAREA.bytes, 0, IMAGE_s_DFHCOMMAREA.length); */"
    },
@@ -1651,7 +1516,7 @@
     "id": "a31c17ef5c",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 293,
+    "line": 298,
     "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
     "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */"
    },
@@ -1659,7 +1524,7 @@
     "id": "38bc56e28c",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 294,
+    "line": 299,
     "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
     "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */"
    },
@@ -1667,7 +1532,7 @@
     "id": "c65e85967c",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 296,
+    "line": 301,
     "before": "f4_WS_CICS_RESP = 0L;",
     "after": "/* f4_WS_CICS_RESP = 0L; */"
    },
@@ -1675,7 +1540,7 @@
     "id": "da2d924270",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 297,
+    "line": 302,
     "before": "f5_WS_CICS_RESP2 = 0L;",
     "after": "/* f5_WS_CICS_RESP2 = 0L; */"
    },
@@ -1683,7 +1548,7 @@
     "id": "b99eb87c33",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 320,
+    "line": 360,
     "before": "handlers.clear();",
     "after": "/* handlers.clear(); */"
    },
@@ -1691,7 +1556,7 @@
     "id": "cce2d8712e",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 321,
+    "line": 361,
     "before": "heldKey.clear();",
     "after": "/* heldKey.clear(); */"
    },
@@ -1699,7 +1564,7 @@
     "id": "a140d4b141",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 323,
+    "line": 363,
     "before": "Cobol.move(task.transid(), f112_EIBTRNID, CS);",
     "after": "/* Cobol.move(task.transid(), f112_EIBTRNID, CS); */"
    },
@@ -1707,7 +1572,7 @@
     "id": "a032fe1a1a",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 325,
+    "line": 365,
     "before": "Cobol.store(f113_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
     "after": "/* Cobol.store(f113_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */"
    },
@@ -1715,7 +1580,7 @@
     "id": "7dce27e836",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 327,
+    "line": 367,
     "before": "Cobol.store(f111_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "/* Cobol.store(f111_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */"
    },
@@ -1723,7 +1588,7 @@
     "id": "c6800a3338",
     "op": "AOR",
     "file": "service/UpdcustService.java",
-    "line": 327,
+    "line": 367,
     "before": "Cobol.store(f111_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f111_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -1731,7 +1596,7 @@
     "id": "f6f93d0cb9",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 327,
+    "line": 367,
     "before": "Cobol.store(f111_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f111_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -1739,7 +1604,7 @@
     "id": "216ef7b4ff",
     "op": "AOR",
     "file": "service/UpdcustService.java",
-    "line": 327,
+    "line": 367,
     "before": "Cobol.store(f111_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f111_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);"
    },
@@ -1747,7 +1612,7 @@
     "id": "c9d3da7865",
     "op": "AOR",
     "file": "service/UpdcustService.java",
-    "line": 327,
+    "line": 367,
     "before": "Cobol.store(f111_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
     "after": "Cobol.store(f111_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);"
    },
@@ -1755,7 +1620,7 @@
     "id": "08d8ac55d8",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 328,
+    "line": 368,
     "before": "Cobol.store(f110_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "/* Cobol.store(f110_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */"
    },
@@ -1763,7 +1628,7 @@
     "id": "3240fa1cb2",
     "op": "AOR",
     "file": "service/UpdcustService.java",
-    "line": 328,
+    "line": 368,
     "before": "Cobol.store(f110_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f110_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -1771,7 +1636,7 @@
     "id": "acdff9f61a",
     "op": "AOR",
     "file": "service/UpdcustService.java",
-    "line": 328,
+    "line": 368,
     "before": "Cobol.store(f110_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f110_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);"
    },
@@ -1779,7 +1644,7 @@
     "id": "5481f8911f",
     "op": "AOR",
     "file": "service/UpdcustService.java",
-    "line": 328,
+    "line": 368,
     "before": "Cobol.store(f110_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f110_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);"
    },
@@ -1787,7 +1652,7 @@
     "id": "7a378c72e0",
     "op": "AOR",
     "file": "service/UpdcustService.java",
-    "line": 328,
+    "line": 368,
     "before": "Cobol.store(f110_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
     "after": "Cobol.store(f110_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);"
    },
@@ -1795,7 +1660,7 @@
     "id": "1f225388ce",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 329,
+    "line": 369,
     "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
     "after": "switch (task.aid() != null ? \"\" : task.aid()) {"
    },
@@ -1803,7 +1668,7 @@
     "id": "a1a8c58a85",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 333,
+    "line": 373,
     "before": "int calen = 0;",
     "after": "int calen = 1;"
    },
@@ -1811,7 +1676,7 @@
     "id": "d021d88ac5",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 337,
+    "line": 377,
     "before": "calen = DetCics.eibCalen(task, 261);",
     "after": "calen = DetCics.eibCalen(task, 262);"
    },
@@ -1819,7 +1684,7 @@
     "id": "53e201dfa1",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 339,
+    "line": 379,
     "before": "s_DFHCOMMAREA.beyond = null;",
     "after": "/* s_DFHCOMMAREA.beyond = null; */"
    },
@@ -1827,7 +1692,7 @@
     "id": "5746127477",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 353,
+    "line": 393,
     "before": "if (task.exactCommarea() && calen < s_DFHCOMMAREA.bytes.length) {",
     "after": "if (task.exactCommarea() && calen <= s_DFHCOMMAREA.bytes.length) {"
    },
@@ -1835,7 +1700,7 @@
     "id": "70107c023c",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 360,
+    "line": 400,
     "before": "Cobol.store(f117_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
     "after": "/* Cobol.store(f117_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */"
    },
@@ -1843,7 +1708,7 @@
     "id": "0b95c48c75",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 363,
+    "line": 403,
     "before": "perform(0, 11);",
     "after": "perform(1, 11);"
    },
@@ -1851,7 +1716,7 @@
     "id": "89d1347dd6",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 363,
+    "line": 403,
     "before": "perform(0, 11);",
     "after": "perform(0, 12);"
    },
@@ -1859,7 +1724,7 @@
     "id": "73839dd61d",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 371,
+    "line": 411,
     "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
     "after": "throw new DetCics.PastFrom(\"XOMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");"
    },
@@ -1867,7 +1732,7 @@
     "id": "81b96b2bc7",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 371,
+    "line": 411,
     "before": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \" bytes): not modelled\");",
     "after": "throw new DetCics.PastFrom(\"COMMAREA past EIBCALEN (\" + calen + \"Xbytes): not modelled\");"
    },
@@ -1875,7 +1740,7 @@
     "id": "913a850a4e",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 382,
+    "line": 422,
     "before": "Cobol.swapTruncBinary(truncBefore);",
     "after": "/* Cobol.swapTruncBinary(truncBefore); */"
    },
@@ -1883,7 +1748,7 @@
     "id": "8c99a3120f",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 383,
+    "line": 423,
     "before": "Cobol.swapNumprocPfd(pfdBefore);",
     "after": "/* Cobol.swapNumprocPfd(pfdBefore); */"
    },
@@ -1891,7 +1756,7 @@
     "id": "1227f631aa",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 416,
+    "line": 456,
     "before": "super(null, null, false, false);",
     "after": "/* super(null, null, false, false); */"
    },
@@ -1899,7 +1764,7 @@
     "id": "bdf21b6c87",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 443,
+    "line": 483,
     "before": "private int[] performThru = new int[64];",
     "after": "private int[] performThru = new int[65];"
    },
@@ -1907,7 +1772,7 @@
     "id": "c10e21c88f",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 452,
+    "line": 492,
     "before": "super(null, null, false, false);",
     "after": "/* super(null, null, false, false); */"
    },
@@ -1915,7 +1780,7 @@
     "id": "4f50e6e9b0",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 463,
+    "line": 503,
     "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
     "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */"
    },
@@ -1923,7 +1788,7 @@
     "id": "ff711c7fde",
     "op": "AOR",
     "file": "service/UpdcustService.java",
-    "line": 463,
+    "line": 503,
     "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
     "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);"
    },
@@ -1931,7 +1796,7 @@
     "id": "229e6e08ff",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 463,
+    "line": 503,
     "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
     "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);"
    },
@@ -1939,7 +1804,7 @@
     "id": "648e6c8d2c",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 470,
+    "line": 510,
     "before": "boolean jumped = (next & GOTO) != 0;",
     "after": "boolean jumped = (next & GOTO) == 0;"
    },
@@ -1947,7 +1812,7 @@
     "id": "2fd6b2cbf5",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 470,
+    "line": 510,
     "before": "boolean jumped = (next & GOTO) != 0;",
     "after": "boolean jumped = (next & GOTO) != 1;"
    },
@@ -1955,7 +1820,7 @@
     "id": "c24a3582de",
     "op": "NEG",
     "file": "service/UpdcustService.java",
-    "line": 472,
+    "line": 512,
     "before": "if (!jumped) {",
     "after": "if (!(!jumped)) {"
    },
@@ -1963,7 +1828,7 @@
     "id": "6a6292ebf0",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 474,
+    "line": 514,
     "before": "return;",
     "after": "/* return; */"
    },
@@ -1971,7 +1836,7 @@
     "id": "ca2d28adfe",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 476,
+    "line": 516,
     "before": "for (int d = mine - 1; d >= 0; d--) {",
     "after": "for (int d = mine - 2; d >= 0; d--) {"
    },
@@ -1979,7 +1844,7 @@
     "id": "b8e638aeb1",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 476,
+    "line": 516,
     "before": "for (int d = mine - 1; d >= 0; d--) {",
     "after": "for (int d = mine - 1; d > 0; d--) {"
    },
@@ -1987,7 +1852,7 @@
     "id": "8aefc42425",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 476,
+    "line": 516,
     "before": "for (int d = mine - 1; d >= 0; d--) {",
     "after": "for (int d = mine - 1; d >= 1; d--) {"
    },
@@ -1995,7 +1860,7 @@
     "id": "fa738252ae",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 482,
+    "line": 522,
     "before": "if (next >= 12) {",
     "after": "if (next > 12) {"
    },
@@ -2003,7 +1868,7 @@
     "id": "b77bc289ea",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 482,
+    "line": 522,
     "before": "if (next >= 12) {",
     "after": "if (next >= 13) {"
    },
@@ -2011,7 +1876,7 @@
     "id": "d241d642aa",
     "op": "NEG",
     "file": "service/UpdcustService.java",
-    "line": 488,
+    "line": 528,
     "before": "if (e.depth != mine) {",
     "after": "if (!(e.depth != mine)) {"
    },
@@ -2019,7 +1884,7 @@
     "id": "e5bea68d17",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 488,
+    "line": 528,
     "before": "if (e.depth != mine) {",
     "after": "if (e.depth == mine) {"
    },
@@ -2027,7 +1892,7 @@
     "id": "9f4b043fdb",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 492,
+    "line": 532,
     "before": "performDepth = mine;",
     "after": "/* performDepth = mine; */"
    },
@@ -2035,7 +1900,7 @@
     "id": "c700b368f9",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 509,
+    "line": 549,
     "before": "case 11: return p11();",
     "after": "case 12: return p11();"
    },
@@ -2043,7 +1908,7 @@
     "id": "3883412f3c",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 510,
+    "line": 550,
     "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
     "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);"
    },
@@ -2051,111 +1916,15 @@
     "id": "7648932a9c",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 526,
+    "line": 566,
     "before": "Cobol.moveFigurative(Figurative.SPACES, f67_WS_UNSTR_TITLE, CS);",
     "after": "/* Cobol.moveFigurative(Figurative.SPACES, f67_WS_UNSTR_TITLE, CS); */"
-   },
-   {
-    "id": "66390a3c00",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 530,
-    "before": "Cobol.move(\" \", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
-   },
-   {
-    "id": "50fc280356",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 534,
-    "before": "Cobol.move(\"Y\", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
-   },
-   {
-    "id": "2b08d401bc",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 537,
-    "before": "Cobol.move(\"Y\", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
-   },
-   {
-    "id": "1cc78facdb",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 540,
-    "before": "Cobol.move(\"Y\", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
-   },
-   {
-    "id": "331d6b26f4",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 543,
-    "before": "Cobol.move(\"Y\", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
-   },
-   {
-    "id": "de231a66eb",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 546,
-    "before": "Cobol.move(\"Y\", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
-   },
-   {
-    "id": "d394f055a1",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 549,
-    "before": "Cobol.move(\"Y\", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
-   },
-   {
-    "id": "e0841a89fb",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 552,
-    "before": "Cobol.move(\"Y\", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
-   },
-   {
-    "id": "55f64a97d3",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 555,
-    "before": "Cobol.move(\"Y\", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
-   },
-   {
-    "id": "4815c4d8d4",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 558,
-    "before": "Cobol.move(\"Y\", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
-   },
-   {
-    "id": "8fe75f86ea",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 561,
-    "before": "Cobol.move(\"Y\", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
-   },
-   {
-    "id": "331d2ebda5",
-    "op": "LIT",
-    "file": "service/UpdcustService.java",
-    "line": 564,
-    "before": "Cobol.move(\"Y\", f68_WS_TITLE_VALID, CS);",
-    "after": "Cobol.move(\"X\", f68_WS_TITLE_VALID, CS);"
    },
    {
     "id": "5157824cd9",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 579,
+    "line": 619,
     "before": "perform(3, 5);",
     "after": "perform(4, 5);"
    },
@@ -2163,7 +1932,7 @@
     "id": "328beca778",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 579,
+    "line": 619,
     "before": "perform(3, 5);",
     "after": "perform(3, 6);"
    },
@@ -2171,7 +1940,7 @@
     "id": "7043de4349",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 581,
+    "line": 621,
     "before": "perform(6, 8);",
     "after": "perform(7, 8);"
    },
@@ -2179,7 +1948,7 @@
     "id": "6a0606e68d",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 581,
+    "line": 621,
     "before": "perform(6, 8);",
     "after": "perform(6, 9);"
    },
@@ -2187,7 +1956,7 @@
     "id": "e8c36991b6",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 582,
+    "line": 622,
     "before": "return 2;",
     "after": "return 3;"
    },
@@ -2195,7 +1964,7 @@
     "id": "5dc1e8bfa4",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 588,
+    "line": 628,
     "before": "return 3;",
     "after": "return 4;"
    },
@@ -2203,7 +1972,7 @@
     "id": "6ab15409f9",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 606,
+    "line": 646,
     "before": "heldKey.put(\"CUSTOMER\".stripTrailing(), rec2);",
     "after": "heldKey.put(\"XUSTOMER\".stripTrailing(), rec2);"
    },
@@ -2211,7 +1980,7 @@
     "id": "2be1001470",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 608,
+    "line": 648,
     "before": "Cobol.store(f138_EIBRESP, BigDecimal.valueOf(read1.resp()), false, CS);",
     "after": "/* Cobol.store(f138_EIBRESP, BigDecimal.valueOf(read1.resp()), false, CS); */"
    },
@@ -2219,7 +1988,7 @@
     "id": "516c92fd78",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 609,
+    "line": 649,
     "before": "Cobol.store(f139_EIBRESP2, BigDecimal.valueOf(read1.resp2()), false, CS);",
     "after": "/* Cobol.store(f139_EIBRESP2, BigDecimal.valueOf(read1.resp2()), false, CS); */"
    },
@@ -2227,7 +1996,7 @@
     "id": "1982891bba",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 610,
+    "line": 650,
     "before": "f4_WS_CICS_RESP = Cobol.binary(BigDecimal.valueOf(read1.resp()), 8, true, false, CS);",
     "after": "f4_WS_CICS_RESP = Cobol.binary(BigDecimal.valueOf(read1.resp()), 9, true, false, CS);"
    },
@@ -2235,7 +2004,7 @@
     "id": "07f09c2c01",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 611,
+    "line": 651,
     "before": "f5_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(read1.resp2()), 8, true, false, CS);",
     "after": "/* f5_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(read1.resp2()), 8, true, false, CS); */"
    },
@@ -2243,7 +2012,7 @@
     "id": "1522319260",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 611,
+    "line": 651,
     "before": "f5_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(read1.resp2()), 8, true, false, CS);",
     "after": "f5_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(read1.resp2()), 9, true, false, CS);"
    },
@@ -2251,7 +2020,7 @@
     "id": "5ffbc6b3dd",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 625,
+    "line": 665,
     "before": "if (true) return GOTO | 5;",
     "after": "if (true) return GOTO | 6;"
    },
@@ -2259,7 +2028,7 @@
     "id": "89e8bebbec",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 634,
+    "line": 674,
     "before": "if (true) return GOTO | 5;",
     "after": "if (true) return GOTO | 6;"
    },
@@ -2267,7 +2036,7 @@
     "id": "cce28ddfa4",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 637,
+    "line": 677,
     "before": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) != 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {"
    },
@@ -2275,7 +2044,7 @@
     "id": "956a45bfc2",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 637,
+    "line": 677,
     "before": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 1) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {"
    },
@@ -2283,7 +2052,7 @@
     "id": "69ac7128b2",
     "op": "COR",
     "file": "service/UpdcustService.java",
-    "line": 637,
+    "line": 677,
     "before": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) && !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {"
    },
@@ -2291,7 +2060,7 @@
     "id": "35e100ef52",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 637,
+    "line": 677,
     "before": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(2, Integer.valueOf(1)), \" \", CS) == 0)))) {"
    },
@@ -2299,7 +2068,7 @@
     "id": "3e822578d0",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 637,
+    "line": 677,
     "before": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(2)), \" \", CS) == 0)))) {"
    },
@@ -2307,7 +2076,7 @@
     "id": "1b8c2f7246",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 637,
+    "line": 677,
     "before": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \"X\", CS) == 0)))) {"
    },
@@ -2315,7 +2084,7 @@
     "id": "34e564d831",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 637,
+    "line": 677,
     "before": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) != 0)))) {"
    },
@@ -2323,7 +2092,7 @@
     "id": "28a1dbfa19",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 637,
+    "line": 677,
     "before": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0 || Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 1)))) {"
    },
@@ -2331,7 +2100,7 @@
     "id": "c95a9e513d",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 642,
+    "line": 682,
     "before": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) != 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {"
    },
@@ -2339,7 +2108,7 @@
     "id": "67a9821d9a",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 642,
+    "line": 682,
     "before": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 1) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {"
    },
@@ -2347,7 +2116,7 @@
     "id": "50853b2dba",
     "op": "COR",
     "file": "service/UpdcustService.java",
-    "line": 642,
+    "line": 682,
     "before": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) && !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {"
    },
@@ -2355,7 +2124,7 @@
     "id": "c30c720146",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 642,
+    "line": 682,
     "before": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(2, Integer.valueOf(1)), \" \", CS) == 0)))) {"
    },
@@ -2363,7 +2132,7 @@
     "id": "32a372634c",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 642,
+    "line": 682,
     "before": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(2)), \" \", CS) == 0)))) {"
    },
@@ -2371,7 +2140,7 @@
     "id": "bb410fb112",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 642,
+    "line": 682,
     "before": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \"X\", CS) == 0)))) {"
    },
@@ -2379,7 +2148,7 @@
     "id": "3a3064619d",
     "op": "ROR",
     "file": "service/UpdcustService.java",
-    "line": 642,
+    "line": 682,
     "before": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) != 0)))) {"
    },
@@ -2387,7 +2156,7 @@
     "id": "d39b99ce4a",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 642,
+    "line": 682,
     "before": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 0)))) {",
     "after": "if (((Cobol.compareFigurative(f95_COMM_ADDR, Figurative.SPACES, CS) == 0 || Cobol.compare(f95_COMM_ADDR.ref(1, Integer.valueOf(1)), \" \", CS) == 0) && (!(Cobol.compareFigurative(f94_COMM_NAME, Figurative.SPACES, CS) == 0) || !(Cobol.compare(f94_COMM_NAME.ref(1, Integer.valueOf(1)), \" \", CS) == 1)))) {"
    },
@@ -2395,7 +2164,7 @@
     "id": "bf5e7cbabf",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 654,
+    "line": 694,
     "before": "BigDecimal v3 = BigDecimal.valueOf(259);",
     "after": "BigDecimal v3 = BigDecimal.valueOf(260);"
    },
@@ -2403,7 +2172,7 @@
     "id": "a3d29edbe6",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 658,
+    "line": 698,
     "before": "Cobol.store(f138_EIBRESP, BigDecimal.valueOf(resp4), false, CS);",
     "after": "/* Cobol.store(f138_EIBRESP, BigDecimal.valueOf(resp4), false, CS); */"
    },
@@ -2411,7 +2180,7 @@
     "id": "53d5fd97ef",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 659,
+    "line": 699,
     "before": "Cobol.store(f139_EIBRESP2, BigDecimal.valueOf(task.resp2()), false, CS);",
     "after": "/* Cobol.store(f139_EIBRESP2, BigDecimal.valueOf(task.resp2()), false, CS); */"
    },
@@ -2419,7 +2188,7 @@
     "id": "28f311806f",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 660,
+    "line": 700,
     "before": "f4_WS_CICS_RESP = Cobol.binary(BigDecimal.valueOf(resp4), 8, true, false, CS);",
     "after": "f4_WS_CICS_RESP = Cobol.binary(BigDecimal.valueOf(resp4), 9, true, false, CS);"
    },
@@ -2427,7 +2196,7 @@
     "id": "b3b90f8e43",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 661,
+    "line": 701,
     "before": "f5_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 8, true, false, CS);",
     "after": "/* f5_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 8, true, false, CS); */"
    },
@@ -2435,7 +2204,7 @@
     "id": "1f90b0edef",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 661,
+    "line": 701,
     "before": "f5_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 8, true, false, CS);",
     "after": "f5_WS_CICS_RESP2 = Cobol.binary(BigDecimal.valueOf(task.resp2()), 9, true, false, CS);"
    },
@@ -2443,7 +2212,7 @@
     "id": "9b5e28b05b",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 669,
+    "line": 709,
     "before": "if (true) return GOTO | 5;",
     "after": "if (true) return GOTO | 6;"
    },
@@ -2451,7 +2220,7 @@
     "id": "33b17d07ac",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 674,
+    "line": 714,
     "before": "Cobol.move(f16_CUSTOMER_SORTCODE, f92_COMM_SCODE, CS);",
     "after": "/* Cobol.move(f16_CUSTOMER_SORTCODE, f92_COMM_SCODE, CS); */"
    },
@@ -2459,7 +2228,7 @@
     "id": "ab6f13f763",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 676,
+    "line": 716,
     "before": "Cobol.move(f17_CUSTOMER_NUMBER, f93_COMM_CUSTNO, CS);",
     "after": "/* Cobol.move(f17_CUSTOMER_NUMBER, f93_COMM_CUSTNO, CS); */"
    },
@@ -2467,7 +2236,7 @@
     "id": "804f296a47",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 689,
+    "line": 729,
     "before": "return 5;",
     "after": "return 6;"
    },
@@ -2475,7 +2244,7 @@
     "id": "9e054ec8cc",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 695,
+    "line": 735,
     "before": "return 6;",
     "after": "return 7;"
    },
@@ -2483,7 +2252,7 @@
     "id": "77cd87caaa",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 708,
+    "line": 748,
     "before": "task.returnTransid(null, null);",
     "after": "/* task.returnTransid(null, null); */"
    },
@@ -2491,7 +2260,7 @@
     "id": "6cceb575b0",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 710,
+    "line": 750,
     "before": "return 8;",
     "after": "return 9;"
    },
@@ -2499,7 +2268,7 @@
     "id": "97c33a4fa2",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 716,
+    "line": 756,
     "before": "return 9;",
     "after": "return 10;"
    },
@@ -2507,7 +2276,7 @@
     "id": "7de587e107",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 722,
+    "line": 762,
     "before": "return 10;",
     "after": "return 11;"
    },
@@ -2515,7 +2284,7 @@
     "id": "3e27ea5517",
     "op": "DEL",
     "file": "service/UpdcustService.java",
-    "line": 728,
+    "line": 768,
     "before": "Cobol.store(f37_WS_U_TIME, BigDecimal.valueOf(task.asktime()), false, CS);",
     "after": "/* Cobol.store(f37_WS_U_TIME, BigDecimal.valueOf(task.asktime()), false, CS); */"
    },
@@ -2523,7 +2292,7 @@
     "id": "6031b747bd",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 730,
+    "line": 770,
     "before": "Cobol.move(CicsTask.formatDate(Cobol.num(f37_WS_U_TIME, CS).longValue(), \"DDMMYYYY\", \"/\"), f38_WS_ORIG_DATE, CS);",
     "after": "Cobol.move(CicsTask.formatDate(Cobol.num(f37_WS_U_TIME, CS).longValue(), \"XDMMYYYY\", \"/\"), f38_WS_ORIG_DATE, CS);"
    },
@@ -2531,7 +2300,7 @@
     "id": "d87309660e",
     "op": "LIT",
     "file": "service/UpdcustService.java",
-    "line": 730,
+    "line": 770,
     "before": "Cobol.move(CicsTask.formatDate(Cobol.num(f37_WS_U_TIME, CS).longValue(), \"DDMMYYYY\", \"/\"), f38_WS_ORIG_DATE, CS);",
     "after": "Cobol.move(CicsTask.formatDate(Cobol.num(f37_WS_U_TIME, CS).longValue(), \"DDMMYYYY\", \"X\"), f38_WS_ORIG_DATE, CS);"
    },
@@ -2539,7 +2308,7 @@
     "id": "447c2a6b7c",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 732,
+    "line": 772,
     "before": "return 11;",
     "after": "return 12;"
    },
@@ -2547,24 +2316,312 @@
     "id": "4863f73091",
     "op": "CON",
     "file": "service/UpdcustService.java",
-    "line": 738,
+    "line": 778,
     "before": "return 12;",
     "after": "return 13;"
+   },
+   {
+    "id": "00ffde24ef",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 598,
+    "before": "f68_WS_TITLE_VALID = \"Y\";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "08ba708bba",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 316,
+    "before": "f57_WS_CUSTOMER_RANGE_MIDDLE = \" \";",
+    "after": "f57_WS_CUSTOMER_RANGE_MIDDLE = \"X\";"
+   },
+   {
+    "id": "0c3d7172de",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 320,
+    "before": "f62_WS_SORT_DIV3 = \"  \";",
+    "after": "f62_WS_SORT_DIV3 = \"X \";"
+   },
+   {
+    "id": "0c83a6125e",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 318,
+    "before": "f60_WS_SORT_DIV1 = \"  \";",
+    "after": "f60_WS_SORT_DIV1 = \"X \";"
+   },
+   {
+    "id": "0ea4b22473",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 570,
+    "before": "f68_WS_TITLE_VALID = \" \";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "1562d2082a",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 325,
+    "before": "f75_WS_ABEND_PGM = \"ABNDPROC\";",
+    "after": "f75_WS_ABEND_PGM = \"XBNDPROC\";"
+   },
+   {
+    "id": "221147f2f4",
+    "op": "DEL",
+    "file": "service/UpdcustService.java",
+    "line": 308,
+    "before": "f36_WS_CUST_REC_LEN = 0L;",
+    "after": "/* f36_WS_CUST_REC_LEN = 0L; */"
+   },
+   {
+    "id": "2dd7208505",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 330,
+    "before": "f82_ABND_DATE = \"          \";",
+    "after": "f82_ABND_DATE = \"X         \";"
+   },
+   {
+    "id": "37448789fc",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 324,
+    "before": "f68_WS_TITLE_VALID = \" \";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "44a1507b64",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 329,
+    "before": "f81_ABND_TRANID = \"    \";",
+    "after": "f81_ABND_TRANID = \"X   \";"
+   },
+   {
+    "id": "4650e13c8a",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 315,
+    "before": "f56_WS_CUSTOMER_RANGE_TOP = \" \";",
+    "after": "f56_WS_CUSTOMER_RANGE_TOP = \"X\";"
+   },
+   {
+    "id": "46b1e59d19",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 310,
+    "before": "f48_WS_ORIG_DATE_MM_X = \"  \";",
+    "after": "f48_WS_ORIG_DATE_MM_X = \"X \";"
+   },
+   {
+    "id": "470ee8a44d",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 333,
+    "before": "f85_ABND_PROGRAM = \"        \";",
+    "after": "f85_ABND_PROGRAM = \"X       \";"
+   },
+   {
+    "id": "4c7b6cc862",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 312,
+    "before": "f51_REJ_REASON = \"  \";",
+    "after": "f51_REJ_REASON = \"X \";"
+   },
+   {
+    "id": "5b4d37fffb",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 592,
+    "before": "f68_WS_TITLE_VALID = \"Y\";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "602b8bed4f",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 43,
+    "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+    "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
+   },
+   {
+    "id": "60d76851a3",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 604,
+    "before": "f68_WS_TITLE_VALID = \"Y\";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "61aa284e20",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 601,
+    "before": "f68_WS_TITLE_VALID = \"Y\";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "724010d315",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 328,
+    "before": "f80_ABND_APPLID = \"        \";",
+    "after": "f80_ABND_APPLID = \"X       \";"
+   },
+   {
+    "id": "7af9b3b11f",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 577,
+    "before": "f68_WS_TITLE_VALID = \"Y\";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "7da778478b",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 331,
+    "before": "f83_ABND_TIME = \"        \";",
+    "after": "f83_ABND_TIME = \"X       \";"
+   },
+   {
+    "id": "857ca81d15",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 574,
+    "before": "f68_WS_TITLE_VALID = \"Y\";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "9327c77f00",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 595,
+    "before": "f68_WS_TITLE_VALID = \"Y\";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "9948c6932d",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 583,
+    "before": "f68_WS_TITLE_VALID = \"Y\";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "a68a4b0a59",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 317,
+    "before": "f58_WS_CUSTOMER_RANGE_BOTTOM = \" \";",
+    "after": "f58_WS_CUSTOMER_RANGE_BOTTOM = \"X\";"
+   },
+   {
+    "id": "abb8de2433",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 319,
+    "before": "f61_WS_SORT_DIV2 = \"  \";",
+    "after": "f61_WS_SORT_DIV2 = \"X \";"
+   },
+   {
+    "id": "af6713cddb",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 586,
+    "before": "f68_WS_TITLE_VALID = \"Y\";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "afd584ffaa",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 589,
+    "before": "f68_WS_TITLE_VALID = \"Y\";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "c08cd69885",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 313,
+    "before": "f53_WS_TEST_KEY = \"    \";",
+    "after": "f53_WS_TEST_KEY = \"X   \";"
+   },
+   {
+    "id": "c9065c22b8",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 580,
+    "before": "f68_WS_TITLE_VALID = \"Y\";",
+    "after": "f68_WS_TITLE_VALID = \"X\";"
+   },
+   {
+    "id": "ca95206fb1",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 337,
+    "before": "f89_ABND_FREEFORM = \"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \";",
+    "after": "f89_ABND_FREEFORM = \"X                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       \";"
+   },
+   {
+    "id": "ced06e2dfb",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 311,
+    "before": "f50_WS_ORIG_DATE_YYYY_X = \"    \";",
+    "after": "f50_WS_ORIG_DATE_YYYY_X = \"X   \";"
+   },
+   {
+    "id": "d70997ea24",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 332,
+    "before": "f84_ABND_CODE = \"    \";",
+    "after": "f84_ABND_CODE = \"X   \";"
+   },
+   {
+    "id": "dbd8a3ed4a",
+    "op": "CON",
+    "file": "service/UpdcustService.java",
+    "line": 695,
+    "before": "f36_WS_CUST_REC_LEN = Cobol.binary(v3, 4, true, false, CS);",
+    "after": "f36_WS_CUST_REC_LEN = Cobol.binary(v3, 5, true, false, CS);"
+   },
+   {
+    "id": "e3d4e7077f",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 309,
+    "before": "f46_WS_ORIG_DATE_DD_X = \"  \";",
+    "after": "f46_WS_ORIG_DATE_DD_X = \"X \";"
+   },
+   {
+    "id": "fd4d784716",
+    "op": "LIT",
+    "file": "service/UpdcustService.java",
+    "line": 323,
+    "before": "f66_STORM_DRAIN_CONDITION = \"                    \";",
+    "after": "f66_STORM_DRAIN_CONDITION = \"X                   \";"
    }
   ],
   "inputs": {
-   "port": "9a854d59fe151f07fbaabd09b91f2c8ad0100e54a1ded8ce4599b386d1b5d10a",
-   "runtime": "c2c122e4ab524dc5f4ff375c44e60e99381437734213650f3f6d401d15567471",
-   "generator": "2e8e6bace9689d9feb7ccc0aa3d7b62f1e133ad217a0aa597dcfa43c679a5c14",
+   "port": "9c8c4904a73a4706e72993ea3f7ec7538bf11f7738927a75345d8fe7cb0ad8a8",
+   "runtime": "7fcfd8c7c305ba004834e83ec94532651d81b51f086d3cc162e4ca57330e70e9",
+   "generator": "f7a13883301027f1181a0c5e0d8a841a8cc2b811be80db0e5873e1d38c78b09b",
    "case": "cc1848d6aca55bbd7a446e194b4d85a52f631f32190f8671bb9f90c38617d4e5",
    "corpus": "7a4c86e6d6688f1516ec00cbd81941457457c861bf900e2b3a7f269c6bf9058b",
-   "harness": "b9303020807a5fe63b7061cb71be339a80f052fc0e9820888342c66290b3fb67",
+   "harness": "699aa3d851d013cbaee839f7accced4e57fe92bdc435399259cc15b6c01c1f84",
    "oracle": "9ccd5af218806507e868fae60e8654811b7e79466c5fcf6162985fc315f4f333",
    "survivors": "e237be6ca0b73312ac97d565a88749022d128340cfaa14640dcc30e3a0f1610c"
   },
   "components": {
    "generator": {
-    "generator:core": "083ece227719629e6a215f98ab3387b37920fcf5301b668a053b1fdfda249f16",
+    "generator:core": "6faf41e37cad552ce3e909276b27ac9f142994d43ade2f7f49aad75ff68d498f",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/cics": "3edf20de88fad0599e488086c0de3795e8eead15a834a98fa8e9f5eebfb4ffb4",
     "generator:det/cics_common": "a55f2a400f77af7e41d97b0762e788cb6a13210846920e8b2b0a0bba0dd19fd7",
@@ -2584,13 +2641,13 @@
     "generator:det/expr": "f320b0c2861f0738776e006d5beb65200abfa641f76b07d029475749dae4ee50",
     "generator:det/hfp": "d7d641dafd602da31535a68f7f219c201a8d867cb7a1fec1c879be38e9ff86b7",
     "generator:det/hlasm": "c7117c636ab25d2ccb7b4e2d7f23766ddacb9c9f7600c2fd6d894a49a60f4748",
-    "generator:det/layout": "df5eb9282474c285598602f753469270b4dccf210fb020532c88f093ecf082de",
+    "generator:det/layout": "aefca6727bf7d9daac0c10dd1e5dfee3c846ca66fa938505965be8043a7d1ec0",
     "generator:det/replace": "63b00b343ede85ea6ee431a521c5094d52bf03a347cd30bd56d30d821f0bae9c",
     "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
    },
    "harness": {
-    "harness:cics": "6e9326ed562728b2227d358a72c51be21220b6b1170baa1ee566a90eb5f0afce",
-    "harness:core": "56a028fe751911858148f0869c35b1a1a611b0978796463425d3799260f52cf2"
+    "harness:cics": "c7a70ce9e71f7a18968cbd5c2a37b9159271df4f4ca5f3187457660ba514f85e",
+    "harness:core": "46fd34b777436b58ee92ae3accc71d6ac1e71a50a17e2ec66b1f546e6d31c8dd"
    },
    "oracle": {
     "oracle:cics-stub": "6f1a626b8bba7b49a83d6d0bccba000cef8e05e624f2bd4e25eab8bcb64f70d2",
@@ -2598,11 +2655,11 @@
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
   },
-  "every": "0031995c59 003eae5f74 00debaab81 01566f08d7 01b83bb88d 01cfe3a77c 0222f05c68 0251710cd7 02695f0295 0319d69e16 03258ba51f 040f172576 046c72a18b 04798328a7 04e9439b3c 05d451a194 05eed96933 061353963d 0696297b79 075012507b 07afde35a3 07f09c2c01 085b29c209 087b5c130b 08d8ac55d8 08f98ae229 0931fcce36 0abe4cb22f 0b15215284 0b5402cf1d 0b95c48c75 0c511879b8 0c5fb7030f 0c72794466 0cd0d9dd9e 0db24f23b1 0df6a254dc 0e13d99227 0e4d7d1e73 0e8e1d9ea3 0ec29a9c03 0f2d9227c9 0f61523d52 0f8606b419 100f9e8592 1020e555c8 11407fbf98 1221c2e5d6 1227f631aa 12780d34b3 12f7ac814b 13592f4993 14cafe09a1 14dd70ddd4 1522319260 15421ea9fa 15b3828983 16d8aca0f4 16df1ba026 1759718b5b 1789ea507f 17a78b908f 17e6aa77c9 17eab1250a 1847592bc0 188a4dbc52 190ec40418 19618816eb 1982891bba 19b0a808fa 1a00994a26 1a1b3cb4fc 1a4c656d64 1a50e4302e 1abdb073c7 1aeed515b6 1b34f0de8a 1b788bf5a8 1b8c2f7246 1cc78facdb 1db9568f00 1dfe570f3e 1e7c1b3623 1e9c20d892 1ee8215d71 1f225388ce 1f4a585b82 1f63a8471b 1f6946d336 1f90b0edef 1fbe6f2414 206861e2cc 20814b0ea6 20c4a40c52 216ef7b4ff 219d36e0af 21e546575f 2203e6f612 220751533c 2239909ce2 229e6e08ff 22b8343144 2361ff9a05 238e1b3cc6 23b4a808e1 23bbcfdc48 23f3758c85 2403d886cf 245913768d 24e696dcc0 24ec7fdefb 2570b3c873 26680dc1ce 269a36cfa1 26d678d188 27ad9f95a0 28a1dbfa19 28f311806f 29d45490bb 29e0ef2533 29e55f41d9 2ac06b95be 2b08d401bc 2bc295f55d 2be1001470 2be5cc3c50 2c858f4b89 2cae779392 2cb8adfeb2 2ea90bea7b 2f0c98ae43 2f1b7725e8 2fd6b2cbf5 2ff69291fe 3098cc2911 30b9115e2f 30d5a485bc 315f259cc6 31a24c61d7 31b1376b59 323c08735d 3240fa1cb2 328beca778 32991c3f85 32a372634c 331d2ebda5 331d6b26f4 3357721dbc 33b17d07ac 33e081aeb3 34512c88fc 34e564d831 35e100ef52 361d455c2b 383829ddff 383b7a7917 3883412f3c 38956161c1 3896dd63fb 38bc56e28c 39b70c38c6 3a3064619d 3ab28b687a 3b2ba5b2b7 3b95ecfad0 3c3364015f 3c4e46f3a8 3c74a8371c 3e27ea5517 3e2e846083 3e822578d0 3ee60fd1f0 3eeb3e62bf 3f3d3fb82f 3f8b5c9990 3fef1154ff 41dab20612 421aed3f30 42c6bf3554 43346555b0 438e1c4e1e 447c2a6b7c 44f1bf3648 4511bea02f 457f685da0 4636477d63 466b545878 46a5dbdc4b 46ff47ea57 4708dfca12 476ddea3a3 4815c4d8d4 48248dc99d 485e730dd6 485f979390 4863f73091 4985be3287 4997326274 49ba5d2c4e 49dc65d1a0 49e96e121a 4a1771898c 4ad39fe027 4ae1cbd6af 4ae42212e0 4af24fcbc9 4b7a35ff78 4baca97577 4bce43ff75 4c17e0a802 4d41faa551 4d56974f45 4dd7a92174 4f50e6e9b0 4f5f78b493 50853b2dba 50903b7619 50fc280356 5157824cd9 515b578cbe 5162e79f27 516c92fd78 517a30a6f2 51a770983e 52399223de 52d309ce70 52e35e7776 531e4a8f8f 5374152a26 53a94c82a7 53c6888b58 53d5fd97ef 53e201dfa1 53f37c4931 54608b33d4 5481f8911f 549cf0fc89 54b1990ea5 55f64a97d3 5603a7c49e 56bd886a53 56c8697169 56f12f84f2 5746127477 578c9951b4 579c46b059 57b252cfb0 57d9151547 5846c830f5 5963a1a006 5967a47114 59d718a2eb 5a05959a3a 5ac25d8c0b 5ad92934d5 5aebb3a57b 5b2cce6011 5cd52c4381 5d20f05402 5d3965b1b0 5dc1e8bfa4 5e68094f6f 5e75ecbddf 5ed4eeaffa 5ee790e538 5f948268d1 5ffbc6b3dd 600caa9ded 6014d8b1b8 6031b747bd 60b9b306b5 610a94dd1f 61731bf2c8 621c31364f 62b7332b9c 62d787721f 62e3c9cd10 62ed276e1b 6328bcc5f2 648e6c8d2c 65dc511a48 66387e6ef4 66390a3c00 66435ede19 66f5df5923 66fc93a3e2 67a9821d9a 67d8215338 68b765ee50 68b9a2150f 68f30dc717 691ac47b0c 694c8a9ade 696e57509f 697a579ef0 69ac7128b2 6a0606e68d 6a6292ebf0 6a8cb2af25 6aadbd1183 6ab15409f9 6b1c5c02ef 6bac41f1ec 6bdb693d7f 6c280ecc05 6ccda20307 6cceb575b0 6d20c953e9 6d2ce6f694 6d3187d28b 6d4dd5e9ba 6d72b22002 6e0294b340 6ec66b6523 6f58da9d7b 6f939c3fca 6fcf6b4386 70107c023c 7043de4349 71730c9662 726ded4664 72787758a5 72c1c9cada 73434bc589 7350b0147f 73839dd61d 739639bf90 739fdccaff 73b7562a1a 74811244f2 754ec9eb69 76009d4168 76285cea2a 7630324828 7648932a9c 769e71c2c4 7712145c4e 777a3bbe8f 77cd87caaa 77ee1d7aa0 780c3981eb 784f005bf3 7860d793ff 792b7e3362 7a18dc28d5 7a2fb7d3fb 7a378c72e0 7a71631ead 7a767df6b6 7b164cd176 7b9e23b385 7c2904cd8e 7c75da45a0 7c91bbd9a4 7c9ff2a115 7ce0a7b46c 7dce27e836 7de587e107 7e0ad26e12 7feb28b6ce 7fecc4b0d3 804f296a47 81b96b2bc7 81d80764bd 822aa38b73 822edeff15 82a69ae99c 830b2c1a7d 8341054004 83e3a3be22 83ebe16b72 848b420e74 85bd372707 86c0de956e 86d0b75579 87a17cda5a 87d51b866d 8808415591 8835b2a1c0 8837de2dfc 88dc025250 89d1347dd6 89e8bebbec 89f2afe713 8a65c9e1ee 8aefc42425 8b58902574 8b80b70dcc 8bd4c0aad4 8c81bd248a 8c99a3120f 8cc4e20cb7 8d31497882 8d334bfb5d 8da46f9aa4 8dcc5f22d1 8de07e64d5 8dee574df6 8e1429f9e1 8f184553b1 8fe75f86ea 905d02937a 909a1c8461 913a850a4e 922213a1dc 923b6dea88 92efc1f116 92f91d1a16 9365b7e872 93a9a67577 93c55039cb 93fc536735 9453970b2b 956a45bfc2 95a3658451 95cc4e9254 95ef22e507 95f84ed868 960463dbc5 9751ef2a4b 977c3c6e17 977cb792ab 978717865e 97c33a4fa2 97d918b8c9 98f0750f45 992aba7f36 99c71eb57c 99f5640ef0 9a462e0e8e 9a9cd867ba 9b5e28b05b 9ba016bc9a 9ba196aa2e 9ba5980c49 9c27eac13e 9c57047f4a 9cec53df6d 9d7082ab0c 9dc81ad7c0 9e0083ffff 9e054ec8cc 9ecc7ff85d 9eda69a7f4 9f4b043fdb a032fe1a1a a03470d50a a0f656b989 a140d4b141 a1a8c58a85 a1b4c5dc28 a1d56131d4 a23ff25029 a247009bc6 a2ee928257 a31c17ef5c a33601da35 a358b49dbf a3d29edbe6 a404c5068e a427c6f930 a4f29625e3 a504facf50 a5d2d2e363 a62046f1ab a680436c1b a7900060f4 a84e95ad24 a900649921 a92734bb55 a9b00f1408 a9d6a6c638 aae2bf8b85 ab6f13f763 abf5960a01 acdff9f61a acecb73d1d ad28a8fcaf ad565119c9 ad6be86570 ad73217b00 ae10fce111 ae1fd5fa6c aecbfca88f b05c5118f4 b07ad2fee5 b1509c29ea b1cd54ad34 b303a80b8e b397e5a78b b3b90f8e43 b3be3262af b3f38205f1 b4112f1287 b48c5951fe b4fa3468db b5a7857ab9 b5e1fa1bb2 b5e2510b79 b65cc52ff0 b69df3bb11 b6bb874e9b b6beb98c8f b6f23202dc b77bc289ea b84ebc2377 b8692c460e b8e638aeb1 b97b30c01b b99eb87c33 ba038b9cbf baa0eed661 bb20130715 bb410fb112 bb67a11282 bba50a6adb bbecc0aea2 bc44ed12ea bc49185ce8 bd9e8c8526 bdf21b6c87 bdf82ed245 bdf87b3416 be4f2c5a19 bf5e7cbabf bf76ba30b2 bf7fb57188 bfa183d3bb c10e21c88f c1cac27e70 c24a3582de c30c720146 c34eb0b2c4 c399f2fb9a c3c1fdab1c c47094ac57 c4b74c9dea c52c92c038 c547c7518e c59d0a6531 c5eec89f58 c601c79693 c65e85967c c6800a3338 c6925b2649 c6f7e10fa7 c700b368f9 c790905c90 c792097617 c823deb890 c86456ea22 c87643fe3d c8a5ebd401 c91d1562f4 c954254246 c95a9e513d c9811f1b0d c9d3da7865 ca064396d0 ca2d28adfe ca81097864 cb6022cd9d cbebdd5503 cc157d27a3 cc40480ff7 cc51e92d71 ccdd1c8884 cce28ddfa4 cce2d8712e cd1b60edfc cd94110c73 cda687d52f cddc8a3b19 cde79b3d9f ce25d98566 ce5aa86e9c cf3de4a3e7 cfabd0be0f cfd134ca60 d021d88ac5 d232969cec d241d642aa d33954ee88 d394f055a1 d39b99ce4a d426d514e4 d4e3b7e875 d5b3beaa67 d5bc4add7c d5d5495300 d6e26c979a d6fdf2c7c7 d7356e4ac6 d87309660e d8b1d5a165 d8b9d13522 d8fc4bece9 da2d924270 da71bb53a5 da93db8b46 dadeea2ec0 db1a1a4bb6 db34c17895 dbe735e7ab dc3a56c36d dd0748eb31 dd3a40c3f5 de231a66eb de4cbb6f7f de82c444ed ded309cfea df502aa278 dffc3ab969 e0841a89fb e091cc90f2 e095f625c8 e0fcd33e14 e1d7179624 e22099478f e2b78e061b e30fff5da9 e3424e5e31 e3e7188460 e3ef59e89d e57e4faddd e59d610ea4 e5bea68d17 e5d6b891d4 e5e878c4a1 e61e9e0184 e6503d2514 e675278450 e6c9adb555 e77ea37f87 e78f6d7676 e81224123e e85902a0e5 e8c36991b6 e9d17a779f e9d3689b99 ea85118dc0 ec4e08f738 edbc0018e2 eea66e9418 ef1e95f144 ef68973054 ef9a00fd52 efa85b1839 efd2f4e6af f0cce8a264 f14d941155 f164ef5b5a f251f61da9 f34c8d66e9 f367587f2f f3940193b3 f5037ce106 f57c3ee83e f655ac774f f6f93d0cb9 f732b1b316 f84b079706 f90155f065 f9d123ccf4 f9de342d00 f9f547e049 fa39859d4d fa56238aa8 fa738252ae fa857219fc faa00e2634 fac25a7705 faec04f2d5 fb1515c8c9 fb27093779 fbf72dd84d fcfb8e8ee0 fd1bdd42c0 fdc5ce7de0 fe8e4670f8 feb7a03d55 fedfa26b72 ff1754ec36 ff711c7fde",
+  "every": "0031995c59 003eae5f74 00debaab81 00ffde24ef 01566f08d7 01b83bb88d 01cfe3a77c 0222f05c68 0251710cd7 02695f0295 0319d69e16 03258ba51f 03700aa901 040f172576 046c72a18b 04798328a7 04e9439b3c 05d451a194 05eed96933 061353963d 0696297b79 075012507b 07afde35a3 07f09c2c01 085b29c209 087b5c130b 08ba708bba 08d8ac55d8 0931fcce36 0abe4cb22f 0b15215284 0b5402cf1d 0b95c48c75 0c3d7172de 0c511879b8 0c5fb7030f 0c72794466 0c83a6125e 0db24f23b1 0df6a254dc 0e13d99227 0e4d7d1e73 0e8e1d9ea3 0ea4b22473 0ec29a9c03 0f2d9227c9 0f61523d52 0f8606b419 100f9e8592 1020e555c8 11407fbf98 1221c2e5d6 1227f631aa 12780d34b3 12f7ac814b 13592f4993 14cafe09a1 14dd70ddd4 1522319260 15421ea9fa 1562d2082a 15b3828983 16d8aca0f4 16df1ba026 1759718b5b 1789ea507f 17a78b908f 17e6aa77c9 17eab1250a 1847592bc0 190ec40418 19618816eb 1982891bba 19b0a808fa 1a00994a26 1a1b3cb4fc 1a50e4302e 1abdb073c7 1aeed515b6 1b34f0de8a 1b788bf5a8 1b8c2f7246 1db9568f00 1dfe570f3e 1e7c1b3623 1e9c20d892 1ee8215d71 1f225388ce 1f4a585b82 1f63a8471b 1f6946d336 1f90b0edef 1fbe6f2414 206861e2cc 20814b0ea6 20c4a40c52 216ef7b4ff 219d36e0af 21e546575f 2203e6f612 220751533c 221147f2f4 2239909ce2 229e6e08ff 2361ff9a05 238e1b3cc6 23b4a808e1 23bbcfdc48 23f3758c85 2403d886cf 245913768d 24e696dcc0 24ec7fdefb 2570b3c873 26680dc1ce 269a36cfa1 26d678d188 27ad9f95a0 28a1dbfa19 28f311806f 29d45490bb 29e0ef2533 29e55f41d9 2ac06b95be 2bc295f55d 2be1001470 2be5cc3c50 2c858f4b89 2cae779392 2cb8adfeb2 2dd7208505 2ea90bea7b 2f0c98ae43 2f1b7725e8 2fd6b2cbf5 2ff69291fe 3098cc2911 30b9115e2f 30d5a485bc 315f259cc6 31a24c61d7 31b1376b59 323c08735d 3240fa1cb2 328beca778 32991c3f85 32a372634c 3357721dbc 33b17d07ac 33b51d64aa 34512c88fc 34c5beff4b 34e564d831 35e100ef52 361d455c2b 37448789fc 383829ddff 383b7a7917 3883412f3c 38956161c1 3896dd63fb 38bc56e28c 39b70c38c6 3a3064619d 3ab28b687a 3b2ba5b2b7 3b95ecfad0 3c3364015f 3c4e46f3a8 3c74a8371c 3e27ea5517 3e2e846083 3e822578d0 3ee60fd1f0 3eeb3e62bf 3f3d3fb82f 3f8b5c9990 3fef1154ff 41dab20612 421aed3f30 42c6bf3554 43346555b0 438e1c4e1e 447c2a6b7c 44a1507b64 44f1bf3648 4511bea02f 457f685da0 4636477d63 4650e13c8a 466b545878 46a5dbdc4b 46b1e59d19 46ff47ea57 4708dfca12 470ee8a44d 476ddea3a3 48248dc99d 485e730dd6 485f979390 4863f73091 4985be3287 49ba5d2c4e 49dc65d1a0 49e96e121a 4ad39fe027 4ae1cbd6af 4ae42212e0 4af24fcbc9 4b7a35ff78 4bce43ff75 4c17e0a802 4c7b6cc862 4d56974f45 4dd7a92174 4f50e6e9b0 4f5f78b493 50853b2dba 50903b7619 5157824cd9 515b578cbe 5162e79f27 516c92fd78 517a30a6f2 51a770983e 52399223de 52adc5e414 52d309ce70 52e35e7776 531e4a8f8f 5374152a26 53a94c82a7 53c6888b58 53d5fd97ef 53e201dfa1 53f37c4931 54608b33d4 5481f8911f 549cf0fc89 54b1990ea5 5603a7c49e 56bd886a53 56c8697169 56f12f84f2 5746127477 578c9951b4 579c46b059 57b252cfb0 57d9151547 5846c830f5 5967a47114 59d718a2eb 5a05959a3a 5ac25d8c0b 5aebb3a57b 5b2cce6011 5b4d37fffb 5cd52c4381 5d20f05402 5d3965b1b0 5dc1e8bfa4 5e68094f6f 5e75ecbddf 5ed4eeaffa 5ee790e538 5f948268d1 5ffbc6b3dd 600caa9ded 6014d8b1b8 602b8bed4f 6031b747bd 60b9b306b5 60d76851a3 61731bf2c8 61aa284e20 621c31364f 62b7332b9c 62d787721f 62e3c9cd10 62ed276e1b 6328bcc5f2 648e6c8d2c 65dc511a48 66387e6ef4 66435ede19 66f5df5923 66fc93a3e2 67a9821d9a 67d8215338 68b765ee50 68b9a2150f 68f30dc717 694c8a9ade 696e57509f 697a579ef0 69ac7128b2 6a0606e68d 6a6292ebf0 6a8cb2af25 6aadbd1183 6ab15409f9 6b1c5c02ef 6bac41f1ec 6bdb693d7f 6c280ecc05 6ccda20307 6cceb575b0 6d20c953e9 6d3187d28b 6d4dd5e9ba 6d72b22002 6e0294b340 6ec66b6523 6f58da9d7b 6f939c3fca 6fcf6b4386 70107c023c 7043de4349 71730c9662 724010d315 726ded4664 72c1c9cada 730343866f 73434bc589 7350b0147f 73839dd61d 739639bf90 739fdccaff 73b7562a1a 74811244f2 754ec9eb69 76285cea2a 7630324828 7648932a9c 769e71c2c4 7712145c4e 777a3bbe8f 77c349d240 77cd87caaa 77ee1d7aa0 780c3981eb 784f005bf3 7860d793ff 792b7e3362 7a18dc28d5 7a2fb7d3fb 7a378c72e0 7a71631ead 7a767df6b6 7af9b3b11f 7b164cd176 7b9e23b385 7c2904cd8e 7c75da45a0 7c91bbd9a4 7c9ff2a115 7ce0a7b46c 7da778478b 7dce27e836 7de587e107 7e0ad26e12 7feb28b6ce 7fecc4b0d3 804f296a47 81b96b2bc7 81d80764bd 822aa38b73 822edeff15 82a69ae99c 830b2c1a7d 8341054004 83e3a3be22 83ebe16b72 848b420e74 857ca81d15 85bd372707 86c0de956e 87a17cda5a 87d51b866d 8808415591 8835b2a1c0 8837de2dfc 88dc025250 89d1347dd6 89e8bebbec 89f2afe713 8a65c9e1ee 8aefc42425 8b58902574 8b80b70dcc 8b8be44c31 8bd4c0aad4 8c81bd248a 8c99a3120f 8cc4e20cb7 8d334bfb5d 8da46f9aa4 8dcc5f22d1 8de07e64d5 8dee574df6 8e1429f9e1 8f184553b1 905d02937a 909a1c8461 913a850a4e 922213a1dc 923b6dea88 92efc1f116 92f91d1a16 9327c77f00 9365b7e872 93a9a67577 93c55039cb 93fc536735 9453970b2b 956a45bfc2 95a3658451 95ef22e507 95f84ed868 960463dbc5 977cb792ab 978717865e 97c33a4fa2 97d918b8c9 98f0750f45 992aba7f36 9948c6932d 99c71eb57c 99f5640ef0 9a462e0e8e 9a9cd867ba 9b5e28b05b 9ba016bc9a 9ba196aa2e 9ba5980c49 9c27eac13e 9c57047f4a 9cec53df6d 9d7082ab0c 9dc81ad7c0 9e0083ffff 9e054ec8cc 9ecc7ff85d 9eda69a7f4 9f4b043fdb a032fe1a1a a03470d50a a0f656b989 a140d4b141 a1a8c58a85 a1b4c5dc28 a1d56131d4 a23ff25029 a247009bc6 a2ee928257 a31c17ef5c a358b49dbf a3d29edbe6 a404c5068e a427c6f930 a43fe1ee2c a504facf50 a5d2d2e363 a5e9830b4b a680436c1b a68a4b0a59 a84e95ad24 a900649921 a92734bb55 a9b00f1408 a9d6a6c638 aae2bf8b85 ab6f13f763 abb8de2433 abf5960a01 aca5bedd53 acdff9f61a acecb73d1d ad28a8fcaf ad565119c9 ad6be86570 ad73217b00 ae10fce111 ae1fd5fa6c aecbfca88f af6713cddb afd584ffaa b05c5118f4 b07ad2fee5 b0b85df2ff b1509c29ea b1b76d0278 b1cd54ad34 b303a80b8e b397e5a78b b3b90f8e43 b3f38205f1 b4112f1287 b48c5951fe b4fa3468db b5a7857ab9 b5e2510b79 b65cc52ff0 b69df3bb11 b6bb874e9b b6beb98c8f b6f23202dc b77bc289ea b84ebc2377 b8e638aeb1 b97b30c01b b99eb87c33 ba038b9cbf baa0eed661 bb20130715 bb410fb112 bb67a11282 bbecc0aea2 bc44ed12ea bc49185ce8 bceff63d2d bd9e8c8526 bdf21b6c87 bdf82ed245 bdf87b3416 be4f2c5a19 bf5e7cbabf bf76ba30b2 bf7fb57188 bfa183d3bb c08cd69885 c10e21c88f c1cac27e70 c24a3582de c30c720146 c34eb0b2c4 c399f2fb9a c3c1fdab1c c47094ac57 c4b74c9dea c52c92c038 c547c7518e c59d0a6531 c5eec89f58 c65e85967c c6800a3338 c6925b2649 c6f7e10fa7 c700b368f9 c790905c90 c792097617 c823deb890 c87643fe3d c8a5ebd401 c9065c22b8 c91d1562f4 c954254246 c95a9e513d c9811f1b0d c9d3da7865 ca064396d0 ca2d28adfe ca81097864 ca95206fb1 cb6022cd9d cbebdd5503 cc157d27a3 cc40480ff7 cc51e92d71 ccdd1c8884 cce28ddfa4 cce2d8712e cd1b60edfc cd94110c73 cda687d52f cddc8a3b19 cde79b3d9f ce25d98566 ce5aa86e9c ced06e2dfb cf3de4a3e7 cfabd0be0f cfd134ca60 d021d88ac5 d232969cec d241d642aa d33954ee88 d39b99ce4a d426d514e4 d4e3b7e875 d55a6b752a d5b3beaa67 d5bc4add7c d6e26c979a d6fdf2c7c7 d70997ea24 d7356e4ac6 d87309660e d8b1d5a165 d8b9d13522 d8fc4bece9 da2d924270 da71bb53a5 da93db8b46 db1a1a4bb6 db34c17895 dbd8a3ed4a dbe735e7ab dc3a56c36d dcd1640581 dd0748eb31 dd3a40c3f5 de4cbb6f7f de82c444ed df502aa278 dffc3ab969 e091cc90f2 e095f625c8 e0fcd33e14 e22099478f e2b78e061b e30fff5da9 e3424e5e31 e3d4e7077f e3e7188460 e3ef59e89d e57e4faddd e59d610ea4 e5bea68d17 e5d6b891d4 e61e9e0184 e6503d2514 e675278450 e6c9adb555 e6f241c5f6 e77ea37f87 e78f6d7676 e81224123e e85902a0e5 e8c36991b6 e9d17a779f e9d3689b99 ea85118dc0 ec4e08f738 ed33cc2388 edbc0018e2 eea66e9418 ef1e95f144 ef68973054 ef9a00fd52 efa85b1839 efd2f4e6af f0cce8a264 f164ef5b5a f251f61da9 f34c8d66e9 f367587f2f f3940193b3 f5037ce106 f57c3ee83e f6f93d0cb9 f732b1b316 f84b079706 f90155f065 f9d123ccf4 f9de342d00 f9f547e049 fa39859d4d fa56238aa8 fa738252ae fa857219fc faa00e2634 fac25a7705 faec04f2d5 fb1515c8c9 fbf72dd84d fc78d4e2c5 fd1bdd42c0 fd4d784716 fdc5ce7de0 fe0330a7f5 fe8e4670f8 fedfa26b72 ff1754ec36 ff711c7fde",
   "refreshed": {
-   "from": "2026-11-20",
+   "from": "2026-12-05",
    "survivors_rerun": 0,
-   "fresh": 2,
+   "fresh": 55,
    "stale": []
   }
  }

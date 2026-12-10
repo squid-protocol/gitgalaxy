@@ -65,7 +65,7 @@ def test_a_parm_string_that_spells_a_step_is_one_step():
 
 
 def test_the_miner_registers_jcl_as_grammarless():
-    assert {"bms", "csd", "hlasm", "jcl", "pli", "rexx"} == miner.GRAMMARLESS
+    assert {"bms", "csd", "db2_sql", "hlasm", "jcl", "pli", "rexx"} == miner.GRAMMARLESS
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]
@@ -314,3 +314,89 @@ def test_bms_shapes(text, want):
 )
 def test_csd_shapes(text, want):
     assert _keys_and_lines("csd", text) == want
+
+
+@pytest.mark.parametrize(
+    "text, keys",
+    [
+        # CALL forms
+        ("CALL P1();\n", ["call:call"]),
+        ("call p1 (1, 'a');\n", ["call:call"]),
+        ("CALL P1;\n", ["call:call+no-arguments"]),
+        ("CALL S1.P1();\n", ["call:call+qualified"]),
+        ("CALL LOC1.S1.P1();\n", ["call:call+remote"]),
+        ('CALL "P1"();\n', ["call:call+delimited"]),
+        ('CALL S1."P1";\n', ["call:call+delimited+no-arguments+qualified"]),
+        ("CALL\n  P1();\n", ["call:call"]),
+        # function references
+        ("SELECT F1(C1) FROM T1;\n", ["call:function"]),
+        ('SELECT S1.F1(C1), "F2"(C1) FROM T1;\n', ["call:function+qualified", "call:function+delimited"]),
+        ("SELECT LOC1.S1.F1(C1) FROM T1;\n", ["call:function+remote"]),
+        ("SELECT S1.UPPER(C1) FROM T1;\n", ["call:function+qualified"]),  # a user's own UPPER
+        ("SELECT F1(F2(1)) FROM TABLE(F3(1)) AS X;\n", ["call:function"] * 3),
+        ("SELECT * FROM T1 JOIN T2 ON F1(T1.A) = T2.A;\n", ["call:function"]),
+        # contexts
+        (
+            "CREATE PROCEDURE P0 () BEGIN DECLARE X INT; CALL P1(); SET X = F1(); END;\nCALL P2();\n",
+            ["call:call+in-procedure", "call:function+in-procedure", "call:call"],
+        ),
+        (
+            "CREATE OR REPLACE FUNCTION F0 (X INT) RETURNS INT RETURN F1(X);\nSELECT F2(1) FROM T;\n",
+            ["call:function+in-function", "call:function"],
+        ),
+        (
+            "CREATE TRIGGER TR AFTER INSERT ON T1 BEGIN ATOMIC CALL P1(); END;\nCALL P2();\n",
+            ["call:call+in-trigger", "call:call"],
+        ),
+        (
+            "CREATE PROCEDURE P0 () BEGIN IF A = 1 THEN CALL P1(); END IF; "
+            "CASE B WHEN 1 THEN CALL P2(); END CASE; SET C = CASE WHEN 1 = 1 THEN 2 END; CALL P3(); END;\nCALL P4();\n",
+            ["call:call+in-procedure"] * 3 + ["call:call"],
+        ),
+        # a named terminator
+        (
+            "--#SET TERMINATOR @\nCREATE PROCEDURE P0 () BEGIN CALL P1(); END@\nCALL P2()@\n",
+            ["call:call+in-procedure", "call:call"],
+        ),
+        (
+            "--#SET TERMINATOR !\nCREATE PROCEDURE P0 () CALL P1()!\nCALL P2()!\n",
+            ["call:call+in-procedure", "call:call"],
+        ),
+        # import
+        ("CONNECT TO SAMPLE;\n", ["import:connect"]),
+        ("connect to sample user a using b;\n", ["import:connect"]),
+    ],
+)
+def test_db2_sql_shapes(text, keys):
+    assert _keys(mf.db2_sql_shapes(text.encode())) == keys
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "-- CALL P1();\n/* CALL P1();\n F1(1) */\n",
+        "SELECT 'CALL P1() F1(1)' FROM T1;\n",
+        "EXECUTE IMMEDIATE 'CALL P1()';\n",
+        "CREATE TABLE T1 (A CHAR(2), B DECIMAL(15,2), FOREIGN KEY FK (A) REFERENCES S.T2 (A));\n",
+        "CREATE UNIQUE INDEX S.X1\n  ON S.T1 (A ASC);\n",
+        "CREATE VIEW V1 (A) AS SELECT COUNT(*) FROM T1;\n",
+        "INSERT INTO T1 (A) VALUES (CHAR(1));\n",
+        "GRANT SELECT ON T1 (A) TO PUBLIC;\n",
+        "LABEL ON T1 (A IS 'x');\n",
+        "WITH C1 (A) AS (SELECT 1 FROM T), C2 (B) AS (SELECT 2 FROM T) SELECT * FROM C1, C2;\n",
+        "SELECT SYSFUN.F1(1), COALESCE(A, 0) FROM (VALUES (1)) AS X (A) WHERE A IN (1) AND EXISTS (SELECT 1 FROM T);\n",
+        "CREATE FUNCTION S1.F1 (X INT) RETURNS VARCHAR(8) RETURN 'a';\n",
+        "CREATE PROCEDURE S1.P1 (IN X INT) BEGIN DECLARE Y VARCHAR(8); END;\n",
+        "CONNECT RESET;\nGRANT CONNECT TO PUBLIC;\n",
+    ],
+)
+def test_db2_sql_text_that_invokes_nothing_gets_no_key(text):
+    assert _keys(mf.db2_sql_shapes(text.encode())) == []
+
+
+def test_db2_sql_lines_and_registration():
+    source = b"/* a\n b */\nSELECT 'x\ny', F1(1) FROM T;\nCALL P1();\n"
+    assert [(s.key, s.line) for s in mf.db2_sql_shapes(source)] == [("call:function", 4), ("call:call", 5)]
+    suffixes, extract = miner.EXTRACTORS["db2_sql"]
+    assert ".ddl" in suffixes
+    assert [s.key for s in extract(b"CALL P1();")] == ["call:call"]

@@ -1,4 +1,4 @@
-"""The JCL and REXX shape extractors (#10722): each documented form gets its key, comments and literals get none."""
+"""The JCL, REXX and PL/I shape extractors (#10722): each documented form gets its key, comments and literals get none."""
 
 # ruff: noqa: S101
 
@@ -65,7 +65,7 @@ def test_a_parm_string_that_spells_a_step_is_one_step():
 
 
 def test_the_miner_registers_jcl_as_grammarless():
-    assert {"jcl", "rexx"} == miner.GRAMMARLESS
+    assert {"jcl", "pli", "rexx"} == miner.GRAMMARLESS
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]
@@ -138,3 +138,61 @@ def test_the_miner_registers_rexx():
     assert ".rexx" in suffixes
     shapes = extract(b"/* REXX\n*/\ncall helper\n")
     assert [(s.key, s.line) for s in shapes] == [("call:call", 3)]
+
+
+@pytest.mark.parametrize(
+    ("pli", "keys"),
+    [
+        ("%INCLUDE A;", ["import:include"]),
+        ("% include sysLib(A);", ["import:include+ddname"]),
+        ("%INCLUDE 'a.inc', B;", ["import:include+list+literal", "import:include+list"]),
+        ("%XINCLUDE A;", ["import:xinclude"]),
+        (" EXEC SQL INCLUDE SQLCA;", ["import:sql-include+system"]),
+        ("  ++INCLUDE A", ["import:panvalet"]),
+        ("-INC A", ["import:librarian"]),
+        ("*PROCESS MACRO;\n CALL A;", ["call:call+undeclared"]),
+        ("(NOFOFL): L(1): CALL A.B(X);", ["call:call+undeclared"]),
+        ("P: PROC(F); DCL F ENTRY; CALL F;", ["call:call+variable"]),
+        ("DCL 1 S, 2 H ENTRY; CALL S.H;", ["call:call+variable"]),
+        ("DCL T(3) ENTRY; CALL T(2);", ["call:call+variable"]),
+        ("DCL (E, F) ENTRY EXTERNAL; CALL F;", ["call:call+external"]),
+        ("DCL G GENERIC (A WHEN(FIXED), B WHEN(FLOAT)) ENTRY; X = G(1);", ["call:function+external"]),
+        ("CALL PLITDLI(N, F, P, A);", ["call:call+builtin"]),
+        ("IF F(1) > 0 THEN X = 1; ELSE CALL A;", ["call:function+undeclared", "call:call+undeclared"]),
+        ("DO WHILE (F(X));", ["call:function+undeclared"]),
+        ("PUT EDIT (G(X)) (A(8));", ["call:function+undeclared"]),
+        ("X(F(1)) = 2;", ["call:function+undeclared"]),
+        ("FETCH A, B TITLE('C');", ["call:fetch", "call:fetch+title"]),
+        ("EXEC CICS LINK PROGRAM(WS) RESP(R);", ["call:cics-link+identifier"]),
+    ],
+)
+def test_pli_forms(pli, keys):
+    assert _keys(mf.pli_shapes(pli.encode())) == keys
+
+
+@pytest.mark.parametrize(
+    "pli",
+    [
+        "/* CALL A; %INCLUDE B; */",
+        "// CALL A;",
+        "X = 'CALL A; ++INCLUDE B';",
+        "DCL A(5) FIXED; A(2) = 1; X = A(1);",
+        "CALL = 1; IF = CALL + 1;",
+        "ABC: PROC RETURNS(CHAR(8)); END ABC;",
+        "OPEN FILE(F) TITLE('X'); READ FILE(F) INTO(R);",
+        "GO TO L(2); REVERT ERROR; SIGNAL CONDITION(C);",
+        "%P: PROC RETURNS(CHARACTER); CALL A; %END;",
+        "RELEASE A;",
+        "EXEC SQL FETCH C1 INTO :X;",
+        " " * 72 + "CALL A;",
+    ],
+)
+def test_pli_text_that_calls_nothing_gets_no_key(pli):
+    assert _keys(mf.pli_shapes(pli.encode())) == []
+
+
+def test_the_miner_registers_pli():
+    suffixes, extract = miner.EXTRACTORS["pli"]
+    assert ".pli" in suffixes
+    shapes = extract(b"/* PL/I\n*/\n CALL HELPER;\n")
+    assert [(s.key, s.line) for s in shapes] == [("call:call+undeclared", 3)]

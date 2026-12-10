@@ -37,7 +37,6 @@ def test_each_ims_job_passes_the_job_rules(name):
         ({"job": "J", "steps": [{"case": "a"}, {"case": "b"}]}, {"a": STEP, "b": {**STEP, "ims": None}}, "ims step"),
         ({"job": "J", "steps": [{"case": "a", "inputs": {}}]}, {"a": STEP}, "ims step"),
         ({"job": "J", "steps": [{"case": "a", "gdg_out": {}}]}, {"a": STEP}, "ims step"),
-        ({"job": "J", "steps": [{"case": "a"}]}, {"a": {**STEP, "db2": {}}}, "db2 step"),
         ({"job": "J", "steps": [{"case": "a"}]}, {"a": {**STEP, "kind": "cics"}}, "cics step"),
         ({"job": "J", "steps": [{"case": "a"}]}, {"a": {**STEP, "kind": "call"}}, "call step"),
     ],

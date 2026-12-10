@@ -19,10 +19,10 @@ REWRITEs): what is fed is the earlier step's COBOL-side unload (`ul<DD>`, primar
 fixed-length lines and loaded, keyed as the next step's SELECT declares (`keys`), into both sides. Same composition
 claim as a sequential feed. A step may be a batch case with `subprograms` (#8884: a static CALL of a COBOL program in
 its estate, as CBSTM03A CALLs CBSTM03B): the harness hands the whole case to both sides, so each compiles / translates
-the subprograms exactly as the step's own proof does. An IMS step is accepted alone, as its JCL job's own step (`job`
-equals the case's `job`, and the step carries nothing but its case): the stub's databases are compared as the step case's
-are (#10497). Refused by name: a Db2 / CICS / `kind: call` step, an IMS step in a chain, a feed between an indexed and a
-sequential dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
+the subprograms exactly as the step's own proof does. An IMS or Db2 step is accepted alone, as its JCL job's own step
+(`job` equals the case's `job`, and the step carries nothing but its case): the stub's databases, or the tables of a real
+Db2 created from the case's DDL, are compared as the step case's are (#10497). Refused by name: a CICS / `kind: call`
+step, an IMS or Db2 step in a chain, a feed between an indexed and a sequential dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
 step does not compare, record lengths that differ across a feed, a fault run on a step (a fault plan names one step's
 datasets; not modelled in the job). A step that abended feeds nothing (the job stops). An `inputs` value beginning
 `@corpus/` names a file in the step's corpus (CardDemo's shipped data) instead of one beside the job case.
@@ -581,9 +581,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
     if len(steps) < 2 and not (program_less or one_sort or one_read):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
-    # an IMS step is proven only as a whole job (#10497): that JCL job's own step, with nothing wired to it. Inside a
-    # chain, a database passed from step to step is not modelled.
-    ims_job = one_read and set(steps[0]) <= {"case", "job"}
+    # an IMS or Db2 step is proven only as a whole job (#10497): that JCL job's own step, with nothing wired to it. Inside
+    # a chain, a database passed from step to step is not modelled.
+    own_job = one_read and set(steps[0]) <= {"case", "job"}
     # a program step's case names its own corpus: a job-level one is allowed beside it only when it is the same (#10497)
     if (
         job.get("corpus")
@@ -624,8 +624,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             _check_sort_assume(job, steps, i, case)
         _check_made_up(job, step)
         intrdr.check_submits(steps, gdg.job_names(job), i, CORPUS_PREFIX)
-        if what != "batch" and not (what == "ims" and ims_job):
-            only = "batch steps only; an IMS step alone, as its JCL job's own step"
+        if what != "batch" and not (what in ("ims", "db2") and own_job):
+            only = "batch steps only; an IMS or Db2 step alone, as its JCL job's own step"
             raise Unsupported(f"step {name}: a {what} step is not modelled in a job case ({only})")
         _check_subprograms(name, case)
         for dd, feed in step.get("feeds", {}).items():
@@ -880,6 +880,17 @@ def forged_stop_run(case: dict[str, Any], java: dict[str, bytes]) -> dict[str, A
             "return_code": {"ibm": "16", "java": rc}, "outputs": {}, "written": written}  # fmt: skip
 
 
+def _prepare_db2(case: dict[str, Any], corpus: Path) -> None:
+    """A Db2 step (#10497), as the step case's own proof prepares it: a database of the pool to this process, then the
+    case's tables created from its DDL. Both sides' runs reset them to the seed."""
+    if not case.get("db2"):
+        return
+    import equivalence_db2
+
+    equivalence_db2.hold_lock()
+    equivalence_db2.create(case, corpus)
+
+
 def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol_only: bool = False) -> int:
     """Prove the job. `api` is the `equivalence` module (its run_cobol, compare_run, load_case, ... -- passed in so
     the script run as __main__ and this module share one set of globals)."""
@@ -958,6 +969,7 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             (entry,) = mc.select([case["corpus"]])
             corpus = mc.require_clone(entry)
             sw = work / f"step{i + 1}-{name}"
+            _prepare_db2(case, corpus)
             cobol = api.run_cobol(case, corpus, sw / "cobol")
             outputs[name] = cobol
             gdg_created: dict[

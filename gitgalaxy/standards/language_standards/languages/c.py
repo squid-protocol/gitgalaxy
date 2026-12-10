@@ -88,6 +88,8 @@ DEFINITION: dict[str, Any] = {
         "_scope_filters": {"branch": "outside_literals", "short_circuit": "outside_literals"},
         # Epic #3264: Explicitly declare the structural invocation paradigm
         "calls_out": CALLS_OUT_C_STYLE,
+        # #10128: an inline assembly block and its qualifiers call nothing
+        "_calls_out_ignore": frozenset({"asm", "__asm__", "__asm", "_asm", "volatile", "__volatile__"}),
         "_calls_out_masked_blocks": BLOCK_SYNTAX_TYPE_NAME,  # #10128: `void (^done)(int)` calls nothing
         # #9042: a bare call through a parameter / local / file-scope pointer variable names no function
         "_calls_out_file_pass": _mark_variable_calls,

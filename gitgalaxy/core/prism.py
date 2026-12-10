@@ -77,6 +77,33 @@ def _merge_quirks(*tables: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any
 # line, `""` is a quote) and the character literal `'"'` can hide what a stripper looks for: no other character
 # literal opens a string or holds `--`, so every other `'` is plain text.
 _ADA_LITERAL_MASK_PATTERN = r"""("(?:""|[^"\n])*"|'"')"""
+
+# #10128: a perl `#` that is code, not a comment start. `$#a` / `$#{..}` / `$#$r` is an array's last index (`$$#` is
+# the process id, then a comment). A match, quote or substitution may use `#` as its delimiter, or hold one between
+# `!`, `|` or `,` delimiters (the comma forms need a `=~` / `!~` binding). Each body segment ends at its own
+# delimiter, so matching stays linear.
+_PERL_BODY = r"(?:[^{0}\\\n]|\\.)*{0}"
+# Not a variable, method, hash key or the tail of a word before the operator's name.
+_PERL_NO_OPERATOR_BEFORE = r"(?<![\w$@%&*:#>\-])"
+_PERL_ONE_PART = "(?:m|q|qq|qw|qx|qr)"
+_PERL_HASH_CODE_PATTERN = re.compile(
+    "|".join(
+        [r"(?<!\$)\$#(?=[\w{$:+\-])"]
+        + [
+            r"(?<=[=!]~)[ \t]*" + names + r"[ \t]*," + _PERL_BODY.format(",") * parts
+            for names, parts in (("(?:m|qr)", 1), ("(?:s|tr|y)", 2))
+        ]
+        + [
+            _PERL_NO_OPERATOR_BEFORE + names + d + _PERL_BODY.format(d) * parts
+            for d in ("#", "!", "\\|")
+            for names, parts in ((_PERL_ONE_PART, 1), ("(?:s|tr|y)", 2))
+        ]
+        + [
+            _PERL_NO_OPERATOR_BEFORE + _PERL_ONE_PART + re.escape(o) + r"(?:[^\\\n" + re.escape(c) + r"]|\\.)*" + re.escape(c)
+            for o, c in (("[", "]"), ("(", ")"), ("<", ">"))
+        ]
+    )
+)
 _ADA_QUIRKS: dict[str, dict[str, Any]] = {"ada": {"pattern": "_ada_comment_pattern"}}
 
 LANGUAGE_QUIRKS: dict[str, dict[str, Any]] = _merge_quirks(
@@ -694,6 +721,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
 
             if lang_id == "perl":
                 masked_line = _mask_perl_line_positional(masked_line, masked_literals)
+                masked_line = self._mask_perl_hash_code(masked_line, masked_literals)
 
             if pattern.search(masked_line):
                 parts = pattern.split(masked_line, 1)
@@ -1650,6 +1678,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
 
             if mask_perl is not None:
                 masked_line = mask_perl(masked_line, masked_literals)
+                masked_line = self._mask_perl_hash_code(masked_line, masked_literals)
 
             if pattern.search(masked_line):
                 parts = pattern.split(masked_line, 1)
@@ -1697,6 +1726,15 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
             return f"__MASK_{len(masked_literals) - 1}__"
 
         return re.sub(pattern or self.LITERAL_MASK_PATTERN, shield_callback, line), masked_literals
+
+    def _mask_perl_hash_code(self, masked: str, masked_literals: list[str]) -> str:
+        """Shields a perl `#` that is code (`$#a`, `m,a#b,`) so the line-comment split does not cut there (#10128)."""
+
+        def shield_callback(m: re.Match) -> str:
+            masked_literals.append(m.group(0))
+            return f"__MASK_{len(masked_literals) - 1}__"
+
+        return _PERL_HASH_CODE_PATTERN.sub(shield_callback, masked)
 
     def _restore_masked_literals(self, masked: str, masked_literals: list[str]) -> str:
         """Reverses _mask_line_literals, substituting each `__MASK_N__` placeholder back for its original literal text."""

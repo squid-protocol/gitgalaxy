@@ -1565,19 +1565,19 @@
 </g>
 <rect class="stripe" x="16" y="1534" width="1212" height="34"/>
 <text class="lang" x="22" y="1555.0">typescript</text>
-<g><title>typescript imports: precision 100.0% of 959, recall 99.8% of 1,011; corpus colinhacks/zod</title>
+<g><title>typescript imports: precision 100.0% of 961, recall 100.0% of 1,011; corpus colinhacks/zod</title>
 <text class="pr" x="120" y="1548.5">Precision</text>
 <rect class="track" x="166" y="1541" width="110" height="8" rx="2"/>
 <rect x="166" y="1541" width="110.0" height="8" rx="2" fill="#4a3aa7"/>
 <text class="val" x="281" y="1549">100.0%</text>
 <text class="pr" x="120" y="1560.5">Recall</text>
 <rect class="track" x="166" y="1553" width="110" height="8" rx="2"/>
-<rect x="166" y="1553" width="109.8" height="8" rx="2" fill="#eda100"/>
-<text class="val" x="281" y="1561">99.8%</text>
+<rect x="166" y="1553" width="110.0" height="8" rx="2" fill="#eda100"/>
+<text class="val" x="281" y="1561">100.0%</text>
 <text class="n" x="324" y="1549">n=1,011 imports</text>
 <text class="n" x="324" y="1561">repos 1 · files 514</text>
 </g>
-<g><title>typescript callee names: precision 100.0% of 27,532, recall 100.0% of 27,542</title>
+<g><title>typescript callee names: precision 100.0% of 27,527, recall 100.0% of 27,542</title>
 <text class="pr" x="426" y="1548.5">Precision</text>
 <rect class="track" x="472" y="1541" width="110" height="8" rx="2"/>
 <rect x="472" y="1541" width="110.0" height="8" rx="2" fill="#4a3aa7"/>

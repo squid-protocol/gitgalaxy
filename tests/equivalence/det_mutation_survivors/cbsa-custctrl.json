@@ -3144,6 +3144,20 @@
    ]
   },
   {
+   "id": "3dec2c453a",
+   "op": "DEL",
+   "line": 364,
+   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
+   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
+   "verdict": "equivalent",
+   "reason": "DEL at line 364: deletes DetCics.restoreCommarea in the exact-length caBack wrapper. That wrapper is installed only when task.exactCommarea() holds, which is level 1 only (CicsTask.exactCommarea: parent == null) and EIBCALEN is under 259, so at a LINKed level (where DetCics.abended runs caBack) it does not exist; a level-1 abend runs no caBack. The only place it runs is the level-1 RETURN (GMOFH010). There the wrapped typed.run() is fill_CustctrlDfhcommarea, which writes only the named DTO fields, all inside the first 42 bytes (CUSTCTRL copybook: 4+16+10+10 eyecatcher/key/counts, flag at byte 40, fail code at 41; the rest is FILLER). With EIBCALEN of 42 or more the truncated storage already holds every byte the fill reads, so the restore changes nothing; with EIBCALEN under 42 the program ends before RETURN, because INITIALIZE DFHCOMMAREA / the flag and fail-code stores reference past EIBCALEN (X23 refusal, no RETURN reached). The finally block restores the whole area itself in both versions. Attacked with typed entries at EIBCALEN 42, 100 and 258 where the control-record READ answers NOTFND (so the flag stores stay in the area and the level-1 RETURN runs the wrapped caBack): equal to the COBOL and the mutant survived all three; also survived byte LINKs at EIBCALEN 42 / 100 / 258 with and without a failing retry DELAY, and the stand-in caller case cbsa-custctrl-caller (CUSTCALL LINKs CUSTCTRL with LENGTH 100, the abend path at level 2) re-judged with this mutant: survived. EIBCALEN 41 ends in the X23 refusal before any fault fires, so no input of the program separates them.",
+   "tried": [
+    "h-dto-eibcalen-100-read-notfnd",
+    "h-dto-eibcalen-258-read-notfnd",
+    "h-dto-eibcalen-42-read-notfnd"
+   ]
+  },
+  {
    "id": "c217632191",
    "op": "DEL",
    "line": 364,
@@ -3291,30 +3305,6 @@
    "reason": "f109_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
    "tried": [
     "eib-resp-unread"
-   ]
-  },
-  {
-   "id": "3dec2c453a",
-   "op": "DEL",
-   "line": 373,
-   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
-   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
-   "verdict": "harness-gap",
-   "reason": "DEL at line 373: deletes DetCics.restoreCommarea in the exact-length caBack. The generated `finally` restores the commarea too (DetCics.restoreCommarea(.., caWhole)), so the deletion shows only where caBack runs BEFORE that finally: DetCics.abended, and only when task.level() > 1 (a program LINKed by another program). The harness runs CUSTCTRL at level 1 (no corpus program LINKs it), so caBack.run() after the finally sees restored storage and the mutant is equal. An earlier note said link_bytes with commarea_length is refused: it is accepted, and proves equal on COBOL and java-facade at EIBCALEN 42, 100 and 258. Attacked with the 40 case scenarios, 8 more on the real COBOL side, and 6 more: a byte LINK at EIBCALEN 42 / 100 / 258, and the same three with a failing retry DELAY (INVREQ abend). This mutant survived every one. A kill needs a two-program case: a caller that LINKs CUSTCTRL with a short LENGTH, and a fault that abends it.",
-   "tried": [
-    "a-link-bytes-len-100",
-    "a-link-bytes-len-258",
-    "a-link-bytes-len-42",
-    "b-link-bytes-abend-full",
-    "b-link-bytes-abend-len-100",
-    "b-link-bytes-abend-len-258",
-    "g-delay-invreq-persistent",
-    "g-dto-eibcalen-1",
-    "g-link-bytes-long-tail",
-    "g-link-bytes-sysiderr-tail",
-    "g-sysiderr-then-ioerr-dto",
-    "g-sysiderr-then-notfnd",
-    "g-sysiderr-twice-then-normal"
    ]
   },
   {
@@ -4707,40 +4697,6 @@
    ]
   },
   {
-   "id": "0a8323768c",
-   "op": "CON",
-   "line": 598,
-   "before": "if (planned3[0] == 0) planned3 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
-   "after": "if (planned3[0] == 1) planned3 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "CON at line 598: planned3[0] == 0 to == 1: a normal DELAY keeps {0,0} instead of calling delayOrInvreq, which for 3 seconds returns {0,0} and adds to the unread clock. The retry DELAY is EXEC CICS DELAY FOR SECONDS(3); task.delay() only advances task.waited, a clock read by START and RUN TRANSID children, and CUSTCTRL starts none; an EXPIRED answer is ignored by default (condition() returns -1). Attacked with the 40 case scenarios plus 8 more tried on the real COBOL side (SYSIDERR twice then NORMAL, SYSIDERR then NOTFND, SYSIDERR then IOERR on a typed entry, a 10-byte tail with SYSIDERR, EIBCALEN 1, a persistent SYSIDERR with a failing DELAY, and a 1800-byte LINK tail): this mutant survived every one.",
-   "tried": [
-    "g-delay-invreq-persistent",
-    "g-dto-eibcalen-1",
-    "g-link-bytes-sysiderr-tail",
-    "g-sysiderr-then-ioerr-dto",
-    "g-sysiderr-then-notfnd",
-    "g-sysiderr-twice-then-normal"
-   ]
-  },
-  {
-   "id": "242a6c0bde",
-   "op": "CON",
-   "line": 598,
-   "before": "if (planned3[0] == 0) planned3 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
-   "after": "if (planned3[0] == 0) planned3 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(4), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "CON at line 598: seconds 3 to 4 in delayMillis: only the amount added to the unread task.waited changes. The retry DELAY is EXEC CICS DELAY FOR SECONDS(3); task.delay() only advances task.waited, a clock read by START and RUN TRANSID children, and CUSTCTRL starts none; an EXPIRED answer is ignored by default (condition() returns -1). Attacked with the 40 case scenarios plus 8 more tried on the real COBOL side (SYSIDERR twice then NORMAL, SYSIDERR then NOTFND, SYSIDERR then IOERR on a typed entry, a 10-byte tail with SYSIDERR, EIBCALEN 1, a persistent SYSIDERR with a failing DELAY, and a 1800-byte LINK tail): this mutant survived every one.",
-   "tried": [
-    "g-delay-invreq-persistent",
-    "g-dto-eibcalen-1",
-    "g-link-bytes-sysiderr-tail",
-    "g-sysiderr-then-ioerr-dto",
-    "g-sysiderr-then-notfnd",
-    "g-sysiderr-twice-then-normal"
-   ]
-  },
-  {
    "id": "39b5c87b5d",
    "op": "CON",
    "line": 598,
@@ -4748,23 +4704,6 @@
    "after": "if (planned3[0] == 0) planned3 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(4), null), \"DELAY out of range\");",
    "verdict": "equivalent",
    "reason": "CON at line 598: the range argument 3 to 4: both are valid ranges so delayOrInvreq returns {0,0} either way. The retry DELAY is EXEC CICS DELAY FOR SECONDS(3); task.delay() only advances task.waited, a clock read by START and RUN TRANSID children, and CUSTCTRL starts none; an EXPIRED answer is ignored by default (condition() returns -1). Attacked with the 40 case scenarios plus 8 more tried on the real COBOL side (SYSIDERR twice then NORMAL, SYSIDERR then NOTFND, SYSIDERR then IOERR on a typed entry, a 10-byte tail with SYSIDERR, EIBCALEN 1, a persistent SYSIDERR with a failing DELAY, and a 1800-byte LINK tail): this mutant survived every one.",
-   "tried": [
-    "g-delay-invreq-persistent",
-    "g-dto-eibcalen-1",
-    "g-link-bytes-sysiderr-tail",
-    "g-sysiderr-then-ioerr-dto",
-    "g-sysiderr-then-notfnd",
-    "g-sysiderr-twice-then-normal"
-   ]
-  },
-  {
-   "id": "61698c0cd9",
-   "op": "CON",
-   "line": 598,
-   "before": "if (planned3[0] == 0) planned3 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
-   "after": "if (planned3[1] == 0) planned3 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "CON at line 598: planned3[0] == 0 to planned3[1] == 0: differs only for a planned answer with RESP nonzero and RESP2 zero (EXPIRED), where the mutant recomputes {0,0} and goes on; the original gives EXPIRED, which condition() ignores, and goes on too. Planned INVREQ with RESP2 6 and a normal DELAY take the same branch on both. The retry DELAY is EXEC CICS DELAY FOR SECONDS(3); task.delay() only advances task.waited, a clock read by START and RUN TRANSID children, and CUSTCTRL starts none; an EXPIRED answer is ignored by default (condition() returns -1). Attacked with the 40 case scenarios plus 8 more tried on the real COBOL side (SYSIDERR twice then NORMAL, SYSIDERR then NOTFND, SYSIDERR then IOERR on a typed entry, a 10-byte tail with SYSIDERR, EIBCALEN 1, a persistent SYSIDERR with a failing DELAY, and a 1800-byte LINK tail): this mutant survived every one.",
    "tried": [
     "g-delay-invreq-persistent",
     "g-dto-eibcalen-1",

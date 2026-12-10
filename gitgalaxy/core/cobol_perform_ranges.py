@@ -50,7 +50,9 @@ class _Program:
         self.units = units
         self.names = [str(u["name"]).casefold() for u in units]
         self.counts = Counter(self.names)
-        self.is_section = [bool(_SECTION_RE.search(code[u["start_idx"] : u["end_idx"]].split(".", 1)[0])) for u in units]
+        self.is_section = [
+            bool(_SECTION_RE.search(code[u["start_idx"] : u["end_idx"]].split(".", 1)[0])) for u in units
+        ]
         self.section_of: list[str] = []
         current = ""
         for name, section in zip(self.names, self.is_section, strict=True):
@@ -88,6 +90,8 @@ def apply_perform_ranges(
     header (paragraph names are local to a program). Returns the `start_idx` of every
     unit some range runs.
     """
+    if _PERFORM_THRU_RE.search(code) is None:
+        return set()
     headers = [m.start() for m in program_header.finditer(code)]
     spanned = sorted(
         (u for u in units if isinstance(u.get("start_idx"), int) and isinstance(u.get("end_idx"), int)),

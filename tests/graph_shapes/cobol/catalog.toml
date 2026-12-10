@@ -407,7 +407,7 @@ kind = "call"
 title = "PERFORM THRU"
 shape = "call:perform+thru"
 status = "gap"
-issue = 10127
+issue = 10725
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
 observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
@@ -576,7 +576,7 @@ kind = "call"
 title = "SORT INPUT PROCEDURE"
 shape = "call:sort-procedure+input"
 status = "gap"
-issue = 10127
+issue = 10731
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 observed = []
 [case.files]
@@ -613,7 +613,7 @@ kind = "call"
 title = "MERGE OUTPUT PROCEDURE"
 shape = "call:sort-procedure+output"
 status = "gap"
-issue = 10127
+issue = 10731
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P3"]
 observed = []
 [case.files]
@@ -683,7 +683,7 @@ kind = "call"
 title = "GO without TO"
 shape = "call:go-to+without-to"
 status = "gap"
-issue = 10127
+issue = 10731
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]"]
 observed = []
 [case.files]
@@ -718,7 +718,7 @@ kind = "call"
 title = "GO TO DEPENDING ON"
 shape = "call:go-to+depending"
 status = "gap"
-issue = 10127
+issue = 10731
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]", "app.cbl:MAIN-PARA -> app.cbl:P3 [transfer]"]
 observed = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]"]
 [case.files]
@@ -752,10 +752,8 @@ id = "CALL-COBOL-016"
 kind = "call"
 title = "EXEC CICS LINK a literal"
 shape = "call:cics-link+literal"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
-observed = []
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -784,10 +782,8 @@ id = "CALL-COBOL-017"
 kind = "call"
 title = "EXEC CICS XCTL a literal"
 shape = "call:cics-xctl+literal"
-status = "gap"
-issue = 10127
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB [transfer]"]
-observed = []
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -944,7 +940,7 @@ kind = "call"
 title = "PERFORM THRU n TIMES"
 shape = "call:perform+thru+times"
 status = "gap"
-issue = 10127
+issue = 10725
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
 observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
@@ -979,7 +975,7 @@ kind = "call"
 title = "PERFORM THRU UNTIL"
 shape = "call:perform+thru+until"
 status = "gap"
-issue = 10127
+issue = 10725
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
 observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
@@ -1014,7 +1010,7 @@ kind = "call"
 title = "PERFORM THRU VARYING"
 shape = "call:perform+thru+varying"
 status = "gap"
-issue = 10127
+issue = 10725
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
 observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
@@ -1050,7 +1046,7 @@ kind = "call"
 title = "SORT OUTPUT PROCEDURE THRU"
 shape = "call:sort-procedure+output+thru"
 status = "gap"
-issue = 10127
+issue = 10731
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
 observed = []
 [case.files]
@@ -1211,6 +1207,156 @@ expect = []
        PROGRAM-ID. SUB.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-030"
+kind = "call"
+title = "CALL a nested program by its PROGRAM-ID"
+shape = "call:call+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:INNER"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL 'INNER'.
+           GOBACK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INNER.
+       PROCEDURE DIVISION.
+       INNER-PARA.
+           GOBACK.
+       END PROGRAM INNER.
+       END PROGRAM APP.
+'''
+
+[[case]]
+id = "CALL-COBOL-031"
+kind = "call"
+title = "CALL an alternate ENTRY point of another program"
+shape = "call:call+literal"
+status = "gap"
+issue = 10729
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+observed = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL 'SUBENT'.
+           GOBACK.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+       ALT-PARA.
+           ENTRY 'SUBENT'.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-032"
+kind = "call"
+title = "EXEC CICS LINK with COMMAREA, LENGTH and RESP over several lines"
+shape = "call:cics-link+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CA PIC X(100).
+       01  WS-RESP PIC S9(8) COMP.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS LINK
+               PROGRAM('SUB')
+               COMMAREA(WS-CA)
+               LENGTH(LENGTH OF WS-CA)
+               RESP(WS-RESP)
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-033"
+kind = "call"
+title = "EXEC CICS XCTL a double-quoted literal with a COMMAREA"
+shape = "call:cics-xctl+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CA PIC X(100).
+       01  WS-RESP PIC S9(8) COMP.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS XCTL PROGRAM("SUB") COMMAREA(WS-CA)
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-034"
+kind = "call"
+title = "LINK and XCTL one program from two paragraphs"
+shape = "call:cics-link+literal"
+status = "supported"
+expect = ["app.cbl:ASK-PARA -> SUB.cbl:SUB", "app.cbl:LEAVE-PARA -> SUB.cbl:SUB [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CA PIC X(100).
+       01  WS-RESP PIC S9(8) COMP.
+       PROCEDURE DIVISION.
+       ASK-PARA.
+           EXEC CICS LINK PROGRAM('SUB')
+           END-EXEC.
+       LEAVE-PARA.
+           EXEC CICS XCTL PROGRAM('SUB')
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
        PROCEDURE DIVISION.
        SUB-PARA.
            GOBACK.

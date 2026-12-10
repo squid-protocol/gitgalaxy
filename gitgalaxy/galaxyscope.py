@@ -40,7 +40,7 @@ from gitgalaxy.core.detector import HAS_TIKTOKEN, _compiled_rules
 from gitgalaxy.core.function_graph import attach_function_metrics, function_metrics
 from gitgalaxy.core.generated_fastlane import clean_directive_table_scan
 from gitgalaxy.core.guidestar_lens import GuideStarLens
-from gitgalaxy.core.invocation_resolver import resolve_invocations, resolve_transactions
+from gitgalaxy.core.invocation_resolver import resolve_invocations, resolve_transactions, unit_call_sites
 from gitgalaxy.core.mainframe_boundary import extract_boundary
 from gitgalaxy.core.matlab_packages import blank_matlab_for_imports
 from gitgalaxy.core.network_risk_sensor import (
@@ -2500,11 +2500,6 @@ class Orchestrator:
             # cross-file calls.
             import_edges = self.network_sensor.resolve_import_edges(self.parsed_files)
             self._resolve_function_calls()
-            # #3200/#3201: the mainframe call graph (COBOL CALL, CICS LINK/XCTL, JCL
-            # EXEC PGM=). Since #3237 its resolved edges enter the dependency graph
-            # like #3333's function calls -- see invocation_resolver.py's header.
-            self.invocation_ambiguities = []
-            self.call_sites, self.invocation_edges = resolve_invocations(self.parsed_files, self.invocation_ambiguities)
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges
             )
@@ -3444,6 +3439,13 @@ class Orchestrator:
         # #3330: function-level PageRank / fan-in / fan-out / upstream from the
         # confident links, hung on each function for the recorders. New columns
         # only -- no file-level metric or risk score reads them.
+        # #3200/#3201: the mainframe call graph (COBOL CALL, CICS LINK/XCTL, JCL
+        # EXEC PGM=). Since #3237 its resolved edges enter the dependency graph
+        # like #3333's function calls -- see invocation_resolver.py's header.
+        # #10724: after `resolve_calls`, so a LINK/XCTL row never moves its rates.
+        self.invocation_ambiguities = []
+        self.call_sites, self.invocation_edges = resolve_invocations(self.parsed_files, self.invocation_ambiguities)
+        self.fcall_sites += unit_call_sites(self.parsed_files, self.call_sites, self.fcall_sites)
         t_graph = time.time()
         attach_function_metrics(self.parsed_files, function_metrics(self.parsed_files, self.fcall_sites))
         logger.debug(f"⏱️ EXECUTION_TIME [Function Graph Metrics]: {time.time() - t_graph:.2f}s")
@@ -4706,9 +4708,6 @@ class Orchestrator:
             # imports, then calls, then metrics over both -- as a full scan does).
             import_edges = self.network_sensor.resolve_import_edges(self.parsed_files)
             self._resolve_function_calls()
-            # #3200/#3201, #3237: same resolution in delta mode, into the same graph.
-            self.invocation_ambiguities = []
-            self.call_sites, self.invocation_edges = resolve_invocations(self.parsed_files, self.invocation_ambiguities)
             self.parsed_files, network_macro = self.network_sensor.build_dependency_graph(
                 self.parsed_files, confident_file_pairs(self.fcall_sites), import_edges, self.invocation_edges
             )

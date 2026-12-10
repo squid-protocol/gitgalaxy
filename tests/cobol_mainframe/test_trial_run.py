@@ -179,3 +179,44 @@ def test_rehearse_refuses_a_model_leg_without_a_key_before_any_work(tmp_path, mo
     with pytest.raises(SystemExit, match="GG_TEST_NO_SUCH_KEY"):
         trial.cmd_rehearse(opts)
     assert not called and not (tmp_path / "w").exists()
+
+
+def _stub_rehearsal(tmp_path, monkeypatch, max_tokens):
+    """A rehearsal of one program with subprocess.run stubbed: no model call, no spend."""
+    import argparse
+    import shutil
+    import types
+
+    work = tmp_path / "w"
+    (work / "proj").mkdir(parents=True)
+    (work / "declaration.json").write_text(json.dumps({"project": str(work / "proj"), "eligible": ["P1"],
+                                                       "out_of_scope": []}), encoding="utf-8")  # fmt: skip
+    monkeypatch.setenv("GG_TEST_KEY", "k")
+    monkeypatch.setattr(trial, "case_map", lambda estate: {"P1": "case1"})
+    monkeypatch.setattr(trial, "git", lambda *a: "sha")
+    monkeypatch.setattr(shutil, "copytree", lambda *a, **k: None)
+    argvs: list[list[str]] = []
+
+    def fake_run(argv, **_kw):
+        argvs.append(argv)
+        return types.SimpleNamespace(stdout="stub", stderr="")
+
+    monkeypatch.setattr(trial.subprocess, "run", fake_run)
+    opts = argparse.Namespace(estate="e", estate_path=tmp_path, work=work, repo=tmp_path, legs="bare", samples=1,
+                              program=None, model="m", api_key_env="GG_TEST_KEY", max_tokens=max_tokens)  # fmt: skip
+    trial.cmd_rehearse(opts)
+    return argvs
+
+
+def test_rehearse_passes_the_raised_cap_and_streams_every_model_call(tmp_path, monkeypatch):
+    """#10581: a stubbed client sees the model leg asked for 64000 tokens, streamed; nothing is called for real."""
+    argvs = _stub_rehearsal(tmp_path, monkeypatch, trial.MODEL_LEG_MIN_TOKENS)
+    run = next(a for a in argvs if "run" in a and "--backend" in a)
+    assert run[run.index("--max-tokens") + 1] == "64000" and "--stream" in run
+
+
+def test_rehearse_defaults_to_the_trial_legs_cap_not_the_cut_off_one(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(trial, "cmd_rehearse", lambda opts: seen.append(opts) or 0)
+    trial.main(["rehearse", "e", "--estate-path", str(tmp_path), "--work", str(tmp_path / "w")])
+    assert seen and seen[0].max_tokens == trial.MODEL_LEG_MIN_TOKENS == 64000

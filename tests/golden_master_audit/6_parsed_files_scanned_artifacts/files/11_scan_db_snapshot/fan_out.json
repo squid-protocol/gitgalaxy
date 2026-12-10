@@ -4909,14 +4909,14 @@
         "_Py_BuiltinCallFastWithKeywords_StackRefSteal@844": 0,
         "_Py_BuiltinCallFast_StackRefSteal@811": 0,
         "_Py_CallBuiltinClass_StackRefSteal@941": 0,
-        "_Py_CheckRecursiveCall@282": 7,
+        "_Py_CheckRecursiveCall@282": 0,
         "_Py_CheckRecursiveCallPy@1066": 0,
         "_Py_Check_ArgsIterable@3446": 1,
-        "_Py_EnterRecursiveCallUnchecked@52": 1,
+        "_Py_EnterRecursiveCallUnchecked@52": 0,
         "_Py_InitializeRecursionLimits@232": 2,
         "_Py_LoadAttr_StackRefSteal@1023": 1,
         "_Py_ReachedRecursionLimit@1204": 0,
-        "_Py_ReachedRecursionLimitWithMargin@28": 2,
+        "_Py_ReachedRecursionLimitWithMargin@28": 1,
         "_Py_VectorCallInstrumentation_StackRefSteal@752": 0,
         "_Py_VectorCall_StackRefSteal@714": 0,
         "_Py_assert_within_stack_bounds@1043": 0,
@@ -5184,7 +5184,7 @@
         "dictitems_xor_lock_held@6600": 6,
         "dictiter_dealloc@5470": 1,
         "dictiter_iternext_threadsafe@5875": 4,
-        "dictiter_iternextitem@5994": 7,
+        "dictiter_iternextitem@5994": 6,
         "dictiter_iternextitem_lock_held@5770": 3,
         "dictiter_iternextkey@5593": 1,
         "dictiter_iternextkey_lock_held@5524": 3,
@@ -17397,7 +17397,7 @@
         "output_local_indexes@1834": 1,
         "output_local_storage_pointer@1896": 1,
         "output_local_ws_group@1997": 1,
-        "output_long_integer@3240": 7,
+        "output_long_integer@3240": 6,
         "output_low_value@2440": 2,
         "output_main_function@12577": 4,
         "output_ml_attrs_definitions@3559": 1,
@@ -19815,7 +19815,7 @@
         "Main::print_help_copyright@458": 0,
         "Main::print_help_option@490": 1,
         "Main::print_help_title@466": 0,
-        "Main::setup2@3007": 13,
+        "Main::setup2@3007": 11,
         "Main::setup@1027": 4,
         "Main::setup_boot_logo@3895": 1,
         "Main::start@3987": 4,
@@ -42386,20 +42386,20 @@
     "pli/dsf_cics_admin": {
       "pli/dsf_cics_admin/R0010301.pli": {
         "ATK_KONTROLL@539": 0,
-        "R00103@26": 1
+        "R00103@26": 3
       },
       "pli/dsf_cics_admin/R0010420.pli": {
-        "R001B1@28": 0
+        "R001B1@28": 5
       },
       "pli/dsf_cics_admin/R0010421.pli": {
-        "R001B1@20": 0
+        "R001B1@20": 2
       },
       "pli/dsf_cics_admin/R0010422.pli": {
         "BLANK_TEKST@186": 0,
         "KONTROLL_AV_INPUT@265": 1,
         "OVERFØR_FRA_MAP@240": 0,
         "OVERFØR_TIL_MAP@225": 0,
-        "R001B1@21": 4,
+        "R001B1@21": 6,
         "SEND_MAP@180": 0,
         "TEKST_PROT@211": 0,
         "TEKST_UNP@197": 0
@@ -42409,7 +42409,7 @@
         "KONTROLL_AV_INPUT@315": 1,
         "OVERFØR_FRA_MAP@298": 0,
         "OVERFØR_TIL_MAP@290": 0,
-        "R001B1@23": 5,
+        "R001B1@23": 7,
         "SEND_MAP@257": 0,
         "TEKST_PROT@280": 0,
         "TEKST_UNP@270": 0
@@ -42419,7 +42419,7 @@
         "KONTROLL_AV_INPUT@302": 1,
         "OVERFØR_FRA_MAP@289": 0,
         "OVERFØR_TIL_MAP@283": 0,
-        "R001B1@21": 5,
+        "R001B1@21": 7,
         "SEND_MAP@256": 0,
         "TEKST_PROT@275": 0,
         "TEKST_UNP@267": 0
@@ -42429,13 +42429,13 @@
         "KONTROLL_AV_INPUT@311": 1,
         "OVERFØR_FRA_MAP@302": 0,
         "OVERFØR_TIL_MAP@295": 0,
-        "R001B1@22": 5,
+        "R001B1@22": 7,
         "SEND_MAP@268": 0,
         "TEKST_PROT@287": 0,
         "TEKST_UNP@279": 0
       },
       "pli/dsf_cics_admin/R0010426.pli": {
-        "R001B1@32": 0
+        "R001B1@32": 1
       },
       "pli/dsf_cics_admin/R0010427.pli": {
         "R001427@22": 0
@@ -42446,7 +42446,7 @@
     },
     "pli/dsf_pli_more": {
       "pli/dsf_pli_more/src_A0010301.pli": {
-        "R00103@6": 0
+        "R00103@6": 2
       },
       "pli/dsf_pli_more/src_GML_R0011121.pli": {
         "OPPRETT_STATUS_BP_BARN@24": 0
@@ -57910,7 +57910,7 @@
         "createTupleTargetType@17876": 6,
         "createTupleType@17847": 2,
         "createType@5517": 0,
-        "createTypeChecker@1486": 21,
+        "createTypeChecker@1486": 20,
         "createTypeEraser@20629": 1,
         "createTypeFromGenericGlobalType@17710": 1,
         "createTypeMapper@20572": 2,

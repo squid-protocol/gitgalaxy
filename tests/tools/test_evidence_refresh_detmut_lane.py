@@ -132,3 +132,29 @@ def test_a_hung_refresh_ends_inside_the_job_so_the_renewed_ledgers_are_kept(jobs
     assert budget < minutes(step["timeout-minutes"]) < minutes(job["timeout-minutes"])
     after = job["steps"][job["steps"].index(step) + 1 :]
     assert [s.get("if") for s in after if s.get("name") in ("Stage the ledgers this job wrote", "Keep the renewed ledgers")] == ["always()", "always()"]  # fmt: skip
+
+
+def test_fingerprint_only_moves_travel_as_receipts_not_in_the_bot_pr(jobs):
+    # #8033: published receipts -> refresh --receipts -> per-shard artifact -> merge -> publish to `generated`
+    receipts = "tests/equivalence/det_mutation_receipts.json"
+    fetch = f"generated_branch.py fetch {receipts}"
+    shard = jobs["det-mutation"]["steps"]
+    run = next(s for s in shard if s.get("id") == "detmut")["run"]
+    assert "--receipts" in run and run.index(fetch) < run.index("det_mutation.py refresh")
+    stage = next(s for s in shard if s.get("name") == "Stage the ledgers this job wrote")["run"]
+    assert f"receipts={receipts}" in stage and '"$out/receipts/shard-${{ matrix.shard }}.json"' in stage
+
+    steps = jobs["refresh"]["steps"]
+    names = [s.get("name", "") for s in steps]
+    put = names.index("Put the renewed det mutation ledgers in place (#5862)")
+    merge = names.index("Merge the det mutation receipts (#8033)")
+    report = next(i for i, s in enumerate(steps) if s.get("id") == "report")
+    assert put < merge < report and steps[merge]["if"] == "always()"  # pruned against the new ledgers
+    assert steps[merge]["run"].index(fetch) < steps[merge]["run"].index("det_mutation.py receipts")
+    keep = next(s for s in steps if s.get("with", {}).get("name") == "detmut-receipts")
+    assert keep["with"]["path"] == f"gitgalaxy/{receipts}"
+    cpr = next(s for s in steps if s.get("id") == "cpr")
+    assert receipts not in cpr["with"]["add-paths"].split()
+
+    publish = steps_text(jobs["publish-report"])
+    assert "--stamp detmut-receipts" in publish and receipts in publish

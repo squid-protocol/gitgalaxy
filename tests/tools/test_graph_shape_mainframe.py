@@ -65,7 +65,7 @@ def test_a_parm_string_that_spells_a_step_is_one_step():
 
 
 def test_the_miner_registers_jcl_as_grammarless():
-    assert {"hlasm", "jcl", "pli", "rexx"} == miner.GRAMMARLESS
+    assert {"bms", "csd", "hlasm", "jcl", "pli", "rexx"} == miner.GRAMMARLESS
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]
@@ -259,3 +259,58 @@ def test_the_miner_registers_hlasm():
     suffixes, extract = miner.EXTRACTORS["hlasm"]
     assert {".asm", ".mac", ".hlasm"} <= set(suffixes)
     assert _keys(extract(b"* HLASM\n         CALL  HELPER\n")) == ["call:call"]
+
+
+# ------------------------------------------------------------------------------------------------ BMS and CSD (#10127)
+
+
+def _keys_and_lines(lang, text):
+    return [(s.key, s.line) for s in miner.EXTRACTORS[lang][1](text.encode())]
+
+
+@pytest.mark.parametrize(
+    "text, want",
+    [
+        ("         COPY  ATTRS\n", [("import:copy", 1)]),
+        ("pull     copy  attrs\n", [("import:copy", 1)]),
+        ("         COPY  &MEMBER\n", [("import:copy+symbolic", 1)]),
+        ("         COPY  ATTRS".ljust(72) + "00010000\n", [("import:copy", 1)]),
+        ("*        COPY  ATTRS\n.*       COPY  ATTRS\n", []),
+        ("         DFHMDF INITIAL='COPY ATTRS',POS=(1,1)\n", []),
+        ("M1       DFHMSD TYPE=&SYSPARM\n         DFHMDI SIZE=(24,80)\n", []),
+        # a literal continued past column 72 is still one statement, not a COPY
+        ("         DFHMDF INITIAL='X".ljust(71) + "X\n               COPY ATTRS'\n", []),
+    ],
+)
+def test_bms_shapes(text, want):
+    assert _keys_and_lines("bms", text) == want
+
+
+@pytest.mark.parametrize(
+    "text, want",
+    [
+        ("DEFINE PROGRAM(A) GROUP(G)\n", [("import:define-program", 1)]),
+        ("  define program (A) group(G)\n", [("import:define-program", 1)]),
+        ("ALTER PROGRAM(A) GROUP(G)\n", [("import:define-program+alter", 1)]),
+        ("USERDEFINE PROGRAM(A) GROUP(G)\n", [("import:define-program+userdefine", 1)]),
+        ("DEFINE TRANSACTION(T) PROGRAM(A)\n", [("import:program-attribute+transaction", 1)]),
+        (
+            "DEFINE TRANSACTION(T) GROUP(G)\n* note\n       PROGRAM(A)\n",
+            [("import:program-attribute+continued+transaction", 3)],
+        ),
+        ("DEFINE URIMAP(U)\n  PROGRAM(A)\n", [("import:program-attribute+continued+urimap", 2)]),
+        (
+            "DEFINE PROGRAM(A)\nDEFINE TRANSACTION(T) PROGRAM(A)\n",
+            [("import:define-program", 1), ("import:program-attribute+transaction", 2)],
+        ),
+        ("DEFINE TRANSACTION(T) DESCRIPTION(RUNS PROGRAM(A) (ONCE))\n", []),
+        ("* DEFINE PROGRAM(A)\n", []),
+        ("DEFINE MAPSET(A) GROUP(A)\n", []),
+        ("DELETE PROGRAM(A) GROUP(G)\nLIST GROUP(G)\n", []),
+        # columns 73-80 are the sequence field
+        ("DEFINE MAPSET(M)".ljust(72) + "PROGRAM(A)\n", []),
+        ("//SYSIN DD *\n", []),
+    ],
+)
+def test_csd_shapes(text, want):
+    assert _keys_and_lines("csd", text) == want

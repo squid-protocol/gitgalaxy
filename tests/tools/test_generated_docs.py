@@ -109,3 +109,41 @@ def test_two_prs_each_adding_a_register_entry_merge_in_either_order(tmp_path, mo
         page = register.render()
         monkeypatch.undo()
         assert all(f"### {i}. entry {i}" in page and f"| {i} |" in page for i in ids)
+
+
+# --- the workflow (generated-docs.yml) ---------------------------------------------------------------------------
+
+
+def _workflow():
+    import yaml
+
+    doc = yaml.safe_load((REPO / ".github" / "workflows" / "generated-docs.yml").read_text(encoding="utf-8"))
+    return doc.get("on", doc.get(True)), doc["jobs"]
+
+
+def test_a_push_to_main_runs_only_when_a_page_source_changed():
+    """2026-12-09: every push to main (about 600 a week) ran the workflow; 272 touched a page source. The push filter is
+    the PR's own path list, so a source a PR renders for is a source main publishes for. Nightly keeps the rest fresh."""
+    on, _ = _workflow()
+    assert on["push"]["paths"] == on["pull_request"]["paths"]
+    assert on["schedule"], "the nightly run refreshes what no path covers (progress.md's issue counts)"
+
+
+def test_the_job_that_runs_pr_code_holds_no_write_token():
+    """#4963: the PR render job only reads; main renders and publishes in one job that never runs a PR's code."""
+    _, jobs = _workflow()
+    assert jobs["render"]["permissions"]["contents"] == "read"
+    assert "github.event.pull_request.draft == false" in jobs["render"]["if"]
+    publish = jobs["publish"]
+    assert "github.event_name != 'pull_request'" in publish["if"] and "refs/heads/main" in publish["if"]
+    assert publish["permissions"]["contents"] == "write"
+
+
+def test_main_uses_one_job_per_run():
+    """Each job is a queue wait on the shared runner pool (.claude/rules/ci-workflows.md rule 3): main's run renders
+    and publishes in the same job, with no artifact hand-off."""
+    _, jobs = _workflow()
+    assert "needs" not in jobs["publish"]
+    steps = " ".join(str(s.get("run", "")) for s in jobs["publish"]["steps"])
+    assert "generated_docs.py check --out ." in steps and "generated_branch.py publish" in steps
+    assert not any("artifact" in str(s.get("uses", "")) for s in jobs["publish"]["steps"])

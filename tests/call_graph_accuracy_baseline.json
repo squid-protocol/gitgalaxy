@@ -512,20 +512,18 @@
   },
   "typescript": {
     "families": {
-      "fn:bare-name-call": 1,
       "fn:computed-callee-call": 4,
       "fn:computed-callee-call+generic": 1,
-      "fn:engine-attributes-to-another-function": 18,
-      "fn:receiver-qualified-call": 1,
+      "fn:engine-attributes-to-another-function": 10,
       "fp:nested-named-function": 5
     },
-    "fn": 25,
+    "fn": 15,
     "fp": 5,
     "matched_functions": 8484,
     "parse_failures": 0,
     "precision_pct": 100.0,
     "recall_pct": 99.9,
-    "tp": 27517
+    "tp": 27527
   },
   "zig": {
     "families": {

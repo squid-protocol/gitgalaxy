@@ -274,6 +274,20 @@ text. The save records the version of those facts by language (`repo_data.fact_v
 `state_rehydrator.FACT_VERSIONS`), and a delta scans a file saved at an older version again, once. A change to what
 the engine extracts into a persisted per-file fact bumps that language's number, or delta no longer equals full.
 
+## Known-answer cases in keyword-rosetta
+
+[keyword-rosetta](https://github.com/squid-protocol/keyword-rosetta) holds a hand-written oracle of the callees
+each control folder must and must not emit (`calls_out_truth.json`, derived from the sources with the engine out
+of the loop). Its `check_calls_out_truth` tool compares that oracle with the folder's manifest, not with a scan.
+
+- **batch, mlir, hlo** have 12-probe control folders with oracle entries (keyword-rosetta#150).
+- **First batch of call-form plants** (keyword-rosetta#153): a call inside a string and inside a comment, a
+  function passed by name, a chained call, a constructor call, and `if (` look-alikes. python, javascript,
+  typescript, java and go landed in keyword-rosetta#193. c and cpp (keyword-rosetta#194) and python's `if (`
+  look-alike (keyword-rosetta#197) were still in review on 2026-12-09.
+- **Not planted:** a `while (` look-alike (a real loop moves the planted branch count), and a constructor call
+  in C, which has none. Go's is a named factory call.
+
 ## Fallback families
 
 | family | pattern | languages |

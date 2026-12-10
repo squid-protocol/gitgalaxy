@@ -1,7 +1,7 @@
 {
   "schema": "cobolrt-api/1",
   "about": ["The cobolrt public API (#4718). Written by tests/tools/cobolrt_api.py generate: edit only a `visibility`, to public or internal; docs/cobolrt_api_contract.md says what they promise.", "`evidence` records who called the item when it was last refreshed, and is never checked: det-port, model-port (committed ports), frozen-overlay (a frozen runtime copy's call to a live class), generated (translator output), emitter (a translator string), emitter-dynamic (a name a computed emission may take), runtime, harness; empty: no caller was found."],
-  "summary": {"types": 149, "types_public": 113, "members": 1365, "members_public": 873, "members_internal": 492},
+  "summary": {"types": 150, "types_public": 114, "members": 1372, "members_public": 877, "members_internal": 495},
   "types": [
     {"id": "batch.CobolAbend", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/cobol_to_java_batch_forge.py", "variants": ["forge-batch-jobs", "forge-batch-files", "forge-always"], "supers": ["RuntimeException"], "visibility": "public", "evidence": ["det-port", "emitter", "model-port", "signature", "harness", "runtime"], "members": [
       {"id": "batch.CobolAbend.<init>(String,String)", "kind": "constructor", "visibility": "internal", "evidence": []},
@@ -831,7 +831,7 @@
       {"id": "cobolrt.Cobol.putRawUnsigned(Field,long)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.putText(Field,String,Charset)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["emitter", "harness"]},
       {"id": "cobolrt.Cobol.rawUnsigned(Field)", "kind": "method", "static": true, "returns": "long", "visibility": "public", "evidence": ["emitter", "harness"]},
-      {"id": "cobolrt.Cobol.receiverNum(Field,Charset)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter"]},
+      {"id": "cobolrt.Cobol.receiverNum(Field,Charset)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
       {"id": "cobolrt.Cobol.recordCharset(Charset)", "kind": "method", "static": true, "returns": "Charset", "visibility": "public", "evidence": ["det-port", "emitter", "harness", "runtime"]},
       {"id": "cobolrt.Cobol.remainder(BigDecimal,BigDecimal,BigDecimal,int)", "kind": "method", "static": true, "returns": "BigDecimal", "visibility": "public", "evidence": ["emitter", "emitter-dynamic", "harness"]},
       {"id": "cobolrt.Cobol.sameBytes(Field,Field)", "kind": "method", "static": true, "returns": "boolean", "visibility": "public", "evidence": ["det-port", "emitter", "harness"]},
@@ -896,11 +896,12 @@
     ]},
     {"id": "cobolrt.CobolProfile", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/CobolProfile.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["det-port", "emitter", "emitter-dynamic", "signature", "harness", "runtime"], "members": [
       {"id": "cobolrt.CobolProfile.<init>(TruncMode,NumprocMode,ArithMode,boolean,boolean,boolean,String)", "kind": "constructor", "visibility": "public", "evidence": ["det-port"]},
+      {"id": "cobolrt.CobolProfile.<init>(TruncMode,NumprocMode,ArithMode,boolean,boolean,boolean,String,ZonedataMode)", "kind": "constructor", "visibility": "public", "evidence": []},
       {"id": "cobolrt.CobolProfile.arith()", "kind": "method", "returns": "cobolrt.CobolProfile.ArithMode", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.CobolProfile.arithExtend()", "kind": "method", "returns": "boolean", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.CobolProfile.codepage()", "kind": "method", "returns": "String", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.CobolProfile.current()", "kind": "method", "static": true, "returns": "cobolrt.CobolProfile", "visibility": "public", "evidence": ["harness", "runtime"]},
-      {"id": "cobolrt.CobolProfile.decimalComma()", "kind": "method", "returns": "boolean", "visibility": "public", "evidence": ["emitter-dynamic"]},
+      {"id": "cobolrt.CobolProfile.decimalComma()", "kind": "method", "returns": "boolean", "visibility": "public", "evidence": ["emitter-dynamic", "runtime"]},
       {"id": "cobolrt.CobolProfile.defaults()", "kind": "method", "static": true, "returns": "cobolrt.CobolProfile", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.CobolProfile.equals(Object)", "kind": "method", "returns": "boolean", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.CobolProfile.fingerprint()", "kind": "method", "returns": "String", "visibility": "public", "evidence": ["harness", "runtime"]},
@@ -908,6 +909,7 @@
       {"id": "cobolrt.CobolProfile.intdateLilian()", "kind": "method", "returns": "boolean", "visibility": "internal", "evidence": []},
       {"id": "cobolrt.CobolProfile.numproc()", "kind": "method", "returns": "cobolrt.CobolProfile.NumprocMode", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.CobolProfile.numprocPfd()", "kind": "method", "returns": "boolean", "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "cobolrt.CobolProfile.recordCharset()", "kind": "method", "returns": "Charset", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.CobolProfile.runWith(CobolProfile,Runnable)", "kind": "method", "static": true, "returns": "void", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.CobolProfile.runWith(CobolProfile,Supplier)", "kind": "method", "static": true, "returns": "T", "visibility": "public", "evidence": ["harness"]},
       {"id": "cobolrt.CobolProfile.swap(CobolProfile)", "kind": "method", "static": true, "returns": "cobolrt.CobolProfile", "visibility": "public", "evidence": ["harness", "runtime"]},
@@ -916,12 +918,14 @@
       {"id": "cobolrt.CobolProfile.truncBinary()", "kind": "method", "returns": "boolean", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "cobolrt.CobolProfile.truncOpt()", "kind": "method", "returns": "boolean", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.CobolProfile.withArith(ArithMode)", "kind": "method", "returns": "cobolrt.CobolProfile", "visibility": "internal", "evidence": ["harness", "runtime"]},
-      {"id": "cobolrt.CobolProfile.withCodepage(String)", "kind": "method", "returns": "cobolrt.CobolProfile", "visibility": "internal", "evidence": []},
-      {"id": "cobolrt.CobolProfile.withDecimalComma(boolean)", "kind": "method", "returns": "cobolrt.CobolProfile", "visibility": "internal", "evidence": []},
-      {"id": "cobolrt.CobolProfile.withIntdateLilian(boolean)", "kind": "method", "returns": "cobolrt.CobolProfile", "visibility": "internal", "evidence": []},
+      {"id": "cobolrt.CobolProfile.withCodepage(String)", "kind": "method", "returns": "cobolrt.CobolProfile", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.CobolProfile.withDecimalComma(boolean)", "kind": "method", "returns": "cobolrt.CobolProfile", "visibility": "internal", "evidence": ["harness"]},
+      {"id": "cobolrt.CobolProfile.withIntdateLilian(boolean)", "kind": "method", "returns": "cobolrt.CobolProfile", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.CobolProfile.withNumproc(NumprocMode)", "kind": "method", "returns": "cobolrt.CobolProfile", "visibility": "internal", "evidence": ["harness", "runtime"]},
       {"id": "cobolrt.CobolProfile.withTrunc(TruncMode)", "kind": "method", "returns": "cobolrt.CobolProfile", "visibility": "internal", "evidence": ["harness", "runtime"]},
+      {"id": "cobolrt.CobolProfile.withZonedata(ZonedataMode)", "kind": "method", "returns": "cobolrt.CobolProfile", "visibility": "internal", "evidence": ["harness"]},
       {"id": "cobolrt.CobolProfile.withZosComp5(boolean)", "kind": "method", "returns": "cobolrt.CobolProfile", "visibility": "internal", "evidence": ["runtime"]},
+      {"id": "cobolrt.CobolProfile.zonedata()", "kind": "method", "returns": "cobolrt.CobolProfile.ZonedataMode", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.CobolProfile.zosComp5()", "kind": "method", "returns": "boolean", "visibility": "internal", "evidence": ["runtime"]},
       {"id": "cobolrt.CobolProfile.zosDefaults()", "kind": "method", "static": true, "returns": "cobolrt.CobolProfile", "visibility": "public", "evidence": []}
     ]},
@@ -938,6 +942,11 @@
       {"id": "cobolrt.CobolProfile.TruncMode.BIN", "kind": "constant", "static": true, "visibility": "public", "evidence": ["runtime"]},
       {"id": "cobolrt.CobolProfile.TruncMode.OPT", "kind": "constant", "static": true, "visibility": "public", "evidence": ["runtime"]},
       {"id": "cobolrt.CobolProfile.TruncMode.STD", "kind": "constant", "static": true, "visibility": "public", "evidence": ["det-port", "runtime"]}
+    ]},
+    {"id": "cobolrt.CobolProfile.ZonedataMode", "kind": "enum", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/CobolProfile.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["harness", "runtime"], "members": [
+      {"id": "cobolrt.CobolProfile.ZonedataMode.MIG", "kind": "constant", "static": true, "visibility": "public", "evidence": []},
+      {"id": "cobolrt.CobolProfile.ZonedataMode.NOPFD", "kind": "constant", "static": true, "visibility": "public", "evidence": []},
+      {"id": "cobolrt.CobolProfile.ZonedataMode.PFD", "kind": "constant", "static": true, "visibility": "public", "evidence": []}
     ]},
     {"id": "cobolrt.CobolRuntime", "kind": "class", "source": "gitgalaxy/tools/cobol_to_java/det/cobolrt/CobolRuntime.java", "variants": ["det-batch", "det-standalone", "sort-job"], "supers": [], "visibility": "public", "evidence": ["harness", "runtime"], "members": [
       {"id": "cobolrt.CobolRuntime.API_SCHEMA", "kind": "field", "static": true, "returns": "int", "visibility": "public", "evidence": []},

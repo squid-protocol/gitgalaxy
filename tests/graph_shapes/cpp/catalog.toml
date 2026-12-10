@@ -83,7 +83,7 @@ kind = "import"
 title = "include computed by a macro"
 shape = "import:include+dynamic"
 status = "gap"
-issue = 10127
+issue = 10716
 expect = ["app/main.cpp -> app/x.hpp"]
 observed = []
 [case.files]
@@ -208,7 +208,7 @@ kind = "call"
 title = "call of a function through a dereferenced pointer"
 shape = "call:other+in-fn"
 status = "gap"
-issue = 10127
+issue = 10712
 expect = ["app/main.cpp:main -> app/util.cpp:util"]
 observed = []
 [case.files]

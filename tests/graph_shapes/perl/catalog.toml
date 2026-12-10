@@ -74,7 +74,7 @@ kind = "import"
 title = "require of a quoted file path"
 shape = "import:require+string"
 status = "gap"
-issue = 10127
+issue = 10716
 expect = ["main.pl -> lib/helper.pl"]
 observed = []
 [case.files]
@@ -87,7 +87,7 @@ kind = "import"
 title = "do runs a named file"
 shape = "import:do-file+string"
 status = "gap"
-issue = 10127
+issue = 10716
 expect = ["main.pl -> lib/helper.pl"]
 observed = []
 [case.files]
@@ -100,7 +100,7 @@ kind = "import"
 title = "use parent loads the listed base"
 shape = "import:use+parent+string-arg"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["main.pl -> lib/Helper.pm"]
 observed = []
 [case.files]
@@ -113,7 +113,7 @@ kind = "import"
 title = "use base with a qw list"
 shape = "import:use+base+qw"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["main.pl -> lib/Helper.pm"]
 observed = []
 [case.files]
@@ -148,7 +148,7 @@ kind = "import"
 title = "an import written in a string"
 decoy = "string"
 status = "gap"
-issue = 10127
+issue = 10717
 expect = []
 observed = ["main.pl -> lib/Helper.pm"]
 [case.files]
@@ -203,7 +203,7 @@ kind = "call"
 title = "a bare name as a statement"
 shape = "call:bareword+in-sub"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["main.pl:run -> main.pl:helper"]
 observed = []
 [case.files]
@@ -215,7 +215,7 @@ kind = "call"
 title = "a bare name as an assigned value"
 shape = "call:bareword+in-sub"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["main.pl:run -> main.pl:helper"]
 observed = []
 [case.files]
@@ -237,7 +237,7 @@ kind = "call"
 title = "the ampersand sigil with no parentheses"
 shape = "call:amp+in-sub"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["main.pl:run -> main.pl:helper"]
 observed = []
 [case.files]
@@ -249,7 +249,7 @@ kind = "call"
 title = "goto hands the frame to a sub"
 shape = "call:amp+goto+in-sub"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["main.pl:run -> main.pl:helper"]
 observed = []
 [case.files]
@@ -271,7 +271,7 @@ kind = "call"
 title = "a call interpolated into a string"
 shape = "call:name+in-string+in-sub"
 status = "gap"
-issue = 10127
+issue = 10709
 expect = ["main.pl:run -> main.pl:helper"]
 observed = []
 [case.files]
@@ -283,7 +283,7 @@ kind = "call"
 title = "a sort comparator named by its sub"
 shape = "call:sort-sub+in-sub"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["main.pl:run -> main.pl:helper"]
 observed = []
 [case.files]
@@ -295,7 +295,7 @@ kind = "call"
 title = "a module-level call"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["main.pl:<module> -> main.pl:helper"]
 observed = []
 [case.files]
@@ -329,7 +329,7 @@ kind = "call"
 title = "the indirect object form of a constructor"
 shape = "call:indirect-object+in-sub"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["main.pl:run -> lib/Helper.pm:new"]
 observed = []
 [case.files]
@@ -372,7 +372,7 @@ kind = "call"
 title = "a SUPER call reaches the base method"
 shape = "call:super+in-sub"
 status = "gap"
-issue = 10127
+issue = 10707
 expect = ["lib/Child.pm:help -> lib/Helper.pm:help"]
 observed = []
 [case.files]

@@ -285,7 +285,7 @@ kind = "call"
 title = "call in a package-level variable initialiser"
 shape = "call:name"
 status = "gap"
-issue = 3641
+issue = 10708
 expect = ["main.go:<module> -> main.go:helper"]
 observed = []
 [case.files]

@@ -343,6 +343,11 @@ _JS_BEFORE_QUOTE = _JS_REGEX_KEYWORDS | frozenset(
 _JS_IMPORT_WORD = re.compile(
     r"(?<![\w$./@-])(?:import|export|from|require|createRequire|importScripts|(?:Shared)?Worker)(?![\w$./-])"
 )
+# #10124: the test framework's loaders (`jest.requireActual(`, `vi.importActual(`) are loads too.
+_JS_IMPORT_WORD = re.compile(
+    _JS_IMPORT_WORD.pattern
+    + r"|(?<![\w$./@-])(?:jest\.(?:requireActual|requireMock)|vi\.(?:importActual|importMock|requireActual))(?![\w$./-])"
+)
 # A module specifier holds none of these; import-shaped text does
 _JS_NOT_SPECIFIER = re.compile("[\\s\"'`(;]")
 

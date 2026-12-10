@@ -263,7 +263,7 @@ kind = "call"
 title = "procedure call qualified by the package"
 shape = "call:qualified+no-parens+statement"
 status = "gap"
-issue = 10127
+issue = 10713
 expect = ["app.adb:App -> util.adb:Helper"]
 observed = []
 [case.files]
@@ -299,7 +299,7 @@ kind = "call"
 title = "function call in an expression"
 shape = "call:qualified"
 status = "gap"
-issue = 10127
+issue = 10713
 expect = ["app.adb:App -> util.adb:Twice"]
 observed = []
 [case.files]

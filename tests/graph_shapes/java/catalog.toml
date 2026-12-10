@@ -30,7 +30,7 @@ kind = "import"
 title = "on-demand (wildcard) import of a package"
 shape = "import:decl+wildcard"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["app/Main.java -> util/Util.java"]
 observed = []
 [case.files]
@@ -225,7 +225,7 @@ kind = "call"
 title = "call inside a static initialiser"
 shape = "call:name+in-static-init"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["Main.java:<module> -> Main.java:helper"]
 observed = []
 [case.files]
@@ -237,7 +237,7 @@ kind = "call"
 title = "call in a field initialiser"
 shape = "call:name+in-field-init"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["Main.java:<module> -> Main.java:helper"]
 observed = []
 [case.files]
@@ -249,7 +249,7 @@ kind = "call"
 title = "call with explicit type arguments"
 shape = "call:selector+in-method+type-args"
 status = "gap"
-issue = 10127
+issue = 10710
 expect = ["Main.java:main -> Util.java:id"]
 observed = []
 [case.files]
@@ -292,7 +292,7 @@ kind = "call"
 title = "call of an imported static method by its bare name"
 shape = "call:name+in-method"
 status = "gap"
-issue = 10127
+issue = 10713
 expect = ["app/Main.java:main -> util/Util.java:run"]
 observed = []
 [case.files]

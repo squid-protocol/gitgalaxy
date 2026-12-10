@@ -93,7 +93,7 @@ kind = "import"
 title = "the class name in another letter case"
 shape = "import:forname"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["App.cls -> Helper.cls"]
 observed = []
 [case.files]
@@ -155,7 +155,7 @@ kind = "import"
 title = "an empty namespace and a class"
 shape = "import:forname+namespaced"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["App.cls -> Helper.cls"]
 observed = []
 [case.files]
@@ -215,7 +215,7 @@ kind = "import"
 title = "an inner class by dotted name"
 shape = "import:forname+dotted"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["App.cls -> Helper.cls"]
 observed = []
 [case.files]
@@ -477,7 +477,7 @@ kind = "call"
 title = "class name in another letter case"
 shape = "call:selector+in-method"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["App.cls:run -> Helper.cls:go"]
 observed = []
 [case.files]
@@ -662,7 +662,7 @@ kind = "call"
 title = "super.method"
 shape = "call:super+in-method"
 status = "gap"
-issue = 10127
+issue = 10707
 expect = ["App.cls:greet -> Base.cls:greet"]
 observed = []
 [case.files]
@@ -688,7 +688,7 @@ kind = "call"
 title = "this(...) constructor chaining"
 shape = "call:this-ctor+in-ctor"
 status = "gap"
-issue = 10127
+issue = 10707
 expect = ["App.cls:App -> App.cls:App@5"]
 observed = []
 [case.files]
@@ -721,7 +721,7 @@ kind = "call"
 title = "super(...) constructor chaining"
 shape = "call:super-ctor+in-ctor"
 status = "gap"
-issue = 10127
+issue = 10707
 expect = ["App.cls:App -> Base.cls:Base"]
 observed = []
 [case.files]
@@ -924,7 +924,7 @@ kind = "call"
 title = "new of a generic class"
 shape = "call:new+in-method+type-args"
 status = "gap"
-issue = 10127
+issue = 10710
 expect = ["App.cls:run -> Box.cls:Box"]
 observed = []
 [case.files]
@@ -1066,7 +1066,7 @@ kind = "call"
 title = "new of a generic class in a constructor"
 shape = "call:new+in-ctor+type-args"
 status = "gap"
-issue = 10127
+issue = 10710
 expect = ["App.cls:App -> Box.cls:Box"]
 observed = []
 [case.files]
@@ -1090,7 +1090,7 @@ kind = "call"
 title = "static call in a property accessor"
 shape = "call:selector+in-accessor"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["App.cls:<module> -> Helper.cls:go"]
 observed = []
 [case.files]
@@ -1125,7 +1125,7 @@ kind = "call"
 title = "chained call in a property accessor"
 shape = "call:chained+in-accessor"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["App.cls:<module> -> Helper.cls:make", "App.cls:<module> -> Helper.cls:work"]
 observed = []
 [case.files]
@@ -1160,7 +1160,7 @@ kind = "call"
 title = "bare call in a property accessor"
 shape = "call:name+in-accessor"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["App.cls:<module> -> App.cls:step"]
 observed = []
 [case.files]
@@ -1196,7 +1196,7 @@ kind = "call"
 title = "new in a property accessor"
 shape = "call:new+in-accessor"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["App.cls:<module> -> Helper.cls:Helper"]
 observed = []
 [case.files]
@@ -1231,7 +1231,7 @@ kind = "call"
 title = "new of a generic class in a property accessor"
 shape = "call:new+in-accessor+type-args"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["App.cls:<module> -> Box.cls:Box"]
 observed = []
 [case.files]
@@ -1259,7 +1259,7 @@ kind = "call"
 title = "new in a field initialiser"
 shape = "call:new+in-field-init"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["App.cls:<module> -> Helper.cls:Helper"]
 observed = []
 [case.files]
@@ -1288,7 +1288,7 @@ kind = "call"
 title = "new of a generic class in a field initialiser"
 shape = "call:new+in-field-init+type-args"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["App.cls:<module> -> Box.cls:Box"]
 observed = []
 [case.files]
@@ -1310,7 +1310,7 @@ kind = "call"
 title = "new in a static initialiser"
 shape = "call:new+in-static-init"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["App.cls:<module> -> Helper.cls:Helper"]
 observed = []
 [case.files]

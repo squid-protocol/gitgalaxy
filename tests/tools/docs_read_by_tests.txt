@@ -16,6 +16,7 @@
 .claude/skills/cics-command-slice/SKILL.md	tests/tools/test_det_sweep_balance.py
 .claude/skills/det-port/SKILL.md	tests/tools/test_ci_replay_6278.py,tests/tools/test_det_sweep_balance.py
 .claude/skills/family-validity-fix/SKILL.md	tests/tools/family_red_cells.py
+.claude/skills/graph-shape-gaps/SKILL.md	tests/tools/graph_shape_coverage.py
 .claude/skills/ladder-slice/SKILL.md	tests/tools/test_det_sweep_balance.py
 .claude/skills/porting-loop/SKILL.md	tests/tools/test_det_sweep_balance.py
 .claude/skills/rule-contract-audit/SKILL.md	tests/signal_contract_audit.py
@@ -32,7 +33,7 @@
 /.gitattributes	tests/tools/test_language_costs_union_merge.py
 /.gitignore	tests/cobol_mainframe,tests/core_engine,tests/tools/test_evidence_report_single_source.py,tests/tools/test_generated_branch.py
 /.gitlab-ci.yml	tests/core_engine
-/.mainframe_corpora	tests/cobol_mainframe,tests/tools/box,tests/tools/cics_census.py,tests/tools/cics_taint.py,tests/tools/era_distribution.py,tests/tools/feature_inventory.py,tests/tools/mainframe_corpus.py,tests/tools/pr_gates.py,tests/tools/preflight.py
+/.mainframe_corpora	tests/cobol_mainframe,tests/tools/box,tests/tools/cics_census.py,tests/tools/cics_taint.py,tests/tools/era_distribution.py,tests/tools/feature_inventory.py,tests/tools/mainframe_corpus.py,tests/tools/pr_gates.py,tests/tools/preflight.py,tests/tools/s2_job_proofs.py
 /.test_durations	tests/tools/affected_tests.py,tests/tools/test_ci_critical_path_split.py,tests/tools/time_ratchet.py
 /.tools	tests/tools/preflight.py
 /.venv	tests/tools/box
@@ -108,7 +109,7 @@
 /__init__.py	tests/tools/import_graph_accuracy.py
 /a	tests/cobol_mainframe
 /a.c	tests/core_engine
-/a.py	tests/core_engine,tests/tools/test_graph_shapes.py
+/a.py	tests/core_engine,tests/tools/test_graph_shape_coverage.py,tests/tools/test_graph_shapes.py
 /action.yml	tests/core_engine
 /api_v1	tests/security_auditing
 /api_v2	tests/security_auditing
@@ -123,6 +124,7 @@
 /bad.forbidden	tests/security_auditing
 /baseline.json	tests/cobol_mainframe,tests/tools/test_content_keyed_baseline.py
 /batch	tests/cobol_mainframe
+/big.py	tests/tools/test_graph_shape_coverage.py
 /bitbucket-pipelines.yml	tests/core_engine
 /bms_src	tests/cobol_mainframe
 /build.log	tests/core_engine
@@ -315,12 +317,12 @@ cics_spec_status.json	tests/cobol_mainframe,tests/tools/cics_spec_status.py,test
 cics_spec_status.md	tests/tools/cics_spec_status.py,tests/tools/test_generated_docs.py
 clean_check.md	tests/tools/doom_speedrun
 cobolrt_api.json	tests/tools/cobolrt_api.py
-cobolrt_rules.json	gitgalaxy,tests/cobol_mainframe,tests/tools/cobolrt_exit_report.py,tests/tools/cobolrt_rules.py,tests/tools/progress_report.py,tests/tools/support_matrix.py
+cobolrt_rules.json	gitgalaxy,tests/cobol_mainframe,tests/tools/cobolrt_exit_report.py,tests/tools/cobolrt_rules.py,tests/tools/evidence.py,tests/tools/progress_report.py,tests/tools/support_matrix.py
 cobolrt_rules.md	tests/tools/cobolrt_rules.py
 construct_correspondence.md	tests/tools/test_progress_report.py
 core/README.md	gitgalaxy
 correspondence.md	tests/tools/construct_map.py
-coverage.md	tests/tools/cobol_coverage.py
+coverage.md	tests/tools/cobol_coverage.py,tests/tools/graph_shape_coverage.py,tests/tools/test_graph_shape_coverage.py
 d.md	tests/cobol_mainframe,tests/core_engine
 definition_of_done.md	tests/cobol_mainframe,tests/tools/progress_report.py,tests/tools/readiness_report.py,tests/tools/support_matrix.py
 det_port_design.md	tests/tools/test_progress_report.py,tests/tools/test_status_page_snapshots.py
@@ -340,7 +342,7 @@ docs/api_rule_contract.md	gitgalaxy
 docs/architecture.md	tests/core_engine
 docs/args_rule_contract.md	gitgalaxy
 docs/bad.md	tests/tools/test_gate_controls_docs.py
-docs/benchmarks/det-refine-	tests/tools/cobolrt_api.py
+docs/benchmarks/	tests/tools/cobolrt_api.py
 docs/benchmarks/det-refine-cbact02c/C.java	tests/cobol_mainframe
 docs/benchmarks/det-refine-cbact02c/Cbact02cService.refined.java/	tests/cobol_mainframe
 docs/benchmarks/det-refine-cbact02c/Cbact02cService.structured.java/	tests/cobol_mainframe
@@ -372,6 +374,12 @@ docs/function_signal_columns.md	tests/tools/test_function_signal_audit.py
 docs/gitgalaxy_architecture_brief.md	tests/tools/test_generated_branch.py
 docs/globals_rule_contract.md	gitgalaxy
 docs/graph_shape_mining.md	tests/tools/graph_shape_miner.py,tests/tools/test_graph_shapes.py
+docs/graph_shapes	tests/tools/graph_shape_coverage.py
+docs/graph_shapes/	tests/tools/generated_docs.py,tests/tools/graph_shape_coverage.py,tests/tools/test_generated_branch.py,tests/tools/test_graph_shape_coverage.py
+docs/graph_shapes/*.md	tests/tools/test_graph_shape_coverage.py
+docs/graph_shapes/*.svg	tests/tools/test_graph_shape_coverage.py
+docs/graph_shapes/coverage.md	tests/tools/test_graph_shape_coverage.py
+docs/graph_shapes/pool_counts.json	tests/tools/graph_shape_coverage.py,tests/tools/test_graph_shape_coverage.py
 docs/guide/intro.md	tests/core_engine
 docs/h.csv	tests/tools/test_generated_branch.py
 docs/high_risk_execution_rule_contract.md	gitgalaxy
@@ -409,7 +417,7 @@ docs/language_status/cobol_move_matrix.md	gitgalaxy
 docs/language_status/cobol_sort_matrix.md	gitgalaxy
 docs/language_status/cobol_string_matrix.md	gitgalaxy
 docs/language_status/cobolrt_api.json	tests/tools/cobolrt_api.py
-docs/language_status/cobolrt_rules.json	gitgalaxy,tests/cobol_mainframe,tests/tools/cobolrt_exit_report.py,tests/tools/cobolrt_rules.py,tests/tools/progress_report.py,tests/tools/support_matrix.py
+docs/language_status/cobolrt_rules.json	gitgalaxy,tests/cobol_mainframe,tests/tools/cobolrt_exit_report.py,tests/tools/cobolrt_rules.py,tests/tools/evidence.py,tests/tools/progress_report.py,tests/tools/support_matrix.py
 docs/language_status/cobolrt_rules.md	tests/tools/cobolrt_rules.py,tests/tools/generated_docs.py,tests/tools/test_generated_branch.py
 docs/language_status/det_port_design.md	tests/cobol_mainframe,tests/tools/test_progress_report.py
 docs/language_status/det_survey.md	tests/tools/test_progress_report.py
@@ -634,9 +642,11 @@ page.md	tests/cobol_mainframe,tests/tools/test_cics_spec_status.py
 pilot-A.md	tests/cobol_mainframe
 planning-approval.md	tests/tools/test_claude_rules_frontmatter.py
 pli.md	tests/tools/test_language_sheets.py
+pool_counts.json	tests/tools/graph_shape_coverage.py,tests/tools/test_graph_shape_coverage.py
 port_blockers.md	tests/cobol_mainframe,tests/tools/port_blockers.py
 port_order.md	gitgalaxy
 porting_loop.md	tests/tools/test_status_page_snapshots.py
+progress.md	tests/tools/test_generated_docs.py
 prompt.md	gitgalaxy,tests/tools/strengthen.py,tests/tools/test_maven_exe_4939.py
 quote.md	tests/core_engine
 r.md	tests/cobol_mainframe,tests/tools/test_family_missing_keywords.py,tests/tools/test_graph_shapes.py

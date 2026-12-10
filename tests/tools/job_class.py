@@ -147,6 +147,7 @@ class Step:
     proc: str = ""
     verdict: str = UNKNOWN
     reason: str = ""
+    runs: tuple[str, ...] = ()  # the programs the step runs: PGM=, or what IKJEFT01 / the IMS region is told to run
 
 
 @dataclass
@@ -289,6 +290,15 @@ def _tso(d: _Def, program: str, programs: frozenset[str]) -> tuple[str, str]:
     return min(verdicts, key=lambda v: order.index(v[0]))
 
 
+def programs_run(d: _Def, program: str) -> tuple[str, ...]:
+    """The program a PGM= step names and, behind the TSO monitor or an IMS region, every program it hands control to."""
+    if program in TSO:
+        return (program, *(r.upper() for r in _RUN.findall(d.instream.get("SYSTSIN") or "")))
+    if program in IMS:
+        return (program, *(x.strip().strip("'").upper() for x in d.parm.split(",")[1:2]))
+    return (program,)
+
+
 def classify_program(d: _Def, program: str, programs: frozenset[str]) -> tuple[str, str]:
     """(verdict, reason) for one PGM= step."""
     if program in CODE:
@@ -335,7 +345,7 @@ def _expand(d: _Def, procs: dict[str, list[_Def]], programs: frozenset[str], sym
     if program.startswith("&"):
         return [Step(d.name, program, "", UNKNOWN, f"PGM={program} has no value")]
     verdict, reason = classify_program(d, program, programs)
-    return [Step(d.name, program, "", verdict, reason)]
+    return [Step(d.name, program, "", verdict, reason, programs_run(d, program))]
 
 
 def classify_job(steps: list[Step]) -> tuple[str, bool, str]:

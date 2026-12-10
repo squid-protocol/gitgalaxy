@@ -105,7 +105,7 @@ kind = "import"
 title = "import of a quoted path"
 shape = "import:import+string"
 status = "gap"
-issue = 10127
+issue = 10704
 observed = []
 expect = ["app.nim -> util.nim"]
 [case.files]
@@ -143,7 +143,7 @@ kind = "import"
 title = "import with an except list"
 shape = "import:import+except"
 status = "gap"
-issue = 10127
+issue = 10704
 observed = []
 expect = ["app.nim -> util.nim"]
 [case.files]
@@ -235,7 +235,7 @@ kind = "import"
 title = "include of a quoted path"
 shape = "import:include+string"
 status = "gap"
-issue = 10127
+issue = 10704
 observed = []
 expect = ["app.nim -> util.nim"]
 [case.files]
@@ -327,7 +327,7 @@ kind = "call"
 title = "call a function by its name"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10704
 observed = []
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
@@ -348,7 +348,7 @@ kind = "call"
 title = "call a function by a command call"
 shape = "call:name+command"
 status = "gap"
-issue = 10127
+issue = 10704
 observed = []
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
@@ -369,7 +369,7 @@ kind = "call"
 title = "call a function through its module"
 shape = "call:qualified"
 status = "gap"
-issue = 10127
+issue = 10704
 observed = []
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
@@ -390,7 +390,7 @@ kind = "call"
 title = "call a function through its module by a command call"
 shape = "call:qualified+command"
 status = "gap"
-issue = 10127
+issue = 10704
 observed = []
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
@@ -411,7 +411,7 @@ kind = "call"
 title = "call a function on the result of a call"
 shape = "call:qualified+chained"
 status = "gap"
-issue = 10127
+issue = 10704
 observed = []
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
@@ -432,7 +432,7 @@ kind = "call"
 title = "call a function over several lines"
 shape = "call:name+multiline"
 status = "gap"
-issue = 10127
+issue = 10704
 observed = []
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
@@ -454,7 +454,7 @@ kind = "call"
 title = "call a function by a command call over several lines"
 shape = "call:name+command+multiline"
 status = "gap"
-issue = 10127
+issue = 10704
 observed = []
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]
@@ -476,7 +476,7 @@ kind = "call"
 title = "call a function through its module over several lines"
 shape = "call:qualified+multiline"
 status = "gap"
-issue = 10127
+issue = 10704
 observed = []
 expect = ["app.nim:app -> util.nim:twice"]
 [case.files]

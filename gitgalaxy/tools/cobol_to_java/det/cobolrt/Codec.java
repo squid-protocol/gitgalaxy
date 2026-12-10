@@ -474,7 +474,11 @@ final class Codec {
                         RuleTelemetry.hit("RT-NUM-BINARY-BYTE-ORDER");
                         if (pastPictureUnderOpt(f, m)) throw truncOptUnpredictable(f, m, neg);
                         boolean doTrunc = !f.nativeBin && truncBinary() && f.digits <= 18;
-                        if (doTrunc && mv >= POW10_LONG[f.digits]) RuleTelemetry.hit("RT-NUM-TRUNC-BINARY");
+                        if (RuleTelemetry.isEnabled()) {
+                            if (doTrunc ? mv >= POW10_LONG[f.digits] : !fits(f, m, neg)) {
+                                RuleTelemetry.hit("RT-NUM-TRUNC-BINARY");
+                            }
+                        }
                         long v = f.nativeBin || !truncBinary() ? mv : mv % POW10_LONG[f.digits];
                         if (neg && f.signed) v = -v;
                         int at = f.at();
@@ -495,6 +499,7 @@ final class Codec {
         BigInteger limit = pow10(f.digits);
         switch (f.kind) {
             case NUMERIC_DISPLAY: {
+                if (RuleTelemetry.isEnabled() && m.compareTo(limit) >= 0) RuleTelemetry.hit("RT-NUM-TRUNC-BINARY");
                 String s = m.mod(limit).toString();
                 s = "0".repeat(f.digits - s.length()) + s;
                 boolean negative = neg && f.signed;
@@ -513,6 +518,10 @@ final class Codec {
                 return;
             }
             case NUMERIC_PACKED: {
+                if (RuleTelemetry.isEnabled()) {
+                    RuleTelemetry.hit("RT-NUM-PACKED-SIGN");
+                    if (m.compareTo(limit) >= 0) RuleTelemetry.hit("RT-NUM-TRUNC-BINARY");
+                }
                 String s = m.mod(limit).toString();
                 int n = f.len * 2 - 1;
                 s = "0".repeat(n - s.length()) + s;
@@ -528,6 +537,10 @@ final class Codec {
                 Hfp.store(f, new BigDecimal(neg ? m.negate() : m));
                 return;
             case NUMERIC_BINARY: {
+                if (RuleTelemetry.isEnabled()) {
+                    RuleTelemetry.hit("RT-NUM-BINARY-BYTE-ORDER");
+                    if (!fits(f, m, neg)) RuleTelemetry.hit("RT-NUM-TRUNC-BINARY");
+                }
                 if (pastPictureUnderOpt(f, m)) throw truncOptUnpredictable(f, m, neg);
                 BigInteger v = f.nativeBin || !truncBinary() ? m : m.mod(limit);
                 if (neg && f.signed) v = v.negate();

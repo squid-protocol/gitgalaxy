@@ -1,5 +1,5 @@
 {
- "commit": "fe51132c5",
+ "commit": "1933a7a38",
  "components": {
   "capabilities": {
    "groups": [
@@ -11,7 +11,7 @@
     "Other languages"
    ],
    "register": {
-    "entries": 153,
+    "entries": 154,
     "refused": 74
    },
    "rows": [
@@ -326,7 +326,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 202
+    "of": 204
    }
   },
   "cics": {
@@ -373,6 +373,10 @@
      "ASSUMED": 11,
      "DIFFERS": 2,
      "MATCHED": 3
+    },
+    "DSNT": {
+     "ASSUMED": 1,
+     "MATCHED": 1
     },
     "EDIT": {
      "DIFFERS": 1,
@@ -427,11 +431,11 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 202,
+   "rules": 204,
    "status": {
-    "ASSUMED": 55,
+    "ASSUMED": 56,
     "DIFFERS": 29,
-    "MATCHED": 104,
+    "MATCHED": 105,
     "REFUSED": 14
    }
   },
@@ -674,14 +678,14 @@
      "closed": 4,
      "closed_caught": 682,
      "closed_survived": 101,
-     "equivalent": 616,
+     "equivalent": 751,
      "l5": 4,
      "measured": 10,
-     "mutants": 5658,
+     "mutants": 5656,
      "programs": 10,
      "raw_pct": 86.2,
      "ready": 0,
-     "sampled": 5658,
+     "sampled": 5656,
      "sampled_pct": 100.0,
      "survived": 768,
      "unreachable": 71
@@ -796,14 +800,14 @@
     "closed": 17,
     "closed_caught": 2870,
     "closed_survived": 1761,
-    "equivalent": 7483,
+    "equivalent": 7618,
     "l5": 17,
     "measured": 75,
-    "mutants": 97077,
+    "mutants": 97075,
     "programs": 158,
     "raw_pct": 48.1,
     "ready": 0,
-    "sampled": 40558,
+    "sampled": 40556,
     "sampled_pct": 41.8,
     "survived": 20451,
     "unreachable": 1461
@@ -1122,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T11:03:56Z",
+  "as_of": "2026-12-10T12:52:57Z",
   "core": {
    "closed": 280,
    "open": 12,

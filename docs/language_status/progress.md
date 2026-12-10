@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `fe51132c5` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `1933a7a38` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -78,13 +78,13 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 | Estate | Programs | Measured | L5 | Ready | Raw caught | Sample | Equivalent | Unreachable |
 |---|---|---|---|---|---|---|---|---|
 | `aws-mainframe-modernization-carddemo` | 44 | 25 | 6 | 0 | 51.7% (6151 of 11888) | 41.3% (12366 of 29964) | 2184 | 210 |
-| `cics-async-api-credit-card-application-example` | 10 | 10 | 4 | 0 | 86.2% (4810 of 5578) | 100.0% (5658 of 5658) | 616 | 71 |
+| `cics-async-api-credit-card-application-example` | 10 | 10 | 4 | 0 | 86.2% (4810 of 5578) | 100.0% (5656 of 5656) | 751 | 71 |
 | `cics-banking-sample-application-cbsa` | 31 | 23 | 6 | 0 | 43.1% (3776 of 8770) | 18.9% (9072 of 47992) | 2814 | 826 |
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.6% (2706 of 10172) | 100.0% (10370 of 10370) | 1014 | 0 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 50.6% (322 of 636) | 100.0% (648 of 648) | 6 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
 | `zecs` | 7 | 4 | 1 | 0 | 50.1% (1178 of 2350) | 100.0% (2444 of 2445) | 849 | 354 |
-| **Total** | 158 | 75 | 17 | 0 | 48.1% (18943 of 39394) | 41.8% (40558 of 97077) | 7483 | 1461 |
+| **Total** | 158 | 75 | 17 | 0 | 48.1% (18943 of 39394) | 41.8% (40556 of 97075) | 7618 | 1461 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 2 | 0 | 29.9% (6594 of 22029) | 61.7% (22380 of 36274) | 3992 | 324 |
 
 ## Capability ledger
@@ -123,7 +123,7 @@ Counted from the code by `capability_ledger.py`. A blank denominator means no ho
 | Other languages | BMS maps | Works | no denominator | SEND MAP, RECEIVE MAP |
 | Other languages | PL/I | Nothing | no denominator | scanned, never translated (no translator code) |
 
-z/OS: 0 of 202 rules measured. Register of named limits: 153 entries, 74 refuse by name.
+z/OS: 0 of 204 rules measured. Register of named limits: 154 entries, 74 refuse by name.
 
 ## 2. Components
 
@@ -131,7 +131,7 @@ z/OS: 0 of 202 rules measured. Register of named limits: 153 entries, 74 refuse 
 |---|---|---|---|
 | Translator | 154 programs translated whole | 158 burned programs | docs/language_status/evidence_report/<estate>/report.json (evidence_report.py, generated branch) |
 | CICS commands | 60 modelled on both runtimes | 68 commands a burned program uses (7 unlisted or unparsed forms, counted as not modelled) | docs/language_status/cics_spec_status.json (cics_spec_status.py) |
-| COBOL runtime rules | 104 MATCHED, 29 DIFFERS, 55 ASSUMED, 14 REFUSED; 0 measured on z/OS | 202 rules | docs/language_status/cobolrt_rules.json |
+| COBOL runtime rules | 105 MATCHED, 29 DIFFERS, 56 ASSUMED, 14 REFUSED; 0 measured on z/OS | 204 rules | docs/language_status/cobolrt_rules.json |
 | Mutation, hand ports (not the translator) | 3559 killed = 86.8% adjusted (68.0% raw) | 4100 adjusted, 5232 raw mutants over 59 ports | docs/language_status/mutation_scores.json |
 | CICS crucible | 127 programs, 309 scenarios | pinned at `v0.19.0 (d0e7ebe9)` | tests/cics_crucible/coverage.json |
 | Estate crucible | 142 of 144 horrors pass | pinned at `v0.11.0` | tests/estate_crucible/baseline.json |
@@ -155,7 +155,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-10T11:03:56Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-10T12:52:57Z.
 
 - `scope:core`: 12 open, 280 closed.
 - Milestone 28: 0 open, 51 closed.

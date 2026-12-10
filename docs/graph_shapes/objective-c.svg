@@ -129,10 +129,10 @@
 <rect x="944.9" y="248.9" width="9.2" height="33.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:send-super: 35 uses in 7 repos (other-call-shape); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">Not drawn: 33 rarer shapes, 0.0% of uses (1 supported, 32 untested).</text>
-<text class="head" x="20" y="332">Imports: 7 shapes, 454,612 uses. Supported 99.8%, partly 0.0%, known gap 0.1%, untested 0.1%</text>
-<rect x="64.0" y="340.0" width="888.4" height="16.0" rx="0" fill="#0aac23"><title>Supported: 453,778 of 454,612 uses (99.8%), 4 shapes</title></rect>
-<text class="seg" x="68.0" y="352.0">99.8%</text>
-<rect x="954.4" y="340.0" width="0.5" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 261 of 454,612 uses (0.1%), 2 shapes</title></rect>
+<text class="head" x="20" y="332">Imports: 7 shapes, 454,612 uses. Supported 99.9%, partly 0.0%, known gap 0.0%, untested 0.1%</text>
+<rect x="64.0" y="340.0" width="888.9" height="16.0" rx="0" fill="#0aac23"><title>Supported: 454,031 of 454,612 uses (99.9%), 5 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">99.9%</text>
+<rect x="954.9" y="340.0" width="0.5" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 8 of 454,612 uses (0.0%), 1 shapes</title></rect>
 <rect x="954.9" y="340.0" width="0.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 573 of 454,612 uses (0.1%), 1 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
@@ -153,7 +153,7 @@
 <rect x="153.2" y="406.4" width="42.6" height="51.6" rx="2" fill="#0aac23"><title>import:import-sys: 2,774 uses in 32 repos (path-with-dirs); Supported; IMP-OC-005, IMP-OC-006, IMP-OC-007, IMP-OC-012</title></rect>
 <rect x="197.8" y="408.2" width="42.6" height="49.8" rx="2" fill="#0aac23"><title>import:import-local: 2,079 uses in 24 repos (dotted-module); Supported; IMP-OC-001, IMP-OC-002, IMP-OC-003, IMP-OC-004, IMP-OC-010, IMP-OC-011</title></rect>
 <rect x="242.4" y="416.6" width="42.6" height="41.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:include+dynamic: 573 uses in 26 repos (bare-name); Untested</title></rect>
-<rect x="287.0" y="422.0" width="42.6" height="36.0" rx="2" fill="#f18a59"><title>import:module: 253 uses in 6 repos (bare-name); Known gap; IMP-OC-014</title></rect>
+<rect x="287.0" y="422.0" width="42.6" height="36.0" rx="2" fill="#0aac23"><title>import:module: 253 uses in 6 repos (bare-name); Supported; IMP-OC-014</title></rect>
 <rect x="331.6" y="444.5" width="42.6" height="13.5" rx="2" fill="#f18a59"><title>import:module+submodule: 8 uses in 2 repos (dotted-module); Known gap; IMP-OC-015</title></rect>
 <line class="base" x1="64" x2="956" y1="458" y2="458"/>
 <text class="small" x="64" y="474">All 7 shapes drawn.</text>

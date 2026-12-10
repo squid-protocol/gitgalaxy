@@ -24,8 +24,9 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | SYS: standalone SYSOUT and abends | `standalone/CobolAbend.java`, `standalone/Sysout.java` | 2 | yes |
 | MVS: z/OS control blocks a batch program reads | `DetMvs.java` | 1 | yes |
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
+| DSNT: DSNTIAUL unload step (job harness) | `job/Dsntiaul.java` | 2 | yes |
 
-202 rules: 104 MATCHED, 29 DIFFERS, 14 REFUSED, 55 ASSUMED; 0 measured on z/OS (#4702).
+204 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 56 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -375,3 +376,12 @@ The IDCAMS step (REPRO, DELETE, DEFINE CLUSTER/AIX/PATH, BLDINDEX, SET MAXCC, IF
 | RT-IDC-DEFINE | DEFINE CLUSTER, ALTERNATEINDEX, PATH and GENERATIONDATAGROUP: the entry, its keys, record sizes or limit; a name already cataloged or an unmodelled attribute is refused | `idcams` DEFINE CLUSTER; DEFINE ALTERNATEINDEX; DEFINE PATH; DEFINE GENERATIONDATAGROUP | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |
 | RT-IDC-BLDINDEX | BLDINDEX builds an alternate index from its base: records ordered by alternate key, ties in primary-key order (checked against GnuCOBOL BDB alternate keys) | `idcams` BLDINDEX | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |
 | RT-IDC-REPRO | REPRO between sequential, ESDS, KSDS and a path: the record copy, the order of a KSDS, and a duplicate key refused | `idcams` REPRO | - | F6 (PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet)) | MATCHED | uncalibrated |
+
+## DSNT: DSNTIAUL unload step (job harness)
+
+IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYSREC01, ...) as a second implementation of det/dsntiaul.py, checked against the model by tests/cobol_mainframe/test_dsntiaul_java_10497.py. Not wired into the job harness or the batch forge yet (#10497).
+
+| id | rule | IBM | options | register (its status) | status | calibration |
+|---|---|---|---|---|---|---|
+| RT-DSNT-SYSIN | SYSIN read as SELECT statements ending in a semicolon, columns 1-72; any other statement or a comment is refused by name | `db2-app` DSNTIAUL sample program | - | F7 (ASSUMED) | MATCHED | uncalibrated |
+| RT-DSNT-RECORD | Each SELECT unloaded to its SYSRECnn: fixed CHAR(n) NOT NULL columns as their cp037 bytes back to back (the record bytes are assumed) | `db2-app` DSNTIAUL sample program | - | F7 (ASSUMED) | ASSUMED | uncalibrated |

@@ -113,6 +113,7 @@ verdict, but it limits what the proof says about inputs outside the scenarios.
 | F4 | files | JCL utility steps: a DFSORT SORT / MERGE / COPY subset is lowered to a COBOL SORT program and proven; a generated job runs IEBGENER copies, the IDCAMS decks the model covers and lowered SORT / MERGE steps, and refuses the rest by name; the COBOL SORT / MERGE verbs are translated (#4268) | PARTIAL (DFSORT and IDCAMS subsets modelled; the other utility forms refused) | — |
 | F5 | files | a key item that is not in a record of its own FD (WORKING-STORAGE, another file's record) is refused by name; GnuCOBOL does not compile it either (#4804) | REFUSED (key outside the record) | — |
 | F6 | files | GnuCOBOL has no IDCAMS, so det/idcams_model.py models a step (REPRO seq <-> KSDS / ESDS, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF LASTCC / MAXCC) and its condition code; every other command or keyword is refused by name (#8880, #8881) | PARTIAL (IDCAMS step model: REPRO, DELETE, DEFINE CLUSTER / ALTERNATEINDEX / PATH, BLDINDEX, SET MAXCC, IF; path order cross-checked on GnuCOBOL BDB alternate keys for a KSDS base; Java runtime `cobolrt/job/Idcams.java` agrees with the model on authored decks; job harness not yet) | — |
+| F7 | files | GnuCOBOL has no DSNTIAUL, so det/dsntiaul.py models PARMS('SQL') (each SELECT of SYSIN to SYSREC00, SYSREC01, ...) for fixed CHAR(n) NOT NULL columns: the cp037 bytes back to back, LRECL their sum; everything else is refused by name (#10497) | ASSUMED | — |
 | X1 | CICS | Commands, RESP/RESP2 and EIB from IBM's API reference | ASSUMED | yes |
 | X2 | CICS | Screens compared as the symbolic map, not the 3270 stream | ASSUMED | yes |
 | X3 | CICS | Backout: recoverable files and Db2 undone, RECOVERY(NONE) files kept | MATCHED | yes (CBSA INQACC) |
@@ -2743,6 +2744,23 @@ page for the whole of the local CICS region, which is specified on the LOCALCCSI
   job that itself submits.
 - Residual risk: the oracle is this model, not z/OS; the two condition codes and the empty-input and out-of-order cases
   above are what a real IDCAMS run on z/OS would confirm or refute.
+
+### F7. DSNTIAUL unload step in a job case — the record bytes are our own assumption
+- `gitgalaxy/tools/cobol_to_java/det/dsntiaul.py` (`run(step, sysin, query, dds)`) and its Java twin
+  `cobolrt/job/Dsntiaul.java` write the same bytes and refuse the same inputs on authored rows
+  (`test_dsntiaul_java_10497.py`, a JDBC stub: no Db2 ran). Neither the job harness nor the generated Java calls them yet.
+  Evidence level: modelled and unit-tested, nothing executed-equivalent.
+- **IBM.** Db2 13 for z/OS Application Programming and SQL Guide, "DSNTIAUL sample program": with PARMS('SQL') SYSIN holds
+  complete statements ending with a semicolon, of which the first 72 columns are read; the number of SYSRECnn data sets
+  (00..99) matches the number of SELECT statements; SYSPUNCH takes the LOAD control statements; a record is at most 32760
+  bytes; the data is unloaded in a form LOAD reads.
+- **ASSUMED** (the section does not state the record bytes): a fixed CHAR(n) NOT NULL column is its n EBCDIC (CCSID 037)
+  bytes, columns follow each other with no null indicator or length prefix, and the data set's LRECL is their sum. The
+  repository has no z/OS unload to compare with.
+- **Refused:** any other PARMS (table-name mode, TOLWARN, rows per fetch, LOBFILE), a statement that is not a SELECT
+  (IBM runs other statements; the model does not), SQL comments, a literal continued onto the next record, nullable
+  columns, every type but CHAR, a SYSPUNCH that is not DUMMY, and a SYSRECnn count that differs from the SELECTs. DSNTIAUL's
+  return codes 4, 8 and 12 are not modelled.
 
 ## CICS (`ggcics.c`)
 
@@ -8305,4 +8323,4 @@ Each answer becomes either a model that matches (MATCHED) or a declared differen
   render` writes a local copy to read.
 
 ### z/OS calibration
-0 of 153 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).
+0 of 154 entries have a measured z/OS result (none: the IBM side stays as the entry states it; no z/OS run is recorded).

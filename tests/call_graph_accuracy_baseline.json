@@ -514,11 +514,10 @@
     "families": {
       "fn:computed-callee-call": 4,
       "fn:computed-callee-call+generic": 1,
-      "fn:engine-attributes-to-another-function": 10,
-      "fp:nested-named-function": 5
+      "fn:engine-attributes-to-another-function": 10
     },
     "fn": 15,
-    "fp": 5,
+    "fp": 0,
     "matched_functions": 8484,
     "parse_failures": 0,
     "precision_pct": 100.0,

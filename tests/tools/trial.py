@@ -1603,6 +1603,55 @@ def _esc(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
 
 
+_LEG_COLORS = {"proven": "#2a78d6", "not-proven": "#e34948", "not-judged": "#eda100", "no-port": "#9a9a95",
+               "other": "#b3d0f2"}  # fmt: skip
+
+
+def _leg_panel(ledger: dict[str, Any], y0: int, width: int) -> tuple[list[str], int]:
+    """#10651: the registered legs side by side, one bar per leg sample (programs by state) and the spread of proven
+    across samples. not-judged and no-port are segments of their own. Empty when no trial booked a leg sample."""
+    booked = [t for t in ledger["trials"] if t.get("leg_results")]
+    if not booked:
+        return [], 0
+    p = [f'<text x="16" y="{y0}" class="h">Comparison legs: programs by state at attempt 1, one bar per sample '
+         "(not-judged and no-port apart from not-proven)</text>"]  # fmt: skip
+    lx = 16
+    for k in _LEG_COLORS:
+        p.append(f'<rect x="{lx}" y="{y0 + 10}" width="12" height="8" rx="2" fill="{_LEG_COLORS[k]}"/>')
+        p.append(f'<text x="{lx + 16}" y="{y0 + 18}" class="l">{k}</text>')
+        lx += 30 + 6 * len(k)
+    bar_x, bar_w = 260, width - 460
+    y = y0 + 36
+    for t in booked:
+        over = len(t["eligible"]) or 1
+        for leg in t["system"]["legs"]:
+            samples = t["leg_results"].get(leg, {})
+            for n in sorted(samples, key=int):
+                c = samples[n]["counts"]
+                seg = {**{k: c.get(k, 0) for k in ("proven", "not-proven", "not-judged", "no-port")},
+                       "other": c.get("flagged", 0) + c.get("unknown-oracle", 0)}  # fmt: skip
+                p.append(f'<text x="{bar_x - 8}" y="{y + 12}" class="l" text-anchor="end">'
+                         f"{_esc(t['id'])} {_esc(leg)} sample {n}</text>")  # fmt: skip
+                x = float(bar_x)
+                for k, v in seg.items():
+                    if v:
+                        w = bar_w * v / over
+                        p.append(f'<rect x="{x:.1f}" y="{y}" width="{max(w - 1, 1):.1f}" height="16" rx="2" '
+                                 f'fill="{_LEG_COLORS[k]}"><title>{_esc(leg)} sample {n}: {v} {k}</title></rect>')  # fmt: skip
+                        x += w
+                p.append(
+                    f'<text x="{bar_x + bar_w + 8}" y="{y + 12}" class="a">{seg["proven"]} of {over} proven</text>'
+                )
+                y += 22
+            if samples:
+                pr = [samples[n]["counts"]["proven"] for n in samples]
+                p.append(f'<text x="{bar_x - 8}" y="{y + 10}" class="a" text-anchor="end">{_esc(leg)}: spread '
+                         f"{min(pr)}-{max(pr)} of {over} over {len(pr)} of {t['system']['legs'][leg]['samples']} "
+                         "samples</text>")  # fmt: skip
+                y += 24
+    return p, y - y0 + 24
+
+
 def render_svg(ledger: dict[str, Any]) -> str:
     s = summary(ledger)
     estates = list(dict.fromkeys(t["estate"] for t in ledger["trials"]))
@@ -1614,7 +1663,9 @@ def render_svg(ledger: dict[str, Any]) -> str:
     top, plot_h = 96, 180
     fixes = fixes_per_estate(ledger)
     fix_rows = max(len(fixes), 1)
-    panel2 = top + plot_h + 110
+    leg_y = top + plot_h + 110
+    leg_els, leg_h = _leg_panel(ledger, leg_y, width)
+    panel2 = leg_y + leg_h
     height = panel2 + 40 + fix_rows * 26 + 40 + 16 * (len(CAVEATS) + 1)
     peak = max([sum(v.values()) for _, f in facets for v in f["bins"].values()] + [1])
     step = max(1, -(-peak // 4))
@@ -1664,6 +1715,7 @@ def render_svg(ledger: dict[str, Any]) -> str:
                  "proven at attempt</text>")  # fmt: skip
         p.append(f'<text x="{x0 + 6.5 * col_w}" y="{top + plot_h + 30}" class="a" text-anchor="middle">'
                  "not proven, by cause</text>")  # fmt: skip
+    p += leg_els
     p.append(f'<text x="16" y="{panel2}" class="h">Failed attempts per estate: fixes on our side (by cause) vs the '
              "model's retries</text>")  # fmt: skip
     lx = 16
@@ -2227,7 +2279,8 @@ def main(argv: list[str] | None = None) -> int:
     rh.add_argument("--program", action="append", help="only this program (repeatable)")
     rh.add_argument("--model", default="claude-sonnet-5-5")
     rh.add_argument("--api-key-env", default="ANTHROPIC_API_KEY", help="the NAME of the variable holding the key")
-    rh.add_argument("--max-tokens", type=int, default=32000)
+    rh.add_argument("--max-tokens", type=int, default=MODEL_LEG_MIN_TOKENS,
+                    help="a model leg's output cap (streamed; both 12-09 cut-offs stopped at 32000)")  # fmt: skip
     rp = sub.add_parser("report")
     rp.add_argument("--write", action="store_true")
     sub.add_parser("check")

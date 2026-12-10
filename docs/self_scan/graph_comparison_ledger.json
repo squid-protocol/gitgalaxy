@@ -34810,8 +34810,7 @@
       "typescript": {
         "fn:computed-callee-call": 4,
         "fn:computed-callee-call+generic": 1,
-        "fn:engine-attributes-to-another-function": 10,
-        "fp:nested-named-function": 5
+        "fn:engine-attributes-to-another-function": 10
       },
       "zig": {
         "fn:engine-attributes-to-another-function": 19,
@@ -35059,9 +35058,7 @@
         "fn:truth-names-several-files/no-token": 8,
         "fn:truth-names-several-files/scoped-name": 27
       },
-      "typescript": {
-        "fn:capture-missed/no-token": 2
-      },
+      "typescript": {},
       "zig": {}
     }
   }

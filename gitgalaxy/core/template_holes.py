@@ -413,10 +413,52 @@ def _js_literal_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
+# #10124: a loader word after a dot. `loader . require("./x")` is a member of `loader`, but the loader rules only look
+# at the character just before the word. Anchored on the dot, so a long blank run is read once.
+_JS_DOTTED_LOADER = re.compile(r"\.(?<!\.\.)\s*+(require|importScripts|createRequire|import|jest|vi)(?![\w$])")
+# The receivers the loader rules do read (`module.require`, `System.import`, `self.importScripts`)
+_JS_LOADER_HOSTS = {
+    "require": ("module", "window", "global", "globalThis", "require.main", "process.mainModule"),
+    "import": ("System",),
+    "importScripts": ("self", "globalThis"),
+}
+
+
+def _is_host(text: str, end: int, host: str) -> bool:
+    start = end - len(host)
+    if start < 0 or not text.startswith(host, start):
+        return False
+    return not start or not (text[start - 1].isalnum() or text[start - 1] in "_$#.")
+
+
+def _spaced_members(text: str) -> str:
+    """`text` with a blank around the dot of a loader word resolved, offsets and line count kept: a host receiver is
+    joined to the word (`module\n.require(` is read), any other receiver's word is blanked."""
+    out: list[str] = []
+    copied = 0
+    for m in _JS_DOTTED_LOADER.finditer(text):
+        dot, (word_start, word_end) = m.start(), m.span(1)
+        end = dot
+        while end and text[end - 1].isspace():
+            end -= 1
+        before, after = text[end:dot], text[dot + 1 : word_start]
+        if end < copied or not (before or after):
+            continue
+        if any(_is_host(text, end, host) for host in _JS_LOADER_HOSTS.get(m[1], ())):
+            out.append(text[copied:end] + "." + m[1] + before + after)
+        elif after and not (not before and end and text[end - 1].isdigit()):  # `x = 1.` then `require(` is a number
+            out.append(text[copied:word_start] + " " * len(m[1]))
+        else:
+            continue
+        copied = word_end
+    out.append(text[copied:])
+    return "".join(out)
+
+
 def blank_import_text(text: str) -> str:
     """`text` (JS / TS, comments already removed) as the import scans read it: a literal that spells an import
     statement or a loader call is blanked, offsets and lines kept (#10124). Every other literal stays, because the
-    module specifiers are literals."""
+    module specifiers are literals. A loader word that is a spaced member of another object is blanked too."""
     if not any(
         word in text for word in ("import", "export", "from", "require", "createRequire", "importScripts", "Worker")
     ):
@@ -430,7 +472,7 @@ def blank_import_text(text: str) -> str:
             out.append(re.sub(r"[^\n]", " ", part))
             copied = end
     out.append(text[copied:])
-    return "".join(out)
+    return _spaced_members("".join(out))
 
 
 # ----------------------------------------------------------------------------- JSX (#10124)

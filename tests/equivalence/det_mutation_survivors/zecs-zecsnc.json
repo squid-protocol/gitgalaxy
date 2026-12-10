@@ -54,6 +54,18 @@
    ]
   },
   {
+   "id": "5650bb11de",
+   "op": "LIT",
+   "line": 36,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, true, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "Line 36 is the CobolProfile constant of the generated service (code page name IBM037 -> XBM037). The port settles it: PROFILE is declared and never read in the service or in cobolrt, and no harness or runtime file reads it by name (grep of gitgalaxy/tools/cobol_to_java and tests/tools finds only the generator line that declares it); the record charset comes from CobolRecords.charset(). Same shape as the GETSCODE verdict stated in #10755.",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "f9c705d9f6",
    "op": "LIT",
    "line": 39,

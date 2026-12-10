@@ -44,6 +44,18 @@
    ]
   },
   {
+   "id": "643f8e6eeb",
+   "op": "LIT",
+   "line": 42,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.OPT, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "Line 42 is the CobolProfile constant of the generated service (code page name IBM037; the line gained a ZonedataMode argument since the earlier verdict d0cca0a9ab, same mutation, new id). The port settles it: PROFILE is declared and never read, no harness or runtime file reads it by name, and the record charset comes from CobolRecords.charset(). The earlier attack on this line (non-ASCII typed SORTCODE, raw and link-area entries of high bytes, all equal) carries over because the text it exercised is unchanged.",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
    "id": "d0cca0a9ab",
    "op": "LIT",
    "line": 42,

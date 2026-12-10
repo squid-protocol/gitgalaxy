@@ -1,5 +1,5 @@
 {
- "commit": "102c916e3",
+ "commit": "6ba1894d0",
  "components": {
   "capabilities": {
    "groups": [
@@ -691,7 +691,7 @@
      "closed": 6,
      "closed_caught": 1361,
      "closed_survived": 1152,
-     "equivalent": 2815,
+     "equivalent": 2813,
      "l5": 6,
      "measured": 23,
      "mutants": 47992,
@@ -759,7 +759,7 @@
      "closed": 1,
      "closed_caught": 240,
      "closed_survived": 242,
-     "equivalent": 847,
+     "equivalent": 849,
      "l5": 1,
      "measured": 4,
      "mutants": 2445,
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-09T23:33:34Z",
+  "as_of": "2026-12-10T01:02:18Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1463,15 +1463,15 @@
    {
     "closed": 174,
     "number": 46,
-    "open": 19,
+    "open": 21,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Languages, Dialects & Eras",
-    "total": 193
+    "total": 195
    }
   ],
   "sweep": {
    "closed": 112,
-   "open": 7,
-   "total": 119
+   "open": 8,
+   "total": 120
   },
   "title_counts": {
    "cics": {
@@ -1480,7 +1480,7 @@
    },
    "cobol": {
     "closed": 153,
-    "total": 166
+    "total": 167
    }
   },
   "window_days": 7
@@ -1679,6 +1679,18 @@
       "wired_both": 42
      },
      "s2_without_s1": [],
+     "unprovable": {
+      "CBEXPORT": {
+       "issue": "#5866",
+       "kind": "source_defect",
+       "program": "cbexport.cbl"
+      },
+      "CBIMPORT": {
+       "issue": "#5866",
+       "kind": "source_defect",
+       "program": "cbimport.cbl"
+      }
+     },
      "wired_jobs": [
       "ACCTFILE",
       "CARDFILE",

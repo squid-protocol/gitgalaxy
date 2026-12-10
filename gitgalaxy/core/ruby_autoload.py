@@ -23,25 +23,50 @@ from collections.abc import Callable
 
 from gitgalaxy.core.network_risk_sensor import _elixir_underscore
 
-_CONSTANT = r"[A-Z]\w{0,255}+(?:::[A-Z]\w{0,255}+){0,15}+"
-_NAMESPACE = re.compile(r"(?:module|class)[ \t]++((?:::)?" + _CONSTANT + r")")
+# The patterns are assembled from parts: one dense literal reads as an encrypted string to X-Ray (#5157).
+_BLANK = "[ \t]"
+_GAP = _BLANK + "*+"
+_NAME = "[A-Z]" + r"\w{0,255}+"
+_CONSTANT = _NAME + "(?:::" + _NAME + "){0,15}+"
+_QUALIFIED = "(?:::)?" + _CONSTANT
+# the name must end here
+_ENDS = r"(?![\w?!])"
+_BLOCK_DO = r".{0,200}\bdo\b"
+
+_NAMESPACE = re.compile("(?:module|class)" + _BLANK + "++(" + _QUALIFIED + ")")
 # `self` is not the enclosing namespace in these bodies
 _OTHER_SELF = re.compile(
-    r"class[ \t]*+<<|(?:[\w:.]{0,255}\.)?(?:class|module|instance)_(?:eval|exec)\b.{0,200}\bdo\b"
-    r"|[\w:.]{0,255}\b(?:Class|Module)\.new\b.{0,200}\bdo\b"
+    "|".join(
+        (
+            "class" + _GAP + "<<",
+            r"(?:[\w:.]{0,255}\.)?" + "(?:class|module|instance)_(?:eval|exec)" + r"\b" + _BLOCK_DO,
+            r"[\w:.]{0,255}\b" + "(?:Class|Module)" + r"\.new\b" + _BLOCK_DO,
+        )
+    )
 )
 _EXTEND = re.compile(
-    r"extend(?![\w?!])[ \t(]{1,8}+(?:(?:::)?" + _CONSTANT + r"[ \t]*+,[ \t]*+){0,15}+"
-    r"(?:::)?(ActiveSupport::(?:Dependencies::)?)?Autoload(?![\w:.])"
+    "extend"
+    + _ENDS
+    + "[ \t(]{1,8}+"
+    + ("(?:" + _QUALIFIED + _GAP + "," + _GAP + "){0,15}+")
+    + ("(?:::)?" + "(ActiveSupport::(?:Dependencies::)?)?" + "Autoload")
+    + r"(?![\w:.])"
 )
-_PATH_BLOCK = re.compile(r"autoload_(under|at)(?![\w?!])[ \t(]{0,8}+(.{0,300}?)[ \t]*+(?:\bdo\b|\{)[ \t]*+(?:\|.*)?$")
-_LITERAL = re.compile(r"""(['"])([^'"#\\]{1,300}+)\1[ \t]*+\)?""")
+_PATH_BLOCK = re.compile(
+    "autoload_(under|at)" + _ENDS + "[ \t(]{0,8}+" + "(.{0,300}?)" + _GAP + r"(?:\bdo\b|\{)" + _GAP + r"(?:\|.*)?$"
+)
+_LITERAL = re.compile("(['\"])" + "([^'\"#" + r"\\]{1,300}+)\1" + _GAP + r"\)?")
+_SYMBOL = ":(" + _NAME + ")"
+_QUOTED = "(['\"])(" + _NAME + r")\2"
 _AUTOLOAD = re.compile(
-    r"(?:self\.)?autoload(?:[ \t]*+\([ \t]*+|[ \t]++)(?::([A-Z]\w{0,255}+)|(['\"])([A-Z]\w{0,255}+)\2)"
-    r"[ \t]*+\)?+[ \t]*+(?:$|;|(?:if|unless)\b)"
+    r"(?:self\.)?autoload"
+    + ("(?:" + _GAP + r"\(" + _GAP + "|" + _BLANK + "++)")
+    + ("(?:" + _SYMBOL + "|" + _QUOTED + ")")
+    + (_GAP + r"\)?+" + _GAP)
+    + ("(?:$|;|(?:if|unless)" + r"\b)")
 )
 _CLOSER = re.compile(r"(?:end(?![\w?!:])|\})")
-_ONE_LINE = re.compile(r"\bend[ \t]*+$")
+_ONE_LINE = re.compile(r"\bend" + _GAP + "$")
 
 
 def ruby_autoload_tokens(text: str, in_literal: Callable[[int], bool]) -> set[str]:

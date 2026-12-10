@@ -4,13 +4,14 @@
 import json
 import sys
 import xml.etree.ElementTree as ET
-from pathlib import Path
+from pathlib import Path, PurePath
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import graph_shape_coverage as gsc
+import graph_shape_miner
 
 
 def _case(cid, shape, status):
@@ -141,6 +142,19 @@ def test_roots_skip_a_crucible_repo_the_pool_holds(tmp_path):
         d.mkdir(parents=True)
     labels = [label for _, label in gsc._roots(pool, crucible)]
     assert labels == ["DataFrames.jl", "corpus_web/site", "language-crucible/julia/other"]
+
+
+def test_repository_and_file_order_do_not_depend_on_the_platform(tmp_path, monkeypatch):
+    """Windows compares paths ignoring case; imitate that here so a bare `sorted()` of paths fails on Linux too."""
+    monkeypatch.setattr(PurePath, "__lt__", lambda a, b: str(a).lower() < str(b).lower())
+    pool, crucible = tmp_path / "pool", tmp_path / "crucible"
+    for d in ("Zeta", "alpha", "corpus_web/Zed", "corpus_web/app"):
+        (pool / d).mkdir(parents=True)
+    (crucible / "data").mkdir(parents=True)
+    assert [label for _, label in gsc._roots(pool, crucible)] == ["Zeta", "alpha", "corpus_web/Zed", "corpus_web/app"]
+    for name in ("b.py", "A.py", "C.py"):
+        (pool / "alpha" / name).write_text("", encoding="utf-8")
+    assert [p.name for p in graph_shape_miner.source_files([pool / "alpha"], (".py",))] == ["A.py", "C.py", "b.py"]
 
 
 def test_the_pages_are_generated_not_committed():

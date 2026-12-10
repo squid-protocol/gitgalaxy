@@ -82,23 +82,28 @@ def _norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
+def _by_name(path: Path) -> str:
+    """Sort key: bare `sorted()` over paths ignores case on Windows only, so the order would differ by platform."""
+    return path.name
+
+
 def _roots(pool: Path | None, crucible: Path | None) -> list[tuple[Path, str]]:
     """(directory, repository label) for every repository to mine. A crucible repository the pool also holds (same
     name once case and punctuation are dropped) is left out, so it is not counted twice."""
     roots: list[tuple[Path, str]] = []
     seen: set[str] = set()
     if pool is not None:
-        for top in sorted(p for p in pool.iterdir() if p.is_dir() and not p.is_symlink()):
+        for top in sorted((p for p in pool.iterdir() if p.is_dir() and not p.is_symlink()), key=_by_name):
             if top.name.startswith(("corpus_", "npm_top", "pypi_top")):
-                subs = sorted(p for p in top.iterdir() if p.is_dir() and not p.is_symlink())
+                subs = sorted((p for p in top.iterdir() if p.is_dir() and not p.is_symlink()), key=_by_name)
                 roots += [(p, f"{top.name}/{p.name}") for p in subs]
                 seen |= {_norm(p.name) for p in subs}
             else:
                 roots.append((top, top.name))
                 seen.add(_norm(top.name))
     if crucible is not None:
-        for lang_dir in sorted(p for p in (crucible / "data").iterdir() if p.is_dir()):
-            for repo in sorted(p for p in lang_dir.iterdir() if p.is_dir()):
+        for lang_dir in sorted((p for p in (crucible / "data").iterdir() if p.is_dir()), key=_by_name):
+            for repo in sorted((p for p in lang_dir.iterdir() if p.is_dir()), key=_by_name):
                 if _norm(repo.name) not in seen:
                     roots.append((repo, f"language-crucible/{lang_dir.name}/{repo.name}"))
     return roots

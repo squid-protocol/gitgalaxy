@@ -6261,7 +6261,7 @@ def source_files(roots: list[Path], suffixes: tuple[str, ...]) -> Iterator[Path]
         if root.is_file():
             yield root
             continue
-        for path in sorted(root.rglob("*")):
+        for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).parts):
             if path.suffix in suffixes and path.is_file() and not SKIP_DIRS & set(path.relative_to(root).parts):
                 yield path
 

@@ -1,5 +1,5 @@
 {
- "commit": "c25c73980",
+ "commit": "f53273422",
  "components": {
   "capabilities": {
    "groups": [
@@ -283,7 +283,7 @@
      "done": null,
      "found": "",
      "group": "Batch",
-     "have": "32 multi-step job case",
+     "have": "36 multi-step job case",
      "name": "JCL job execution",
      "note": "the programs' steps are wired by the case, not yet run from the JCL",
      "of": null,
@@ -674,14 +674,14 @@
      "closed": 4,
      "closed_caught": 682,
      "closed_survived": 101,
-     "equivalent": 363,
+     "equivalent": 473,
      "l5": 4,
      "measured": 10,
-     "mutants": 5660,
+     "mutants": 5658,
      "programs": 10,
      "raw_pct": 86.2,
      "ready": 0,
-     "sampled": 5660,
+     "sampled": 5658,
      "sampled_pct": 100.0,
      "survived": 768,
      "unreachable": 68
@@ -691,7 +691,7 @@
      "closed": 6,
      "closed_caught": 1361,
      "closed_survived": 1152,
-     "equivalent": 2813,
+     "equivalent": 2814,
      "l5": 6,
      "measured": 23,
      "mutants": 47992,
@@ -796,14 +796,14 @@
     "closed": 17,
     "closed_caught": 2870,
     "closed_survived": 1761,
-    "equivalent": 7229,
+    "equivalent": 7340,
     "l5": 17,
     "measured": 75,
-    "mutants": 97079,
+    "mutants": 97077,
     "programs": 158,
     "raw_pct": 48.1,
     "ready": 0,
-    "sampled": 40560,
+    "sampled": 40558,
     "sampled_pct": 41.8,
     "survived": 20451,
     "unreachable": 1458
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T03:59:00Z",
+  "as_of": "2026-12-10T06:10:04Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1161,8 +1161,8 @@
   },
   "infra": {
    "closed": 566,
-   "open": 40,
-   "total": 606
+   "open": 43,
+   "total": 609
   },
   "measured": true,
   "milestones": [
@@ -1421,9 +1421,9 @@
    {
     "closed": 281,
     "number": 40,
-    "open": 4,
+    "open": 7,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
-    "total": 285
+    "total": 288
    },
    {
     "closed": 0,
@@ -1581,6 +1581,7 @@
      "chain_proven": [
       "ACCTFILE",
       "CARDFILE",
+      "CBPAUP0J",
       "COMBTRAN",
       "CREASTMT",
       "CUSTFILE",
@@ -1591,6 +1592,7 @@
       "INTCALC",
       "INTRDRJ1",
       "INTRDRJ2",
+      "LOADPADB",
       "POSTTRAN",
       "READACCT",
       "READCARD",
@@ -1604,6 +1606,8 @@
       "TRANFILE",
       "TRANREPT",
       "TRANTYPE",
+      "UNLDGSAM",
+      "UNLDPADB",
       "XREFFILE"
      ],
      "classes": {
@@ -1615,6 +1619,7 @@
      "job_cases": [
       "ACCTFILE",
       "CARDFILE",
+      "CBPAUP0J",
       "CREASTMT",
       "CREASTMT-FORGED",
       "CUSTFILE",
@@ -1625,6 +1630,7 @@
       "INTCALC",
       "INTRDRJ1",
       "INTRDRJ2",
+      "LOADPADB",
       "POSTTRAN",
       "POSTTRAN-INTCALC",
       "POSTTRAN-INTCALC-FORGED",
@@ -1642,13 +1648,15 @@
       "TRANFILE",
       "TRANREPT",
       "TRANTYPE",
+      "UNLDGSAM",
+      "UNLDPADB",
       "XREFFILE"
      ],
      "jobs": 55,
      "levels": {
       "S0": 3,
-      "S1": 8,
-      "S2": 26,
+      "S1": 4,
+      "S2": 30,
       "S3": null,
       "S4": null
      },

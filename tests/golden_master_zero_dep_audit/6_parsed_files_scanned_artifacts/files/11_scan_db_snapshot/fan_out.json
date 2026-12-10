@@ -6843,7 +6843,7 @@
       "cobol/CICS-Cobol/CBL0605v01GotoStatement.cbl": {
         "0000-MAIN@17": 1,
         "0100-CONTADOR@39": 0,
-        "B-PARA@27": 1,
+        "B-PARA@27": 2,
         "C-PARA@31": 0,
         "D-PARA@34": 0
       },
@@ -7980,7 +7980,7 @@
         "BEGIN-FILE-GENERATION@416": 0,
         "BEGIN-SORT-IN-PROC@288": 0,
         "BEGIN-SORT-OUT-PROC@296": 1,
-        "BEGIN-TESTS@444": 1,
+        "BEGIN-TESTS@444": 3,
         "BEGIN-USE-PROC@301": 1,
         "BLANK-LINE-PRINT-1@601": 1,
         "BLANK-LINE-PRINT-2@704": 1,
@@ -11938,7 +11938,7 @@
         "FAIL@396": 0,
         "HEAD-ROUTINE@411": 1,
         "INSPT@394": 0,
-        "IX-FS2-01-01@334": 2,
+        "IX-FS2-01-01@334": 3,
         "IX-FS2-01-03@340": 0,
         "IX-FS2-01-05@344": 0,
         "IX-FS2-01-EXIT@349": 0,
@@ -12853,7 +12853,7 @@
         "FAIL@405": 0,
         "HEAD-ROUTINE@420": 1,
         "INSPT@403": 0,
-        "IX-FD2-01-01@343": 2,
+        "IX-FD2-01-01@343": 3,
         "IX-FD2-01-03@349": 0,
         "IX-FD2-01-05@353": 0,
         "IX-FD2-01-EXIT@358": 0,
@@ -15578,7 +15578,7 @@
         "SORT-FAIL@291": 0,
         "SORT-INPUT-PROCEDURE@155": 3,
         "SORT-OUTPUT-INIT@217": 0,
-        "SORT-PARAGRAPH@132": 0,
+        "SORT-PARAGRAPH@132": 2,
         "WRAPUP-OUTPUT-PROC@262": 1,
         "WRITE-RESULTS@258": 0
       },
@@ -15588,7 +15588,7 @@
         "BAIL-OUT@292": 2,
         "BLANK-LINE-PRINT@276": 1,
         "BOILER-PLATE@194": 1,
-        "BRANCH-STATEMENT@304": 3,
+        "BRANCH-STATEMENT@304": 5,
         "CCVS1-EXIT@301": 0,
         "CLOSE-FILES@196": 5,
         "COLUMN-NAMES-ROUTINE@224": 1,
@@ -15949,7 +15949,7 @@
         "SORT-FAIL-9@401": 1,
         "SORT-INIT-A@280": 0,
         "SORT-PARA@215": 0,
-        "SORT-PARAGRAPH@216": 0,
+        "SORT-PARAGRAPH@216": 88,
         "SORT-REMARK-A@374": 2,
         "SORT-REMARK-B@385": 1,
         "SORT-TEST-10@408": 3,
@@ -16045,7 +16045,7 @@
         "SORT-FAIL-9@411": 1,
         "SORT-INIT-A@290": 0,
         "SORT-PARA@225": 0,
-        "SORT-PARAGRAPH@226": 0,
+        "SORT-PARAGRAPH@226": 88,
         "SORT-REMARK-A@384": 2,
         "SORT-REMARK-B@395": 1,
         "SORT-TEST-10@418": 3,
@@ -16090,10 +16090,10 @@
       },
       "cobol/che-che4z_nist_ccvs85/ST3014.2.cbl": {
         "ST301M-CONTROL@57": 4,
-        "ST301M-MERGE@61": 0,
+        "ST301M-MERGE@61": 1,
         "ST301M-RELEASE@68": 0,
         "ST301M-RETURN@72": 0,
-        "ST301M-SORT@77": 0
+        "ST301M-SORT@77": 1
       }
     },
     "cobol/cics-banking-sample-application-cbsa": {

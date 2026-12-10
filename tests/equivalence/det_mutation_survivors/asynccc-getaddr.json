@@ -60,6 +60,40 @@
    ]
   },
   {
+   "id": "8f5d986def",
+   "op": "LIT",
+   "line": 38,
+   "before": "\"ICAgIA==\"));",
+   "after": "\"XCAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "ACCOUNT-NUMBER-IN (PIC X(4), no VALUE) is read once, by IF ACCOUNT-NUMBER-IN = '0001' after GET CONTAINER INTO. A GET that succeeds overwrites all 4 bytes; one that fails leaves the initial bytes, and the image with its first byte changed ('\\ ' then spaces) is not '0001', so the ELSE branch runs as it does from spaces. Attacked with a failed GET (no channel, and CONTAINERERR RESP2 10 on a '0001' channel) run after a '0001' task and with a DFHPF3/DFHPF1 entry; the port matched GnuCOBOL each time and the mutant survived",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "get-faulted-after-no-channel",
+    "no-channel-after-put",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "79c22e9884",
+   "op": "LIT",
+   "line": 40,
+   "before": "\"ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "after": "\"XCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "RETURN-DATA's 88 bytes (CUSTOMER-ADDRESS X(80) then CUSTOMER-POSTCODE X(8)) are rewritten in full by the two MOVEs of whichever IF branch runs (a MOVE to an alphanumeric pads with spaces), before the two PUT CONTAINERs read them; the initial image is never read",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "get-faulted-after-no-channel",
+    "no-channel-after-put",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
    "id": "e5d69bf3f2",
    "op": "LIT",
    "line": 42,
@@ -93,6 +127,36 @@
    "reason": "every read of image byte(s) [0] of s_DFHEIBLK follows a top-level Cobol.store in its own method (inert-image)",
    "tried": [
     "inert-image"
+   ]
+  },
+  {
+   "id": "401efeb623",
+   "op": "LIT",
+   "line": 48,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (the RETURN-CODE shadow, f46) is read only by runProgram(), which a CICS task never enters; runTask() ends in RETURN with no return code, so the changed image is not seen",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "25b38fc89c",
+   "op": "CON",
+   "line": 57,
+   "before": "private final Field f4_CUSTOMER_ADDRESS = Field.alphanumeric(s_RETURN_DATA, 0, 80, false);",
+   "after": "private final Field f4_CUSTOMER_ADDRESS = Field.alphanumeric(s_RETURN_DATA, 0, 81, false);",
+   "verdict": "equivalent",
+   "reason": "CUSTOMER-ADDRESS widened to 81 bytes takes the first byte of CUSTOMER-POSTCODE: the address MOVE (source 30 or 27 chars, space-padded to the target) puts a space in byte 81, and the next statement of the same IF branch, MOVE to CUSTOMER-POSTCODE, rewrites bytes 81-88 before any read; PUT CONTAINER takes FLENGTH 80 from the declared length, not Field.length. Attacked on both branches (0001, other account) and on a faulted PUT",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
    ]
   },
   {
@@ -360,6 +424,21 @@
    ]
   },
   {
+   "id": "56f4082506",
+   "op": "CON",
+   "line": 67,
+   "before": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (the RETURN-CODE shadow, f46) is read only by runProgram(), which a CICS task never enters; runTask() ends in RETURN with no return code, so the longer field is not seen",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
    "id": "6c44a3e9ce",
    "op": "CON",
    "line": 67,
@@ -372,13 +451,83 @@
    ]
   },
   {
-   "id": "f57444ef6b",
-   "op": "NEG",
-   "line": 94,
-   "before": "if (CicsTask.undefinableFile(name)) {",
-   "after": "if (!(CicsTask.undefinableFile(name))) {",
-   "verdict": "unreachable",
-   "reason": "GetaddrService.java line 94: the guard of the private store(String) helper, which has no caller in GetaddrService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+   "id": "79a08a8dfe",
+   "op": "CON",
+   "line": 67,
+   "before": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f46_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (the RETURN-CODE shadow, f46) is read only by runProgram(), which a CICS task never enters; runTask() ends in RETURN with no return code, so the shifted field offset is not seen",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "4ff9c93240",
+   "op": "CON",
+   "line": 88,
+   "before": "java.util.Map.entry(\"MAINLINE\", 0)",
+   "after": "java.util.Map.entry(\"MAINLINE\", 1)",
+   "verdict": "equivalent",
+   "reason": "PARAGRAPHS maps paragraph names to indexes for DetCics.paragraph(), reached only by a GO TO / HANDLE label lookup; GETADDR has one paragraph, no GO TO and no HANDLE, so the table is never consulted",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "6fcc30713d",
+   "op": "LIT",
+   "line": 88,
+   "before": "java.util.Map.entry(\"MAINLINE\", 0)",
+   "after": "java.util.Map.entry(\"XAINLINE\", 0)",
+   "verdict": "equivalent",
+   "reason": "PARAGRAPHS maps paragraph names to indexes for DetCics.paragraph(), reached only by a GO TO / HANDLE label lookup; GETADDR has one paragraph, no GO TO and no HANDLE, so the table is never consulted",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "fc8f404d35",
+   "op": "DEL",
+   "line": 107,
+   "before": "System.arraycopy(IMAGE_s_ACCOUNT_NUMBER_IN, 0, s_ACCOUNT_NUMBER_IN.bytes, 0, IMAGE_s_ACCOUNT_NUMBER_IN.length);",
+   "after": "/* System.arraycopy(IMAGE_s_ACCOUNT_NUMBER_IN, 0, s_ACCOUNT_NUMBER_IN.bytes, 0, IMAGE_s_ACCOUNT_NUMBER_IN.length); */",
+   "verdict": "equivalent",
+   "reason": "ACCOUNT-NUMBER-IN (PIC X(4), no VALUE) is read once, by IF ACCOUNT-NUMBER-IN = '0001' after GET CONTAINER INTO. A GET that succeeds overwrites all 4 bytes; one that fails leaves the initial bytes, and the storage left without the VALUE-less initial copy (zeroed or the same spaces; a '0001' carried from an earlier task is the one value that would matter, and a failed GET after a '0001' task shows the port does not carry it) is not '0001', so the ELSE branch runs as it does from spaces. Attacked with a failed GET (no channel, and CONTAINERERR RESP2 10 on a '0001' channel) run after a '0001' task and with a DFHPF3/DFHPF1 entry; the port matched GnuCOBOL each time and the mutant survived",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "get-faulted-after-no-channel",
+    "no-channel-after-put",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "faa2e7f8f6",
+   "op": "DEL",
+   "line": 108,
+   "before": "System.arraycopy(IMAGE_s_RETURN_DATA, 0, s_RETURN_DATA.bytes, 0, IMAGE_s_RETURN_DATA.length);",
+   "after": "/* System.arraycopy(IMAGE_s_RETURN_DATA, 0, s_RETURN_DATA.bytes, 0, IMAGE_s_RETURN_DATA.length); */",
+   "verdict": "equivalent",
+   "reason": "RETURN-DATA's 88 bytes (CUSTOMER-ADDRESS X(80) then CUSTOMER-POSTCODE X(8)) are rewritten in full by the two MOVEs of whichever IF branch runs (a MOVE to an alphanumeric pads with spaces), before the two PUT CONTAINERs read them; the initial copy is never read",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "get-faulted-after-no-channel",
+    "no-channel-after-put",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
   },
   {
    "id": "ec0e012391",
@@ -429,6 +578,21 @@
    ]
   },
   {
+   "id": "48a8a8d47f",
+   "op": "LIT",
+   "line": 116,
+   "before": "f11_GET_ADDR = \"GETADDR \";",
+   "after": "f11_GET_ADDR = \"XETADDR \";",
+   "verdict": "equivalent",
+   "reason": "f11_GET_ADDR (PROG-NAMES GET-ADDR 'GETADDR ') is assigned in initialState and never read by any statement of GETADDR",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
    "id": "1cc4d3fecb",
    "op": "DEL",
    "line": 117,
@@ -453,6 +617,130 @@
    ]
   },
   {
+   "id": "c2147d4274",
+   "op": "DEL",
+   "line": 124,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the no-task batch entry; a CICS program is entered only as a task (runTask), and runProgram dereferences a null task at its first EXEC CICS, so no input can reach its initialState call",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "414b98a96c",
+   "op": "CON",
+   "line": 125,
+   "before": "performDepth = 0;",
+   "after": "performDepth = 1;",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the no-task batch entry; a CICS program is entered only as a task (runTask), and runProgram dereferences a null task at its first EXEC CICS, so no input can reach its performDepth start",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "43405a24db",
+   "op": "DEL",
+   "line": 125,
+   "before": "performDepth = 0;",
+   "after": "/* performDepth = 0; */",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the no-task batch entry; a CICS program is entered only as a task (runTask), and runProgram dereferences a null task at its first EXEC CICS, so no input can reach its performDepth reset",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "53f77f14b1",
+   "op": "CON",
+   "line": 127,
+   "before": "perform(0, 0);",
+   "after": "perform(0, 1);",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the no-task batch entry; a CICS program is entered only as a task (runTask), and runProgram dereferences a null task at its first EXEC CICS, so no input can reach its perform(0,1)",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "5c3ed245cd",
+   "op": "DEL",
+   "line": 127,
+   "before": "perform(0, 0);",
+   "after": "/* perform(0, 0); */",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the no-task batch entry; a CICS program is entered only as a task (runTask), and runProgram dereferences a null task at its first EXEC CICS, so no input can reach its perform(0,0)",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "d7a59dd86a",
+   "op": "CON",
+   "line": 127,
+   "before": "perform(0, 0);",
+   "after": "perform(1, 0);",
+   "verdict": "unreachable",
+   "reason": "runProgram() is the no-task batch entry; a CICS program is entered only as a task (runTask), and runProgram dereferences a null task at its first EXEC CICS, so no input can reach its perform(1,0)",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "eb3a62ee17",
+   "op": "DEL",
+   "line": 140,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "caBack is only ever assigned the no-op `() -> { }` (in runTask and at the RETURN), so resetting it to that again changes nothing",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "get-faulted-after-no-channel",
+    "no-channel-after-put",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "06ace7d744",
+   "op": "DEL",
+   "line": 141,
+   "before": "handlers.clear();",
+   "after": "/* handlers.clear(); */",
+   "verdict": "equivalent",
+   "reason": "handlers is filled only by EXEC CICS HANDLE, and GETADDR has none, so it is empty at every task start and clear() on it is a no-op",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "get-faulted-after-no-channel",
+    "no-channel-after-put",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
    "id": "0aa71909cf",
    "op": "DEL",
    "line": 142,
@@ -462,6 +750,36 @@
    "reason": "heldKey is a map nothing puts into: clear() and get() see it empty (never-populated)",
    "tried": [
     "never-populated"
+   ]
+  },
+  {
+   "id": "ca981b63e6",
+   "op": "DEL",
+   "line": 144,
+   "before": "Cobol.move(task.transid(), f17_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f17_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTRNID is never referenced by GETADDR, and the EIB block is not an output (not a container, event or RETURN data), so the store is not seen",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "2a7f5fd908",
+   "op": "DEL",
+   "line": 146,
+   "before": "Cobol.store(f18_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f18_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTASKN is never referenced by GETADDR and is not an output; the store has no size-error path (store(..., false)), so skipping it changes nothing visible",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
    ]
   },
   {
@@ -585,6 +903,21 @@
    ]
   },
   {
+   "id": "3b919ec42d",
+   "op": "ROR",
+   "line": 150,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "equivalent",
+   "reason": "the switch on task.aid() has only a default arm (GETADDR tests no EIBAID), so a null aid and a non-null one take the same arm; attacked with DFHENTER, DFHPF1 and DFHPF3",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
    "id": "a363dcc2e7",
    "op": "CON",
    "line": 154,
@@ -594,6 +927,21 @@
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "1211fd7f67",
+   "op": "NEG",
+   "line": 155,
+   "before": "if (ca instanceof AsyncpntAccountNumberIn) {",
+   "after": "if (!(ca instanceof AsyncpntAccountNumberIn)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which GETADDR never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
    ]
   },
   {
@@ -621,6 +969,21 @@
    ]
   },
   {
+   "id": "64a91d81b0",
+   "op": "NEG",
+   "line": 157,
+   "before": "} else if (ca instanceof AsyncpntCreditCheckResult) {",
+   "after": "} else if (!(ca instanceof AsyncpntCreditCheckResult)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which GETADDR never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
    "id": "7536adc2c6",
    "op": "CON",
    "line": 158,
@@ -642,6 +1005,21 @@
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d849d4504d",
+   "op": "NEG",
+   "line": 159,
+   "before": "} else if (ca instanceof AsyncpntCustomerAddress) {",
+   "after": "} else if (!(ca instanceof AsyncpntCustomerAddress)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which GETADDR never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
    ]
   },
   {
@@ -669,6 +1047,21 @@
    ]
   },
   {
+   "id": "4bea7fa2fe",
+   "op": "NEG",
+   "line": 161,
+   "before": "} else if (ca instanceof AsyncpntCustomerImportance) {",
+   "after": "} else if (!(ca instanceof AsyncpntCustomerImportance)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which GETADDR never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
    "id": "aa191ad81e",
    "op": "CON",
    "line": 162,
@@ -690,6 +1083,21 @@
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "2b03b1cd0f",
+   "op": "NEG",
+   "line": 163,
+   "before": "} else if (ca instanceof AsyncpntCustomerName) {",
+   "after": "} else if (!(ca instanceof AsyncpntCustomerName)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which GETADDR never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
    ]
   },
   {
@@ -717,6 +1125,21 @@
    ]
   },
   {
+   "id": "60ed4ce55b",
+   "op": "NEG",
+   "line": 165,
+   "before": "} else if (ca instanceof AsyncpntCustomerPostcode) {",
+   "after": "} else if (!(ca instanceof AsyncpntCustomerPostcode)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which GETADDR never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
    "id": "14b3e45b9d",
    "op": "DEL",
    "line": 166,
@@ -738,6 +1161,21 @@
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
    "tried": [
     "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "0d541eac54",
+   "op": "NEG",
+   "line": 167,
+   "before": "} else if (ca instanceof AsyncpntReturnData) {",
+   "after": "} else if (!(ca instanceof AsyncpntReturnData)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which GETADDR never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
    ]
   },
   {
@@ -789,6 +1227,21 @@
    ]
   },
   {
+   "id": "e3628cb2e8",
+   "op": "CON",
+   "line": 175,
+   "before": "perform(0, 0);",
+   "after": "perform(0, 1);",
+   "verdict": "equivalent",
+   "reason": "perform(0,1) differs from perform(0,0) only in the THRU test after run(0) returns; p0 never returns (every path ends in `throw new Goback()` or an abend exception), so the test is not reached",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
    "id": "2e50d1b1e3",
    "op": "DEL",
    "line": 180,
@@ -798,6 +1251,51 @@
    "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
    "tried": [
     "caback-noop"
+   ]
+  },
+  {
+   "id": "b157016df7",
+   "op": "DEL",
+   "line": 184,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "equivalent",
+   "reason": "the restore of the TRUNC setting returns the run-wide COBOL profile to its prior value after the task; GETADDR's own stores are RESP values 0-100 into S9(8) COMP, where TRUNC(STD) and the default give the same bytes, and every task sets TRUNC(STD) at entry; the profile after the task is read by no GETADDR statement or output",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "32148ac145",
+   "op": "DEL",
+   "line": 185,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "equivalent",
+   "reason": "the restore of NUMPROC returns the run-wide profile to its prior value after the task; GETADDR has no signed-display numeric data (only X items and S9(8) COMP RESP stores), and each task sets NUMPROC(NOPFD) at entry; the profile after the task is read by no GETADDR statement or output",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "3888a06f00",
+   "op": "LIT",
+   "line": 190,
+   "before": "throw new UnsupportedOperationException(\"handleLink: the program has no task facade (a channel program); it runs as runTask\");",
+   "after": "throw new UnsupportedOperationException(\"XandleLink: the program has no task facade (a channel program); it runs as runTask\");",
+   "verdict": "unreachable",
+   "reason": "handleLink is generated only to refuse (a channel program has no COMMAREA facade): a CICS LINK or START reaches GETADDR through its task entry, runTask, and no EXEC CICS statement of the program calls handleLink, so the text of its UnsupportedOperationException is on no path of the program",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
    ]
   },
   {
@@ -825,6 +1323,21 @@
    ]
   },
   {
+   "id": "673f41bb37",
+   "op": "CON",
+   "line": 205,
+   "before": "private int performDepth = 0;",
+   "after": "private int performDepth = 1;",
+   "verdict": "equivalent",
+   "reason": "performDepth only indexes performThru, read only in the loop tail after run(i) returns (never reached) and reset by perform's finally; starting at 1 grows nothing visible",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
    "id": "bc873d709b",
    "op": "ROR",
    "line": 206,
@@ -847,21 +1360,6 @@
    "after": "if (calen == 1 && task.linkArea() != null) {",
    "verdict": "equivalent",
    "reason": "GetaddrService.java line 206: the mutant compares calen with 1 instead of 0 in front of `task.linkArea() != null`; the guard's second operand task.linkArea() returns null for every task of this estate: no program in the corpus names COMMAREA, CSSTATUS issues LINK GETPOL and LINK GETSPND with no COMMAREA clause and the rest start by RUN TRANSID, so the && is false and calen is left as it was; the one side effect of the call, linkAreaTaken = true, is read only by linkAreaBack and lastLinkBytes, which need a LINK that passed an area",
-   "tried": [
-    "attack-a-account-0001",
-    "attack-a-terminal-0001",
-    "attack-b-delay-invreq",
-    "attack-b-send-text-invreq"
-   ]
-  },
-  {
-   "id": "9c62bd0f0d",
-   "op": "DEL",
-   "line": 207,
-   "before": "calen = cx(task, task.linkArea().length);",
-   "after": "/* calen = cx(task, task.linkArea().length); */",
-   "verdict": "unreachable",
-   "reason": "GetaddrService.java line 207: the assignment sits under `calen == 0 && task.linkArea() != null`, and task.linkArea() is null for every task of this estate (no program in the corpus names COMMAREA; CSSTATUS's LINK GETPOL / LINK GETSPND carry none; the other tasks start by RUN TRANSID), so the deleted statement never runs and EIBCALEN, its only target, is read by no program of the estate",
    "tried": [
     "attack-a-account-0001",
     "attack-a-terminal-0001",
@@ -915,6 +1413,111 @@
    "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 2 (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "cad6e2ff8e",
+   "op": "AOR",
+   "line": 226,
+   "before": "performThru[performDepth++] = thru;",
+   "after": "performThru[performDepth--] = thru;",
+   "verdict": "equivalent",
+   "reason": "performThru[performDepth--] = thru writes index 0 as before, and the finally restores performDepth to `mine`; the stack is read only in the never-reached loop tail",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "d73bd7707e",
+   "op": "ROR",
+   "line": 231,
+   "before": "boolean jumped = (next & GOTO) != 0;",
+   "after": "boolean jumped = (next & GOTO) == 0;",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: the jumped test",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "ee062bcd17",
+   "op": "CON",
+   "line": 231,
+   "before": "boolean jumped = (next & GOTO) != 0;",
+   "after": "boolean jumped = (next & GOTO) != 1;",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: the GOTO bit test",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "ea2c349879",
+   "op": "NEG",
+   "line": 233,
+   "before": "if (!jumped) {",
+   "after": "if (!(!jumped)) {",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: the !jumped test",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "22d5ccd4d4",
+   "op": "ROR",
+   "line": 234,
+   "before": "if (i == thru) {",
+   "after": "if (i != thru) {",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: the i != thru test",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "7970378ddf",
+   "op": "NEG",
+   "line": 234,
+   "before": "if (i == thru) {",
+   "after": "if (!(i == thru)) {",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: the i == thru test",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "2949a7b044",
+   "op": "DEL",
+   "line": 235,
+   "before": "return;",
+   "after": "/* return; */",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: the return",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
    ]
   },
   {
@@ -1095,6 +1698,21 @@
    "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "1906403710",
+   "op": "DEL",
+   "line": 253,
+   "before": "performDepth = mine;",
+   "after": "/* performDepth = mine; */",
+   "verdict": "equivalent",
+   "reason": "performDepth only indexes performThru; without the reset it grows by one per task on a reused service, which only enlarges performThru (the array doubles when full) and is never read by an output",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
    ]
   },
   {
@@ -1408,6 +2026,36 @@
    ]
   },
   {
+   "id": "0d66dfeb36",
+   "op": "DEL",
+   "line": 310,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the RETURN's task.returnTransid(null, null) in p0 is repeated by runTask's tail (`if (!task.ended()) { caBack.run(); task.returnTransid(null, null); }`) after Goback, so the same single RETURN event is issued once either way; the PUT CONTAINERs before it are unchanged",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
+   "id": "e0e5f32c95",
+   "op": "NEG",
+   "line": 311,
+   "before": "if (true) throw new Goback();",
+   "after": "if (!(true)) throw new Goback();",
+   "verdict": "equivalent",
+   "reason": "without the Goback throw p0 returns normally, perform() sees i == thru and returns, and runTask's tail finds the task already ended by the RETURN just issued (ended() is true) and issues nothing more; the events and containers are the same",
+   "tried": [
+    "commarea-8-pf3",
+    "get-container-faulted-0001",
+    "no-channel-pf1",
+    "second-put-faulted"
+   ]
+  },
+  {
    "id": "072b9cc0a1",
    "op": "CON",
    "line": 312,
@@ -1418,60 +2066,6 @@
    "tried": [
     "dead-after-throw"
    ]
-  },
-  {
-   "id": "1cdb70a5c7",
-   "op": "CON",
-   "line": 320,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(6), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 320: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
-  },
-  {
-   "id": "2624780a91",
-   "op": "ROR",
-   "line": 320,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[0] != 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 320: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
-  },
-  {
-   "id": "55f9b97d5f",
-   "op": "CON",
-   "line": 320,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[1] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "planned2[1] is the RESP2 of the planned DELAY fault. Every DELAY fault this case plans is an INVREQ that carries a nonzero RESP2 (4; IBM sets RESP2 for these INVREQs), so planned[1] == 0 exactly when planned[0] == 0 on every input the case can plan, and the mutant behaves as the original (register X72, #5862)"
-  },
-  {
-   "id": "5d1fcaea43",
-   "op": "CON",
-   "line": 320,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[0] == 1) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 320: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
-  },
-  {
-   "id": "60fd6f9be2",
-   "op": "LIT",
-   "line": 320,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"XELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 320: the `what` text of delay() is read only to build the refusal for a DELAY that is not a length of time; this DELAY is FOR SECONDS with a literal in range, so the text is never used"
-  },
-  {
-   "id": "ec8a23f2c1",
-   "op": "NEG",
-   "line": 320,
-   "before": "if (planned2[0] == 0) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "after": "if (!(planned2[0] == 0)) task.delay(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 320: whether task.delay runs, or for how long; in this case's root task (no RUN TRANSID children) delay() only moves the scheduler clock (X4), which nothing reads, so it is unseen"
   },
   {
    "id": "7cc04b44e6",
@@ -1528,24 +2122,6 @@
    "reason": "GetaddrService.java line 331: the store of the PUT CONTAINER's answer into f44_EIBRESP2 is dead: f44_EIBRESP2 is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
   },
   {
-   "id": "ed0599a270",
-   "op": "DEL",
-   "line": 332,
-   "before": "Cobol.store(f12_COMMAND_RESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS);",
-   "after": "/* Cobol.store(f12_COMMAND_RESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 332: the store of the PUT CONTAINER's answer into f12_COMMAND_RESP is dead: f12_COMMAND_RESP is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
-  },
-  {
-   "id": "9326dcd26d",
-   "op": "DEL",
-   "line": 333,
-   "before": "Cobol.store(f13_COMMAND_RESP2, BigDecimal.valueOf(cont3.resp2()), false, CS);",
-   "after": "/* Cobol.store(f13_COMMAND_RESP2, BigDecimal.valueOf(cont3.resp2()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 333: the store of the PUT CONTAINER's answer into f13_COMMAND_RESP2 is dead: f13_COMMAND_RESP2 is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
-  },
-  {
    "id": "a754d9598f",
    "op": "DEL",
    "line": 337,
@@ -1562,24 +2138,6 @@
    "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont5.resp2()), false, CS); */",
    "verdict": "equivalent",
    "reason": "GetaddrService.java line 338: the store of the PUT CONTAINER's answer into f44_EIBRESP2 is dead: f44_EIBRESP2 is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
-  },
-  {
-   "id": "f148bfa97e",
-   "op": "DEL",
-   "line": 339,
-   "before": "Cobol.store(f12_COMMAND_RESP, BigDecimal.valueOf(DetCics.resp(cont5.resp())), false, CS);",
-   "after": "/* Cobol.store(f12_COMMAND_RESP, BigDecimal.valueOf(DetCics.resp(cont5.resp())), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 339: the store of the PUT CONTAINER's answer into f12_COMMAND_RESP is dead: f12_COMMAND_RESP is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
-  },
-  {
-   "id": "57cfe26781",
-   "op": "DEL",
-   "line": 340,
-   "before": "Cobol.store(f13_COMMAND_RESP2, BigDecimal.valueOf(cont5.resp2()), false, CS);",
-   "after": "/* Cobol.store(f13_COMMAND_RESP2, BigDecimal.valueOf(cont5.resp2()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 340: the store of the PUT CONTAINER's answer into f13_COMMAND_RESP2 is dead: f13_COMMAND_RESP2 is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
   }
  ]
 }

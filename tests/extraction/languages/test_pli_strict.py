@@ -466,6 +466,9 @@ _N = 200000
         ("api", "OPTIONS(" + "A" * _N),
         ("_visibility_export_list", "EXPORTS(" + "A" * _N),
         ("_dependency_capture", "%INCLUDE SYSLIB(" + " " * _N),
+        ("import", "++INCLUDE" + " " * _N),
+        ("_dependency_capture", "-INC" + " " * _N),
+        ("_dependency_capture", ("  " + " " * 70 + "\n") * 20000),
         ("class_start", "DEFINE STRUCTURE " + " " * _N),
         ("globals", "STATIC" + " " * _N),
         ("ownership", "/* Author:" + " " * _N),
@@ -479,6 +482,28 @@ _N = 200000
 )
 def test_pli_redos_immunity(signature, payload):
     assert_redos_immune(PLI_RULES[signature], payload, timeout_sec=3.0)
+
+
+@pytest.mark.parametrize("line", ["++INCLUDE CUSTREC;", "  ++INCLUDE CUSTREC", "-INC CUSTREC"])
+def test_pli_library_directives_load_their_member(line):
+    """#10726: CA Panvalet's `++INCLUDE` and CA Librarian's `-INC` stand in for %INCLUDE."""
+    text = "P: PROC;\n" + line + "\nEND;\n"
+    assert len(PLI_RULES["import"].findall(text)) == 1
+    assert [g for g in PLI_RULES["_dependency_capture"].search(text).groups() if g] == ["CUSTREC"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "X = Y\n  -INC;",  # a subtraction: `-INC` is a directive in column 1 only
+        "X = Y ++INCLUDE;",
+        "-INC\n X = 1;",
+        "-INCLUDE CUSTREC",
+    ],
+)
+def test_pli_text_that_is_no_library_directive_loads_nothing(text):
+    assert not PLI_RULES["import"].search(text)
+    assert not PLI_RULES["_dependency_capture"].search(text)
 
 
 # ==============================================================================

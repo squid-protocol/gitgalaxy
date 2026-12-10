@@ -37,6 +37,14 @@ _NOT_A_TARGET = re.compile(
 )
 _MAX_GO_TARGETS = 255  # the Language Reference's limit
 
+# #10726: the library-manager directives that stand in for COPY: `++INCLUDE member` (CA Panvalet) in column 1 or
+# the code area, and `-INC member` (CA Librarian) in column 1, column 8 on (column 7 blank) or after a tab. A `-`
+# in column 7 is a continuation line, never a directive. The member stands on the directive's own line.
+_LIBRARY_DIRECTIVE = (
+    r"^(?:(?:[0-9a-zA-Z" + NATIONAL + r" \t]{6}[ \t])?[ \t]*\+\+INCLUDE"
+    r"|(?:[0-9a-zA-Z" + NATIONAL + r" \t]{6} [ \t]*|[0-9a-zA-Z" + NATIONAL + r" \t]{0,6}\t[ \t]*)?-INC)"
+)
+
 
 def _scan_transfers(text: str) -> list[str]:
     """The `_transfers_out` hook: every procedure a GO TO in `text` can reach."""
@@ -757,14 +765,17 @@ DEFINITION: dict[str, Any] = {
             r"(?:^(?:[0-9a-zA-Z"
             + NATIONAL
             + r" \t]{6}[ \-]?)?[ \t\u3000]*(?:EXEC[ \t\u3000]+SQL[ \t\u3000]+)?(?:COPY|INCLUDE)"
-            r"|(?<=\.)[ \t\u3000]+(?:COPY|EXEC[ \t\u3000]+SQL[ \t\u3000]+INCLUDE))\b",
+            r"|(?<=\.)[ \t\u3000]+(?:COPY|EXEC[ \t\u3000]+SQL[ \t\u3000]+INCLUDE))\b"
+            r"|" + _LIBRARY_DIRECTIVE + r"(?=[ \t]+['\"]?[A-Z" + NATIONAL + WIDE_DIGITS + WIDE_HYPHENS + r"@#$0-9_-])",
             re.I | re.M,
         ),
         "_dependency_capture": re.compile(
-            r"(?:^(?:[0-9a-zA-Z"
+            r"(?:(?:^(?:[0-9a-zA-Z"
             + NATIONAL
             + r" \t]{6}[ \-]?)?[ \t\u3000]*(?:EXEC[ \t\u3000]+SQL[ \t\u3000]+)?(?:COPY|INCLUDE)"
-            r"|(?<=\.)[ \t\u3000]+(?:COPY|EXEC[ \t\u3000]+SQL[ \t\u3000]+INCLUDE))[ \t\n\u3000]+['\"]?([A-Z"
+            r"|(?<=\.)[ \t\u3000]+(?:COPY|EXEC[ \t\u3000]+SQL[ \t\u3000]+INCLUDE))[ \t\n\u3000]+|"
+            + _LIBRARY_DIRECTIVE
+            + r"[ \t]+)['\"]?([A-Z"
             + NATIONAL
             + WIDE_DIGITS
             + WIDE_HYPHENS

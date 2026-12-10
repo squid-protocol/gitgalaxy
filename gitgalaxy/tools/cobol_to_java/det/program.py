@@ -25,6 +25,7 @@ from gitgalaxy.tools.cobol_to_java.det import dli as DLI
 from gitgalaxy.tools.cobol_to_java.det import dyncall
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
+from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.source import (
@@ -311,24 +312,43 @@ def _terminal_goto_targets(proc: S.Procedure) -> set[str]:
 
 
 def structurable(proc: S.Procedure) -> bool:
-    """Whether paragraphs can be plain methods called in order: no non-terminal GO TO (nor ALTER), no EXEC CICS
-    HANDLE (its exits transfer control like a GO TO), no SECTION. Terminal GO TOs to paragraphs ending in
-    GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls in structured mode."""
+    """Whether paragraphs (and SECTIONs) can be plain methods called in order: no non-terminal GO TO (nor ALTER),
+    no EXEC CICS HANDLE / SQL WHENEVER ... GO TO, no EXIT SECTION, and no cyclic PERFORM (C20 depth guard).
+    Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls."""
+    if performs_cyclically(proc):
+        return False
     terminal = _terminal_goto_targets(proc)
     for p in proc.paragraphs:
-        if p.section == p.name:
-            return False
         for s in S.walk(p.body):
             if s.kind == "GOTO":
                 t = s.data.get("targets") or []
                 if s.data.get("depending") is not None or len(t) != 1 or t[0] not in terminal:
                     return False
                 continue
+            if s.kind in ("EXIT", "HOLE") and re.match(r"(?i)^\s*EXIT\s+SECTION\b", s.text):
+                return False
             if s.kind == "EXEC" and re.search(r"(?is)\bHANDLE\b|\bWHENEVER\b.*\bGO\s*TO\b", s.text):
                 return False
             if s.kind == "ALTER" or (s.kind == "HOLE" and re.match(r"(?i)\s*ALTER\b", s.text)):
                 return False
     return True
+
+
+def _empty_structured_paras(proc: S.Procedure) -> set[int]:
+    """Indices of empty SECTION headers / EXIT-only paragraphs, pure no-ops in structured mode: no call is emitted to
+    them, but each keeps its method and Javadoc (#8488)."""
+    goto_targets: set[str] = set()
+    for p in proc.paragraphs:
+        for s in S.walk(p.body):
+            if s.kind == "GOTO":
+                goto_targets.update(s.data.get("targets") or [])
+    pruned: set[int] = set()
+    for i, p in enumerate(proc.paragraphs):
+        if p.name in goto_targets:
+            continue
+        if all(s.kind in ("EXIT", "CONTINUE") and not (s.data.get("what") or []) for s in p.body):
+            pruned.add(i)
+    return pruned
 
 
 def _dto_size(gp, cls: str) -> int:
@@ -481,7 +501,8 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
               style: str = "dispatch", typed: bool = False, groups: bool = False,
               options: list[str] | None = None, unit: str | None = None, strict_copy: bool = False,
               layouts: Any = None, zos_comp5: bool | None = None,
-              estate_corpus: str | None = None) -> Result:  # fmt: skip
+              estate_corpus: str | None = None,
+              idiomatic: bool = False, telemetry_counts: dict[str, int] | None = None) -> Result:  # fmt: skip
     """`zos_comp5` (#7646, register C7; default None = True since slice 5, #7709, owner ruling B): hold COMP-5 items
     big-endian as z/OS does (the VALUE image, Cobol.swapZosComp5 in every entry) and lift the refusals of a COMP-5 item's bytes: the oracle's bytes are the reverse, a declared
     difference the proof must state. Left at the default, the switch acts only on a program that holds a COMP-5 item of
@@ -509,12 +530,12 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
     try:
         try:
             return _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options,
-                                    unit, strict_copy, layouts, set())  # fmt: skip
+                                    unit, strict_copy, layouts, set(), idiomatic, telemetry_counts)  # fmt: skip
         except SqlcaBytesRead:
             hold = SQLCA_HOLD.set(True)  # #7646: repeat held big-endian; a refusal below falls back as any program does
             try:
                 return _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups,
-                                        options, unit, strict_copy, layouts, set())  # fmt: skip
+                                        options, unit, strict_copy, layouts, set(), idiomatic, telemetry_counts)  # fmt: skip
             except ValueError as e:
                 if not str(e).startswith("COMP-5 held big-endian (zos_comp5):"):
                     raise
@@ -528,14 +549,15 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
         COMP5_AUTO.set(False)
         L.COMP5_BIG.set(False)
         return _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options, unit,
-                                strict_copy, layouts, set())  # fmt: skip
+                                strict_copy, layouts, set(), idiomatic, telemetry_counts)  # fmt: skip
     finally:
         COMP5_AUTO.reset(auto_token)
         L.COMP5_BIG.reset(token)
 
 
 def _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options, unit,
-                     strict_copy, layouts, excluded) -> Result:  # fmt: skip
+                     strict_copy, layouts, excluded, idiomatic: bool = False,
+                     telemetry_counts: dict[str, int] | None = None) -> Result:  # fmt: skip
     while True:
         out = _attempt(
             program,
@@ -552,6 +574,8 @@ def _translate_retry(program, copy_dirs, stub, package, estate, project, style, 
             unit,
             strict_copy,
             layouts,
+            idiomatic,
+            telemetry_counts,
         )
         if isinstance(out, Result):
             return out
@@ -1129,7 +1153,8 @@ def _fits(records: list, call: S.Stmt, c: _Contract) -> bool:
 def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, estate: dict[str, str] | None,
                project: Path | None, style: str, typed: bool, excluded: set[str],
                groups: bool = False, options: list[str] | None = None, unit: str | None = None,
-               strict_copy: bool = False, layouts: Any = None) -> Result:  # fmt: skip
+               strict_copy: bool = False, layouts: Any = None,
+               idiomatic: bool = False, telemetry_counts: dict[str, int] | None = None) -> Result:  # fmt: skip
     # #4467: a COPY the translator resolves otherwise than the engine did refuses the program (CopyDisagrees)
     engine = engine_copies_from_ticket(project, program, strict_copy) if project is not None else None
     # #4462: one program of the source (the first, or `unit`): a nested or batch-compiled program is its own class
@@ -1232,6 +1257,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
 
     structured = style == "structured" and structurable(proc)
     gen = G.Gen(prog, structured)
+    if structured:
+        gen.pruned_paras = _empty_structured_paras(proc)
     gen.zos_comp5 = L.COMP5_BIG.get()
     comp5_idle = COMP5_AUTO.get()  # the default switch acts only where a COMP-5 item is held (#7709)
     gen.siblings = siblings
@@ -1918,7 +1945,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             else [
                 "    /** The PROCEDURE DIVISION: its paragraphs in order (each falls into the next). */",
                 "    private void runAll() {",
-                *[f"        {gen.method(k)}();" for k in range(n_para)],
+                *[f"        {gen.method(k)}();" for k in range(n_para) if k not in gen.pruned_paras],
                 "    }",
                 "",
             ]
@@ -1990,6 +2017,22 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     java = with_trunc(java, tmode, pfd, extend, gen.zos_comp5)
     if lilian:
         java = with_intdate_lilian(java)
+    if idiomatic or telemetry_counts is not None:
+        idiom_stats: dict[str, Any] = {"pruned_empty_paras": len(gen.pruned_paras)}
+        if idiomatic:
+            java, promoted = IDIOM.promote_single_paragraph_locals(java)
+            idiom_stats["promoted_locals"] = promoted
+            java, param_changes = IDIOM.parameterize_leaf_methods(java)
+            idiom_stats["parameterized_methods"] = param_changes
+            dto = IDIOM.build_record_dtos(service, package, records)
+            if dto is not None:
+                dto_name, dto_java = dto
+                siblings_out.append(Result(dto_java, dto_name, {"companion": "records", "for": service}))
+                idiom_stats["record_dtos"] = dto_name
+        if telemetry_counts is not None:
+            java, rewrites = IDIOM.apply_exit_route(java, telemetry_counts)
+            idiom_stats["exit_route_rewrites"] = len(rewrites)
+        stats["idiomatic"] = idiom_stats
     lifted_by_kind = Counter(gen.lifted.values())
     stats["readability"] = compute_readability(java, int(stats.get("statements", 0)), dict(lifted_by_kind))
     if gen.lifted:

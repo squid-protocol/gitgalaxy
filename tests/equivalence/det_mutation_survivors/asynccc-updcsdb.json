@@ -12,6 +12,463 @@
  "case": "asynccc-updcsdb",
  "survivors": [
   {
+   "id": "2e39cb60e5",
+   "op": "LIT",
+   "line": 33,
+   "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
+   "after": "public static final String COBOLRT_VERSION = \"X.1.0\";",
+   "verdict": "equivalent",
+   "reason": "COBOLRT_VERSION is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "0ff473178f",
+   "op": "CON",
+   "line": 34,
+   "before": "private static final int GOTO = 1 << 20;",
+   "after": "private static final int GOTO = 1 << 21;",
+   "verdict": "equivalent",
+   "reason": "GOTO is only ORed on, tested and cleared as one flag bit: bit 21 is as good as bit 20 (goto-flag-bit)",
+   "tried": [
+    "goto-flag-bit"
+   ]
+  },
+  {
+   "id": "d72da8c6ce",
+   "op": "CON",
+   "line": 34,
+   "before": "private static final int GOTO = 1 << 20;",
+   "after": "private static final int GOTO = 2 << 20;",
+   "verdict": "equivalent",
+   "reason": "GOTO is only ORed on, tested and cleared as one flag bit: bit 21 is as good as bit 20 (goto-flag-bit)",
+   "tried": [
+    "goto-flag-bit"
+   ]
+  },
+  {
+   "id": "4e8f9a81b0",
+   "op": "LIT",
+   "line": 35,
+   "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+   "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);",
+   "verdict": "equivalent",
+   "reason": "PROFILE is declared and never read (constant-unused)",
+   "tried": [
+    "constant-unused"
+   ]
+  },
+  {
+   "id": "42e3c1f155",
+   "op": "LIT",
+   "line": 38,
+   "before": "\"ICAgIA==\"));",
+   "after": "\"XCAgIA==\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_ACCOUNT_NUMBER_IN lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "3296b30c0b",
+   "op": "LIT",
+   "line": 40,
+   "before": "\"SU5QVVRDT05UQUlORVIgIENSRURJVENIRUNLQ09OVCBVUERBVEVEQjIgICAgICAg\"));",
+   "after": "\"XU5QVVRDT05UQUlORVIgIENSRURJVENIRUNLQ09OVCBVUERBVEVEQjIgICAgICAg\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_CONTAINER_NAMES lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "03cc8072c1",
+   "op": "LIT",
+   "line": 42,
+   "before": "\"VVBEQ1NEQiA=\"));",
+   "after": "\"XVBEQ1NEQiA=\"));",
+   "verdict": "equivalent",
+   "reason": "image byte(s) [0] of s_PROG_NAMES lie in no item the program names (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "c8c0bd83c7",
+   "op": "LIT",
+   "line": 44,
+   "before": "\"AAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "after": "\"XAAADAAAAAwgICAgAAAADCAgICAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAIA==\"));",
+   "verdict": "equivalent",
+   "reason": "every read of image byte(s) [0] of s_DFHEIBLK follows a top-level Cobol.store in its own method (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "4da427bdda",
+   "op": "LIT",
+   "line": 46,
+   "before": "\"AAA=\"));",
+   "after": "\"XAA=\"));",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (the RETURN-CODE shadow) is read only by runProgram(), which a CICS task never enters; runTask() ends in RETURN with no return code, so the changed image byte is not seen",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "1414f4df86",
+   "op": "CON",
+   "line": 53,
+   "before": "private final Field f12_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+   "after": "private final Field f12_EIBTIME = Field.packed(s_DFHEIBLK, 0, 8, 0, true);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBTIME is only stored into: bytes 0..4 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "2dd43a7638",
+   "op": "CON",
+   "line": 53,
+   "before": "private final Field f12_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+   "after": "private final Field f12_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBTIME is only stored into: bytes 0..3 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "d7ab176786",
+   "op": "CON",
+   "line": 53,
+   "before": "private final Field f12_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
+   "after": "private final Field f12_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBTIME is only stored into: bytes 1..4 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "5cd242a84e",
+   "op": "CON",
+   "line": 54,
+   "before": "private final Field f13_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f13_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBDATE or bytes 4-11 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "7e5095fc57",
+   "op": "CON",
+   "line": 54,
+   "before": "private final Field f13_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f13_EIBDATE = Field.packed(s_DFHEIBLK, 4, 8, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBDATE or bytes 4-11 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "eaf388f0b3",
+   "op": "CON",
+   "line": 54,
+   "before": "private final Field f13_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
+   "after": "private final Field f13_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f13_EIBDATE is only stored into: bytes 4..7 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "040c1a8d92",
+   "op": "CON",
+   "line": 55,
+   "before": "private final Field f14_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f14_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRNID or bytes 8-12 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "f2982f3526",
+   "op": "CON",
+   "line": 55,
+   "before": "private final Field f14_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
+   "after": "private final Field f14_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRNID or bytes 8-12 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "395ed0bad4",
+   "op": "CON",
+   "line": 56,
+   "before": "private final Field f15_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f15_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 1, true);",
+   "verdict": "equivalent",
+   "reason": "f15_EIBTASKN is only stored into: bytes 12..15 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "6b5197f6a3",
+   "op": "CON",
+   "line": 56,
+   "before": "private final Field f15_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f15_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 8, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTASKN or bytes 12-19 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "9583613a84",
+   "op": "CON",
+   "line": 56,
+   "before": "private final Field f15_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
+   "after": "private final Field f15_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTASKN or bytes 12-19 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "0d854a9a7c",
+   "op": "CON",
+   "line": 57,
+   "before": "private final Field f16_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
+   "after": "private final Field f16_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 17, 4, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRMID or bytes 16-20 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "d50d8166eb",
+   "op": "CON",
+   "line": 57,
+   "before": "private final Field f16_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
+   "after": "private final Field f16_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);",
+   "verdict": "equivalent",
+   "reason": "field_observability: dead window: no reachable statement or runtime reader reads EIBTRMID or bytes 16-20 of DFHEIBLK (solver-unobservable)",
+   "tried": [
+    "solver-unobservable"
+   ]
+  },
+  {
+   "id": "6ab0640983",
+   "op": "CON",
+   "line": 58,
+   "before": "private final Field f19_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f19_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f19_EIBCALEN is only stored into: bytes 24..25 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b366e6832a",
+   "op": "CON",
+   "line": 58,
+   "before": "private final Field f19_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f19_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f19_EIBCALEN is only stored into: bytes 25..26 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "ebdd8b4de1",
+   "op": "CON",
+   "line": 58,
+   "before": "private final Field f19_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
+   "after": "private final Field f19_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f19_EIBCALEN is only stored into: bytes 24..27 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "82d8da54c7",
+   "op": "CON",
+   "line": 59,
+   "before": "private final Field f40_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
+   "after": "private final Field f40_EIBRESP = Field.binary(s_DFHEIBLK, 77, 8, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f40_EIBRESP is only stored into: bytes 77..80 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "9b53c50278",
+   "op": "CON",
+   "line": 59,
+   "before": "private final Field f40_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
+   "after": "private final Field f40_EIBRESP = Field.binary(s_DFHEIBLK, 76, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f40_EIBRESP is only stored into: bytes 76..79 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b034422619",
+   "op": "CON",
+   "line": 59,
+   "before": "private final Field f40_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
+   "after": "private final Field f40_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f40_EIBRESP is only stored into: bytes 76..79 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "5cff651429",
+   "op": "CON",
+   "line": 60,
+   "before": "private final Field f41_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f41_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f41_EIBRESP2 is only stored into: bytes 80..83 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "727e929c73",
+   "op": "CON",
+   "line": 60,
+   "before": "private final Field f41_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f41_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f41_EIBRESP2 is only stored into: bytes 80..83 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "b548ff64ac",
+   "op": "CON",
+   "line": 60,
+   "before": "private final Field f41_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
+   "after": "private final Field f41_EIBRESP2 = Field.binary(s_DFHEIBLK, 81, 8, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "f41_EIBRESP2 is only stored into: bytes 81..84 of s_DFHEIBLK are in no read EIB item (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7adab60f06",
+   "op": "CON",
+   "line": 61,
+   "before": "private final Field f43_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f43_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (the RETURN-CODE shadow) is read only by runProgram(), which a CICS task never enters; runTask() ends in RETURN with no return code, so the shifted or longer field is not seen",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "c2b6d46dfa",
+   "op": "CON",
+   "line": 61,
+   "before": "private final Field f43_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f43_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 5, 0, true, false);",
+   "verdict": "equivalent",
+   "reason": "GG_RETURN_CODE (the RETURN-CODE shadow) is read only by runProgram(), which a CICS task never enters; runTask() ends in RETURN with no return code, so the shifted or longer field is not seen",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "f63b7db037",
+   "op": "CON",
+   "line": 61,
+   "before": "private final Field f43_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
+   "after": "private final Field f43_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
+   "verdict": "equivalent",
+   "reason": "f43_GG_RETURN_CODE is only read, from s_GG_RETURN_CODE, which nothing writes after its all-zero image: any window inside it reads 0 (zero-image-read)",
+   "tried": [
+    "zero-image-read"
+   ]
+  },
+  {
+   "id": "04e17788fa",
+   "op": "CON",
+   "line": 83,
+   "before": "java.util.Map.entry(\"MAINLINE\", 0)",
+   "after": "java.util.Map.entry(\"MAINLINE\", 1)",
+   "verdict": "equivalent",
+   "reason": "PARAGRAPHS maps paragraph names to indexes for DetCics.paragraph(), reached only by a GO TO / HANDLE label lookup; UPDCSDB has one paragraph, no GO TO and no HANDLE, so the table is never consulted",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "38c29405ab",
+   "op": "LIT",
+   "line": 83,
+   "before": "java.util.Map.entry(\"MAINLINE\", 0)",
+   "after": "java.util.Map.entry(\"XAINLINE\", 0)",
+   "verdict": "equivalent",
+   "reason": "PARAGRAPHS maps paragraph names to indexes for DetCics.paragraph(), reached only by a GO TO / HANDLE label lookup; UPDCSDB has one paragraph, no GO TO and no HANDLE, so the table is never consulted",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
    "id": "215598863a",
    "op": "NEG",
    "line": 84,
@@ -19,6 +476,795 @@
    "after": "if (!(CicsTask.undefinableFile(name))) {",
    "verdict": "unreachable",
    "reason": "UpdcsdbService.java line 84: the guard of the private store(String) helper, which has no caller in UpdcsdbService.java: the program issues no file control command and the case has datasets {}, so no input runs it"
+  },
+  {
+   "id": "c3167e8aa5",
+   "op": "DEL",
+   "line": 102,
+   "before": "System.arraycopy(IMAGE_s_ACCOUNT_NUMBER_IN, 0, s_ACCOUNT_NUMBER_IN.bytes, 0, IMAGE_s_ACCOUNT_NUMBER_IN.length);",
+   "after": "/* System.arraycopy(IMAGE_s_ACCOUNT_NUMBER_IN, 0, s_ACCOUNT_NUMBER_IN.bytes, 0, IMAGE_s_ACCOUNT_NUMBER_IN.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_ACCOUNT_NUMBER_IN's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "621716c066",
+   "op": "DEL",
+   "line": 103,
+   "before": "System.arraycopy(IMAGE_s_CONTAINER_NAMES, 0, s_CONTAINER_NAMES.bytes, 0, IMAGE_s_CONTAINER_NAMES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_CONTAINER_NAMES, 0, s_CONTAINER_NAMES.bytes, 0, IMAGE_s_CONTAINER_NAMES.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_CONTAINER_NAMES's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "3b31b681c9",
+   "op": "DEL",
+   "line": 104,
+   "before": "System.arraycopy(IMAGE_s_PROG_NAMES, 0, s_PROG_NAMES.bytes, 0, IMAGE_s_PROG_NAMES.length);",
+   "after": "/* System.arraycopy(IMAGE_s_PROG_NAMES, 0, s_PROG_NAMES.bytes, 0, IMAGE_s_PROG_NAMES.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_PROG_NAMES's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "e867cfc902",
+   "op": "DEL",
+   "line": 105,
+   "before": "System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length);",
+   "after": "/* System.arraycopy(IMAGE_s_DFHEIBLK, 0, s_DFHEIBLK.bytes, 0, IMAGE_s_DFHEIBLK.length); */",
+   "verdict": "equivalent",
+   "reason": "every read of s_DFHEIBLK's items follows a top-level Cobol.store in its own method; initial image is never read (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "f10f843367",
+   "op": "DEL",
+   "line": 106,
+   "before": "System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length);",
+   "after": "/* System.arraycopy(IMAGE_s_GG_RETURN_CODE, 0, s_GG_RETURN_CODE.bytes, 0, IMAGE_s_GG_RETURN_CODE.length); */",
+   "verdict": "equivalent",
+   "reason": "s_GG_RETURN_CODE is all X'00' and its items are only read: restoring it changes nothing (inert-image)",
+   "tried": [
+    "inert-image"
+   ]
+  },
+  {
+   "id": "d3673ecd53",
+   "op": "LIT",
+   "line": 107,
+   "before": "f2_CUST_NO_IN = \"    \";",
+   "after": "f2_CUST_NO_IN = \"X   \";",
+   "verdict": "equivalent",
+   "reason": "f2_CUST_NO_IN is a WORKING-STORAGE item UPDCSDB's PROCEDURE DIVISION (EXEC CICS DELAY FOR SECONDS(3), then RETURN) never names: it is only set by initialState() and read nowhere, so the changed value is unseen",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "fd65093069",
+   "op": "LIT",
+   "line": 108,
+   "before": "f4_INPUT_CONTAINER = \"INPUTCONTAINER  \";",
+   "after": "f4_INPUT_CONTAINER = \"XNPUTCONTAINER  \";",
+   "verdict": "equivalent",
+   "reason": "f4_INPUT_CONTAINER is a WORKING-STORAGE item UPDCSDB's PROCEDURE DIVISION (EXEC CICS DELAY FOR SECONDS(3), then RETURN) never names: it is only set by initialState() and read nowhere, so the changed value is unseen",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "0b0f2b0f11",
+   "op": "LIT",
+   "line": 109,
+   "before": "f5_CRDTCHK_CONTAINER = \"CREDITCHECKCONT \";",
+   "after": "f5_CRDTCHK_CONTAINER = \"XREDITCHECKCONT \";",
+   "verdict": "equivalent",
+   "reason": "f5_CRDTCHK_CONTAINER is a WORKING-STORAGE item UPDCSDB's PROCEDURE DIVISION (EXEC CICS DELAY FOR SECONDS(3), then RETURN) never names: it is only set by initialState() and read nowhere, so the changed value is unseen",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "376c031438",
+   "op": "LIT",
+   "line": 110,
+   "before": "f6_UPDCSDB_CONTAINER = \"UPDATEDB2       \";",
+   "after": "f6_UPDCSDB_CONTAINER = \"XPDATEDB2       \";",
+   "verdict": "equivalent",
+   "reason": "f6_UPDCSDB_CONTAINER is a WORKING-STORAGE item UPDCSDB's PROCEDURE DIVISION (EXEC CICS DELAY FOR SECONDS(3), then RETURN) never names: it is only set by initialState() and read nowhere, so the changed value is unseen",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "4f762e7fe6",
+   "op": "LIT",
+   "line": 111,
+   "before": "f8_DB_CACHE = \"UPDCSDB \";",
+   "after": "f8_DB_CACHE = \"XPDCSDB \";",
+   "verdict": "equivalent",
+   "reason": "f8_DB_CACHE is a WORKING-STORAGE item UPDCSDB's PROCEDURE DIVISION (EXEC CICS DELAY FOR SECONDS(3), then RETURN) never names: it is only set by initialState() and read nowhere, so the changed value is unseen",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "d2c1f4fbca",
+   "op": "DEL",
+   "line": 112,
+   "before": "f9_COMMAND_RESP = 0L;",
+   "after": "/* f9_COMMAND_RESP = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f9_COMMAND_RESP follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "bc7f9f83fa",
+   "op": "DEL",
+   "line": 113,
+   "before": "f10_COMMAND_RESP2 = 0L;",
+   "after": "/* f10_COMMAND_RESP2 = 0L; */",
+   "verdict": "equivalent",
+   "reason": "every read of f10_COMMAND_RESP2 follows a top-level store of it in its own method; the initial value is never read (store-dominates-read)",
+   "tried": [
+    "store-dominates-read"
+   ]
+  },
+  {
+   "id": "e0e8d3ec7f",
+   "op": "DEL",
+   "line": 135,
+   "before": "caBack = () -> { };",
+   "after": "/* caBack = () -> { }; */",
+   "verdict": "equivalent",
+   "reason": "caBack is only ever assigned the no-op `() -> { }` (in runTask and at the RETURN), so resetting it to that again changes nothing",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "a8b0c5901e",
+   "op": "DEL",
+   "line": 136,
+   "before": "handlers.clear();",
+   "after": "/* handlers.clear(); */",
+   "verdict": "equivalent",
+   "reason": "handlers is filled only by EXEC CICS HANDLE, and UPDCSDB has none, so it is empty at every task start and clear() is a no-op",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "6f48ec6aca",
+   "op": "DEL",
+   "line": 137,
+   "before": "heldKey.clear();",
+   "after": "/* heldKey.clear(); */",
+   "verdict": "equivalent",
+   "reason": "heldKey is a map nothing puts into: clear() and get() see it empty (never-populated)",
+   "tried": [
+    "never-populated"
+   ]
+  },
+  {
+   "id": "8b29d76432",
+   "op": "DEL",
+   "line": 138,
+   "before": "initialState();",
+   "after": "/* initialState(); */",
+   "verdict": "equivalent",
+   "reason": "UPDCSDB's PROCEDURE DIVISION is EXEC CICS DELAY then EXEC CICS RETURN: no statement reads a data item; initialState() only copies the initial images back into storage, and the only stores before the RETURN go into the EIB block, which nothing reads, so a stale image is unseen. Attacked with no-COMMAREA, LINK COMMAREA and DELAY INVREQ tasks",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "0370ed5197",
+   "op": "DEL",
+   "line": 139,
+   "before": "Cobol.move(task.transid(), f14_EIBTRNID, CS);",
+   "after": "/* Cobol.move(task.transid(), f14_EIBTRNID, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTRNID is never referenced by UPDCSDB, and the EIB block is not an output (not a container, event or RETURN data), so the store is not seen",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "beac24576d",
+   "op": "DEL",
+   "line": 141,
+   "before": "Cobol.store(f15_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS);",
+   "after": "/* Cobol.store(f15_EIBTASKN, BigDecimal.valueOf(task.taskNumber()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "EIBTASKN is never referenced by UPDCSDB and is not an output; the store has no size-error path (store(..., false)), so skipping it changes nothing visible",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "3757642528",
+   "op": "CON",
+   "line": 143,
+   "before": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f13_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "3f29f10f75",
+   "op": "DEL",
+   "line": 143,
+   "before": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "/* Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f13_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "40bcec486e",
+   "op": "AOR",
+   "line": 143,
+   "before": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f13_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "4956c3dfa7",
+   "op": "AOR",
+   "line": 143,
+   "before": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() + 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f13_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "bacf7eb523",
+   "op": "AOR",
+   "line": 143,
+   "before": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
+   "after": "Cobol.store(f13_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) / 1000L + now.getDayOfYear()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f13_EIBDATE is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "009f6892b9",
+   "op": "AOR",
+   "line": 144,
+   "before": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L - now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "6daae04845",
+   "op": "AOR",
+   "line": 144,
+   "before": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() / 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "790d2cd1b8",
+   "op": "AOR",
+   "line": 144,
+   "before": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "e5b84ea3e4",
+   "op": "DEL",
+   "line": 144,
+   "before": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "/* Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f12_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "fc9434d2c9",
+   "op": "AOR",
+   "line": 144,
+   "before": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "after": "Cobol.store(f12_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L - now.getMinute() * 100L + now.getSecond()), false, CS);",
+   "verdict": "equivalent",
+   "reason": "f12_EIBTIME is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "7fd2739e23",
+   "op": "ROR",
+   "line": 145,
+   "before": "switch (task.aid() == null ? \"\" : task.aid()) {",
+   "after": "switch (task.aid() != null ? \"\" : task.aid()) {",
+   "verdict": "equivalent",
+   "reason": "the switch on task.aid() has only a default arm (UPDCSDB tests no EIBAID), so a null aid and a non-null one take the same arm; attacked with DFHENTER, DFHPF1 and DFHPF3",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "e6412bb37d",
+   "op": "CON",
+   "line": 149,
+   "before": "int calen = 0;",
+   "after": "int calen = 1;",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "3363bbcb46",
+   "op": "NEG",
+   "line": 150,
+   "before": "if (ca instanceof AsyncpntAccountNumberIn) {",
+   "after": "if (!(ca instanceof AsyncpntAccountNumberIn)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which UPDCSDB never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "292a75e7a4",
+   "op": "CON",
+   "line": 151,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "calen = DetCics.eibCalen(task, 5);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "b2e780de69",
+   "op": "DEL",
+   "line": 151,
+   "before": "calen = DetCics.eibCalen(task, 4);",
+   "after": "/* calen = DetCics.eibCalen(task, 4); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d792e40285",
+   "op": "NEG",
+   "line": 152,
+   "before": "} else if (ca instanceof AsyncpntCreditCheckResult) {",
+   "after": "} else if (!(ca instanceof AsyncpntCreditCheckResult)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which UPDCSDB never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "24146c7b77",
+   "op": "CON",
+   "line": 153,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "calen = DetCics.eibCalen(task, 4);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "4025c5c136",
+   "op": "DEL",
+   "line": 153,
+   "before": "calen = DetCics.eibCalen(task, 3);",
+   "after": "/* calen = DetCics.eibCalen(task, 3); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "9fc7611033",
+   "op": "NEG",
+   "line": 154,
+   "before": "} else if (ca instanceof AsyncpntCustomerAddress) {",
+   "after": "} else if (!(ca instanceof AsyncpntCustomerAddress)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which UPDCSDB never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "2853ea98ff",
+   "op": "DEL",
+   "line": 155,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "d45daa1c9a",
+   "op": "CON",
+   "line": 155,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "b02c456fd4",
+   "op": "NEG",
+   "line": 156,
+   "before": "} else if (ca instanceof AsyncpntCustomerImportance) {",
+   "after": "} else if (!(ca instanceof AsyncpntCustomerImportance)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which UPDCSDB never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "0aed7076b2",
+   "op": "DEL",
+   "line": 157,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "786689e88b",
+   "op": "CON",
+   "line": 157,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c98e3bb05c",
+   "op": "NEG",
+   "line": 158,
+   "before": "} else if (ca instanceof AsyncpntCustomerName) {",
+   "after": "} else if (!(ca instanceof AsyncpntCustomerName)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which UPDCSDB never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "499caf8cfd",
+   "op": "CON",
+   "line": 159,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "calen = DetCics.eibCalen(task, 81);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "61dd6282fd",
+   "op": "DEL",
+   "line": 159,
+   "before": "calen = DetCics.eibCalen(task, 80);",
+   "after": "/* calen = DetCics.eibCalen(task, 80); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "2b76398efa",
+   "op": "NEG",
+   "line": 160,
+   "before": "} else if (ca instanceof AsyncpntCustomerPostcode) {",
+   "after": "} else if (!(ca instanceof AsyncpntCustomerPostcode)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which UPDCSDB never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "0e06ba592e",
+   "op": "CON",
+   "line": 161,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "calen = DetCics.eibCalen(task, 9);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "be86463e63",
+   "op": "DEL",
+   "line": 161,
+   "before": "calen = DetCics.eibCalen(task, 8);",
+   "after": "/* calen = DetCics.eibCalen(task, 8); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "c886f8a804",
+   "op": "NEG",
+   "line": 162,
+   "before": "} else if (ca instanceof AsyncpntReturnData) {",
+   "after": "} else if (!(ca instanceof AsyncpntReturnData)) {",
+   "verdict": "equivalent",
+   "reason": "the instanceof chain only picks the literal handed to DetCics.eibCalen (no side effects) and the result goes to EIBCALEN, which UPDCSDB never reads; flipping an arm picks a different length or none, with no output change. Attacked with no COMMAREA, a 4-byte and an 8-byte LINK COMMAREA",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "5458a7f6a4",
+   "op": "DEL",
+   "line": 163,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "/* calen = DetCics.eibCalen(task, 186); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted assignment is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "bfd8570111",
+   "op": "CON",
+   "line": 163,
+   "before": "calen = DetCics.eibCalen(task, 186);",
+   "after": "calen = DetCics.eibCalen(task, 187);",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: another constant in the chain is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "b71451cfa4",
+   "op": "DEL",
+   "line": 166,
+   "before": "calen = DetCics.eibCalen(task, task.linkArea().length);",
+   "after": "/* calen = DetCics.eibCalen(task, task.linkArea().length); */",
+   "verdict": "equivalent",
+   "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen (eib-calen-unread)",
+   "tried": [
+    "eib-calen-unread"
+   ]
+  },
+  {
+   "id": "a414b5d118",
+   "op": "DEL",
+   "line": 168,
+   "before": "Cobol.store(f19_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
+   "after": "/* Cobol.store(f19_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "f19_EIBCALEN is only stored into and no read EIB item shares its bytes: the stored value is never seen (eib-resp-unread)",
+   "tried": [
+    "eib-resp-unread"
+   ]
+  },
+  {
+   "id": "cde16c12be",
+   "op": "CON",
+   "line": 170,
+   "before": "perform(0, 0);",
+   "after": "perform(0, 1);",
+   "verdict": "equivalent",
+   "reason": "perform(0,1) differs from perform(0,0) only in the THRU test after run(0) returns; p0 never returns (every path ends in `throw new Goback()` or an abend exception), so the test is not reached",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "085b363196",
+   "op": "DEL",
+   "line": 175,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "edfb124ea0",
+   "op": "DEL",
+   "line": 179,
+   "before": "Cobol.swapTruncBinary(truncBefore);",
+   "after": "/* Cobol.swapTruncBinary(truncBefore); */",
+   "verdict": "equivalent",
+   "reason": "the restore of the TRUNC setting returns the run-wide COBOL profile to its prior value after the task; UPDCSDB's only stores are RESP values 0-100 into binary items, where TRUNC(STD) and the default give the same bytes, and every task sets TRUNC(STD) at entry; the profile after the task is read by no UPDCSDB statement or output",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "ba0132a0cb",
+   "op": "DEL",
+   "line": 180,
+   "before": "Cobol.swapNumprocPfd(pfdBefore);",
+   "after": "/* Cobol.swapNumprocPfd(pfdBefore); */",
+   "verdict": "equivalent",
+   "reason": "the restore of NUMPROC returns the run-wide profile to its prior value after the task; UPDCSDB has no signed-display numeric data, and each task sets NUMPROC at entry; the profile after the task is read by no UPDCSDB statement or output",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
   },
   {
    "id": "49316f0ea6",
@@ -33,6 +1279,18 @@
     "attack-a-terminal-0001",
     "attack-b-delay-invreq",
     "attack-b-send-text-invreq"
+   ]
+  },
+  {
+   "id": "5ae5aaafbc",
+   "op": "DEL",
+   "line": 196,
+   "before": "super(null, null, false, false);",
+   "after": "/* super(null, null, false, false); */",
+   "verdict": "equivalent",
+   "reason": "Goback carries nothing a handler reads (empty catch bodies, no message / cause / trace call anywhere): the stack-trace and suppression flags are never seen (exception-ctor)",
+   "tried": [
+    "exception-ctor"
    ]
   },
   {
@@ -63,6 +1321,578 @@
     "attack-a-terminal-0001",
     "attack-b-delay-invreq",
     "attack-b-send-text-invreq"
+   ]
+  },
+  {
+   "id": "9932dc5527",
+   "op": "CON",
+   "line": 201,
+   "before": "private int[] performThru = new int[64];",
+   "after": "private int[] performThru = new int[65];",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack never holds more than 2 entries, so a capacity of 65 is never filled (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a1e116ad04",
+   "op": "CON",
+   "line": 202,
+   "before": "private int performDepth = 0;",
+   "after": "private int performDepth = 1;",
+   "verdict": "equivalent",
+   "reason": "performDepth only indexes performThru, read only in the loop tail after run(i) returns (never reached) and reset by perform's finally; starting at 1 grows nothing visible",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "efa6ddbfd9",
+   "op": "DEL",
+   "line": 210,
+   "before": "super(null, null, false, false);",
+   "after": "/* super(null, null, false, false); */",
+   "verdict": "equivalent",
+   "reason": "PerformExit is never thrown (perform()'s tail is dead), so how it is built is never seen (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "33d7b8ec25",
+   "op": "CON",
+   "line": 221,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "performThru = java.util.Arrays.copyOf(performThru, mine * 3);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 2 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "7b43aadddb",
+   "op": "AOR",
+   "line": 221,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "performThru = java.util.Arrays.copyOf(performThru, mine / 2);",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 2 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "af2f8c467c",
+   "op": "DEL",
+   "line": 221,
+   "before": "performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
+   "after": "/* performThru = java.util.Arrays.copyOf(performThru, mine * 2); */",
+   "verdict": "equivalent",
+   "reason": "the PERFORM stack grows only when it holds 64 entries; this program's holds at most 2 (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "f2e8e12a73",
+   "op": "AOR",
+   "line": 223,
+   "before": "performThru[performDepth++] = thru;",
+   "after": "performThru[performDepth--] = thru;",
+   "verdict": "equivalent",
+   "reason": "performThru[performDepth--] = thru writes index 0 as before, and the finally restores performDepth to `mine`; the stack is read only in the never-reached loop tail",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "160e24de91",
+   "op": "ROR",
+   "line": 228,
+   "before": "boolean jumped = (next & GOTO) != 0;",
+   "after": "boolean jumped = (next & GOTO) == 0;",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: line 228: boolean jumped = (next & GOTO) != 0;",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "d7b7d4d7ae",
+   "op": "CON",
+   "line": 228,
+   "before": "boolean jumped = (next & GOTO) != 0;",
+   "after": "boolean jumped = (next & GOTO) != 1;",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: line 228: boolean jumped = (next & GOTO) != 0;",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "b26c65436e",
+   "op": "NEG",
+   "line": 230,
+   "before": "if (!jumped) {",
+   "after": "if (!(!jumped)) {",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: line 230: if (!jumped) {",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "4e31e426a1",
+   "op": "NEG",
+   "line": 231,
+   "before": "if (i == thru) {",
+   "after": "if (!(i == thru)) {",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: line 231: if (i == thru) {",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "c6f264a9f8",
+   "op": "ROR",
+   "line": 231,
+   "before": "if (i == thru) {",
+   "after": "if (i != thru) {",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: line 231: if (i == thru) {",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "974df7ac77",
+   "op": "DEL",
+   "line": 232,
+   "before": "return;",
+   "after": "/* return; */",
+   "verdict": "equivalent",
+   "reason": "perform() runs one paragraph, p0, and every path of p0 leaves by `throw new Goback()` (RETURN) or an abend exception, so the code after run(i) returns is never executed: line 232: return;",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "0d44922dc6",
+   "op": "ROR",
+   "line": 234,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d > 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "8850459d29",
+   "op": "AOR",
+   "line": 234,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d >= 0; d++) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c4d747d370",
+   "op": "ROR",
+   "line": 234,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d < 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "eb157e6ea0",
+   "op": "CON",
+   "line": 234,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 2; d >= 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "f134a62b6d",
+   "op": "AOR",
+   "line": 234,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine + 1; d >= 0; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "f9c1867b73",
+   "op": "CON",
+   "line": 234,
+   "before": "for (int d = mine - 1; d >= 0; d--) {",
+   "after": "for (int d = mine - 1; d >= 1; d--) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "45e520e657",
+   "op": "NEG",
+   "line": 235,
+   "before": "if (performThru[d] == i) {",
+   "after": "if (!(performThru[d] == i)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "b938eaf87a",
+   "op": "ROR",
+   "line": 235,
+   "before": "if (performThru[d] == i) {",
+   "after": "if (performThru[d] != i) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "1145474bc1",
+   "op": "ROR",
+   "line": 240,
+   "before": "if (next >= 1) {",
+   "after": "if (next > 1) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "250518b532",
+   "op": "ROR",
+   "line": 240,
+   "before": "if (next >= 1) {",
+   "after": "if (next < 1) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "460c3f69c1",
+   "op": "NEG",
+   "line": 240,
+   "before": "if (next >= 1) {",
+   "after": "if (!(next >= 1)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "fe2abb8530",
+   "op": "CON",
+   "line": 240,
+   "before": "if (next >= 1) {",
+   "after": "if (next >= 2) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "78b140973f",
+   "op": "DEL",
+   "line": 243,
+   "before": "i = next;",
+   "after": "/* i = next; */",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "5fd5ba1da0",
+   "op": "NEG",
+   "line": 246,
+   "before": "if (e.depth != mine) {",
+   "after": "if (!(e.depth != mine)) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "e185f4f216",
+   "op": "ROR",
+   "line": 246,
+   "before": "if (e.depth != mine) {",
+   "after": "if (e.depth == mine) {",
+   "verdict": "equivalent",
+   "reason": "perform()'s loop tail is entered only when a paragraph returns with i != thru, which no PERFORM does (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "d58b6d198d",
+   "op": "DEL",
+   "line": 250,
+   "before": "performDepth = mine;",
+   "after": "/* performDepth = mine; */",
+   "verdict": "equivalent",
+   "reason": "performDepth only indexes performThru; without the reset it grows by one per task on a reused service, which only enlarges performThru (the array doubles when full) and is never read by an output",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "887a323124",
+   "op": "LIT",
+   "line": 257,
+   "before": "default: throw new IllegalStateException(\"paragraph \" + i);",
+   "after": "default: throw new IllegalStateException(\"Xaragraph \" + i);",
+   "verdict": "equivalent",
+   "reason": "run()'s default arm is entered by no index: every paragraph and PERFORM target is one of its case labels (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "0772b2b238",
+   "op": "LIT",
+   "line": 265,
+   "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
+   "after": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"XELAY out of range\");",
+   "verdict": "equivalent",
+   "reason": "UpdcsdbService.java line 265/270: the 'DELAY out of range' text only labels the INVREQ delayOrInvreq builds when FOR SECONDS(3) is out of range; 3 is a literal, so that branch is never taken and the text is never shown",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "2c404afed3",
+   "op": "CON",
+   "line": 265,
+   "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
+   "after": "if (planned1[1] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
+   "verdict": "equivalent",
+   "reason": "UpdcsdbService.java line 265/270: tests planned1[1] (RESP2) instead of planned1[0] (RESP) for 'no fault planned'. task.planned returns {0,0} for an unplanned DELAY and {RESP,RESP2} with a nonzero RESP for a planned one, and a planned fault always carries an IBM RESP2 (INVREQ 4/5/6/22), so both tests agree on every DELAY; DELAY-INVREQ faults with RESP2 4, 5, 6 and 22 (4 inputs) took the same path",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "c6d749ddfc",
+   "op": "CON",
+   "line": 265,
+   "before": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(3), null), \"DELAY out of range\");",
+   "after": "if (planned1[0] == 0) planned1 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(3), null), CicsTask.delayRange(null, null, null, Long.valueOf(4), null), \"DELAY out of range\");",
+   "verdict": "equivalent",
+   "reason": "UpdcsdbService.java line 265/270: the range limit of delayRange is only compared against the DELAY's own FOR SECONDS(3), a literal in range for either limit, so the out-of-range INVREQ it feeds never fires; no input of the program changes the DELAY's time",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "87c163b251",
+   "op": "ROR",
+   "line": 270,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to > 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "a870de5e11",
+   "op": "CON",
+   "line": 270,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to >= 1) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
+   "tried": [
+    "flow-plumbing"
+   ]
+  },
+  {
+   "id": "c2fe450398",
+   "op": "ROR",
+   "line": 270,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "UpdcsdbService.java line 270: `to >= 0` test; condition() for a DELAY fault returns -1 (no HANDLE CONDITION in UPDCSDB) or throws; every planned DELAY condition is INVREQ, whose default action is an abend, so condition() throws before this line and a label (>= 0) is never returned; DELAY faults tried with RESP2 4, 5, 6 and 22 took the same path",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "d96e8b3dd7",
+   "op": "NEG",
+   "line": 270,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "UpdcsdbService.java line 270: `to >= 0` test; condition() for a DELAY fault returns -1 (no HANDLE CONDITION in UPDCSDB) or throws; every planned DELAY condition is INVREQ, whose default action is an abend, so condition() throws before this line and a label (>= 0) is never returned; DELAY faults tried with RESP2 4, 5, 6 and 22 took the same path",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "05487238e1",
+   "op": "DEL",
+   "line": 273,
+   "before": "caBack.run();",
+   "after": "/* caBack.run(); */",
+   "verdict": "equivalent",
+   "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
+   "tried": [
+    "caback-noop"
+   ]
+  },
+  {
+   "id": "bff529c25f",
+   "op": "DEL",
+   "line": 274,
+   "before": "task.returnTransid(null, null);",
+   "after": "/* task.returnTransid(null, null); */",
+   "verdict": "equivalent",
+   "reason": "the RETURN's task.returnTransid(null, null) in p0 is repeated by runTask's tail (`if (!task.ended()) { caBack.run(); task.returnTransid(null, null); }`) after Goback, so the same single RETURN event is issued once either way",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "1e34cad6ca",
+   "op": "NEG",
+   "line": 275,
+   "before": "if (true) throw new Goback();",
+   "after": "if (!(true)) throw new Goback();",
+   "verdict": "equivalent",
+   "reason": "without the Goback throw p0 returns normally, perform() sees i == thru and returns, and runTask's tail finds the task already ended by the RETURN just issued (ended() is true) and issues nothing more; the events and containers are the same",
+   "tried": [
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "delay-invreq-resp2-6",
+    "link-commarea-4",
+    "link-commarea-8-pf3",
+    "no-commarea-pf1"
+   ]
+  },
+  {
+   "id": "640055e528",
+   "op": "CON",
+   "line": 276,
+   "before": "return 1;",
+   "after": "return 2;",
+   "verdict": "equivalent",
+   "reason": "line 276 follows an unconditional `if (true) throw new Goback();`: it is never reached (dead-after-throw)",
+   "tried": [
+    "dead-after-throw"
    ]
   },
   {

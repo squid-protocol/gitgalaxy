@@ -1,4 +1,4 @@
-"""The JCL shape extractor (#10722): each documented form gets its key, comments and literals get none."""
+"""The JCL, REXX, PL/I and HLASM shape extractors (#10722): each documented form gets its key, comments and literals get none."""
 
 # ruff: noqa: S101
 
@@ -65,7 +65,338 @@ def test_a_parm_string_that_spells_a_step_is_one_step():
 
 
 def test_the_miner_registers_jcl_as_grammarless():
-    assert {"jcl"} == miner.GRAMMARLESS
+    assert {"bms", "csd", "db2_sql", "hlasm", "jcl", "pli", "rexx"} == miner.GRAMMARLESS
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]
+
+
+@pytest.mark.parametrize(
+    ("rexx", "keys"),
+    [
+        ("call helper 1, 2\n", ["call:call"]),
+        ("if a = 1 then call helper\nelse call other\n", ["call:call", "call:call"]),
+        ("select; when(a) then call helper; otherwise nop; end\n", ["call:call"]),
+        ("call 'HELPER'\n", ["call:call+string"]),
+        ("call (name) 1\n", ["call:call+dynamic"]),
+        ("call time 'R'\n", ["call:call+builtin"]),
+        ("x = helper(1)\n", ["call:function"]),
+        ("x = outer(inner(1))\n", ["call:function", "call:function"]),
+        ("say 'a' ||,\n  helper()\n", ["call:function"]),
+        ("x = 'helper'(1)\n", ["call:function+string"]),
+        ("x = sysdsn(dsn)\n", ["call:function+builtin"]),
+        ("parse value helper() with a b\n", ["call:function"]),
+        ("call on error name helper\n", ["call:call-on"]),
+        ("signal helper\n", ["call:signal"]),
+        ("signal 'HELPER'\n", ["call:signal+string"]),
+        ("signal value x\n", ["call:signal+value"]),
+        ("signal on syntax name helper\n", ["call:signal-on"]),
+        ("\"EXEC 'USER1.EXEC(SUB)'\"\n", ["call:host-exec"]),
+        ('address tso "EXEC \'"dsn"\' \'"parm"\'"\n', ["call:host-exec+dynamic"]),
+        ('"%SUB" parm\n', ["call:host-exec+percent"]),
+        ("\"CALL 'USER1.LOAD(PGM)'\"\n", ["call:host-call"]),
+        ('"CALL" dsn\n', ["call:host-call+dynamic"]),
+        ('address linkmvs "PGM parm"\n', ["call:host-link"]),
+        ('address linkpgm\n"PGM"\n', ["call:host-link"]),
+        ('address attchmvs "PGM"\n', ["call:host-link+attach"]),
+        ('address ispexec "SELECT PGM(ABC)"\n', ["call:host-select+pgm"]),
+        ('"ISPEXEC SELECT CMD(%SUB)"\n', ["call:host-select+cmd"]),
+        ("x = .box~new\n", ["call:message"]),
+        ("/*%INCLUDE MEMBER */\n", ["import:include"]),
+        ("::requires 'util.rex'\n", ["import:requires"]),
+    ],
+)
+def test_each_rexx_form_gets_its_key(rexx, keys):
+    assert _keys(mf.rexx_shapes(("/* REXX */\n" + rexx).encode())) == keys
+
+
+@pytest.mark.parametrize(
+    "rexx",
+    [
+        '/* call helper /* nested: x = f() */ "%SUB" */\n',
+        "say 'call helper(1)'\n",
+        "say 'it''s f() here'\n",
+        "helper: procedure expose a. (list)\n",
+        "if (a) then say (b); do while(c); end\n",
+        "x = (a + 1) * 2\n",
+        "call = 1\naddress = 2\n",
+        "parse arg a (b) c\n",
+        "drop (list)\n",
+        "call off error; signal off syntax\n",
+        'address tso\n"EXECIO * DISKR INDD (STEM X. FINIS"\n',
+        'address ispexec "DISPLAY PANEL(P1)"\n',
+        "x = 'FF'x\n",
+        "\"ALLOC DA('A.B') SHR\"\n",
+    ],
+)
+def test_rexx_text_that_calls_nothing_gets_no_key(rexx):
+    assert _keys(mf.rexx_shapes(("/* REXX */\n" + rexx).encode())) == []
+
+
+def test_the_miner_registers_rexx():
+    suffixes, extract = miner.EXTRACTORS["rexx"]
+    assert ".rexx" in suffixes
+    shapes = extract(b"/* REXX\n*/\ncall helper\n")
+    assert [(s.key, s.line) for s in shapes] == [("call:call", 3)]
+
+
+@pytest.mark.parametrize(
+    ("pli", "keys"),
+    [
+        ("%INCLUDE A;", ["import:include"]),
+        ("% include sysLib(A);", ["import:include+ddname"]),
+        ("%INCLUDE 'a.inc', B;", ["import:include+list+literal", "import:include+list"]),
+        ("%XINCLUDE A;", ["import:xinclude"]),
+        (" EXEC SQL INCLUDE SQLCA;", ["import:sql-include+system"]),
+        ("  ++INCLUDE A", ["import:panvalet"]),
+        ("-INC A", ["import:librarian"]),
+        ("*PROCESS MACRO;\n CALL A;", ["call:call+undeclared"]),
+        ("(NOFOFL): L(1): CALL A.B(X);", ["call:call+undeclared"]),
+        ("P: PROC(F); DCL F ENTRY; CALL F;", ["call:call+variable"]),
+        ("DCL 1 S, 2 H ENTRY; CALL S.H;", ["call:call+variable"]),
+        ("DCL T(3) ENTRY; CALL T(2);", ["call:call+variable"]),
+        ("DCL (E, F) ENTRY EXTERNAL; CALL F;", ["call:call+external"]),
+        ("DCL G GENERIC (A WHEN(FIXED), B WHEN(FLOAT)) ENTRY; X = G(1);", ["call:function+external"]),
+        ("CALL PLITDLI(N, F, P, A);", ["call:call+builtin"]),
+        ("IF F(1) > 0 THEN X = 1; ELSE CALL A;", ["call:function+undeclared", "call:call+undeclared"]),
+        ("DO WHILE (F(X));", ["call:function+undeclared"]),
+        ("PUT EDIT (G(X)) (A(8));", ["call:function+undeclared"]),
+        ("X(F(1)) = 2;", ["call:function+undeclared"]),
+        ("FETCH A, B TITLE('C');", ["call:fetch", "call:fetch+title"]),
+        ("EXEC CICS LINK PROGRAM(WS) RESP(R);", ["call:cics-link+identifier"]),
+    ],
+)
+def test_pli_forms(pli, keys):
+    assert _keys(mf.pli_shapes(pli.encode())) == keys
+
+
+@pytest.mark.parametrize(
+    "pli",
+    [
+        "/* CALL A; %INCLUDE B; */",
+        "// CALL A;",
+        "X = 'CALL A; ++INCLUDE B';",
+        "DCL A(5) FIXED; A(2) = 1; X = A(1);",
+        "CALL = 1; IF = CALL + 1;",
+        "ABC: PROC RETURNS(CHAR(8)); END ABC;",
+        "OPEN FILE(F) TITLE('X'); READ FILE(F) INTO(R);",
+        "GO TO L(2); REVERT ERROR; SIGNAL CONDITION(C);",
+        "%P: PROC RETURNS(CHARACTER); CALL A; %END;",
+        "RELEASE A;",
+        "EXEC SQL FETCH C1 INTO :X;",
+        " " * 72 + "CALL A;",
+    ],
+)
+def test_pli_text_that_calls_nothing_gets_no_key(pli):
+    assert _keys(mf.pli_shapes(pli.encode())) == []
+
+
+def test_the_miner_registers_pli():
+    suffixes, extract = miner.EXTRACTORS["pli"]
+    assert ".pli" in suffixes
+    shapes = extract(b"/* PL/I\n*/\n CALL HELPER;\n")
+    assert [(s.key, s.line) for s in shapes] == [("call:call+undeclared", 3)]
+
+
+def _asm(*lines: str) -> bytes:
+    return "".join(f"{line}\n" for line in lines).encode()
+
+
+@pytest.mark.parametrize(
+    ("statement", "keys"),
+    [
+        ("         COPY  MEMB", ["import:copy"]),
+        ("         COPY  &M", ["import:copy+symbolic"]),
+        ("         EXEC SQL INCLUDE MEMB", ["import:sql-include"]),
+        ("         EXEC SQL INCLUDE SQLCA", ["import:sql-include+system"]),
+        ("         CALL  SUB", ["call:call"]),
+        ("         CALL  (15)", ["call:call+register"]),
+        ("         L     15,=V(SUB)", ["call:vcon"]),
+        ("ADDR     DC    V(SUB)", ["call:vcon+dc"]),
+        ("         LINK  EP=SUB", ["call:link+ep"]),
+        ("         XCTL  (2,12),EP=SUB", ["call:xctl+ep"]),
+        ("         LOAD  EPLOC=NAME", ["call:load+eploc"]),
+        ("         ATTACH DE=ENTRY", ["call:attach+de"]),
+        ("         BAL   14,NEXT", ["call:branch-link"]),
+        ("         BALR  14,15", ["call:branch-link+register"]),
+        ("         EXEC CICS LINK PROGRAM('SUB')", ["call:cics-link+literal"]),
+        ("         EXEC CICS XCTL PROGRAM(NAME)", ["call:cics-xctl+identifier"]),
+        ("         LOGIT 'HI'", ["call:macro"]),
+        ("         WTO   'HI'", ["call:macro+system"]),
+    ],
+)
+def test_hlasm_forms(statement, keys):
+    assert _keys(mf.hlasm_shapes(_asm(statement))) == keys
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        _asm("*        CALL  SUB", ".*       COPY  MEMB"),
+        _asm("         DC    C' CALL SUB =V(SUB)'"),
+        _asm("         SR    1,1                 LINK EP=SUB or =V(SUB)"),
+        _asm("         LA    1,L'FIELD             CALL SUB"),
+        _asm("         LA    1,SUB", "SUB      DS    F"),
+        _asm(" " * 72 + "CALL SUB"),
+        _asm("; x86 source", "section .text", "         call  printf"),
+        # a continuation mark one column late leaves a line that is no statement
+        _asm(f"{'*':<72}X", f"{'':<15}LENGTH(LEN)"),
+        _asm(f"{'':<15}LENGTH(LEN)"),
+    ],
+)
+def test_hlasm_text_that_calls_nothing_gets_no_key(source):
+    assert _keys(mf.hlasm_shapes(source)) == []
+
+
+def test_hlasm_continuation_and_inline_macros():
+    continued = _asm(f"{'         EXEC CICS LINK':<71}X", f"{'':<15}PROGRAM('SUB')")
+    assert [(s.key, s.line) for s in mf.hlasm_shapes(continued)] == [("call:cics-link+literal", 1)]
+    inline = _asm("         MACRO", "         LOGIT", "         MEND", "         LOGIT")
+    assert _keys(mf.hlasm_shapes(inline)) == ["call:macro+inline"]
+
+
+def test_the_miner_registers_hlasm():
+    suffixes, extract = miner.EXTRACTORS["hlasm"]
+    assert {".asm", ".mac", ".hlasm"} <= set(suffixes)
+    assert _keys(extract(b"* HLASM\n         CALL  HELPER\n")) == ["call:call"]
+
+
+# ------------------------------------------------------------------------------------------------ BMS and CSD (#10127)
+
+
+def _keys_and_lines(lang, text):
+    return [(s.key, s.line) for s in miner.EXTRACTORS[lang][1](text.encode())]
+
+
+@pytest.mark.parametrize(
+    "text, want",
+    [
+        ("         COPY  ATTRS\n", [("import:copy", 1)]),
+        ("pull     copy  attrs\n", [("import:copy", 1)]),
+        ("         COPY  &MEMBER\n", [("import:copy+symbolic", 1)]),
+        ("         COPY  ATTRS".ljust(72) + "00010000\n", [("import:copy", 1)]),
+        ("*        COPY  ATTRS\n.*       COPY  ATTRS\n", []),
+        ("         DFHMDF INITIAL='COPY ATTRS',POS=(1,1)\n", []),
+        ("M1       DFHMSD TYPE=&SYSPARM\n         DFHMDI SIZE=(24,80)\n", []),
+        # a literal continued past column 72 is still one statement, not a COPY
+        ("         DFHMDF INITIAL='X".ljust(71) + "X\n               COPY ATTRS'\n", []),
+    ],
+)
+def test_bms_shapes(text, want):
+    assert _keys_and_lines("bms", text) == want
+
+
+@pytest.mark.parametrize(
+    "text, want",
+    [
+        ("DEFINE PROGRAM(A) GROUP(G)\n", [("import:define-program", 1)]),
+        ("  define program (A) group(G)\n", [("import:define-program", 1)]),
+        ("ALTER PROGRAM(A) GROUP(G)\n", [("import:define-program+alter", 1)]),
+        ("USERDEFINE PROGRAM(A) GROUP(G)\n", [("import:define-program+userdefine", 1)]),
+        ("DEFINE TRANSACTION(T) PROGRAM(A)\n", [("import:program-attribute+transaction", 1)]),
+        (
+            "DEFINE TRANSACTION(T) GROUP(G)\n* note\n       PROGRAM(A)\n",
+            [("import:program-attribute+continued+transaction", 3)],
+        ),
+        ("DEFINE URIMAP(U)\n  PROGRAM(A)\n", [("import:program-attribute+continued+urimap", 2)]),
+        (
+            "DEFINE PROGRAM(A)\nDEFINE TRANSACTION(T) PROGRAM(A)\n",
+            [("import:define-program", 1), ("import:program-attribute+transaction", 2)],
+        ),
+        ("DEFINE TRANSACTION(T) DESCRIPTION(RUNS PROGRAM(A) (ONCE))\n", []),
+        ("* DEFINE PROGRAM(A)\n", []),
+        ("DEFINE MAPSET(A) GROUP(A)\n", []),
+        ("DELETE PROGRAM(A) GROUP(G)\nLIST GROUP(G)\n", []),
+        # columns 73-80 are the sequence field
+        ("DEFINE MAPSET(M)".ljust(72) + "PROGRAM(A)\n", []),
+        ("//SYSIN DD *\n", []),
+    ],
+)
+def test_csd_shapes(text, want):
+    assert _keys_and_lines("csd", text) == want
+
+
+@pytest.mark.parametrize(
+    "text, keys",
+    [
+        # CALL forms
+        ("CALL P1();\n", ["call:call"]),
+        ("call p1 (1, 'a');\n", ["call:call"]),
+        ("CALL P1;\n", ["call:call+no-arguments"]),
+        ("CALL S1.P1();\n", ["call:call+qualified"]),
+        ("CALL LOC1.S1.P1();\n", ["call:call+remote"]),
+        ('CALL "P1"();\n', ["call:call+delimited"]),
+        ('CALL S1."P1";\n', ["call:call+delimited+no-arguments+qualified"]),
+        ("CALL\n  P1();\n", ["call:call"]),
+        # function references
+        ("SELECT F1(C1) FROM T1;\n", ["call:function"]),
+        ('SELECT S1.F1(C1), "F2"(C1) FROM T1;\n', ["call:function+qualified", "call:function+delimited"]),
+        ("SELECT LOC1.S1.F1(C1) FROM T1;\n", ["call:function+remote"]),
+        ("SELECT S1.UPPER(C1) FROM T1;\n", ["call:function+qualified"]),  # a user's own UPPER
+        ("SELECT F1(F2(1)) FROM TABLE(F3(1)) AS X;\n", ["call:function"] * 3),
+        ("SELECT * FROM T1 JOIN T2 ON F1(T1.A) = T2.A;\n", ["call:function"]),
+        # contexts
+        (
+            "CREATE PROCEDURE P0 () BEGIN DECLARE X INT; CALL P1(); SET X = F1(); END;\nCALL P2();\n",
+            ["call:call+in-procedure", "call:function+in-procedure", "call:call"],
+        ),
+        (
+            "CREATE OR REPLACE FUNCTION F0 (X INT) RETURNS INT RETURN F1(X);\nSELECT F2(1) FROM T;\n",
+            ["call:function+in-function", "call:function"],
+        ),
+        (
+            "CREATE TRIGGER TR AFTER INSERT ON T1 BEGIN ATOMIC CALL P1(); END;\nCALL P2();\n",
+            ["call:call+in-trigger", "call:call"],
+        ),
+        (
+            "CREATE PROCEDURE P0 () BEGIN IF A = 1 THEN CALL P1(); END IF; "
+            "CASE B WHEN 1 THEN CALL P2(); END CASE; SET C = CASE WHEN 1 = 1 THEN 2 END; CALL P3(); END;\nCALL P4();\n",
+            ["call:call+in-procedure"] * 3 + ["call:call"],
+        ),
+        # a named terminator
+        (
+            "--#SET TERMINATOR @\nCREATE PROCEDURE P0 () BEGIN CALL P1(); END@\nCALL P2()@\n",
+            ["call:call+in-procedure", "call:call"],
+        ),
+        (
+            "--#SET TERMINATOR !\nCREATE PROCEDURE P0 () CALL P1()!\nCALL P2()!\n",
+            ["call:call+in-procedure", "call:call"],
+        ),
+        # import
+        ("CONNECT TO SAMPLE;\n", ["import:connect"]),
+        ("connect to sample user a using b;\n", ["import:connect"]),
+    ],
+)
+def test_db2_sql_shapes(text, keys):
+    assert _keys(mf.db2_sql_shapes(text.encode())) == keys
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "-- CALL P1();\n/* CALL P1();\n F1(1) */\n",
+        "SELECT 'CALL P1() F1(1)' FROM T1;\n",
+        "EXECUTE IMMEDIATE 'CALL P1()';\n",
+        "CREATE TABLE T1 (A CHAR(2), B DECIMAL(15,2), FOREIGN KEY FK (A) REFERENCES S.T2 (A));\n",
+        "CREATE UNIQUE INDEX S.X1\n  ON S.T1 (A ASC);\n",
+        "CREATE VIEW V1 (A) AS SELECT COUNT(*) FROM T1;\n",
+        "INSERT INTO T1 (A) VALUES (CHAR(1));\n",
+        "GRANT SELECT ON T1 (A) TO PUBLIC;\n",
+        "LABEL ON T1 (A IS 'x');\n",
+        "WITH C1 (A) AS (SELECT 1 FROM T), C2 (B) AS (SELECT 2 FROM T) SELECT * FROM C1, C2;\n",
+        "SELECT SYSFUN.F1(1), COALESCE(A, 0) FROM (VALUES (1)) AS X (A) WHERE A IN (1) AND EXISTS (SELECT 1 FROM T);\n",
+        "CREATE FUNCTION S1.F1 (X INT) RETURNS VARCHAR(8) RETURN 'a';\n",
+        "CREATE PROCEDURE S1.P1 (IN X INT) BEGIN DECLARE Y VARCHAR(8); END;\n",
+        "CONNECT RESET;\nGRANT CONNECT TO PUBLIC;\n",
+    ],
+)
+def test_db2_sql_text_that_invokes_nothing_gets_no_key(text):
+    assert _keys(mf.db2_sql_shapes(text.encode())) == []
+
+
+def test_db2_sql_lines_and_registration():
+    source = b"/* a\n b */\nSELECT 'x\ny', F1(1) FROM T;\nCALL P1();\n"
+    assert [(s.key, s.line) for s in mf.db2_sql_shapes(source)] == [("call:function", 4), ("call:call", 5)]
+    suffixes, extract = miner.EXTRACTORS["db2_sql"]
+    assert ".ddl" in suffixes
+    assert [s.key for s in extract(b"CALL P1();")] == ["call:call"]

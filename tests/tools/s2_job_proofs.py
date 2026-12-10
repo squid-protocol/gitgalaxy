@@ -17,6 +17,8 @@ A step that ran on an ASSUMED behaviour (`assumed` in its report entry, #10496) 
 
 An operating job with a step that runs a program the L ladder excludes (`ladder_exclusions.EXCLUSIONS`: a source IBM
 rejects, ...) can never be proven. It is listed in the estate's `unprovable_jobs` with the blocking issue (#10497).
+So is one with a step that runs an IBM program whose output layout IBM does not publish (`UNPUBLISHED_OUTPUT`): a model
+of it would be a guess, and a step run on an assumption credits nothing (#10496).
 
     python tests/tools/s2_job_proofs.py [--corpora DIR] [--case NAME ...] [--write]
 """
@@ -45,6 +47,19 @@ JOB_CASES = REPO / "tests" / "equivalence" / "jobs"
 CASES_DIR = REPO / "tests" / "equivalence"
 RECORD = REPO / "tests" / "fixtures" / "s2_job_proofs.json"
 FORMAT = "s2-job-proofs/1"
+
+# (estate, program) -> why no job running it can be proven. Not a ladder exclusion: no L-ladder program is involved.
+# DFSURGU0 (HD unload): IMS Database Utilities says each segment's prefix is mapped by the macro DFSURGUF and gives no
+# field layout; register I6 only reads the layout observed in the corpus's own unload.
+UNPUBLISHED_OUTPUT: dict[tuple[str, str], dict[str, str]] = {
+    ("aws-mainframe-modernization-carddemo", "DFSURGU0"): {"kind": "unpublished_output", "issue": "#10497"},
+}
+KIND_LABEL = {**ladder_exclusions.KIND_LABEL, "unpublished_output": "IBM publishes no layout for its output"}
+
+
+def _blockers() -> dict[tuple[str, str], dict[str, str]]:
+    """Every (estate, program) that keeps a job running it out of S2."""
+    return {**ladder_exclusions.EXCLUSIONS, **UNPUBLISHED_OUTPUT}
 
 
 def discover_job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) -> list[dict[str, Any]]:
@@ -155,14 +170,12 @@ def proven_jobs_by_estate(
 
 
 def unprovable_jobs(estate: str, jobs: list[job_class.JobClass]) -> dict[str, dict[str, str]]:
-    """job name -> the first excluded program one of its steps runs, for the estate's OPERATING jobs (#10497).
+    """job name -> the first blocking program (`_blockers`) one of its steps runs, for the estate's OPERATING jobs (#10497).
 
     S2 needs every step of a job, so one such step keeps the whole job out. Programs are matched by member name: a PGM=
     carries no extension."""
     excluded = {
-        name.rsplit(".", 1)[0]: (name, entry)
-        for (est, name), entry in ladder_exclusions.EXCLUSIONS.items()
-        if est == estate
+        name.rsplit(".", 1)[0].lower(): (name, entry) for (est, name), entry in _blockers().items() if est == estate
     }
     out: dict[str, dict[str, str]] = {}
     for job in jobs:
@@ -175,10 +188,10 @@ def unprovable_jobs(estate: str, jobs: list[job_class.JobClass]) -> dict[str, di
 
 
 def measure_unprovable(corpora: Path, estates: set[str]) -> dict[str, dict[str, dict[str, str]]]:
-    """`unprovable_jobs` of every measured estate that has an exclusion. A missing corpus is an error, never an empty
+    """`unprovable_jobs` of every measured estate that has a blocking program. A missing corpus is an error, never an empty
     list: a rewrite of the record must not drop a blocker because the box lacks the estate."""
     out: dict[str, dict[str, dict[str, str]]] = {}
-    for estate in sorted(estates & {est for est, _ in ladder_exclusions.EXCLUSIONS}):
+    for estate in sorted(estates & {est for est, _ in _blockers()}):
         root = corpora / estate
         if not root.is_dir():
             raise FileNotFoundError(f"{estate}: corpus not found under {corpora}")

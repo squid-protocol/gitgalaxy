@@ -156,6 +156,12 @@ DEFINITION: dict[str, Any] = {
         "_calls_out_ignore": frozenset(
             {
                 "throw",  # #3645: a keyword here; a real function in go/matlab/haskell
+                "asm",  # #10128: an inline assembly block and its qualifiers call nothing
+                "__asm__",
+                "__asm",
+                "_asm",
+                "volatile",
+                "__volatile__",
                 "static_assert",
                 "operator",
                 "constexpr",

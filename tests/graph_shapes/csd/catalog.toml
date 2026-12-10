@@ -1,0 +1,207 @@
+# Graph shapes for CICS CSD definitions (#10127). Our own fixtures; `expect` is the program CICS loads for the resource
+# (CICS TS Resource Definition: DFHCSDUP commands), `observed` what the engine draws today.
+# Run: python tests/tools/graph_shapes.py csd
+
+[[case]]
+id = "IMP-CSD-001"
+kind = "import"
+title = "DEFINE PROGRAM names its load module"
+shape = "import:define-program"
+status = "supported"
+expect = ["csd/APP.csd -> cbl/MAINPGM.cbl"]
+[case.files]
+"csd/APP.csd" = '''
+DEFINE PROGRAM(MAINPGM) GROUP(APPG) LANGUAGE(COBOL)
+'''
+"cbl/MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-CSD-002"
+kind = "import"
+title = "DEFINE TRANSACTION routes to a PROGRAM on the same line"
+shape = "import:program-attribute+transaction"
+status = "supported"
+expect = ["csd/APP.csd -> cbl/MAINPGM.cbl"]
+[case.files]
+"csd/APP.csd" = '''
+DEFINE TRANSACTION(APPT) GROUP(APPG) PROGRAM(MAINPGM)
+'''
+"cbl/MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-CSD-003"
+kind = "import"
+title = "PROGRAM attribute on a continued line"
+shape = "import:program-attribute+continued+transaction"
+status = "supported"
+expect = ["csd/APP.csd -> cbl/MAINPGM.cbl"]
+[case.files]
+"csd/APP.csd" = '''
+DEFINE TRANSACTION(APPT) GROUP(APPG)
+       PROGRAM(MAINPGM) PROFILE(DFHCICST)
+'''
+"cbl/MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-CSD-004"
+kind = "import"
+title = "DEFINE PROGRAM in an .rdo file, lower-case command and keywords"
+shape = "import:define-program"
+status = "supported"
+expect = ["rdo/APP.rdo -> cbl/MAINPGM.cbl"]
+[case.files]
+"rdo/APP.rdo" = '''
+  define program(MAINPGM) group(APPG)
+'''
+"cbl/MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-CSD-005"
+kind = "import"
+title = "URIMAP names the program that answers"
+shape = "import:program-attribute+continued+urimap"
+status = "supported"
+expect = ["csd/APP.csd -> cbl/MAINPGM.cbl"]
+[case.files]
+"csd/APP.csd" = '''
+DEFINE URIMAP(APPURI) GROUP(APPG) USAGE(SERVER)
+       HOST(*) PATH(/app) PROGRAM(MAINPGM)
+'''
+"cbl/MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-CSD-006"
+kind = "import"
+title = "PROGRAM(...) written inside a DESCRIPTION value"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["csd/APP.csd -> cbl/MAINPGM.cbl"]
+[case.files]
+"csd/APP.csd" = '''
+DEFINE TRANSACTION(APPT) GROUP(APPG)
+       DESCRIPTION(starts PROGRAM(MAINPGM) later)
+'''
+"cbl/MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-CSD-007"
+kind = "import"
+title = "a definition commented out in column 1"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"csd/APP.csd" = '''
+* DEFINE PROGRAM(MAINPGM) GROUP(APPG)
+* DEFINE TRANSACTION(APPT) PROGRAM(MAINPGM)
+'''
+"cbl/MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-CSD-008"
+kind = "import"
+title = "a program's name used as a group and a mapset name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"csd/APP.csd" = '''
+DEFINE MAPSET(MAINPGM) GROUP(MAINPGM)
+'''
+"cbl/MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-CSD-001"
+kind = "call"
+title = "CALL written inside a DESCRIPTION value"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"csd/APP.csd" = '''
+DEFINE MAPSET(APPM) DESCRIPTION(CALL MAINPGM)
+'''
+"cbl/MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-CSD-002"
+kind = "call"
+title = "CALL on a comment line"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"csd/APP.csd" = '''
+* CALL MAINPGM
+'''
+"cbl/MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-CSD-003"
+kind = "call"
+title = "a program's name used as a resource name"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"csd/APP.csd" = '''
+DEFINE MAPSET(MAINPGM) GROUP(MAINPGM)
+'''
+"cbl/MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''

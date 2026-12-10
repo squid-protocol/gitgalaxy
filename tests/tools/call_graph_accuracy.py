@@ -312,6 +312,8 @@ def _leaf_name(node: Any, depth: int = 0) -> str | None:
         "indirect_access",
     ):
         return None
+    if node.type == "destructor_name":  # c++ `p->~AABB()` calls `~AABB`, not the type `AABB` (#10128)
+        return "".join(node.text.decode("utf-8", "replace").split())
     if node.type == "generic_function":  # rust `collect::<Vec<_>>()`: the function, not the type
         return _leaf_name(node.child_by_field_name("function"), depth + 1)
     if node.type in (
@@ -482,6 +484,9 @@ def _fs_callee(node: Any) -> str | None:
 
 
 def _callee(node: Any) -> str | None:
+    if node.type == "implicit_object_call":  # crystal `map(&.name)` (#10123): the identifier carries the dot
+        head = node.named_children[0]
+        return head.text.decode("utf-8", "replace").lstrip(".") if head.type == "identifier" else None
     if node.type in ("command", "invokation_expression"):
         return _ps_tcl_callee(node)
     if node.type in ("application_expression", "infix_expression"):  # f# (see ts_functions)
@@ -884,6 +889,8 @@ def _crystal_split(kind: str, callee: str, fn: Any, bodies: list[Any]) -> str | 
 
 def _is_call_node(node: Any, lang: str) -> bool:
     """A node the callee reader is asked about. F# pipes are infix nodes; other grammars' infix is no call."""
+    if node.type == "implicit_object_call":  # crystal's `&.name` block shorthand only, not `when .name?`
+        return node.parent is not None and node.parent.type == "block_argument"
     return node.type in CALL_NODE_TYPES or (lang == "fsharp" and node.type == "infix_expression")
 
 

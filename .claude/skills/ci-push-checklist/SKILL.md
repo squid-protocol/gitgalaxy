@@ -55,8 +55,8 @@ See `docs/agents/self-scan-orientation.md` for the full detail (query examples, 
      (e.g. your system default) can resolve different releases of unpinned optional deps
      (`networkx`/`pandas`/etc.), producing numeric drift unrelated to your actual change.
      `crucible_check.py` now prefers a `uv`-managed interpreter matching CI's pin automatically
-     (`_find_ci_python`; install `uv` with `curl -LsSf https://astral.sh/uv/install.sh | sh` if
-     it's not already on PATH -- one-time, ~10s to fetch the pinned Python version after that).
+     (`_find_ci_python`; if `uv` is not already on PATH, install it as described at
+     https://docs.astral.sh/uv/getting-started/installation/ -- one-time, ~10s to fetch the pinned Python after that).
   2. **`PYTHONPATH` leaking into a venv-specific subprocess.** If the calling shell/script has
      `PYTHONPATH` set to anything containing a real `gitgalaxy/` package (e.g. this repo's own
      root -- an easy thing to have set for an unrelated one-off `python -c` import), a

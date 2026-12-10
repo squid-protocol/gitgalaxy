@@ -1756,7 +1756,21 @@ def test_cobol_load_forms_have_their_own_shapes():
         "import:copy",
         "import:include",
         "import:include+literal",
+        "import:panvalet",
+        "import:panvalet",
+        "import:librarian",
+        "import:librarian",
     ]
+
+
+def test_cobol_library_directives_are_read_only_where_they_stand():
+    """#10726: `-` in column 7 continues a line, and a directive's member stands on its own line."""
+    assert _cob_keys(b"000100 ++INCLUDE A.\n\t-INC B\n    ++include C\n") == [
+        "import:panvalet",
+        "import:librarian",
+        "import:panvalet",
+    ]
+    assert _cob_keys(b"      -INC A\n       COMPUTE X = Y -INC Z.\n-INC\n       MOVE 1 TO X.\n++INCLUDE\n") == []
 
 
 def test_cobol_call_forms_have_their_own_shapes():
@@ -2046,6 +2060,7 @@ HEAD_FIXTURES = {
         b"       COPY A.\n       COPY 'B'.\n       COPY C OF L.\n       COPY D IN L SUPPRESS.\n"
         b"       COPY E REPLACING ==:P:== BY ==Q==.\n       01 F PIC X. COPY F.\n"
         b"       EXEC SQL INCLUDE G END-EXEC.\n       EXEC SQL\n           INCLUDE 'H'\n       END-EXEC.\n"
+        b"++INCLUDE I\n       ++INCLUDE J.\n-INC K\n       -INC L\n"
     ),
     "hcl": (
         b'module "a" {\n  source = "./a"\n}\nmodule "b" {\n  source = "../b"\n}\nmodule "c" {\n  source = "."\n}\n'
@@ -2353,6 +2368,9 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
             "in the identification area, columns 73 and on",
         ),
         ("cobol", b"       COPY\n      * end\n", "copy/text", "no operand: no member is named"),
+        ("cobol", b"-INC\n       MOVE 1 TO X.\n", "-inc/text", "no operand: no member is named"),
+        ("cobol", b"++INCLUDE\n       MOVE 1 TO X.\n", "include/text", "no operand: no member is named"),
+        ("cobol", b"      -INC A\n", "-inc/text", "not where a library-manager directive stands"),
         ("matlab", b"import\n", "import/command", "no operand: no class or package is named"),
         ("crystal", b"require = 1\n", "require/ERROR", "`require` is a name here, not a statement"),
         ("groovy", b"def load = 1\n", "load/unit", "`load` loads a file only as a statement with a literal path"),

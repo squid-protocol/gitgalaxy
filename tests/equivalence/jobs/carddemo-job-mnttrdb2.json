@@ -1,0 +1,10 @@
+{
+  "kind": "job",
+  "job": "MNTTRDB2",
+  "steps": [
+    {
+      "case": "carddemo-cobtupdt"
+    }
+  ],
+  "notes": "#10497: CardDemo job MNTTRDB2 (app/app-transaction-type-db2/jcl/MNTTRDB2.jcl), its one step STEP1 (IKJEFT01 running COBTUPDT under DSN) run as the step case carddemo-cobtupdt. The step case commits no port (det sweep): the harness translates it with the det translator for the job's Java side. INPFILE is not shipped with CardDemo: it is the step case's own hand-written input. Both sides run their SQL on one real Db2 (IBM Db2 Community Edition) and CARDDEMO.TRANSACTION_TYPE is compared after the step. The DSN command stream (SYSTSIN) is not interpreted: the step case names the program. Assumption: the JCL wiring is this file, not a read job (register F4)."
+}

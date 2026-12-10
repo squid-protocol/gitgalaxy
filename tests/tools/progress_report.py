@@ -977,15 +977,15 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
                    "| not measured | not measured |")  # fmt: skip
         ahead += [f"`{name}` {job}" for job in sy.get("s2_without_s1") or []]
         blocked += [
-            f"`{name}` {job} (`{why['program']}`: {ladder_exclusions.KIND_LABEL[why['kind']]}, {why['issue']})"
+            f"`{name}` {job} (`{why['program']}`: {s2_job_proofs.KIND_LABEL[why['kind']]}, {why['issue']})"
             for job, why in (sy.get("unprovable") or {}).items()
         ]
     if ahead:
         out += ["", "Job cases that pass on a job not yet wired at S1 (counted below S2 until it is): "
                 + ", ".join(ahead) + "."]  # fmt: skip
     if blocked:
-        out += ["", "Operating jobs no job case can prove, because a step runs an excluded program (still counted in "
-                "the bar): " + "; ".join(blocked) + "."]  # fmt: skip
+        out += ["", "Operating jobs no job case can prove, because a step runs an excluded program or one whose "
+                "output layout is unpublished (still counted in the bar): " + "; ".join(blocked) + "."]  # fmt: skip
     out.append("")
     return out
 

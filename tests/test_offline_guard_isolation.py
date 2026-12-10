@@ -19,12 +19,15 @@ def _connect() -> None:
     with socket.socket() as server:
         server.bind(("127.0.0.1", 0))
         server.listen(1)
+        server.settimeout(5)
         port = server.getsockname()[1]
+        # Accept each one: only Linux queues a second connection past a backlog of 1.
         with socket.create_connection(("127.0.0.1", port), timeout=5):
-            pass
+            server.accept()[0].close()
         with socket.socket() as client:
             client.settimeout(5)
             client.connect(("127.0.0.1", port))
+            server.accept()[0].close()
 
 
 def _assert_clean() -> None:

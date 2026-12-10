@@ -1,4 +1,4 @@
-"""The JCL shape extractor (#10722): each documented form gets its key, comments and literals get none."""
+"""The JCL and REXX shape extractors (#10722): each documented form gets its key, comments and literals get none."""
 
 # ruff: noqa: S101
 
@@ -65,7 +65,76 @@ def test_a_parm_string_that_spells_a_step_is_one_step():
 
 
 def test_the_miner_registers_jcl_as_grammarless():
-    assert {"jcl"} == miner.GRAMMARLESS
+    assert {"jcl", "rexx"} == miner.GRAMMARLESS
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]
+
+
+@pytest.mark.parametrize(
+    ("rexx", "keys"),
+    [
+        ("call helper 1, 2\n", ["call:call"]),
+        ("if a = 1 then call helper\nelse call other\n", ["call:call", "call:call"]),
+        ("select; when(a) then call helper; otherwise nop; end\n", ["call:call"]),
+        ("call 'HELPER'\n", ["call:call+string"]),
+        ("call (name) 1\n", ["call:call+dynamic"]),
+        ("call time 'R'\n", ["call:call+builtin"]),
+        ("x = helper(1)\n", ["call:function"]),
+        ("x = outer(inner(1))\n", ["call:function", "call:function"]),
+        ("say 'a' ||,\n  helper()\n", ["call:function"]),
+        ("x = 'helper'(1)\n", ["call:function+string"]),
+        ("x = sysdsn(dsn)\n", ["call:function+builtin"]),
+        ("parse value helper() with a b\n", ["call:function"]),
+        ("call on error name helper\n", ["call:call-on"]),
+        ("signal helper\n", ["call:signal"]),
+        ("signal 'HELPER'\n", ["call:signal+string"]),
+        ("signal value x\n", ["call:signal+value"]),
+        ("signal on syntax name helper\n", ["call:signal-on"]),
+        ("\"EXEC 'USER1.EXEC(SUB)'\"\n", ["call:host-exec"]),
+        ('address tso "EXEC \'"dsn"\' \'"parm"\'"\n', ["call:host-exec+dynamic"]),
+        ('"%SUB" parm\n', ["call:host-exec+percent"]),
+        ("\"CALL 'USER1.LOAD(PGM)'\"\n", ["call:host-call"]),
+        ('"CALL" dsn\n', ["call:host-call+dynamic"]),
+        ('address linkmvs "PGM parm"\n', ["call:host-link"]),
+        ('address linkpgm\n"PGM"\n', ["call:host-link"]),
+        ('address attchmvs "PGM"\n', ["call:host-link+attach"]),
+        ('address ispexec "SELECT PGM(ABC)"\n', ["call:host-select+pgm"]),
+        ('"ISPEXEC SELECT CMD(%SUB)"\n', ["call:host-select+cmd"]),
+        ("x = .box~new\n", ["call:message"]),
+        ("/*%INCLUDE MEMBER */\n", ["import:include"]),
+        ("::requires 'util.rex'\n", ["import:requires"]),
+    ],
+)
+def test_each_rexx_form_gets_its_key(rexx, keys):
+    assert _keys(mf.rexx_shapes(("/* REXX */\n" + rexx).encode())) == keys
+
+
+@pytest.mark.parametrize(
+    "rexx",
+    [
+        '/* call helper /* nested: x = f() */ "%SUB" */\n',
+        "say 'call helper(1)'\n",
+        "say 'it''s f() here'\n",
+        "helper: procedure expose a. (list)\n",
+        "if (a) then say (b); do while(c); end\n",
+        "x = (a + 1) * 2\n",
+        "call = 1\naddress = 2\n",
+        "parse arg a (b) c\n",
+        "drop (list)\n",
+        "call off error; signal off syntax\n",
+        'address tso\n"EXECIO * DISKR INDD (STEM X. FINIS"\n',
+        'address ispexec "DISPLAY PANEL(P1)"\n',
+        "x = 'FF'x\n",
+        "\"ALLOC DA('A.B') SHR\"\n",
+    ],
+)
+def test_rexx_text_that_calls_nothing_gets_no_key(rexx):
+    assert _keys(mf.rexx_shapes(("/* REXX */\n" + rexx).encode())) == []
+
+
+def test_the_miner_registers_rexx():
+    suffixes, extract = miner.EXTRACTORS["rexx"]
+    assert ".rexx" in suffixes
+    shapes = extract(b"/* REXX\n*/\ncall helper\n")
+    assert [(s.key, s.line) for s in shapes] == [("call:call", 3)]

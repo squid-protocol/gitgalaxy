@@ -92,6 +92,9 @@ report says the data and the record length are made up: the proof is of the step
 A job whose last step writes a job to the internal reader (#10497, `equivalence_intrdr.py`) declares it on its IDCAMS
 step, `"submits": {"LIB(MEMBER)": "@corpus/<jcl>"}`, and the next step is the submitted job. Between the two only a
 dataset both JCLs name carries data. Without `submits` an internal-reader DD is refused.
+
+A job that unloads Db2 tables with IBM's DSNTIAUL (CardDemo TRANEXTR; `assumed`, never `proven`) is one `"dsntiaul"` step that runs every step of the
+JCL (#10497, `equivalence_dsntiaul.py`): the unload steps on a real Db2, model against Java; the rest in the harness.
 """
 
 from __future__ import annotations
@@ -184,6 +187,9 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
     out = {}
     for step in job.get("steps", []):
         name = step["case"]
+        if "dsntiaul" in step:  # its datasets are the JCL's, read when the case runs
+            out[name] = {"kind": "dsntiaul", "program": "DSNTIAUL", "corpus": job.get("corpus"), "datasets": {}}
+            continue
         spec = step.get("idcams")
         if spec is None:
             out[name] = load_case(name)
@@ -579,7 +585,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     one_sort = len(steps) == 1 and (cases.get(names[0]) or {}).get("program") == DFSORT_PROGRAM
     # a one-step program job whose case is that JCL job's own step (READXREF: STEP05 is its only program step, #10497)
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
-    if len(steps) < 2 and not (program_less or one_sort or one_read):
+    one_unload = len(steps) == 1 and "dsntiaul" in steps[0]  # a whole JCL job in one step
+    if len(steps) < 2 and not (program_less or one_sort or one_read or one_unload):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
     # an IMS or Db2 step is proven only as a whole job (#10497): that JCL job's own step, with nothing wired to it. Inside
     # a chain, a database passed from step to step is not modelled.
@@ -617,6 +624,11 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             _check_idcams(step, case)
             if "assume" in step["idcams"] and gdg.job_names(job)[i + 1 : i + 2] == gdg.job_names(job)[i : i + 1]:
                 raise Unsupported(f"step {name}: idcams assume only on the last step of its JCL job")
+            what = "batch"
+        elif "dsntiaul" in step:
+            import equivalence_dsntiaul as unload  # (it imports this module)
+
+            unload.check(job, step)
             what = "batch"
         else:
             what = case.get("kind") or ("db2" if "db2" in case else "ims" if "ims" in case else "batch")
@@ -661,6 +673,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "gdg_in",
         "gdg_out",
         "idcams",
+        "dsntiaul",
         "forged_job",
         "made_up",
         "submits",
@@ -938,6 +951,11 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             if not ok:
                 break
             continue
+        if "dsntiaul" in step:
+            import equivalence_dsntiaul as unload  # (it imports this module)
+
+            ok &= unload.run(job, step, outputs, report, utility_corpus, work, cobol_only)
+            continue
         enc = api.data_encoding(case)
         if "forged_job" in step:  # #8886: the Java side enters the step through the forge's generated Spring Batch job
             case["forged_job"] = step["forged_job"]
@@ -1028,7 +1046,7 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
         for note in s.get("assumed", []):
             print(f"{job['name']} step {s['case']}: {note}")
         if s.get("model_only"):
-            print(f"{job['name']} step {s['case']}: IDCAMS model only, rc {s.get('rc')} (Java not compared)")
+            print(f"{job['name']} step {s['case']}: {s['program']} model only, rc {s.get('rc')} (Java not compared)")
             continue
         outs = ", ".join(f"{dd} {d['equal']}/{d['records']}" for dd, d in s.get("outputs", {}).items())
         if s.get("held_against"):

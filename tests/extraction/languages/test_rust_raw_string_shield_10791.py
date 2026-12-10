@@ -18,16 +18,7 @@ def _functions(code: str) -> dict:
 
 
 def _two_functions(literal: str) -> str:
-    return (
-        "fn first() {\n"
-        f"    let text = {literal};\n"
-        "    parse(text);\n"
-        "}\n"
-        "\n"
-        "fn second() {\n"
-        "    other();\n"
-        "}\n"
-    )
+    return f"fn first() {{\n    let text = {literal};\n    parse(text);\n}}\n\nfn second() {{\n    other();\n}}\n"
 
 
 @pytest.mark.parametrize(

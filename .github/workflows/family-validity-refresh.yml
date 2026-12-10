@@ -60,6 +60,8 @@ jobs:
         run: |
           gitgalaxy/tests/tools/ci_retry.sh 4 10 -- python -m pip install --require-hashes -r gitgalaxy/ci/requirements/bootstrap.txt
           gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --no-build-isolation -e ./gitgalaxy
+          # the planted case modules the refresh loads import pytest at module level (#10794)
+          gitgalaxy/tests/tools/ci_retry.sh 4 10 -- pip install --require-hashes -r gitgalaxy/ci/requirements/pytest.txt
 
       - name: Regenerate the derived rows
         id: refresh

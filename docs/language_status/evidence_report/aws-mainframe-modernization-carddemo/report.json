@@ -294,18 +294,30 @@
     0,
     0
    ],
-   "carddemo-cobtupdt": [
-    9,
-    9,
-    16,
-    20
-   ],
-   "carddemo-cobtupdt-generated": [
-    9,
-    9,
-    16,
-    20
-   ],
+   "carddemo-cobtupdt": {
+    "coverage": [
+     9,
+     9,
+     16,
+     20
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "carddemo-cobtupdt-generated": {
+    "coverage": [
+     9,
+     9,
+     16,
+     20
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "carddemo-codate01": [
     13,
     13,
@@ -324,42 +336,78 @@
     90,
     93
    ],
-   "carddemo-copaus1c": [
-    15,
-    15,
-    50,
-    50
-   ],
-   "carddemo-copaus2c": [
-    2,
-    2,
-    6,
-    6
-   ],
-   "carddemo-copaus2c-generated": [
-    2,
-    2,
-    6,
-    6
-   ],
-   "carddemo-cotrtlic": [
-    59,
-    59,
-    218,
-    230
-   ],
-   "carddemo-cotrtlic-generated": [
-    53,
-    59,
-    156,
-    230
-   ],
-   "carddemo-cotrtupc": [
-    63,
-    63,
-    140,
-    166
-   ],
+   "carddemo-copaus1c": {
+    "coverage": [
+     15,
+     15,
+     50,
+     50
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "carddemo-copaus2c": {
+    "coverage": [
+     2,
+     2,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "carddemo-copaus2c-generated": {
+    "coverage": [
+     2,
+     2,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "carddemo-cotrtlic": {
+    "coverage": [
+     59,
+     59,
+     218,
+     230
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "carddemo-cotrtlic-generated": {
+    "coverage": [
+     53,
+     59,
+     156,
+     230
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "carddemo-cotrtupc": {
+    "coverage": [
+     63,
+     63,
+     140,
+     166
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "carddemo-dailyval": [
     18,
     18,
@@ -618,126 +666,246 @@
     2,
     2
    ],
-   "cbsa-acctctrl": [
-    7,
-    7,
-    2,
-    2
-   ],
-   "cbsa-acctctrl-count": [
-    7,
-    7,
-    2,
-    2
-   ],
-   "cbsa-acctctrl-generated": [
-    7,
-    7,
-    2,
-    2
-   ],
-   "cbsa-bankdata": [
-    24,
-    24,
-    47,
-    48
-   ],
-   "cbsa-bnk1cac": [
-    25,
-    25,
-    77,
-    97
-   ],
-   "cbsa-bnk1cac-generated": [
-    25,
-    25,
-    59,
-    97
-   ],
-   "cbsa-bnk1cca": [
-    25,
-    25,
-    35,
-    41
-   ],
-   "cbsa-bnk1cca-generated": [
-    25,
-    25,
-    31,
-    41
-   ],
-   "cbsa-bnk1ccs": [
-    33,
-    33,
-    128,
-    143
-   ],
-   "cbsa-bnk1ccs-generated": [
-    33,
-    33,
-    88,
-    143
-   ],
-   "cbsa-bnk1cra": [
-    28,
-    28,
-    61,
-    67
-   ],
-   "cbsa-bnk1cra-generated": [
-    28,
-    28,
-    43,
-    67
-   ],
-   "cbsa-bnk1dac": [
-    31,
-    31,
-    51,
-    60
-   ],
-   "cbsa-bnk1dac-generated": [
-    31,
-    31,
-    42,
-    60
-   ],
-   "cbsa-bnk1dcs": [
-    51,
-    51,
-    95,
-    102
-   ],
-   "cbsa-bnk1dcs-generated": [
-    33,
-    51,
-    37,
-    102
-   ],
-   "cbsa-bnk1tfn": [
-    28,
-    28,
-    62,
-    72
-   ],
-   "cbsa-bnk1tfn-generated": [
-    28,
-    28,
-    56,
-    72
-   ],
-   "cbsa-bnk1uac": [
-    31,
-    31,
-    82,
-    88
-   ],
-   "cbsa-bnk1uac-generated": [
-    31,
-    31,
-    68,
-    88
-   ],
+   "cbsa-acctctrl": {
+    "coverage": [
+     7,
+     7,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-acctctrl-count": {
+    "coverage": [
+     7,
+     7,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-acctctrl-generated": {
+    "coverage": [
+     7,
+     7,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bankdata": {
+    "coverage": [
+     24,
+     24,
+     47,
+     48
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1cac": {
+    "coverage": [
+     25,
+     25,
+     77,
+     97
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1cac-generated": {
+    "coverage": [
+     25,
+     25,
+     59,
+     97
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1cca": {
+    "coverage": [
+     25,
+     25,
+     35,
+     41
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1cca-generated": {
+    "coverage": [
+     25,
+     25,
+     31,
+     41
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1ccs": {
+    "coverage": [
+     33,
+     33,
+     128,
+     143
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1ccs-generated": {
+    "coverage": [
+     33,
+     33,
+     88,
+     143
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1cra": {
+    "coverage": [
+     28,
+     28,
+     61,
+     67
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1cra-generated": {
+    "coverage": [
+     28,
+     28,
+     43,
+     67
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1dac": {
+    "coverage": [
+     31,
+     31,
+     51,
+     60
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1dac-generated": {
+    "coverage": [
+     31,
+     31,
+     42,
+     60
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1dcs": {
+    "coverage": [
+     51,
+     51,
+     95,
+     102
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1dcs-generated": {
+    "coverage": [
+     33,
+     51,
+     37,
+     102
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1tfn": {
+    "coverage": [
+     28,
+     28,
+     62,
+     72
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1tfn-generated": {
+    "coverage": [
+     28,
+     28,
+     56,
+     72
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1uac": {
+    "coverage": [
+     31,
+     31,
+     82,
+     88
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-bnk1uac-generated": {
+    "coverage": [
+     31,
+     31,
+     68,
+     88
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "cbsa-bnkmenu": [
     24,
     25,
@@ -774,78 +942,150 @@
     5,
     6
    ],
-   "cbsa-creacc": [
-    34,
-    34,
-    35,
-    38
-   ],
-   "cbsa-creacc-generated": [
-    34,
-    34,
-    25,
-    38
-   ],
-   "cbsa-crecust": [
-    37,
-    37,
-    57,
-    70
-   ],
-   "cbsa-crecust-generated": [
-    13,
-    37,
-    21,
-    70
-   ],
-   "cbsa-custctrl": [
-    7,
-    7,
-    4,
-    4
-   ],
-   "cbsa-custctrl-caller": [
-    2,
-    2,
-    0,
-    0
-   ],
-   "cbsa-dbcrfun": [
-    21,
-    22,
-    34,
-    35
-   ],
-   "cbsa-dbcrfun-generated": [
-    16,
-    22,
-    23,
-    35
-   ],
-   "cbsa-delacc": [
-    19,
-    19,
-    13,
-    14
-   ],
-   "cbsa-delacc-generated": [
-    19,
-    19,
-    13,
-    14
-   ],
-   "cbsa-delcus": [
-    22,
-    22,
-    16,
-    16
-   ],
-   "cbsa-delcus-generated": [
-    22,
-    22,
-    13,
-    16
-   ],
+   "cbsa-creacc": {
+    "coverage": [
+     34,
+     34,
+     35,
+     38
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-creacc-generated": {
+    "coverage": [
+     34,
+     34,
+     25,
+     38
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-crecust": {
+    "coverage": [
+     37,
+     37,
+     57,
+     70
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-crecust-generated": {
+    "coverage": [
+     13,
+     37,
+     21,
+     70
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-custctrl": {
+    "coverage": [
+     7,
+     7,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-custctrl-caller": {
+    "coverage": [
+     2,
+     2,
+     0,
+     0
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-dbcrfun": {
+    "coverage": [
+     21,
+     22,
+     34,
+     35
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-dbcrfun-generated": {
+    "coverage": [
+     16,
+     22,
+     23,
+     35
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-delacc": {
+    "coverage": [
+     19,
+     19,
+     13,
+     14
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-delacc-generated": {
+    "coverage": [
+     19,
+     19,
+     13,
+     14
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-delcus": {
+    "coverage": [
+     22,
+     22,
+     16,
+     16
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-delcus-generated": {
+    "coverage": [
+     22,
+     22,
+     13,
+     16
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "cbsa-getcompy": [
     2,
     2,
@@ -858,78 +1098,138 @@
     0,
     0
    ],
-   "cbsa-inqacc": [
-    24,
-    25,
-    24,
-    25
-   ],
-   "cbsa-inqacc-generated": [
-    22,
-    25,
-    15,
-    25
-   ],
-   "cbsa-inqacccu": [
-    21,
-    22,
-    32,
-    33
-   ],
-   "cbsa-inqacccu-generated": [
-    18,
-    22,
-    24,
-    33
-   ],
+   "cbsa-inqacc": {
+    "coverage": [
+     24,
+     25,
+     24,
+     25
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-inqacc-generated": {
+    "coverage": [
+     22,
+     25,
+     15,
+     25
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-inqacccu": {
+    "coverage": [
+     21,
+     22,
+     32,
+     33
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-inqacccu-generated": {
+    "coverage": [
+     18,
+     22,
+     24,
+     33
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "cbsa-inqcust": [
     24,
     25,
     44,
     46
    ],
-   "cbsa-updacc": [
-    7,
-    7,
-    6,
-    6
-   ],
-   "cbsa-updacc-beyond": [
-    7,
-    7,
-    5,
-    6
-   ],
-   "cbsa-updacc-faults": [
-    7,
-    7,
-    6,
-    6
-   ],
-   "cbsa-updacc-generated": [
-    7,
-    7,
-    6,
-    6
-   ],
+   "cbsa-updacc": {
+    "coverage": [
+     7,
+     7,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-updacc-beyond": {
+    "coverage": [
+     7,
+     7,
+     5,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-updacc-faults": {
+    "coverage": [
+     7,
+     7,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-updacc-generated": {
+    "coverage": [
+     7,
+     7,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "cbsa-updcust": [
     7,
     7,
     28,
     28
    ],
-   "cbsa-xfrfun": [
-    27,
-    28,
-    78,
-    81
-   ],
-   "cbsa-xfrfun-generated": [
-    27,
-    28,
-    45,
-    81
-   ],
+   "cbsa-xfrfun": {
+    "coverage": [
+     27,
+     28,
+     78,
+     81
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "cbsa-xfrfun-generated": {
+    "coverage": [
+     27,
+     28,
+     45,
+     81
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "cruc-ca-address-commarea": [
     4,
     4,
@@ -1458,84 +1758,150 @@
     0,
     0
    ],
-   "est-bdld-bdlddb2": [
-    3,
-    3,
-    2,
-    2
-   ],
+   "est-bdld-bdlddb2": {
+    "coverage": [
+     3,
+     3,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "est-bdld-bdldrpt": [
     1,
     1,
     1,
     2
    ],
-   "genapp-lgacdb01": [
-    4,
-    4,
-    15,
-    16
-   ],
-   "genapp-lgacdb01-generated": [
-    4,
-    4,
-    15,
-    16
-   ],
-   "genapp-lgacdb02": [
-    3,
-    3,
-    10,
-    10
-   ],
-   "genapp-lgacdb02-generated": [
-    3,
-    3,
-    10,
-    10
-   ],
-   "genapp-lgacus01": [
-    3,
-    3,
-    4,
-    8
-   ],
-   "genapp-lgacus01-generated": [
-    3,
-    3,
-    4,
-    8
-   ],
+   "genapp-lgacdb01": {
+    "coverage": [
+     4,
+     4,
+     15,
+     16
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgacdb01-generated": {
+    "coverage": [
+     4,
+     4,
+     15,
+     16
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgacdb02": {
+    "coverage": [
+     3,
+     3,
+     10,
+     10
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgacdb02-generated": {
+    "coverage": [
+     3,
+     3,
+     10,
+     10
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgacus01": {
+    "coverage": [
+     3,
+     3,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgacus01-generated": {
+    "coverage": [
+     3,
+     3,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "genapp-lgacvs01": [
     3,
     3,
     5,
     6
    ],
-   "genapp-lgapdb01": [
-    7,
-    7,
-    29,
-    31
-   ],
-   "genapp-lgapdb01-generated": [
-    7,
-    7,
-    29,
-    31
-   ],
-   "genapp-lgapol01": [
-    2,
-    2,
-    5,
-    8
-   ],
-   "genapp-lgapol01-generated": [
-    2,
-    2,
-    5,
-    8
-   ],
+   "genapp-lgapdb01": {
+    "coverage": [
+     7,
+     7,
+     29,
+     31
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgapdb01-generated": {
+    "coverage": [
+     7,
+     7,
+     29,
+     31
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgapol01": {
+    "coverage": [
+     2,
+     2,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgapol01-generated": {
+    "coverage": [
+     2,
+     2,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "genapp-lgapvs01": [
     3,
     3,
@@ -1548,60 +1914,108 @@
     12,
     12
    ],
-   "genapp-lgdpdb01": [
-    3,
-    3,
-    12,
-    12
-   ],
-   "genapp-lgdpdb01-generated": [
-    3,
-    3,
-    12,
-    12
-   ],
-   "genapp-lgdpol01": [
-    3,
-    3,
-    9,
-    12
-   ],
-   "genapp-lgdpol01-generated": [
-    3,
-    3,
-    9,
-    12
-   ],
+   "genapp-lgdpdb01": {
+    "coverage": [
+     3,
+     3,
+     12,
+     12
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgdpdb01-generated": {
+    "coverage": [
+     3,
+     3,
+     12,
+     12
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgdpol01": {
+    "coverage": [
+     3,
+     3,
+     9,
+     12
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgdpol01-generated": {
+    "coverage": [
+     3,
+     3,
+     9,
+     12
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "genapp-lgdpvs01": [
     3,
     3,
     5,
     6
    ],
-   "genapp-lgicdb01": [
-    4,
-    4,
-    11,
-    12
-   ],
-   "genapp-lgicdb01-generated": [
-    4,
-    4,
-    11,
-    12
-   ],
-   "genapp-lgicus01": [
-    4,
-    4,
-    4,
-    8
-   ],
-   "genapp-lgicus01-generated": [
-    4,
-    4,
-    4,
-    8
-   ],
+   "genapp-lgicdb01": {
+    "coverage": [
+     4,
+     4,
+     11,
+     12
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgicdb01-generated": {
+    "coverage": [
+     4,
+     4,
+     11,
+     12
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgicus01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgicus01-generated": {
+    "coverage": [
+     4,
+     4,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "genapp-lgicvs01": [
     1,
     1,
@@ -1614,30 +2028,54 @@
     18,
     18
    ],
-   "genapp-lgipdb01": [
-    12,
-    12,
-    74,
-    74
-   ],
-   "genapp-lgipdb01-generated": [
-    12,
-    12,
-    73,
-    74
-   ],
-   "genapp-lgipol01": [
-    2,
-    2,
-    3,
-    6
-   ],
-   "genapp-lgipol01-generated": [
-    2,
-    2,
-    3,
-    6
-   ],
+   "genapp-lgipdb01": {
+    "coverage": [
+     12,
+     12,
+     74,
+     74
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgipdb01-generated": {
+    "coverage": [
+     12,
+     12,
+     73,
+     74
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgipol01": {
+    "coverage": [
+     2,
+     2,
+     3,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgipol01-generated": {
+    "coverage": [
+     2,
+     2,
+     3,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "genapp-lgipvs01": [
     1,
     1,
@@ -1662,90 +2100,168 @@
     4,
     6
    ],
-   "genapp-lgtestc1": [
-    10,
-    10,
-    20,
-    20
-   ],
-   "genapp-lgtestp1": [
-    10,
-    10,
-    19,
-    19
-   ],
-   "genapp-lgtestp2": [
-    10,
-    10,
-    19,
-    19
-   ],
-   "genapp-lgtestp3": [
-    10,
-    10,
-    19,
-    19
-   ],
-   "genapp-lgtestp4": [
-    9,
-    9,
-    22,
-    22
-   ],
-   "genapp-lgucdb01": [
-    4,
-    4,
-    9,
-    10
-   ],
-   "genapp-lgucdb01-generated": [
-    4,
-    4,
-    9,
-    10
-   ],
-   "genapp-lgucus01": [
-    4,
-    4,
-    5,
-    8
-   ],
-   "genapp-lgucus01-generated": [
-    4,
-    4,
-    5,
-    8
-   ],
+   "genapp-lgtestc1": {
+    "coverage": [
+     10,
+     10,
+     20,
+     20
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgtestp1": {
+    "coverage": [
+     10,
+     10,
+     19,
+     19
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgtestp2": {
+    "coverage": [
+     10,
+     10,
+     19,
+     19
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgtestp3": {
+    "coverage": [
+     10,
+     10,
+     19,
+     19
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgtestp4": {
+    "coverage": [
+     9,
+     9,
+     22,
+     22
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgucdb01": {
+    "coverage": [
+     4,
+     4,
+     9,
+     10
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgucdb01-generated": {
+    "coverage": [
+     4,
+     4,
+     9,
+     10
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgucus01": {
+    "coverage": [
+     4,
+     4,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgucus01-generated": {
+    "coverage": [
+     4,
+     4,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "genapp-lgucvs01": [
     3,
     3,
     7,
     8
    ],
-   "genapp-lgupdb01": [
-    9,
-    9,
-    38,
-    38
-   ],
-   "genapp-lgupdb01-generated": [
-    9,
-    9,
-    38,
-    38
-   ],
-   "genapp-lgupol01": [
-    4,
-    4,
-    13,
-    16
-   ],
-   "genapp-lgupol01-generated": [
-    4,
-    4,
-    13,
-    16
-   ],
+   "genapp-lgupdb01": {
+    "coverage": [
+     9,
+     9,
+     38,
+     38
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgupdb01-generated": {
+    "coverage": [
+     9,
+     9,
+     38,
+     38
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgupol01": {
+    "coverage": [
+     4,
+     4,
+     13,
+     16
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "genapp-lgupol01-generated": {
+    "coverage": [
+     4,
+     4,
+     13,
+     16
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "genapp-lgupvs01": [
     3,
     3,
@@ -1758,30 +2274,54 @@
     2,
     2
    ],
-   "health-hcapdb01": [
-    4,
-    4,
-    6,
-    6
-   ],
-   "health-hcapdb02": [
-    3,
-    3,
-    6,
-    6
-   ],
-   "health-hcatdb01": [
-    3,
-    3,
-    5,
-    6
-   ],
-   "health-hcavdb01": [
-    4,
-    4,
-    8,
-    8
-   ],
+   "health-hcapdb01": {
+    "coverage": [
+     4,
+     4,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcapdb02": {
+    "coverage": [
+     3,
+     3,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcatdb01": {
+    "coverage": [
+     3,
+     3,
+     5,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcavdb01": {
+    "coverage": [
+     4,
+     4,
+     8,
+     8
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "health-hcazerrs": [
     1,
     1,
@@ -1794,144 +2334,282 @@
     11,
     11
    ],
-   "health-hcimdb01": [
-    6,
-    6,
-    12,
-    14
-   ],
-   "health-hcipdb01": [
-    4,
-    4,
-    8,
-    8
-   ],
-   "health-hcitdb01": [
-    4,
-    4,
-    8,
-    8
-   ],
-   "health-hcivdb01": [
-    5,
-    5,
-    14,
-    14
-   ],
-   "health-hcm1bi01": [
-    4,
-    4,
-    11,
-    11
-   ],
-   "health-hcm1pl01": [
-    11,
-    11,
-    8,
-    12
-   ],
-   "health-hcmaba01": [
-    5,
-    5,
-    6,
-    6
-   ],
-   "health-hcmadb01": [
-    4,
-    4,
-    6,
-    6
-   ],
-   "health-hcmadb02": [
-    7,
-    7,
-    11,
-    11
-   ],
-   "health-hcmapl01": [
-    10,
-    10,
-    9,
-    10
-   ],
-   "health-hcmrestw": [
-    10,
-    12,
-    13,
-    26
-   ],
-   "health-hcp1ba01": [
-    4,
-    4,
-    6,
-    6
-   ],
-   "health-hcp1bi01": [
-    4,
-    4,
-    4,
-    4
-   ],
-   "health-hcp1pl01": [
-    11,
-    11,
-    18,
-    18
-   ],
-   "health-hcprestw": [
-    12,
-    12,
-    15,
-    24
-   ],
-   "health-hct1ba01": [
-    3,
-    3,
-    6,
-    6
-   ],
-   "health-hct1bi01": [
-    4,
-    4,
-    4,
-    4
-   ],
-   "health-hct1pl01": [
-    12,
-    12,
-    18,
-    18
-   ],
-   "health-hctrestw": [
-    12,
-    12,
-    15,
-    24
-   ],
-   "health-hcv1ba01": [
-    3,
-    3,
-    6,
-    6
-   ],
-   "health-hcv1bi01": [
-    4,
-    4,
-    4,
-    4
-   ],
-   "health-hcv1pl01": [
-    12,
-    12,
-    20,
-    20
-   ],
-   "mortgage-cmort": [
-    6,
-    6,
-    19,
-    21
-   ],
+   "health-hcimdb01": {
+    "coverage": [
+     6,
+     6,
+     12,
+     14
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcipdb01": {
+    "coverage": [
+     4,
+     4,
+     8,
+     8
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcitdb01": {
+    "coverage": [
+     4,
+     4,
+     8,
+     8
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcivdb01": {
+    "coverage": [
+     5,
+     5,
+     14,
+     14
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcm1bi01": {
+    "coverage": [
+     4,
+     4,
+     11,
+     11
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcm1pl01": {
+    "coverage": [
+     11,
+     11,
+     8,
+     12
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcmaba01": {
+    "coverage": [
+     5,
+     5,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcmadb01": {
+    "coverage": [
+     4,
+     4,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcmadb02": {
+    "coverage": [
+     7,
+     7,
+     11,
+     11
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcmapl01": {
+    "coverage": [
+     10,
+     10,
+     9,
+     10
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcmrestw": {
+    "coverage": [
+     10,
+     12,
+     13,
+     26
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcp1ba01": {
+    "coverage": [
+     4,
+     4,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcp1bi01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcp1pl01": {
+    "coverage": [
+     11,
+     11,
+     18,
+     18
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcprestw": {
+    "coverage": [
+     12,
+     12,
+     15,
+     24
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hct1ba01": {
+    "coverage": [
+     3,
+     3,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hct1bi01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hct1pl01": {
+    "coverage": [
+     12,
+     12,
+     18,
+     18
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hctrestw": {
+    "coverage": [
+     12,
+     12,
+     15,
+     24
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcv1ba01": {
+    "coverage": [
+     3,
+     3,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcv1bi01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "health-hcv1pl01": {
+    "coverage": [
+     12,
+     12,
+     20,
+     20
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
+   "mortgage-cmort": {
+    "coverage": [
+     6,
+     6,
+     19,
+     21
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944"
+   },
    "mortgage-csmrt": [
     1,
     1,
@@ -3141,10 +3819,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "06751b2842f93bfcae929dbbb44320560680f944",
+   "sha": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "translator": {
-    "files": 191,
-    "sha256": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
+    "files": 195,
+    "sha256": "0e388d3241fc8720c6d7f7a6acf1f31fa75bd599940a433c00d34d60e3f5b2be"
    }
   },
   "sweeps": {}
@@ -7676,6 +8354,62 @@
        "records_compared": 183,
        "records_equal": 183,
        "runs": 14,
+       "runtime_rules": {
+        "assumed": [],
+        "by_calibration": {
+         "uncalibrated": 4
+        },
+        "by_status": {
+         "DIFFERS": 2,
+         "MATCHED": 2
+        },
+        "counts": {
+         "RT-CBL-COMPARE-FIGURATIVE": 26,
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE": 28,
+         "RT-NUM-BINARY-BYTE-ORDER": 9086,
+         "RT-NUM-PACKED-SIGN": 2297
+        },
+        "differs": [
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+         "RT-NUM-BINARY-BYTE-ORDER"
+        ],
+        "rules": [
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 26,
+          "id": "RT-CBL-COMPARE-FIGURATIVE",
+          "status": "MATCHED",
+          "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 28,
+          "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+          "status": "DIFFERS",
+          "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 9086,
+          "id": "RT-NUM-BINARY-BYTE-ORDER",
+          "status": "DIFFERS",
+          "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 2297,
+          "id": "RT-NUM-PACKED-SIGN",
+          "status": "MATCHED",
+          "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+         }
+        ],
+        "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+        "total_rules": 4
+       },
        "scenarios": 1,
        "scenarios_equal": 1,
        "stale_inputs": [],
@@ -7717,6 +8451,62 @@
       "records_compared": 183,
       "records_equal": 183,
       "runs": 14,
+      "runtime_rules": {
+       "assumed": [],
+       "by_calibration": {
+        "uncalibrated": 4
+       },
+       "by_status": {
+        "DIFFERS": 2,
+        "MATCHED": 2
+       },
+       "counts": {
+        "RT-CBL-COMPARE-FIGURATIVE": 26,
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE": 28,
+        "RT-NUM-BINARY-BYTE-ORDER": 9086,
+        "RT-NUM-PACKED-SIGN": 2297
+       },
+       "differs": [
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+        "RT-NUM-BINARY-BYTE-ORDER"
+       ],
+       "rules": [
+        {
+         "calibration": "uncalibrated",
+         "family": "CBL",
+         "hits": 26,
+         "id": "RT-CBL-COMPARE-FIGURATIVE",
+         "status": "MATCHED",
+         "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "CBL",
+         "hits": 28,
+         "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+         "status": "DIFFERS",
+         "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 9086,
+         "id": "RT-NUM-BINARY-BYTE-ORDER",
+         "status": "DIFFERS",
+         "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 2297,
+         "id": "RT-NUM-PACKED-SIGN",
+         "status": "MATCHED",
+         "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+        }
+       ],
+       "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+       "total_rules": 4
+      },
       "scenarios": 1,
       "scenarios_equal": 1,
       "stale_inputs": [],
@@ -7897,6 +8687,62 @@
     "holes": 0,
     "paragraphs_unrun": 1,
     "refused": null
+   },
+   "runtime_rules": {
+    "assumed": [],
+    "by_calibration": {
+     "uncalibrated": 4
+    },
+    "by_status": {
+     "DIFFERS": 2,
+     "MATCHED": 2
+    },
+    "counts": {
+     "RT-CBL-COMPARE-FIGURATIVE": 26,
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE": 28,
+     "RT-NUM-BINARY-BYTE-ORDER": 9086,
+     "RT-NUM-PACKED-SIGN": 2297
+    },
+    "differs": [
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+     "RT-NUM-BINARY-BYTE-ORDER"
+    ],
+    "rules": [
+     {
+      "calibration": "uncalibrated",
+      "family": "CBL",
+      "hits": 26,
+      "id": "RT-CBL-COMPARE-FIGURATIVE",
+      "status": "MATCHED",
+      "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "CBL",
+      "hits": 28,
+      "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+      "status": "DIFFERS",
+      "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 9086,
+      "id": "RT-NUM-BINARY-BYTE-ORDER",
+      "status": "DIFFERS",
+      "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 2297,
+      "id": "RT-NUM-PACKED-SIGN",
+      "status": "MATCHED",
+      "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+     }
+    ],
+    "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+    "total_rules": 4
    },
    "stale_inputs": [],
    "stale_since": null,
@@ -8093,6 +8939,62 @@
        "records_compared": 2246,
        "records_equal": 2246,
        "runs": 26,
+       "runtime_rules": {
+        "assumed": [],
+        "by_calibration": {
+         "uncalibrated": 4
+        },
+        "by_status": {
+         "DIFFERS": 2,
+         "MATCHED": 2
+        },
+        "counts": {
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE": 140,
+         "RT-NUM-BINARY-BYTE-ORDER": 26124,
+         "RT-NUM-PACKED-SIGN": 3992,
+         "RT-NUM-ZONED-OVERPUNCH": 3262
+        },
+        "differs": [
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+         "RT-NUM-BINARY-BYTE-ORDER"
+        ],
+        "rules": [
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 140,
+          "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+          "status": "DIFFERS",
+          "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 26124,
+          "id": "RT-NUM-BINARY-BYTE-ORDER",
+          "status": "DIFFERS",
+          "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 3992,
+          "id": "RT-NUM-PACKED-SIGN",
+          "status": "MATCHED",
+          "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 3262,
+          "id": "RT-NUM-ZONED-OVERPUNCH",
+          "status": "MATCHED",
+          "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
+         }
+        ],
+        "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+        "total_rules": 4
+       },
        "scenarios": 26,
        "scenarios_equal": 26,
        "stale_inputs": [],
@@ -8152,6 +9054,62 @@
       "records_compared": 2246,
       "records_equal": 2246,
       "runs": 26,
+      "runtime_rules": {
+       "assumed": [],
+       "by_calibration": {
+        "uncalibrated": 4
+       },
+       "by_status": {
+        "DIFFERS": 2,
+        "MATCHED": 2
+       },
+       "counts": {
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE": 140,
+        "RT-NUM-BINARY-BYTE-ORDER": 26124,
+        "RT-NUM-PACKED-SIGN": 3992,
+        "RT-NUM-ZONED-OVERPUNCH": 3262
+       },
+       "differs": [
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+        "RT-NUM-BINARY-BYTE-ORDER"
+       ],
+       "rules": [
+        {
+         "calibration": "uncalibrated",
+         "family": "CBL",
+         "hits": 140,
+         "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+         "status": "DIFFERS",
+         "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 26124,
+         "id": "RT-NUM-BINARY-BYTE-ORDER",
+         "status": "DIFFERS",
+         "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 3992,
+         "id": "RT-NUM-PACKED-SIGN",
+         "status": "MATCHED",
+         "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 3262,
+         "id": "RT-NUM-ZONED-OVERPUNCH",
+         "status": "MATCHED",
+         "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
+        }
+       ],
+       "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+       "total_rules": 4
+      },
       "scenarios": 26,
       "scenarios_equal": 26,
       "stale_inputs": [],
@@ -8522,6 +9480,62 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
+   "runtime_rules": {
+    "assumed": [],
+    "by_calibration": {
+     "uncalibrated": 4
+    },
+    "by_status": {
+     "DIFFERS": 2,
+     "MATCHED": 2
+    },
+    "counts": {
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE": 140,
+     "RT-NUM-BINARY-BYTE-ORDER": 26124,
+     "RT-NUM-PACKED-SIGN": 3992,
+     "RT-NUM-ZONED-OVERPUNCH": 3262
+    },
+    "differs": [
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+     "RT-NUM-BINARY-BYTE-ORDER"
+    ],
+    "rules": [
+     {
+      "calibration": "uncalibrated",
+      "family": "CBL",
+      "hits": 140,
+      "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+      "status": "DIFFERS",
+      "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 26124,
+      "id": "RT-NUM-BINARY-BYTE-ORDER",
+      "status": "DIFFERS",
+      "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 3992,
+      "id": "RT-NUM-PACKED-SIGN",
+      "status": "MATCHED",
+      "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 3262,
+      "id": "RT-NUM-ZONED-OVERPUNCH",
+      "status": "MATCHED",
+      "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
+     }
+    ],
+    "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+    "total_rules": 4
+   },
    "stale_inputs": [],
    "stale_since": null,
    "survey_stale": false,
@@ -8704,6 +9718,91 @@
        "records_compared": 185,
        "records_equal": 185,
        "runs": 39,
+       "runtime_rules": {
+        "assumed": [],
+        "by_calibration": {
+         "uncalibrated": 7
+        },
+        "by_status": {
+         "DIFFERS": 4,
+         "MATCHED": 3
+        },
+        "counts": {
+         "RT-CBL-COMPARE-FIGURATIVE": 538,
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE": 108,
+         "RT-NUM-BINARY-BYTE-ORDER": 10272,
+         "RT-NUM-NONDIGIT-ARITHMETIC": 4,
+         "RT-NUM-NONDIGIT-GET-SIGN": 4,
+         "RT-NUM-PACKED-SIGN": 284,
+         "RT-NUM-ZONED-OVERPUNCH": 60
+        },
+        "differs": [
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+         "RT-NUM-BINARY-BYTE-ORDER",
+         "RT-NUM-NONDIGIT-ARITHMETIC",
+         "RT-NUM-NONDIGIT-GET-SIGN"
+        ],
+        "rules": [
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 538,
+          "id": "RT-CBL-COMPARE-FIGURATIVE",
+          "status": "MATCHED",
+          "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 108,
+          "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+          "status": "DIFFERS",
+          "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 10272,
+          "id": "RT-NUM-BINARY-BYTE-ORDER",
+          "status": "DIFFERS",
+          "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 4,
+          "id": "RT-NUM-NONDIGIT-ARITHMETIC",
+          "status": "DIFFERS",
+          "title": "A zoned operand holding a non-digit (cob_decimal_set_display, cob_get_int): HIGH- / LOW-VALUES first byte as +/-10^size, leading zero-nibble bytes skipped, the rest accumulated as byte - '0' in a wrapping unsigned 64-bit (or 32-bit) integer"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 4,
+          "id": "RT-NUM-NONDIGIT-GET-SIGN",
+          "status": "DIFFERS",
+          "title": "libcob's GET_SIGN / PUT_SIGN on a signed zoned item: the sign byte read as a digit and a sign, and written back as an overpunch after a MOVE from it or an arithmetic read"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 284,
+          "id": "RT-NUM-PACKED-SIGN",
+          "status": "MATCHED",
+          "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 60,
+          "id": "RT-NUM-ZONED-OVERPUNCH",
+          "status": "MATCHED",
+          "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
+         }
+        ],
+        "summary": "uses 7 rules; 4 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER, RT-NUM-NONDIGIT-ARITHMETIC, RT-NUM-NONDIGIT-GET-SIGN); 7 uncalibrated",
+        "total_rules": 7
+       },
        "scenarios": 39,
        "scenarios_equal": 39,
        "stale_inputs": [],
@@ -8758,6 +9857,91 @@
       "records_compared": 185,
       "records_equal": 185,
       "runs": 39,
+      "runtime_rules": {
+       "assumed": [],
+       "by_calibration": {
+        "uncalibrated": 7
+       },
+       "by_status": {
+        "DIFFERS": 4,
+        "MATCHED": 3
+       },
+       "counts": {
+        "RT-CBL-COMPARE-FIGURATIVE": 538,
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE": 108,
+        "RT-NUM-BINARY-BYTE-ORDER": 10272,
+        "RT-NUM-NONDIGIT-ARITHMETIC": 4,
+        "RT-NUM-NONDIGIT-GET-SIGN": 4,
+        "RT-NUM-PACKED-SIGN": 284,
+        "RT-NUM-ZONED-OVERPUNCH": 60
+       },
+       "differs": [
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+        "RT-NUM-BINARY-BYTE-ORDER",
+        "RT-NUM-NONDIGIT-ARITHMETIC",
+        "RT-NUM-NONDIGIT-GET-SIGN"
+       ],
+       "rules": [
+        {
+         "calibration": "uncalibrated",
+         "family": "CBL",
+         "hits": 538,
+         "id": "RT-CBL-COMPARE-FIGURATIVE",
+         "status": "MATCHED",
+         "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "CBL",
+         "hits": 108,
+         "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+         "status": "DIFFERS",
+         "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 10272,
+         "id": "RT-NUM-BINARY-BYTE-ORDER",
+         "status": "DIFFERS",
+         "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 4,
+         "id": "RT-NUM-NONDIGIT-ARITHMETIC",
+         "status": "DIFFERS",
+         "title": "A zoned operand holding a non-digit (cob_decimal_set_display, cob_get_int): HIGH- / LOW-VALUES first byte as +/-10^size, leading zero-nibble bytes skipped, the rest accumulated as byte - '0' in a wrapping unsigned 64-bit (or 32-bit) integer"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 4,
+         "id": "RT-NUM-NONDIGIT-GET-SIGN",
+         "status": "DIFFERS",
+         "title": "libcob's GET_SIGN / PUT_SIGN on a signed zoned item: the sign byte read as a digit and a sign, and written back as an overpunch after a MOVE from it or an arithmetic read"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 284,
+         "id": "RT-NUM-PACKED-SIGN",
+         "status": "MATCHED",
+         "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 60,
+         "id": "RT-NUM-ZONED-OVERPUNCH",
+         "status": "MATCHED",
+         "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
+        }
+       ],
+       "summary": "uses 7 rules; 4 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER, RT-NUM-NONDIGIT-ARITHMETIC, RT-NUM-NONDIGIT-GET-SIGN); 7 uncalibrated",
+       "total_rules": 7
+      },
       "scenarios": 39,
       "scenarios_equal": 39,
       "stale_inputs": [],
@@ -9165,6 +10349,91 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
+   "runtime_rules": {
+    "assumed": [],
+    "by_calibration": {
+     "uncalibrated": 7
+    },
+    "by_status": {
+     "DIFFERS": 4,
+     "MATCHED": 3
+    },
+    "counts": {
+     "RT-CBL-COMPARE-FIGURATIVE": 538,
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE": 108,
+     "RT-NUM-BINARY-BYTE-ORDER": 10272,
+     "RT-NUM-NONDIGIT-ARITHMETIC": 4,
+     "RT-NUM-NONDIGIT-GET-SIGN": 4,
+     "RT-NUM-PACKED-SIGN": 284,
+     "RT-NUM-ZONED-OVERPUNCH": 60
+    },
+    "differs": [
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+     "RT-NUM-BINARY-BYTE-ORDER",
+     "RT-NUM-NONDIGIT-ARITHMETIC",
+     "RT-NUM-NONDIGIT-GET-SIGN"
+    ],
+    "rules": [
+     {
+      "calibration": "uncalibrated",
+      "family": "CBL",
+      "hits": 538,
+      "id": "RT-CBL-COMPARE-FIGURATIVE",
+      "status": "MATCHED",
+      "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "CBL",
+      "hits": 108,
+      "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+      "status": "DIFFERS",
+      "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 10272,
+      "id": "RT-NUM-BINARY-BYTE-ORDER",
+      "status": "DIFFERS",
+      "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 4,
+      "id": "RT-NUM-NONDIGIT-ARITHMETIC",
+      "status": "DIFFERS",
+      "title": "A zoned operand holding a non-digit (cob_decimal_set_display, cob_get_int): HIGH- / LOW-VALUES first byte as +/-10^size, leading zero-nibble bytes skipped, the rest accumulated as byte - '0' in a wrapping unsigned 64-bit (or 32-bit) integer"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 4,
+      "id": "RT-NUM-NONDIGIT-GET-SIGN",
+      "status": "DIFFERS",
+      "title": "libcob's GET_SIGN / PUT_SIGN on a signed zoned item: the sign byte read as a digit and a sign, and written back as an overpunch after a MOVE from it or an arithmetic read"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 284,
+      "id": "RT-NUM-PACKED-SIGN",
+      "status": "MATCHED",
+      "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 60,
+      "id": "RT-NUM-ZONED-OVERPUNCH",
+      "status": "MATCHED",
+      "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
+     }
+    ],
+    "summary": "uses 7 rules; 4 differs, 3 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER, RT-NUM-NONDIGIT-ARITHMETIC, RT-NUM-NONDIGIT-GET-SIGN); 7 uncalibrated",
+    "total_rules": 7
+   },
    "stale_inputs": [],
    "stale_since": null,
    "survey_stale": false,
@@ -9240,7 +10509,7 @@
      "covered": 50,
      "total": 50
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9250,8 +10519,10 @@
      "live": 15
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9294,11 +10565,67 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:2a865b5bc9ad3a43b94b9ed15433bdd20bcac69e5003943c881dc148763f94f6",
+       "oracle_image": "sha256:8a18bec4ce1241bd84e92d35ba27bab0a1eaa3f080c7ff4b3f1e34dd96885e46",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
        "runs": 35,
+       "runtime_rules": {
+        "assumed": [],
+        "by_calibration": {
+         "uncalibrated": 4
+        },
+        "by_status": {
+         "DIFFERS": 2,
+         "MATCHED": 2
+        },
+        "counts": {
+         "RT-CBL-COMPARE-FIGURATIVE": 34,
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE": 36,
+         "RT-NUM-BINARY-BYTE-ORDER": 3662,
+         "RT-NUM-PACKED-SIGN": 698
+        },
+        "differs": [
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+         "RT-NUM-BINARY-BYTE-ORDER"
+        ],
+        "rules": [
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 34,
+          "id": "RT-CBL-COMPARE-FIGURATIVE",
+          "status": "MATCHED",
+          "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 36,
+          "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+          "status": "DIFFERS",
+          "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 3662,
+          "id": "RT-NUM-BINARY-BYTE-ORDER",
+          "status": "DIFFERS",
+          "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 698,
+          "id": "RT-NUM-PACKED-SIGN",
+          "status": "MATCHED",
+          "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+         }
+        ],
+        "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+        "total_rules": 4
+       },
        "scenarios": 35,
        "scenarios_equal": 35,
        "stale_inputs": [],
@@ -9345,11 +10672,67 @@
       "fault_runs": 14,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:2a865b5bc9ad3a43b94b9ed15433bdd20bcac69e5003943c881dc148763f94f6",
+      "oracle_image": "sha256:8a18bec4ce1241bd84e92d35ba27bab0a1eaa3f080c7ff4b3f1e34dd96885e46",
       "oracle_matches_pin": true,
       "records_compared": 175,
       "records_equal": 175,
       "runs": 35,
+      "runtime_rules": {
+       "assumed": [],
+       "by_calibration": {
+        "uncalibrated": 4
+       },
+       "by_status": {
+        "DIFFERS": 2,
+        "MATCHED": 2
+       },
+       "counts": {
+        "RT-CBL-COMPARE-FIGURATIVE": 34,
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE": 36,
+        "RT-NUM-BINARY-BYTE-ORDER": 3662,
+        "RT-NUM-PACKED-SIGN": 698
+       },
+       "differs": [
+        "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+        "RT-NUM-BINARY-BYTE-ORDER"
+       ],
+       "rules": [
+        {
+         "calibration": "uncalibrated",
+         "family": "CBL",
+         "hits": 34,
+         "id": "RT-CBL-COMPARE-FIGURATIVE",
+         "status": "MATCHED",
+         "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "CBL",
+         "hits": 36,
+         "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+         "status": "DIFFERS",
+         "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 3662,
+         "id": "RT-NUM-BINARY-BYTE-ORDER",
+         "status": "DIFFERS",
+         "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 698,
+         "id": "RT-NUM-PACKED-SIGN",
+         "status": "MATCHED",
+         "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+        }
+       ],
+       "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+       "total_rules": 4
+      },
       "scenarios": 35,
       "scenarios_equal": 35,
       "stale_inputs": [],
@@ -9360,7 +10743,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -9781,8 +11164,66 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "runtime_rules": {
+    "assumed": [],
+    "by_calibration": {
+     "uncalibrated": 4
+    },
+    "by_status": {
+     "DIFFERS": 2,
+     "MATCHED": 2
+    },
+    "counts": {
+     "RT-CBL-COMPARE-FIGURATIVE": 34,
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE": 36,
+     "RT-NUM-BINARY-BYTE-ORDER": 3662,
+     "RT-NUM-PACKED-SIGN": 698
+    },
+    "differs": [
+     "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+     "RT-NUM-BINARY-BYTE-ORDER"
+    ],
+    "rules": [
+     {
+      "calibration": "uncalibrated",
+      "family": "CBL",
+      "hits": 34,
+      "id": "RT-CBL-COMPARE-FIGURATIVE",
+      "status": "MATCHED",
+      "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "CBL",
+      "hits": 36,
+      "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+      "status": "DIFFERS",
+      "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 3662,
+      "id": "RT-NUM-BINARY-BYTE-ORDER",
+      "status": "DIFFERS",
+      "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 698,
+      "id": "RT-NUM-PACKED-SIGN",
+      "status": "MATCHED",
+      "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+     }
+    ],
+    "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+    "total_rules": 4
+   },
+   "stale_inputs": [
+    "harness"
+   ],
+   "stale_since": "06751b2842f93bfcae929dbbb44320560680f944",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -9833,7 +11274,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9843,8 +11284,10 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9887,11 +11330,67 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:2a865b5bc9ad3a43b94b9ed15433bdd20bcac69e5003943c881dc148763f94f6",
+       "oracle_image": "sha256:8a18bec4ce1241bd84e92d35ba27bab0a1eaa3f080c7ff4b3f1e34dd96885e46",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
        "runs": 35,
+       "runtime_rules": {
+        "assumed": [],
+        "by_calibration": {
+         "uncalibrated": 4
+        },
+        "by_status": {
+         "DIFFERS": 2,
+         "MATCHED": 2
+        },
+        "counts": {
+         "RT-CBL-COMPARE-FIGURATIVE": 34,
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE": 36,
+         "RT-NUM-BINARY-BYTE-ORDER": 3662,
+         "RT-NUM-PACKED-SIGN": 698
+        },
+        "differs": [
+         "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+         "RT-NUM-BINARY-BYTE-ORDER"
+        ],
+        "rules": [
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 34,
+          "id": "RT-CBL-COMPARE-FIGURATIVE",
+          "status": "MATCHED",
+          "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 36,
+          "id": "RT-CBL-MOVE-SAME-ZONED-SHAPE",
+          "status": "DIFFERS",
+          "title": "A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 3662,
+          "id": "RT-NUM-BINARY-BYTE-ORDER",
+          "status": "DIFFERS",
+          "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 698,
+          "id": "RT-NUM-PACKED-SIGN",
+          "status": "MATCHED",
+          "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+         }
+        ],
+        "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+        "total_rules": 4
+       },
        "scenarios": 35,
        "scenarios_equal": 35,
        "stale_inputs": [],
@@ -9936,7 +11435,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -10235,8 +11734,10 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness"
+   ],
+   "stale_since": "06751b2842f93bfcae929dbbb44320560680f944",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -11032,7 +12533,7 @@
      "covered": 16,
      "total": 16
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0001-OPEN-FILES:84:false",
      "10031-INSERT-DB:151:none",
@@ -11084,8 +12585,10 @@
      "live": 9
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -11127,7 +12630,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -11298,8 +12801,10 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness"
+   ],
+   "stale_since": "06751b2842f93bfcae929dbbb44320560680f944",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -11362,7 +12867,7 @@
      "covered": 218,
      "total": 218
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0000-MAIN:799:false",
      "0000-MAIN:843:false",
@@ -11494,8 +12999,10 @@
      "live": 59
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -11537,7 +13044,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -12006,8 +13513,10 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness"
+   ],
+   "stale_since": "06751b2842f93bfcae929dbbb44320560680f944",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -12076,7 +13585,7 @@
      "covered": 140,
      "total": 140
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0001-CHECK-PFKEYS:605:false",
      "1200-EDIT-MAP-INPUTS:701:true",
@@ -12348,8 +13857,10 @@
      "live": 63
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "06751b2842f93bfcae929dbbb44320560680f944",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -12380,7 +13891,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -12884,8 +14395,10 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness"
+   ],
+   "stale_since": "06751b2842f93bfcae929dbbb44320560680f944",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -13442,19 +14955,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 18,
-    "chosen": 138,
+    "chosen": 139,
     "current": true,
-    "det_port": "raw 50% (68/135 caught; 138 of 839 mutants, seed 0); 49 of 67 survivors unaccounted",
+    "det_port": "raw 50% (68/136 caught; 139 of 839 mutants, seed 0); 50 of 68 survivors unaccounted",
     "killed": 68,
     "l5": false,
     "mutants": 839,
-    "score": 0.5037,
+    "score": 0.5,
     "stale_inputs": [],
-    "survived": 67,
-    "unaccounted": 49
+    "survived": 68,
+    "unaccounted": 50
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (68/135 caught; 138 of 839 mutants, seed 0); 49 of 67 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (68/136 caught; 139 of 839 mutants, seed 0); 50 of 68 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -13927,19 +15440,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 11,
-    "chosen": 150,
+    "chosen": 151,
     "current": true,
-    "det_port": "raw 76% (109/143 caught; 150 of 730 mutants, seed 0); 23 of 34 survivors unaccounted",
+    "det_port": "raw 76% (109/144 caught; 151 of 730 mutants, seed 0); 24 of 35 survivors unaccounted",
     "killed": 109,
     "l5": false,
     "mutants": 730,
-    "score": 0.7622,
+    "score": 0.7569,
     "stale_inputs": [],
-    "survived": 34,
-    "unaccounted": 23
+    "survived": 35,
+    "unaccounted": 24
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 76% (109/143 caught; 150 of 730 mutants, seed 0); 23 of 34 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 76% (109/144 caught; 151 of 730 mutants, seed 0); 24 of 35 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -14595,19 +16108,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 18,
-    "chosen": 150,
+    "chosen": 151,
     "current": true,
-    "det_port": "raw 66% (92/140 caught; 150 of 246 mutants, seed 0); 30 of 48 survivors unaccounted",
+    "det_port": "raw 65% (92/141 caught; 151 of 246 mutants, seed 0); 31 of 49 survivors unaccounted",
     "killed": 92,
     "l5": false,
     "mutants": 246,
-    "score": 0.6571,
+    "score": 0.6525,
     "stale_inputs": [],
-    "survived": 48,
-    "unaccounted": 30
+    "survived": 49,
+    "unaccounted": 31
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 66% (92/140 caught; 150 of 246 mutants, seed 0); 30 of 48 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 65% (92/141 caught; 151 of 246 mutants, seed 0); 31 of 49 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -15554,6 +17067,61 @@
        "records_compared": 4186,
        "records_equal": 4186,
        "runs": 14,
+       "runtime_rules": {
+        "assumed": [],
+        "by_calibration": {
+         "uncalibrated": 4
+        },
+        "by_status": {
+         "DIFFERS": 1,
+         "MATCHED": 3
+        },
+        "counts": {
+         "RT-CBL-COMPARE-FIGURATIVE": 26,
+         "RT-NUM-BINARY-BYTE-ORDER": 1110,
+         "RT-NUM-PACKED-SIGN": 6,
+         "RT-NUM-ZONED-OVERPUNCH": 532
+        },
+        "differs": [
+         "RT-NUM-BINARY-BYTE-ORDER"
+        ],
+        "rules": [
+         {
+          "calibration": "uncalibrated",
+          "family": "CBL",
+          "hits": 26,
+          "id": "RT-CBL-COMPARE-FIGURATIVE",
+          "status": "MATCHED",
+          "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 1110,
+          "id": "RT-NUM-BINARY-BYTE-ORDER",
+          "status": "DIFFERS",
+          "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 6,
+          "id": "RT-NUM-PACKED-SIGN",
+          "status": "MATCHED",
+          "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+         },
+         {
+          "calibration": "uncalibrated",
+          "family": "NUM",
+          "hits": 532,
+          "id": "RT-NUM-ZONED-OVERPUNCH",
+          "status": "MATCHED",
+          "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
+         }
+        ],
+        "summary": "uses 4 rules; 1 differs, 3 matched; differs (RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+        "total_rules": 4
+       },
        "scenarios": 2,
        "scenarios_equal": 2,
        "stale_inputs": [],
@@ -15597,6 +17165,61 @@
       "records_compared": 4186,
       "records_equal": 4186,
       "runs": 14,
+      "runtime_rules": {
+       "assumed": [],
+       "by_calibration": {
+        "uncalibrated": 4
+       },
+       "by_status": {
+        "DIFFERS": 1,
+        "MATCHED": 3
+       },
+       "counts": {
+        "RT-CBL-COMPARE-FIGURATIVE": 26,
+        "RT-NUM-BINARY-BYTE-ORDER": 1110,
+        "RT-NUM-PACKED-SIGN": 6,
+        "RT-NUM-ZONED-OVERPUNCH": 532
+       },
+       "differs": [
+        "RT-NUM-BINARY-BYTE-ORDER"
+       ],
+       "rules": [
+        {
+         "calibration": "uncalibrated",
+         "family": "CBL",
+         "hits": 26,
+         "id": "RT-CBL-COMPARE-FIGURATIVE",
+         "status": "MATCHED",
+         "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 1110,
+         "id": "RT-NUM-BINARY-BYTE-ORDER",
+         "status": "DIFFERS",
+         "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 6,
+         "id": "RT-NUM-PACKED-SIGN",
+         "status": "MATCHED",
+         "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+        },
+        {
+         "calibration": "uncalibrated",
+         "family": "NUM",
+         "hits": 532,
+         "id": "RT-NUM-ZONED-OVERPUNCH",
+         "status": "MATCHED",
+         "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
+        }
+       ],
+       "summary": "uses 4 rules; 1 differs, 3 matched; differs (RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+       "total_rules": 4
+      },
       "scenarios": 2,
       "scenarios_equal": 2,
       "stale_inputs": [],
@@ -15784,6 +17407,61 @@
     "holes": 0,
     "paragraphs_unrun": 0,
     "refused": null
+   },
+   "runtime_rules": {
+    "assumed": [],
+    "by_calibration": {
+     "uncalibrated": 4
+    },
+    "by_status": {
+     "DIFFERS": 1,
+     "MATCHED": 3
+    },
+    "counts": {
+     "RT-CBL-COMPARE-FIGURATIVE": 26,
+     "RT-NUM-BINARY-BYTE-ORDER": 1110,
+     "RT-NUM-PACKED-SIGN": 6,
+     "RT-NUM-ZONED-OVERPUNCH": 532
+    },
+    "differs": [
+     "RT-NUM-BINARY-BYTE-ORDER"
+    ],
+    "rules": [
+     {
+      "calibration": "uncalibrated",
+      "family": "CBL",
+      "hits": 26,
+      "id": "RT-CBL-COMPARE-FIGURATIVE",
+      "status": "MATCHED",
+      "title": "An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value)"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 1110,
+      "id": "RT-NUM-BINARY-BYTE-ORDER",
+      "status": "DIFFERS",
+      "title": "A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646)"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 6,
+      "id": "RT-NUM-PACKED-SIGN",
+      "status": "MATCHED",
+      "title": "A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned"
+     },
+     {
+      "calibration": "uncalibrated",
+      "family": "NUM",
+      "hits": 532,
+      "id": "RT-NUM-ZONED-OVERPUNCH",
+      "status": "MATCHED",
+      "title": "A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / -"
+     }
+    ],
+    "summary": "uses 4 rules; 1 differs, 3 matched; differs (RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
+    "total_rules": 4
    },
    "stale_inputs": [],
    "stale_since": null,
@@ -26204,8 +27882,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 06751b2842f93bfcae929dbbb44320560680f944",
-   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha 06751b2842f93bfcae929dbbb44320560680f944",
+   "python tests/tools/cics_census.py survey --baseline --sha 917c86b00eda213e010c0910266bb0ae6a2b94f8",
+   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha 917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases carddemo-acctupdate,carddemo-acctview,carddemo-acctview-generated,carddemo-adminmenu,carddemo-adminmenu-generated,carddemo-adminmenu-linked,carddemo-billpay,carddemo-billpay-generated,carddemo-billpay-linked,carddemo-cardlist,carddemo-cardupdate,carddemo-cardview,carddemo-cardview-generated,carddemo-cbpaup0c,carddemo-cbstm03a,carddemo-cbstm03b,carddemo-coacct01,carddemo-cobswait,carddemo-cobtupdt,carddemo-cobtupdt-generated,carddemo-codate01,carddemo-copaua0c,carddemo-copaus0c,carddemo-copaus1c,carddemo-copaus2c,carddemo-copaus2c-generated,carddemo-cotrtlic,carddemo-cotrtlic-generated,carddemo-cotrtupc,carddemo-dailyval,carddemo-dateutil,carddemo-dbunldgs,carddemo-intcalc,carddemo-intcalc-generated,carddemo-menu,carddemo-menu-generated,carddemo-paudblod,carddemo-paudbunl,carddemo-posttran,carddemo-posttran-generated,carddemo-readacct,carddemo-readcard,carddemo-readcard-generated,carddemo-readcust,carddemo-readcust-generated,carddemo-readxref,carddemo-readxref-generated,carddemo-report,carddemo-report-generated,carddemo-signon,carddemo-signon-generated,carddemo-tranadd,carddemo-tranlist,carddemo-tranview,carddemo-tranview-generated,carddemo-tranview-linked,carddemo-trnrpt,carddemo-useradd,carddemo-useradd-generated,carddemo-userdel,carddemo-userdel-generated,carddemo-userlist,carddemo-userlist-linked,carddemo-userupd,carddemo-userupd-generated  # Db2 cases (8) need the Db2 container",
    "python tests/tools/evidence.py prove carddemo-acctview carddemo-acctview-generated carddemo-adminmenu carddemo-adminmenu-generated carddemo-billpay carddemo-billpay-generated carddemo-cardlist carddemo-cardview carddemo-cbpaup0c carddemo-cbstm03a carddemo-copaua0c carddemo-copaus0c carddemo-copaus1c carddemo-dailyval carddemo-dateutil carddemo-intcalc carddemo-menu carddemo-menu-generated carddemo-posttran carddemo-readacct carddemo-readcard carddemo-readcust carddemo-readxref carddemo-report carddemo-signon carddemo-signon-generated carddemo-tranadd carddemo-tranlist carddemo-tranview carddemo-tranview-generated carddemo-trnrpt carddemo-useradd carddemo-userdel carddemo-userlist carddemo-userupd",
@@ -26223,7 +27901,7 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-   "sha256:2a865b5bc9ad3a43b94b9ed15433bdd20bcac69e5003943c881dc148763f94f6",
+   "sha256:8a18bec4ce1241bd84e92d35ba27bab0a1eaa3f080c7ff4b3f1e34dd96885e46",
    "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
@@ -26231,13 +27909,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "06751b2842f93bfcae929dbbb44320560680f944",
+   "sha": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "translator": {
-    "files": 191,
-    "sha256": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
+    "files": 195,
+    "sha256": "0e388d3241fc8720c6d7f7a6acf1f31fa75bd599940a433c00d34d60e3f5b2be"
    }
   },
-  "translator_commit": "06751b2842f93bfcae929dbbb44320560680f944",
+  "translator_commit": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -26256,7 +27934,7 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 0,
+   "L4": 5,
    "L5": 0
   },
   "histogram_stale_survey": {
@@ -26268,7 +27946,7 @@
    "L5": 0
   },
   "holes": 10,
-  "levels_stale": 0,
+  "levels_stale": 5,
   "levels_stale_survey": 0,
   "programs": 44,
   "records_current": 29,
@@ -26280,6 +27958,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "c2458e2c1140b171472139722501f540ed596e7f5254a6192acca273ed680757"
+  "fingerprint": "0e388d3241fc8720c6d7f7a6acf1f31fa75bd599940a433c00d34d60e3f5b2be"
  }
 }

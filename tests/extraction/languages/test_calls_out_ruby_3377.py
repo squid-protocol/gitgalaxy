@@ -395,6 +395,8 @@ def test_ruby_block_shape_redos_immunity(payload):
 @pytest.mark.parametrize(
     "payload",
     [
+        "->A,A,A" + "0,A0" * 29 + "\n",  # the PR gate's exponential attack
+        "-> " + "ab, " * 20 + "!",
         "->" + "a" * 100000,
         "->a " * 30000,
         "->" + "a," * 50000,

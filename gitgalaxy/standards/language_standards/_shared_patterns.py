@@ -548,9 +548,9 @@ def ruby_blank_loop_do(text: str) -> str:
 
 
 # #10123: a paren-less stabby lambda's last parameter sits before its body's `{` (`-> a, b {`) and is no call.
-_RUBY_LAMBDA_PARAM = (
-    rf"[*&]{{0,2}}{_RUBY_ATTR}(?::|[ \t]*=)?[^,{{}}()\n;]{{0,60}},[ \t]*"  # one earlier parameter, with any default
-)
+# one earlier parameter, with any default. The default starts on a non-name character: the name and the rest must not
+# be able to split the same text two ways, or the repeat below backtracks exponentially.
+_RUBY_LAMBDA_PARAM = rf"[*&]{{0,2}}{_RUBY_ATTR}(?:[^,{{}}()\n;{ID_CONTINUE}][^,{{}}()\n;]{{0,60}})?,[ \t]*"
 _RUBY_LAMBDA_LAST = re.compile(
     rf"(->[ \t]*(?![({{ \t])(?:{_RUBY_LAMBDA_PARAM}){{0,20}}[*&]{{0,2}})({_RUBY_ATTR})(?=[ \t]*\{{)"
 )

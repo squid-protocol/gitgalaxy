@@ -33398,7 +33398,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33428,7 +33428,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -33492,7 +33492,7 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33524,7 +33524,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33556,7 +33556,7 @@
       "investigated_at": "2026-10-24T08:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33588,7 +33588,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -33634,7 +33634,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33664,7 +33664,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -33718,7 +33718,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -33780,7 +33780,7 @@
       "investigated_at": "2026-12-09",
       "investigated_by": "claude (churn worker, #10128)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -33842,7 +33842,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -33904,7 +33904,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -33950,7 +33950,7 @@
       ],
       "metric": "inner-named-function_declaration",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong: the call sits inside a nested NAMED unit (tree-sitter node function_declaration); by C8 it belongs to that unit only, but the engine also lists it on the outer one because it scans the outer block including nested bodies. Read the recorded examples (e.g. NVDA __init__.py:416 nested def; fp-ts TaskEither.ts:758 object-literal arrows). Engine defect #3642."
     },
@@ -33966,7 +33966,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -34020,7 +34020,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -34066,7 +34066,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34098,7 +34098,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34130,7 +34130,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34160,7 +34160,7 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -34222,7 +34222,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34252,7 +34252,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -34314,7 +34314,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34344,7 +34344,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -34406,7 +34406,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T22:11:40Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -34470,7 +34470,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-10T00:39:57Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -34492,7 +34492,7 @@
       ],
       "metric": "capture-missed",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed it. Read in packages/docs/app/blog/layout.tsx:1 and app/(doc)/layout.tsx: `import { baseOptions } from \"@/app/layout.config\";`, and packages/docs/tsconfig.json maps `@/*` to `./*`, so the file is app/layout.config.tsx. Reproduced on a fixture: an alias path with a dotted leaf gets no edge, while the same alias with a plain leaf and the relative spelling both do."
     },
@@ -34508,7 +34508,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-10T00:39:57Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34538,7 +34538,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-10T00:39:57Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {

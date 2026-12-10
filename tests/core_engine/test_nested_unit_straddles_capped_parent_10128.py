@@ -44,7 +44,8 @@ def _blank(sat_span, *others):
         ((5, 20), [(0, 10)], None),
     ],
 )
-def test_blank_nested_units(tiny_cap, sat, others, expected):
+@pytest.mark.usefixtures("tiny_cap")
+def test_blank_nested_units(sat, others, expected):
     assert _blank(sat, *others) == expected
 
 

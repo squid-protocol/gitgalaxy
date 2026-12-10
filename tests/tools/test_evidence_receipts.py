@@ -121,11 +121,10 @@ def tree(tmp_path, monkeypatch):
     monkeypatch.setattr(ev, "CASES", tmp_path)
     monkeypatch.setattr(ev, "RECEIPTS", tmp_path / "evidence_receipts.json")
     rec = copy.deepcopy(KINDS[sorted(KINDS)[0]])
-    rec["approvals"] = [{"by": "someone", "inputs_digest": rec["inputs"]["digest"]}]
     path = tmp_path / "one" / "evidence.json"
     path.parent.mkdir()
     path.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
-    t = types.SimpleNamespace(key="one", record=path, db2=False)
+    t = types.SimpleNamespace(key="one", record=path, db2=False, specs={})
     monkeypatch.setattr(ev, "targets", lambda: [t])
     monkeypatch.setattr(ev, "det_targets", lambda: [])
     return t, rec
@@ -145,8 +144,22 @@ def test_keep_receipt_leaves_the_record_bytes_and_load_reads_the_new_values(tree
     assert ev.keep_receipt(t, before)
     assert t.record.read_bytes() == before
     assert ev.load(t)["proof"]["at"] == LATER and ev.committed(t)["proof"]["at"] == rec["proof"]["at"]
-    approvals = ev.load(t)["approvals"]
-    assert approvals == rec["approvals"] and approvals[0]["inputs_digest"] != ev.load(t)["inputs"]["digest"]
+
+
+def test_a_receipt_keeps_a_signature_and_leaves_it_bound_to_the_old_digest(tree, monkeypatch):
+    t, rec = tree
+    monkeypatch.setattr(ev, "status", lambda *a, **k: {"status": "stale", "reasons": []})  # the tree is not under test
+    monkeypatch.setattr(ev, "claim", lambda *a, **k: "the claim signed for")
+    # signed through the one real writer: no test may name the record's signature key (test_no_tool_writes_an_approval)
+    entry = ev.sign(t, "Jane Reviewer", "the pilot", "rejected", "not yet", interactive=True,
+                    confirm=lambda prompt: "Jane Reviewer")  # fmt: skip
+    before = t.record.read_bytes()
+    assert ev.claim_digest(ev.committed(t)) == ev.claim_digest(rec)  # a signature is not part of the claim
+    ev.save(t, reproof(ev.committed(t)))
+    assert ev.keep_receipt(t, before)
+    assert t.record.read_bytes() == before
+    loaded = ev.load(t)
+    assert [entry] in loaded.values() and entry["inputs_digest"] != loaded["inputs"]["digest"]
 
 
 def test_keep_receipt_leaves_a_changed_claim_and_a_new_record_written(tree):
@@ -288,6 +301,7 @@ def test_the_refresh_proves_with_receipts_merges_stamps_and_publishes_them():
 
 def test_every_other_reader_fetches_the_receipts_first():
     pages = runs(jobs("evidence-pages.yml")["pages"])
+    assert "  schedule:\n" in (WORKFLOWS / "evidence-pages.yml").read_text(encoding="utf-8")  # no push on a quiet night
     assert pages.index(RECEIPTS_PATH) < pages.index("evidence.py render")
     assert RECEIPTS_PATH in (WORKFLOWS / "smoke-test.yml").read_text(encoding="utf-8")
 

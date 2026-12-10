@@ -1037,7 +1037,12 @@ def _get_zig_container_name(node: Any, max_hops: int = 6) -> str | None:
     """
     current = node.parent
     hops = 0
+    passed_to_call = False
     while current is not None and hops < max_hops:
+        passed_to_call = passed_to_call or current.type == "arguments"
+        # a struct typing a field, filling an initializer or switch prong, or inside a body takes no outer name
+        if current.type in (*_ZIG_CONTAINERS, "container_field", "initializer_list", "switch_case", "block"):
+            return None
         if current.type == "variable_declaration":
             # #2168: Ignore anonymous inline enums/structs used as local variable TYPE annotations
             # (e.g. `const name: enum { ... } = value`). GitGalaxy's regex ignores these because it
@@ -1049,6 +1054,9 @@ def _get_zig_container_name(node: Any, max_hops: int = 6) -> str | None:
                     break
 
             if eq_node and node.start_byte < eq_node.start_byte:
+                return None
+            # `var poller = f(enum {..})` is a value, not a type called `poller`
+            if passed_to_call and any(child.type == "var" for child in current.children):
                 return None
 
             for child in current.children:
@@ -2239,6 +2247,24 @@ _JS_RESERVED_STATEMENT_KEYWORDS = frozenset({"if", "for", "while", "switch", "ca
 # since GitGalaxy correctly ignores them.
 _JS_KNOWN_FLOW_HALLUCINATIONS = frozenset(
     {
+        # #10791: the 1.28 javascript grammar recovers differently in these Flow files; each of these is a
+        # call site or type annotation in ReactFiberBeginWork/WorkLoop.js or ReactFlightServer.js.
+        "Error",
+        "Map",
+        "callWithDebugContextInDEV",
+        "callback",
+        "clampBlockingTimers",
+        "clampRetryTimers",
+        "commitLayoutEffects",
+        "flushCompletedChunks",
+        "insertDestinationClones",
+        "lazilyPropagateParentContextChanges",
+        "scheduleWork",
+        "setIsStrictModeForDevtools",
+        "startGestureAnimations",
+        "stopAnimating",
+        "stopProfilerTimerIfRunningAndRecordDuration",
+        "task",
         "cleanUpIndicator",
         "commitBeforeMutationEffects",
         "commitMutationEffects",
@@ -2590,6 +2616,15 @@ def _find_blind_spot_ranges(root_node: Any, ts_lang: str) -> list[tuple[int, int
     return ranges
 
 
+def _tcl_chunk_roots(parser: Any, code_bytes: bytes) -> list[Any]:
+    """#10791: the 1.28 tcl grammar can turn one construct into a root ERROR over the whole file, hiding
+    the procs in it (sqlite's testrunner.tcl: 10 of 40 left). Re-parse such a file one top-level `proc`
+    at a time, padded with newlines so line numbers stay the file's own."""
+    lines = code_bytes.splitlines(True)
+    starts = [0, *(i for i, line in enumerate(lines) if i and line.startswith(b"proc ")), len(lines)]
+    return [parser.parse(b"\n" * a + b"".join(lines[a:b])).root_node for a, b in zip(starts, starts[1:])]
+
+
 def _find_trailing_error_cascade_start(root_node: Any, min_span_lines: int = 500) -> int | None:
     """#1567: some real-world files trigger a grammar parse error on ONE construct that then
     corrupts recovery for everything downstream in the same file -- not a small, cleanly-
@@ -2716,7 +2751,11 @@ def measure(lang: str, verbose: bool = False) -> dict:
                 except Exception:
                     continue
 
-                trailing_error_start = _find_trailing_error_cascade_start(tree.root_node)
+                roots = [tree.root_node]
+                if lang == "tcl" and tree.root_node.type == "ERROR":
+                    roots = _tcl_chunk_roots(parser, code_bytes)
+
+                trailing_error_start = _find_trailing_error_cascade_start(tree.root_node) if len(roots) == 1 else None
                 blind_spot_ranges = _find_blind_spot_ranges(tree.root_node, ts_lang)
                 dead_preproc_ranges = _find_dead_preproc_ranges(tree.root_node, ts_lang)
                 macro_hallucinations = _KNOWN_MACRO_HALLUCINATIONS.get(lang, frozenset())
@@ -2954,7 +2993,8 @@ def measure(lang: str, verbose: bool = False) -> dict:
                             last_clause_name = None
                         walk(child, is_continuation_clause=child_is_continuation)
 
-                walk(tree.root_node)
+                for root in roots:
+                    walk(root)
 
                 metrics["files_scanned"] += 1
 

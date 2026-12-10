@@ -294,7 +294,7 @@
    "before": "private final Field f5_ABND_VSAM_KEY = Field.group(s_WS_ABND_AREA, 0, 12);",
    "after": "private final Field f5_ABND_VSAM_KEY = Field.group(s_WS_ABND_AREA, 0, 13);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "ABND-VSAM-KEY is the 12-byte RIDFLD of the one WRITE (ABNDFILE, key length 12): the mutant widens the field to 13 bytes, but the port's file store takes only the first keyLength (12) bytes of any key it is handed (DetCics.Store.find and findById both copy to keyLength), so the 13th byte never reaches the lookup, the file or any output"
   },
   {
    "id": "2c11bb6ec9",
@@ -303,7 +303,7 @@
    "before": "private final Field f74_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
    "after": "private final Field f74_EIBTIME = Field.packed(s_DFHEIBLK, 1, 7, 0, true);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBTIME is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBTIME, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "3eec10515e",
@@ -312,7 +312,7 @@
    "before": "private final Field f74_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
    "after": "private final Field f74_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 1, true);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBTIME is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBTIME, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "459d1f2d89",
@@ -321,7 +321,7 @@
    "before": "private final Field f74_EIBTIME = Field.packed(s_DFHEIBLK, 0, 7, 0, true);",
    "after": "private final Field f74_EIBTIME = Field.packed(s_DFHEIBLK, 0, 8, 0, true);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBTIME is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBTIME, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "549fffdfc5",
@@ -330,7 +330,7 @@
    "before": "private final Field f75_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
    "after": "private final Field f75_EIBDATE = Field.packed(s_DFHEIBLK, 5, 7, 0, true);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBDATE is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBDATE, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "896e641e97",
@@ -339,7 +339,7 @@
    "before": "private final Field f75_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 0, true);",
    "after": "private final Field f75_EIBDATE = Field.packed(s_DFHEIBLK, 4, 7, 1, true);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBDATE is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBDATE, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "b5c44442d0",
@@ -357,7 +357,7 @@
    "before": "private final Field f76_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
    "after": "private final Field f76_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 5, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBTRNID is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBTRNID, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "4853bc93d9",
@@ -366,7 +366,7 @@
    "before": "private final Field f76_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 8, 4, false);",
    "after": "private final Field f76_EIBTRNID = Field.alphanumeric(s_DFHEIBLK, 9, 4, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBTRNID is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBTRNID, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "0c68634975",
@@ -384,7 +384,7 @@
    "before": "private final Field f77_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
    "after": "private final Field f77_EIBTASKN = Field.packed(s_DFHEIBLK, 13, 7, 0, true);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBTASKN is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBTASKN, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "bcda55285f",
@@ -393,7 +393,7 @@
    "before": "private final Field f77_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 7, 0, true);",
    "after": "private final Field f77_EIBTASKN = Field.packed(s_DFHEIBLK, 12, 8, 0, true);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBTASKN is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBTASKN, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "d752d45453",
@@ -402,7 +402,7 @@
    "before": "private final Field f78_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 4, false);",
    "after": "private final Field f78_EIBTRMID = Field.alphanumeric(s_DFHEIBLK, 16, 5, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBTRMID is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBTRMID, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "f2d1aa5560",
@@ -420,7 +420,7 @@
    "before": "private final Field f81_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
    "after": "private final Field f81_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 1, true, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBCALEN is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBCALEN, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "7f8231b856",
@@ -429,7 +429,7 @@
    "before": "private final Field f81_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
    "after": "private final Field f81_EIBCALEN = Field.binary(s_DFHEIBLK, 25, 4, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBCALEN is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBCALEN, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "bd9ac2448f",
@@ -438,7 +438,7 @@
    "before": "private final Field f81_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 4, 0, true, false);",
    "after": "private final Field f81_EIBCALEN = Field.binary(s_DFHEIBLK, 24, 5, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBCALEN is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBCALEN, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "1d1353df3b",
@@ -447,7 +447,7 @@
    "before": "private final Field f102_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
    "after": "private final Field f102_EIBRESP = Field.binary(s_DFHEIBLK, 77, 8, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBRESP is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBRESP, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "ae36854f8a",
@@ -456,7 +456,7 @@
    "before": "private final Field f102_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
    "after": "private final Field f102_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 1, true, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBRESP is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBRESP, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "f595ce6d2d",
@@ -465,7 +465,7 @@
    "before": "private final Field f102_EIBRESP = Field.binary(s_DFHEIBLK, 76, 8, 0, true, false);",
    "after": "private final Field f102_EIBRESP = Field.binary(s_DFHEIBLK, 76, 9, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBRESP is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBRESP, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "42661206ee",
@@ -483,7 +483,7 @@
    "before": "private final Field f103_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
    "after": "private final Field f103_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 9, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBRESP2 is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBRESP2, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "f2aa4d7fb1",
@@ -492,7 +492,7 @@
    "before": "private final Field f103_EIBRESP2 = Field.binary(s_DFHEIBLK, 80, 8, 0, true, false);",
    "after": "private final Field f103_EIBRESP2 = Field.binary(s_DFHEIBLK, 81, 8, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "EIBRESP2 is a DFHEIBLK field the port only fills at task entry or after the WRITE; ABNDPROC has no statement that references EIBRESP2, so a changed constant in its declaration (offset, length or scale) moves bytes no statement, output, file record, COMMAREA or abend reads"
   },
   {
    "id": "0c7b5c7ba4",
@@ -501,7 +501,7 @@
    "before": "private final Field f105_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
    "after": "private final Field f105_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 1, true, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "RETURN-CODE (GG-RETURN-CODE) is never assigned by any ABNDPROC statement, so its storage stays at the initial zero bytes: the mutant moves its offset or scale, and the value the port returns at the end of the task still reads as zero"
   },
   {
    "id": "1119d818ec",
@@ -519,7 +519,7 @@
    "before": "private final Field f105_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 0, 4, 0, true, false);",
    "after": "private final Field f105_GG_RETURN_CODE = Field.binary(s_GG_RETURN_CODE, 1, 4, 0, true, false);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "RETURN-CODE (GG-RETURN-CODE) is never assigned by any ABNDPROC statement, so its storage stays at the initial zero bytes: the mutant moves its offset or scale, and the value the port returns at the end of the task still reads as zero"
   },
   {
    "id": "12d3289cb4",
@@ -648,7 +648,7 @@
    "before": "java.util.Map.entry(\"GMOOH999\", 5),",
    "after": "java.util.Map.entry(\"GMOOH999\", 6),",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "PARAGRAPHS entry for paragraph GMOOH999 (a changed constant): the table is read only by the port's private paragraph() and condition() helpers, which no statement of the generated ABNDPROC service calls (perform() dispatches by fixed index and the one WRITE carries RESP), so the entry is never looked up"
   },
   {
    "id": "982f8b00a9",
@@ -666,7 +666,7 @@
    "before": "java.util.Map.entry(\"GMOOH010\", 4),",
    "after": "java.util.Map.entry(\"XMOOH010\", 4),",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "PARAGRAPHS entry for paragraph GMOOH010 (a changed literal): the table is read only by the port's private paragraph() and condition() helpers, which no statement of the generated ABNDPROC service calls (perform() dispatches by fixed index and the one WRITE carries RESP), so the entry is never looked up"
   },
   {
    "id": "60c5b3a439",
@@ -675,7 +675,7 @@
    "before": "java.util.Map.entry(\"GMOOH010\", 4),",
    "after": "java.util.Map.entry(\"GMOOH010\", 5),",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "PARAGRAPHS entry for paragraph GMOOH010 (a changed constant): the table is read only by the port's private paragraph() and condition() helpers, which no statement of the generated ABNDPROC service calls (perform() dispatches by fixed index and the one WRITE carries RESP), so the entry is never looked up"
   },
   {
    "id": "2b2c0cf2f2",
@@ -684,7 +684,7 @@
    "before": "java.util.Map.entry(\"GET-ME-OUT-OF-HERE\", 3),",
    "after": "java.util.Map.entry(\"GET-ME-OUT-OF-HERE\", 4),",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "PARAGRAPHS entry for paragraph GET-ME-OUT-OF-HERE (a changed constant): the table is read only by the port's private paragraph() and condition() helpers, which no statement of the generated ABNDPROC service calls (perform() dispatches by fixed index and the one WRITE carries RESP), so the entry is never looked up"
   },
   {
    "id": "d1aa7001db",
@@ -702,7 +702,7 @@
    "before": "java.util.Map.entry(\"GET-ME-OUT-OF-HERE\", 3),",
    "after": "java.util.Map.entry(\"XET-ME-OUT-OF-HERE\", 3),",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "PARAGRAPHS entry for paragraph GET-ME-OUT-OF-HERE (a changed literal): the table is read only by the port's private paragraph() and condition() helpers, which no statement of the generated ABNDPROC service calls (perform() dispatches by fixed index and the one WRITE carries RESP), so the entry is never looked up"
   },
   {
    "id": "3b6baa3d01",
@@ -711,7 +711,7 @@
    "before": "java.util.Map.entry(\"A999\", 2),",
    "after": "java.util.Map.entry(\"A999\", 3),",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "PARAGRAPHS entry for paragraph A999 (a changed constant): the table is read only by the port's private paragraph() and condition() helpers, which no statement of the generated ABNDPROC service calls (perform() dispatches by fixed index and the one WRITE carries RESP), so the entry is never looked up"
   },
   {
    "id": "5a4b9b94a8",
@@ -720,7 +720,7 @@
    "before": "java.util.Map.entry(\"A010\", 1),",
    "after": "java.util.Map.entry(\"X010\", 1),",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "PARAGRAPHS entry for paragraph A010 (a changed literal): the table is read only by the port's private paragraph() and condition() helpers, which no statement of the generated ABNDPROC service calls (perform() dispatches by fixed index and the one WRITE carries RESP), so the entry is never looked up"
   },
   {
    "id": "ba980ba07b",
@@ -729,7 +729,7 @@
    "before": "java.util.Map.entry(\"A010\", 1),",
    "after": "java.util.Map.entry(\"A010\", 2),",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "PARAGRAPHS entry for paragraph A010 (a changed constant): the table is read only by the port's private paragraph() and condition() helpers, which no statement of the generated ABNDPROC service calls (perform() dispatches by fixed index and the one WRITE carries RESP), so the entry is never looked up"
   },
   {
    "id": "3f8327f79a",
@@ -738,7 +738,7 @@
    "before": "java.util.Map.entry(\"PREMIERE\", 0)",
    "after": "java.util.Map.entry(\"PREMIERE\", 1)",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "PARAGRAPHS entry for paragraph PREMIERE (a changed constant): the table is read only by the port's private paragraph() and condition() helpers, which no statement of the generated ABNDPROC service calls (perform() dispatches by fixed index and the one WRITE carries RESP), so the entry is never looked up"
   },
   {
    "id": "9076b3b0ef",
@@ -747,7 +747,7 @@
    "before": "if (i == null) {",
    "after": "if (!(i == null)) {",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition() -- and paragraph(), reached only from it -- never runs"
+   "reason": "DetCics.paragraph's missing-name test (flipped comparison) sits behind paragraph(), which nothing in the generated ABNDPROC service calls, so neither arm runs"
   },
   {
    "id": "54fe069470",
@@ -756,7 +756,7 @@
    "before": "if (i == null) {",
    "after": "if (i != null) {",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "DetCics.paragraph's missing-name test (flipped comparison) sits behind paragraph(), which nothing in the generated ABNDPROC service calls, so neither arm runs"
   },
   {
    "id": "d06ade13a6",
@@ -765,7 +765,7 @@
    "before": "throw new IllegalStateException(\"no paragraph \" + name);",
    "after": "throw new IllegalStateException(\"Xo paragraph \" + name);",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "the IllegalStateException text DetCics.paragraph throws for an unknown paragraph name: paragraph() has no caller in the generated ABNDPROC service, so the message is never built"
   },
   {
    "id": "60c0dbcd97",
@@ -774,7 +774,7 @@
    "before": "if (h != null) {",
    "after": "if (!(h != null)) {",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition() -- and this test, reached only from it -- never runs"
+   "reason": "the HANDLE CONDITION hit test in resolveCondition (flipped comparison): reached only through condition(), which the generated ABNDPROC service never calls, and ABNDPROC has no HANDLE CONDITION to hit"
   },
   {
    "id": "e8e1badb20",
@@ -783,7 +783,7 @@
    "before": "if (h != null) {",
    "after": "if (h == null) {",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition() and everything reached only from it never runs"
+   "reason": "the HANDLE CONDITION hit test in resolveCondition (flipped comparison): reached only through condition(), which the generated ABNDPROC service never calls, and ABNDPROC has no HANDLE CONDITION to hit"
   },
   {
    "id": "3099064817",
@@ -792,7 +792,7 @@
    "before": "if (DetCics.ignoredByDefault(cond)) {",
    "after": "if (!(DetCics.ignoredByDefault(cond))) {",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "the default-ignore test in DetCics.resolveCondition (negated): resolveCondition is reached only through condition(), which no statement of the generated ABNDPROC service calls"
   },
   {
    "id": "0982654d68",
@@ -801,7 +801,7 @@
    "before": "return -1;",
    "after": "return -2;",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "the go-on value resolveCondition returns for a condition ignored by default: reached only through condition(), which the generated ABNDPROC service never calls"
   },
   {
    "id": "42fac8f0e4",
@@ -810,7 +810,7 @@
    "before": "if (error != null) {",
    "after": "if (!(error != null)) {",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition() -- and this test, reached only from it -- never runs"
+   "reason": "the ERROR-handler hit test in resolveCondition (flipped comparison): reached only through condition(), never called by the generated ABNDPROC service, and the handlers map is empty because ABNDPROC has no HANDLE CONDITION"
   },
   {
    "id": "ec59b7d822",
@@ -819,7 +819,7 @@
    "before": "if (error != null) {",
    "after": "if (error == null) {",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition() -- and this test, reached only from it -- never runs"
+   "reason": "the ERROR-handler hit test in resolveCondition (flipped comparison): reached only through condition(), never called by the generated ABNDPROC service, and the handlers map is empty because ABNDPROC has no HANDLE CONDITION"
   },
   {
    "id": "d9de6e8ebf",
@@ -828,7 +828,7 @@
    "before": "Integer error = handlers.get(\"ERROR\");",
    "after": "Integer error = handlers.get(\"XRROR\");",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "the ERROR handler lookup in resolveCondition (changed key literal): reached only through condition(), never called, and ABNDPROC has no HANDLE CONDITION so the handlers map is empty anyway"
   },
   {
    "id": "4a725d67c7",
@@ -837,7 +837,7 @@
    "before": "if (label == null) {",
    "after": "if (!(label == null)) {",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition() -- and this test, reached only from it -- never runs"
+   "reason": "the abend-label null test in resolveCondition (flipped): reached only through condition(), which the generated ABNDPROC service never calls"
   },
   {
    "id": "c31003a103",
@@ -846,7 +846,7 @@
    "before": "if (label == null) {",
    "after": "if (label != null) {",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "the abend-label null test in resolveCondition (flipped): reached only through condition(), which the generated ABNDPROC service never calls"
   },
   {
    "id": "2b6d88f263",
@@ -936,7 +936,11 @@
    "before": "d.setAbndUtimeKey(Cobol.num(Field.packed(s, base + 0, 15, 0, true), CS).longValue());",
    "after": "/* d.setAbndUtimeKey(Cobol.num(Field.packed(s, base + 0, 15, 0, true), CS).longValue()); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-UTIME-KEY into the caller's DTO (the deleted statement): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-UTIME-KEY; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "e68be8ec0f",
@@ -945,7 +949,11 @@
    "before": "d.setAbndUtimeKey(Cobol.num(Field.packed(s, base + 0, 15, 0, true), CS).longValue());",
    "after": "d.setAbndUtimeKey(Cobol.num(Field.packed(s, base - 0, 15, 0, true), CS).longValue());",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-UTIME-KEY into the caller's DTO (a changed arithmetic operator): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-UTIME-KEY; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "d0d178d7a1",
@@ -954,7 +962,11 @@
    "before": "d.setAbndTasknoKey(Cobol.num(Field.zoned(s, base + 8, 4, 0, false, false, false), CS).intValue());",
    "after": "/* d.setAbndTasknoKey(Cobol.num(Field.zoned(s, base + 8, 4, 0, false, false, false), CS).intValue()); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-TASKNO-KEY into the caller's DTO (the deleted statement): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-TASKNO-KEY; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "7152d75506",
@@ -963,7 +975,11 @@
    "before": "d.setAbndApplid(Cobol.text(Field.alphanumeric(s, base + 12, 8, false), CS));",
    "after": "/* d.setAbndApplid(Cobol.text(Field.alphanumeric(s, base + 12, 8, false), CS)); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-APPLID into the caller's DTO (the deleted statement): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-APPLID; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "a21479ebca",
@@ -972,7 +988,11 @@
    "before": "d.setAbndTranid(Cobol.text(Field.alphanumeric(s, base + 20, 4, false), CS));",
    "after": "/* d.setAbndTranid(Cobol.text(Field.alphanumeric(s, base + 20, 4, false), CS)); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-TRANID into the caller's DTO (the deleted statement): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-TRANID; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "6ef4bc29aa",
@@ -981,7 +1001,11 @@
    "before": "d.setAbndDate(Cobol.text(Field.alphanumeric(s, base + 24, 10, false), CS));",
    "after": "/* d.setAbndDate(Cobol.text(Field.alphanumeric(s, base + 24, 10, false), CS)); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-DATE into the caller's DTO (the deleted statement): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-DATE; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "e1cf27c714",
@@ -990,7 +1014,11 @@
    "before": "d.setAbndTime(Cobol.text(Field.alphanumeric(s, base + 34, 8, false), CS));",
    "after": "/* d.setAbndTime(Cobol.text(Field.alphanumeric(s, base + 34, 8, false), CS)); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-TIME into the caller's DTO (the deleted statement): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-TIME; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "bf9a7e4153",
@@ -999,7 +1027,11 @@
    "before": "d.setAbndCode(Cobol.text(Field.alphanumeric(s, base + 42, 4, false), CS));",
    "after": "/* d.setAbndCode(Cobol.text(Field.alphanumeric(s, base + 42, 4, false), CS)); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-CODE into the caller's DTO (the deleted statement): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-CODE; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "8d49518e7b",
@@ -1008,7 +1040,11 @@
    "before": "d.setAbndProgram(Cobol.text(Field.alphanumeric(s, base + 46, 8, false), CS));",
    "after": "/* d.setAbndProgram(Cobol.text(Field.alphanumeric(s, base + 46, 8, false), CS)); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-PROGRAM into the caller's DTO (the deleted statement): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-PROGRAM; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "32460daceb",
@@ -1017,7 +1053,11 @@
    "before": "d.setAbndRespcode(Cobol.num(Field.zoned(s, base + 54, 8, 0, true, true, true), CS).intValue());",
    "after": "/* d.setAbndRespcode(Cobol.num(Field.zoned(s, base + 54, 8, 0, true, true, true), CS).intValue()); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-RESPCODE into the caller's DTO (the deleted statement): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-RESPCODE; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "397393d2a2",
@@ -1035,7 +1075,11 @@
    "before": "d.setAbndResp2Code(Cobol.num(Field.zoned(s, base + 63, 8, 0, true, true, true), CS).intValue());",
    "after": "/* d.setAbndResp2Code(Cobol.num(Field.zoned(s, base + 63, 8, 0, true, true, true), CS).intValue()); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-RESP2CODE into the caller's DTO (the deleted statement): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-RESP2CODE; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "658cacaf95",
@@ -1044,7 +1088,11 @@
    "before": "d.setAbndSqlcode(Cobol.num(Field.zoned(s, base + 72, 8, 0, true, true, true), CS).intValue());",
    "after": "/* d.setAbndSqlcode(Cobol.num(Field.zoned(s, base + 72, 8, 0, true, true, true), CS).intValue()); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC never modifies DFHCOMMAREA; caller DTO already holds every field value"
+   "reason": "the copy-back of ABND-SQLCODE into the caller's DTO (the deleted statement): ABNDPROC never modifies DFHCOMMAREA (it MOVEs it to WS-ABND-AREA), so storage still holds the value the entry loaded and the DTO already holds ABND-SQLCODE; tried a DTO entry with space-padded, short and empty text and small and zero numerics, all equal to the COBOL",
+   "tried": [
+    "dto-empty-text",
+    "dto-padded-text"
+   ]
   },
   {
    "id": "e92b36c7a1",
@@ -1265,7 +1313,7 @@
    "before": "handlers.clear();",
    "after": "/* handlers.clear(); */",
    "verdict": "unreachable",
-   "reason": "condition() runs only for a CICS condition a command raises without RESP; ABNDPROC's one command, the WRITE (ABNDPROC.cbl A010), has RESP(WS-CICS-RESP) RESP2, so condition(), abended(), and PARAGRAPHS lookups never run"
+   "reason": "handlers.clear() at task entry: ABNDPROC has no HANDLE CONDITION, HANDLE ABEND or IGNORE CONDITION, so the handlers map is never filled and clearing an empty map changes nothing"
   },
   {
    "id": "e20e6c81ea",
@@ -1292,7 +1340,7 @@
    "before": "Cobol.move(task.transid(), f76_EIBTRNID, CS);",
    "after": "/* Cobol.move(task.transid(), f76_EIBTRNID, CS); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "the port's own store into EIBTRNID (the deleted statement): ABNDPROC never references EIBTRNID (it reads RESP through WS-CICS-RESP and RESP2 through WS-CICS-RESP2, set by the RESP options of the WRITE), so the value stored there reaches no output, file record, COMMAREA or abend"
   },
   {
    "id": "3690e49060",
@@ -1346,7 +1394,7 @@
    "before": "Cobol.store(f75_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "after": "/* Cobol.store(f75_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "the port's own store into EIBDATE (the deleted statement): ABNDPROC never references EIBDATE (it reads RESP through WS-CICS-RESP and RESP2 through WS-CICS-RESP2, set by the RESP options of the WRITE), so the value stored there reaches no output, file record, COMMAREA or abend"
   },
   {
    "id": "6a225f2271",
@@ -1355,7 +1403,7 @@
    "before": "Cobol.store(f75_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "after": "Cobol.store(f75_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L - now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "the port's own store into EIBDATE (a changed arithmetic operator): ABNDPROC never references EIBDATE (it reads RESP through WS-CICS-RESP and RESP2 through WS-CICS-RESP2, set by the RESP options of the WRITE), so the value stored there reaches no output, file record, COMMAREA or abend"
   },
   {
    "id": "de9a5db51a",
@@ -1364,7 +1412,7 @@
    "before": "Cobol.store(f75_EIBDATE, BigDecimal.valueOf((now.getYear() - 1900) * 1000L + now.getDayOfYear()), false, CS);",
    "after": "Cobol.store(f75_EIBDATE, BigDecimal.valueOf((now.getYear() - 1901) * 1000L + now.getDayOfYear()), false, CS);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "the port's own store into EIBDATE (a changed constant): ABNDPROC never references EIBDATE (it reads RESP through WS-CICS-RESP and RESP2 through WS-CICS-RESP2, set by the RESP options of the WRITE), so the value stored there reaches no output, file record, COMMAREA or abend"
   },
   {
    "id": "00a3dd97de",
@@ -1373,7 +1421,7 @@
    "before": "Cobol.store(f74_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "/* Cobol.store(f74_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "the port's own store into EIBTIME (the deleted statement): ABNDPROC never references EIBTIME (it reads RESP through WS-CICS-RESP and RESP2 through WS-CICS-RESP2, set by the RESP options of the WRITE), so the value stored there reaches no output, file record, COMMAREA or abend"
   },
   {
    "id": "29de6ec475",
@@ -1382,7 +1430,7 @@
    "before": "Cobol.store(f74_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() * 100L + now.getSecond()), false, CS);",
    "after": "Cobol.store(f74_EIBTIME, BigDecimal.valueOf(now.getHour() * 10000L + now.getMinute() / 100L + now.getSecond()), false, CS);",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "the port's own store into EIBTIME (a changed arithmetic operator): ABNDPROC never references EIBTIME (it reads RESP through WS-CICS-RESP and RESP2 through WS-CICS-RESP2, set by the RESP options of the WRITE), so the value stored there reaches no output, file record, COMMAREA or abend"
   },
   {
    "id": "87bf6fedea",
@@ -1569,7 +1617,7 @@
    "before": "Cobol.store(f81_EIBCALEN, BigDecimal.valueOf(calen), false, CS);",
    "after": "/* Cobol.store(f81_EIBCALEN, BigDecimal.valueOf(calen), false, CS); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "the port's own store into EIBCALEN (the deleted statement): ABNDPROC never references EIBCALEN (it reads RESP through WS-CICS-RESP and RESP2 through WS-CICS-RESP2, set by the RESP options of the WRITE), so the value stored there reaches no output, file record, COMMAREA or abend"
   },
   {
    "id": "324befa960",
@@ -1878,7 +1926,7 @@
    "before": "Cobol.store(f103_EIBRESP2, BigDecimal.valueOf(task.resp2()), false, CS);",
    "after": "/* Cobol.store(f103_EIBRESP2, BigDecimal.valueOf(task.resp2()), false, CS); */",
    "verdict": "equivalent",
-   "reason": "ABNDPROC's PROCEDURE DIVISION reads only DFHCOMMAREA, WS-ABND-AREA and WS-CICS-RESP; EIB and RETURN-CODE fields are never referenced by procedure division statements"
+   "reason": "the port's own store into EIBRESP2 (the deleted statement): ABNDPROC never references EIBRESP2 (it reads RESP through WS-CICS-RESP and RESP2 through WS-CICS-RESP2, set by the RESP options of the WRITE), so the value stored there reaches no output, file record, COMMAREA or abend"
   },
   {
    "id": "f29a8ec283",

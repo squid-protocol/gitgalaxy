@@ -1,9 +1,9 @@
-"""Graph-shape extractors for JCL, REXX, PL/I and HLASM (#10722, #10127), read without a tree-sitter grammar.
+"""Graph-shape extractors for JCL, REXX, PL/I, HLASM, BMS and CSD (#10722, #10127), read without a tree-sitter grammar.
 
 The shape miner (graph_shape_miner.py) reads every other language through a grammar; the language pack has none for
-JCL, REXX, PL/I or HLASM. So these extractors are lexical, written from IBM's documented syntax (z/OS MVS JCL Reference;
+JCL, REXX, PL/I, HLASM, BMS or CSD. So these extractors are lexical, written from IBM's documented syntax (z/OS MVS JCL Reference;
 z/OS TSO/E REXX Reference; Enterprise PL/I for z/OS Language Reference; HLASM Language Reference; z/OS MVS Assembler
-Services Reference), and import no engine code: a shape count must never come from the reader it is used to judge.
+Services Reference; CICS TS BMS macros and DFHCSDUP commands), and import no engine code: a shape count must never come from the reader it is used to judge.
 COBOL's extractor is cobol_shapes in graph_shape_miner.py.
 
     call:exec-pgm      EXEC PGM=name; +symbolic (PGM=&SYM) +backref (PGM=*.step.dd) +in-proc
@@ -64,6 +64,16 @@ HLASM (a file with x86 or GNU assembler lines gets no key: `.asm` is shared):
                          prototype) +system (IBM supplies it)
     import:copy          COPY member; +symbolic
     import:sql-include   EXEC SQL INCLUDE; +system (SQLCA, SQLDA)
+
+BMS (assembler macro source, read as HLASM statements; `.map` is left out because JavaScript source maps share it):
+
+    import:copy          COPY member; +symbolic
+
+CSD (DFHCSDUP commands; `*` in column 1 is a comment, a command runs to the next one, and only a command's own
+attributes count, so a keyword written inside another attribute's value gets none; +alter / +userdefine name the command):
+
+    import:define-program      DEFINE PROGRAM(name): the resource's own name
+    import:program-attribute   PROGRAM(name) on another resource; +<resource type> +continued (not the command's line)
 
 A shape key is structure only, never a name. Families name what the edge is, for the coverage pages.
 """
@@ -1008,4 +1018,80 @@ def hlasm_shapes(source: bytes) -> list[_Shape]:
     for i, statement in enumerate(statements):
         if i not in prototypes:
             shapes.extend(_asm_shapes_of(statement, inline))
+    return shapes
+
+
+# ------------------------------------------------------------------------------------------------ BMS
+
+BMS_SUFFIXES = (".bms", ".BMS")
+
+
+def bms_shapes(source: bytes) -> list[_Shape]:
+    """The one load a map source writes is the assembler's COPY; its macros (DFHMSD, DFHMDI, DFHMDF) load nothing."""
+    return [
+        shape
+        for statement in _asm_statements(source.decode("utf-8", "replace"))
+        if statement.op == "COPY"
+        for shape in _asm_shapes_of(statement, set())
+    ]
+
+
+# ------------------------------------------------------------------------------------------------ CSD
+
+CSD_SUFFIXES = (".csd", ".rdo", ".CSD", ".RDO")
+
+# DFHCSDUP commands (CICS TS Resource Definition): each starts a line and ends the command before it
+_CSD_COMMAND = re.compile(
+    r"^[ \t]*(ADD|ALTER|APPEND|COPY|DEFINE|DELETE|EXTRACT|INITIALIZE|LIST|MIGRATE|PROCESS|REMOVE|SCAN|SERVICE|"
+    r"UPGRADE|USERDEFINE|VERIFY)(?=[ \t]|$)",
+    re.I,
+)
+_CSD_DEFINERS = ("DEFINE", "ALTER", "USERDEFINE")
+_CSD_OPERAND = re.compile(r"([A-Za-z]+)[ \t\n]*\(")
+
+
+def _csd_commands(text: str) -> list[tuple[int, str, str]]:
+    """(line, verb, the text after the verb) per command. Columns 73-80 are the sequence field."""
+    commands: list[tuple[int, str, list[str]]] = []
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = raw[:72]
+        if line.startswith("*"):
+            continue
+        found = _CSD_COMMAND.match(line)
+        if found:
+            commands.append((number, found.group(1).upper(), [line[found.end() :]]))
+        elif commands:
+            # keep the line count: a comment line between two attributes still counts as a later line
+            commands[-1][2].extend([""] * (number - commands[-1][0] - len(commands[-1][2])) + [line])
+    return [(number, verb, "\n".join(lines)) for number, verb, lines in commands]
+
+
+def _csd_operands(body: str) -> list[tuple[str, int]]:
+    """(keyword, lines below the command) for each KEYWORD(value) outside every other value."""
+    operands: list[tuple[str, int]] = []
+    i = 0
+    while found := _CSD_OPERAND.search(body, i):
+        operands.append((found.group(1).upper(), body.count("\n", 0, found.start())))
+        depth, i = 1, found.end()
+        while i < len(body) and depth:
+            depth += {"(": 1, ")": -1}.get(body[i], 0)
+            i += 1
+    return operands
+
+
+def csd_shapes(source: bytes) -> list[_Shape]:
+    shapes: list[_Shape] = []
+    for line, verb, body in _csd_commands(source.decode("utf-8", "replace")):
+        operands = _csd_operands(body) if verb in _CSD_DEFINERS else []
+        if not operands:
+            continue
+        resource = operands[0][0]
+        command = set() if verb == "DEFINE" else {verb.lower()}
+        if resource == "PROGRAM":
+            shapes.append(_Shape(_key("import", "define-program", command), "resource-definition", line))
+        for keyword, below in operands[1:]:
+            if keyword == "PROGRAM":
+                features = command | {resource.lower()} | ({"continued"} if below else set())
+                key = _key("import", "program-attribute", features)
+                shapes.append(_Shape(key, "resource-definition", line + below))
     return shapes

@@ -465,15 +465,27 @@ _RUBY_DO_AFTER = (
     + _RUBY_NOT_WORD_START
     + r"do|\{)[ \t]*\|[^|\n]{0,100}\|"
 )
+# #10123: a call split from its receiver by a line-ending dot (`g.` / `hello`, `g&.` / `hello`). The gap is the line
+# break, blank or shielded-comment lines and the next indentation. Crystal heredocs and `<<~'TAG'` bodies are still read
+# as code, so a name followed by two more bare words (prose after a full stop, never valid Ruby) is refused.
+_RUBY_LINE_GAP = r"(?:[ \t]{0,80}\n){1,16}[ \t]{0,200}"
+_RUBY_PROSE_WORD = r"[ \t]{1,8}(?!(?:if|unless|while|until|rescue|and|or|then|do|in)\b)[a-z]\w{0,63}(?![\w:(.\[?!=])"
+_RUBY_AFTER_DOT = _RUBY_LINE_GAP + r"(?=[a-z_])(?![a-z_]\w{0,63}[?!]?(?:" + _RUBY_PROSE_WORD + r"){2})"
 CALLS_OUT_RUBY = re.compile(
     r"(?:(?<=\.)(?<=["
     + ID_CONTINUE
     + r")\]}?!\"'`]\.)|(?<=&\.)(?<=["
     + ID_CONTINUE
-    + r")\]}?!\"'`]&\.)|(?<=[ \t\n]\.)|(?<=\A\.)|(?<=::)(?<=["
+    + r")\]}?!\"'`]&\.)|(?<=[ \t\n]\.)|(?<=[ \t\n]&\.)|(?<=\A\.)|(?<=::)(?<=["
     + ID_CONTINUE
     + r"]::)(?=[a-z_])"
-    r"|(?<![@$.:])\b(?!"
+    r"|(?<=\.)(?:(?<=["
+    + ID_CONTINUE
+    + r")\]}?!\"'`]\.)|(?<=["
+    + ID_CONTINUE
+    + r")\]}?!\"'`]&\.))"
+    + _RUBY_AFTER_DOT
+    + r"|(?<![@$.:])\b(?!"
     + _RUBY_KEYWORD
     + r")(?="
     + _RUBY_CALLEE
@@ -512,7 +524,7 @@ CALLS_OUT_RUBY = re.compile(
 
 # #10123: `recv.name = v` calls `name=`; `recv.name ||= v` (and `+=` ...) calls `name`, then `name=`.
 _RUBY_ATTR = rf"[{ID_START}][{ID_CONTINUE}]*"
-_RUBY_PLAIN_WRITE = re.compile(rf"(?<!\.)\.({_RUBY_ATTR})([ \t]*)=(?![=~>\x01])")
+_RUBY_PLAIN_WRITE = re.compile(rf"(?<!\.)\.((?:{_RUBY_LINE_GAP})?)({_RUBY_ATTR})([ \t]*)=(?![=~>\x01])")
 # The compound form repeats the receiver, so only a plain chain (`a`, `@a`, `self`, `a.b`, `A::B.c`) is taken.
 _RUBY_COMPOUND_WRITE = re.compile(
     rf"(?<![{ID_CONTINUE}@$.:)\]}}])"
@@ -555,7 +567,7 @@ def ruby_open_writers(text: str) -> str:
         line_start = text.rfind("\n", 0, m.start()) + 1
         if _RUBY_DEF_HEAD.search(text, max(line_start, m.start() - 120), m.start()):
             return m.group(0)
-        return f".{m.group(1)}=\x01{m.group(2)}"
+        return f".{m.group(1)}{m.group(2)}=\x01{m.group(3)}"
 
     text = _RUBY_DEFINE_METHOD_SELF.sub("", text)
     text = ruby_blank_loop_do(text)

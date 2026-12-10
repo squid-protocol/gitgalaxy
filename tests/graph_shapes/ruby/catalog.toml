@@ -2694,3 +2694,58 @@ expect = []
 [case.files]
 "lib/app.rb" = "require File.join(__dir__, \"sub\", \"helpers\") + suffix\n"
 "lib/sub/helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "CALL-RB-193"
+kind = "call"
+title = "receiver call with the dot ending the line"
+shape = "call:local+multiline+no-parens"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.\n    hello\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\n\n  def title=(v)\n    @title = v\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-194"
+kind = "call"
+title = "safe-navigation call with the dot ending the line"
+shape = "call:local+multiline+no-parens+safe-nav"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g&.\n    hello\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\n\n  def title=(v)\n    @title = v\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-195"
+kind = "call"
+title = "safe-navigation dot leading the next line"
+shape = "call:local+multiline+no-parens+safe-nav"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:hello"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g\n    &.hello\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\n\n  def title=(v)\n    @title = v\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-196"
+kind = "call"
+title = "attribute write with the dot ending the line"
+shape = "call:writer"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title="]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.\n    title = 1\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\n\n  def title=(v)\n    @title = v\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-197"
+kind = "call"
+title = "decoy: a comment ending in a full stop before a bare word"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  x = 1 # see.\n  hello\nend\n"
+"greeter.rb" = "class Greeter\n  def hello\n    1\n  end\n\n  def title=(v)\n    @title = v\n  end\nend\n"

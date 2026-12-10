@@ -4655,6 +4655,75 @@ Import and decorator tokens with no shape: 9932.
 | 12 | `with/raise_expression` | a generic formal or other `with` form: no unit is loaded |
 | 6 | `with/formal_package_declaration` | a generic formal or other `with` form: no unit is loaded |
 
+## html
+
+Source: `language-crucible@v1.9.0`, `mdn/learning-area@21973263ba859ff3477919087b488157f9d618a6` (208 files).
+
+17 shapes, 0 uncovered; 243 of 243 occurrences (100.0%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 65 | 0 | 65 | `import:link+relative` | dotted-module | IMP-HTML-002 |
+| 60 | 0 | 60 | `import:script+relative` | dotted-module | IMP-HTML-001, IMP-HTML-020, IMP-HTML-024, IMP-HTML-025 |
+| 24 | 0 | 24 | `import:link+parent` | relative-path | IMP-HTML-026 |
+| 22 | 0 | 22 | `import:script+parent` | relative-path | IMP-HTML-004 |
+| 15 | 0 | 15 | `import:script+rooted` | path-with-dirs | IMP-HTML-005, IMP-HTML-006 |
+| 11 | 0 | 11 | `import:link+scheme` | path-with-dirs | IMP-HTML-029 |
+| 9 | 0 | 9 | `import:script+scheme` | path-with-dirs | IMP-HTML-016 |
+| 7 | 0 | 7 | `import:link+other-rel+relative` | dotted-module | IMP-HTML-015 |
+| 6 | 0 | 6 | `import:script+template` | path-with-dirs | IMP-HTML-018 |
+| 5 | 0 | 5 | `import:link+other-rel+rooted` | path-with-dirs | IMP-HTML-028 |
+| 5 | 0 | 5 | `import:link+rooted` | path-with-dirs | IMP-HTML-027 |
+| 4 | 0 | 4 | `import:link+multiline+scheme` | path-with-dirs | IMP-HTML-031 |
+| 4 | 0 | 4 | `import:link+other-rel+template` | path-with-dirs | IMP-HTML-033 |
+| 2 | 0 | 2 | `import:link+scheme+single-quoted` | path-with-dirs | IMP-HTML-030 |
+| 2 | 0 | 2 | `import:link+template` | path-with-dirs | IMP-HTML-032 |
+| 1 | 0 | 1 | `import:script+dot` | relative-path | IMP-HTML-003 |
+| 1 | 0 | 1 | `import:script+multiline+parent` | relative-path | IMP-HTML-034 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 94.
+
+| count | node structure | why |
+|---:|---|---|
+| 91 | `script/start_tag` | a script with no `src`: inline code |
+| 3 | `link/self_closing_tag` | a link with no `href`: nothing is named |
+
+## css
+
+Source: `language-crucible@v1.9.0`, `twbs/bootstrap@c9a2cbf109604d0c4e9b293b487d1d255b50ffa6` (204 files).
+
+17 shapes, 0 uncovered; 532 of 532 occurrences (100.0%) have a catalog entry.
+
+| count | tags.scm | tokens | shape | family | catalog |
+|---:|---:|---:|---|---|---|
+| 183 | 0 | 183 | `import:@use+as+dot` | relative-path | IMP-CSS-031 |
+| 98 | 0 | 98 | `import:@use+as+path` | path-with-dirs | IMP-CSS-032 |
+| 96 | 0 | 96 | `import:@forward+bare` | bare-name | IMP-CSS-018 |
+| 59 | 0 | 59 | `import:@use+as+bare` | bare-name | IMP-CSS-016 |
+| 45 | 0 | 45 | `import:@use+builtin` | bare-name | IMP-CSS-025 |
+| 17 | 0 | 17 | `import:@use+bare` | bare-name | IMP-CSS-015, IMP-CSS-023 |
+| 6 | 0 | 6 | `import:@use+package` | path-with-dirs | IMP-CSS-036 |
+| 5 | 0 | 5 | `import:@forward+path` | path-with-dirs | IMP-CSS-035 |
+| 5 | 0 | 5 | `import:@import+external` | path-with-dirs | IMP-CSS-039 |
+| 4 | 0 | 4 | `import:@use+as+dot+with` | relative-path | IMP-CSS-034 |
+| 3 | 0 | 3 | `import:@import+conditions+dot+ext` | relative-path | IMP-CSS-038 |
+| 3 | 0 | 3 | `import:@use+bare+with` | bare-name | IMP-CSS-017 |
+| 3 | 0 | 3 | `import:@use+dot+with` | relative-path | IMP-CSS-033 |
+| 2 | 0 | 2 | `import:@import+bare` | bare-name | IMP-CSS-012, IMP-CSS-014 |
+| 1 | 0 | 1 | `import:@forward+bare+show` | bare-name | IMP-CSS-019 |
+| 1 | 0 | 1 | `import:@import+dot` | relative-path | IMP-CSS-037 |
+| 1 | 0 | 1 | `import:@use+path` | path-with-dirs | IMP-CSS-024 |
+
+tags.scm call references with no shape: 0.
+
+Import and decorator tokens with no shape: 3.
+
+| count | node structure | why |
+|---:|---|---|
+| 3 | `@use/ERROR` | the grammar did not parse the statement: no target is named |
+
 ## hcl
 
 Source: `language-crucible@v1.9.0`, `terraform-aws-modules/terraform-aws-eks@91b8a8d944e3cf169483108acd12d5b1e47856f7` (120 files).

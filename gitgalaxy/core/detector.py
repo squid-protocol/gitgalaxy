@@ -94,6 +94,7 @@ from gitgalaxy.standards.language_standards import (
 from gitgalaxy.standards.language_standards._shared_patterns import (
     C_MACRO_FUNC_START_GUARD,
     QUALIFIED_CALLS_OUT_PATTERNS,
+    RUST_RAW_STRING_PATTERN,
 )
 from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
 from gitgalaxy.standards.language_standards.agc_syntax import unowned_code as agc_unowned_code
@@ -9095,11 +9096,14 @@ class StructuralExtractor:
         # #6435: a zig `\\` line is one line of a multiline string literal, to the end of the line. Unshielded,
         # `\\ run(1)` read as a call and `\\ a // b` or a lone `"` as a comment or a quote opener.
         zig_ml_alt = r"(?:^|(?<=[ \t]))\\\\[^\n]*|" if lang_id == "zig" else ""
+        rust_raw_alt = RUST_RAW_STRING_PATTERN + "|" if lang_id == "rust" else ""  # #10791
         atomic_string_pattern = (
             heredoc_opener_alt + r'""".*?"""|'  # Python Triple Double
             r"'''.*?'''|"  # Python Triple Single
-             + block_comment_alt + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'  # C++ Raw String Literal (e.g. R"EOF(...)EOF")
-            r'@"[^"]*(?:""[^"]*)*"|'  # THE FIX: Unrolled C# Verbatim Shield (O(N) safe)
+            + block_comment_alt
+            + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'  # C++ Raw String Literal (e.g. R"EOF(...)EOF")
+            + rust_raw_alt  # after the C++ branch, so its `\1` keeps its group number
+            + r'@"[^"]*(?:""[^"]*)*"|'  # THE FIX: Unrolled C# Verbatim Shield (O(N) safe)
             f"{standard_double}|"  # Standard Double
             f"{standard_single}|"  # Standard Single
             r"`(?:\\.|[^`\\])*`|"  # Standard Backtick
@@ -10389,8 +10393,11 @@ class StructuralExtractor:
                 + long_close
             )
         else:
+            # #10791: a Rust raw string (`r#"a\"b { }"#`) has no escapes; the plain-string branch paired its quotes
+            # wrongly and counted the braces inside it, ending the enclosing function early.
+            raw_string = RUST_RAW_STRING_PATTERN + "|" if lang_id == "rust" else ""
             combined_pattern = (
-                r'""".*?"""|' + csharp_verbatim + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'
+                raw_string + r'""".*?"""|' + csharp_verbatim + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'
                 r'"(?:\\.|[^"\\])*"|' + single_quote + r"|" + backtick + r"|//[^\n]*|/\*.*?\*/"
             )
 

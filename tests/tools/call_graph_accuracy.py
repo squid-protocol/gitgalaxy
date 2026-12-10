@@ -188,7 +188,7 @@ CALL_NODE_TYPES = frozenset(
         "apply",  # haskell `f x y` (curried: the outer applies share the leftmost callee)
         "application_expression",  # f# `f x y`, `Foo(1)` (pipes are `infix_expression`, f# only)
         "infix",  # haskell `f $ x` (any other operator is no call)
-        "FnCallArguments",  # zig: the callee is the sibling before the argument list
+        "builtin_function",  # zig: `@intCast(x)` is not a call_expression
         "argument_part",  # dart: the argument list of `f(x)`, `a.f(x)`, `a?.f(x)`, `a..f(x)`
         "const_object_expression",  # dart `const Foo(1)`
         "type_conversion_expression",  # go `[]byte(s)` -- a conversion is a call (C3)
@@ -499,14 +499,9 @@ def _callee(node: Any) -> str | None:
         tok = node.children[0].text.decode("utf-8", "replace")
         # File-test unary operators (`-e`, `-f`, `-d`, `-x`, ...) are operators, not function calls.
         return None if tok.startswith("-") else tok
-    if node.type == "FnCallArguments":
-        prev = node.prev_named_sibling
+    if node.type == "builtin_function":
         # the engine names a builtin without its sigil: `@intCast(x)` -> `intCast`
-        return (
-            prev.text.decode("utf-8", "replace").lstrip("@")
-            if prev is not None and prev.type.endswith("IDENTIFIER")
-            else None
-        )
+        return node.named_children[0].text.decode("utf-8", "replace").lstrip("@")
     if node.type in ("argument_part", "const_object_expression") or (
         node.type == "new_expression" and node.child_by_field_name("constructor") is None
     ):
@@ -575,10 +570,7 @@ _KEEP_TREE: list[Any] = [None]
 
 
 def _body_of(node: Any) -> Any:
-    """zig `FnProto` and dart `*_signature` hold no body: it is the next sibling (dart: of the wrapper)."""
-    if node.type == "FnProto":
-        nxt = node.next_named_sibling
-        return nxt if nxt is not None and nxt.type == "Block" else None
+    """dart `*_signature` holds no body: it is the next sibling (of the wrapper)."""
     if node.type.endswith("_signature") or node.type == "local_function_declaration":
         top = node
         while top.parent is not None and top.parent.type.endswith("_signature"):
@@ -696,7 +688,8 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
     import tree_sitter_language_pack
 
     spec = audit.NODE_MAPS.get(lang) or _CALL_ONLY_NODE_MAPS[lang]
-    tree = tree_sitter_language_pack.get_parser(spec["ts_lang"]).parse(source)
+    grammar = audit._grammar_for(lang, spec["ts_lang"], source)
+    tree = tree_sitter_language_pack.get_parser(grammar).parse(source)
     _KEEP_TREE[0] = tree  # the returned nodes are only valid while their tree lives
     if lang == "scheme":
         return _ts_functions_scheme(tree.root_node)
@@ -707,7 +700,10 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
     # same name (`compactify [] = []` followed by `compactify items = ...`); merge their calls
     # into the first clause so the whole function is compared like-for-like against the engine.
     hs_last_by_parent: dict[int, tuple[str, set[str]]] = {}
-    stack: list[tuple[Any, list[tuple[str, set[str]]]]] = [(tree.root_node, [])]
+    roots = [tree.root_node]
+    if lang == "tcl" and tree.root_node.type == "ERROR":  # #10791
+        roots = audit._tcl_chunk_roots(tree_sitter_language_pack.get_parser(grammar), source)
+    stack: list[tuple[Any, list[tuple[str, set[str]]]]] = [(root, []) for root in reversed(roots)]
     # iterative walk; `owners` is the chain of enclosing function call-sets
     body_owners: dict[int, list[tuple[str, set[str]]]] = {}
     while stack:
@@ -725,6 +721,8 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
                 else:
                     calls = set()
                     start_node = node.named_children[0] if lang == "groovy" and node.named_children else node
+                    if lang == "rust":  # #10791: 1.28 puts attributes and doc comments inside function_item
+                        start_node = next((c for c in node.children if c.type != "attributes"), node)
                     out.append((name, start_node.start_point[0] + 1, calls, node))
                     if lang == "haskell":
                         hs_last_by_parent[parent_id] = (name, calls)
@@ -865,7 +863,7 @@ def _overlaps_parse_error(fn: Any, body: Any) -> bool:
         _ERROR_SPANS[key] = [
             (n.start_point[0], n.end_point[0]) for n in _walk(root) if n.type == "ERROR" or n.is_missing
         ]
-    # rows, not bytes: a broken body starts after the `FnProto` ends, on the same line
+    # rows, not bytes: a broken body starts after the signature ends, on the same line
     lo, hi = fn.start_point[0], (body if body is not None else fn).end_point[0]
     return any(start <= hi and end >= lo for start, end in _ERROR_SPANS[key])
 

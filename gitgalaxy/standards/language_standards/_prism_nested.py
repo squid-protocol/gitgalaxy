@@ -18,6 +18,8 @@ import logging
 import re
 from typing import TYPE_CHECKING, Any
 
+from gitgalaxy.standards.language_standards._shared_patterns import RUST_RAW_STRING_PATTERN
+
 NESTED_FAMILIES = (
     "recursive_block",
     "recursive_block_haskell",
@@ -134,12 +136,6 @@ def _scheme_datum_comment_spans(text: str) -> list[tuple[int, int]]:
             pos = end
 
 
-# Rust raw string r"..." / r#"..."# (any hash count): no escapes, so a `"` or `\` inside is text and a `//` inside is
-# not a comment. Tried first, or the plain string alternative pairs the wrong quotes and the rest of the file is read
-# out of step (#10128). Other families in the group have no `r"` literal, so it never matches there.
-_RAW_STRING = r'(?<![\w#])r(?P<hashes>#*)"(?:(?!"(?P=hashes)).){0,100000}"(?P=hashes)'
-
-
 class NestedComments:
     """Nested-comment stripping of the Prism (both streams)."""
 
@@ -201,7 +197,7 @@ class NestedComments:
             )
         else:
             combined_pattern = re.compile(
-                _RAW_STRING
+                RUST_RAW_STRING_PATTERN
                 + r'|(?<!\\)"(?:\\.|[^"\\])*"'
                 + r"|(?<!\\)'(?![a-zA-Z_]\w*[=<>(),&|\]\s])(?:\\.|[^'\\]){0,10}'"
                 + r"|(?<!\\)`(?:\\.|[^`\\]){0,200}`"
@@ -417,7 +413,7 @@ class NestedComments:
             pragma = r"\{-#(?:(?!-\})[\s\S]){0,500}?#-\}|" if keep_pragmas else ""
             combined_pattern = re.compile(
                 pragma
-                + _RAW_STRING
+                + RUST_RAW_STRING_PATTERN
                 + r'|(?<!\\)"(?:\\.|[^"\\])*"'
                 + r"|(?<!\\)'(?![a-zA-Z_]\w*[=<>(),&|\]\s])(?:\\.|[^'\\]){0,10}'"
                 + r"|(?<!\\)`(?:\\.|[^`\\]){0,200}`"

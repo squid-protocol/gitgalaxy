@@ -1,9 +1,10 @@
-"""Graph-shape extractors for JCL and REXX (#10722, #10127), the languages read without a tree-sitter grammar.
+"""Graph-shape extractors for JCL, REXX and PL/I (#10722, #10127), read without a tree-sitter grammar.
 
 The shape miner (graph_shape_miner.py) reads every other language through a grammar; the language pack has none for
-JCL or REXX. So these extractors are lexical, written from IBM's documented syntax (z/OS MVS JCL Reference; z/OS TSO/E
-REXX Reference), and import no engine code: a shape count must never come from the reader it is used to judge. COBOL's
-extractor is cobol_shapes in graph_shape_miner.py; PL/I and HLASM (#10722 phase 2) belong here.
+JCL, REXX or PL/I. So these extractors are lexical, written from IBM's documented syntax (z/OS MVS JCL Reference; z/OS
+TSO/E REXX Reference; Enterprise PL/I for z/OS Language Reference), and import no engine code: a shape count must never
+come from the reader it is used to judge. COBOL's extractor is cobol_shapes in graph_shape_miner.py; HLASM (#10722
+phase 2) belongs here.
 
     call:exec-pgm      EXEC PGM=name; +symbolic (PGM=&SYM) +backref (PGM=*.step.dd) +in-proc
     call:exec-proc     EXEC name / EXEC PROC=name; +in-proc
@@ -28,6 +29,23 @@ label is searched):
     import:requires    ::REQUIRES (Open Object Rexx)
 
 A TSO command that names an exec implicitly (no EXEC, no %) cannot be told from any other command and gets no key.
+
+PL/I (what a name invokes: `+internal` a PROC or ENTRY label of the file, `+external` a declared entry constant,
+`+variable` an entry variable, `+builtin`, `+undeclared`; a name declared as data gets no key, since `A(I)` is then a
+subscript. Declarations are read for the whole file: block scoping is not modelled):
+
+    call:call            CALL reference
+    call:function        reference(...)
+    call:initial-call    the INITIAL CALL attribute
+    call:fetch           FETCH name; +title +variable
+    call:cics-link       EXEC CICS LINK PROGRAM(..); +literal +identifier
+    call:cics-xctl       EXEC CICS XCTL PROGRAM(..); +literal +identifier
+    call:sql-call        EXEC SQL CALL; +literal +identifier
+    import:include       %INCLUDE; +ddname +literal +list
+    import:xinclude      %XINCLUDE
+    import:sql-include   EXEC SQL INCLUDE; +system (SQLCA, SQLDA)
+    import:panvalet      ++INCLUDE
+    import:librarian     -INC in column 1
 
 A shape key is structure only, never a name. Families name what the edge is, for the coverage pages.
 """
@@ -366,3 +384,367 @@ def rexx_shapes(source: bytes) -> list[_Shape]:
                 shapes.extend([found] if found else [])
             shapes.extend(_rexx_expression_calls(clause))
     return sorted(shapes, key=lambda x: x.line)
+
+
+# ------------------------------------------------------------------------------------------------ PL/I
+
+PLI_SUFFIXES = (".pli", ".pl1", ".plinc", ".PLI", ".PL1", ".PLINC")
+
+# Enterprise PL/I Language Reference, "Built-in functions, pseudovariables, and subroutines"
+_PLI_BUILTINS = frozenset(
+    "ABS ACOS ADD ADDR ADDRDATA ALL ALLOCATE ALLOCATION ALLOCN ANY ASIN ATAN ATAND ATANH AUTOMATIC AVAILABLEAREA "
+    "BINARY BIN BINARYVALUE BINVALUE BIT BITLOCATION BOOL BYTE CDS CEIL CENTER CENTRE CHARACTER CHAR CHARGRAPHIC "
+    "CHARVAL COLLATE COMPARE COMPLEX CPLX CONJG COPY COS COSD COSH COUNT CS CURRENTSIZE CURRENTSTORAGE DATA DATAFIELD "
+    "DATE DATETIME DAYS DAYSTODATE DAYSTOSECS DECIMAL DEC DIMENSION DIM DIVIDE EDIT EMPTY ENDFILE ENTRYADDR EPSILON "
+    "ERF ERFC EXP EXPONENT FILEDDINT FILEDDTEST FILEDDWORD FILEID FILENEW FILEOPEN FILEREAD FILESEEK FILETELL "
+    "FILEWRITE FIXED FIXEDBIN FIXEDDEC FLOAT FLOATBIN FLOATDEC FLOOR GAMMA GETENV GRAPHIC HANDLE HBOUND HEX HEXIMAGE "
+    "HIGH HUGE IAND IEOR IMAG INDEX INOT IOR IPCOUNT ISFINITE ISINF ISMAIN ISNAN ISNORMAL ISRL ISLL ISZERO LBOUND "
+    "LEFT LENGTH LINENO LOCATION LOC LOG LOG10 LOG2 LOGGAMMA LOW LOWER2 LOWERCASE MAX MAXEXP MAXLENGTH MEMCONVERT "
+    "MEMCU12 MEMCU14 MEMCU21 MEMCU24 MEMCU41 MEMCU42 MEMINDEX MEMSEARCH MEMVERIFY MIN MINEXP MOD MPSTR MULTIPLY "
+    "NULL OFFSET OFFSETADD OFFSETDIFF OFFSETSUBTRACT OFFSETVALUE OMITTED ONCHAR ONCODE ONCOUNT ONFILE ONKEY ONLOC "
+    "ONSOURCE ORDINALNAME ORDINALPRED ORDINALSUCC PACKAGENAME PAGENO PICSPEC PLACES POINTER PTR POINTERADD PTRADD "
+    "POINTERDIFF PTRDIFF POINTERSUBTRACT POINTERVALUE PTRVALUE POLY PRECISION PREC PRED PRESENT PROCEDURENAME "
+    "PROCNAME PROD PUTENV RADIX RAISE2 RANDOM REAL REM REPEAT REPLACEBY2 REPATTERN REVERSE RIGHT ROUND SAMEKEY SCALE "
+    "SEARCH SEARCHR SECS SECSTODATE SECSTODAYS SIGN SIN SIND SINH SIZE SOURCEFILE SOURCELINE SQRT STATUS STG STORAGE "
+    "STRING SUBSTR SUBTRACT SUCC SUM SYSNULL SYSTEM TALLY TAN TAND TANH THREADID TIME TINY TRANSLATE TRIM TRUNC TYPE "
+    "ULENGTH UNALLOCATED UNSPEC UPPERCASE USUBSTR UTCDATETIME UTCSECS VALID VALIDDATE VARGLIST VARGSIZE VERIFY "
+    "VERIFYR WCHARVAL WEEKDAY WHIGH WIDECHAR WCHAR WLOW XMLCHAR Y4DATE Y4JULIAN Y4YEAR "
+    "PLIASCII PLICANC PLICKPT PLIDELETE PLIDUMP PLIEBCDIC PLIFILL PLIFREE PLIMOVE PLIOVER PLIREST PLIRETC PLIRETV "
+    "PLISAXA PLISAXB PLISAXC PLISAXD PLISRTA PLISRTB PLISRTC PLISRTD PLISTSAX PLITDLI".split()
+)
+# Words an input/output statement writes before a parenthesis: options and format items, not references.
+_PLI_IO_VERBS = frozenset("ALLOCATE CLOSE DELETE DISPLAY FLUSH FREE GET LOCATE OPEN PUT READ REWRITE WRITE".split())
+_PLI_IO_OPTIONS = frozenset(
+    "A B C COL COLUMN COPY DATA E EDIT ENV ENVIRONMENT EVENT F FILE FROM IGNORE IN INTO KEY KEYFROM KEYTO LINE "
+    "LINESIZE LIST P PAGE PAGESIZE R REPLY SET SKIP STRING TITLE X".split()
+)
+_PLI_SKIPPED = frozenset(
+    "BEGIN DEFAULT DEFINE DFT END FORMAT GO GOTO LEAVE ITERATE PACKAGE RELEASE REVERT SIGNAL".split()
+)
+_PLI_TOKEN = re.compile(
+    r"(?P<comment>/\*(?:[^*]|\*(?!/))*(?:\*/)?)|(?P<line_comment>//[^\n]*)"
+    r"|(?P<str>'(?:[^'\n]|'')*'|\"(?:[^\"\n]|\"\")*\")"
+    r"|(?P<sym>[\w@#$§£]+)|(?P<newline>\n)|(?P<blank>[^\S\n]+)"
+    r"|(?P<op>->|=>|\*\*=|\|\|=|<=|>=|<>|[¬^~]=|[-+*/&|]=|.)"
+)
+_PLI_ASSIGN = frozenset({"=", "+=", "-=", "*=", "/=", "&=", "|=", "||=", "**="})
+# CA Librarian's `-INC` in column 1 and CA Panvalet's `++INCLUDE`; `*PROCESS` / `%PROCESS` are compiler options
+_PLI_LIBRARY = re.compile(r"(?:(?P<inc>-INC)|[ \t]*(?P<panvalet>\+\+INCLUDE))[ \t]+[\w@#$§£]+[ \t]*;?", re.I)
+_PLI_PROCESS = re.compile(r"[ \t]*[*%]PROCESS\b[^;\n]*;?", re.I)
+
+
+class _PliToken(NamedTuple):
+    kind: str  # sym | str | op
+    text: str
+    line: int
+
+    @property
+    def word(self) -> str:
+        return self.text.upper() if self.kind == "sym" else ""
+
+
+_PliTokens = list[_PliToken]
+
+
+def _pli_statements(text: str) -> tuple[list[_PliTokens], list[_Shape]]:
+    """The statements of a PL/I source (each ends at a `;`), and the import shapes of its include directives, which may
+    stand inside another statement. Columns 73 and on are the sequence field (MARGINS(2,72), "Margins")."""
+    text = "\n".join(line[:72] for line in text.splitlines())
+    statements: list[_PliTokens] = []
+    includes: list[_Shape] = []
+    statement: _PliTokens = []
+    include: _PliTokens | None = None
+    pos, line = 0, 1
+    while pos < len(text):
+        if pos == 0 or text[pos - 1] == "\n":
+            directive = _PLI_LIBRARY.match(text, pos)
+            if directive:
+                head = "librarian" if directive.group("inc") else "panvalet"
+                includes.append(_Shape(_key("import", head, set()), "include", line))
+            directive = directive or _PLI_PROCESS.match(text, pos)
+            if directive:
+                pos = directive.end()
+                continue
+        m = _PLI_TOKEN.match(text, pos)
+        assert m is not None  # noqa: S101 -- `op` and `newline` cover every character
+        kind, value, pos = m.lastgroup or "", m.group(), m.end()
+        if kind in ("comment", "line_comment", "blank", "newline"):
+            line += value.count("\n")
+            continue
+        token = _PliToken(kind or "op", value, line)
+        if include is not None:
+            if value == ";":
+                includes.extend(_pli_include(include))
+                include = None
+            else:
+                include.append(token)
+        elif token.word in ("INCLUDE", "XINCLUDE") and statement and statement[-1].text == "%":
+            statement.pop()
+            include = [token]
+        elif value == ";":
+            if statement:
+                statements.append(statement)
+            statement = []
+        else:
+            statement.append(token)
+    if include is not None:
+        includes.extend(_pli_include(include))
+    if statement:
+        statements.append(statement)
+    return statements, includes
+
+
+def _pli_split(tokens: _PliTokens) -> list[_PliTokens]:
+    """`tokens` cut at the commas outside every parenthesis."""
+    items: list[_PliTokens] = [[]]
+    depth = 0
+    for token in tokens:
+        depth += (token.text == "(") - (token.text == ")") if token.kind == "op" else 0
+        if token.text == "," and token.kind == "op" and depth == 0:
+            items.append([])
+        else:
+            items[-1].append(token)
+    return [item for item in items if item]
+
+
+def _pli_group(tokens: _PliTokens, start: int) -> int:
+    """The index after the parenthesised group at `start`, or `start` when no group opens there."""
+    depth, i = 0, start
+    while i < len(tokens):
+        if tokens[i].kind == "op":
+            depth += (tokens[i].text == "(") - (tokens[i].text == ")")
+        if depth <= 0:
+            return i + 1 if tokens[i].text == ")" else start
+        i += 1
+    return len(tokens)
+
+
+def _pli_include(tokens: _PliTokens) -> list[_Shape]:
+    """`%INCLUDE member, ddname(member), 'file';` (the %INCLUDE and %XINCLUDE directives)."""
+    head, items = tokens[0].word.lower(), _pli_split(tokens[1:])
+    shapes = []
+    for item in items:
+        features = {"list"} if len(items) > 1 else set()
+        if item[0].kind == "str":
+            features.add("literal")
+        elif len(item) > 1 and item[0].kind == "sym" and item[1].text == "(":
+            features.add("ddname")
+        shapes.append(_Shape(_key("import", head, features), "include", item[0].line))
+    return shapes
+
+
+def _pli_targets(tokens: _PliTokens) -> set[int] | None:
+    """The indexes of the names an assignment statement assigns to, or None when the statement is no assignment.
+    PL/I has no reserved words ("Statements"), so `IF = 1;` and `CALL(2) = X;` are assignments."""
+    if not tokens or tokens[0].kind != "sym":
+        return None
+    if tokens[0].word == "IF" and any(t.word == "THEN" for t in tokens[1:]):
+        return None
+    targets: set[int] = set()
+    i = 0
+    while i < len(tokens) and tokens[i].kind == "sym":
+        targets.add(i)
+        i = _pli_group(tokens, i + 1)
+        following = tokens[i].text if i < len(tokens) else ""
+        if following in _PLI_ASSIGN:
+            return targets
+        if following not in (".", "->", ","):
+            return None
+        i += 1
+    return None
+
+
+def _pli_unprefixed(tokens: _PliTokens) -> tuple[_PliTokens, list[str]]:
+    """The statement without its condition prefixes and labels, and the labels' names."""
+    labels: list[str] = []
+    i = 0
+    while i < len(tokens):
+        if tokens[i].text == "(":
+            end = _pli_group(tokens, i)
+            if end > i and end < len(tokens) and tokens[end].text == ":":
+                i = end + 1
+                continue
+        elif tokens[i].kind == "sym":
+            end = _pli_group(tokens, i + 1)
+            if end < len(tokens) and tokens[end].text == ":":
+                labels.append(tokens[i].word)
+                i = end + 1
+                continue
+        break
+    return tokens[i:], labels
+
+
+def _pli_declare(items: list[_PliTokens], params: set[str], kinds: dict[str, str]) -> None:
+    """What each declared name is: builtin, external (an entry constant), variable (an entry variable) or data."""
+    for item in items:
+        level = int(item[0].text) if item[0].text.isdigit() else 0
+        rest = item[1:] if level else item
+        if not rest:
+            continue
+        if rest[0].text == "(":  # factored attributes: DCL (A, B) ENTRY
+            end = _pli_group(rest, 0)
+            shared = rest[end:]
+            _pli_declare([inner + shared for inner in _pli_split(rest[1 : end - 1])], params, kinds)
+            continue
+        name, attributes = rest[0].word, rest[1:]
+        words, depth = set(), 0
+        for token in attributes:
+            depth += (token.text == "(") - (token.text == ")") if token.kind == "op" else 0
+            if depth == 0:
+                words.add(token.word)
+        if "BUILTIN" in words:
+            kind = "builtin"
+        elif words & {"ENTRY", "RETURNS"}:
+            dimensioned = bool(attributes) and attributes[0].text == "("
+            held = dimensioned or level > 1 or name in params or words & {"VARIABLE", "INIT", "INITIAL", "VALUE"}
+            kind = "variable" if held else "external"
+        else:
+            kind = "data"
+        if kinds.get(name, "data") == "data":
+            kinds[name] = kind
+
+
+class _PliReader:
+    def __init__(self, statements: list[_PliTokens]) -> None:
+        self.internal: set[str] = set()
+        self.params: set[str] = set()
+        self.kinds: dict[str, str] = {}
+        self.shapes: list[_Shape] = []
+        self.statements: list[_PliTokens] = []
+        preprocessor = False
+        declarations = []
+        for raw in statements:
+            if raw[0].text == "%":  # a preprocessor statement; a %PROCEDURE runs to its %END at compile time
+                words = [t.word for t in raw]
+                if "PROC" in words or "PROCEDURE" in words:
+                    preprocessor = True
+                elif "END" in words:
+                    preprocessor = False
+                continue
+            if preprocessor:
+                continue
+            body, labels = _pli_unprefixed(raw)
+            if not body:
+                continue
+            self.statements.append(body)
+            if _pli_targets(body) is None:
+                if body[0].word in ("PROC", "PROCEDURE", "ENTRY"):
+                    self.internal.update(labels)
+                    self.params.update(t.word for t in body[1 : _pli_group(body, 1)] if t.word)
+                elif body[0].word in ("DCL", "DECLARE"):
+                    declarations.append(body[1:])
+        for declaration in declarations:
+            _pli_declare(_pli_split(declaration), self.params, self.kinds)
+
+    def features(self, name: str) -> set[str] | None:
+        """What a reference to `name` invokes; None when it is data (an array subscript, not a call)."""
+        if name in self.internal:
+            return {"internal"}
+        kind = self.kinds.get(name)
+        if kind:
+            return None if kind == "data" else {kind}
+        if name in self.params:
+            return {"variable"}
+        return {"builtin"} if name in _PLI_BUILTINS else {"undeclared"}
+
+    def add(self, head: str, family: str, features: set[str], line: int) -> None:
+        self.shapes.append(_Shape(_key("call", head, features), family, line))
+
+    def references(
+        self, tokens: _PliTokens, skip: frozenset[str] = frozenset(), targets: set[int] | None = None
+    ) -> None:
+        """The function references in an expression: a name with an argument list that is not declared data."""
+        for i, token in enumerate(tokens[:-1]):
+            if token.kind != "sym" or tokens[i + 1].text != "(" or token.text[0].isdigit():
+                continue
+            if token.word in skip or i in (targets or ()):
+                continue
+            features = self.features(token.word)
+            if features is not None:
+                self.add("function", "function", features, token.line)
+
+    def call(self, tokens: _PliTokens, head: str = "call") -> None:
+        """`CALL entry-reference(arguments) [TASK(..) EVENT(..) PRIORITY(..)]`; `tokens` follow the CALL."""
+        if not tokens or tokens[0].kind != "sym":
+            return
+        i = 0
+        while i + 2 < len(tokens) and tokens[i + 1].text in (".", "->") and tokens[i + 2].kind == "sym":
+            i += 2
+        features = self.features(tokens[i].word)
+        self.add(head, "routine", {"variable"} if features is None else features, tokens[i].line)
+        self.references(tokens[i + 1 :], frozenset({"TASK", "EVENT", "PRIORITY"}))
+
+    def exec_statement(self, tokens: _PliTokens) -> None:
+        words = [t.word for t in tokens] + ["", "", ""]
+        system, verb = words[1], words[2]
+        if system == "CICS" and verb in ("LINK", "XCTL"):
+            for i, word in enumerate(words[: len(tokens) - 2]):
+                if word == "PROGRAM" and tokens[i + 1].text == "(":
+                    features = {"literal" if tokens[i + 2].kind == "str" else "identifier"}
+                    self.add(f"cics-{verb.lower()}", "cics", features, tokens[0].line)
+        elif system == "SQL" and verb == "INCLUDE" and len(tokens) > 3:
+            features = {"system"} if words[3] in ("SQLCA", "SQLDA") else set()
+            self.shapes.append(_Shape(_key("import", "sql-include", features), "include", tokens[0].line))
+        elif system == "SQL" and verb == "CALL" and len(tokens) > 3:
+            features = {"identifier" if tokens[3].text == ":" else "literal"}
+            self.add("sql-call", "sql", features, tokens[0].line)
+
+    def statement(self, tokens: _PliTokens) -> None:
+        while tokens:
+            targets = _pli_targets(tokens)
+            if targets is not None:
+                self.references(tokens, targets=targets)
+                return
+            verb, rest = tokens[0].word, tokens[1:]
+            if verb == "IF":
+                then = next((i for i, t in enumerate(rest) if t.word == "THEN"), len(rest))
+                self.references(rest[:then])
+                tokens = rest[then + 1 :]
+            elif verb in ("ELSE", "OTHERWISE", "OTHER"):
+                tokens = rest
+            elif verb == "WHEN":
+                end = _pli_group(rest, 0)
+                self.references(rest[1 : end - 1])
+                tokens = rest[end:]
+            elif verb == "ON":  # ON condition[(ref)][, ...] [SNAP] on-unit
+                i = _pli_group(rest, 1)
+                while i < len(rest) and rest[i].text == ",":
+                    i = _pli_group(rest, i + 2)
+                tokens = rest[i + 1 :] if i < len(rest) and rest[i].word == "SNAP" else rest[i:]
+            else:
+                self.simple(verb, tokens, rest)
+                return
+            tokens = _pli_unprefixed(tokens)[0]
+
+    def simple(self, verb: str, tokens: _PliTokens, rest: _PliTokens) -> None:
+        """A statement that holds no other statement."""
+        if verb == "CALL":
+            self.call(rest)
+        elif verb == "EXEC":
+            self.exec_statement(tokens)
+        elif verb == "FETCH":
+            for item in _pli_split(rest):
+                features = {"title"} if any(t.word == "TITLE" for t in item[1:]) else set()
+                if self.kinds.get(item[0].word) == "variable":
+                    features.add("variable")
+                self.add("fetch", "load-module", features, item[0].line)
+        elif verb in ("DCL", "DECLARE"):  # the INITIAL CALL attribute ("INITIAL attribute")
+            for i, token in enumerate(rest[:-2]):
+                if token.word in ("INIT", "INITIAL") and rest[i + 1].word == "CALL":
+                    self.call(rest[i + 2 :], "initial-call")
+        elif verb in ("PROC", "PROCEDURE", "ENTRY") or verb in _PLI_SKIPPED:
+            return
+        elif verb in _PLI_IO_VERBS:
+            self.references(rest, _PLI_IO_OPTIONS)
+        elif verb == "DO":
+            self.references(rest, frozenset({"WHILE", "UNTIL", "TO", "BY", "UPTHRU", "DOWNTHRU", "REPEAT"}))
+        else:
+            self.references(rest)
+
+
+def pli_shapes(source: bytes) -> list[_Shape]:
+    statements, includes = _pli_statements(source.decode("utf-8", "replace"))
+    reader = _PliReader(statements)
+    for statement in reader.statements:
+        reader.statement(statement)
+    return sorted(includes + reader.shapes, key=lambda x: x.line)

@@ -34,6 +34,7 @@ from gitgalaxy.core import (
     template_holes,
 )
 from gitgalaxy.core.call_resolver import (
+    CONVERSION_CALL_QUALIFIER,
     BARE_CALL_SKIPS_METHODS,
     C_MACRO_NAMED_SHAPE,
     C_STATIC_SHAPE,
@@ -3984,6 +3985,24 @@ _FUNCTION_TYPE_OPEN_RE = re.compile(r"<[ \t]*(?:const[ \t]+)?(?:\w+[ \t]*::[ \t]
 _CONVERSION_OPERATOR_RE = re.compile(
     r"(?<![.>])\boperator[ \t\r\n]+(?:const[ \t\r\n]+)?(?:\w+[ \t\r\n]*::[ \t\r\n]*)*$"
 )
+# #10128: `return String(operator Vector2());` calls the conversion operator. A header never follows these openers
+# (`;{}:>`, a name or a macro precede one), and a conversion takes no arguments. The resolver binds the mark only to
+# an `operator T` unit (`CONVERSION_CALL_QUALIFIER`), never to the class `T` or its constructor.
+_CONVERSION_CALL_OPENER_RE = re.compile(
+    r"(?:(?<![\w$])(?:co_)?return|<<|[(,=?!+\-/|%^])[ \t\r\n]*(?:\w+[ \t]*::[ \t]*)*$"
+)
+_CONVERSION_TEMPLATE_ARGS = r"(?:<[^()<>;{}]{0,80}(?:<[^()<>;{}]{0,80}>[^()<>;{}]{0,80})?>)?"
+_CONVERSION_CALL_ARGS_RE = re.compile(r"[ \t\r\n]*" + _CONVERSION_TEMPLATE_ARGS + r"[ \t\r\n]*\([ \t\r\n]*\)")
+
+
+def _is_conversion_call(safe: str, operator_pos: int, callee_end: int) -> bool:
+    """#10128: whether the `operator T` at `operator_pos` is called (`operator T()` in an expression), not declared."""
+    return bool(
+        _CONVERSION_CALL_OPENER_RE.search(safe, max(0, operator_pos - 128), operator_pos)
+        and _CONVERSION_CALL_ARGS_RE.match(safe, callee_end)
+    )
+
+
 _FUNCTION_TYPE_CLOSE_RE = re.compile(r"[ \t]*(?:const|noexcept|&&?)?[ \t]*>")
 _FUNCTION_TYPE_MAX_SCAN = 400
 
@@ -15591,6 +15610,10 @@ class StructuralExtractor:
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)
+                    if self.primary_lang_id == "cpp":
+                        conversion = _CONVERSION_OPERATOR_RE.search(safe, max(0, m.start(1) - 64), m.start(1))
+                        if conversion and _is_conversion_call(safe, conversion.start(), m.end(1)):
+                            qualifier = CONVERSION_CALL_QUALIFIER
                     if qualifier not in seen:
                         seen.append(qualifier)
             if self.primary_lang_id == "cpp":
@@ -16096,9 +16119,12 @@ class StructuralExtractor:
                         continue
                     if self.primary_lang_id == "cpp" and _is_function_type_arg(safe_block, callee_pos, m.end(1)):
                         continue
-                    if self.primary_lang_id == "cpp" and _CONVERSION_OPERATOR_RE.search(
-                        safe_block, max(0, callee_pos - 64), callee_pos
-                    ):
+                    conversion = (
+                        _CONVERSION_OPERATOR_RE.search(safe_block, max(0, callee_pos - 64), callee_pos)
+                        if self.primary_lang_id == "cpp"
+                        else None
+                    )
+                    if conversion and not _is_conversion_call(safe_block, conversion.start(), m.end(1)):
                         continue
                     if self.primary_lang_id == "cpp":
                         if default_spans is None:
@@ -16200,6 +16226,8 @@ class StructuralExtractor:
                             init_span = _ctor_init_span(safe_block) or (0, 0)
                         if _in_init_list_head(safe_block, init_span, callee_pos):
                             marked = INIT_LIST_QUALIFIER
+                    if conversion:
+                        marked = CONVERSION_CALL_QUALIFIER
                     if marked not in seen:
                         seen.append(marked)
                     if marked == "<expr>" and not is_send:

@@ -307,19 +307,19 @@
   },
   "perl": {
     "families": {
-      "fn:bare-name-call": 9,
-      "fn:engine-attributes-to-another-function": 26,
-      "fn:receiver-qualified-call": 6,
+      "fn:bare-name-call": 7,
+      "fn:engine-attributes-to-another-function": 12,
+      "fn:receiver-qualified-call": 5,
       "fp:not-a-call-in-ts": 207,
-      "fp:outside-ts-function": 23
+      "fp:outside-ts-function": 25
     },
-    "fn": 41,
-    "fp": 230,
+    "fn": 24,
+    "fp": 232,
     "matched_functions": 943,
     "parse_failures": 0,
     "precision_pct": 95.1,
-    "recall_pct": 99.1,
-    "tp": 4485
+    "recall_pct": 99.5,
+    "tp": 4500
   },
   "php": {
     "families": {

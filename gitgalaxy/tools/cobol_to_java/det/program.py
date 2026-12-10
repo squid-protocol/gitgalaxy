@@ -1745,71 +1745,24 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         [f"{c} {f}" for c, f in dict.fromkeys(ctor_repos)]
         + (["DatasetResolver datasets", "CobolFiles files", "MainframeClock clock"] if batch else [])
     )
+    # the PERFORM stack, GO TO bit and Goback live in cobolrt (DetProgram, #8486): a port keeps only the switch that
+    # maps a paragraph number to its method
     dispatcher = [
-        "    /** The active PERFORMs' last paragraphs, outermost first. */",
-        "    private int[] performThru = new int[64];",
-        "    private int performDepth = 0;",
+        "    @Override",
+        f"    protected int paragraphCount() {{ return {n_para}; }}",
         "",
-        "    /** Control reached the end of an outer active PERFORM's range: that PERFORM returns (`depth`). */",
-        "    private static final class PerformExit extends RuntimeException {",
-        "        private static final long serialVersionUID = 1L;",
-        "        final int depth;",
-        "",
-        "        PerformExit(int depth) {",
-        "            super(null, null, false, false);",
-        "            this.depth = depth;",
-        "        }",
-        "    }",
-        "",
-        "    /** PERFORM from THRU thru. When control falls off the end of a paragraph, the innermost active PERFORM",
-        "     *  whose range ends there returns -- this one, or an outer one a GO TO reached the end of, abandoning",
-        "     *  the PERFORMs inside it (GnuCOBOL, as IBM: test_det_programs.py, GOTOOUT). */",
-        "    private void perform(int from, int thru) {",
-        "        int mine = performDepth;",
-        "        if (mine == performThru.length) {",
-        "            performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-        "        }",
-        "        performThru[performDepth++] = thru;",
         *(
             [
-                f"        if (performDepth >= {PERFORM_STACK}) {{",
-                "            throw new PerformDepthExceeded();",
-                "        }",
+                "    {",
+                f"        performLimit = {PERFORM_STACK};  // C20: a PERFORM nested past GnuCOBOL's stack check stops the run",
+                "    }",
+                "",
             ]
             if performs_cyclically(proc)
             else []
         ),
-        "        try {",
-        "            int i = from;",
-        "            while (true) {",
-        "                int next = run(i);",
-        "                boolean jumped = (next & GOTO) != 0;",
-        "                next &= ~GOTO;",
-        "                if (!jumped) {",
-        "                    if (i == thru) {",
-        "                        return;",
-        "                    }",
-        "                    for (int d = mine - 1; d >= 0; d--) {",
-        "                        if (performThru[d] == i) {",
-        "                            throw new PerformExit(d);",
-        "                        }",
-        "                    }",
-        "                }",
-        f"                if (next >= {n_para}) {{",
-        "                    throw new Goback();",
-        "                }",
-        "                i = next;",
-        "            }",
-        "        } catch (PerformExit e) {",
-        "            if (e.depth != mine) {",
-        "                throw e;",
-        "            }",
-        "        } finally {",
-        "            performDepth = mine;",
-        "        }",
-        "    }",
-        "",
-        "    private int run(int i) {",
+        "    @Override",
+        "    protected int run(int i) {",
         "        switch (i) {",
         *[f"            case {i}: return p{i}();" for i in range(n_para)],
         '            default: throw new IllegalStateException("paragraph " + i);',
@@ -1817,18 +1770,6 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "    }",
         "",
     ]
-    if performs_cyclically(proc):  # a named stop, never an end state: the harness judges the events up to it
-        dispatcher[dispatcher.index("    private int run(int i) {") : 0] = [
-            "    /** C20: a PERFORM nested past the depth GnuCOBOL's stack check allows (the run stops there). */",
-            "    private static final class PerformDepthExceeded extends RuntimeException {",
-            "        private static final long serialVersionUID = 1L;",
-            "",
-            "        PerformDepthExceeded() {",
-            '            super("stack overflow, possible PERFORM depth exceeded", null, false, false);',
-            "        }",
-            "    }",
-            "",
-        ]
     out = [
         # a comment only: it declares the file a deterministic port, which GitGalaxy's aperture admits to a scan
         f"{DET_PORT_MARKER} COBOL {prog.name} ({program.name}), translated by rule, statement for statement",
@@ -1851,6 +1792,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         f"import {pkg}.cobolrt.Field;",
         f"import {pkg}.cobolrt.Figurative;",
         f"import {pkg}.cobolrt.Funcs;",
+        f"import {pkg}.cobolrt.DetProgram;",
         f"import {pkg}.cobolrt.Hole;",
         f"import {pkg}.cobolrt.Storage;",
         f"import {pkg}.entity.vsam.CobolRecords;",
@@ -1883,10 +1825,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         *[f" * Inferred: {x}." for x in inferred],
         " */",
         "@Service",
-        f"public class {service} {{",
+        f"public class {service} extends DetProgram {{",
         "",
         "    private static final Charset CS = Cobol.recordCharset(CobolRecords.charset());",
-        "    private static final int GOTO = 1 << 20;",
         *consts,
         "",
         # (a string constant holds at most 65535 bytes: a large image is joined from pieces at class load; the
@@ -1957,7 +1898,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "     *  initial storage; RETURN-CODE. */",
         "    public int runProgram() {",
         "        initialState();",
-        *([] if structured else ["        performDepth = 0;"]),
+        *([] if structured else ["        resetPerform();"]),
         "        try {",
         f"            {'runAll()' if structured else f'perform(0, {n_para - 1})'};",
         "        } catch (Goback g) {",
@@ -1968,15 +1909,6 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "",
         *call_entry,
         *cics_entry,
-        "",
-        "    /** GOBACK / STOP RUN. */",
-        "    private static final class Goback extends RuntimeException {",
-        "        private static final long serialVersionUID = 1L;",
-        "",
-        "        Goback() {",
-        "            super(null, null, false, false);",
-        "        }",
-        "    }",
         "",
         *(
             [
@@ -2078,8 +2010,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         1,
     )
     java = java.replace(
-        "    private static final int GOTO = 1 << 20;\n",
-        f'    public static final String COBOLRT_VERSION = "0.1.0";\n    private static final int GOTO = 1 << 20;\n{profile_const}',
+        "    private static final Charset CS = Cobol.recordCharset(CobolRecords.charset());\n",
+        f'    private static final Charset CS = Cobol.recordCharset(CobolRecords.charset());\n    public static final String COBOLRT_VERSION = "0.1.0";\n{profile_const}',
         1,
     )
     java = with_trunc(java, tmode, pfd, extend, gen.zos_comp5)

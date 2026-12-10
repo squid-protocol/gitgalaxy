@@ -34,10 +34,10 @@ from gitgalaxy.core import (
     template_holes,
 )
 from gitgalaxy.core.call_resolver import (
-    CONVERSION_CALL_QUALIFIER,
     BARE_CALL_SKIPS_METHODS,
     C_MACRO_NAMED_SHAPE,
     C_STATIC_SHAPE,
+    CONVERSION_CALL_QUALIFIER,
     EXTENSION_SHAPE,
     INIT_LIST_QUALIFIER,
     SINGLETON_NEW_SHAPE,

@@ -12,15 +12,15 @@ These files are derived output, published on the `generated` branch and not comm
 
 | estate | programs | L0 | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|---|---|
-| [aws-mainframe-modernization-carddemo](aws-mainframe-modernization-carddemo/report.md) | 44 | 2 | 0 | 0 | 0 | 36 (5 stale) | 6 |
+| [aws-mainframe-modernization-carddemo](aws-mainframe-modernization-carddemo/report.md) | 44 | 2 | 0 | 0 | 0 | 36 | 6 |
 | [cics-async-api-credit-card-application-example](cics-async-api-credit-card-application-example/report.md) | 10 | 0 | 0 | 0 | 0 | 7 | 3 |
-| [cics-banking-sample-application-cbsa](cics-banking-sample-application-cbsa/report.md) | 31 | 0 | 0 | 0 | 0 | 27 (17 stale) | 4 (3 stale) |
+| [cics-banking-sample-application-cbsa](cics-banking-sample-application-cbsa/report.md) | 31 | 0 | 0 | 0 | 0 | 27 | 4 |
 | [cics-crucible](cics-crucible/report.md) | 139 | 3 | 51 | 0 | 0 | 85 | 0 |
-| [cics-genapp](cics-genapp/report.md) | 31 | 0 | 0 | 0 | 0 | 31 (20 stale) | 0 |
-| [dbb-mortgage-application](dbb-mortgage-application/report.md) | 6 | 1 | 0 | 0 | 0 | 5 (1 stale) | 0 |
-| [example-health-apis](example-health-apis/report.md) | 29 | 1 | 0 | 1 (1 stale) | 2 (2 stale) | 25 (23 stale) | 0 |
+| [cics-genapp](cics-genapp/report.md) | 31 | 0 | 0 | 0 | 0 | 31 | 0 |
+| [dbb-mortgage-application](dbb-mortgage-application/report.md) | 6 | 1 | 0 | 0 | 0 | 5 | 0 |
+| [example-health-apis](example-health-apis/report.md) | 29 | 1 | 0 | 1 | 2 | 25 | 0 |
 | [zecs](zecs/report.md) | 7 | 0 | 0 | 0 | 0 | 7 | 0 |
-| total | 297 | 7 | 51 | 1 (1 stale) | 2 (2 stale) | 223 (66 stale) | 13 (3 stale) |
+| total | 297 | 7 | 51 | 1 | 2 | 223 | 13 |
 
 ## Non-burned estates
 

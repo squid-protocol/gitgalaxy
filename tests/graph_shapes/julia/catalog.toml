@@ -9,7 +9,7 @@ kind = "import"
 title = "include a file in the same directory"
 shape = "import:include"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl -> util.jl"]
 observed = []
 [case.files]
@@ -26,7 +26,7 @@ kind = "import"
 title = "include a file in a subdirectory"
 shape = "import:include"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["src/app.jl -> src/lib/util.jl"]
 observed = []
 [case.files]
@@ -43,7 +43,7 @@ kind = "import"
 title = "include through the parent directory"
 shape = "import:include"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["test/runtests.jl -> src/util.jl"]
 observed = []
 [case.files]
@@ -60,7 +60,7 @@ kind = "import"
 title = "include a joinpath of the source directory"
 shape = "import:include+joinpath"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl -> lib/util.jl"]
 observed = []
 [case.files]
@@ -77,7 +77,7 @@ kind = "import"
 title = "include inside a module body"
 shape = "import:include+in-module"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl -> util.jl"]
 observed = []
 [case.files]
@@ -96,7 +96,7 @@ kind = "import"
 title = "include into a named module"
 shape = "import:include+two-arguments"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl -> util.jl"]
 observed = []
 [case.files]
@@ -113,7 +113,7 @@ kind = "import"
 title = "Base.include into a module"
 shape = "import:include+qualified+two-arguments"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl -> util.jl"]
 observed = []
 [case.files]
@@ -181,7 +181,7 @@ kind = "import"
 title = "using two modules in one statement"
 shape = "import:using+list"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl -> Alpha.jl", "app.jl -> Beta.jl"]
 observed = ["app.jl -> Alpha.jl"]
 [case.files]
@@ -330,7 +330,7 @@ kind = "call"
 title = "call a function of the same file"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl:main -> app.jl:helper"]
 observed = []
 [case.files]
@@ -348,7 +348,7 @@ kind = "call"
 title = "call a function of an included file"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl:main -> util.jl:helper"]
 observed = []
 [case.files]
@@ -369,7 +369,7 @@ kind = "call"
 title = "call from a short-form definition"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl:main -> app.jl:helper"]
 observed = []
 [case.files]
@@ -385,7 +385,7 @@ kind = "call"
 title = "module-qualified call"
 shape = "call:qualified"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl:main -> util.jl:helper"]
 observed = []
 [case.files]
@@ -408,7 +408,7 @@ kind = "call"
 title = "broadcast call"
 shape = "call:name+broadcast"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl:main -> app.jl:helper"]
 observed = []
 [case.files]
@@ -426,7 +426,7 @@ kind = "call"
 title = "call with a do block"
 shape = "call:name+do-block+multiline"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl:main -> app.jl:apply_to"]
 observed = []
 [case.files]
@@ -446,7 +446,7 @@ kind = "call"
 title = "macro call"
 shape = "call:macro"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl:main -> app.jl:twice"]
 observed = []
 [case.files]
@@ -466,7 +466,7 @@ kind = "call"
 title = "pipe into a function"
 shape = "call:pipe"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl:main -> app.jl:helper"]
 observed = []
 [case.files]
@@ -484,7 +484,7 @@ kind = "call"
 title = "call in a string interpolation"
 shape = "call:name+in-string"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl:main -> app.jl:helper"]
 observed = []
 [case.files]
@@ -502,7 +502,7 @@ kind = "call"
 title = "call in a comprehension"
 shape = "call:name+in-comprehension"
 status = "gap"
-issue = 10127
+issue = 10703
 expect = ["app.jl:main -> app.jl:helper"]
 observed = []
 [case.files]

@@ -112,7 +112,7 @@ kind = "call"
 title = "call through super"
 shape = "call:super+in-method"
 status = "gap"
-issue = 10127
+issue = 10707
 expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
 observed = []
 [case.files]
@@ -157,7 +157,7 @@ kind = "call"
 title = "call of a method with a trailing closure"
 shape = "call:name+in-method+trailing-closure"
 status = "gap"
-issue = 10127
+issue = 10709
 expect = ["Sources/Main.swift:go -> Sources/Main.swift:helper"]
 observed = []
 [case.files]

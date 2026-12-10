@@ -77,6 +77,7 @@ LANG_CODES = {
     "hcl": "HCL",
     "nim": "NIM",
     "crystal": "CR",
+    "cobol": "COBOL",
 }
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")

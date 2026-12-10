@@ -232,7 +232,7 @@ kind = "call"
 title = "local call"
 shape = "call:local"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:run -> app.erl:help"]
 observed = []
 [case.files]
@@ -248,7 +248,7 @@ kind = "call"
 title = "remote call"
 shape = "call:remote"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:run -> lib.erl:help"]
 observed = []
 [case.files]
@@ -268,7 +268,7 @@ kind = "call"
 title = "call through ?MODULE"
 shape = "call:self-module"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:run -> app.erl:help"]
 observed = []
 [case.files]
@@ -284,7 +284,7 @@ kind = "call"
 title = "call of an imported function"
 shape = "call:local"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:run -> lib.erl:help"]
 observed = []
 [case.files]
@@ -336,7 +336,7 @@ kind = "call"
 title = "macro that expands to a call"
 shape = "call:macro"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:run -> lib.erl:help"]
 observed = []
 [case.files]
@@ -357,7 +357,7 @@ kind = "call"
 title = "local fun reference"
 shape = "call:fun-ref"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:run -> app.erl:help"]
 observed = []
 [case.files]
@@ -373,7 +373,7 @@ kind = "call"
 title = "external fun reference"
 shape = "call:external-fun-ref"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:run -> lib.erl:help"]
 observed = []
 [case.files]
@@ -393,7 +393,7 @@ kind = "call"
 title = "apply with a module, function and arguments"
 shape = "call:apply"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:run -> lib.erl:help"]
 observed = []
 [case.files]
@@ -413,7 +413,7 @@ kind = "call"
 title = "spawn with a module, function and arguments"
 shape = "call:spawn-mfa"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:run -> app.erl:help"]
 observed = []
 [case.files]
@@ -429,7 +429,7 @@ kind = "call"
 title = "call inside an anonymous fun"
 shape = "call:local+in-fun"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:run -> app.erl:help"]
 observed = []
 [case.files]
@@ -445,7 +445,7 @@ kind = "call"
 title = "call in a list comprehension"
 shape = "call:remote+in-comprehension"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:run -> lib.erl:help"]
 observed = []
 [case.files]
@@ -465,7 +465,7 @@ kind = "call"
 title = "call as a record field default"
 shape = "call:remote+in-record-default"
 status = "gap"
-issue = 10127
+issue = 10701
 expect = ["app.erl:<module> -> lib.erl:help"]
 observed = []
 [case.files]

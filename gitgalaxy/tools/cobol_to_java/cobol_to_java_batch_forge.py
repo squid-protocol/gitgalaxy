@@ -827,10 +827,9 @@ class BatchForge:
             return None
         if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
             return None
-        for d in st.dds:
-            if str(d.get("dd") or "").startswith("SYSREC") and d.get("kind") != "DUMMY":
-                if not d.get("dsn") or d.get("status") == "MOD":
-                    return None
+        records = [d for d in st.dds if str(d.get("dd") or "").startswith("SYSREC") and d.get("kind") != "DUMMY"]
+        if any(not d.get("dsn") or d.get("status") == "MOD" for d in records):
+            return None
         try:
             dsntiaul.check(st.parm, decks[0], {d["dd"]: d.get("kind") == "DUMMY" for d in st.dds if d.get("dd")})
         except dfsort.Refused:

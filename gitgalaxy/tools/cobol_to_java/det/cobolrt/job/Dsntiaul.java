@@ -60,6 +60,7 @@ public final class Dsntiaul {
     }
 
     /** SYSIN's statements: columns 1-72 of each record, split on a {@code ;} outside quotes. */
+    // [rule RT-DSNT-SYSIN]
     static List<String> statements(String sysin) {
         List<String> out = new ArrayList<>();
         StringBuilder cur = new StringBuilder();
@@ -175,6 +176,7 @@ public final class Dsntiaul {
      * Run the step. {@code dds} maps each DD name of the step to whether it is DUMMY; the result holds the data sets
      * written. A SELECT the database rejects is its SQLException.
      */
+    // [rule RT-DSNT-RECORD]
     public static Map<String, Unload> run(String parms, String sysin, Connection db, Map<String, Boolean> dds)
             throws SQLException {
         if (!"SQL".equals(parms)) {

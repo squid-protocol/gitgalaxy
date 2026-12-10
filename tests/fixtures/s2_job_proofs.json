@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "2139cf12d",
+  "commit": "200cfd3b6",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -29,7 +29,6 @@
         "TCATBALF",
         "TRANBKP",
         "TRANCATG",
-        "TRANEXTR",
         "TRANFILE",
         "TRANREPT",
         "TRANTYPE",
@@ -65,7 +64,6 @@
         "carddemo-job-sorttest",
         "carddemo-job-tcatbalf",
         "carddemo-job-trancatg",
-        "carddemo-job-tranextr",
         "carddemo-job-tranfile",
         "carddemo-job-tranrept",
         "carddemo-job-trantype",
@@ -627,12 +625,13 @@
         "TRANEXTR"
       ],
       "steps": 1,
-      "steps_passed": 1,
-      "verdict": "PROVEN",
-      "passed": true,
-      "proven_jobs": [
+      "steps_passed": 0,
+      "verdict": "ASSUMED",
+      "passed": false,
+      "assumed_jobs": [
         "TRANEXTR"
       ],
+      "proven_jobs": [],
       "failed_jobs": [],
       "not_reached": [],
       "stopped": []

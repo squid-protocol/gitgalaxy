@@ -126,6 +126,55 @@
     "call:other+multiline": [654, 35, "bare-name-call"]
    }
   },
+  "cobol": {
+   "crashed": 0,
+   "errors": 0,
+   "files": 6007,
+   "repos": 33,
+   "skipped_large": 0,
+   "skipped_slow": 0,
+   "shapes": {
+    "call:perform": [96019, 30, "other-call-shape"],
+    "call:go-to": [48218, 14, "other-call-shape"],
+    "call:perform+times": [11380, 4, "other-call-shape"],
+    "call:perform+thru": [6032, 8, "other-call-shape"],
+    "call:call+literal+using": [3239, 20, "other-call-shape"],
+    "import:copy": [1977, 18, "bare-name"],
+    "import:copy+replacing": [1371, 11, "bare-name"],
+    "call:cics-link+identifier": [305, 8, "other-call-shape"],
+    "call:cics-link+literal": [283, 6, "other-call-shape"],
+    "call:call+literal": [254, 9, "other-call-shape"],
+    "call:perform+until": [251, 15, "other-call-shape"],
+    "call:perform+varying": [243, 8, "other-call-shape"],
+    "call:call+identifier+using": [203, 14, "other-call-shape"],
+    "import:include": [149, 11, "bare-name"],
+    "call:perform+thru+times": [116, 3, "other-call-shape"],
+    "import:copy+literal": [95, 7, "dotted-module"],
+    "call:cics-xctl+identifier": [89, 5, "callee-not-written"],
+    "call:sort-procedure+output": [77, 5, "other-call-shape"],
+    "call:perform+thru+varying": [73, 4, "other-call-shape"],
+    "call:go-to+depending": [70, 4, "other-call-shape"],
+    "call:sort-procedure+input": [70, 5, "other-call-shape"],
+    "call:call+identifier": [60, 5, "other-call-shape"],
+    "call:call+literal+on-exception+using": [48, 5, "other-call-shape"],
+    "call:go-to+qualified": [42, 2, "other-call-shape"],
+    "call:perform+thru+until": [42, 7, "other-call-shape"],
+    "call:go-to+without-to": [36, 2, "other-call-shape"],
+    "call:call+identifier+on-exception+using": [25, 3, "other-call-shape"],
+    "import:copy+literal+replacing": [22, 2, "dotted-module"],
+    "call:sort-procedure+output+thru": [20, 3, "other-call-shape"],
+    "call:sort-procedure+input+thru": [12, 2, "other-call-shape"],
+    "call:call+literal+on-exception": [11, 1, "other-call-shape"],
+    "import:copy+suppress": [11, 1, "bare-name"],
+    "call:perform+qualified": [9, 2, "other-call-shape"],
+    "call:cics-xctl+literal": [6, 3, "callee-not-written"],
+    "import:copy+library": [6, 2, "bare-name"],
+    "call:go-to+depending+without-to": [3, 2, "other-call-shape"],
+    "call:perform+qualified+thru": [2, 1, "other-call-shape"],
+    "call:call+identifier+on-exception": [1, 1, "other-call-shape"],
+    "call:go-to+qualified+without-to": [1, 1, "other-call-shape"]
+   }
+  },
   "cpp": {
    "crashed": 0,
    "errors": 0,
@@ -1749,6 +1798,27 @@
     "call:selector+type-args": [1, 1, "bare-name-call"],
     "call:super+in-method+type-args": [1, 1, "bare-name-call"],
     "call:this": [1, 1, "self-receiver-call"]
+   }
+  },
+  "jcl": {
+   "crashed": 0,
+   "errors": 0,
+   "files": 2702,
+   "repos": 23,
+   "skipped_large": 0,
+   "skipped_slow": 0,
+   "shapes": {
+    "call:exec-pgm": [2864, 23, "job-step"],
+    "call:exec-proc": [482, 17, "job-step"],
+    "import:include": [246, 3, "job-include"],
+    "import:jcllib": [232, 9, "job-include"],
+    "call:tso-run": [101, 7, "job-step"],
+    "call:exec-pgm+in-proc": [90, 9, "job-step"],
+    "call:exec-pgm+in-proc+symbolic": [4, 2, "job-step"],
+    "call:exec-pgm+backref+in-proc": [3, 2, "job-step"],
+    "call:exec-pgm+symbolic": [2, 1, "job-step"],
+    "call:exec-proc+in-proc": [2, 2, "job-step"],
+    "call:exec-pgm+backref": [1, 1, "job-step"]
    }
   },
   "julia": {

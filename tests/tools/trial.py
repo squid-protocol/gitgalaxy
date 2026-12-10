@@ -14,6 +14,7 @@ one-shot measurement at a named, frozen system.
     python tests/tools/trial.py preview <estate-id> --estate-path P --work W [--json F]   # rehearsal, no ledger
     python tests/tools/trial.py sync  <trial-id> --project W/java_h2     # (alias: attempt) import port_log.jsonl
     python tests/tools/trial.py record <trial-id> --summary run_summary.json --run B --fix PROG=cause:SHA --at ISO  # #8322
+    python tests/tools/trial.py record <trial-id> --summary run_summary_<leg>_<n>.json --leg L --sample N --at ISO  # #10651: book a registered leg sample
     python tests/tools/trial.py close <trial-id> [--cause PROG=cause ...] [--withdrawn REASON]
     python tests/tools/trial.py preview <estate-id> ... --page F         # also write the estate's page (#4493)
     python tests/tools/trial.py verify <trial-id> [--no-oracle]          # re-check the frozen system, read-only (#8322)
@@ -225,6 +226,72 @@ def validate_legs(t: dict[str, Any]) -> list[str]:
                 isinstance(v, list) and len(v) == 2 and all(isinstance(x, int) for x in v) and 0 <= v[0] <= v[1] <= over
             ):
                 errors.append(f"leg forecast {name} is [low, high] programs with 0 <= low <= high <= {over}")
+    return errors
+
+
+_LEG_STATES = ("proven", "not-proven", "not-judged", "flagged", "no-port", "unknown-oracle")
+
+
+def book_leg_run(t: dict[str, Any], leg: str, sample: int, run: dict[str, Any], at: str) -> bool:
+    """#10651: book one registered leg's sample (a `run --leg` summary's measuring run) under `leg_results`, beside
+    and never inside the programs' attempts (those are the det port's). Attempt 1 is the measurement: nothing is
+    fixed or retried, and a booked sample is never rewritten. Pure; True if it changed the trial."""
+    if t.get("closed"):
+        raise SystemExit(f"{t['id']} is closed")
+    registered_leg(t, leg, sample)
+    if sorted(run["programs"]) != sorted(t["programs"]):
+        raise SystemExit(f"the run and the trial disagree on the eligible programs: "
+                         f"{sorted(set(run['programs']) ^ set(t['programs']))}")  # fmt: skip
+    keep = ("state", "oracle", "cause", "reason", "scope", "holes")
+    booked = {"at": at, "counts": dict(run["counts"]),
+              "programs": {k: {f: r[f] for f in keep if f in r} for k, r in sorted(run["programs"].items())}}  # fmt: skip
+    slot = t.setdefault("leg_results", {}).setdefault(leg, {})
+    old = slot.get(str(sample))
+    if old is not None and {**old, "at": at} != booked:
+        raise SystemExit(f"{t['id']} {leg} sample {sample}: a booked sample is never rewritten")
+    slot[str(sample)] = old or booked
+    return old is None
+
+
+def leg_results_rows(t: dict[str, Any]) -> list[str]:
+    """The legs side by side, one row per leg and sample, and the spread of proven across a leg's samples.
+    not-judged and no-port are columns of their own, never folded into not-proven. Pure."""
+    over = len(t["eligible"])
+    rows = ["## Results per leg and sample (attempt 1 of each program)", "",
+            "| leg | sample | proven | not-proven | not-judged | no-port | other |", "|---|---|---|---|---|---|---|"]  # fmt: skip
+    for leg in t["system"]["legs"]:
+        samples = (t.get("leg_results") or {}).get(leg, {})
+        for n in sorted(samples, key=int):
+            c = samples[n]["counts"]
+            other = sum(c.get(k, 0) for k in ("flagged", "unknown-oracle"))
+            rows.append(f"| {leg} | {n} | {c['proven']} of {over} | {c['not-proven']} | {c['not-judged']} | "
+                        f"{c['no-port']} | {other} |")  # fmt: skip
+        if samples:
+            p = [samples[n]["counts"]["proven"] for n in samples]
+            rows.append(f"| **{leg}** | spread over {len(p)} of {t['system']['legs'][leg]['samples']} | "
+                        f"{min(p)}-{max(p)} of {over} | | | | |")  # fmt: skip
+    return [*rows, ""]
+
+
+def _validate_leg_results(t: dict[str, Any]) -> list[str]:
+    res = t.get("leg_results")
+    if res is None:
+        return []
+    legs = t.get("system", {}).get("legs") or {}
+    if not isinstance(res, dict):
+        return ["leg_results is an object of leg -> sample -> booked run"]
+    errors: list[str] = []
+    for leg, samples in res.items():
+        if leg not in legs or not isinstance(samples, dict):
+            errors.append(f"leg_results: {leg} is not a registered leg")
+            continue
+        for n, r in samples.items():
+            if not (n.isdigit() and 1 <= int(n) <= legs[leg]["samples"]):
+                errors.append(f"leg_results {leg}: sample {n} is not one of the {legs[leg]['samples']} registered")
+            elif sorted(r.get("programs", {})) != sorted(t.get("eligible", [])):
+                errors.append(f"leg_results {leg} sample {n}: must hold exactly the eligible programs")
+            elif any(p.get("state") not in _LEG_STATES for p in r["programs"].values()):
+                errors.append(f"leg_results {leg} sample {n}: every state is one of {_LEG_STATES}")
     return errors
 
 
@@ -634,7 +701,7 @@ _SYSTEM_KEYS = ("engine_commit", "engine_version", "porting_rules_hash", "ticket
 
 
 def _validate_trial(ledger: dict[str, Any], t: dict[str, Any]) -> list[str]:
-    errors = _validate_harness(t) + validate_legs(t)
+    errors = _validate_harness(t) + validate_legs(t) + _validate_leg_results(t)
     estate = _estate(ledger, t.get("estate", ""))
     if estate is None:
         errors.append(f"unknown estate {t.get('estate')}")
@@ -1057,6 +1124,18 @@ def cmd_record(opts: argparse.Namespace) -> int:
                           check=False).returncode != 0 or full == frozen:  # fmt: skip
             raise SystemExit(f"{prog}: fix {sha} is not a commit after the frozen engine")
         fixes[prog] = (cause, full)
+    if opts.leg:  # #10651: a registered leg's sample, booked beside the attempts and never as one
+        if fixes or summary_doc.get("leg") != opts.leg or summary_doc.get("sample") != opts.sample:
+            raise SystemExit(f"--leg {opts.leg} --sample {opts.sample} books a `run --leg` summary of that leg and "
+                             "sample, with no --fix (a leg's attempt 1 is the measurement)")  # fmt: skip
+        book_leg_run(trial, opts.leg, opts.sample, summary_doc["runs"][opts.run], opts.at)
+        problems = validate(ledger)
+        if problems:
+            raise SystemExit("the ledger would be invalid:\n  " + "\n  ".join(problems))
+        save(ledger, opts.ledger)
+        refresh_outputs(ledger, opts.ledger)
+        print(f"  booked {opts.leg} sample {opts.sample}: {trial['leg_results'][opts.leg][str(opts.sample)]['counts']}")
+        return 0
     changed = record_run(trial, summary_doc["runs"][opts.run], fixes, opts.at)
     problems = validate(ledger)
     if problems:
@@ -1335,6 +1414,8 @@ def trial_page(
                     *[f"| {n} | {v['translator']} | {v['prompt'] or '-'} | {v['model_version'] or '-'} | "
                       f"{v['max_tokens'] or '-'} | {v['samples']} | {'yes' if v['streams'] else 'no'} | "
                       f"{fl[n][0]}-{fl[n][1]} of {trial['forecast']['over']} |" for n, v in legs.items()], ""]  # fmt: skip
+        if trial.get("leg_results"):
+            out[i + 2 + len(legs) + 2 : i + 2 + len(legs) + 2] = leg_results_rows(trial)
     out += [
         f"- {st}: {counts.get(st, 0)}" for st in ("proven", "differs", "couldn't run", "not attempted", "withdrawn")
     ]
@@ -2127,6 +2208,8 @@ def main(argv: list[str] | None = None) -> int:
         "--fix", action="append", help="PROGRAM=cause:SHA, the commit that fixed a program run B did not prove"
     )
     rc.add_argument("--at", required=True, help="when the run was made (ISO 8601)")
+    rc.add_argument("--leg", choices=sorted(LEGS), help="book a registered leg's `run --leg` summary (#10651)")
+    rc.add_argument("--sample", type=int, default=1, help="which registered sample of --leg")
     cl = sub.add_parser("close", help="end a trial: a program not proven gets its cause")
     cl.add_argument("trial")
     cl.add_argument("--cause", action="append", help=f"PROGRAM=cause ({'|'.join(CAUSES)})")

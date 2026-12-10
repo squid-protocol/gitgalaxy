@@ -174,7 +174,7 @@ Known gaps by uses:
 |---|---:|---:|---|---|
 | `call:call+literal` | 254 | 9 | Partly supported | CALL-COBOL-001, CALL-COBOL-030, CALL-COBOL-031 |
 
-Catalog shapes not seen in the mined sources: 1.
+Catalog shapes not seen in the mined sources: 3.
 
 ## cpp
 

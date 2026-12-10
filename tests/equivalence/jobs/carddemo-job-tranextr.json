@@ -1,0 +1,29 @@
+{
+  "name": "carddemo-job-tranextr",
+  "kind": "job",
+  "job": "TRANEXTR",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "notes": [
+    "CardDemo TRANEXTR (STEP10-STEP50): back up both transaction-type files, delete them, unload both Db2 tables with DSNTIAUL.",
+    "The tables are the estate's DDL and load members on a real Db2 LUW; the shipped .PS files are the datasets the job starts with.",
+    "ASSUMED: the DSNTIAUL record bytes (register F7). GDG (+1) is taken as the first generation of an empty group.",
+    "IEBGENER and IEFBR14 are the harness's models and have no Java side."
+  ],
+  "steps": [
+    {
+      "case": "tranextr",
+      "dsntiaul": {
+        "jcl": "@corpus/app/app-transaction-type-db2/jcl/TRANEXTR.jcl",
+        "db2": {
+          "ddl": ["app/app-transaction-type-db2/ddl/TRNTYPE.ddl", "app/app-transaction-type-db2/ddl/TRNTYCAT.ddl"],
+          "seed": ["app/app-transaction-type-db2/ctl/DB2LTTYP.ctl", "app/app-transaction-type-db2/ctl/DB2LTCAT.ctl"],
+          "tables": ["CARDDEMO.TRANSACTION_TYPE", "CARDDEMO.TRANSACTION_TYPE_CATEGORY"]
+        },
+        "sources": {
+          "AWS.M2.CARDDEMO.TRANTYPE.PS": {"file": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.TRANTYPE.PS", "reclen": 60},
+          "AWS.M2.CARDDEMO.TRANCATG.PS": {"file": "@corpus/app/data/EBCDIC/AWS.M2.CARDDEMO.TRANCATG.PS", "reclen": 60}
+        }
+      }
+    }
+  ]
+}

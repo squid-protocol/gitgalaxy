@@ -82,7 +82,6 @@ from gitgalaxy.core.spatial_correlation import (
 from gitgalaxy.core.spatial_correlation import (
     correlate_signals as _correlate_signals_impl,
 )
-from gitgalaxy.core.template_holes import import_view
 from gitgalaxy.core.ts_call_spellings import read_typed_calls
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import (
@@ -6948,11 +6947,17 @@ class StructuralExtractor:
             )
             # #9200: only julia / nim need their own quote rule here (`a'`, `5'i32`)
             quote_lang = self.primary_lang_id if self.primary_lang_id in ("julia", "nim") else None
-            class_safe_stream = (
-                self._build_indentation_safe_stream(code_stream, quote_lang)
-                if use_indentation_scoping
-                else self._build_brace_safe_stream(code_stream, self.primary_lang_id)
-            )
+            if self.primary_lang_id in ("ruby", "crystal"):
+                # #10123: heredoc, multi-line string, `%` and regex text declares no class, mixin or method, and
+                # a line of it at column 0 closes no body
+                class_safe_stream = literal_shields.shield_literals(code_stream, self.primary_lang_id)
+                class_matches = [m for m in class_matches if self._starts_in_code(m, class_safe_stream, code_stream)]
+            else:
+                class_safe_stream = (
+                    self._build_indentation_safe_stream(code_stream, quote_lang)
+                    if use_indentation_scoping
+                    else self._build_brace_safe_stream(code_stream, self.primary_lang_id)
+                )
 
             # #PERF: the class loop below converts raw string indices to line
             # numbers. `code_stream.count("\n", 0, idx)` is O(len(code_stream))
@@ -6973,9 +6978,6 @@ class StructuralExtractor:
             column0 = (
                 _ruby_column0_mixins(class_safe_stream) if self.primary_lang_id in ("ruby", "crystal") else []
             )  # #10123
-            if column0:  # a heredoc or `%` literal line is text, not a statement
-                _, in_literal = import_view(code_stream, self.primary_lang_id)
-                column0 = [s for s in column0 if not in_literal(s[0])]
 
             class_body_spans: dict[int, tuple[int, int]] = {}
             define_spans = _c_directive_spans(code_stream) if self.primary_lang_id in ("c", "cpp") else []
@@ -7258,7 +7260,7 @@ class StructuralExtractor:
                                 func.get("calls_out_arities", {}).pop(callee, None)
 
             if self.primary_lang_id in ("ruby", "crystal"):
-                _ruby_qualified_names(classes, class_body_spans, code_stream)
+                _ruby_qualified_names(classes, class_body_spans, class_safe_stream)
                 _ruby_singleton_scopes(classes, class_methods_by_id)
 
             for cls in classes:

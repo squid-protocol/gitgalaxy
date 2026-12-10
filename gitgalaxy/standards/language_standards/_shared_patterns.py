@@ -432,9 +432,11 @@ CALLS_OUT_DART = re.compile(
 #     and not a modifier (`value if cond`) -- no `?` suffix there, so a ternary
 #     `ready ? a : b` is not a call;
 #   - #3641 (CALL-RB-045 / 060): is a bare name given only a block (`run do`,
-#     `wrap { }`), which a local variable cannot take. Statement position only:
-#     before `{` that is a line start or `; { = ( | &` (so `-> x {`, `%w{`,
-#     `\u{` and `of {` are out, as are the macros `{%` / `{{`); before `do` a
+#     `wrap { }`), which a local variable cannot take. Statement or argument
+#     position only: before `{` that is a line start, `; { = ( | & , [ << =>`,
+#     or a word, `?` or `:` followed by a blank (`puts wrap { }`, #10123: braces
+#     bind to the nearest name) -- so `-> x {`, `%w{`, `\u{` and `of {` are out,
+#     as are the macros `{%` / `{{`; before `do` a
 #     line start, `;`, `{` or an assignment `=` (so `while x do` is out). `loop`,
 #     `previous_def` and `sig` are not counted this way.
 # A bare word with no dot, paren, argument or block (`foo`) is never matched: without
@@ -487,7 +489,9 @@ CALLS_OUT_RUBY = re.compile(
     # #10123: a bare `new` (no parens, no arguments): in a singleton method it constructs the class
     r"|(?<![@$.:|" + ID_CONTINUE + r"])(?=new(?![" + ID_CONTINUE + r"?!:=]|[ \t]*=(?![=~>])))"
     # #3641: a bare name given only a block
-    r"|(?:^|(?<=[;{=(|&]))[ \t]*(?!"
+    r"|(?:^|(?<=[;{=(|&,\[])|(?<=<<)|(?<==>)|(?<=["
+    + ID_CONTINUE
+    + r"?!:])(?=[ \t]))[ \t]*(?!"
     + _RUBY_KEYWORD
     + r")"
     + _RUBY_NOT_A_BLOCK_CALL
@@ -543,6 +547,20 @@ def ruby_blank_loop_do(text: str) -> str:
     return _RUBY_LOOP_HEAD_DO.sub(lambda m: m.group(1) + "  ", text)
 
 
+# #10123: a paren-less stabby lambda's last parameter sits before its body's `{` (`-> a, b {`) and is no call.
+_RUBY_LAMBDA_PARAM = (
+    rf"[*&]{{0,2}}{_RUBY_ATTR}(?::|[ \t]*=)?[^,{{}}()\n;]{{0,60}},[ \t]*"  # one earlier parameter, with any default
+)
+_RUBY_LAMBDA_LAST = re.compile(
+    rf"(->[ \t]*(?![({{ \t])(?:{_RUBY_LAMBDA_PARAM}){{0,20}}[*&]{{0,2}})({_RUBY_ATTR})(?=[ \t]*\{{)"
+)
+
+
+def ruby_blank_lambda_params(text: str) -> str:
+    """Same-length blanking of the parameter a paren-less `->` puts right before its `{`."""
+    return _RUBY_LAMBDA_LAST.sub(lambda m: m.group(1) + " " * len(m.group(2)), text)
+
+
 def ruby_open_writers(text: str) -> str:
     """Ruby's `_calls_out_rewrite` (#10123): mark attribute writes so CALLS_OUT_RUBY reads `name=`, and blank a
     `define_method` unit's own head.
@@ -558,7 +576,7 @@ def ruby_open_writers(text: str) -> str:
         return f".{m.group(1)}=\x01{m.group(2)}"
 
     text = _RUBY_DEFINE_METHOD_SELF.sub("", text)
-    text = ruby_blank_loop_do(text)
+    text = ruby_blank_lambda_params(ruby_blank_loop_do(text))
     text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]};{m[1]}{m[2]}{m[3]}=\x01", text)
     return _RUBY_PLAIN_WRITE.sub(plain, text)
 

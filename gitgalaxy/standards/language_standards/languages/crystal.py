@@ -18,6 +18,7 @@ from .._shared_patterns import (
     GLOBAL_FRAGILE_DEBT,
     GLOBAL_PLANNED_DEBT,
     commented_keyword_statement,
+    ruby_blank_lambda_params,
     ruby_blank_loop_do,
 )
 
@@ -46,7 +47,8 @@ def crystal_blank_generic_args(text: str) -> str:
     """Crystal's `_calls_out_rewrite` (#10123): same-length blanking of a generic receiver's `(...)` type arguments, the
     name moved to the end so it still touches the `.` or `::` after it."""
     text = _GENERIC_RECEIVER.sub(lambda m: " " * (len(m.group(0)) - len(m.group(1))) + m.group(1), text)
-    return ruby_blank_loop_do(text)  # #10123: `while a && b do`, the header's own `do`
+    # #10123: `while a && b do`, the header's own `do`; `-> a, b {`, a lambda's parameter
+    return ruby_blank_lambda_params(ruby_blank_loop_do(text))
 
 
 # A method name: an identifier with an optional `=` / `?` / `!`, or an operator method (`def [](i)`, `def <=>(o)`).

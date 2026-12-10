@@ -699,3 +699,25 @@ expect = ["app.cr:main -> helpers.cr:wrap"]
 [case.files]
 "app.cr" = "require \"./helpers\"\n\ndef main(xs)\n  xs.each do |x| wrap do\n    x\n  end\n  end\nend\n"
 "helpers.cr" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-CR-030"
+kind = "call"
+title = "brace block on a command's argument"
+shape = "call:name+no-parens"
+status = "supported"
+expect = ["app.cr:main -> helpers.cr:wrap"]
+[case.files]
+"app.cr" = "require \"./helpers\"\n\ndef main(xs)\n  puts wrap { 1 }\nend\n"
+"helpers.cr" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-CR-031"
+kind = "call"
+title = "brace block on a later argument, after a comma"
+shape = "call:name+no-parens"
+status = "supported"
+expect = ["app.cr:main -> helpers.cr:wrap"]
+[case.files]
+"app.cr" = "require \"./helpers\"\n\ndef main(xs)\n  puts xs, wrap { 1 }\nend\n"
+"helpers.cr" = "def wrap\n  yield\nend\n"

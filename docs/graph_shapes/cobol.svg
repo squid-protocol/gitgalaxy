@@ -23,10 +23,9 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 32 shapes, 167,240 uses. Supported 99.4%, partly 0.2%, known gap 0.0%, untested 0.0%</text>
-<rect x="64.0" y="104.0" width="884.8" height="16.0" rx="0" fill="#0aac23"><title>Supported: 166,260 of 167,240 uses (99.4%), 23 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">99.4%</text>
-<rect x="950.8" y="104.0" width="0.5" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 254 of 167,240 uses (0.2%), 1 shapes</title></rect>
+<text class="head" x="20" y="96">Calls: 32 shapes, 167,240 uses. Supported 99.6%, partly 0.0%, known gap 0.0%, untested 0.0%</text>
+<rect x="64.0" y="104.0" width="886.1" height="16.0" rx="0" fill="#0aac23"><title>Supported: 166,514 of 167,240 uses (99.6%), 24 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">99.6%</text>
 <rect x="952.1" y="104.0" width="1.6" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 682 of 167,240 uses (0.4%), 5 shapes</title></rect>
 <rect x="955.8" y="104.0" width="0.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 44 of 167,240 uses (0.0%), 3 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
@@ -45,10 +44,10 @@
 <rect x="91.9" y="141.5" width="25.9" height="140.5" rx="2" fill="#0aac23"><title>call:go-to: 48,218 uses in 14 repos (other-call-shape); Supported; CALL-COBOL-013</title></rect>
 <rect x="119.8" y="160.3" width="25.9" height="121.7" rx="2" fill="#0aac23"><title>call:perform+times: 11,380 uses in 4 repos (other-call-shape); Supported; CALL-COBOL-007</title></rect>
 <rect x="147.6" y="168.6" width="25.9" height="113.4" rx="2" fill="#0aac23"><title>call:perform+thru: 6,032 uses in 8 repos (other-call-shape); Supported; CALL-COBOL-006, CALL-COBOL-040</title></rect>
-<rect x="175.5" y="176.7" width="25.9" height="105.3" rx="2" fill="#0aac23"><title>call:call+literal+using: 3,239 uses in 20 repos (other-call-shape); Supported; CALL-COBOL-002</title></rect>
+<rect x="175.5" y="176.7" width="25.9" height="105.3" rx="2" fill="#0aac23"><title>call:call+literal+using: 3,239 uses in 20 repos (other-call-shape); Supported; CALL-COBOL-002, CALL-COBOL-045</title></rect>
 <rect x="203.4" y="207.5" width="25.9" height="74.5" rx="2" fill="#6b6f7b"><title>call:cics-link+identifier: 305 uses in 8 repos (other-call-shape); Out of contract; CALL-COBOL-018</title></rect>
 <rect x="231.2" y="208.4" width="25.9" height="73.6" rx="2" fill="#0aac23"><title>call:cics-link+literal: 283 uses in 6 repos (other-call-shape); Supported; CALL-COBOL-016, CALL-COBOL-032, CALL-COBOL-034</title></rect>
-<rect x="259.1" y="209.9" width="25.9" height="72.1" rx="2" fill="#fbb315"><title>call:call+literal: 254 uses in 9 repos (other-call-shape); Partly supported; CALL-COBOL-001, CALL-COBOL-030, CALL-COBOL-031</title></rect>
+<rect x="259.1" y="209.9" width="25.9" height="72.1" rx="2" fill="#0aac23"><title>call:call+literal: 254 uses in 9 repos (other-call-shape); Supported; CALL-COBOL-001, CALL-COBOL-030, CALL-COBOL-031, CALL-COBOL-046</title></rect>
 <rect x="287.0" y="210.0" width="25.9" height="72.0" rx="2" fill="#0aac23"><title>call:perform+until: 251 uses in 15 repos (other-call-shape); Supported; CALL-COBOL-008</title></rect>
 <rect x="314.9" y="210.4" width="25.9" height="71.6" rx="2" fill="#0aac23"><title>call:perform+varying: 243 uses in 8 repos (other-call-shape); Supported; CALL-COBOL-009</title></rect>
 <rect x="342.8" y="212.8" width="25.9" height="69.2" rx="2" fill="#6b6f7b"><title>call:call+identifier+using: 203 uses in 14 repos (other-call-shape); Out of contract; CALL-COBOL-019</title></rect>

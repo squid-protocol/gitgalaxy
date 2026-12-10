@@ -2247,24 +2247,6 @@ _JS_RESERVED_STATEMENT_KEYWORDS = frozenset({"if", "for", "while", "switch", "ca
 # since GitGalaxy correctly ignores them.
 _JS_KNOWN_FLOW_HALLUCINATIONS = frozenset(
     {
-        # #10791: the 1.28 javascript grammar recovers differently in these Flow files; each of these is a
-        # call site or type annotation in ReactFiberBeginWork/WorkLoop.js or ReactFlightServer.js.
-        "Error",
-        "Map",
-        "callWithDebugContextInDEV",
-        "callback",
-        "clampBlockingTimers",
-        "clampRetryTimers",
-        "commitLayoutEffects",
-        "flushCompletedChunks",
-        "insertDestinationClones",
-        "lazilyPropagateParentContextChanges",
-        "scheduleWork",
-        "setIsStrictModeForDevtools",
-        "startGestureAnimations",
-        "stopAnimating",
-        "stopProfilerTimerIfRunningAndRecordDuration",
-        "task",
         "cleanUpIndicator",
         "commitBeforeMutationEffects",
         "commitMutationEffects",
@@ -2616,6 +2598,12 @@ def _find_blind_spot_ranges(root_node: Any, ts_lang: str) -> list[tuple[int, int
     return ranges
 
 
+def _grammar_for(lang: str, ts_lang: str, source: bytes) -> str:
+    """#10791: Flow-annotated javascript needs a grammar that reads types. The 1.28 javascript grammar can make
+    a whole Flow file one ERROR, or stretch one function over its neighbours; tsx parses it."""
+    return "tsx" if lang == "javascript" and b"@flow" in source[:2000] else ts_lang
+
+
 def _tcl_chunk_roots(parser: Any, code_bytes: bytes) -> list[Any]:
     """#10791: the 1.28 tcl grammar can turn one construct into a root ERROR over the whole file, hiding
     the procs in it (sqlite's testrunner.tcl: 10 of 40 left). Re-parse such a file one top-level `proc`
@@ -2747,7 +2735,9 @@ def measure(lang: str, verbose: bool = False) -> dict:
                     continue
                 try:
                     code_bytes = path.read_bytes()
-                    tree = parser.parse(code_bytes)
+                    grammar = _grammar_for(lang, ts_lang, code_bytes)
+                    file_parser = parser if grammar == ts_lang else tree_sitter_language_pack.get_parser(grammar)
+                    tree = file_parser.parse(code_bytes)
                 except Exception:
                     continue
 

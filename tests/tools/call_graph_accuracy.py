@@ -688,7 +688,8 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
     import tree_sitter_language_pack
 
     spec = audit.NODE_MAPS.get(lang) or _CALL_ONLY_NODE_MAPS[lang]
-    tree = tree_sitter_language_pack.get_parser(spec["ts_lang"]).parse(source)
+    grammar = audit._grammar_for(lang, spec["ts_lang"], source)
+    tree = tree_sitter_language_pack.get_parser(grammar).parse(source)
     _KEEP_TREE[0] = tree  # the returned nodes are only valid while their tree lives
     if lang == "scheme":
         return _ts_functions_scheme(tree.root_node)
@@ -699,7 +700,10 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
     # same name (`compactify [] = []` followed by `compactify items = ...`); merge their calls
     # into the first clause so the whole function is compared like-for-like against the engine.
     hs_last_by_parent: dict[int, tuple[str, set[str]]] = {}
-    stack: list[tuple[Any, list[tuple[str, set[str]]]]] = [(tree.root_node, [])]
+    roots = [tree.root_node]
+    if lang == "tcl" and tree.root_node.type == "ERROR":  # #10791
+        roots = audit._tcl_chunk_roots(tree_sitter_language_pack.get_parser(grammar), source)
+    stack: list[tuple[Any, list[tuple[str, set[str]]]]] = [(root, []) for root in reversed(roots)]
     # iterative walk; `owners` is the chain of enclosing function call-sets
     body_owners: dict[int, list[tuple[str, set[str]]]] = {}
     while stack:
@@ -717,6 +721,8 @@ def ts_functions(source: bytes, lang: str, audit: Any) -> list[tuple[str, int, s
                 else:
                     calls = set()
                     start_node = node.named_children[0] if lang == "groovy" and node.named_children else node
+                    if lang == "rust":  # #10791: 1.28 puts attributes and doc comments inside function_item
+                        start_node = next((c for c in node.children if c.type != "attributes"), node)
                     out.append((name, start_node.start_point[0] + 1, calls, node))
                     if lang == "haskell":
                         hs_last_by_parent[parent_id] = (name, calls)

@@ -1,12 +1,12 @@
 {
-  "args_comparable": 642,
-  "args_exact_match": 586,
+  "args_comparable": 821,
+  "args_exact_match": 810,
   "corpus_path": "language-crucible/data/javascript",
   "extra_classes": 0,
-  "extra_functions": 12,
+  "extra_functions": 13,
   "files_scanned": 29,
   "found_classes": 29,
-  "found_functions": 642,
+  "found_functions": 821,
   "real_classes": 29,
-  "real_functions": 643
+  "real_functions": 829
 }

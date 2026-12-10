@@ -47,7 +47,7 @@ for the same metrics tracked over time across pushes to main.
 | Haskell | 94.1% | 99.4% | 98.4% | 75.0% |
 | Html | 100.0% | 100.0% | N/A | N/A |
 | Java | 100.0% | 100.0% | 100.0% | 100.0% |
-| Javascript | 99.8% | 98.2% | 100.0% | 100.0% |
+| Javascript | 99.0% | 98.4% | 100.0% | 100.0% |
 | Julia | 97.8% | 99.5% | 100.0% | 100.0% |
 | Kotlin | 79.3% | 79.3% | 100.0% | 89.7% |
 | Lua | 100.0% | 100.0% | N/A | 0.0% |

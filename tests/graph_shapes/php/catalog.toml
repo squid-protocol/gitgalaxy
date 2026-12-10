@@ -41,7 +41,7 @@ kind = "import"
 title = "use function"
 shape = "import:use+function"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["app/Main.php -> src/Util/funcs.php"]
 observed = []
 [case.files]
@@ -65,7 +65,7 @@ kind = "import"
 title = "require_once of __DIR__ . a relative path"
 shape = "import:require-once+concat"
 status = "gap"
-issue = 10127
+issue = 10716
 expect = ["app/Main.php -> app/part.php"]
 observed = []
 [case.files]
@@ -297,7 +297,7 @@ kind = "call"
 title = "call at module level"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["app/Main.php:<module> -> app/part.php:helper"]
 observed = []
 [case.files]
@@ -310,7 +310,7 @@ kind = "call"
 title = "call with arguments on a later line"
 shape = "call:name+multiline"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["app/Main.php:<module> -> app/part.php:helper"]
 observed = []
 [case.files]

@@ -3090,6 +3090,27 @@ def to_java(values: dict[str, Any], shape: dict[str, Any], text: frozenset[str] 
     return out
 
 
+def dto_raw_overlay(
+    sc: dict[str, Any], ca: dict[str, Any], shape: dict[str, Any], ca_fields: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """#9630: `"dto_raw": {"CA-TYPE": "SDRX"}` on a `dto_entry` scenario: DTO text exactly as stated, not cut to the
+    record's PICTURE. The COBOL side still runs the cut record (`commarea`), so a port whose typed write-back does not
+    put the DTO back to what the area holds (a program that never touches the area round-trips what it loaded, and
+    the normalised input hides a deleted `fill_` setter) leaves the uncut text and differs from the COBOL area.
+    Alphanumeric fields only: a number has no text to overrun."""
+    raw = sc.get("dto_raw")
+    if raw is None:
+        return ca
+    name = sc.get("name")
+    if not sc.get("dto_entry") or not isinstance(raw, dict) or not raw:
+        raise Unsupported(f'scenario {name}: "dto_raw" is a non-empty object on a "dto_entry" scenario', ["COMMAREA"])
+    text = alphanumeric(ca_fields)
+    bad = sorted(k for k, v in raw.items() if k not in text or not isinstance(v, str))
+    if bad:
+        raise Unsupported(f'scenario {name}: "dto_raw" names {bad}: only alphanumeric fields, with text', ["COMMAREA"])
+    return {**ca, **to_java(raw, shape, text)}
+
+
 def shape_names(shape: dict[str, Any]) -> set[str]:
     """The COBOL names a DTO shape carries (its nested groups' too)."""
     out: set[str] = set()
@@ -3536,9 +3557,26 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
             String why = "handleLink of " + p + " takes a " + type.getName() + ", the LINK passed a "
                     + ca.getClass().getName();
             try {
-                Method to = ca.getClass().getMethod("toCommarea");
                 Method from = type.getMethod("fromCommarea", byte[].class);
-                if (to.getReturnType() != byte[].class || !java.lang.reflect.Modifier.isStatic(from.getModifiers())) {
+                if (!java.lang.reflect.Modifier.isStatic(from.getModifiers())) {
+                    throw new FacadeRefused(why + " (no layout converts one into the other)");
+                }
+                if (ca instanceof byte[] || ca instanceof String) {
+                    // #10645: a COMMAREA is bytes in CICS: a raw byte[] is the target's layout as it is, a String is
+                    // those bytes in the port's page. Read through the target's DTO like any other area; a length
+                    // that does not fill its record is refused by fromCommarea, never padded or guessed
+                    byte[] raw;
+                    if (ca instanceof byte[] b) {
+                        raw = b;
+                    } else {
+                        java.nio.charset.Charset page = (java.nio.charset.Charset)
+                                Class.forName("__PKG__.entity.vsam.CobolRecords").getMethod("charset").invoke(null);
+                        raw = ((String) ca).getBytes(page);
+                    }
+                    return from.invoke(null, (Object) raw);
+                }
+                Method to = ca.getClass().getMethod("toCommarea");
+                if (to.getReturnType() != byte[].class) {
                     throw new FacadeRefused(why + " (no layout converts one into the other)");
                 }
                 return from.invoke(null, (Object) to.invoke(ca));
@@ -3546,7 +3584,7 @@ FACADE_JAVA = """    /** #4449: a facade did not run the scenario's task the way
                 throw new FacadeRefused(why + " (no layout converts one into the other)");
             } catch (java.lang.reflect.InvocationTargetException e) {
                 throw new FacadeRefused(why + ": " + e.getCause());
-            } catch (IllegalAccessException e) {
+            } catch (IllegalAccessException | ClassNotFoundException e) {
                 throw new FacadeRefused(why + ": " + e);
             }
         }
@@ -4560,6 +4598,7 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
                 raise Unsupported(f"scenario {sc['name']}: the COMMAREA DTO {ca_cls} has no field for {lost} -- "
                                   f"describe the COMMAREA with the record the DTO is generated from")  # fmt: skip
             ca = to_java(values, shape, alphanumeric(ca_fields))
+            ca = dto_raw_overlay(sc, ca, shape, ca_fields)  # #9630: DTO text the record would have cut
             if (case.get("linked") or tabled or raw_names) and not sc.get(
                 "dto_entry"
             ):  # #4765: the very bytes the COBOL task was LINKed with (CicsTask.withLinkArea)

@@ -61,11 +61,14 @@ from typing import Any, NamedTuple
 
 from gitgalaxy.core import overload_types
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
+from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
 # #6266: the qualifier the detector gives a C++ constructor's bare initializer-list entry (`: Base(a)`, `: type(t)`)
 INIT_LIST_QUALIFIER = "<init>"
+# #10128: the qualifier of a C++ `operator T()` call written in an expression.
+CONVERSION_CALL_QUALIFIER = "<conv>"
 # #8161 (X4): the `def_shape` of a C/C++ `static` free function (internal linkage: its own translation unit only)
 C_STATIC_SHAPE = "static"
 # #9327: the `def_shape` of a C/C++ unit written `MACRO(arg) {` where the repo `#define` pastes `arg` into the symbol
@@ -1114,6 +1117,7 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
     definitions.
     """
     index: dict[tuple[str, str], _Bucket] = {}
+    entries: list[tuple[tuple[str, str], _Definition]] = []  # #10729: COBOL ENTRY names, added last
     for f in parsed_files:
         path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
@@ -1121,6 +1125,11 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
         dir_, stem = _dirname(path), _stem(path)
         parts = _parts(dir_)
         pkg = _package_dir(dir_, lang)
+        for entry, cls in entry_point_programs(f):
+            name = str(cls.get("name") or "")
+            start = int(cls.get("start_line", 0) or 0)
+            definition = _Definition(path, dir_, parts, stem, name, start, None, "class", pkg=pkg)
+            entries.append(((group, _key(entry, lang)), definition))
         for func in f.get("functions", []) or []:
             if func.get("is_synthetic_slice"):
                 continue
@@ -1216,6 +1225,12 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                     if key:
                         d = _Definition(path, dir_, parts, stem, name, 0, None, "class", pkg=pkg)
                         index.setdefault((group, key), _Bucket()).add(d)
+    # #10729: `ENTRY 'X'` is a second key into its program, and only for a name nothing else defines, so it
+    # never shadows a paragraph or a PROGRAM-ID. A PERFORM cannot leave its program, so what is left is a CALL.
+    taken = {slot for slot, _alias in entries if slot in index}
+    for slot, alias in entries:
+        if slot not in taken:
+            index.setdefault(slot, _Bucket()).add(alias)
     return index
 
 
@@ -3895,6 +3910,12 @@ def resolve_calls(
                                     else (_nearest_of(ext_defs, _caller.parts) or min(ext_defs, key=lambda d: d.path))
                                 )
                                 return "typed", pick_ext, q
+                    if q == CONVERSION_CALL_QUALIFIER:
+                        # #10128: `operator T()` calls the caller's own class's (or a base's) `operator T` unit,
+                        # never the class `T`, its constructor or another class's operator
+                        ops = index.get((_group, _key("operator " + _callee, _lang)))
+                        st, d = _resolve_one(ops, _caller, _lineage, None, cache)
+                        return (st, d, q) if st in ("class", "receiver") else ("none", None, q)
                     st, d = _resolve_one(_bucket, _caller, _lineage, q, cache, _typed, _typed_scope)
                     return st, d, q
 

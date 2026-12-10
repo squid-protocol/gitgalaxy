@@ -70,9 +70,9 @@ def test_cause_labels_inner_function_calls_and_non_calls():
 
 
 def test_cause_labels_a_call_lost_to_a_tree_sitter_parse_error():
-    """--buckets: tree-sitter-zig cannot parse tuple destructuring, so the callee after it is
+    """--buckets: a line tree-sitter-zig cannot parse can swallow a call, so the callee is
     missing from the tree; that is a grammar gap (`fp:ts-parse-error`), not a call GitGalaxy invented."""
-    src = b"fn run(zir: u32) void {\n    const a, _ = pair(zir);\n    use(a);\n}\nfn clean() void {\n    use(1);\n}\n"
+    src = b"fn run(zir: u32) void {\n    x = pair(zir) 2 use(zir);\n}\nfn clean() void {\n    use(1);\n}\n"
     fns = {n: node for n, _, _, node in cga.ts_functions(src, "zig", audit)}
     assert cga._cause("fp", "use", fns["run"], "zig", audit, False)[0] == "fp:ts-parse-error"
     assert cga._cause("fp", "nowhere", fns["clean"], "zig", audit, False)[0] == "fp:outside-ts-function"
@@ -1121,3 +1121,9 @@ def test_split_labels_a_fortran_name_imported_by_a_use_only_list(uses, expected)
     source = f"subroutine run()\n {uses}\n x = join_path(a, b)\nend subroutine run\n".encode()
     fn = next(node for name, _, _, node in cga.ts_functions(source, "fortran", audit) if name == "run")
     assert cga._split_cause(label, fn, "join_path", fn, "fortran", audit, []) == (expected or label)
+
+
+def test_crystal_block_shorthand_is_a_call_and_when_dot_is_not():
+    # #10123: `&.name` is an `implicit_object_call` block argument; `when .name?` is the same node, uncounted.
+    src = "def run(xs, c)\n  xs.map(&.name)\n  xs.sum(0, &.size)\n  case c\n  when .digit?\n    1\n  end\nend\n"
+    assert _calls("crystal", src) == {"run": {"map", "name", "sum", "size"}}

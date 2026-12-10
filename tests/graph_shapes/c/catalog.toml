@@ -83,7 +83,7 @@ kind = "import"
 title = "include computed by a macro"
 shape = "import:include+dynamic"
 status = "gap"
-issue = 10127
+issue = 10716
 expect = ["app/main.c -> app/x.h"]
 observed = []
 [case.files]
@@ -130,7 +130,7 @@ kind = "call"
 title = "call through a function-pointer field"
 shape = "call:selector+dot+in-fn"
 status = "gap"
-issue = 10127
+issue = 10712
 expect = ["app/main.c:main -> app/util.c:util"]
 observed = ["app/main.c:main -> app/util.c:util [reference]"]
 [case.files]
@@ -144,7 +144,7 @@ kind = "call"
 title = "call through a pointer to a struct"
 shape = "call:selector+arrow+in-fn"
 status = "gap"
-issue = 10127
+issue = 10712
 expect = ["app/main.c:main -> app/util.c:util"]
 observed = ["app/main.c:main -> app/util.c:util [reference]"]
 [case.files]
@@ -158,7 +158,7 @@ kind = "call"
 title = "call through a dereferenced function pointer"
 shape = "call:other+in-fn"
 status = "gap"
-issue = 10127
+issue = 10712
 expect = ["app/main.c:main -> app/util.c:util"]
 observed = []
 [case.files]

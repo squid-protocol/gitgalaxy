@@ -84,7 +84,7 @@ kind = "import"
 title = "multi-alias names two modules"
 shape = "import:alias+multi"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex -> my_app/team.ex", "app.ex -> my_app/user.ex"]
 observed = []
 [case.files]
@@ -185,7 +185,7 @@ kind = "import"
 title = "alias a child of the current module"
 shape = "import:alias+module-self"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["my_app.ex -> my_app/user.ex"]
 observed = []
 [case.files]
@@ -313,7 +313,7 @@ kind = "call"
 title = "a local function call"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> app.ex:step"]
 observed = []
 [case.files]
@@ -333,7 +333,7 @@ kind = "call"
 title = "a remote call on a module"
 shape = "call:remote"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> helper.ex:help"]
 observed = []
 [case.files]
@@ -356,7 +356,7 @@ kind = "call"
 title = "a remote call through an alias"
 shape = "call:remote"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> my_app/user.ex:help"]
 observed = []
 [case.files]
@@ -381,7 +381,7 @@ kind = "call"
 title = "an imported function called bare"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> helper.ex:help"]
 observed = []
 [case.files]
@@ -406,7 +406,7 @@ kind = "call"
 title = "a remote call in a pipeline"
 shape = "call:remote+in-pipe"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> helper.ex:help"]
 observed = []
 [case.files]
@@ -429,7 +429,7 @@ kind = "call"
 title = "a pipe into a bare name"
 shape = "call:pipe-bare"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> app.ex:step"]
 observed = []
 [case.files]
@@ -449,7 +449,7 @@ kind = "call"
 title = "a captured local function"
 shape = "call:capture"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> app.ex:step"]
 observed = []
 [case.files]
@@ -469,7 +469,7 @@ kind = "call"
 title = "a captured remote function"
 shape = "call:capture"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> helper.ex:help"]
 observed = []
 [case.files]
@@ -492,7 +492,7 @@ kind = "call"
 title = "a call through __MODULE__"
 shape = "call:self-module"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> app.ex:step"]
 observed = []
 [case.files]
@@ -512,7 +512,7 @@ kind = "call"
 title = "apply with a literal module and function"
 shape = "call:apply"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> helper.ex:help"]
 observed = []
 [case.files]
@@ -535,7 +535,7 @@ kind = "call"
 title = "a delegated function"
 shape = "call:delegate"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:help -> helper.ex:help"]
 observed = []
 [case.files]
@@ -556,7 +556,7 @@ kind = "call"
 title = "a call in a one-line do: body"
 shape = "call:name+in-do-keyword"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> app.ex:step"]
 observed = []
 [case.files]
@@ -573,7 +573,7 @@ kind = "call"
 title = "a custom guard in a when clause"
 shape = "call:name+in-guard"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> app.ex:is_small"]
 observed = []
 [case.files]
@@ -591,7 +591,7 @@ kind = "call"
 title = "a call inside an anonymous function"
 shape = "call:name+in-fn"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> app.ex:step"]
 observed = []
 [case.files]
@@ -611,7 +611,7 @@ kind = "call"
 title = "a call in a string interpolation"
 shape = "call:name+in-interpolation"
 status = "gap"
-issue = 10127
+issue = 10700
 expect = ["app.ex:run -> app.ex:step"]
 observed = []
 [case.files]

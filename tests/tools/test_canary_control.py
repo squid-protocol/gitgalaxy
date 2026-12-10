@@ -9,6 +9,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
 import yaml
 
 TOOLS = Path(__file__).resolve().parent
@@ -458,3 +459,99 @@ def test_the_clean_probe_module_needs_no_package_readme_row():
     for d in cc.CLEAN_SET:
         if d.path.startswith("gitgalaxy/") and d.path.endswith(".py"):
             assert d.path.rsplit("/", 1)[-1].startswith("_"), d.path
+
+
+STUCK = "Canary PR #9 did not close"
+OPENED = datetime(2020, 1, 1, tzinfo=UTC)  # _pr()'s createdAt
+OVERDUE = OPENED + cc.RESULTS_WINDOW + HOUR
+YOUNG = OPENED + cc.MAX_AGE + HOUR  # settled by now, but inside the window
+# Each way a canary PR stays open: the gh call that fails (None: the marker itself is broken), the PR body, the outcome.
+STAYS_OPEN = {
+    "check-runs": (("api",), cc.pr_body(), "settle-failed"),
+    "matrix-comment": (("pr", "comment"), cc.pr_body(), "settle-failed"),
+    "no-marker-comment": (("pr", "comment"), "x", "settle-failed"),
+    "bad-marker": (None, f"<!-- {cc.MARKER} {{not json}} -->", "settle-failed"),
+    "miss-issue": (("issue", "create"), cc.pr_body((cc.DEFECTS[2],)), "issue-failed"),
+}
+
+
+def _stuck_gh(calls, fails=None, *, existing=(), listed=(), close_rc=0, alarm_rc=0):
+    base = _fake_gh(calls, [], close_rc=close_rc)
+
+    def gh(*args, check=True):
+        r = base(*args, check=check)
+        if args[:2] == ("issue", "create"):
+            r.returncode = alarm_rc if args[3] == STUCK else int(fails == ("issue", "create"))
+        elif fails and args[: len(fails)] == fails and "matching-refs" not in str(args):
+            if check:
+                raise subprocess.CalledProcessError(1, ["gh", *args], stderr="gh: HTTP 502")
+            r.returncode = 1
+        if args[:2] == ("issue", "list"):
+            r.stdout = json.dumps([{"number": i, "title": title} for i, title in existing])
+        if args[:2] == ("pr", "list"):
+            r.stdout = json.dumps(list(listed))
+        if "matching-refs" in str(args):
+            r.stdout = "refs/heads/canary/old"
+        return r
+
+    return gh
+
+
+def _alarms(calls):
+    return [c for c in calls if c[:2] == ("issue", "create") and c[3] == STUCK]
+
+
+@pytest.mark.parametrize(("fails", "body", "outcome"), STAYS_OPEN.values(), ids=STAYS_OPEN)
+def test_a_pr_left_open_past_the_window_alerts_the_owner(monkeypatch, fails, body, outcome):
+    calls = []
+    monkeypatch.setattr(cc, "_gh", _stuck_gh(calls, fails))
+    assert cc.settle_and_alert(_pr(body), now=OVERDUE) == [outcome, "overdue"]
+    (alarm,) = _alarms(calls)
+    assert "priority: high" in alarm and f"`{outcome}`" in alarm[-1] and "#9" in alarm[-1]
+    assert not any(c[:2] == ("pr", "close") for c in calls)
+
+
+@pytest.mark.parametrize(("fails", "body", "outcome"), STAYS_OPEN.values(), ids=STAYS_OPEN)
+def test_a_pr_still_inside_the_window_raises_no_alarm(monkeypatch, fails, body, outcome):
+    calls = []
+    monkeypatch.setattr(cc, "_gh", _stuck_gh(calls, fails))
+    assert cc.settle_and_alert(_pr(body), now=YOUNG) == [outcome]
+    assert not _alarms(calls)
+
+
+def test_a_stuck_pr_with_an_open_issue_gets_a_comment_not_a_duplicate(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cc, "_gh", _stuck_gh(calls, ("api",), existing=[(5, STUCK)]))
+    assert cc.settle_and_alert(_pr(cc.pr_body()), now=OVERDUE) == ["settle-failed", "overdue"]
+    assert any(c[:3] == ("issue", "comment", "5") for c in calls) and not _alarms(calls)
+
+
+def test_a_failed_close_of_an_overdue_pr_raises_one_issue_not_two(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cc, "_gh", _stuck_gh(calls, close_rc=1))
+    assert cc.settle_and_alert(_pr("x"), now=OVERDUE) == ["close-failed"]
+    assert len(_alarms(calls)) == 1 and not any(c[:2] == ("issue", "comment") for c in calls)
+
+
+def test_an_overdue_pr_that_closes_and_a_dry_run_raise_no_alarm(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cc, "_gh", _stuck_gh(calls))
+    assert cc.settle_and_alert(_pr("x"), now=OVERDUE) == ["closed"]
+    assert cc.settle_and_alert(_pr(cc.pr_body()), dry_run=True, now=OVERDUE) == ["dry-run"]
+    assert not _alarms(calls)
+
+
+@pytest.mark.parametrize("alarm_rc", [0, 1])
+def test_one_stuck_pr_does_not_stop_the_next_or_the_sweep_and_the_run_exits_nonzero(monkeypatch, alarm_rc):
+    calls = []
+    listed = [_pr(f"<!-- {cc.MARKER} {{bad}} -->"), {**_pr("x"), "number": 10, "headRefName": "canary/y"}]
+    monkeypatch.setattr(cc, "_gh", _stuck_gh(calls, listed=listed, alarm_rc=alarm_rc))
+    assert cc.results(now=OVERDUE) == 1
+    assert any(c[:3] == ("pr", "close", "10") for c in calls)
+    assert any("DELETE" in c and c[-1].endswith("heads/canary/old") for c in calls)
+    assert len(_alarms(calls)) == 1
+
+
+def test_the_window_allows_for_the_age_limit_and_a_dropped_daily_run():
+    assert cc.RESULTS_WINDOW >= cc.MAX_AGE + cc.timedelta(days=2)
+    assert cc.RESULTS_WINDOW < cc.CADENCE  # a stuck pair is reported before the next one is due

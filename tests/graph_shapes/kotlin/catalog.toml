@@ -19,7 +19,7 @@ kind = "import"
 title = "import of a top-level function"
 shape = "import:import"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["App/Main.kt -> Util/Helper.kt"]
 observed = []
 [case.files]
@@ -171,7 +171,7 @@ kind = "call"
 title = "call with a trailing lambda"
 shape = "call:name+in-method+trailing-lambda"
 status = "gap"
-issue = 10127
+issue = 10709
 expect = ["Main.kt:go -> Main.kt:helper"]
 observed = []
 [case.files]

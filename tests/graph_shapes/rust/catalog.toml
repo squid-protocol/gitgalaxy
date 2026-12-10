@@ -142,7 +142,7 @@ kind = "import"
 title = "extern crate declaration"
 shape = "import:extern-crate"
 status = "gap"
-issue = 10127
+issue = 10718
 expect = []
 observed = ["src/main.rs -> src/util.rs"]
 [case.files]
@@ -155,7 +155,7 @@ kind = "import"
 title = "a use path in a string"
 decoy = "string"
 status = "gap"
-issue = 10127
+issue = 10717
 expect = []
 observed = ["src/main.rs -> src/util.rs"]
 [case.files]
@@ -335,7 +335,7 @@ kind = "call"
 title = "call in a const initialiser"
 shape = "call:name+in-const"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["src/lib.rs:<module> -> src/lib.rs:size"]
 observed = []
 [case.files]

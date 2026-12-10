@@ -99,7 +99,7 @@ def test_companions_emit_port_and_codec_and_compile(tmp_path: Path) -> None:
     )
 
     assert res.stats["companions"] == ["AccountServicePort", "AccountServiceCodec"]
-    assert "public class AccountService implements AccountServicePort " in res.java
+    assert "implements AccountServicePort" in res.java
     by_name = {ex.service: ex for ex in res.extra}
     assert "AccountServicePort" in by_name
     assert "AccountServiceCodec" in by_name
@@ -155,3 +155,31 @@ def test_companions_emit_port_and_codec_and_compile(tmp_path: Path) -> None:
         check=False,
     )
     assert proc.returncode == 0, f"javac failed:\n{proc.stderr}"
+
+
+def test_port_follows_extends_and_carries_wildcard_imports() -> None:
+    """A det service `extends DetProgram` (#10799): `implements` goes after it, not before; and a facade typed with a
+    COMMAREA DTO that the service imports by wildcard (`dto.contract.*`) keeps that import in the Port, which 125 of
+    160 burned-estate programs needed."""
+    from gitgalaxy.tools.cobol_to_java.det import companions as C
+
+    svc = (
+        "package com.example.service;\n\n"
+        "import com.example.cics.CicsTask;\n"
+        "import com.example.dto.contract.*;\n"
+        "import com.example.cobolrt.DetProgram;\n\n"
+        "public class XService extends DetProgram {\n"
+        "    public XDfhcommarea handleTransaction(String transid, XDfhcommarea request) {\n"
+        "        return request;\n"
+        "    }\n"
+        "}\n"
+    )
+    port, updated = C.build_port_interface("XService", "com.example", svc)
+    assert "public class XService extends DetProgram implements XServicePort {" in updated
+    assert "import com.example.dto.contract.*;" in port.java
+    assert "XDfhcommarea handleTransaction(String transid, XDfhcommarea request);" in port.java
+    _, twice = C.build_port_interface("XService", "com.example", updated)  # idempotent
+    assert twice == updated
+    joined = svc.replace("extends DetProgram {", "extends DetProgram implements Runnable {")
+    _, both = C.build_port_interface("XService", "com.example", joined)
+    assert "extends DetProgram implements XServicePort, Runnable {" in both

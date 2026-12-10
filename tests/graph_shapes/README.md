@@ -4,7 +4,7 @@
 
 Numbered syntactic shapes of imports and calls, each a tiny multi-file fixture with the edges it should produce
 (#3641 step 4). The accuracy tools measure rates on pinned repositories; this catalog pins behavior per shape, so a
-change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go, Java, Rust, PHP, Scheme, C, C++, C#, Kotlin, Swift, Scala, Lua, Dart, Zig, Perl, shell, PowerShell, Objective-C, Solidity, Tcl, Fortran, Apex, Haskell, Elixir, Erlang, Julia, OCaml, F#, R, Groovy, Crystal, MATLAB, Ada, Nim and HCL (imports only: its `module` source) are seeded. A language with no extractor or catalog yet (Nix, Rexx, ...) is a gap on #10127.
+change that moves one shape fails by its ID. Python, JavaScript, TypeScript, Ruby, Go, Java, Rust, PHP, Scheme, C, C++, C#, Kotlin, Swift, Scala, Lua, Dart, Zig, Perl, shell, PowerShell, Objective-C, Solidity, Tcl, Fortran, Apex, Haskell, Elixir, Erlang, Julia, OCaml, F#, R, Groovy, Crystal, MATLAB, Ada, Nim, Makefile (`include` / `-include` / `sinclude`, and `$(call f)`, the only call the contract counts), HCL (imports only: its `module` source), COBOL, JCL, REXX, PL/I, HLASM, BMS and CICS CSD (imports only: `COPY` members and `PROGRAM(...)` resource attributes), HTML and CSS / SCSS / Less (imports only: `<script src>` / `<link href>` and `@import` / `@use` / `@forward`; the indented `.sass` syntax is not mined) and Db2 SQL are seeded. A language with no extractor or catalog yet (Nix, x86 assembly, ...) is a gap on #10127.
 
 ```bash
 python tests/tools/graph_shapes.py python                  # the grid
@@ -25,7 +25,7 @@ kind = "import"                         # import | call
 title = "from pkg import submodule"
 shape = "import:from"                   # the miner's key; not needed on a decoy
 status = "gap"
-issue = 3641                            # gap only
+issue = 3641                            # gap only: the engine-fix issue for its mechanism
 expect = ["app.py -> pkg/mod.py"]       # the right edges
 observed = ["app.py -> pkg/__init__.py"]  # gap / out-of-contract only: what the engine draws today
 [case.files]
@@ -59,6 +59,10 @@ A gap that starts drawing `expect` fails too: set it to `supported` and delete `
 separate baseline file. The statuses and `observed` lists are the grid, so every change to it shows in the diff.
 Never edit `expect` to match the engine without reading why they differ.
 
+Gap cases are worked one mechanism at a time (super calls, calls outside a function body, calls in closures, ...):
+each mechanism has one issue in milestone "Compiler call-graph comparison", and the `graph-shape-gaps` skill
+(`.claude/skills/graph-shape-gaps/SKILL.md`) is the loop.
+
 ## Adding a case
 
 1. Take the next free number. Write the smallest fixture that has the shape.
@@ -81,13 +85,19 @@ listed by node types, as `UNSEEN` (the miner has a blind spot: fix the extractor
 re-export, `require` and the Ruby load and mixin words, `@`, Zig's `@import` and `@cInclude`, Perl's `use`, `no`, `require` and `do`, shell's `source` and `.` where they are run, PowerShell's `Import-Module`, `ipmo`, `using`, the dot operator and `#Requires -Modules`, Objective-C's `#import`, `#include` and `@import`, Solidity's `import`, Tcl's `package require`, `source` and `load` where they are run, Fortran's `use`, `include`, `#include` and `submodule` in any letter case, and Apex's `forName` in any letter case; an Apex annotation loads nothing, so `@` is no head word there; and Haskell's `import` keyword, plain or literate source, where `@` is no head word either; and Elixir's `alias`, `import`, `require` and `use`, where `@` is a module attribute and no head word; and the keyword of Erlang's `-include`, `-include_lib`, `-import` and `-behaviour` (or `-behavior`) attributes, where an atom spelled the same is no head word; and Julia's `using` and `import` keywords and `include` where it is called, where `@` is a macro call and no head word; and F#'s `open` keyword (an `open type` too), and OCaml's `open` and `include` keywords, where `[@` and `[%` open an attribute or extension and are no head word; and R's `library`, `require`, `requireNamespace`, `loadNamespace` and `source` where they are called (quoted code is data, and `@` is a slot access, no head word)), not the node types the extractors switch on. Each is paired
 with the shape that holds it; one with no shape is listed as `UNSEEN` or with the reason (`import.meta`, a method with a
 receiver, ...). `test_the_recorded_report_leaves_no_token_unseen` fails the committed report if any
-`UNSEEN` row is recorded. Both checks share the grammar's parse, so neither can show what the walk and the check both miss. Tcl is the exception: its extractor splits commands and words itself (the grammar reads braced data and `switch` patterns as commands), and a braced script handed to a command it does not know is not walked.
+`UNSEEN` row is recorded. Both checks share the grammar's parse, so neither can show what the walk and the check both miss. Tcl is the exception: its extractor splits commands and words itself (the grammar reads braced data and `switch` patterns as commands), and a braced script handed to a command it does not know is not walked. COBOL is the other: the grammar loses what follows an `EXEC SQL INCLUDE`, so its extractor reads fixed, variable and free format itself, and its token check takes every `copy` and `include` word of the raw text and says why one loads nothing.
 
 **Recorded run.** `--pinned` reads only tracked files of language-crucible and the `tests/import_graph_corpus.json`
 repos, and refuses a missing, off-pin or modified checkout (`IMPORT_GRAPH_CORPUS_PATH` overrides where the repos are;
 `import_graph_accuracy.py --fetch-only` fetches them). Record every seeded language with
 `python tests/tools/graph_shape_miner.py --write docs/graph_shape_mining.md`
 ([the report](../../docs/graph_shape_mining.md), a snapshot: nothing in CI regenerates it).
+
+**JCL** (#10722) has no tree-sitter grammar in the pack. `tests/tools/graph_shape_mainframe.py` reads it lexically
+(statements, continuations, comment statements, in-stream data), each key cited to the z/OS MVS JCL Reference, and
+`tests/tools/test_graph_shape_mainframe.py` tests every key. It is in `graph_shape_miner.GRAMMARLESS`, so the tags.scm
+and token checks and the recorded report skip it. A step's program or procedure is a file-level edge, so a JCL case
+lists `RUN.jcl -> A.cbl [exec]` rows from `edge_data` (`graph_shapes.INVOCATION_LANGS`).
 
 ## Adding a language
 

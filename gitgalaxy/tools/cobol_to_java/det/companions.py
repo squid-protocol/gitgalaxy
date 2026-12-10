@@ -9,6 +9,7 @@ Given a translated service (`Result`), emits two idiomatic Java companion files 
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 
@@ -50,7 +51,9 @@ def _referenced_imports(java: str, text: str) -> list[str]:
         if fqn.startswith("static "):
             continue
         simple = fqn.rsplit(".", 1)[-1]
-        if simple and simple in text:
+        # a wildcard import may hold any type the signatures name (the generated COMMAREA DTOs come in through
+        # `dto.contract.*`): carry it over
+        if simple == "*" or (simple and simple in text):
             out.append(line)
     return out
 
@@ -76,9 +79,14 @@ def build_port_interface(service: str, package: str, java: str) -> tuple[Compani
     lines.append("}")
     lines.append("")
 
-    class_decl = f"public class {service} "
-    impl_decl = f"public class {service} implements {port_name} "
-    updated_java = java.replace(class_decl, impl_decl, 1) if impl_decl not in java else java
+    # `implements` follows any `extends` clause: a det service is `class X extends DetProgram` (#10799)
+    m = re.search(rf"public class {re.escape(service)}((?:\s+extends\s+[\w.<>]+)?)(\s+implements\s+)?", java)
+    if m is None or port_name in java[m.start() : java.find("{", m.start())]:
+        updated_java = java
+    elif m.group(2):  # already implements something: join the list
+        updated_java = java[: m.end()] + f"{port_name}, " + java[m.end() :]
+    else:
+        updated_java = java[: m.end(1)] + f" implements {port_name}" + java[m.end(1) :]
     return CompanionFile(name=port_name, kind="port", java="\n".join(lines)), updated_java
 
 

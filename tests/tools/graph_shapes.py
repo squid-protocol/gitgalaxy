@@ -75,9 +75,23 @@ LANG_CODES = {
     "matlab": "MAT",
     "ada": "ADA",
     "hcl": "HCL",
+    "html": "HTML",
+    "css": "CSS",
+    "makefile": "MK",
     "nim": "NIM",
     "crystal": "CR",
+    "cobol": "COBOL",
+    "jcl": "JCL",
+    "rexx": "REXX",
+    "pli": "PLI",
+    "hlasm": "HLASM",
+    "bms": "BMS",
+    "csd": "CSD",
+    "db2_sql": "SQL",
 }
+# #10722: a JCL step's program or procedure is a file-level edge in edge_data (core/invocation_resolver.py: kind
+# `exec`, and `call` for the programs a step reaches), not an fcall row. The JCL catalog pins those edges.
+INVOCATION_LANGS = frozenset({"jcl"})
 KINDS = {"import": "IMP", "call": "CALL"}
 STATUSES = ("supported", "gap", "out-of-contract", "truth-bug")
 DECOYS = ("string", "comment", "name")
@@ -101,6 +115,13 @@ JOIN file_data d ON d.id = e.dst_file_id
 WHERE e.edge_kind = 'import' AND s.id != d.id
 """
 # duplicate definitions of one name in one file: only these need `@line` to be told apart
+_INVOCATIONS_SQL = """
+SELECT s.file_path, d.file_path, e.edge_kind
+FROM edge_data e
+JOIN file_data s ON s.id = e.src_file_id
+JOIN file_data d ON d.id = e.dst_file_id
+WHERE e.edge_kind IN ('call', 'exec') AND s.id != d.id
+"""
 _DUPLICATES_SQL = """
 SELECT f.file_path, fn.func_name FROM function_data fn JOIN file_data f ON f.id = fn.file_id
 GROUP BY f.file_path, fn.func_name HAVING COUNT(*) > 1
@@ -180,11 +201,14 @@ def write_case(case: dict[str, Any], root: Path) -> None:
         path.write_text(text, encoding="utf-8", newline="\n")
 
 
-def read_edges(db: Path, kind: str) -> list[str]:
+def read_edges(db: Path, kind: str, lang: str = "") -> list[str]:
     conn = sqlite3.connect(db)
     try:
         if kind == "import":
             return sorted({f"{s} -> {d}" for s, d in conn.execute(_IMPORTS_SQL)})
+        invocations = set()
+        if lang in INVOCATION_LANGS:
+            invocations = {f"{s} -> {d} [{k}]" for s, d, k in conn.execute(_INVOCATIONS_SQL)}
         duplicates = set(conn.execute(_DUPLICATES_SQL))
         edges = set()
         for src, caller, dst, func, line, cls, link in conn.execute(_CALLS_SQL):
@@ -193,7 +217,7 @@ def read_edges(db: Path, kind: str) -> list[str]:
                 name += f"@{line}"
             tag = "" if link == "call" else f" [{link}]"
             edges.add(f"{src}:{caller or '<module>'} -> {dst}:{name}{tag}")
-        return sorted(edges)
+        return sorted(edges | invocations)
     finally:
         conn.close()
 
@@ -211,7 +235,7 @@ def _scan_child(lang: str, out: Path, only: list[str]) -> None:
             root = Path(tmp) / "repo"
             write_case(case, root)
             db = _scan(root)
-            found[case["id"]] = read_edges(db, case["kind"])
+            found[case["id"]] = read_edges(db, case["kind"], lang)
             shutil.rmtree(db.parent, ignore_errors=True)
     out.write_text(json.dumps(found), encoding="utf-8")
 

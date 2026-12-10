@@ -53,7 +53,7 @@ kind = "import"
 title = "import of a package that is not in the repository"
 shape = "import:import+package"
 status = "gap"
-issue = 10127
+issue = 10718
 expect = []
 observed = ["contracts/Main.sol -> contracts/Helper.sol"]
 [case.files]
@@ -121,7 +121,7 @@ kind = "import"
 title = "two imports on one line"
 shape = "import:import+relative"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["contracts/Main.sol -> contracts/Helper.sol", "contracts/Main.sol -> contracts/Other.sol"]
 observed = ["contracts/Main.sol -> contracts/Helper.sol"]
 [case.files]
@@ -188,7 +188,7 @@ kind = "call"
 title = "call of an inherited function"
 shape = "call:name+in-function"
 status = "gap"
-issue = 10127
+issue = 10707
 expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
 observed = []
 [case.files]
@@ -222,7 +222,7 @@ kind = "call"
 title = "call through super"
 shape = "call:member+in-function+receiver-super"
 status = "gap"
-issue = 10127
+issue = 10707
 expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
 observed = []
 [case.files]
@@ -268,7 +268,7 @@ kind = "call"
 title = "call on a cast to a contract type"
 shape = "call:member+in-function+receiver-chained"
 status = "gap"
-issue = 10127
+issue = 10711
 expect = ["contracts/Main.sol:go -> contracts/Helper.sol:run"]
 observed = ["contracts/Main.sol:go -> contracts/Helper.sol:Helper", "contracts/Main.sol:go -> contracts/Helper.sol:run"]
 [case.files]
@@ -314,7 +314,7 @@ kind = "call"
 title = "new of a contract with a constructor"
 shape = "call:new+in-function"
 status = "gap"
-issue = 10127
+issue = 10710
 expect = ["contracts/Main.sol:go -> contracts/Helper.sol:constructor"]
 observed = ["contracts/Main.sol:go -> contracts/Helper.sol:Helper"]
 [case.files]
@@ -348,7 +348,7 @@ kind = "call"
 title = "modifier applied with no parentheses"
 shape = "call:modifier+bare+in-function"
 status = "gap"
-issue = 10127
+issue = 10714
 expect = ["contracts/Main.sol:go -> contracts/Main.sol:guard"]
 observed = []
 [case.files]
@@ -360,7 +360,7 @@ kind = "call"
 title = "base constructor run from the constructor header"
 shape = "call:modifier+args+in-constructor"
 status = "gap"
-issue = 10127
+issue = 10707
 expect = ["contracts/Main.sol:constructor -> contracts/Helper.sol:constructor"]
 observed = ["contracts/Main.sol:constructor -> contracts/Helper.sol:Helper"]
 [case.files]
@@ -373,7 +373,7 @@ kind = "call"
 title = "base constructor arguments in the inheritance list"
 shape = "call:base+in-inheritance"
 status = "gap"
-issue = 10127
+issue = 10707
 expect = ["contracts/Main.sol:<module> -> contracts/Helper.sol:constructor"]
 observed = []
 [case.files]
@@ -426,7 +426,7 @@ kind = "call"
 title = "call in a state variable initializer"
 shape = "call:name+outside-function"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["contracts/Main.sol:<module> -> contracts/Main.sol:helper"]
 observed = []
 [case.files]

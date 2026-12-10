@@ -150,6 +150,7 @@ def system_ladder(
     s1_counts: dict[str, Any] | None = None,
     classes: dict[str, Any] | None = None,
     wired_keys: list[str] | None = None,
+    unprovable: dict[str, dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     """An estate's S ladder (#8888), per JCL job. The rungs are CUMULATIVE like L0-L5 (owner ruling 2026-12-07, #10208):
     a job is at S2 only if it is also wired (S1), so a passing job case on a job that is not wired leaves it at S0/S1
@@ -214,6 +215,8 @@ def system_ladder(
         out["wired_jobs"] = wired_list
     if s1_counts is not None:
         out["s1_counts"] = s1_counts
+    if unprovable:  # #10497: named beside the bar, never taken out of it
+        out["unprovable"] = unprovable
     return out
 
 
@@ -793,6 +796,7 @@ def build(
     s1: dict[str, dict[str, Any]] | None = None,
     s2: dict[str, list[str]] | None = None,
     job_classes: dict[str, dict[str, Any]] | None = None,
+    s2_unprovable: dict[str, dict[str, dict[str, str]]] | None = None,
 ) -> dict[str, Any]:
     per, pairs, undated = {}, {}, {}
     for name in sorted(reports):
@@ -823,6 +827,7 @@ def build(
             s1_counts=s1_row.get("counts") if s1_row is not None else None,
             classes=(job_classes or {}).get(name),
             wired_keys=s1_row.get("wired_keys") if s1_row is not None else None,
+            unprovable=(s2_unprovable or {}).get(name),
         )
     if sizes:
         keys = ("program_lines", "copybooks", "copybook_lines", "jcl_members", "jcl_jobs", "jcl_cond_jobs",
@@ -919,6 +924,7 @@ def gather() -> dict[str, Any]:
         s1_wired.load(),
         s2_job_proofs.load(),
         job_class.load(),
+        s2_job_proofs.load_unprovable(),
     )
 
 
@@ -949,6 +955,7 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
         "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     ahead: list[str] = []
+    blocked: list[str] = []
     for name, sy in rows:
         if sy.get("jobs") is None:
             out.append(f"| `{name}` | not measured | - | - | - | - | not measured | - | not measured "
@@ -969,9 +976,16 @@ def _system_ladder_lines(estates: dict[str, dict[str, Any]], source: str) -> lis
         out.append(f"| `{name}` | {sy['jobs']} | {build} | {uncl} | {op} | {lv['S0']} | {s1} | {detail} | {s2} "
                    "| not measured | not measured |")  # fmt: skip
         ahead += [f"`{name}` {job}" for job in sy.get("s2_without_s1") or []]
+        blocked += [
+            f"`{name}` {job} (`{why['program']}`: {s2_job_proofs.KIND_LABEL[why['kind']]}, {why['issue']})"
+            for job, why in (sy.get("unprovable") or {}).items()
+        ]
     if ahead:
         out += ["", "Job cases that pass on a job not yet wired at S1 (counted below S2 until it is): "
                 + ", ".join(ahead) + "."]  # fmt: skip
+    if blocked:
+        out += ["", "Operating jobs no job case can prove, because a step runs an excluded program or one whose "
+                "output layout is unpublished (still counted in the bar): " + "; ".join(blocked) + "."]  # fmt: skip
     out.append("")
     return out
 

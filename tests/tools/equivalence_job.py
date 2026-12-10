@@ -19,8 +19,10 @@ REWRITEs): what is fed is the earlier step's COBOL-side unload (`ul<DD>`, primar
 fixed-length lines and loaded, keyed as the next step's SELECT declares (`keys`), into both sides. Same composition
 claim as a sequential feed. A step may be a batch case with `subprograms` (#8884: a static CALL of a COBOL program in
 its estate, as CBSTM03A CALLs CBSTM03B): the harness hands the whole case to both sides, so each compiles / translates
-the subprograms exactly as the step's own proof does. Refused by name: a Db2 / IMS / CICS / `kind: call` step, a feed between an indexed and a sequential
-dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
+the subprograms exactly as the step's own proof does. An IMS or Db2 step is accepted alone, as its JCL job's own step
+(`job` equals the case's `job`, and the step carries nothing but its case): the stub's databases, or the tables of a real
+Db2 created from the case's DDL, are compared as the step case's are (#10497). Refused by name: a CICS / `kind: call`
+step, an IMS or Db2 step in a chain, a feed between an indexed and a sequential dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
 step does not compare, record lengths that differ across a feed, a fault run on a step (a fault plan names one step's
 datasets; not modelled in the job). A step that abended feeds nothing (the job stops). An `inputs` value beginning
 `@corpus/` names a file in the step's corpus (CardDemo's shipped data) instead of one beside the job case.
@@ -64,6 +66,9 @@ TRANFILE) runs on neither side: its commands are listed in the report as not iss
 Leading `PGM=IEFBR14` / `PGM=IEBGENER` steps (DUSRSECJ) run first, in the harness: sequential datasets are carried by DSN
 (every one starts absent), DISP creates and deletes them, and IEBGENER copies in-stream (80-byte cp037 cards), DUMMY or
 carried SYSUT1 to SYSUT2. That part has no Java side: only the IDCAMS steps after it are compared with Java.
+A job whose steps do not read the JCL's own deck (PRTCATBL) has those leading steps run when it says
+`"utility_steps": "@corpus/<jcl>"` (beside its job-level `corpus`): the JOB must be the case's `job`, and every dataset
+they touch must end deleted, since nothing would carry one into the case's steps.
 An `IEBGENER` step AFTER an IDCAMS step (DEFGDGD) is modelled only as a first generation: SYSUT2 `BASE(+1)` with
 DISP=(NEW,CATLG), BASE a generation data group an IDCAMS step before it defined, once per base; SYSUT1 is declared in
 `sources` ({DSN: {"file": `@corpus/<file>`, "reclen": n}}), each base in `generations` ({BASE: {"reclen": n}}), both checked
@@ -87,6 +92,9 @@ report says the data and the record length are made up: the proof is of the step
 A job whose last step writes a job to the internal reader (#10497, `equivalence_intrdr.py`) declares it on its IDCAMS
 step, `"submits": {"LIB(MEMBER)": "@corpus/<jcl>"}`, and the next step is the submitted job. Between the two only a
 dataset both JCLs name carries data. Without `submits` an internal-reader DD is refused.
+
+A job that unloads Db2 tables with IBM's DSNTIAUL (CardDemo TRANEXTR; `assumed`, never `proven`) is one `"dsntiaul"` step that runs every step of the
+JCL (#10497, `equivalence_dsntiaul.py`): the unload steps on a real Db2, model against Java; the rest in the harness.
 """
 
 from __future__ import annotations
@@ -179,6 +187,9 @@ def load_steps(job: dict[str, Any], load_case: Any) -> dict[str, dict[str, Any]]
     out = {}
     for step in job.get("steps", []):
         name = step["case"]
+        if "dsntiaul" in step:  # its datasets are the JCL's, read when the case runs
+            out[name] = {"kind": "dsntiaul", "program": "DSNTIAUL", "corpus": job.get("corpus"), "datasets": {}}
+            continue
         spec = step.get("idcams")
         if spec is None:
             out[name] = load_case(name)
@@ -330,6 +341,22 @@ def jcl_utility_steps(text: str) -> tuple[dict[str, tuple[int | None, bytes]], l
         run = _iefbr14 if pgm == "IEFBR14" else _iebgener
         run(step, {dd: _utility_dd(step, dd, ops, bodies.get(no)) for dd, (no, ops) in dds.items()}, data, ran, named)
     return data, ran, named, rest
+
+
+def job_utility_steps(text: str, job: str | None) -> list[str]:
+    """The leading utility steps of a job that declares `utility_steps` (#10497, PRTCATBL's DELDEF), run in the harness;
+    a line per allocation. Refused: another JOB than the case's, no such step, a dataset left behind."""
+    statements = job_flow._statements(text.replace("\r\n", "\n"))
+    if (names := [name for _, name, op, _ in statements if op == "JOB"]) != [job]:
+        raise Unsupported(f"utility_steps: the JCL's JOB is {names}, the case's job is {job!r}")
+    data, ran, named, _ = jcl_utility_steps(text)
+    if not named:
+        raise Unsupported(f"utility_steps: job {job} has no leading IEFBR14 / IEBGENER step naming a dataset")
+    if data:
+        raise Unsupported(
+            f"utility_steps: {sorted(data)[0]} is left behind, and nothing carries it to the case's steps"
+        )
+    return ran
 
 
 def _utility_dd(step: str, dd: str, operands: str, body: str | None) -> dict[str, Any]:
@@ -558,8 +585,12 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     one_sort = len(steps) == 1 and (cases.get(names[0]) or {}).get("program") == DFSORT_PROGRAM
     # a one-step program job whose case is that JCL job's own step (READXREF: STEP05 is its only program step, #10497)
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
-    if len(steps) < 2 and not (program_less or one_sort or one_read):
+    one_unload = len(steps) == 1 and "dsntiaul" in steps[0]  # a whole JCL job in one step
+    if len(steps) < 2 and not (program_less or one_sort or one_read or one_unload):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
+    # an IMS or Db2 step is proven only as a whole job (#10497): that JCL job's own step, with nothing wired to it. Inside
+    # a chain, a database passed from step to step is not modelled.
+    own_job = one_read and set(steps[0]) <= {"case", "job"}
     # a program step's case names its own corpus: a job-level one is allowed beside it only when it is the same (#10497)
     if (
         job.get("corpus")
@@ -573,6 +604,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         for s in steps
     ):
         raise Unsupported("an IDCAMS step reading the corpus needs a job-level corpus (a job of utility steps only)")
+    if "utility_steps" in job and not (job.get("corpus") and str(job["utility_steps"]).startswith(CORPUS_PREFIX)):
+        raise Unsupported(f"utility_steps needs a job-level corpus and a {CORPUS_PREFIX}<jcl> path")
     if len(set(names)) != len(names):
         raise Unsupported(f"a step case appears twice ({sorted({n for n in names if names.count(n) > 1})}): "
                           "a feed names its source step by case")  # fmt: skip
@@ -592,14 +625,20 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             if "assume" in step["idcams"] and gdg.job_names(job)[i + 1 : i + 2] == gdg.job_names(job)[i : i + 1]:
                 raise Unsupported(f"step {name}: idcams assume only on the last step of its JCL job")
             what = "batch"
+        elif "dsntiaul" in step:
+            import equivalence_dsntiaul as unload  # (it imports this module)
+
+            unload.check(job, step)
+            what = "batch"
         else:
             what = case.get("kind") or ("db2" if "db2" in case else "ims" if "ims" in case else "batch")
         if "assume" in step:
             _check_sort_assume(job, steps, i, case)
         _check_made_up(job, step)
         intrdr.check_submits(steps, gdg.job_names(job), i, CORPUS_PREFIX)
-        if what != "batch":
-            raise Unsupported(f"step {name}: a {what} step is not modelled in a job case (batch steps only)")
+        if what != "batch" and not (what in ("ims", "db2") and own_job):
+            only = "batch steps only; an IMS or Db2 step alone, as its JCL job's own step"
+            raise Unsupported(f"step {name}: a {what} step is not modelled in a job case ({only})")
         _check_subprograms(name, case)
         for dd, feed in step.get("feeds", {}).items():
             if any(s["case"] == feed.get("step") and "assume" in s.get("idcams", {}) for s in steps[:i]):
@@ -634,6 +673,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "gdg_in",
         "gdg_out",
         "idcams",
+        "dsntiaul",
         "forged_job",
         "made_up",
         "submits",
@@ -853,6 +893,17 @@ def forged_stop_run(case: dict[str, Any], java: dict[str, bytes]) -> dict[str, A
             "return_code": {"ibm": "16", "java": rc}, "outputs": {}, "written": written}  # fmt: skip
 
 
+def _prepare_db2(case: dict[str, Any], corpus: Path) -> None:
+    """A Db2 step (#10497), as the step case's own proof prepares it: a database of the pool to this process, then the
+    case's tables created from its DDL. Both sides' runs reset them to the seed."""
+    if not case.get("db2"):
+        return
+    import equivalence_db2
+
+    equivalence_db2.hold_lock()
+    equivalence_db2.create(case, corpus)
+
+
 def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol_only: bool = False) -> int:
     """Prove the job. `api` is the `equivalence` module (its run_cobol, compare_run, load_case, ... -- passed in so
     the script run as __main__ and this module share one set of globals)."""
@@ -874,6 +925,16 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
     if job.get("corpus"):
         (entry,) = mc.select([job["corpus"]])
         utility_corpus = mc.require_clone(entry)
+    if source := job.get("utility_steps"):  # #10497: the JCL's leading utility steps, ahead of the case's own
+        src = utility_corpus / source[len(CORPUS_PREFIX) :]
+        if not src.is_file():
+            raise SystemExit(f"{job['name']}: no corpus JCL {source}")
+        try:
+            report["utility_steps"] = job_utility_steps(src.read_text(encoding="latin-1"), job.get("job"))
+        except Unsupported as e:
+            raise SystemExit(f"{job['name']}: not runnable faithfully: {e}") from e
+        for line in report["utility_steps"]:
+            print(f"{job['name']} utility step {line}")
     ok = True
     stop = ibm_stop(job)
     stopped_job: str | None = None  # #8885: the JCL job IBM ended; its later steps are not reached, other jobs run
@@ -889,6 +950,11 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             ok &= _idcams_step(step, outputs, report, catalog, utility_corpus)
             if not ok:
                 break
+            continue
+        if "dsntiaul" in step:
+            import equivalence_dsntiaul as unload  # (it imports this module)
+
+            ok &= unload.run(job, step, outputs, report, utility_corpus, work, cobol_only)
             continue
         enc = api.data_encoding(case)
         if "forged_job" in step:  # #8886: the Java side enters the step through the forge's generated Spring Batch job
@@ -921,6 +987,7 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             (entry,) = mc.select([case["corpus"]])
             corpus = mc.require_clone(entry)
             sw = work / f"step{i + 1}-{name}"
+            _prepare_db2(case, corpus)
             cobol = api.run_cobol(case, corpus, sw / "cobol")
             outputs[name] = cobol
             gdg_created: dict[
@@ -979,7 +1046,7 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
         for note in s.get("assumed", []):
             print(f"{job['name']} step {s['case']}: {note}")
         if s.get("model_only"):
-            print(f"{job['name']} step {s['case']}: IDCAMS model only, rc {s.get('rc')} (Java not compared)")
+            print(f"{job['name']} step {s['case']}: {s['program']} model only, rc {s.get('rc')} (Java not compared)")
             continue
         outs = ", ".join(f"{dd} {d['equal']}/{d['records']}" for dd, d in s.get("outputs", {}).items())
         if s.get("held_against"):
@@ -1009,11 +1076,22 @@ def is_det_port_case(name: str) -> bool:
     return bool(json.loads(record.read_text(encoding="utf-8")).get("port", {}).get("det_port"))
 
 
+def is_unrecorded_swept_case(name: str) -> bool:
+    """A step case with no evidence record that the det sweep still proves: a `case.json`, and no entry in the sweep's
+    baseline of ports it does not prove."""
+    case_dir = JOBS.parent / name
+    if not (case_dir / "case.json").is_file() or (case_dir / "evidence.json").is_file():
+        return False
+    baseline = JOBS.parent / "det_sweep_baseline.json"
+    return name not in json.loads(baseline.read_text(encoding="utf-8"))["det"]
+
+
 def det_port_dir(name: str, case: dict[str, Any], corpus: Path, work: Path) -> Path | None:
     """#10497: a step case proven by the det sweep commits no port (its evidence is `det_port`); the det translator
-    writes it here instead, so the job's Java side is the same translation the sweep proves. None when the case has
+    writes it here instead, so the job's Java side is the same translation the sweep proves. A swept case with no
+    evidence record yet is the same (`proof_sweep.det_cases` proves every `*/case.json`). None when the case has
     a committed port or is not a det-port case. A translation with holes is refused: a hole is Java the job would silently not run."""
-    if has_committed_port(name, case) or not is_det_port_case(name):
+    if has_committed_port(name, case) or not (is_det_port_case(name) or is_unrecorded_swept_case(name)):
         return None
     import det_port
 

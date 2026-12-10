@@ -5,8 +5,8 @@
  "case": "carddemo-cobswait",
  "entry": {
   "program": "COBSWAIT",
-  "commit": "efc5cc7798c0a17cc0fe73367e15bcedf8fffc76+uncommitted",
-  "date": "2026-12-05",
+  "commit": "917c86b00eda213e010c0910266bb0ae6a2b94f8+uncommitted",
+  "date": "2026-12-10",
   "mode": "fast",
   "seed": 0,
   "mutants": 81,
@@ -505,42 +505,42 @@
     "after": "return 2;"
    },
    {
-    "id": "32b5947661",
-    "op": "LIT",
-    "file": "service/CobswaitService.java",
-    "line": 37,
-    "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\");",
-    "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\");"
-   },
-   {
     "id": "34453a6349",
     "op": "LIT",
     "file": "service/CobswaitService.java",
     "line": 35,
     "before": "public static final String COBOLRT_VERSION = \"0.1.0\";",
     "after": "public static final String COBOLRT_VERSION = \"X.1.0\";"
+   },
+   {
+    "id": "c70cd043f4",
+    "op": "LIT",
+    "file": "service/CobswaitService.java",
+    "line": 37,
+    "before": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"IBM037\", CobolProfile.ZonedataMode.PFD);",
+    "after": "public static final CobolProfile PROFILE = new CobolProfile(CobolProfile.TruncMode.STD, CobolProfile.NumprocMode.NOPFD, CobolProfile.ArithMode.COMPAT, false, false, false, \"XBM037\", CobolProfile.ZonedataMode.PFD);"
    }
   ],
   "inputs": {
-   "port": "45a723aa95c4392787b502cec3b0735a85c58baec4cc65c4df103b0a94e11e18",
-   "runtime": "34513c27546a6fa00499cdbb64bcb074ce37084bad532bdbc263f29bd1876eb8",
-   "generator": "ef3bff2d344fab5ed88676f96a2c9d010e60f6e7359312725a3789ee3c642b0e",
+   "port": "1e1389a364d427c29d95198cbcb868e913c99f2c5c7a681d3c3ed970e0a944e9",
+   "runtime": "7fcfd8c7c305ba004834e83ec94532651d81b51f086d3cc162e4ca57330e70e9",
+   "generator": "f7a13883301027f1181a0c5e0d8a841a8cc2b811be80db0e5873e1d38c78b09b",
    "case": "8db07274e12789996742ab39265e84cc3ba1ce2d562e3f846d72a4014a49ba00",
    "corpus": "d0c4803872ec126eb56a170212f76207beff5ab8c2b6507dd6df4a084cdeb919",
-   "harness": "7ff115e108ade7ea134b777f47e67944a9da0bfd476830453528e6bd7a131b68",
-   "oracle": "bae6742cd156fa2481d4d60a524edbe19ceb004615284c55fef6e2a73ff6ae05",
+   "harness": "699aa3d851d013cbaee839f7accced4e57fe92bdc435399259cc15b6c01c1f84",
+   "oracle": "9ccd5af218806507e868fae60e8654811b7e79466c5fcf6162985fc315f4f333",
    "survivors": "31cd3980cbeb337fe07a96bc1d47c4f7f1f1d79556d82c976bc338cff3ef3fa2"
   },
   "components": {
    "generator": {
-    "generator:core": "342303f3d1dd9ebb414226ecdf61d58cdf463c227c680e8780924f85b0c49e2d",
+    "generator:core": "6faf41e37cad552ce3e909276b27ac9f142994d43ade2f7f49aad75ff68d498f",
     "generator:det/__init__": "9dedbc9da92e2e4bfd260e7fd5fb78ee2e41a061466c948250d088ffaa464386",
     "generator:det/hlasm": "c7117c636ab25d2ccb7b4e2d7f23766ddacb9c9f7600c2fd6d894a49a60f4748",
     "generator:det/replace": "63b00b343ede85ea6ee431a521c5094d52bf03a347cd30bd56d30d821f0bae9c",
     "generator:det/source": "1d5fe79dcd2779dbb9d9d8ab8b79bc70645f7a355812d9a65b0642855b9071cc"
    },
    "harness": {
-    "harness:core": "10f260350d74bbe5161b643a15343061c21800f57b1bcade32b71ae71f6ae678"
+    "harness:core": "46fd34b777436b58ee92ae3accc71d6ac1e71a50a17e2ec66b1f546e6d31c8dd"
    },
    "oracle": {
     "oracle:core": "b4bb775f0a30746a6054f259b4c8613e08cb0d8cf3b40f4a789d953aca4144a0",
@@ -548,11 +548,11 @@
     "oracle:le": "46468dd6f770792423212cec6fc5680aaaed969607d92ce1c0ec773ab1aa5394"
    }
   },
-  "every": "04115c9006 048987447f 0626e19446 06feebfc05 08a146075f 09cc06ac3e 0d98d0b4f7 1048fc4d85 1301f18039 1a06c8cf18 1b99e3244f 1d707846d9 248a2d2e66 2708f2b02e 2762496f28 2a2986a15e 2a57c7ded1 2aa499d34f 2d3dfcc0b2 30cde526fb 32510deab1 32b5947661 34453a6349 38dfed0e07 3d096ead81 3f91f8d024 45d981d9b1 4bdb44a7d3 4d578abe9f 509b38b836 546721dea8 560883584f 5e49251d51 5eb496db56 63cdea3265 6865643e57 6a4c1bb845 71ad6d91f9 7c58e7271b 7d4f133d7d 7fe9ea9054 83082faa1f 84eed1104c 8a954c352c 8f1ab664a0 90ff1af47f 96ee4cf51b 98cd089a4e 9c2b1a9f09 a1a96e32d7 a338a4e0fc a72d28bc3e a7b94dfbc6 ace2dc572a adb83dff6e afa94ef3cf b2a7caa8ae b2f3e5e858 bf830f2d17 bfecf84992 c07fb407cc c5747d1e59 c6e8de525b ca1a19a3da cfda46a38a d1add71580 d55976d123 d6df09d790 def64962d0 dfbb030334 e0304c1779 e54a783ccd eaa0482cf7 eb2fab2c21 ec69799e79 f0aee45ccc f1af8da18b f6f05ce06d f72d982db9 fa005480d7 fc0b08496e",
+  "every": "04115c9006 048987447f 0626e19446 06feebfc05 08a146075f 09cc06ac3e 0d98d0b4f7 1048fc4d85 1301f18039 1a06c8cf18 1b99e3244f 1d707846d9 248a2d2e66 2708f2b02e 2762496f28 2a2986a15e 2a57c7ded1 2aa499d34f 2d3dfcc0b2 30cde526fb 32510deab1 34453a6349 38dfed0e07 3d096ead81 3f91f8d024 45d981d9b1 4bdb44a7d3 4d578abe9f 509b38b836 546721dea8 560883584f 5e49251d51 5eb496db56 63cdea3265 6865643e57 6a4c1bb845 71ad6d91f9 7c58e7271b 7d4f133d7d 7fe9ea9054 83082faa1f 84eed1104c 8a954c352c 8f1ab664a0 90ff1af47f 96ee4cf51b 98cd089a4e 9c2b1a9f09 a1a96e32d7 a338a4e0fc a72d28bc3e a7b94dfbc6 ace2dc572a adb83dff6e afa94ef3cf b2a7caa8ae b2f3e5e858 bf830f2d17 bfecf84992 c07fb407cc c5747d1e59 c6e8de525b c70cd043f4 ca1a19a3da cfda46a38a d1add71580 d55976d123 d6df09d790 def64962d0 dfbb030334 e0304c1779 e54a783ccd eaa0482cf7 eb2fab2c21 ec69799e79 f0aee45ccc f1af8da18b f6f05ce06d f72d982db9 fa005480d7 fc0b08496e",
   "refreshed": {
-   "from": "2026-11-02",
+   "from": "2026-12-05",
    "survivors_rerun": 0,
-   "fresh": 2,
+   "fresh": 1,
    "stale": []
   }
  }

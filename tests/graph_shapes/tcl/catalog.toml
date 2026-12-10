@@ -107,7 +107,7 @@ kind = "import"
 title = "source of a file joined onto the script directory"
 shape = "import:source+file-join"
 status = "gap"
-issue = 10127
+issue = 10716
 expect = ["app/main.tcl -> app/util.tcl"]
 observed = []
 [case.files]
@@ -175,7 +175,7 @@ kind = "import"
 title = "a package require in braced data"
 decoy = "string"
 status = "gap"
-issue = 10127
+issue = 10717
 expect = []
 observed = ["main.tcl -> lib/util.tcl"]
 [case.files]
@@ -278,7 +278,7 @@ kind = "call"
 title = "command at file level"
 shape = "call:command"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["main.tcl:<module> -> main.tcl:helper"]
 observed = []
 [case.files]
@@ -290,7 +290,7 @@ kind = "call"
 title = "command substitution at file level"
 shape = "call:command+in-substitution"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["main.tcl:<module> -> main.tcl:helper"]
 observed = []
 [case.files]
@@ -345,7 +345,7 @@ kind = "call"
 title = "method called through my"
 shape = "call:my+in-proc"
 status = "gap"
-issue = 10127
+issue = 10711
 expect = ["main.tcl:run -> main.tcl:helper"]
 observed = []
 [case.files]
@@ -401,7 +401,7 @@ kind = "call"
 title = "command in a dict for body"
 shape = "call:command+in-proc+one-line-body"
 status = "gap"
-issue = 10127
+issue = 10709
 expect = ["main.tcl:run -> main.tcl:helper"]
 observed = []
 [case.files]

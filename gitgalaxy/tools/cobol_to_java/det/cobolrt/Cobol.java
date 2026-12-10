@@ -418,11 +418,15 @@ public final class Cobol {
                     break;
                 }
                 boolean zoned = to.kind == Field.Kind.NUMERIC_DISPLAY && fc != NUMERIC && fc != NUM_EDITED;
-                store(to, zoned ? alnumToDisplay(from.raw(), to, cs) : source(from, fc, to.decimalComma, cs), cs);
+                store(to, zoned ? alnumToDisplay(from.raw(), to, cs) : source(from, fc, decimalComma(to), cs), cs);
                 break;
             default:
-                edit(to, source(from, fc, to.decimalComma, cs), cs);
+                edit(to, source(from, fc, decimalComma(to), cs), cs);
         }
+    }
+
+    private static boolean decimalComma(Field f) {
+        return f.decimalComma || CobolProfile.current().decimalComma();
     }
 
     private static final BigInteger TWO_64 = BigInteger.ONE.shiftLeft(64);
@@ -741,9 +745,10 @@ public final class Cobol {
     private static Codec.Num alnumToDisplay(byte[] raw, Field to, Charset cs) {
         int total = to.digits;
         int scale = to.scale;
-        if (scale < 0 || scale > total) return parseAlnum(raw, cs, to.decimalComma);
-        char dp = to.decimalComma ? ',' : '.';  // #4462: DECIMAL-POINT IS COMMA swaps the point and the separator
-        char sep = to.decimalComma ? '.' : ',';
+        boolean dc = decimalComma(to);
+        if (scale < 0 || scale > total) return parseAlnum(raw, cs, dc);
+        char dp = dc ? ',' : '.';  // #4462: DECIMAL-POINT IS COMMA swaps the point and the separator
+        char sep = dc ? '.' : ',';
         String s = new String(raw, cs);
         int n = s.length();
         int i = 0;
@@ -847,11 +852,13 @@ public final class Cobol {
     }
 
     private static void edit(Field to, Codec.Num n, Charset cs) {
-        BigDecimal v = new BigDecimal(n.mag, n.scale).setScale(to.scale, RoundingMode.DOWN);
+        boolean dc = decimalComma(to);
+        int scale = dc && !to.decimalComma ? Editing.shape(to.pic, true)[1] : to.scale;
+        BigDecimal v = new BigDecimal(n.mag, n.scale).setScale(scale, RoundingMode.DOWN);
         if (n.neg) v = v.negate();
         String s;
         if (to.blankWhenZero && v.signum() == 0) s = " ".repeat(to.len);
-        else s = Editing.format(to.pic, v, to.decimalComma, null);
+        else s = Editing.format(to.pic, v, dc, null);
         padCopy(s.getBytes(cs), to, false, cs);
     }
 
@@ -863,7 +870,7 @@ public final class Cobol {
         switch (cat(f)) {
             case NUMERIC: return f.kind == Field.Kind.NUMERIC_DISPLAY ? Zoned.operand(f, cs) : Codec.readDecimal(f, cs);
             case NUM_EDITED: return deedit(f, cs).value();
-            default: return parseAlnum(f.raw(), cs, f.decimalComma).value();
+            default: return parseAlnum(f.raw(), cs, decimalComma(f)).value();
         }
     }
 
@@ -887,7 +894,8 @@ public final class Cobol {
     // [rule RT-CBL-RECEIVER-NONDIGIT-REFUSED]
     public static BigDecimal receiverNum(Field f, Charset cs) {
         if (f.kind == Field.Kind.NUMERIC_DISPLAY && Zoned.get(f, cs).dirty) {
-            throw Zoned.refuseReceiver();
+            CobolProfile.ZonedataMode zd = CobolProfile.current().zonedata();
+            throw new UnsupportedOperationException(Zoned.refuseReceiver().getMessage() + " [ZONEDATA(" + zd + ")]");
         }
         return num(f, cs);
     }
@@ -898,7 +906,8 @@ public final class Cobol {
     // [rule RT-CBL-COUNTER-NONDIGIT-REFUSED]
     public static BigDecimal counterNum(Field f, Charset cs) {
         if (f.kind == Field.Kind.NUMERIC_DISPLAY && Zoned.get(f, cs).dirty) {
-            throw Zoned.refuseCounter();
+            CobolProfile.ZonedataMode zd = CobolProfile.current().zonedata();
+            throw new UnsupportedOperationException(Zoned.refuseCounter().getMessage() + " [ZONEDATA(" + zd + ")]");
         }
         return num(f, cs);
     }
@@ -997,9 +1006,15 @@ public final class Cobol {
     private static int cmpBytes(byte[] a, byte[] b, Charset cs) {
         byte sp = Codec.space(cs);
         int n = Math.max(a.length, b.length);
+        boolean trackExtremes = RuleTelemetry.isEnabled();
+        boolean sawExtreme = false;
         for (int i = 0; i < n; i++) {
             int x = (i < a.length ? a[i] : sp) & 0xFF;
             int y = (i < b.length ? b[i] : sp) & 0xFF;
+            if (trackExtremes && !sawExtreme && (x == 0x00 || y == 0x00 || x == 0xFF || y == 0xFF)) {
+                RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+                sawExtreme = true;
+            }
             if (x != y) return x < y ? -1 : 1;
         }
         return 0;
@@ -1018,9 +1033,15 @@ public final class Cobol {
     private static int cmpSlices(byte[] a, int aOff, int aLen, byte[] b, int bOff, int bLen, Charset cs) {
         byte sp = Codec.space(cs);
         int n = Math.max(aLen, bLen);
+        boolean trackExtremes = RuleTelemetry.isEnabled();
+        boolean sawExtreme = false;
         for (int i = 0; i < n; i++) {
             int x = (i < aLen ? a[aOff + i] : sp) & 0xFF;
             int y = (i < bLen ? b[bOff + i] : sp) & 0xFF;
+            if (trackExtremes && !sawExtreme && (x == 0x00 || y == 0x00 || x == 0xFF || y == 0xFF)) {
+                RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+                sawExtreme = true;
+            }
             if (x != y) return x < y ? -1 : 1;
         }
         return 0;
@@ -1275,12 +1296,21 @@ public final class Cobol {
 
     public static int compareFigurative(Field a, Figurative f, Charset cs, Sort.Collating coll) {
         if (f == Figurative.ZEROS && cat(a) == NUMERIC) return Integer.signum(cmpNum(a, cs).signum());
+        if (RuleTelemetry.isEnabled() && a.len == 0 && (f == Figurative.LOW_VALUES || f == Figurative.HIGH_VALUES)) {
+            RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+        }
         if (coll == null) {
             int fb = figByte(f, cs) & 0xFF;
             byte[] ab = a.st.bytes;
             int aOff = a.at();
+            boolean trackExtremes = RuleTelemetry.isEnabled();
+            boolean sawExtreme = false;
             for (int i = 0; i < a.len; i++) {
                 int x = ab[aOff + i] & 0xFF;
+                if (trackExtremes && !sawExtreme && (x == 0x00 || fb == 0x00 || x == 0xFF || fb == 0xFF)) {
+                    RuleTelemetry.hit("RT-CBL-COMPARE-FIGURATIVE");
+                    sawExtreme = true;
+                }
                 if (x != fb) return x < fb ? -1 : 1;
             }
             return 0;

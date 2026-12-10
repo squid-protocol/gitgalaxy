@@ -26,6 +26,7 @@ from gitgalaxy.tools.cobol_to_java.det import dli as DLI
 from gitgalaxy.tools.cobol_to_java.det import dyncall
 from gitgalaxy.tools.cobol_to_java.det import expr as E
 from gitgalaxy.tools.cobol_to_java.det import gen as G
+from gitgalaxy.tools.cobol_to_java.det import idiomatic as IDIOM
 from gitgalaxy.tools.cobol_to_java.det import layout as L
 from gitgalaxy.tools.cobol_to_java.det import stmt as S
 from gitgalaxy.tools.cobol_to_java.det.source import (
@@ -334,6 +335,23 @@ def structurable(proc: S.Procedure) -> bool:
     return True
 
 
+def _empty_structured_paras(proc: S.Procedure) -> set[int]:
+    """Indices of empty SECTION headers / EXIT-only paragraphs, pure no-ops in structured mode: no call is emitted to
+    them, but each keeps its method and Javadoc (#8488)."""
+    goto_targets: set[str] = set()
+    for p in proc.paragraphs:
+        for s in S.walk(p.body):
+            if s.kind == "GOTO":
+                goto_targets.update(s.data.get("targets") or [])
+    pruned: set[int] = set()
+    for i, p in enumerate(proc.paragraphs):
+        if p.name in goto_targets:
+            continue
+        if all(s.kind in ("EXIT", "CONTINUE") and not (s.data.get("what") or []) for s in p.body):
+            pruned.add(i)
+    return pruned
+
+
 def _dto_size(gp, cls: str) -> int:
     """A generated DTO's record length, or 0 when the class has no DTO layout (its own record's size stands)."""
     try:
@@ -495,6 +513,8 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
               style: str = "dispatch", typed: bool = False, groups: bool = False,
               options: list[str] | None = None, unit: str | None = None, strict_copy: bool = False,
               layouts: Any = None, zos_comp5: bool | None = None,
+              estate_corpus: str | None = None,
+              idiomatic: bool = False, telemetry_counts: dict[str, int] | None = None,
               emit_companions: bool = False) -> Result:  # fmt: skip
     """`zos_comp5` (#7646, register C7; default None = True since slice 5, #7709, owner ruling B): hold COMP-5 items
     big-endian as z/OS does (the VALUE image, Cobol.swapZosComp5 in every entry) and lift the refusals of a COMP-5 item's bytes: the oracle's bytes are the reverse, a declared
@@ -515,19 +535,21 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
     typed too -- the group's bytes stay for those uses, packed from the typed fields before one and unpacked after
     a write; a typed number in a written group, or a write that can transfer control first, keeps byte storage.
     """
+    if estate_corpus:  # #4714: resolve the estate's options via #4704's single resolver
+        options = resolve_estate_options(estate_corpus, unit or program.stem.upper(), options)
     auto = zos_comp5 is None
     token = L.COMP5_BIG.set(auto or bool(zos_comp5))  # (sibling services translated below see it too)
     auto_token = COMP5_AUTO.set(auto)
     try:
         try:
             res = _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options,
-                                   unit, strict_copy, layouts, set())  # fmt: skip
+                                   unit, strict_copy, layouts, set(), idiomatic, telemetry_counts)  # fmt: skip
             return _attach_companions(res, package) if emit_companions else res
         except SqlcaBytesRead:
             hold = SQLCA_HOLD.set(True)  # #7646: repeat held big-endian; a refusal below falls back as any program does
             try:
                 res = _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups,
-                                       options, unit, strict_copy, layouts, set())  # fmt: skip
+                                       options, unit, strict_copy, layouts, set(), idiomatic, telemetry_counts)  # fmt: skip
                 return _attach_companions(res, package) if emit_companions else res
             except ValueError as e:
                 if not str(e).startswith("COMP-5 held big-endian (zos_comp5):"):
@@ -542,7 +564,7 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
         COMP5_AUTO.set(False)
         L.COMP5_BIG.set(False)
         res = _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options, unit,
-                               strict_copy, layouts, set())  # fmt: skip
+                               strict_copy, layouts, set(), idiomatic, telemetry_counts)  # fmt: skip
         return _attach_companions(res, package) if emit_companions else res
     finally:
         COMP5_AUTO.reset(auto_token)
@@ -550,7 +572,8 @@ def translate(program: Path, copy_dirs: list[Path], stub: str, package: str,
 
 
 def _translate_retry(program, copy_dirs, stub, package, estate, project, style, typed, groups, options, unit,
-                     strict_copy, layouts, excluded) -> Result:  # fmt: skip
+                     strict_copy, layouts, excluded, idiomatic: bool = False,
+                     telemetry_counts: dict[str, int] | None = None) -> Result:  # fmt: skip
     while True:
         out = _attempt(
             program,
@@ -567,6 +590,8 @@ def _translate_retry(program, copy_dirs, stub, package, estate, project, style, 
             unit,
             strict_copy,
             layouts,
+            idiomatic,
+            telemetry_counts,
         )
         if isinstance(out, Result):
             return out
@@ -636,6 +661,33 @@ def numproc_pfd(program: Path, options: list[str] | None = None, declared: str |
         options, read_source(program, declared=declared).text
     )  # (#4462: the estate's code page)
     return str(eff.get("NUMPROC") or "").upper() == "PFD"
+
+
+def zonedata_mode(program: Path, options: list[str] | None = None, declared: str | None = None) -> str:
+    """The ZONEDATA / INVDATA mode in effect (#4714): PFD, MIG or NOPFD -- the program's CBL / PROCESS cards over
+    `options` (resolved by #4704), else IBM's default, PFD."""
+    from gitgalaxy.core.compiler_options import effective_with_defaults
+    from gitgalaxy.core.source_text import read_source
+
+    eff = effective_with_defaults(options, read_source(program, declared=declared).text)
+    raw = str(eff.get("ZONEDATA") or "").upper()
+    if raw in ("PFD", "MIG", "NOPFD"):
+        return raw
+    inv = str(eff.get("INVDATA") or "").upper()
+    if inv and inv not in ("NOINVDATA", "OFF"):
+        return "NOPFD"
+    return "PFD"
+
+
+def resolve_estate_options(corpus: str | None, program_name: str, extra_options: list[str] | None = None) -> list[str]:
+    """#4714: Resolve an estate's effective compiler option layers via #4704's single resolver."""
+    from gitgalaxy.core.estate_options import effective_options
+
+    case: dict[str, Any] = {"corpus": corpus, "program": program_name}
+    if extra_options:
+        case["compiler_options"] = list(extra_options)
+    eff = effective_options(case)
+    return list(eff.layers)
 
 
 _ENTRIES = re.compile(r"^    public (?:void runTask\(CicsTask task\)|int runBatch\(List<Dd> dds, String parm\)|"
@@ -798,21 +850,36 @@ def _attempt(*args) -> Result | G.LiftViolation:
         return v
 
 
-def liftable(records: list, excluded: set[str], rc: L.Item) -> dict[int, str]:
-    """The WORKING-STORAGE items a typed field can hold: elementary, named, its name its own, no OCCURS above or at
-    it, no REDEFINES at, above or overlapping it, not JUSTIFIED -- PIC X (a String) or a binary integer (a long).
-    An item inside a group qualifies too: any use of the group as a whole is a LiftViolation (gen.field_expr)."""
-    from collections import Counter
-
+def liftable_with_reasons(records: list, excluded: set[str], rc: L.Item) -> tuple[dict[int, str], dict[int, str]]:
+    """The WORKING-STORAGE / LOCAL-STORAGE items a typed field can hold (#4715): elementary, named, its name its own,
+    no OCCURS above or at it, no REDEFINES at, above or overlapping it, not JUSTIFIED -- PIC X/A (a String), an
+    unscaled binary integer (a long), or a PACKED / DISPLAY numeric (a BigDecimal).
+    An item inside a group qualifies too: any use of the group as a whole is a LiftViolation (gen.field_expr).
+    Returns ``(kinds, reasons)`` both keyed by ``id(item)``; every lifted item carries a safety justification."""
     names = Counter(it.name for r in records for it in r.walk())
     out: dict[int, str] = {}
+    reasons: dict[int, str] = {}
     images: dict[int, bytes] = {}
+    # Top-level 01-level REDEFINES spans: a shorter 01-level record that REDEFINES `rec` only overlays
+    # bytes [0, max_redef_end) of `rec`; items strictly past that span are provably disjoint (#4715).
+    top_redef_end: dict[str, int] = {}
+    for r in records:
+        if r.redefines:
+            end = r.size * r.occurs
+            if end > top_redef_end.get(r.redefines, 0):
+                top_redef_end[r.redefines] = end
     for rec in records:
-        if rec is rc or rec.section != "WORKING-STORAGE" or rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB"):
+        if (
+            rec is rc
+            or rec.section not in ("WORKING-STORAGE", "LOCAL-STORAGE")
+            or rec.name in ("DFHAID", "DFHBMSCA", "DFHEIBLK", "DIB")
+        ):
             continue
-        if rec.redefines or any(r.redefines == rec.name for r in records):
-            continue  # a whole record shared with another
+        if rec.redefines:
+            continue  # a redefiner record shares storage with its target
         spans = [(x.offset, x.offset + x.size * x.occurs) for x in rec.walk() if x.redefines]
+        if rec.name in top_redef_end:
+            spans.append((0, top_redef_end[rec.name]))
         for it in rec.walk():
             if it.children or not it.pic or it.name == "FILLER" or it.justified or names[it.name] > 1:
                 continue
@@ -827,8 +894,11 @@ def liftable(records: list, excluded: set[str], rc: L.Item) -> dict[int, str]:
             lo, hi = it.offset, it.offset + it.size
             if any(s < hi and lo < e for s, e in spans):  # overlapped by (or overlapping) a REDEFINES
                 continue
-            if it.category == "ALPHANUMERIC" and it.usage == "DISPLAY":
+            if it.category in ("ALPHANUMERIC", "ALPHABETIC") and it.usage == "DISPLAY":
                 out[id(it)] = "X"
+                reasons[id(it)] = (
+                    f"{rec.section} elementary {it.category} DISPLAY, no REDEFINES/OCCURS/JUSTIFIED overlap -> String"
+                )
             elif (
                 it.category == "NUMERIC"
                 and it.usage in ("BINARY", "COMP-5")
@@ -836,13 +906,92 @@ def liftable(records: list, excluded: set[str], rc: L.Item) -> dict[int, str]:
                 and (it.signed or it.size < 8)
             ):  # an unsigned doubleword holds up to 2 ** 64 - 1, past a long (#4684)
                 out[id(it)] = "BIN"
-            elif it.category == "NUMERIC" and (
-                it.usage == "PACKED" or (it.usage == "DISPLAY" and not it.sign_separate)
-            ):
+                reasons[id(it)] = (
+                    f"{rec.section} elementary unscaled {it.usage} fitting signed 64-bit, no overlap -> long"
+                )
+            elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY"):
                 image = images.setdefault(id(rec), L.image(rec))
                 if L.decode_number(it, image[it.offset : it.offset + it.size]) is not None:
                     out[id(it)] = "NUM"  # (initial bytes that are no number of it: not lifted)
-    return out
+                    sign_note = " SIGN SEPARATE" if it.sign_separate else ""
+                    reasons[id(it)] = (
+                        f"{rec.section} elementary NUMERIC {it.usage}{sign_note} with valid initial value, "
+                        f"no overlap -> BigDecimal"
+                    )
+    return out, reasons
+
+
+def liftable(records: list, excluded: set[str], rc: L.Item) -> dict[int, str]:
+    """The WORKING-STORAGE / LOCAL-STORAGE items a typed field can hold (see :func:`liftable_with_reasons`)."""
+    return liftable_with_reasons(records, excluded, rc)[0]
+
+
+_RUNTIME_CALL_RE = re.compile(r"\b(?:Cobol|Funcs|DetCics|DetSql|DetDli)\.[A-Za-z_]\w*\s*\(")
+
+
+def _is_method_start(line: str) -> bool:
+    """Linear-time check for a top-level class method header in generated Java (avoids regex backtracking)."""
+    if not line.startswith(("    public ", "    private ", "    protected ")) or not line.endswith("{"):
+        return False
+    open_p = line.find("(")
+    if open_p < 0:
+        return False
+    close_p = line.rfind(")")
+    return close_p > open_p
+
+
+def compute_readability(java: str, statements: int, lifted_by_kind: dict[str, int]) -> dict[str, Any]:
+    """Per-port readability metrics (#4715): lifted-field share, runtime calls per statement, and method sizes."""
+    fields_lifted = sum(lifted_by_kind.values())
+    fields_byte_backed = 0
+    runtime_calls = 0
+    method_sizes: list[int] = []
+    in_method = False
+    depth = 0
+    method_lines = 0
+    for line in java.splitlines():
+        if line.startswith("import "):
+            continue
+        if line.startswith("    private Field ") or line.startswith("    private final Field "):
+            fields_byte_backed += 1
+        runtime_calls += len(_RUNTIME_CALL_RE.findall(line))
+        if not in_method:
+            if _is_method_start(line):
+                in_method = True
+                depth = line.count("{") - line.count("}")
+                method_lines = 1
+                if depth <= 0:
+                    method_sizes.append(method_lines)
+                    in_method = False
+        else:
+            method_lines += 1
+            depth += line.count("{") - line.count("}")
+            if depth <= 0:
+                method_sizes.append(method_lines)
+                in_method = False
+    fields_total = fields_lifted + fields_byte_backed
+    lifted_share = round(fields_lifted / fields_total, 4) if fields_total else 0.0
+    calls_per_stmt = round(runtime_calls / statements, 3) if statements else 0.0
+    if method_sizes:
+        ordered = sorted(method_sizes)
+        mid = len(ordered) // 2
+        median_lines = ordered[mid] if len(ordered) % 2 == 1 else round((ordered[mid - 1] + ordered[mid]) / 2, 1)
+        max_lines = ordered[-1]
+    else:
+        median_lines = 0
+        max_lines = 0
+    return {
+        "fields_lifted": fields_lifted,
+        "fields_byte_backed": fields_byte_backed,
+        "fields_total": fields_total,
+        "lifted_share": lifted_share,
+        "runtime_calls": runtime_calls,
+        "runtime_calls_per_statement": calls_per_stmt,
+        "method_count": len(method_sizes),
+        "method_lines_median": median_lines,
+        "method_lines_max": max_lines,
+        "lifted_by_kind": {k: lifted_by_kind.get(k, 0) for k in ("X", "BIN", "NUM")},
+    }
 
 
 def _pcs_figuratives(records: list[L.Item], gen: G.Gen) -> None:
@@ -1020,7 +1169,8 @@ def _fits(records: list, call: S.Stmt, c: _Contract) -> bool:
 def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, estate: dict[str, str] | None,
                project: Path | None, style: str, typed: bool, excluded: set[str],
                groups: bool = False, options: list[str] | None = None, unit: str | None = None,
-               strict_copy: bool = False, layouts: Any = None) -> Result:  # fmt: skip
+               strict_copy: bool = False, layouts: Any = None,
+               idiomatic: bool = False, telemetry_counts: dict[str, int] | None = None) -> Result:  # fmt: skip
     # #4467: a COPY the translator resolves otherwise than the engine did refuses the program (CopyDisagrees)
     engine = engine_copies_from_ticket(project, program, strict_copy) if project is not None else None
     # #4462: one program of the source (the first, or `unit`): a nested or batch-compiled program is its own class
@@ -1123,6 +1273,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
 
     structured = style == "structured" and structurable(proc)
     gen = G.Gen(prog, structured)
+    if structured:
+        gen.pruned_paras = _empty_structured_paras(proc)
     gen.zos_comp5 = L.COMP5_BIG.get()
     comp5_idle = COMP5_AUTO.get()  # the default switch acts only where a COMP-5 item is held (#7709)
     gen.siblings = siblings
@@ -1161,9 +1313,10 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             gen.comp5_held.setdefault(root_id, []).extend(held)
     if comp5_idle and not gen.comp5_held:
         gen.zos_comp5 = False  # #7709: the default acts only where a COMP-5 item is held; the SQLCA's order follows it
+    lift_reasons_by_id: dict[int, str] = {}
     if typed:
         gen.sync_groups = groups
-        gen.lifted = liftable(records, excluded | {"GG-SORT-RETURN"}, rc)
+        gen.lifted, lift_reasons_by_id = liftable_with_reasons(records, excluded | {"GG-SORT-RETURN"}, rc)
     gen.alphabets, gen.program_collating = alphabets(lines)
     _pcs_figuratives(records, gen)
     gen.copy_dirs = [program.parent, *copy_dirs, C.COPY]
@@ -1608,71 +1761,24 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         [f"{c} {f}" for c, f in dict.fromkeys(ctor_repos)]
         + (["DatasetResolver datasets", "CobolFiles files", "MainframeClock clock"] if batch else [])
     )
+    # the PERFORM stack, GO TO bit and Goback live in cobolrt (DetProgram, #8486): a port keeps only the switch that
+    # maps a paragraph number to its method
     dispatcher = [
-        "    /** The active PERFORMs' last paragraphs, outermost first. */",
-        "    private int[] performThru = new int[64];",
-        "    private int performDepth = 0;",
+        "    @Override",
+        f"    protected int paragraphCount() {{ return {n_para}; }}",
         "",
-        "    /** Control reached the end of an outer active PERFORM's range: that PERFORM returns (`depth`). */",
-        "    private static final class PerformExit extends RuntimeException {",
-        "        private static final long serialVersionUID = 1L;",
-        "        final int depth;",
-        "",
-        "        PerformExit(int depth) {",
-        "            super(null, null, false, false);",
-        "            this.depth = depth;",
-        "        }",
-        "    }",
-        "",
-        "    /** PERFORM from THRU thru. When control falls off the end of a paragraph, the innermost active PERFORM",
-        "     *  whose range ends there returns -- this one, or an outer one a GO TO reached the end of, abandoning",
-        "     *  the PERFORMs inside it (GnuCOBOL, as IBM: test_det_programs.py, GOTOOUT). */",
-        "    private void perform(int from, int thru) {",
-        "        int mine = performDepth;",
-        "        if (mine == performThru.length) {",
-        "            performThru = java.util.Arrays.copyOf(performThru, mine * 2);",
-        "        }",
-        "        performThru[performDepth++] = thru;",
         *(
             [
-                f"        if (performDepth >= {PERFORM_STACK}) {{",
-                "            throw new PerformDepthExceeded();",
-                "        }",
+                "    {",
+                f"        performLimit = {PERFORM_STACK};  // C20: a PERFORM nested past GnuCOBOL's stack check stops the run",
+                "    }",
+                "",
             ]
             if performs_cyclically(proc)
             else []
         ),
-        "        try {",
-        "            int i = from;",
-        "            while (true) {",
-        "                int next = run(i);",
-        "                boolean jumped = (next & GOTO) != 0;",
-        "                next &= ~GOTO;",
-        "                if (!jumped) {",
-        "                    if (i == thru) {",
-        "                        return;",
-        "                    }",
-        "                    for (int d = mine - 1; d >= 0; d--) {",
-        "                        if (performThru[d] == i) {",
-        "                            throw new PerformExit(d);",
-        "                        }",
-        "                    }",
-        "                }",
-        f"                if (next >= {n_para}) {{",
-        "                    throw new Goback();",
-        "                }",
-        "                i = next;",
-        "            }",
-        "        } catch (PerformExit e) {",
-        "            if (e.depth != mine) {",
-        "                throw e;",
-        "            }",
-        "        } finally {",
-        "            performDepth = mine;",
-        "        }",
-        "    }",
-        "",
-        "    private int run(int i) {",
+        "    @Override",
+        "    protected int run(int i) {",
         "        switch (i) {",
         *[f"            case {i}: return p{i}();" for i in range(n_para)],
         '            default: throw new IllegalStateException("paragraph " + i);',
@@ -1680,18 +1786,6 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "    }",
         "",
     ]
-    if performs_cyclically(proc):  # a named stop, never an end state: the harness judges the events up to it
-        dispatcher[dispatcher.index("    private int run(int i) {") : 0] = [
-            "    /** C20: a PERFORM nested past the depth GnuCOBOL's stack check allows (the run stops there). */",
-            "    private static final class PerformDepthExceeded extends RuntimeException {",
-            "        private static final long serialVersionUID = 1L;",
-            "",
-            "        PerformDepthExceeded() {",
-            '            super("stack overflow, possible PERFORM depth exceeded", null, false, false);',
-            "        }",
-            "    }",
-            "",
-        ]
     out = [
         # a comment only: it declares the file a deterministic port, which GitGalaxy's aperture admits to a scan
         f"{DET_PORT_MARKER} COBOL {prog.name} ({program.name}), translated by rule, statement for statement",
@@ -1714,6 +1808,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         f"import {pkg}.cobolrt.Field;",
         f"import {pkg}.cobolrt.Figurative;",
         f"import {pkg}.cobolrt.Funcs;",
+        f"import {pkg}.cobolrt.DetProgram;",
         f"import {pkg}.cobolrt.Hole;",
         f"import {pkg}.cobolrt.Storage;",
         f"import {pkg}.entity.vsam.CobolRecords;",
@@ -1746,10 +1841,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         *[f" * Inferred: {x}." for x in inferred],
         " */",
         "@Service",
-        f"public class {service} {{",
+        f"public class {service} extends DetProgram {{",
         "",
         "    private static final Charset CS = Cobol.recordCharset(CobolRecords.charset());",
-        "    private static final int GOTO = 1 << 20;",
         *consts,
         "",
         # (a string constant holds at most 65535 bytes: a large image is joined from pieces at class load; the
@@ -1820,7 +1914,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "     *  initial storage; RETURN-CODE. */",
         "    public int runProgram() {",
         "        initialState();",
-        *([] if structured else ["        performDepth = 0;"]),
+        *([] if structured else ["        resetPerform();"]),
         "        try {",
         f"            {'runAll()' if structured else f'perform(0, {n_para - 1})'};",
         "        } catch (Goback g) {",
@@ -1831,15 +1925,6 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         "",
         *call_entry,
         *cics_entry,
-        "",
-        "    /** GOBACK / STOP RUN. */",
-        "    private static final class Goback extends RuntimeException {",
-        "        private static final long serialVersionUID = 1L;",
-        "",
-        "        Goback() {",
-        "            super(null, null, false, false);",
-        "        }",
-        "    }",
         "",
         *(
             [
@@ -1876,7 +1961,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
             else [
                 "    /** The PROCEDURE DIVISION: its paragraphs in order (each falls into the next). */",
                 "    private void runAll() {",
-                *[f"        {gen.method(k)}();" for k in range(n_para)],
+                *[f"        {gen.method(k)}();" for k in range(n_para) if k not in gen.pruned_paras],
                 "    }",
                 "",
             ]
@@ -1915,13 +2000,14 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     pfd = numproc_pfd(program, options, page)
     extend = arith_extend(program, options, page)
     lilian = intdate_lilian(program, options, page)
+    zmode = zonedata_mode(program, options, page)
     dcomma = bool(getattr(prog, "decimal_comma", False))
     cpage = page or "IBM037"
     stats["cobolrt_version"] = "0.1.0"
     stats["profile_fingerprint"] = (
         f"TRUNC={tmode};NUMPROC={'PFD' if pfd else 'NOPFD'};ARITH={'EXTEND' if extend else 'COMPAT'};"
         f"ZOS_COMP5={'true' if gen.zos_comp5 else 'false'};INTDATE={'LILIAN' if lilian else 'ANSI'};"
-        f"DECIMAL_POINT={'COMMA' if dcomma else 'PERIOD'};CODEPAGE={cpage}"
+        f"DECIMAL_POINT={'COMMA' if dcomma else 'PERIOD'};CODEPAGE={cpage};ZONEDATA={zmode}"
     )
     profile_const = (
         f"    public static final CobolProfile PROFILE = new CobolProfile("
@@ -1931,7 +2017,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         f"{'true' if gen.zos_comp5 else 'false'}, "
         f"{'true' if lilian else 'false'}, "
         f"{'true' if dcomma else 'false'}, "
-        f"{G.jstr(cpage)});\n"
+        f"{G.jstr(cpage)}, "
+        f"CobolProfile.ZonedataMode.{zmode});\n"
     )
     java = java.replace(
         f"import {pkg}.cobolrt.Funcs;\n",
@@ -1939,13 +2026,39 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
         1,
     )
     java = java.replace(
-        "    private static final int GOTO = 1 << 20;\n",
-        f'    public static final String COBOLRT_VERSION = "0.1.0";\n    private static final int GOTO = 1 << 20;\n{profile_const}',
+        "    private static final Charset CS = Cobol.recordCharset(CobolRecords.charset());\n",
+        f'    private static final Charset CS = Cobol.recordCharset(CobolRecords.charset());\n    public static final String COBOLRT_VERSION = "0.1.0";\n{profile_const}',
         1,
     )
     java = with_trunc(java, tmode, pfd, extend, gen.zos_comp5)
     if lilian:
         java = with_intdate_lilian(java)
+    if idiomatic or telemetry_counts is not None:
+        idiom_stats: dict[str, Any] = {"pruned_empty_paras": len(gen.pruned_paras)}
+        if idiomatic:
+            java, promoted = IDIOM.promote_single_paragraph_locals(java)
+            idiom_stats["promoted_locals"] = promoted
+            java, param_changes = IDIOM.parameterize_leaf_methods(java)
+            idiom_stats["parameterized_methods"] = param_changes
+            dto = IDIOM.build_record_dtos(service, package, records)
+            if dto is not None:
+                dto_name, dto_java = dto
+                siblings_out.append(Result(dto_java, dto_name, {"companion": "records", "for": service}))
+                idiom_stats["record_dtos"] = dto_name
+        if telemetry_counts is not None:
+            java, rewrites = IDIOM.apply_exit_route(java, telemetry_counts)
+            idiom_stats["exit_route_rewrites"] = len(rewrites)
+        stats["idiomatic"] = idiom_stats
+    lifted_by_kind = Counter(gen.lifted.values())
+    stats["readability"] = compute_readability(java, int(stats.get("statements", 0)), dict(lifted_by_kind))
+    if gen.lifted:
+        lift_reasons: dict[str, str] = {}
+        for rec in records:
+            for it in rec.walk():
+                if id(it) in gen.lifted and id(it) in lift_reasons_by_id:
+                    lift_reasons[it.name] = lift_reasons_by_id[id(it)]
+        if lift_reasons:
+            stats["lift_reasons"] = dict(sorted(lift_reasons.items()))
     return Result(java, service, stats, siblings_out)
 
 

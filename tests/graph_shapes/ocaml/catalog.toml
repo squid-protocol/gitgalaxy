@@ -250,7 +250,7 @@ kind = "call"
 title = "call a function of the same file"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10702
 expect = ["app.ml:main -> app.ml:helper"]
 observed = []
 [case.files]
@@ -266,7 +266,7 @@ kind = "call"
 title = "call a function of an opened module"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10702
 expect = ["app.ml:main -> util.ml:helper"]
 observed = []
 [case.files]
@@ -285,7 +285,7 @@ kind = "call"
 title = "module-qualified call"
 shape = "call:qualified"
 status = "gap"
-issue = 10127
+issue = 10702
 expect = ["app.ml:main -> util.ml:helper"]
 observed = []
 [case.files]
@@ -302,7 +302,7 @@ kind = "call"
 title = "call at top level"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10702
 expect = ["app.ml:<module> -> app.ml:helper"]
 observed = []
 [case.files]
@@ -318,7 +318,7 @@ kind = "call"
 title = "call through the forward pipe"
 shape = "call:pipe+forward"
 status = "gap"
-issue = 10127
+issue = 10702
 expect = ["app.ml:main -> app.ml:helper"]
 observed = []
 [case.files]
@@ -334,7 +334,7 @@ kind = "call"
 title = "call through the application operator"
 shape = "call:pipe+backward"
 status = "gap"
-issue = 10127
+issue = 10702
 expect = ["app.ml:main -> app.ml:helper"]
 observed = []
 [case.files]
@@ -350,7 +350,7 @@ kind = "call"
 title = "call with labelled arguments"
 shape = "call:name+labeled"
 status = "gap"
-issue = 10127
+issue = 10702
 expect = ["app.ml:main -> app.ml:helper"]
 observed = []
 [case.files]
@@ -366,7 +366,7 @@ kind = "call"
 title = "call inside a lambda"
 shape = "call:name+in-lambda"
 status = "gap"
-issue = 10127
+issue = 10702
 expect = ["app.ml:main -> app.ml:helper"]
 observed = []
 [case.files]
@@ -382,7 +382,7 @@ kind = "call"
 title = "call inside a local open"
 shape = "call:name+in-local-open"
 status = "gap"
-issue = 10127
+issue = 10702
 expect = ["app.ml:main -> util.ml:helper"]
 observed = []
 [case.files]
@@ -399,7 +399,7 @@ kind = "call"
 title = "recursive call"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10702
 expect = ["app.ml:loop -> app.ml:loop"]
 observed = []
 [case.files]

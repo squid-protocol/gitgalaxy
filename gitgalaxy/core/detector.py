@@ -37,10 +37,12 @@ from gitgalaxy.core.call_resolver import (
     BARE_CALL_SKIPS_METHODS,
     C_MACRO_NAMED_SHAPE,
     C_STATIC_SHAPE,
+    CONVERSION_CALL_QUALIFIER,
     EXTENSION_SHAPE,
     INIT_LIST_QUALIFIER,
     SINGLETON_NEW_SHAPE,
 )
+from gitgalaxy.core.cobol_perform_ranges import apply_perform_ranges
 from gitgalaxy.core.cobol_source_format import FIXED, line_formats
 from gitgalaxy.core.cpp_ctor_forms import ctor_sites
 from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inline_definitions
@@ -82,6 +84,7 @@ from gitgalaxy.core.spatial_correlation import (
     correlate_signals as _correlate_signals_impl,
 )
 from gitgalaxy.core.template_holes import import_view
+from gitgalaxy.core.ts_call_spellings import read_typed_calls
 from gitgalaxy.standards.analysis_lens import RECORDING_SCHEMAS
 from gitgalaxy.standards.language_standards import (
     COMPILED_HANDSHAKE_REGISTRY,
@@ -91,6 +94,7 @@ from gitgalaxy.standards.language_standards import (
 from gitgalaxy.standards.language_standards._shared_patterns import (
     C_MACRO_FUNC_START_GUARD,
     QUALIFIED_CALLS_OUT_PATTERNS,
+    RUST_RAW_STRING_PATTERN,
 )
 from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
 from gitgalaxy.standards.language_standards.agc_syntax import unowned_code as agc_unowned_code
@@ -920,6 +924,13 @@ _CLASS_START_NAMED_EXTRACTION_LANGS = frozenset(
         # documented in docs/language_status/yacc.md §8.
         "yacc",
         "zig",
+        # #9200: each names declarations its own way (`-record(state, ...)`, `mutable struct X`,
+        # `Foo* = ref object`, `X <- R6Class(...)`), none of which the generic fallback reads. Their
+        # spans are not brace spans either: see `_resolve_class_scope_end` and the indentation tuple.
+        "erlang",
+        "julia",
+        "nim",
+        "r",
     }
 )
 
@@ -2483,7 +2494,23 @@ _C_MACRO_STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'')
 # nothing. A `//` comment runs to the end of the joined body; a block comment the line ends inside runs to it too.
 # One left-to-right pass with the literals, so a quote inside a comment (`/* don't */`) opens no literal, nor the reverse.
 _C_MACRO_COMMENT = re.compile(r"(" + _C_MACRO_STRING.pattern + r")|/\*.*?(?:\*/|\Z)|//.*", re.S)
-_C_MACRO_NOT_CALLS = frozenset(["sizeof", "defined", "alignof", "_Alignof", "typeof", "__typeof__", "offsetof"])
+# #10128: Microsoft SAL annotations (`__control_entrypoint(DllExport)`) describe a declaration; they run nothing.
+# `__analysis_assume` / `_Analysis_assume_` are left out: both are written as statements that carry an expression.
+_C_SAL_NAMES = (
+    "__control_entrypoint __success __drv_requiresIRQL __drv_maxIRQL _Success_ _When_ _At_ _At_buffer_ "
+    "_Group_ _Pre_satisfies_ _Post_satisfies_ _Return_type_success_ _In_reads_ _In_reads_bytes_ "
+    "_In_reads_opt_ _Inout_updates_ _Inout_updates_bytes_ _Out_writes_ _Out_writes_bytes_ "
+    "_Out_writes_opt_ _Out_writes_to_ _Outptr_result_buffer_ _Outptr_result_bytebuffer_ _Ret_writes_ "
+    "_Ret_range_ _In_range_ _Out_range_ _Field_size_ _Field_size_bytes_ _Field_range_ _Struct_size_bytes_ "
+    "_IRQL_requires_ _IRQL_requires_max_ _Requires_lock_held_ _Requires_lock_not_held_ _Acquires_lock_ "
+    "_Releases_lock_ __in_bcount __out_ecount "
+)
+_C_SAL_ANNOTATIONS = frozenset(_C_SAL_NAMES.split())
+# `void` is a keyword, never a function (`void()`). `size_t` and the stdint names are identifiers and stay (#6454).
+_C_NON_CALLEES = frozenset(["void"]) | _C_SAL_ANNOTATIONS
+_C_MACRO_NOT_CALLS = (
+    frozenset(["sizeof", "defined", "alignof", "_Alignof", "typeof", "__typeof__", "offsetof"]) | _C_NON_CALLEES
+)
 _C_MACRO_EXPANSION_DEPTH = 4
 
 
@@ -3871,6 +3898,17 @@ _DECLARATOR_BUILTIN_TYPES = frozenset(
 # nothing; only the type KEYWORDS (`size_t` and the stdint names are ordinary identifiers).
 _FUNCTIONAL_CAST_KEYWORDS = _DECLARATOR_BUILTIN_TYPES - {"auto", "void", "size_t"}
 _DECLARATOR_MAX_SCAN = 200
+# #10128: reserved words that are no variable name, so the line above `if (` is no declared type: an
+# annotation macro on its own line (`LOCK` / `if (x)`) was read as `LOCK if(x)` and became the callee.
+_DECLARATOR_NEVER_NAMES = frozenset(
+    {"if", "for", "while", "switch", "return", "sizeof", "alignof", "catch", "else", "do", "delete", "new",
+     "throw", "co_return", "co_await", "co_yield", "decltype", "typeid", "noexcept", "static_assert", "asm",
+     "static_cast", "dynamic_cast", "const_cast", "reinterpret_cast"}
+)  # fmt: skip
+# #10128: after a built-in type, `(*name)(` or `(&name)[..](` declares a function pointer, it casts nothing
+_FNPTR_DECLARATOR_RE = re.compile(
+    r"\s{0,8}\(\s{0,8}[*&^]\s{0,8}(?:const\s{1,8})?[A-Za-z_]\w{0,200}\s{0,8}(?:\[[^][]{0,80}\]\s{0,8})?\)\s{0,8}\("
+)
 
 
 def _ident_before(text: str, end: int) -> tuple[str, int]:
@@ -3948,6 +3986,25 @@ _FUNCTION_TYPE_OPEN_RE = re.compile(r"<[ \t]*(?:const[ \t]+)?(?:\w+[ \t]*::[ \t]
 _CONVERSION_OPERATOR_RE = re.compile(
     r"(?<![.>])\boperator[ \t\r\n]+(?:const[ \t\r\n]+)?(?:\w+[ \t\r\n]*::[ \t\r\n]*)*$"
 )
+# #10128: `return String(operator Vector2());` calls the conversion operator. A header never follows these openers
+# (`;{}:>`, a name or a macro precede one), and a conversion takes no arguments. The resolver binds the mark only to
+# an `operator T` unit (`CONVERSION_CALL_QUALIFIER`), never to the class `T` or its constructor.
+_CONVERSION_CALL_OPENER_RE = re.compile(
+    r"(?:(?<![\w$])(?:co_)?return|<<|[(,=?!+\-/|%^])[ \t\r\n]*(?:\w+[ \t]*::[ \t]*)*$"
+)
+# The blank run after `>` sits inside the optional group: two adjacent runs backtrack polynomially (#3641).
+_CONVERSION_TEMPLATE_ARGS = r"(?:<[^()<>;{}]{0,80}(?:<[^()<>;{}]{0,80}>[^()<>;{}]{0,80})?>[ \t\r\n]*)?"
+_CONVERSION_CALL_ARGS_RE = re.compile(r"[ \t\r\n]*" + _CONVERSION_TEMPLATE_ARGS + r"\([ \t\r\n]*\)")
+
+
+def _is_conversion_call(safe: str, operator_pos: int, callee_end: int) -> bool:
+    """#10128: whether the `operator T` at `operator_pos` is called (`operator T()` in an expression), not declared."""
+    return bool(
+        _CONVERSION_CALL_OPENER_RE.search(safe, max(0, operator_pos - 128), operator_pos)
+        and _CONVERSION_CALL_ARGS_RE.match(safe, callee_end)
+    )
+
+
 _FUNCTION_TYPE_CLOSE_RE = re.compile(r"[ \t]*(?:const|noexcept|&&?)?[ \t]*>")
 _FUNCTION_TYPE_MAX_SCAN = 400
 
@@ -4095,9 +4152,13 @@ def _nested_unit_spans(sats: list[Any]) -> list[tuple[int, int]]:
 def _blank_nested_units(
     units: list[tuple[int, int]], unit_starts: list[int], code: str, sat: Any, block: str
 ) -> str | None:
-    """#3642 (C8): `block` with every unit nested strictly inside `sat` blanked out.
+    """#3642 (C8): `block` with every unit nested inside `sat` blanked out.
 
-    Each nested span becomes spaces (newlines kept, so lines still count).
+    Each nested span becomes spaces (newlines kept, so lines still count). When
+    `sat`'s body was cut at the size cap (#10128), a unit that starts inside it
+    and ends past it is nested too, and is blanked to the end of `block`. Under
+    the cap such an overlap is the inner unit's end running long, so `sat` keeps
+    its text.
     Returns None when nothing is nested, or when `block` cannot be anchored
     exactly in `code` at `sat`'s span (a slicer that rebuilt its block).
     """
@@ -4108,11 +4169,12 @@ def _blank_nested_units(
     base = lo + len(raw) - len(raw.lstrip())
     if not code.startswith(block, base):
         return None
+    cut = hi - lo >= _BODY_CUT_SPAN
     spans: list[tuple[int, int]] = []
     for ns, ne in units[bisect.bisect_left(unit_starts, lo) :]:
         if ns >= hi:
             break
-        if ne <= hi and (ns, ne) != (lo, hi):
+        if (ne <= hi or (cut and ns > lo)) and (ns, ne) != (lo, hi):
             a, b = max(ns - base, 0), min(ne - base, len(block))
             if spans and a <= spans[-1][1]:
                 spans[-1] = (spans[-1][0], max(spans[-1][1], b))
@@ -4131,6 +4193,8 @@ def _blank_nested_units(
 
 
 _NON_NEWLINE = re.compile(r"[^\n]")
+# `HANDSHAKE_LOOKAHEAD_LIMIT`: a scope with no close in reach is cut here.
+_BODY_CUT_SPAN = 50000
 
 # #10124: the JS/TS module unit (`StructuralExtractor._js_module_text`).
 _JS_MODULE_LANGS = ("javascript", "typescript")
@@ -4707,6 +4771,10 @@ _DOCKERFILE_HEREDOC_OPENER_RE = re.compile(r"<<-?[ \t]*(?:['\"]?)([A-Za-z_][A-Za
 # ... USING` (an invocation, which passes arguments rather than declaring
 # them) can never match, which is the distinction the window exists to keep.
 _COBOL_ENTRY_STATEMENT_RE = re.compile(r"^(?:[0-9a-zA-Z \t]{6}[ \-]?)?[ \t]*ENTRY\b", re.IGNORECASE)
+
+
+# #9200: the `).` that ends an Erlang module attribute (`1.0).` inside a default does not match early)
+_ERLANG_ATTRIBUTE_END = re.compile(r"\)[ \t\r\n]*\.(?=\s|$)")
 
 
 def _resolve_class_start_match(match: re.Match, groups_count: int) -> tuple[int | None, str, list[str]]:
@@ -6418,7 +6486,7 @@ class StructuralExtractor:
         }
 
         self.MAX_DEPTH = 50
-        self.HANDSHAKE_LOOKAHEAD_LIMIT = 50000
+        self.HANDSHAKE_LOOKAHEAD_LIMIT = _BODY_CUT_SPAN
         # #6266: a unit's brace scan is not an embedded-block scan. A 1,600-line C function is ~50 KB, so the
         # handshake limit cut it mid-body and every call past the cut was lost (doomretro M_Responder).
         self.BODY_LOOKAHEAD_LIMIT = 500000
@@ -6889,13 +6957,19 @@ class StructuralExtractor:
                 "yaml",
                 "ruby",
                 "crystal",
+                # #9200: a struct / object body is the lines indented under its header (a Julia
+                # `module` whose body is not indented therefore owns nothing).
+                "julia",
+                "nim",
             ) or lang_family in (
                 "single_line_only",
                 "multi_style_dash",
                 "recursive_block_sql",
             )
+            # #9200: only julia / nim need their own quote rule here (`a'`, `5'i32`)
+            quote_lang = self.primary_lang_id if self.primary_lang_id in ("julia", "nim") else None
             class_safe_stream = (
-                self._build_indentation_safe_stream(code_stream)
+                self._build_indentation_safe_stream(code_stream, quote_lang)
                 if use_indentation_scoping
                 else self._build_brace_safe_stream(code_stream, self.primary_lang_id)
             )
@@ -7362,6 +7436,18 @@ class StructuralExtractor:
                 if self.primary_lang_id == "cobol" and functions
                 else frozenset()
             )
+            # #10725: `PERFORM A THRU B` also runs what lies between: edges to the whole range, none of it unused.
+            cobol_range_starts: set[int] = (
+                apply_perform_ranges(
+                    code_stream,
+                    functions,
+                    _COBOL_PROCEDURE_DIVISION_RE,
+                    self.languages["cobol"]["rules"].get("_calls_out_masked_blocks"),
+                    COBOL_MAIN_LINE_SHAPE,
+                )
+                if self.primary_lang_id == "cobol" and functions
+                else set()
+            )
 
             for func in functions:
                 func_name = func.get("name", "")
@@ -7396,6 +7482,7 @@ class StructuralExtractor:
                     and func_name not in self._keyword_bucket_names
                     # #7206: the unit a PROCEDURE DIVISION falls into is reached with no PERFORM.
                     and func.get("start_idx") not in cobol_entry_starts
+                    and func.get("start_idx") not in cobol_range_starts
                     # #7170: a COBOL main line is entered at the program's start, never by
                     # name, so "nothing names it" is not dead code and its name is the program's.
                     and func.get("def_shape") != COBOL_MAIN_LINE_SHAPE
@@ -8293,6 +8380,17 @@ class StructuralExtractor:
             return len(safe_stream)
 
         search_limit = min(header_start + 2000, len(safe_stream))
+        if self.primary_lang_id == "erlang":
+            # #9200: `-module(x).` / `-record(x, {...}).` is one form that holds no function; it ends at
+            # its own `).`, not at the first `{` of a later clause.
+            closing = _ERLANG_ATTRIBUTE_END.search(safe_stream, line_start_idx, search_limit)
+            return closing.end() if closing else header_line_end
+        if self.primary_lang_id == "r":
+            # #9200: a class is the `setClass(...)` / `R6Class(...)` call, not the first method's `{`
+            paren_idx = safe_stream.find("(", line_start_idx, search_limit)
+            if paren_idx == -1:
+                return header_line_end
+            return self._find_balanced_end(safe_stream, paren_idx, "(", ")")
         if self.primary_lang_id == "rust":
             # #8161 (R2): a tuple or unit struct (`struct X;`, `struct X(T);`, `struct X<T>(T) where ..;`) has
             # no body: its span ends at that `;`, not at the next block's `{` (an `impl`, whose methods it stole)
@@ -8998,11 +9096,14 @@ class StructuralExtractor:
         # #6435: a zig `\\` line is one line of a multiline string literal, to the end of the line. Unshielded,
         # `\\ run(1)` read as a call and `\\ a // b` or a lone `"` as a comment or a quote opener.
         zig_ml_alt = r"(?:^|(?<=[ \t]))\\\\[^\n]*|" if lang_id == "zig" else ""
+        rust_raw_alt = RUST_RAW_STRING_PATTERN + "|" if lang_id == "rust" else ""  # #10791
         atomic_string_pattern = (
             heredoc_opener_alt + r'""".*?"""|'  # Python Triple Double
             r"'''.*?'''|"  # Python Triple Single
-             + block_comment_alt + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'  # C++ Raw String Literal (e.g. R"EOF(...)EOF")
-            r'@"[^"]*(?:""[^"]*)*"|'  # THE FIX: Unrolled C# Verbatim Shield (O(N) safe)
+            + block_comment_alt
+            + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'  # C++ Raw String Literal (e.g. R"EOF(...)EOF")
+            + rust_raw_alt  # after the C++ branch, so its `\1` keeps its group number
+            + r'@"[^"]*(?:""[^"]*)*"|'  # THE FIX: Unrolled C# Verbatim Shield (O(N) safe)
             f"{standard_double}|"  # Standard Double
             f"{standard_single}|"  # Standard Single
             r"`(?:\\.|[^`\\])*`|"  # Standard Backtick
@@ -10292,8 +10393,11 @@ class StructuralExtractor:
                 + long_close
             )
         else:
+            # #10791: a Rust raw string (`r#"a\"b { }"#`) has no escapes; the plain-string branch paired its quotes
+            # wrongly and counted the braces inside it, ending the enclosing function early.
+            raw_string = RUST_RAW_STRING_PATTERN + "|" if lang_id == "rust" else ""
             combined_pattern = (
-                r'""".*?"""|' + csharp_verbatim + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'
+                raw_string + r'""".*?"""|' + csharp_verbatim + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'
                 r'"(?:\\.|[^"\\])*"|' + single_quote + r"|" + backtick + r"|//[^\n]*|/\*.*?\*/"
             )
 
@@ -12356,6 +12460,9 @@ class StructuralExtractor:
         if lang_id == "nim":
             # #6572: Nim's `5'i32` literal suffix is an unpaired `'` just as Haskell's `x'` is.
             single_quote = r"'(?:\\.|[^'\\]){0,10}'"
+        if lang_id == "julia":
+            # #9200: `A'` is the adjoint operator; only a `'` not ending an expression opens a Char literal
+            single_quote = "(?<![" + ID_CONTINUE + r"'.)\]}])'(?:\\[^\n][^'\n]{0,8}|[^'\\\n])'"
         if lang_id == "haskell":
             # #10128: a prime ending a name opens no char literal (`f' c = c == ' '` blanked its own `=`)
             single_quote = "(?<![" + ID_CONTINUE + r"'])'(?:\\[^\n][^'\n]{0,7}|[^'\\\n])'"
@@ -15461,6 +15568,8 @@ class StructuralExtractor:
             # #10123: ruby / crystal literal text the shield would read as code is blanked first
             text = template_holes.blank_literal_text(text, self.primary_lang_id)
             text = template_holes.expose_string_holes(text, self.primary_lang_id)
+        if self._call_lang() == "typescript":  # #10128: `f<A | B>(` and `(x as T)(` call `f` and `x`
+            text = read_typed_calls(text)
         # #6770: dead branches (`#if 0`, `#if defined(X)` of a toggle nothing defines) are no calls. Blanked BEFORE the
         # shield, which reads every directive line as a comment and drops it.
         unset = _C_REPO_UNSET_TOGGLES if self.primary_lang_id in _UNSET_TOGGLE_LANGS else frozenset()
@@ -15509,6 +15618,10 @@ class StructuralExtractor:
                     qualifier = _mark_macro_qualifier(self.primary_lang_id, safe, m.end(1), qualifier)
                     # #8161: the rescan marks a scope path as the first scan does (`ns::f()`, Rust `Type::f()`)
                     qualifier = _mark_scope_qualifier(self.primary_lang_id, safe, m.start(1), qualifier)
+                    if self.primary_lang_id == "cpp":
+                        conversion = _CONVERSION_OPERATOR_RE.search(safe, max(0, m.start(1) - 64), m.start(1))
+                        if conversion and _is_conversion_call(safe, conversion.start(), m.end(1)):
+                            qualifier = CONVERSION_CALL_QUALIFIER
                     if qualifier not in seen:
                         seen.append(qualifier)
             if self.primary_lang_id == "cpp":
@@ -16014,18 +16127,27 @@ class StructuralExtractor:
                         continue
                     if self.primary_lang_id == "cpp" and _is_function_type_arg(safe_block, callee_pos, m.end(1)):
                         continue
-                    if self.primary_lang_id == "cpp" and _CONVERSION_OPERATOR_RE.search(
-                        safe_block, max(0, callee_pos - 64), callee_pos
-                    ):
+                    conversion = (
+                        _CONVERSION_OPERATOR_RE.search(safe_block, max(0, callee_pos - 64), callee_pos)
+                        if self.primary_lang_id == "cpp"
+                        else None
+                    )
+                    if conversion and not _is_conversion_call(safe_block, conversion.start(), m.end(1)):
                         continue
                     if self.primary_lang_id == "cpp":
                         if default_spans is None:
                             default_spans = _default_arg_spans(safe_block)
                         if any(lo <= callee_pos < hi for lo, hi in default_spans):
                             continue
+                    if callee in _DECLARATOR_BUILTIN_TYPES and _FNPTR_DECLARATOR_RE.match(safe_block, m.end(1)):
+                        continue
                     arity_at: int | None = None
                     if 0 <= body_start < callee_pos:
-                        declared = _declarator_type_callee(safe_block, callee_pos)
+                        declared = (
+                            None
+                            if callee in _DECLARATOR_NEVER_NAMES
+                            else _declarator_type_callee(safe_block, callee_pos)
+                        )
                         if declared is not None:
                             if not declared[0]:
                                 continue
@@ -16112,6 +16234,8 @@ class StructuralExtractor:
                             init_span = _ctor_init_span(safe_block) or (0, 0)
                         if _in_init_list_head(safe_block, init_span, callee_pos):
                             marked = INIT_LIST_QUALIFIER
+                    if conversion:
+                        marked = CONVERSION_CALL_QUALIFIER
                     if marked not in seen:
                         seen.append(marked)
                     if marked == "<expr>" and not is_send:
@@ -16304,6 +16428,8 @@ class StructuralExtractor:
         # `func` keyword vs a `Func()` method, rust's `let` vs an `Expr::Let(`
         # variant, C#'s `this(` chaining vs a `factory.This()` call).
         lang_ignore = rules.get("_calls_out_ignore") or frozenset()
+        if self._call_lang() in _UNSET_TOGGLE_LANGS:  # the C family (#10128)
+            lang_ignore = lang_ignore | _C_NON_CALLEES
         global_exempt = _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS.get(self.primary_lang_id, frozenset())
         _fold_ignore = (
             self.languages.get(self.primary_lang_id, {}).get("identifier_case") == IDENTIFIER_CASE_INSENSITIVE

@@ -17,7 +17,7 @@ scenario's `basis` says which rule decides it. The answers were written from tha
 * Each member is pinned by `sha256`; the test reads it from the mainframe corpora (`GITGALAXY_MAINFRAME_CORPORA`) and
   skips when the corpus is absent. The shape checks need no corpus.
 * `expanded_jobs[]` is the same shape for a job whose procedure call is read expanded, with the steps named
-  `CALLSTEP.PROCSTEP` (CICCMP calling BUILDONL, 7 answers); `procedures` pins each member. The test supplies
+  `CALLSTEP.PROCSTEP` (CICCMP calling BUILDONL, 7 answers; BATCMP calling BUILDBAT, whose `COND=(8,LT,COMPILE)` names a step of the same call, 8; BMSCMP calling BUILDBMS, no COND or IF, 4); `procedures` pins each member. The test supplies
   `samples/proc/BUILDONL.prc` as the member of the job's JCLLIB ORDER library (a stand-in for that library).
 * `not_modelled` names every other COND member with its reason; the test sweeps the corpus so a new one cannot go unlisted.
 * `not_refused` names what this case leaves out and nothing refuses: `job_flow` records `TYPRUN=SCAN` on the JOB row,
@@ -27,6 +27,8 @@ scenario's `basis` says which rule decides it. The answers were written from tha
 
 2026-11-04, engine commit `dc9dbf10e`: `JclFlow` reproduced all 34 scenarios (8 jobs) on the first run; no disagreement.
 Afterwards this is development data.
+
+2026-12-10, BATCMP (8) and BMSCMP (4) expanded steps: written from the job and procedure text and the COND rule before any run; `JclFlow` and the forged job reproduced all 12, no disagreement.
 
 2026-12-03, CICCMP expanded steps: the 7 answers were committed before any run; `JclFlow` and the forged job (from a
 scan of the two members) then reproduced all 7. `measured.json` still counts the 34 `jobs` answers only.

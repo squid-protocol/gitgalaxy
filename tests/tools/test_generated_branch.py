@@ -111,6 +111,12 @@ STILL_COMMITS_TO_MAIN = {
 }
 
 
+def generated_docs_pages():
+    import generated_docs
+
+    return list(generated_docs.PAGES)
+
+
 def generated_docs_sheet_names():
     import generated_docs
 
@@ -142,6 +148,7 @@ MOVED = {
         "docs/self_scan/family_validity_matrix.svg",
         *(f"docs/language_sheets/{n}" for n in generated_docs_sheet_names()),
         "docs/agents/baselines-register.md",  # #9665
+        *(rel for rel in generated_docs_pages() if rel.startswith("docs/graph_shapes/")),  # graph-shape coverage
     ],
 }
 

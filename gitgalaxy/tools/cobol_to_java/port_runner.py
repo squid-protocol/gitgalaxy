@@ -271,6 +271,7 @@ def _post_stream(url: str, payload: dict[str, Any], headers: dict[str, str], tim
     return {"content": [{"type": "text", "text": "".join(text)}], "stop_reason": stop_reason, "usage": usage}
 
 
+DEFAULT_MAX_TOKENS = 64000  # #10581: two rehearsal answers were cut off at the old 32000; the longer answer streams
 STREAM_ABOVE_TOKENS = 21333  # the API's non-streaming limit: a request that may take over ten minutes must stream
 
 
@@ -850,7 +851,7 @@ def main(argv: list[str] | None = None) -> int:
         x.add_argument("--api-key-env", help="the NAME of the environment variable holding the key")
         x.add_argument("--command", help="command backend: argv with {prompt_file} / {prompt_dir}")
         x.add_argument("--timeout", type=int, default=3600)
-        x.add_argument("--max-tokens", type=int, default=32000)
+        x.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
         x.add_argument("--stream", action=argparse.BooleanOptionalAction, default=None,
                        help="anthropic: stream the answer (default: when --max-tokens exceeds the API's "
                             "non-streaming limit; the 64000-token trial legs always do, #10651)")  # fmt: skip

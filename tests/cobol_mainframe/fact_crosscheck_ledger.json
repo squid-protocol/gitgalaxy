@@ -27,6 +27,11 @@
    "issue": 4273,
    "summary": "A numeric VALUE as written (0225, 00: the engine and the key) vs as a number (225, 0: the translator parses it)."
   },
+  "perform-thru-range-end": {
+   "side": "definitional",
+   "issue": 10725,
+   "summary": "estate-crucible's key records only the first paragraph of a PERFORM THRU range; the engine also records the range end, which the source writes (#10725)."
+  },
   "translator-copy-member-not-in-clone": {
    "side": "definitional",
    "issue": 8073,
@@ -112,6 +117,8 @@
   "dsf :: edges | src/GML/R001BYDL.cobol | translator | 1000 -> GO TO 1000": "engine-drops-self-transfer",
   "dsf :: value | src/GML/FO04D1X1.cobol | engine | L106 I2 = 001": "numeric-value-spelling",
   "dsf :: value | src/GML/FO04D1X1.cobol | translator | L106 I2 = 1": "numeric-value-spelling",
+  "estate-crucible :: edges | apps/ACCT/cobol/ACCTPOST.cbl | engine | (procedure division) -> PERFORM 1000-EXIT": "perform-thru-range-end",
+  "estate-crucible :: edges | apps/ACCT/cobol/ACCTPOST.cbl | engine | (procedure division) -> PERFORM 2000-EXIT": "perform-thru-range-end",
   "estate-crucible :: edges | apps/HKEP/cobol/HKEPWALK.cbl | translator | 1000-SCAN -> PERFORM 1000-SCAN": "engine-drops-self-transfer",
   "estate-crucible :: moves | apps/DEUT/cobol/ZINSBER.cbl | engine | L26 MOVE 0,5 -> T-WERT": "notation-decimal-comma",
   "estate-crucible :: moves | apps/DEUT/cobol/ZINSBER.cbl | translator | L26 MOVE 0.5 -> T-WERT": "notation-decimal-comma",

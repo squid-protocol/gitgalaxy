@@ -563,7 +563,9 @@ def carry_env(monkeypatch, tmp_path, every, results):
 def test_refresh_carries_a_moved_program_and_runs_only_the_new_mutants(monkeypatch, tmp_path):
     new = {"id": "new0000001", "op": "CON", "file": "service/X.java", "line": 90, "before": "y = 1;", "after": "y = 2;"}
     every = ["k1", "k2", "s1", S1["id"], S2["id"], new["id"]]  # k3 went with its line, one mutant is new
-    written, calls = carry_env(monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "killed"}])
+    written, calls = carry_env(
+        monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "killed"}]
+    )
     assert dm.refresh([CASE], tmp_path) == 0
     assert [r["id"] for r in calls[0]] == [new["id"]]  # nothing carried is run again
     e = written[CASE]
@@ -575,7 +577,9 @@ def test_refresh_carries_a_moved_program_and_runs_only_the_new_mutants(monkeypat
 def test_a_new_survivor_withholds_l5_until_it_is_accounted_for(monkeypatch, tmp_path):
     new = {"id": "new0000001", "op": "CON", "file": "service/X.java", "line": 90, "before": "y = 1;", "after": "y = 2;"}
     every = ["k1", "k2", "k3", "s1", S1["id"], S2["id"], new["id"]]
-    written, _ = carry_env(monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "survived"}])
+    written, _ = carry_env(
+        monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "survived"}]
+    )
     assert dm.refresh([CASE], tmp_path) == 0
     s = dm.summary(CASE, written[CASE])
     assert (s["unaccounted"], s["l5"]) == (1, False)
@@ -584,7 +588,9 @@ def test_a_new_survivor_withholds_l5_until_it_is_accounted_for(monkeypatch, tmp_
 def test_a_new_mutant_with_no_verdict_leaves_the_entry_stale(monkeypatch, tmp_path):
     new = {"id": "new0000001", "op": "CON", "file": "service/X.java", "line": 90, "before": "y = 1;", "after": "y = 2;"}
     every = ["k1", "k2", "k3", "s1", S1["id"], S2["id"], new["id"]]
-    written, _ = carry_env(monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "error"}])
+    written, _ = carry_env(
+        monkeypatch, tmp_path, every, [rr(S1, "survived"), rr(S2, "survived"), {**new, "verdict": "error"}]
+    )
     assert dm.refresh([CASE], tmp_path) == 1
     assert written == {}
 
@@ -615,7 +621,9 @@ def test_a_runtime_move_is_recorded_and_runs_nothing(monkeypatch, tmp_path):
 
 
 def test_a_case_move_still_reruns_the_survivors_of_a_moved_program(monkeypatch, tmp_path):
-    written, calls = carry_env(monkeypatch, tmp_path, ["k1", S1["id"], S2["id"]], [rr(S1, "survived"), rr(S2, "killed")])
+    written, calls = carry_env(
+        monkeypatch, tmp_path, ["k1", S1["id"], S2["id"]], [rr(S1, "survived"), rr(S2, "killed")]
+    )
     dm.load()[CASE]["inputs"]["case"] = "an older case"
     assert dm.refresh([CASE], tmp_path) == 1  # S2 is stated equivalent and the re-run killed it: a wrong claim
     assert sorted(r["id"] for r in calls[0]) == sorted([S1["id"], S2["id"]])
@@ -919,3 +927,103 @@ def test_no_workflow_runs_a_det_mutation_batch_without_skipping_db2():  # #9209 
             seen += 1
             assert "--skip-db2" in line, f"{wf.name}: a det mutation batch on a runner with no Db2: {line.strip()}"
     assert seen, "the nightly det-mutation refresh step moved: update this pin"
+
+
+# ---- receipts (#8033) -------------------------------------------------------------------------------------------------
+def receipt_env(monkeypatch, tmp_path, ported=True, drift=None, verdicts=("survived", "survived"), **over):
+    """`refresh_env` plus a committed entry as `refresh` would leave it and a receipts file in tmp_path."""
+    written, calls = refresh_env(monkeypatch, tmp_path, ported, drift or {**FP, "generator": "g2"}, verdicts)
+    live = dm.load()[CASE]
+    every = {*live["killed"], *live["stillborn"], S1["id"], S2["id"]}
+    live.update({"every": " ".join(sorted(every)), "mutants": len(every), **over})
+    committed = json.loads(json.dumps(live))
+    monkeypatch.setattr(dm, "mutant_ids", lambda case, port: set(every))
+    monkeypatch.setattr(dm, "committed", lambda path=None: {CASE: json.loads(json.dumps(committed))})
+    monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
+    return written, calls, committed
+
+
+@pytest.mark.parametrize("ported", [True, False])  # False: the port's bytes moved, same mutants and lines
+def test_refresh_receipts_leaves_a_fingerprint_only_move_out_of_the_ledger(monkeypatch, tmp_path, ported):
+    written, calls, committed = receipt_env(monkeypatch, tmp_path, ported)
+    assert dm.refresh([CASE], tmp_path, receipts=True) == 0
+    assert written == {} and calls == []
+    r = dm.load_receipts()[CASE]
+    assert r["claim"] == dm.claim_digest(committed) and r["inputs"]["generator"] == "g2"
+    applied = dm.apply_receipts({CASE: committed}, dm.load_receipts())[CASE]
+    assert applied["inputs"]["generator"] == "g2" and applied["inputs"]["port"] != "other"
+    assert dm.claim_digest(applied) == dm.claim_digest(committed)
+    assert committed["inputs"]["generator"] == "g"
+
+
+@pytest.mark.parametrize(
+    "drift, verdicts, over",
+    [
+        ({**FP, "case": "a2"}, ("survived", "survived"), {}),  # a case move re-runs: date, commit and `refreshed`
+        ({**FP, "corpus": "b2"}, ("survived", "killed"), {}),  # a verdict and the counts move
+        ({**FP, "generator": "g2"}, ("survived", "survived"), {"port_moved": True}),  # the flag is cleared
+        ({**FP, "generator": "g2"}, ("survived", "survived"), {"every": ""}),  # the mutant list moves
+    ],
+)
+def test_refresh_receipts_still_writes_a_moved_claim(monkeypatch, tmp_path, drift, verdicts, over):
+    written, _, committed = receipt_env(monkeypatch, tmp_path, True, drift, verdicts, **over)
+    if over.get("every") == "":  # the committed file lists none; refresh records the port's
+        committed["every"] = ""
+    dm.write_receipts({CASE: {"claim": "old", "inputs": {}}})
+    dm.refresh([CASE], tmp_path, receipts=True)
+    assert CASE in written and CASE not in dm.load_receipts()
+
+
+def test_refresh_without_receipts_writes_the_ledger(monkeypatch, tmp_path):
+    written, _, _ = receipt_env(monkeypatch, tmp_path)
+    assert dm.refresh([CASE], tmp_path) == 0
+    assert written[CASE]["inputs"]["generator"] == "g2" and not dm.RECEIPTS.exists()
+
+
+def test_a_receipt_applied_keeps_refresh_from_translating_again(monkeypatch, tmp_path, capsys):
+    _, _, committed = receipt_env(monkeypatch, tmp_path)
+    assert dm.refresh([CASE], tmp_path, receipts=True) == 0
+    applied = dm.apply_receipts({CASE: committed}, dm.load_receipts())
+    monkeypatch.setattr(dm, "load", lambda path=None: applied)
+    monkeypatch.setattr(dm, "_run_translate", lambda *a, **k: pytest.fail("translated again"))
+    capsys.readouterr()
+    assert dm.refresh([CASE], tmp_path, receipts=True) == 0
+    assert "nothing stale" in capsys.readouterr().out
+
+
+def receipt(committed, at, **inputs):
+    return {"claim": dm.claim_digest(committed), "inputs": {**committed["inputs"], **inputs}, "at": at}
+
+
+def test_a_receipt_for_another_claim_or_blocking_input_is_ignored(monkeypatch, tmp_path):
+    e = entry()
+    good = receipt(e, "t", generator="g2")
+    assert dm.apply_receipts({CASE: e}, {CASE: good})[CASE]["inputs"]["generator"] == "g2"
+    for bad in (
+        {**good, "claim": "another"},
+        receipt(e, "t", case="a2"),
+        receipt(e, "t", corpus="b2"),
+        {**good, "inputs": None},
+    ):
+        assert dm.apply_receipts({CASE: e}, {CASE: bad}) == {CASE: e}
+    path = tmp_path / "led"
+    dm.write(CASE, e, path)
+    monkeypatch.setattr(dm, "LEDGER", path)
+    monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
+    assert dm.load() == {CASE: e}  # no file: the committed entries
+    dm.write_receipts({CASE: good})
+    assert dm.load()[CASE]["inputs"]["generator"] == "g2" and dm.committed()[CASE] == e
+
+
+def test_merging_shard_receipts_keeps_the_newest_and_prunes(monkeypatch, tmp_path):
+    e = entry()
+    monkeypatch.setattr(dm, "committed", lambda path=None: {CASE: e, "same": e, "moved": entry(date="2027-01-01")})
+    monkeypatch.setattr(dm, "RECEIPTS", tmp_path / "receipts.json")
+    dm.write_receipts({CASE: receipt(e, "2026-12-01", generator="old"), "moved": receipt(e, "x", generator="g2")})
+    shard = tmp_path / "shard-1.json"
+    dm.write_receipts({CASE: receipt(e, "2026-12-02", generator="new"), "same": receipt(e, "t")}, shard)
+    older = tmp_path / "shard-2.json"
+    dm.write_receipts({CASE: receipt(e, "2026-11-30", generator="older")}, older)
+    assert dm.main(["receipts", str(shard), str(older), str(tmp_path / "absent.json")]) == 0
+    kept = dm.load_receipts()
+    assert list(kept) == [CASE] and kept[CASE]["inputs"]["generator"] == "new"

@@ -95,3 +95,29 @@ suppressions:
       A Markdown coverage page with no code blocks. checkov's Dockerfile checks (CKV_DOCKER_2, CKV_DOCKER_3,
       CKV_DOCKER_7) pick it up only because the filename contains "dockerfile", then read the prose as instructions.
     expires: ""
+
+  # skillspector (muninn 0.5) reports every skill's file as a bare "SKILL.md", and an `id` entry suppresses on the path
+  # alone, so each false positive is pinned by fingerprint (sha256 of tool, file, rule, line): moving the line re-raises it.
+  - fingerprint: b03c81ad796e50e1
+    reason: box-capacity RP1 reads the table cell "Docker run |" as an untagged image; no image is referenced.
+    expires: ""
+
+  - fingerprint: b1365ff7fc6d290f
+    reason: det-port EA2 matches "never force-push without asking", which forbids the autonomy the rule looks for.
+    expires: ""
+
+  - fingerprint: cb3d4ee8fa510b2d
+    reason: ladder-slice TM1 matches `--skip-tests`, a documented flag of this repo's ladder_refresh.py.
+    expires: ""
+
+  - fingerprint: 9464832f0e45457c
+    reason: llm-language-review AS3 is a cross-reference to the repo's own mainframe-ground-truth skill.
+    expires: ""
+
+  - fingerprint: 64793ffed36883ed
+    reason: mainframe-ground-truth AS3 is a cross-reference to the repo's own llm-language-review skill.
+    expires: ""
+
+  - fingerprint: 039b9b4487c7c662
+    reason: graph-shape-gaps AS3 is a cross-reference to the repo's own callgraph-miss-sweep skill.
+    expires: ""

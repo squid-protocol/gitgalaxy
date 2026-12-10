@@ -46,6 +46,15 @@ _LOADER_CALL = (
 # bounded, so a long comment run cannot backtrack.
 _ARG_GAP = r"(?:\s{0,200}(?:/\*(?:(?!\*/)[\s\S]){0,500}\*/|//[^\n]{0,500}(?:\n|$))){0,5}"
 
+# #10124: the type arguments of a loader call (`jest.requireActual<typeof import("./m")>("./m")`): `<...>`
+# nested four deep, `typeof import("x")`, `{ a: A; b: B }` and an arrow's `=>` admitted. Every repeat is
+# bounded and its alternatives start differently, so unclosed `<` text cannot backtrack.
+_TYPE_ATOM = r"(?:[^<>()=]|=>|\((?:[^()<>=]|=>){0,200}\))"
+_TYPE_ARGS = rf"<(?:{_TYPE_ATOM}){{0,300}}>"
+for _ in range(3):
+    _TYPE_ARGS = rf"<(?:{_TYPE_ATOM}|{_TYPE_ARGS}){{0,300}}>"
+_TEST_LOADER = r"(?:jest\.(?:requireActual|requireMock)|vi\.(?:importActual|importMock|requireActual))"
+
 # #10128: `readonly (A | B)[]` is a type modifier before a parenthesized array element type, not a call of `readonly(`.
 # Only that shape (the closing `)` is followed by `[`) after a type position token is blanked: a Vue `readonly(obj)`
 # stays a call. The `of` of a `for ... of (` header is blanked as in javascript.
@@ -469,7 +478,10 @@ DEFINITION: dict[str, Any] = {
             # member-signature return type. The type keywords (`void`,
             # `string`, ...) stay excluded: they are never valid bare arrow
             # bodies in JS/TS in either context.
-            r"(?=[ \t\n]*=[ \t\n]*(?:async\s*)?(?:<(?:[^<>]|<[^<>]*>)*>\s*)?(?:function(?:\s*\*)?\b|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)(?:[^=;{()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*=>[ \t\n]*(?:[{<]|\(|!|$|["
+            # #10128: in the `IDENT = arrow` shape a body may also open with `[` (`(e) => [e]`) or a backtick
+            # (`(e) => \`${f(e)}\``): a value, never a type (a type alias is not matched here). The `:` branch
+            # below keeps them out: `c: (x: T) => [A, B]` is a member signature's tuple return type.
+            r"(?=[ \t\n]*=[ \t\n]*(?:async\s*)?(?:<(?:[^<>]|<[^<>]*>)*>\s*)?(?:function(?:\s*\*)?\b|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)(?:[^=;{()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*=>[ \t\n]*(?:[{<\[`]|\(|!|$|["
             + ID_START
             + r"$]["
             + ID_CONTINUE
@@ -481,7 +493,7 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"$]["
             + ID_CONTINUE
-            + r"$]*[ \t\n]*=>[ \t\n]*(?:[{<]|\(|!|$|["
+            + r"$]*[ \t\n]*=>[ \t\n]*(?:[{<\[`]|\(|!|$|["
             + ID_START
             + r"$]["
             + ID_CONTINUE
@@ -1001,6 +1013,9 @@ DEFINITION: dict[str, Any] = {
             r"|\b" + _LOADER_CALL + r"[ \t\n]*\(" + _ARG_GAP + r"[ \t\n]*['\"]([^'\"]+)['\"]"
             r"|(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
             r"|\b" + _LOADER_CALL + r"[ \t\n]{0,200}\(" + _ARG_GAP + r"[ \t\n]{0,200}`([^`$\s]+)`[ \t\n]{0,200}[,)]"
+            # #10124: the test framework's loaders read a file at run time: `jest.requireActual('./m')`,
+            # `jest.requireMock`, `vi.importActual`, `vi.importMock`, `vi.requireActual`. (`jest.mock` only names one.)
+            r"|(?<![\w$#.])" + _TEST_LOADER + r"[ \t\n]{0,200}\(" + _ARG_GAP + r"[ \t\n]{0,200}['\"]([^'\"]+)['\"]"
             # #10124: a worker is a file load with no import keyword: `new Worker(new URL('./w.js', import.meta.url))`
             # (and SharedWorker), and `importScripts('./w.js')` inside one. A bare specifier is read as written.
             r"|\bnew[ \t\n]+(?:Shared)?Worker[ \t\n]*\([ \t\n]*new[ \t\n]+URL[ \t\n]*\("
@@ -1012,7 +1027,16 @@ DEFINITION: dict[str, Any] = {
             # #10124: `createRequire(import.meta.url)('./x')`, the immediate call, is a require load.
             r"|(?<![\w$#.])createRequire[ \t\n]*\((?:[^()\n]|\([^()\n]{0,200}\)){0,300}\)[ \t\n]*\("
             + _ARG_GAP
-            + r"[ \t\n]*['\"]([^'\"]+)['\"]",
+            + r"[ \t\n]*['\"]([^'\"]+)['\"]"
+            # #10124: the same loaders and `require` with type arguments. The specifier is read in a lookahead,
+            # so an `import("./t")` inside the type arguments is still found.
+            r"|(?<![\w$#.])(?:require|"
+            + _TEST_LOADER
+            + r")(?="
+            + _TYPE_ARGS
+            + r"[ \t\n]{0,50}\("
+            + _ARG_GAP
+            + r"[ \t\n]{0,200}['\"]([^'\"\n]{1,500})['\"])",
             re.M,
         ),
         "_named_token_capture": re.compile(

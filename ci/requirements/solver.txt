@@ -43,14 +43,14 @@ tree-sitter==0.26.0 \
     --hash=sha256:ff527388df14cb5009f9274faf78cc69a7393ae6acf3b04784b8acca249519c5 \
     --hash=sha256:ff80d4833d330a73184a3ac5132abe93c575d2dea31975c6f15c0d21fef238aa
     # via tree-sitter-language-pack
-tree-sitter-language-pack==1.24.0 \
-    --hash=sha256:047f46f961b0279c2999cea86d46282f8ea210e45750821f195d9f6675ce2457 \
-    --hash=sha256:34fbf193db44952ca7aa0c650b01736b6bec8fb31f9b98e8beed6cfe006b7d14 \
-    --hash=sha256:b3e7b5e12e4b1db5deb7cdbb98bb046841b7177eaf01fc6c47580496c146e419 \
-    --hash=sha256:bcae1d553b7c8f40f8a23bd29b192f178995c9e5f11a976f38fe89c4df1ca188 \
-    --hash=sha256:e08e76a19eeabc4e8203934a7dd9a3af15552c469b1cf92d7397493cb2d5e27f \
-    --hash=sha256:eee904138cda2a2cb6e6519babdb7ddf3575ca16616b74ac6b49f706d014b6da \
-    --hash=sha256:f295d27ddad4dbbaecd86ff05f8b84da1940c42c9d6dceb963f69ccbfcbce0e1
+tree-sitter-language-pack==1.28.0 \
+    --hash=sha256:08a68f115e9a48e3bac69fcaacaa181147d115dfcacb17ba47907517ff7f6aec \
+    --hash=sha256:103b6f45c0ed2f04201f38751dcf813b808ed23bfc6ee981b484497a69212197 \
+    --hash=sha256:7744d07990de609cda1a95365656bee722f9874a2f0ee80bc0af517ba08805e3 \
+    --hash=sha256:89458295d5220688c1c573c6018bf11faf89693ad018206a86b78ddab5771823 \
+    --hash=sha256:89d1da8cf439d5a51663122b9b3bca88ec42010c5b0497abbc3e7e241a1a7736 \
+    --hash=sha256:dfd8b7fbbd8ec18d9bfefb5d67266692b114ed393d63228fe933fd0358fb18fb \
+    --hash=sha256:e0339cb878dcf65cc62f5accc904cfaf21413228a26868503d20962c7bdb532c
     # via -r solver.in
 z3-solver==5.4.1.0 \
     --hash=sha256:4e32027ebc2077d1bb518113e370a1798746c1e7e2719144712ddd39c4e87ea6 \

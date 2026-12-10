@@ -1652,6 +1652,118 @@
    "reason": "Field scale for f158_GG_RETURN_CODE; GG_RETURN_CODE is only accessed by standalone batch runProgram()."
   },
   {
+   "id": "db732fe82d",
+   "op": "COR",
+   "line": 358,
+   "before": "if (CicsTask.undefinableFile(name) || task.undefinedInRegion(name)) {",
+   "after": "if (CicsTask.undefinableFile(name) && task.undefinedInRegion(name)) {",
+   "verdict": "equivalent",
+   "reason": "undefinableFile(name) is also tested independently in fileFault, so every command on an undefinable name faults FILENOTFOUND before the store is consulted; || to && only changes whether an unused store or Store.undefined is built for such a name.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "9072433948",
+   "op": "DEL",
+   "line": 361,
+   "before": "claimInstance(name);",
+   "after": "/* claimInstance(name); */",
+   "verdict": "equivalent",
+   "reason": "claimInstance(name) has an empty body in this generated port, so deleting its call at the ZC@ID@FILE/KEY region-instance claim changes no state the task or store can observe.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "4d782e2c4b",
+   "op": "LIT",
+   "line": 363,
+   "before": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(() -> zfRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getId().getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@FILE\", () -> { e.getId().setVsamInstance(n.stripTrailing()); zfRecordRepository.save(e); }), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> { var p = ZfRecord.fromRecord(rec, CS); p.getId().setVsamInstance(n.stripTrailing()); return zfRecordRepository.findById(p.getId()); }).withLengths(CicsTask.recordLengths(\"ZfRecord\", n));",
+   "after": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(() -> zfRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getId().getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@FILE\", () -> { e.getId().setVsamInstance(n.stripTrailing()); zfRecordRepository.save(e); }), e -> task.write(\"XC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> { var p = ZfRecord.fromRecord(rec, CS); p.getId().setVsamInstance(n.stripTrailing()); return zfRecordRepository.findById(p.getId()); }).withLengths(CicsTask.recordLengths(\"ZfRecord\", n));",
+   "verdict": "equivalent",
+   "reason": "task.write(label, ...) only compares the label with the names of run-time non-recoverable files, which are at most 8 characters; the FILE write label ZC@ID@FILE (second site) and its mutant are 10 characters, so neither can equal a real file name and both are treated the same.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "9680c9257c",
+   "op": "LIT",
+   "line": 363,
+   "before": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(() -> zfRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getId().getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@FILE\", () -> { e.getId().setVsamInstance(n.stripTrailing()); zfRecordRepository.save(e); }), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> { var p = ZfRecord.fromRecord(rec, CS); p.getId().setVsamInstance(n.stripTrailing()); return zfRecordRepository.findById(p.getId()); }).withLengths(CicsTask.recordLengths(\"ZfRecord\", n));",
+   "after": "case \"ZC@ID@FILE\" -> new DetCics.Store<ZfRecord>(() -> zfRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getId().getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZfRecord.fromRecord(b, CS), e -> task.write(\"XC@ID@FILE\", () -> { e.getId().setVsamInstance(n.stripTrailing()); zfRecordRepository.save(e); }), e -> task.write(\"ZC@ID@FILE\", () -> zfRecordRepository.delete(e)), 0, 16, CS).withFindById(rec -> { var p = ZfRecord.fromRecord(rec, CS); p.getId().setVsamInstance(n.stripTrailing()); return zfRecordRepository.findById(p.getId()); }).withLengths(CicsTask.recordLengths(\"ZfRecord\", n));",
+   "verdict": "equivalent",
+   "reason": "task.write(label, ...) only compares the label with the names of run-time non-recoverable files, which are at most 8 characters; the FILE write label ZC@ID@FILE and its mutant are 10 characters, so neither can equal a real file name and both are treated the same.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "2a6e3e6b49",
+   "op": "LIT",
+   "line": 364,
+   "before": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"ZkRecord\", n));",
+   "after": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"XC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"ZkRecord\", n));",
+   "verdict": "equivalent",
+   "reason": "task.write(label, ...) only compares the label with the names of run-time non-recoverable files, which are at most 8 characters; the KEY write label ZC@ID@KEY (second site) and its mutant are 10 characters, so neither can equal a real file name and both are treated the same.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "e95679c339",
+   "op": "LIT",
+   "line": 364,
+   "before": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"ZkRecord\", n));",
+   "after": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"XC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"ZkRecord\", n));",
+   "verdict": "equivalent",
+   "reason": "task.write(label, ...) only compares the label with the names of run-time non-recoverable files, which are at most 8 characters; the KEY write label ZC@ID@KEY and its mutant are 10 characters, so neither can equal a real file name and both are treated the same.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "f6a1d4d6f2",
+   "op": "LIT",
+   "line": 364,
+   "before": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"ZkRecord\", n));",
+   "after": "case \"ZC@ID@KEY\" -> new DetCics.Store<ZkRecord>(() -> zkRecordRepository.findAll().stream().filter(r -> n.stripTrailing().equals(r.getVsamInstance())).toList(), e -> e.toRecord(CS), b -> ZkRecord.fromRecord(b, CS), e -> task.write(\"ZC@ID@KEY\", () -> { e.setVsamInstance(n.stripTrailing()); zkRecordRepository.save(e); }), e -> task.write(\"ZC@ID@KEY\", () -> zkRecordRepository.delete(e)), 0, 255, CS).withLengths(CicsTask.recordLengths(\"XkRecord\", n));",
+   "verdict": "equivalent",
+   "reason": "The ZkRecord lengths map only truncates records returned by a read (cut in search/find) and records store() lengths; ZECS003 never READs or WRITEs the ZK file, only tests existence and removes by key, so the map key is never consulted.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
    "id": "0ce2853417",
    "op": "ROR",
    "line": 368,
@@ -2588,6 +2700,23 @@
    "reason": "Initial working-storage field value in initialState() for an unreferenced variable or one overwritten before read."
   },
   {
+   "id": "dfd2629587",
+   "op": "CON",
+   "line": 563,
+   "before": "calen = DetCics.eibCalen(task, 13);",
+   "after": "calen = DetCics.eibCalen(task, 14);",
+   "verdict": "equivalent",
+   "reason": "ZECS003 never references EIBCALEN, and the guard calen < 13 is false for both 13 and 14, so the default EIBCALEN 13 vs 14 stored by eibCalen is never read; exact-length scenarios state the length themselves.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "typed-len13",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
    "id": "be1fc08862",
    "op": "DEL",
    "line": 566,
@@ -2631,6 +2760,23 @@
    "after": "/* f106_ZF_PREFIX = 356L; */",
    "verdict": "equivalent",
    "reason": "Initial working-storage field value in initialState() for an unreferenced variable or one overwritten before read."
+  },
+  {
+   "id": "7f67de6d95",
+   "op": "DEL",
+   "line": 584,
+   "before": "caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); };",
+   "after": "/* caBack = () -> { DetCics.restoreCommarea(s_DFHCOMMAREA, whole); typed.run(); }; */",
+   "verdict": "unreachable",
+   "reason": "The branch is reached only with an area shorter than 13 bytes; every such path reads CA-URI-FIELD-01 (13th byte region) past the area in 2000-REPLICATE or the line 199 test and is refused as a past-end reference before any caBack run, and the finally already restores storage, so the restore assignment is never observed.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "typed-len13",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
   },
   {
    "id": "2a96cb27b5",
@@ -3110,6 +3256,86 @@
    "reason": "fileKey() regex matches ZC.+FILE and ZC.+KEY regardless of suffix characters; transaction ID suffix has no effect."
   },
   {
+   "id": "0c3389b454",
+   "op": "LIT",
+   "line": 818,
+   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"XEAD RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "verdict": "unreachable",
+   "reason": "The PastFrom message is produced only when rec2.length < keylen5, but ZF-KEY-16 is PIC X(16) and keylen is 16, so the record is never shorter than the key.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "12b5271e31",
+   "op": "LIT",
+   "line": 818,
+   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"XICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "verdict": "unreachable",
+   "reason": "The default Hole throw for an unmodelled file name is reached only when the READ names neither ZC??FILE nor ZC??KEY; ZF-FCT is always ZC??FILE, so it never runs and its message is never produced.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "659da75fad",
+   "op": "LIT",
+   "line": 818,
+   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \"X no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "verdict": "unreachable",
+   "reason": "The ': no store' text belongs to the same default Hole throw, unreachable because ZF-FCT always matches ZC.+FILE.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "d7d1bd16cb",
+   "op": "LIT",
+   "line": 818,
+   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"XC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "verdict": "unreachable",
+   "reason": "READ FILE(ZF-FCT) always names ZC??FILE (ZC + EIBTRNID(3:2) + FILE), which matches the first ZC.+FILE arm, so the ZC@ID@KEY case arm is never selected.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
+   "id": "ff43afdfe8",
+   "op": "CON",
+   "line": 818,
+   "before": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 255; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "after": "CicsTask.FileRead<byte[]> read1 = task.readSearchEvent(Cobol.text(f22_ZF_FCT, CS).stripTrailing(), rec2, false, Cobol.num(f26_ZF_LENGTH, CS).intValue(), false, () -> { int keylen5 = switch (fileKey(Cobol.text(f22_ZF_FCT, CS).stripTrailing())) { case \"ZC@ID@FILE\" -> 16; case \"ZC@ID@KEY\" -> 256; default -> throw new Hole(\"CICS file \" + Cobol.text(f22_ZF_FCT, CS).stripTrailing() + \": no store in the generated project\"); }; if (rec2.length < keylen5) throw new DetCics.PastFrom(\"READ RIDFLD(ZF-KEY-16) shorter than the key searched: not modelled\"); return store(Cobol.text(f22_ZF_FCT, CS).stripTrailing()).search(rec2, keylen5, true); });",
+   "verdict": "unreachable",
+   "reason": "The ZK keylen 255 arm sits behind the ZC@ID@KEY case, and READ FILE(ZF-FCT) never names a KEY file, so the arm never runs.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
+  },
+  {
    "id": "a9b9162eca",
    "op": "CON",
    "line": 821,
@@ -3522,6 +3748,22 @@
    "after": "return 14;",
    "verdict": "equivalent",
    "reason": "7000-EXIT return statement; perform(11, 12) exits immediately when i == thru."
+  },
+  {
+   "id": "fb4328b3e6",
+   "op": "CON",
+   "line": 996,
+   "before": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(f102_WEB_PATH, CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(f13_CLEAR_ALL, CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 0, Cobol.text(f120_ZF_MEDIA, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
+   "after": "CicsTask.WebResponse web22 = task.webConverse(Cobol.text(f93_SESSION_TOKEN, CS), null, BigDecimal.valueOf(f79_WEB_METHOD).intValue(), Cobol.text(f102_WEB_PATH, CS), BigDecimal.valueOf(f80_WEB_PATH_LENGTH).intValue(), Cobol.text(f13_CLEAR_ALL, CS), BigDecimal.valueOf(f4_SEVEN).intValue(), null, 1, Cobol.text(f120_ZF_MEDIA, CS), BigDecimal.valueOf(f103_CONVERSE_LENGTH).intValue(), BigDecimal.valueOf(f100_WEB_STATUS_LENGTH).intValue(), CS);",
+   "verdict": "equivalent",
+   "reason": "In webConverse the fromLength argument is used only when from != null; ZECS003's WEB CONVERSE passes from == null (no body), and cics_task_web guards every use of the length on from != null.",
+   "tried": [
+    "dto-long-type",
+    "dto-short-type",
+    "hex-nolink-sdr",
+    "zc01-delete-with-zc02-installed",
+    "zc02-task-instance-uninstalled"
+   ]
   },
   {
    "id": "fdcca5bdbb",

@@ -1067,7 +1067,7 @@ def _ruby_literal(node: Any, src: bytes) -> str | None:
 
 
 def _ruby_own_dir_path(node: Any, src: bytes) -> str | None:
-    """The path, relative to the file's own directory, an expression builds from it and ONE literal."""
+    """The path, relative to the file's own directory, an expression builds from it and literals."""
 
     def own_dir(part: Any) -> bool:
         return part is not None and "".join(_text(part, src).split()) in _RUBY_OWN_DIR
@@ -1091,11 +1091,23 @@ def _ruby_own_dir_path(node: Any, src: bytes) -> str | None:
     if receiver is None or method is None or arguments is None or _text(receiver, src) not in ("File", "::File"):
         return None
     given = arguments.named_children
+    if _text(method, src) == "join":  # #10123: any number of literals after the own directory
+        if len(given) >= 2 and own_dir(given[0]):
+            rest = given[1:]
+        elif len(given) >= 3 and _text(given[0], src) == "__FILE__" and _ruby_literal(given[1], src) in ("..", "../"):
+            rest = given[2:]
+        else:
+            return None
+        parts = [_ruby_literal(p, src) for p in rest]
+        if not all(parts):
+            return None
+        joined = posixpath.normpath("/".join(p.strip("/") for p in parts if p and p.strip("/")) or ".")
+        return None if joined in (".", "..") or joined.endswith("/..") else joined
+    if _text(method, src) == "expand_path" and given and given[0].type == "call":  # expand_path(File.join(..))
+        inner = given[0].child_by_field_name("method")
+        return _ruby_own_dir_path(given[0], src) if inner is not None and _text(inner, src) == "join" else None
     if len(given) != 2:
         return None
-    if _text(method, src) == "join" and own_dir(given[0]):
-        part = _ruby_literal(given[1], src)
-        return part.removeprefix("/") if part else None
     if _text(method, src) == "expand_path":
         part = _ruby_literal(given[0], src)
         if part and own_dir(given[1]):

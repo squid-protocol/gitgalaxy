@@ -13,6 +13,8 @@ import graph_shape_miner as miner  # noqa: E402
 import graph_shapes as gs  # noqa: E402
 
 LANGS = sorted(gs.LANG_CODES)
+# Read by a tree-sitter grammar: the head-token cross-checks parse with it (JCL is lexical, tested in its own file).
+PARSED = [x for x in LANGS if x not in miner.GRAMMARLESS]
 CALLLESS = {"hcl"}  # the engine reads no calls in these languages, so only imports have decoys
 TAGGED = [
     lang for lang in LANGS if lang in miner.TAGS_QUERIES
@@ -2210,7 +2212,7 @@ HEAD_FIXTURES = {
 }
 
 
-@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("lang", PARSED)
 def test_every_import_and_decorator_shape_is_confirmed_by_its_own_token(lang, tmp_path):
     pytest.importorskip("tree_sitter_language_pack")
     source = HEAD_FIXTURES[lang]
@@ -2221,7 +2223,7 @@ def test_every_import_and_decorator_shape_is_confirmed_by_its_own_token(lang, tm
     assert seen == Counter(keys)
 
 
-@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("lang", PARSED)
 def test_an_import_or_decorator_the_extractor_drops_is_reported_unseen(lang, tmp_path, monkeypatch):
     pytest.importorskip("tree_sitter_language_pack")
     suffixes, extract = miner.EXTRACTORS[lang]
@@ -2234,7 +2236,7 @@ def test_an_import_or_decorator_the_extractor_drops_is_reported_unseen(lang, tmp
     assert sum(unpaired.values()) == expected
 
 
-@pytest.mark.parametrize("lang", LANGS)
+@pytest.mark.parametrize("lang", PARSED)
 def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(lang, tmp_path):
     pytest.importorskip("tree_sitter_language_pack")
     suffixes = miner.EXTRACTORS[lang][0]
@@ -2507,16 +2509,16 @@ def test_a_pinned_corpus_must_be_present_on_its_pin_and_unmodified(tmp_path):
 def test_the_written_report_names_pins_and_no_paths(tmp_path, monkeypatch):
     pytest.importorskip("tree_sitter_language_pack")
     repo = tmp_path / "corpus"
-    names = {lang: "secret_name" + miner.EXTRACTORS[lang][0][0] for lang in miner.EXTRACTORS}
+    names = {lang: "secret_name" + miner.EXTRACTORS[lang][0][0] for lang in PARSED}
     head = _repo(repo, {name: CALL_FIXTURES[lang].decode() for lang, name in names.items()})
     monkeypatch.setattr(miner, "pinned_corpora", lambda lang: [miner._pinned("c", repo, "", head)])
     target = tmp_path / "report.md"
     assert miner.main(["--write", str(target)]) == 0
     text = target.read_text(encoding="utf-8")
-    assert all(f"## {lang}" in text for lang in LANGS)
+    assert all(f"## {lang}" in text for lang in PARSED)
     assert f"`c@{head}` (1 files)" in text
     assert "| count | tags.scm | tokens | shape |" in text
-    assert text.count("Import and decorator tokens with no shape: 0.") == len(LANGS)
+    assert text.count("Import and decorator tokens with no shape: 0.") == len(PARSED)
     assert str(tmp_path) not in text and "secret_name" not in text
 
 
@@ -2524,7 +2526,7 @@ def test_the_recorded_report_leaves_no_token_unseen():
     """The second check (#10127): every import and decorator token in the committed report has a shape or a reason."""
     text = (Path(__file__).resolve().parents[2] / "docs" / "graph_shape_mining.md").read_text(encoding="utf-8")
     sections = text.split("\n## ")[1:]
-    assert sorted(s.split("\n", 1)[0] for s in sections) == sorted(LANGS)
+    assert sorted(s.split("\n", 1)[0] for s in sections) == sorted(PARSED)
     for section in sections:
         lang = section.split("\n", 1)[0]
         assert "Import and decorator tokens with no shape: " in section, lang

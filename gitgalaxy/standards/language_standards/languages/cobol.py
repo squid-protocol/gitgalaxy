@@ -773,7 +773,9 @@ DEFINITION: dict[str, Any] = {
             r"(?:(?:^(?:[0-9a-zA-Z"
             + NATIONAL
             + r" \t]{6}[ \-]?)?[ \t\u3000]*(?:EXEC[ \t\u3000]+SQL[ \t\u3000]+)?(?:COPY|INCLUDE)"
-            r"|(?<=\.)[ \t\u3000]+(?:COPY|EXEC[ \t\u3000]+SQL[ \t\u3000]+INCLUDE))[ \t\n\u3000]+|" + _LIBRARY_DIRECTIVE + r"[ \t]+)['\"]?([A-Z"
+            r"|(?<=\.)[ \t\u3000]+(?:COPY|EXEC[ \t\u3000]+SQL[ \t\u3000]+INCLUDE))[ \t\n\u3000]+|"
+            + _LIBRARY_DIRECTIVE
+            + r"[ \t]+)['\"]?([A-Z"
             + NATIONAL
             + WIDE_DIGITS
             + WIDE_HYPHENS

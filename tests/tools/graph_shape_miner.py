@@ -5271,6 +5271,8 @@ def _cob_directive(source: bytes, start: int, word: str) -> bool:
         return False
     begin = source.rfind(b"\n", 0, start) + 1
     return _COB_BEFORE_DIRECTIVE[word].fullmatch(source[begin:start]) is not None
+
+
 _COB_NOT_A_PARAGRAPH = frozenset({"UNTIL", "VARYING", "WITH", "TEST", "FOREVER"})  # what opens an inline PERFORM
 # a statement in the sequence area is only free format
 _COB_FREE = re.compile(

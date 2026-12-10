@@ -1424,14 +1424,14 @@ def _rust_items(rel: str, group: Group, src: bytes | None = None) -> dict[str, A
     stack: list[tuple[Any, list[str]]] = [(_ts_tree("rust", src), [])]
     while stack:
         node, inline = stack.pop()
-        attr_path = None
         for c in node.children:
-            if c.type == "attribute_item":
-                a = next((x for x in c.named_children if x.type == "attribute"), None)
+            # #10791: grammar 1.28 holds an item's attributes in its own `attributes` child.
+            attr_path = None
+            for deco in (x for y in c.children if y.type == "attributes" for x in y.named_children):
+                a = next((x for x in deco.named_children if x.type == "attribute"), None)
                 if a is not None and a.children and _text(a.children[0], src) == "path":
                     lit = next((x for x in a.children if x.type == "string_literal"), None)
                     attr_path = _string_value(lit, src) if lit is not None else None
-                continue
             if c.type == "mod_item":
                 ident = next((x for x in c.children if x.type == "identifier"), None)
                 body = next((x for x in c.children if x.type == "declaration_list"), None)
@@ -1440,7 +1440,7 @@ def _rust_items(rel: str, group: Group, src: bytes | None = None) -> dict[str, A
                 elif ident is not None:
                     out["mods"].append((inline, _text(ident, src), attr_path))
             elif c.type == "use_declaration":
-                arg = [x for x in c.named_children if x.type != "visibility_modifier"]
+                arg = [x for x in c.named_children if x.type not in ("visibility_modifier", "attributes")]
                 for p in _rust_use_paths(arg[0], src) if arg else []:
                     out["uses"].append((inline, p))
             elif c.type == "extern_crate_declaration":
@@ -1449,7 +1449,6 @@ def _rust_items(rel: str, group: Group, src: bytes | None = None) -> dict[str, A
                     out["externs"].append(_text(ident, src))
             elif c.type not in ("line_comment", "block_comment"):
                 stack.append((c, inline))
-            attr_path = None
     return out
 
 

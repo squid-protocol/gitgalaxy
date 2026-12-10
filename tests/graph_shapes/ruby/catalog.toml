@@ -2783,7 +2783,7 @@ expect = []
 id = "CALL-RB-198"
 kind = "call"
 title = "multiple assignment with a splat and a nested target"
-shape = "call:writer"
+shape = "call:local+no-parens"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:title="]
 [case.files]
@@ -2794,7 +2794,7 @@ expect = ["app.rb:main -> greeter.rb:title="]
 id = "CALL-RB-199"
 kind = "call"
 title = "rescue binds the exception through a writer"
-shape = "call:writer"
+shape = "call:local+no-parens"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:title="]
 [case.files]
@@ -2805,7 +2805,7 @@ expect = ["app.rb:main -> greeter.rb:title="]
 id = "CALL-RB-200"
 kind = "call"
 title = "for loop assigns through a writer"
-shape = "call:writer"
+shape = "call:local+no-parens"
 status = "supported"
 expect = ["app.rb:main -> greeter.rb:title="]
 [case.files]

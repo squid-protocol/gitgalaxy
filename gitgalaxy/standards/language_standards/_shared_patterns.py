@@ -550,19 +550,19 @@ _RUBY_TARGET = (
 _RUBY_NEXT_TARGET = rf"[ \t]{{0,40}},[ \t]{{0,40}}{_RUBY_TARGET}"
 # A multiple assignment opens a statement: a line, or after `;`, `{ |x|`, `then`, `do |x|` or `else`.
 _RUBY_MULTI_WRITE = re.compile(
-    rf"(?P<head>(?:^|;|\{{|(?<![{ID_CONTINUE}.:])(?:then|do|else)(?![{ID_CONTINUE}?!:]))"
+    rf"((?:^|;|\{{|(?<![{ID_CONTINUE}.:])(?:then|do|else)(?![{ID_CONTINUE}?!:]))"
     r"(?:[ \t]{0,40}\|[^|\n]{0,100}\|)?[ \t]{0,200})"
-    rf"(?P<targets>{_RUBY_TARGET}(?=[ \t]{{0,40}},)(?:{_RUBY_NEXT_TARGET}){{0,16}}(?:[ \t]{{0,40}},)?)"
+    rf"({_RUBY_TARGET}(?=[ \t]{{0,40}},)(?:{_RUBY_NEXT_TARGET}){{0,16}}(?:[ \t]{{0,40}},)?)"
     r"(?=[ \t]{0,40}=(?![=~>]))",
     re.M,
 )
 _RUBY_FOR_WRITE = re.compile(
-    rf"(?P<head>^[ \t]{{0,200}}for[ \t]{{1,8}})(?P<targets>{_RUBY_TARGET}(?:{_RUBY_NEXT_TARGET}){{0,16}})"
+    rf"(^[ \t]{{0,200}}for[ \t]{{1,8}})({_RUBY_TARGET}(?:{_RUBY_NEXT_TARGET}){{0,16}})"
     rf"(?=[ \t]{{1,8}}in(?![{ID_CONTINUE}]))",
     re.M,
 )
 _RUBY_RESCUE_WRITE = re.compile(
-    rf"(?P<head>^[ \t]{{0,200}}rescue(?![{ID_CONTINUE}?!:])[^\n;]{{0,200}}?=>[ \t]{{0,40}})(?P<targets>{_RUBY_TARGET})"
+    rf"(^[ \t]{{0,200}}rescue(?![{ID_CONTINUE}?!:])[^\n;]{{0,200}}?=>[ \t]{{0,40}})({_RUBY_TARGET})"
     rf"(?=[ \t]{{0,40}}(?:;|$|then(?![{ID_CONTINUE}])))",
     re.M,
 )
@@ -627,11 +627,11 @@ def ruby_open_writers(text: str) -> str:
 
     def targets(m: re.Match[str]) -> str:
         # A line after `,`, `(`, `[` or `\` continues an argument list: its last `=` is that argument's own.
-        if not m["head"].startswith((";", "{", "then", "do", "else")):
+        if not m[1].startswith((";", "{", "then", "do", "else")):
             before = text[max(0, m.start() - 200) : m.start()].rstrip()
             if before.endswith((",", "(", "[", "\\")):
                 return m[0]
-        return m["head"] + _RUBY_TARGET_ONE.sub(mark, m["targets"])
+        return m[1] + _RUBY_TARGET_ONE.sub(mark, m[2])
 
     text = _RUBY_DEFINE_METHOD_SELF.sub("", text)
     text = ruby_blank_lambda_params(ruby_blank_loop_do(text))

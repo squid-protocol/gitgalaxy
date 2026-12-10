@@ -13,7 +13,8 @@ a real, ready-for-review PR so the workflow around each gate (its shell, its rea
 Every defect is inert: a new file, no network, no secret, nothing under `.github/` or a release path. The PR body carries
 a `canary-expect` JSON marker (the gates that must go red) that `results` reads. `results` never merges or labels: it
 closes the PR, deletes the branch, and opens a `priority: high` issue for a miss (a planted defect no gate caught) or a
-false alarm (a red check on the clean PR). The `ci-gate` hold and the merge-label refusal belong to the shepherd
+false alarm (a red check on the clean PR). A failed close or delete, or a `canary/` PR still open after RESULTS_WINDOW,
+opens one too, so the owner closes it by hand. The `ci-gate` hold and the merge-label refusal belong to the shepherd
 (owner-only) and are not here. A `canary/` PR with no marker is closed (it cannot be judged), and a `canary/` branch with
 no open PR is deleted.
 Stdlib only.
@@ -53,6 +54,9 @@ CHECK_OF = {
 RED = frozenset({"failure", "timed_out", "startup_failure", "action_required"})
 HOLD = "ci-gate"  # the shepherd's hold fails a canary on purpose: never a false alarm
 MAX_AGE = timedelta(hours=24)  # a check still pending after this long counts as a miss
+# A pair closes one daily run after its checks finish, MAX_AGE at the latest. Past this (two more runs of slack for a
+# late or dropped schedule) a PR still open is stuck, and the owner is told.
+RESULTS_WINDOW = timedelta(days=3)
 # `tick` opens a new pair when none is open and the newest is at least this old. A week less half a day, so a daily
 # schedule that GitHub starts a few hours late on one day and early the next still opens one pair a week.
 CADENCE = timedelta(days=7) - timedelta(hours=12)
@@ -380,11 +384,15 @@ def settle(pr: dict, *, dry_run: bool = False, now: datetime | None = None) -> s
     return _close(n, branch)
 
 
+def _stuck_title(n: str) -> str:
+    return f"Canary PR #{n} did not close"  # one title for every way of staying open: one issue per PR
+
+
 def _close(n: str, branch: str) -> str:
     closed = _gh("pr", "close", n, "--delete-branch", check=False)
     if closed.returncode != 0:
         _issue(
-            f"Canary PR #{n} did not close",
+            _stuck_title(n),
             f"`gh pr close --delete-branch` failed on `{branch}`: {closed.stderr.strip()}. Close it by hand. #7155",
         )
         return "close-failed"
@@ -413,15 +421,38 @@ def sweep_orphans(open_heads: set[str], *, dry_run: bool = False) -> list[str]:
     return outcomes
 
 
-def results(*, dry_run: bool = False) -> int:
+def settle_and_alert(pr: dict, *, dry_run: bool = False, now: datetime | None = None) -> list[str]:
+    """`settle` one PR; a crash does not stop the others, and a PR left open past RESULTS_WINDOW alerts the owner."""
+    now = now or datetime.now(UTC)
+    why = ""
+    try:
+        outcome = settle(pr, dry_run=dry_run, now=now)
+    except (subprocess.CalledProcessError, ValueError, KeyError) as e:
+        outcome = "settle-failed"
+        why = f"{e} {(getattr(e, 'stderr', None) or '').strip()}".strip()
+        print(f"settle #{pr['number']} failed: {why}", file=sys.stderr)
+    # `close-failed` has just raised the same issue.
+    if dry_run or outcome in ("closed", "close-failed") or now - _created(pr) <= RESULTS_WINDOW:
+        return [outcome]
+    n = str(pr["number"])
+    raised = _issue(
+        _stuck_title(n),
+        f"The control PR #{n} (`{pr['headRefName']}`) is still open more than {RESULTS_WINDOW.days} days after it was "
+        f"opened; the last run ended `{outcome}`{f': {why}' if why else ''}. Close it by hand. #7155",
+    )
+    return [outcome, "overdue" if raised else "issue-failed"]
+
+
+def results(*, dry_run: bool = False, now: datetime | None = None) -> int:
     listed = _gh("pr", "list", "--state", "open", "--limit", "100",
                  "--json", "number,headRefName,headRefOid,body,createdAt").stdout  # fmt: skip
     prs = [pr for pr in json.loads(listed) if pr["headRefName"].startswith(BRANCH_PREFIX)]
-    outcomes = [settle(pr, dry_run=dry_run) for pr in prs]
+    outcomes = [o for pr in prs for o in settle_and_alert(pr, dry_run=dry_run, now=now)]
     # A PR still pending keeps its branch: its head is in `prs`, so only a branch with no open PR is an orphan.
     outcomes += sweep_orphans({pr["headRefName"] for pr in prs}, dry_run=dry_run)
     print(json.dumps(outcomes))
-    return 1 if {"close-failed", "orphan-delete-failed", "issue-failed"} & set(outcomes) else 0
+    failed = {"close-failed", "orphan-delete-failed", "issue-failed", "settle-failed", "overdue"}
+    return 1 if failed & set(outcomes) else 0
 
 
 def _created(pr: dict) -> datetime:
@@ -435,7 +466,7 @@ def tick(*, dry_run: bool = False, now: datetime | None = None) -> int:
     late and drops some (Nov 2026: one of the two fired each week, so no pair was ever settled). A daily schedule
     that reads the PRs' state instead of which cron line fired survives a late or dropped run.
     """
-    rc = results(dry_run=dry_run)
+    rc = results(dry_run=dry_run, now=now)
     listed = _gh("pr", "list", "--state", "all", "--limit", "20", "--search", '"canary:" in:title',
                  "--json", "number,headRefName,createdAt,state").stdout  # fmt: skip
     prs = [pr for pr in json.loads(listed) if pr["headRefName"].startswith(BRANCH_PREFIX)]

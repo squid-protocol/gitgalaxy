@@ -93,7 +93,7 @@ A job whose last step writes a job to the internal reader (#10497, `equivalence_
 step, `"submits": {"LIB(MEMBER)": "@corpus/<jcl>"}`, and the next step is the submitted job. Between the two only a
 dataset both JCLs name carries data. Without `submits` an internal-reader DD is refused.
 
-A job that unloads Db2 tables with IBM's DSNTIAUL (CardDemo TRANEXTR) is one `"dsntiaul"` step that runs every step of the
+A job that unloads Db2 tables with IBM's DSNTIAUL (CardDemo TRANEXTR; `assumed`, never `proven`) is one `"dsntiaul"` step that runs every step of the
 JCL (#10497, `equivalence_dsntiaul.py`): the unload steps on a real Db2, model against Java; the rest in the harness.
 """
 

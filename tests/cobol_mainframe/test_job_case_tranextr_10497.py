@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 import equivalence_dsntiaul as unload  # noqa: E402
 import equivalence_job  # noqa: E402
+import s2_job_proofs  # noqa: E402
 
 JOB = ROOT / "tests/equivalence/jobs/carddemo-job-tranextr.json"
 
@@ -198,6 +199,7 @@ def test_the_java_step_must_write_the_same_records(estate, monkeypatch, records,
     assert entry["outputs"]["STEP30.SYSREC00"]["equal"] == equal
     assert outputs["u"] == {"AB.CD.ONE": NEW, "AB.CD.ONE.BKUP.G0001V00": OLD}
     assert "model_only" not in entry
+    assert entry["assumed"] == [unload.ASSUMED]  # equal or not, the bytes rest on register F7
 
 
 def test_without_the_java_side_the_step_is_never_proven(estate, monkeypatch):
@@ -205,6 +207,20 @@ def test_without_the_java_side_the_step_is_never_proven(estate, monkeypatch):
     monkeypatch.setattr(unload, "java_runner", lambda _work, _case: None)
     assert run()[1]["model_only"] is True
     assert run(cobol_only=True)[1]["cobol_only"] is True
+
+
+def test_an_equal_run_on_the_assumed_bytes_credits_no_job(estate, monkeypatch):
+    """#10496: both sides equal, and S2 still records ASSUMED, not a proven job."""
+    run, _ = estate
+    monkeypatch.setattr(unload, "java_runner", _java(NEW))
+    ok, entry, _ = run()
+    assert ok and entry["ok"]
+    info = {"case": "c", "corpus": "est", "declared_jobs": ["MYJOB"], "steps": 1,
+            "step_cases": ["u"], "step_jobs": ["MYJOB"]}  # fmt: skip
+    row = s2_job_proofs.result_row(info, {"steps": [entry], "proven": False}, False, "NOT_PROVEN", 0)
+    assert (row["verdict"], row["passed"], row["assumed_jobs"]) == ("ASSUMED", False, ["MYJOB"])
+    assert (row["proven_jobs"], row["failed_jobs"]) == ([], [])
+    assert s2_job_proofs.proven_jobs_by_estate([row]) == {}
 
 
 def test_a_refusal_stops_the_job_with_its_reason(estate):

@@ -11,7 +11,8 @@ EVERY step of the corpus JCL runs, in JCL order, from the one deck (`// SET` sym
 are the job harness's own models (`equivalence_job._iebgener` / `_iefbr14`) and have no Java side. IKJEFT01 must run
 DSNTIAUL (`det/tso.py`): the oracle is the model `det/dsntiaul.py` over the Db2 CLP, the Java side
 `cobolrt/job/Dsntiaul.java` over JDBC, both on the same real Db2, compared DD by DD, LRECL and record bytes. With no
-JDK or no Db2 JDBC jar the step is `model_only` and the job is never `proven`. The record bytes are ASSUMED (register F7).
+JDK or no Db2 JDBC jar the step is `model_only`. The record bytes are ASSUMED (register F7: IBM states none), so the step
+reports `assumed` (#10496) even when both sides are equal, and the job is never `proven`: `equivalence.py run` exits 1.
 
 A `BASE(+1)` DSN is taken as the first generation of an empty group. A step ends with condition code 0 here (anything the
 models do not cover is refused), so `COND=(0,NE)` and `COND=(4,LT)` never bypass; any other `COND=` is refused, as are
@@ -282,6 +283,9 @@ def compare(call: dict[str, Any], java: dict[str, tuple[int, bytes]]) -> tuple[b
     return ok, outputs
 
 
+ASSUMED = "F7: IBM states no DSNTIAUL record bytes, both sides ASSUME them (never proven)"
+
+
 def run(
     job: dict[str, Any],
     step: dict[str, Any],
@@ -314,7 +318,7 @@ def run(
         db2.reset(case, corpus)
         data, ran, calls = run_deck(steps, sources, db2_query)
         outputs[name] = {dsn: held for dsn, (_, held) in data.items()}
-        entry.update(ran=ran, assumptions=["F7: the DSNTIAUL record bytes"],
+        entry.update(ran=ran, assumed=[ASSUMED],
                      datasets={dsn: len(held) // lrecl for dsn, (lrecl, held) in data.items() if lrecl})  # fmt: skip
         java = None if cobol_only else java_runner(work, case)
         if java is None:

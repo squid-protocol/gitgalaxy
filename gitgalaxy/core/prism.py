@@ -99,7 +99,13 @@ _PERL_HASH_CODE_PATTERN = re.compile(
             for names, parts in ((_PERL_ONE_PART, 1), ("(?:s|tr|y)", 2))
         ]
         + [
-            _PERL_NO_OPERATOR_BEFORE + _PERL_ONE_PART + re.escape(o) + r"(?:[^\\\n" + re.escape(c) + r"]|\\.)*" + re.escape(c)
+            _PERL_NO_OPERATOR_BEFORE
+            + _PERL_ONE_PART
+            + re.escape(o)
+            + r"(?:[^\\\n"
+            + re.escape(c)
+            + r"]|\\.)*"
+            + re.escape(c)
             for o, c in (("[", "]"), ("(", ")"), ("<", ">"))
         ]
     )

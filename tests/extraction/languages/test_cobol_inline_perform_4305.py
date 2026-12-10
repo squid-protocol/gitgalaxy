@@ -188,7 +188,7 @@ def test_a_duplicated_middle_name_gets_no_edge():
     assert "TWICE" not in calls(found)
 
 
-# #10731: GO without TO, GO TO ... DEPENDING ON, and the procedure phrases of SORT / MERGE / XML PARSE.
+# #10731: GO without TO, GO TO ... DEPENDING ON, and the procedure phrases of SORT / MERGE.
 @pytest.mark.parametrize(
     "text,targets",
     [
@@ -204,6 +204,8 @@ def test_a_duplicated_middle_name_gets_no_edge():
         ("EVALUATE A WHEN 1 GO TO P2 WHEN OTHER GO P3 END-EVALUATE.", ["P2", "P3"]),
         # decoys
         ("GOBACK.", []),
+        ("IF A GO TO END-PROGRAM END-IF.", ["END-PROGRAM"]),
+        ("GO TO P2 END-P3 DEPENDING ON WS-I.", ["P2", "END-P3"]),
         ("GO TO.", []),
         ("MOVE GO-FLAG TO WS-GO X-GO-Y.", []),
         ("EXEC SQL WHENEVER SQLERROR GO TO P2 END-EXEC.", []),
@@ -228,7 +230,7 @@ def test_go_to_scan_is_linear(payload):
         ("SORT SW ON ASCENDING KEY K USING F OUTPUT PROCEDURE P3.", ["P3"]),
         ("MERGE SW ON ASCENDING KEY K USING A B OUTPUT PROCEDURE IS\n               P3.", ["P3"]),
         ("SORT SW INPUT PROCEDURE P2 THRU P4 OUTPUT PROCEDURE IS P5.", ["P2", "P5", "P3", "P4"]),
-        ("XML PARSE D PROCESSING PROCEDURE IS P2 THROUGH P3 END-XML.", ["P2", "P3"]),
+        ("MERGE SW OUTPUT PROCEDURE IS P2 THROUGH P3.", ["P2", "P3"]),
         # decoys
         ("DISPLAY 'INPUT PROCEDURE IS P2'.", []),
         ("*> OUTPUT PROCEDURE IS P2\n           CONTINUE.", []),

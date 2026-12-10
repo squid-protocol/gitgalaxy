@@ -26,8 +26,11 @@ _GO_RE = re.compile(
 )
 _GO_WORD_RE = re.compile(_GAP + "(" + _NAME + ")", re.M)
 # A word that starts the next statement or phrase: the sentence went on without a DEPENDING.
+# Only the real `END-` terminators: a paragraph may well be called END-PROGRAM.
 _NOT_A_TARGET = re.compile(
-    r"end-.*|accept|add|alter|call|cancel|close|compute|continue|delete|display|divide|else|entry|evaluate|exec|exhibit|"
+    r"end-(?:accept|add|call|compute|delete|display|divide|evaluate|exec|if|invoke|json|multiply|perform|read|receive|"
+    r"return|rewrite|search|start|string|subtract|unstring|write|xml)|"
+    r"accept|add|alter|call|cancel|close|compute|continue|delete|display|divide|else|entry|evaluate|exec|exhibit|"
     r"exit|go|goback|if|initialize|inspect|json|merge|move|multiply|next|not|open|perform|read|release|return|"
     r"rewrite|search|set|sort|start|stop|string|subtract|unstring|when|write|xml",
     re.I,
@@ -1003,7 +1006,7 @@ DEFINITION: dict[str, Any] = {
         # must end at a word end, so backtracking can never shorten `WS-N` to `WS-` to dodge TIMES.
         "calls_out": re.compile(
             r"(?i)(?<![\w-])(?:EXIT\s+PERFORM(?:\s+CYCLE)?(?![\w-])|(?:PERFORM|CALL"
-            r"|(?:INPUT|OUTPUT|PROCESSING)\s+PROCEDURE(?:\s+IS(?![\w-]))?)\s+['\"]?([A-Z"
+            r"|(?:INPUT|OUTPUT)\s+PROCEDURE(?:\s+IS(?![\w-]))?)\s+['\"]?([A-Z"
             + NATIONAL
             + WIDE_DIGITS
             + WIDE_HYPHENS

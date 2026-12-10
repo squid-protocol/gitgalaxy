@@ -1936,10 +1936,8 @@ id = "CALL-RB-112"
 kind = "call"
 title = "multiple assignment writes every target"
 shape = "call:local+no-parens"
-status = "gap"
-issue = 10123
+status = "supported"
 expect = ["app.rb:main -> greeter.rb:title="]
-observed = ["app.rb:main -> greeter.rb:title"]
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.title, g.name = 1, 2\nend\n"
 "greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
@@ -1949,10 +1947,8 @@ id = "CALL-RB-113"
 kind = "call"
 title = "compound write on a call-result receiver"
 shape = "call:writer"
-status = "gap"
-issue = 10123
+status = "supported"
 expect = ["app.rb:main -> greeter.rb:title", "app.rb:main -> greeter.rb:title="]
-observed = ["app.rb:main -> greeter.rb:title"]
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  find(g).title += 1\nend\n"
 "greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
@@ -2782,3 +2778,80 @@ expect = []
 [case.files]
 "app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  x = 1 # see.\n  hello\nend\n"
 "greeter.rb" = "class Greeter\n  def hello\n    1\n  end\n\n  def title=(v)\n    @title = v\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-198"
+kind = "call"
+title = "multiple assignment with a splat and a nested target"
+shape = "call:writer"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title="]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  (g.title, a), *g.title = list\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-199"
+kind = "call"
+title = "rescue binds the exception through a writer"
+shape = "call:writer"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title="]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  begin\n    work\n  rescue StandardError => g.title\n    nil\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-200"
+kind = "call"
+title = "for loop assigns through a writer"
+shape = "call:writer"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title="]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  for g.title in list\n  end\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-201"
+kind = "call"
+title = "compound write with the dot ending the line"
+shape = "call:writer"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title", "app.rb:main -> greeter.rb:title="]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  g.\n    title += 1\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-202"
+kind = "call"
+title = "decoy: attribute reads passed as arguments before a keyword write"
+decoy = "name"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  log g.title, size: 2\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-203"
+kind = "call"
+title = "decoy: the last argument line of a call carries the equals sign"
+decoy = "name"
+status = "supported"
+expect = ["app.rb:main -> greeter.rb:title"]
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  log(g.title,\n    g.title, size = 2)\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-204"
+kind = "call"
+title = "decoy: multiple assignment spelled in a string and a comment"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"greeter\"\n\ndef main(g)\n  x = \"g.title, a = 1\" # g.title, b = 2\n  x\nend\n"
+"greeter.rb" = "class Greeter\n  def title=(v)\n    @title = v\n  end\n\n  def title\n    @title\n  end\nend\n"

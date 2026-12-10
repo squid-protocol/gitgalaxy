@@ -531,11 +531,46 @@ CALLS_OUT_RUBY = re.compile(
 _RUBY_ATTR = rf"[{ID_START}][{ID_CONTINUE}]*"
 _RUBY_PLAIN_WRITE = re.compile(rf"(?<!\.)\.((?:{_RUBY_LINE_GAP})?)({_RUBY_ATTR})([ \t]*)=(?![=~>\x01])")
 # The compound form repeats the receiver, so only a plain chain (`a`, `@a`, `self`, `a.b`, `A::B.c`) is taken.
+_RUBY_COMPOUND_OP = r"[ \t]*(?:\|\||&&|\*\*|<<|>>|[-+*/%|&^])="
 _RUBY_COMPOUND_WRITE = re.compile(
     rf"(?<![{ID_CONTINUE}@$.:)\]}}])"
-    rf"((?:@@?|\$)?{_RUBY_ATTR}(?:(?:&?\.|::){_RUBY_ATTR})*?)(&?\.)({_RUBY_ATTR})"
-    r"[ \t]*(?:\|\||&&|\*\*|<<|>>|[-+*/%|&^])="
+    rf"((?:@@?|\$)?{_RUBY_ATTR}(?:(?:&?\.|::){_RUBY_ATTR})*?)(&?\.)((?:{_RUBY_LINE_GAP})?)({_RUBY_ATTR})"
+    + _RUBY_COMPOUND_OP
 )
+# Any other receiver (`f(1).a`, `x[0].a`, a leading-dot line) cannot be repeated: the writer gets an anonymous `()`.
+_RUBY_COMPLEX_COMPOUND = re.compile(
+    rf"(?<!\.)(&?\.)((?:{_RUBY_LINE_GAP})?)({_RUBY_ATTR})" + _RUBY_COMPOUND_OP
+)
+
+# #10123: writes with no `=` of their own after the name: `a.x, *b.y = ...`, `rescue => a.x`, `for a.x in`.
+# One target: an optional `(` / splat, a name, then member, index and argument trailers, each opened by its own character.
+_RUBY_TARGET = (
+    rf"(?:\([ \t]{{0,8}}){{0,3}}\*?(?:::)?(?:@@?|\$)?{_RUBY_ATTR}"
+    rf"(?:(?:&?\.|::){_RUBY_ATTR}[?!]?|\[[^\[\]\n]{{0,80}}\]|\([^()\n]{{0,80}}\)){{0,12}}"
+    r"(?:[ \t]{0,8}\)){0,3}"
+)
+_RUBY_NEXT_TARGET = rf"[ \t]{{0,40}},[ \t]{{0,40}}{_RUBY_TARGET}"
+# A multiple assignment opens a statement: a line, or after `;`, `{ |x|`, `then`, `do |x|` or `else`.
+_RUBY_MULTI_WRITE = re.compile(
+    rf"(?P<head>(?:^|;|\{{|(?<![{ID_CONTINUE}.:])(?:then|do|else)(?![{ID_CONTINUE}?!:]))"
+    r"(?:[ \t]{0,40}\|[^|\n]{0,100}\|)?[ \t]{0,200})"
+    rf"(?P<targets>{_RUBY_TARGET}(?=[ \t]{{0,40}},)(?:{_RUBY_NEXT_TARGET}){{0,16}}(?:[ \t]{{0,40}},)?)"
+    r"(?=[ \t]{0,40}=(?![=~>]))",
+    re.M,
+)
+_RUBY_FOR_WRITE = re.compile(
+    rf"(?P<head>^[ \t]{{0,200}}for[ \t]{{1,8}})(?P<targets>{_RUBY_TARGET}(?:{_RUBY_NEXT_TARGET}){{0,16}})"
+    rf"(?=[ \t]{{1,8}}in(?![{ID_CONTINUE}]))",
+    re.M,
+)
+_RUBY_RESCUE_WRITE = re.compile(
+    rf"(?P<head>^[ \t]{{0,200}}rescue(?![{ID_CONTINUE}?!:])[^\n;]{{0,200}}?=>[ \t]{{0,40}})(?P<targets>{_RUBY_TARGET})"
+    rf"(?=[ \t]{{0,40}}(?:;|$|then(?![{ID_CONTINUE}])))",
+    re.M,
+)
+_RUBY_TARGET_ONE = re.compile(_RUBY_TARGET)
+# The target's own name, when it is a member (`a.b`, not `a[0]`, `a` or `a.b?`).
+_RUBY_TARGET_MEMBER = re.compile(rf"\.(?:{_RUBY_LINE_GAP})?{_RUBY_ATTR}(?=(?:[ \t]{{0,8}}\)){{0,3}}\Z)")
 # `def self.name = expr` is an endless method's head, not a write.
 _RUBY_DEF_HEAD = re.compile(rf"(?<![{ID_CONTINUE}])def[ \t]+{_RUBY_ATTR}$")
 
@@ -588,9 +623,24 @@ def ruby_open_writers(text: str) -> str:
             return m.group(0)
         return f".{m.group(1)}{m.group(2)}=\x01{m.group(3)}"
 
+    def mark(target: re.Match[str]) -> str:
+        member = _RUBY_TARGET_MEMBER.search(target[0])
+        return target[0] if member is None else f"{target[0][: member.end()]}=\x01{target[0][member.end() :]}"
+
+    def targets(m: re.Match[str]) -> str:
+        # A line after `,`, `(`, `[` or `\` continues an argument list: its last `=` is that argument's own.
+        if not m["head"].startswith((";", "{", "then", "do", "else")):
+            before = text[max(0, m.start() - 200) : m.start()].rstrip()
+            if before.endswith((",", "(", "[", "\\")):
+                return m[0]
+        return m["head"] + _RUBY_TARGET_ONE.sub(mark, m["targets"])
+
     text = _RUBY_DEFINE_METHOD_SELF.sub("", text)
     text = ruby_blank_lambda_params(ruby_blank_loop_do(text))
-    text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]};{m[1]}{m[2]}{m[3]}=\x01", text)
+    for writes in (_RUBY_MULTI_WRITE, _RUBY_FOR_WRITE, _RUBY_RESCUE_WRITE):
+        text = writes.sub(targets, text)
+    text = _RUBY_COMPOUND_WRITE.sub(lambda m: f"{m[1]}{m[2]}{m[3]}{m[4]};{m[1]}{m[2]}{m[4]}=\x01", text)
+    text = _RUBY_COMPLEX_COMPOUND.sub(lambda m: f"{m[1]}{m[2]}{m[3]};().{m[3]}=\x01", text)
     return _RUBY_PLAIN_WRITE.sub(plain, text)
 
 

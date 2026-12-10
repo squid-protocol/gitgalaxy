@@ -8,6 +8,7 @@
 # of this project, or at https://polyformproject.org/licenses/noncommercial/1.0.0/
 # ==============================================================================
 """#10725: `PERFORM A THRU B` runs every procedure from A to B, but its text names only the two ends.
+So do `INPUT|OUTPUT PROCEDURE A THRU B` (SORT, MERGE) and `PROCESSING PROCEDURE` (XML PARSE) (#10731).
 
 Enterprise COBOL (PERFORM statement): control runs from the first statement of A through
 the last statement of B, in source order; a section named as an end brings its
@@ -31,8 +32,10 @@ from typing import Any
 _GAP = r"(?:\s|^\d{6})+"
 _NAME = r"[^\s.,;()'\"]+"
 _QUALIFIER = rf"(?:{_GAP}(?:OF|IN){_GAP}({_NAME}))?"
+# #10731: SORT / MERGE INPUT / OUTPUT PROCEDURE and XML PARSE PROCESSING PROCEDURE run a range the same way.
+_VERB = rf"(?:PERFORM|(?:INPUT|OUTPUT|PROCESSING){_GAP}PROCEDURE(?:{_GAP}IS(?![\w-]))?)"
 _PERFORM_THRU_RE = re.compile(
-    rf"(?<![\w-])PERFORM{_GAP}({_NAME}){_QUALIFIER}{_GAP}(?:THRU|THROUGH){_GAP}({_NAME}){_QUALIFIER}",
+    rf"(?<![\w-]){_VERB}{_GAP}({_NAME}){_QUALIFIER}{_GAP}(?:THRU|THROUGH){_GAP}({_NAME}){_QUALIFIER}",
     re.I | re.M,
 )
 _LITERAL_RE = re.compile(r"'[^'\n]*'|\"[^\"\n]*\"")

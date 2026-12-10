@@ -573,10 +573,8 @@ id = "CALL-COBOL-011"
 kind = "call"
 title = "SORT INPUT PROCEDURE"
 shape = "call:sort-procedure+input"
-status = "gap"
-issue = 10731
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
-observed = []
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -610,10 +608,8 @@ id = "CALL-COBOL-012"
 kind = "call"
 title = "MERGE OUTPUT PROCEDURE"
 shape = "call:sort-procedure+output"
-status = "gap"
-issue = 10731
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P3"]
-observed = []
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -680,10 +676,8 @@ id = "CALL-COBOL-014"
 kind = "call"
 title = "GO without TO"
 shape = "call:go-to+without-to"
-status = "gap"
-issue = 10731
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]"]
-observed = []
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -715,10 +709,8 @@ id = "CALL-COBOL-015"
 kind = "call"
 title = "GO TO DEPENDING ON"
 shape = "call:go-to+depending"
-status = "gap"
-issue = 10731
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]", "app.cbl:MAIN-PARA -> app.cbl:P3 [transfer]"]
-observed = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]"]
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -1037,10 +1029,8 @@ id = "CALL-COBOL-025"
 kind = "call"
 title = "SORT OUTPUT PROCEDURE THRU"
 shape = "call:sort-procedure+output+thru"
-status = "gap"
-issue = 10731
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
-observed = []
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -1429,4 +1419,59 @@ expect = ["app.cbl:MAIN-PARA -> app.cbl:P1"]
            CONTINUE.
        P3.
            CONTINUE.
+'''
+
+[[case]]
+id = "CALL-COBOL-043"
+kind = "call"
+title = "SORT INPUT PROCEDURE THRU and OUTPUT PROCEDURE in one statement"
+shape = "call:sort-procedure+input+thru"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3", "app.cbl:MAIN-PARA -> app.cbl:P4"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-I PIC 9 VALUE 1.
+       01  WS-DOC PIC X(80).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           SORT SORT-FILE ON ASCENDING KEY SORT-KEY
+               INPUT PROCEDURE P2 THRU P3
+               OUTPUT PROCEDURE
+                   P4.
+           STOP RUN.
+       P2.
+           CONTINUE.
+       P3.
+           CONTINUE.
+       P4.
+           CONTINUE.
+'''
+
+[[case]]
+id = "CALL-COBOL-044"
+kind = "call"
+title = "GO DEPENDING ON without TO, over two lines"
+shape = "call:go-to+depending+without-to"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]", "app.cbl:MAIN-PARA -> app.cbl:P3 [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-I PIC 9 VALUE 1.
+       01  WS-DOC PIC X(80).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GO P2
+              P3 DEPENDING ON WS-I.
+       P2.
+           CONTINUE.
+       P3.
+           EXIT.
 '''

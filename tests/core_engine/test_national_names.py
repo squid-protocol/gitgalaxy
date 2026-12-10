@@ -132,7 +132,7 @@ def test_japanese_sections_with_full_width_digits_and_hyphens_are_found_whole():
 def test_a_japanese_callee_is_read_whole():
     rules = LANGUAGE_DEFINITIONS["cobol"]["rules"]
     assert rules["calls_out"].findall("           PERFORM Ｓ－終了.\n") == ["Ｓ－終了"]
-    assert rules["_transfers_out"].findall("           GO TO ｓ１２３.\n") == ["ｓ１２３"]
+    assert rules["_transfers_out"]("           GO TO ｓ１２３.\n") == ["ｓ１２３"]
 
 
 @pytest.mark.parametrize("codec, hyphen", [("shift_jis", "\u2212"), ("cp932", "\uff0d")])

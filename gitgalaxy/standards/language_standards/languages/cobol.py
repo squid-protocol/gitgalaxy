@@ -15,6 +15,55 @@ from gitgalaxy.standards.language_standards.identifiers import NATIONAL, WIDE_DI
 
 from .._shared_patterns import GLOBAL_FRAGILE_DEBT, GLOBAL_PLANNED_DEBT
 
+# #10731: `GO [TO] procedure-name`, and `GO [TO] a b c DEPENDING ON i` (Enterprise COBOL Language
+# Reference, GO TO statement). The gap also crosses the sequence area of a fixed-format next line.
+_NAME = r"[A-Z" + NATIONAL + WIDE_DIGITS + WIDE_HYPHENS + r"a-z0-9_-]+"
+_GAP = r"(?:[\s,;]|^[0-9]{6})+"
+# WHENEVER <cond> GO TO (embedded SQL) installs a handler, it does not transfer here.
+_GO_RE = re.compile(
+    r"(?<!SQLERROR\s)(?<!SQLWARNING\s)(?<!FOUND\s)(?<![\w-])GO(?![\w-])(?:" + _GAP + r"TO(?![\w-]))?",
+    re.I | re.M,
+)
+_GO_WORD_RE = re.compile(_GAP + "(" + _NAME + ")", re.M)
+# A word that starts the next statement or phrase: the sentence went on without a DEPENDING.
+_NOT_A_TARGET = re.compile(
+    r"end-.*|accept|add|alter|call|cancel|close|compute|continue|delete|display|divide|else|entry|evaluate|exec|exhibit|"
+    r"exit|go|goback|if|initialize|inspect|json|merge|move|multiply|next|not|open|perform|read|release|return|"
+    r"rewrite|search|set|sort|start|stop|string|subtract|unstring|when|write|xml",
+    re.I,
+)
+_MAX_GO_TARGETS = 255  # the Language Reference's limit
+
+
+def _scan_transfers(text: str) -> list[str]:
+    """The `_transfers_out` hook: every procedure a GO TO in `text` can reach."""
+    out: list[str] = []
+    for go in _GO_RE.finditer(text):
+        names: list[str] = []
+        depending = qualifier = False
+        pos = go.end()
+        while len(names) <= _MAX_GO_TARGETS:
+            word = _GO_WORD_RE.match(text, pos)
+            if word is None:
+                break
+            pos = word.end()
+            token = word.group(1)
+            low = token.lower()
+            if qualifier:
+                qualifier = False
+            elif low in ("of", "in"):
+                qualifier = True
+            elif low == "depending":
+                depending = True
+                break
+            elif _NOT_A_TARGET.fullmatch(low):
+                break
+            else:
+                names.append(token)
+        out.extend(names if depending else names[:1])
+    return out
+
+
 DEFINITION: dict[str, Any] = {
     "_meta": {
         "target_version": "Enterprise COBOL 6.4 (IBM) & GnuCOBOL 3.2",
@@ -953,7 +1002,8 @@ DEFINITION: dict[str, Any] = {
         # name followed by TIMES is the count, while `PERFORM PARA-X 3 TIMES` keeps PARA-X. The name
         # must end at a word end, so backtracking can never shorten `WS-N` to `WS-` to dodge TIMES.
         "calls_out": re.compile(
-            r"(?i)(?<![\w-])(?:EXIT\s+PERFORM(?:\s+CYCLE)?(?![\w-])|(?:PERFORM|CALL)\s+['\"]?([A-Z"
+            r"(?i)(?<![\w-])(?:EXIT\s+PERFORM(?:\s+CYCLE)?(?![\w-])|(?:PERFORM|CALL"
+            r"|(?:INPUT|OUTPUT|PROCESSING)\s+PROCEDURE(?:\s+IS(?![\w-]))?)\s+['\"]?([A-Z"
             + NATIONAL
             + WIDE_DIGITS
             + WIDE_HYPHENS
@@ -997,17 +1047,9 @@ DEFINITION: dict[str, Any] = {
                 "forever",
             }
         ),
-        # #3362: GO TO <paragraph|section> -- an unconditional transfer of control.
-        # First target only for `GO TO A B C DEPENDING ON X` (one occurrence on
-        # the whole crucible). WHENEVER ... GO TO (embedded SQL) is excluded: that
-        # installs a handler, it does not transfer here.
-        "_transfers_out": re.compile(
-            r"(?i)(?<!SQLERROR\s)(?<!SQLWARNING\s)(?<!FOUND\s)\bGO\s+TO\s+([A-Z"
-            + NATIONAL
-            + WIDE_DIGITS
-            + WIDE_HYPHENS
-            + r"a-z0-9_-]+)"
-        ),
+        # #3362: GO TO <paragraph|section> -- an unconditional transfer of control. A scanner, not a
+        # regex: TO is optional and DEPENDING ON names a list of targets (#10731).
+        "_transfers_out": _scan_transfers,
         # #3197: a paragraph/section header begins a SENTENCE. `func_start`
         # alone cannot see that -- the deciding context is the PREVIOUS line,
         # and a lookbehind cannot span one -- so the last line of a multi-line

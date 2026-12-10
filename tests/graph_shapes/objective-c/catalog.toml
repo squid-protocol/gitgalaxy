@@ -154,11 +154,8 @@ id = "IMP-OC-014"
 kind = "import"
 title = "@import of a system framework beside a same-named header"
 shape = "import:module"
-status = "gap"
-issue = 10718
-why = "@import names a module, never a header file"
+status = "supported"
 expect = []
-observed = ["app/main.m -> app/Foundation.h"]
 [case.files]
 "app/main.m" = "@import Foundation;\n\nint main(void) { return 0; }\n"
 "app/Foundation.h" = "#import <Foundation/Foundation.h>\n@interface X : NSObject\n@end\n"

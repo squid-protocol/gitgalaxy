@@ -16164,7 +16164,11 @@ class StructuralExtractor:
                             qualifier in own_qualifiers
                             # #3772: the header `Foo<T>::m(` reads as `<expr>`; #10128: past the body's `{`,
                             # `<expr>` is a real receiver (`a[i]->m(`, `X::get().m(`), kept like an inline unit's
-                            or (self.primary_lang_id == "cpp" and qualifier == "<expr>" and not 0 <= body_start < callee_pos)
+                            or (
+                                self.primary_lang_id == "cpp"
+                                and qualifier == "<expr>"
+                                and not 0 <= body_start < callee_pos
+                            )
                         )
                     ):
                         continue

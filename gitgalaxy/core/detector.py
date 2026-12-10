@@ -93,6 +93,7 @@ from gitgalaxy.standards.language_standards import (
 from gitgalaxy.standards.language_standards._shared_patterns import (
     C_MACRO_FUNC_START_GUARD,
     QUALIFIED_CALLS_OUT_PATTERNS,
+    RUST_RAW_STRING_PATTERN,
 )
 from gitgalaxy.standards.language_standards.agc_syntax import unit_end as agc_unit_end
 from gitgalaxy.standards.language_standards.agc_syntax import unowned_code as agc_unowned_code
@@ -4387,6 +4388,18 @@ _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS: dict[str, frozenset[str]] = {
 # #5634: a rust macro invocation `name!(..)` is not a call of a function `name`. Its qualifier carries
 # this prefix (`!`, or `!std` for `std::println!`) so the resolver never links it to a fn of that name.
 _MACRO_QUALIFIER_PREFIX = "!"
+
+
+_BLOCK_OPENER_WORD = re.compile(r"\b(?:namespace|extern)\b")
+
+
+def _own_body_brace(block: str, brace: int) -> int:
+    """#10128: the first `{` from `brace` on that is not a same-line `namespace` / `extern` opener's (#3772)."""
+    start = 0
+    while brace >= 0 and "(" not in block[start:brace] and _BLOCK_OPENER_WORD.search(block, start, brace):
+        start = brace + 1
+        brace = block.find("{", start)
+    return brace
 
 
 def _mark_macro_qualifier(lang_id: str, text: str, callee_end: int, qualifier: str) -> str:
@@ -9074,11 +9087,14 @@ class StructuralExtractor:
         # #6435: a zig `\\` line is one line of a multiline string literal, to the end of the line. Unshielded,
         # `\\ run(1)` read as a call and `\\ a // b` or a lone `"` as a comment or a quote opener.
         zig_ml_alt = r"(?:^|(?<=[ \t]))\\\\[^\n]*|" if lang_id == "zig" else ""
+        rust_raw_alt = RUST_RAW_STRING_PATTERN + "|" if lang_id == "rust" else ""  # #10791
         atomic_string_pattern = (
             heredoc_opener_alt + r'""".*?"""|'  # Python Triple Double
             r"'''.*?'''|"  # Python Triple Single
-             + block_comment_alt + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'  # C++ Raw String Literal (e.g. R"EOF(...)EOF")
-            r'@"[^"]*(?:""[^"]*)*"|'  # THE FIX: Unrolled C# Verbatim Shield (O(N) safe)
+            + block_comment_alt
+            + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'  # C++ Raw String Literal (e.g. R"EOF(...)EOF")
+            + rust_raw_alt  # after the C++ branch, so its `\1` keeps its group number
+            + r'@"[^"]*(?:""[^"]*)*"|'  # THE FIX: Unrolled C# Verbatim Shield (O(N) safe)
             f"{standard_double}|"  # Standard Double
             f"{standard_single}|"  # Standard Single
             r"`(?:\\.|[^`\\])*`|"  # Standard Backtick
@@ -10368,8 +10384,11 @@ class StructuralExtractor:
                 + long_close
             )
         else:
+            # #10791: a Rust raw string (`r#"a\"b { }"#`) has no escapes; the plain-string branch paired its quotes
+            # wrongly and counted the braces inside it, ending the enclosing function early.
+            raw_string = RUST_RAW_STRING_PATTERN + "|" if lang_id == "rust" else ""
             combined_pattern = (
-                r'""".*?"""|' + csharp_verbatim + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'
+                raw_string + r'""".*?"""|' + csharp_verbatim + r'R"([a-zA-Z0-9_]*)\(.*?\)\1"|'
                 r'"(?:\\.|[^"\\])*"|' + single_quote + r"|" + backtick + r"|//[^\n]*|/\*.*?\*/"
             )
 
@@ -16064,6 +16083,8 @@ class StructuralExtractor:
                     if self.languages.get(self.primary_lang_id, {}).get("calls_out_declarator_constructs")
                     else -1
                 )
+                # #10128: the unit's own brace; `namespace n { T Box<T>::m(` opens before the header
+                own_brace = _own_body_brace(safe_block, body_start)
                 # #3644: a `Class::method` unit's own header and its recursion name
                 # the bare leaf, which the self-name filter below (qualified) never
                 # matches. Drop the leaf when it is unqualified or qualified by the
@@ -16167,7 +16188,7 @@ class StructuralExtractor:
                             or (
                                 self.primary_lang_id == "cpp"
                                 and qualifier == "<expr>"
-                                and not 0 <= body_start < callee_pos
+                                and not 0 <= own_brace < callee_pos
                             )
                         )
                     ):

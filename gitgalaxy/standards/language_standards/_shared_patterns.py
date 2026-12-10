@@ -1027,3 +1027,8 @@ def _c_macro_func_start(name_open: str) -> str:
 # the same shape without a group, for a rule whose generic branch would otherwise name the macro itself (C++).
 C_MACRO_FUNC_START_SOURCE = _c_macro_func_start("(")
 C_MACRO_FUNC_START_GUARD = _c_macro_func_start("(?:")
+
+# Rust raw string r"..." / r#"..."# / br"..." / cr#"..."# (any hash count): no escapes, so a `"` or `\` inside is text
+# and a `//` or `{` inside is not code. Try it before the plain string alternative, or the wrong quotes pair up and the
+# braces inside leak into the slicer (#10128, #10791). Shared by the Prism and the detector's two literal shields.
+RUST_RAW_STRING_PATTERN = r'(?<![\w#])[bc]?r(?P<hashes>#*)"(?:(?!"(?P=hashes))(?s:.)){0,100000}"(?P=hashes)'

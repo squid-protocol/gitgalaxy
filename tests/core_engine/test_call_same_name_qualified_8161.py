@@ -210,3 +210,12 @@ def test_cpp_expression_receiver_resolves_to_the_returned_class_and_invents_no_s
     _, edges = _scan("cpp", "a.cpp", code)
     assert ("Main::print", 11, "Engine::print", 6) in edges
     assert not [e for e in edges if e[0] == "Solo::draw"]
+
+
+@pytest.mark.parametrize("opener", ["namespace n {", "namespace a { namespace b {"])
+def test_cpp_one_line_namespace_opener_is_not_the_body_brace(opener):
+    close = "}" * opener.count("{")
+    header, _ = _scan("cpp", "a.cpp", f"{opener} template<class T> void Box<T>::m() {{ h(1); }} {close}\n")
+    assert _unit(header, "Box::m", 1)["calls_out_to"] == ["h"]
+    body, _ = _scan("cpp", "a.cpp", f"{opener} void Box::m() {{ a[0]->m(); }} {close}\n")
+    assert "m" in _unit(body, "Box::m", 1)["calls_out_to"]

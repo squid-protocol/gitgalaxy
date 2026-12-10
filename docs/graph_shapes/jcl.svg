@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="514" viewBox="0 0 980 514" role="img" aria-label="jcl graph shape coverage">
+<style>
+  .surface { fill: #0f1117; }
+  .title { font: 600 15px system-ui, sans-serif; fill: #f0efec; }
+  .sub { font: 11px system-ui, sans-serif; fill: #c3c2b7; }
+  .head { font: 600 12px system-ui, sans-serif; fill: #f0efec; }
+  .small { font: 10px system-ui, sans-serif; fill: #c3c2b7; }
+  .axis { font: 9px system-ui, sans-serif; fill: #8f8e86; }
+  .seg { font: 600 10px system-ui, sans-serif; fill: #0f1117; }
+  .grid { stroke: #22252e; stroke-width: 1; }
+  .base { stroke: #3a3d46; stroke-width: 1; }
+</style>
+<rect class="surface" width="980" height="514"/>
+<text class="title" x="20" y="28">jcl: call and import shapes in real code, and what the shape catalog covers</text>
+<text class="sub" x="20" y="46">2,702 files in 23 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/jcl/catalog.toml.</text>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<text class="small" x="34.0" y="68.0">Supported</text>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<text class="small" x="113.8" y="68.0">Partly supported</text>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<text class="small" x="237.0" y="68.0">Known gap</text>
+<rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
+<text class="small" x="316.8" y="68.0">Out of contract</text>
+<rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
+<text class="small" x="433.8" y="68.0">Untested</text>
+<text class="head" x="20" y="96">Calls: 9 shapes, 3,549 uses. Supported 83.3%, partly 0.0%, known gap 13.6%, untested 3.1%</text>
+<rect x="64.0" y="104.0" width="741.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 2,956 of 3,549 uses (83.3%), 3 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">83.3%</text>
+<rect x="807.0" y="104.0" width="119.1" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 482 of 3,549 uses (13.6%), 1 shapes</title></rect>
+<text class="seg" x="811.0" y="116.0">13.6%</text>
+<rect x="928.1" y="104.0" width="25.9" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 111 of 3,549 uses (3.1%), 5 shapes</title></rect>
+<line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
+<text class="axis" x="60" y="285.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="244.5" y2="244.5"/>
+<text class="axis" x="60" y="247.5" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="207.0" y2="207.0"/>
+<text class="axis" x="60" y="210.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="169.5" y2="169.5"/>
+<text class="axis" x="60" y="172.5" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
+<text class="axis" x="60" y="135.0" text-anchor="end">10,000</text>
+<rect x="64.0" y="152.4" width="42.6" height="129.6" rx="2" fill="#0aac23"><title>call:exec-pgm: 2,864 uses in 23 repos (job-step); Supported; CALL-JCL-001, CALL-JCL-002, CALL-JCL-006, CALL-JCL-008</title></rect>
+<rect x="108.6" y="181.4" width="42.6" height="100.6" rx="2" fill="#f18a59"><title>call:exec-proc: 482 uses in 17 repos (job-step); Known gap; CALL-JCL-004, CALL-JCL-005</title></rect>
+<rect x="153.2" y="206.8" width="42.6" height="75.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:tso-run: 101 uses in 7 repos (job-step); Untested</title></rect>
+<rect x="197.8" y="208.7" width="42.6" height="73.3" rx="2" fill="#0aac23"><title>call:exec-pgm+in-proc: 90 uses in 9 repos (job-step); Supported; CALL-JCL-003</title></rect>
+<rect x="242.4" y="259.4" width="42.6" height="22.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:exec-pgm+in-proc+symbolic: 4 uses in 2 repos (job-step); Untested</title></rect>
+<rect x="287.0" y="264.1" width="42.6" height="17.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:exec-pgm+backref+in-proc: 3 uses in 2 repos (job-step); Untested</title></rect>
+<rect x="331.6" y="270.7" width="42.6" height="11.3" rx="2" fill="#0aac23"><title>call:exec-pgm+symbolic: 2 uses in 1 repos (job-step); Supported; CALL-JCL-007</title></rect>
+<rect x="376.2" y="270.7" width="42.6" height="11.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:exec-proc+in-proc: 2 uses in 2 repos (job-step); Untested</title></rect>
+<rect x="420.8" y="280.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:exec-pgm+backref: 1 uses in 1 repos (job-step); Untested</title></rect>
+<line class="base" x1="64" x2="956" y1="282" y2="282"/>
+<text class="small" x="64" y="298">All 9 shapes drawn.</text>
+<text class="head" x="20" y="332">Imports: 2 shapes, 478 uses. Supported 100%, partly 0.0%, known gap 0.0%, untested 0.0%</text>
+<rect x="64.0" y="340.0" width="890.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 478 of 478 uses (100%), 2 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">100%</text>
+<line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
+<text class="axis" x="60" y="461.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="428.0" y2="428.0"/>
+<text class="axis" x="60" y="431.0" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="398.0" y2="398.0"/>
+<text class="axis" x="60" y="401.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
+<text class="axis" x="60" y="371.0" text-anchor="end">1,000</text>
+<rect x="64.0" y="386.3" width="42.6" height="71.7" rx="2" fill="#0aac23"><title>import:include: 246 uses in 3 repos (job-include); Supported; IMP-JCL-001</title></rect>
+<rect x="108.6" y="387.0" width="42.6" height="71.0" rx="2" fill="#0aac23"><title>import:jcllib: 232 uses in 9 repos (job-include); Supported; IMP-JCL-002</title></rect>
+<line class="base" x1="64" x2="956" y1="458" y2="458"/>
+<text class="small" x="64" y="474">All 2 shapes drawn.</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+</svg>

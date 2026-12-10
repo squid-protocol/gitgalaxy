@@ -24,11 +24,11 @@
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
 <text class="head" x="20" y="96">Calls: 1078 shapes, 5,201,523 uses. Supported 65.5%, partly 0.0%, known gap 0.0%, untested 34.2%</text>
-<rect x="64.0" y="104.0" width="581.9" height="16.0" rx="0" fill="#0aac23"><title>Supported: 3,404,823 of 5,201,523 uses (65.5%), 37 shapes</title></rect>
+<rect x="64.0" y="104.0" width="582.7" height="16.0" rx="0" fill="#0aac23"><title>Supported: 3,409,312 of 5,201,523 uses (65.5%), 38 shapes</title></rect>
 <text class="seg" x="68.0" y="116.0">65.5%</text>
-<rect x="647.9" y="104.0" width="0.7" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 15,771 of 5,201,523 uses (0.3%), 2 shapes</title></rect>
-<rect x="650.6" y="104.0" width="303.4" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,780,929 of 5,201,523 uses (34.2%), 1039 shapes</title></rect>
-<text class="small" x="654.6" y="116.0">34.2%</text>
+<rect x="648.7" y="104.0" width="0.7" height="16.0" rx="0" fill="#6b6f7b"><title>Out of contract: 15,771 of 5,201,523 uses (0.3%), 2 shapes</title></rect>
+<rect x="651.4" y="104.0" width="302.6" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 1,776,440 of 5,201,523 uses (34.2%), 1038 shapes</title></rect>
+<text class="small" x="655.4" y="116.0">34.2%</text>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="257.0" y2="257.0"/>
@@ -124,12 +124,12 @@
 <rect x="933.7" y="188.5" width="9.2" height="93.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:dotted-attribute+await+in-callback+multiline: 5,515 uses in 42 repos (receiver-qualified-call); Untested</title></rect>
 <rect x="944.9" y="189.2" width="9.2" height="92.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>new:name+await+in-callback: 5,133 uses in 47 repos (constructor-call); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
-<text class="small" x="64" y="298">Not drawn: 998 rarer shapes, 5.4% of uses (11 supported, 987 untested).</text>
+<text class="small" x="64" y="298">Not drawn: 998 rarer shapes, 5.4% of uses (12 supported, 986 untested).</text>
 <text class="head" x="20" y="332">Imports: 247 shapes, 624,201 uses. Supported 44.6%, partly 0.0%, known gap 0.0%, untested 55.4%</text>
-<rect x="64.0" y="340.0" width="395.5" height="16.0" rx="0" fill="#0aac23"><title>Supported: 278,187 of 624,201 uses (44.6%), 15 shapes</title></rect>
+<rect x="64.0" y="340.0" width="396.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 278,498 of 624,201 uses (44.6%), 16 shapes</title></rect>
 <text class="seg" x="68.0" y="352.0">44.6%</text>
-<rect x="461.5" y="340.0" width="492.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 346,014 of 624,201 uses (55.4%), 232 shapes</title></rect>
-<text class="small" x="465.5" y="352.0">55.4%</text>
+<rect x="462.0" y="340.0" width="492.0" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 345,703 of 624,201 uses (55.4%), 231 shapes</title></rect>
+<text class="small" x="466.0" y="352.0">55.4%</text>
 <line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
 <text class="axis" x="60" y="461.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="443.0" y2="443.0"/>
@@ -144,7 +144,7 @@
 <text class="axis" x="60" y="386.0" text-anchor="end">100,000</text>
 <line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
 <text class="axis" x="60" y="371.0" text-anchor="end">1,000,000</text>
-<rect x="64.0" y="379.8" width="9.2" height="78.2" rx="2" fill="#0aac23"><title>import:static+named+package: 164,442 uses in 126 repos (path-with-dirs); Supported; IMP-TS-019</title></rect>
+<rect x="64.0" y="379.8" width="9.2" height="78.2" rx="2" fill="#0aac23"><title>import:static+named+package: 164,442 uses in 126 repos (path-with-dirs); Supported; IMP-TS-019, IMP-TS-061, IMP-TS-062</title></rect>
 <rect x="75.2" y="381.1" width="9.2" height="76.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:static+named+parent: 134,483 uses in 76 repos (relative-path); Untested</title></rect>
 <rect x="86.3" y="386.2" width="9.2" height="71.8" rx="2" fill="#0aac23"><title>import:static+named+relative: 61,418 uses in 93 repos (relative-path); Supported; IMP-TS-001, IMP-TS-013, IMP-TS-014, IMP-TS-015, IMP-TS-016, IMP-TS-018, IMP-TS-037, IMP-TS-038</title></rect>
 <rect x="97.5" y="388.6" width="9.2" height="69.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:static+named+package+type: 42,206 uses in 76 repos (path-with-dirs); Untested</title></rect>
@@ -209,7 +209,7 @@
 <rect x="755.3" y="420.2" width="9.2" height="37.8" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:dynamic+in-if+parent: 332 uses in 3 repos (dynamic-import); Untested</title></rect>
 <rect x="766.5" y="420.4" width="9.2" height="37.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:dynamic+computed+in-function: 322 uses in 17 repos (dynamic-import); Untested</title></rect>
 <rect x="777.6" y="420.6" width="9.2" height="37.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:static+alias+named+relative+type: 313 uses in 29 repos (relative-path); Untested</title></rect>
-<rect x="788.8" y="420.6" width="9.2" height="37.4" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:dynamic+relative: 311 uses in 13 repos (dynamic-import); Untested</title></rect>
+<rect x="788.8" y="420.6" width="9.2" height="37.4" rx="2" fill="#0aac23"><title>import:dynamic+relative: 311 uses in 13 repos (dynamic-import); Supported; IMP-TS-065</title></rect>
 <rect x="799.9" y="420.9" width="9.2" height="37.1" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:require+destructured+package: 297 uses in 14 repos (dynamic-import); Untested</title></rect>
 <rect x="811.1" y="421.4" width="9.2" height="36.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:static+alias+multiline+named+package+type: 276 uses in 30 repos (path-with-dirs); Untested</title></rect>
 <rect x="822.2" y="421.7" width="9.2" height="36.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>import:static+default+named+parent: 263 uses in 19 repos (relative-path); Untested</title></rect>

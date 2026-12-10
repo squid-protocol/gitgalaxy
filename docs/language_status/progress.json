@@ -1,5 +1,5 @@
 {
- "commit": "6ba1894d0",
+ "commit": "7e29bd92d",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,15 +1122,15 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T01:02:18Z",
+  "as_of": "2026-12-10T02:15:05Z",
   "core": {
    "closed": 280,
    "open": 12,
    "total": 292
   },
   "core_last_window": {
-   "closed": 12,
-   "net_closed": 3,
+   "closed": 11,
+   "net_closed": 2,
    "opened": 9
   },
   "core_milestone": {
@@ -1146,10 +1146,10 @@
    "4893": "open",
    "4894": "open"
   },
-  "eta": "28 days",
+  "eta": "42 days",
   "frontier": {
    "closed": 161,
-   "found_last_window": 8,
+   "found_last_window": 7,
    "open": 75,
    "total": 236
   },
@@ -1461,9 +1461,9 @@
     "total": 77
    },
    {
-    "closed": 174,
+    "closed": 175,
     "number": 46,
-    "open": 21,
+    "open": 20,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Languages, Dialects & Eras",
     "total": 195
    }

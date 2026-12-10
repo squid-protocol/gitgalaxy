@@ -24,6 +24,7 @@ statuses are read from the catalogs at render time.
 | [ada](#ada) | 524 | 5 | 12 | 9.4% | 0.0% | 28.9% | 61.7% | 5 | 95.5% | 0.0% | 0.0% | 4.5% |
 | [apex](#apex) | 194 | 7 | 57 | 41.0% | 51.3% | 4.9% | 2.8% | 1 | 0.0% | 100% | 0.0% | 0.0% |
 | [c](#c) | 259,086 | 166 | 20 | 81.5% | 0.0% | 2.9% | 15.6% | 3 | 99.9% | 0.0% | 0.1% | 0.0% |
+| [cobol](#cobol) | 6,007 | 33 | 32 | 95.3% | 0.2% | 4.1% | 0.0% | 7 | 99.4% | 0.0% | 0.0% | 0.6% |
 | [cpp](#cpp) | 65,455 | 83 | 36 | 91.6% | 0.0% | 0.3% | 8.2% | 3 | 100% | 0.0% | 0.0% | 0.0% |
 | [crystal](#crystal) | 2,533 | 5 | 83 | 51.0% | 0.0% | 0.0% | 49.0% | 11 | 94.2% | 0.0% | 5.4% | 0.3% |
 | [csharp](#csharp) | 55,205 | 33 | 124 | 80.6% | 0.0% | 0.0% | 19.4% | 5 | 100% | 0.0% | 0.0% | 0.0% |
@@ -36,6 +37,8 @@ statuses are read from the catalogs at render time.
 | [groovy](#groovy) | 11,185 | 36 | 34 | 66.2% | 30.0% | 0.0% | 3.8% | 10 | 93.0% | 0.0% | 6.9% | 0.2% |
 | [haskell](#haskell) | 566 | 8 | 135 | 49.5% | 17.4% | 2.6% | 28.6% | 24 | 72.7% | 24.6% | 0.0% | 2.7% |
 | [java](#java) | 78,264 | 61 | 140 | 59.3% | 23.2% | 0.2% | 17.3% | 4 | 99.5% | 0.0% | 0.5% | 0.0% |
+| [javascript](#javascript) | 168,711 | 325 | 650 | 76.2% | 0.0% | 0.0% | 23.1% | 183 | 45.6% | 0.0% | 0.0% | 54.4% |
+| [jcl](#jcl) | 2,702 | 23 | 9 | 83.3% | 0.0% | 13.6% | 3.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
 | [julia](#julia) | 78 | 5 | 76 | 0.0% | 0.0% | 11.5% | 88.5% | 17 | 21.6% | 0.0% | 33.3% | 45.0% |
 | [kotlin](#kotlin) | 73,990 | 22 | 284 | 39.9% | 0.0% | 2.0% | 58.1% | 3 | 10.3% | 89.7% | 0.0% | 0.0% |
 | [lua](#lua) | 293 | 17 | 54 | 57.8% | 0.0% | 8.4% | 33.8% | 7 | 35.6% | 23.6% | 0.7% | 40.1% |
@@ -150,6 +153,39 @@ Known gaps by uses:
 | `call:selector+dot+in-fn` | 190,424 | 82 | Known gap | CALL-C-004 |
 | `call:other+in-fn` | 68,291 | 107 | Known gap | CALL-C-006 |
 | `import:include+dynamic` | 897 | 30 | Known gap | IMP-C-008 |
+
+## cobol
+
+![cobol](cobol.svg)
+
+Most-written untested shapes (most repositories first): the next catalog cases.
+
+| shape | uses | repos | family |
+|---|---:|---:|---|
+| `call:go-to+qualified` | 42 | 2 | other-call-shape |
+| `import:copy+literal+replacing` | 22 | 2 | dotted-module |
+| `call:sort-procedure+input+thru` | 12 | 2 | other-call-shape |
+| `call:go-to+depending+without-to` | 3 | 2 | other-call-shape |
+| `call:perform+qualified+thru` | 2 | 1 | other-call-shape |
+| `call:call+identifier+on-exception` | 1 | 1 | other-call-shape |
+| `call:go-to+qualified+without-to` | 1 | 1 | other-call-shape |
+
+Known gaps by uses:
+
+| shape | uses | repos | status | cases |
+|---|---:|---:|---|---|
+| `call:perform+thru` | 6,032 | 8 | Known gap | CALL-COBOL-006 |
+| `call:cics-link+literal` | 283 | 6 | Known gap | CALL-COBOL-016 |
+| `call:call+literal` | 254 | 9 | Partly supported | CALL-COBOL-001, CALL-COBOL-030, CALL-COBOL-031 |
+| `call:perform+thru+times` | 116 | 3 | Known gap | CALL-COBOL-022 |
+| `call:sort-procedure+output` | 77 | 5 | Known gap | CALL-COBOL-012 |
+| `call:perform+thru+varying` | 73 | 4 | Known gap | CALL-COBOL-024 |
+| `call:go-to+depending` | 70 | 4 | Known gap | CALL-COBOL-015 |
+| `call:sort-procedure+input` | 70 | 5 | Known gap | CALL-COBOL-011 |
+| `call:perform+thru+until` | 42 | 7 | Known gap | CALL-COBOL-023 |
+| `call:go-to+without-to` | 36 | 2 | Known gap | CALL-COBOL-014 |
+
+Catalog shapes not seen in the mined sources: 1.
 
 ## cpp
 
@@ -498,6 +534,45 @@ Known gaps by uses:
 | `call:name+in-static-init` | 2,714 | 18 | Known gap | CALL-JV-011 |
 | `call:selector+in-method+type-args` | 1,259 | 17 | Known gap | CALL-JV-013 |
 | `import:decl+wildcard` | 4,413 | 36 | Known gap | IMP-JV-003 |
+
+## javascript
+
+![javascript](javascript.svg)
+
+Most-written untested shapes (most repositories first): the next catalog cases.
+
+| shape | uses | repos | family |
+|---|---:|---:|---|
+| `call:attribute+multiline` | 89,218 | 236 | receiver-qualified-call |
+| `call:dotted-attribute+name-argument` | 101,341 | 220 | receiver-qualified-call |
+| `call:name+multiline` | 118,308 | 203 | bare-name-call |
+| `new:name+name-argument` | 32,577 | 198 | constructor-call |
+| `call:chained+multiline` | 21,777 | 192 | chained-call |
+| `call:attribute+multiline+name-argument` | 43,664 | 190 | receiver-qualified-call |
+| `import:require+package` | 32,910 | 186 | dynamic-import |
+| `call:expression-attribute+name-argument` | 23,603 | 182 | bare-name-call |
+| `call:dotted-attribute+in-callback` | 55,328 | 176 | receiver-qualified-call |
+| `call:chained+name-argument` | 29,610 | 175 | chained-call |
+
+## jcl
+
+![jcl](jcl.svg)
+
+Most-written untested shapes (most repositories first): the next catalog cases.
+
+| shape | uses | repos | family |
+|---|---:|---:|---|
+| `call:tso-run` | 101 | 7 | job-step |
+| `call:exec-pgm+in-proc+symbolic` | 4 | 2 | job-step |
+| `call:exec-pgm+backref+in-proc` | 3 | 2 | job-step |
+| `call:exec-proc+in-proc` | 2 | 2 | job-step |
+| `call:exec-pgm+backref` | 1 | 1 | job-step |
+
+Known gaps by uses:
+
+| shape | uses | repos | status | cases |
+|---|---:|---:|---|---|
+| `call:exec-proc` | 482 | 17 | Known gap | CALL-JCL-004, CALL-JCL-005 |
 
 ## julia
 

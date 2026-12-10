@@ -16,7 +16,6 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 BASE = REPO / "gitgalaxy" / "tools" / "cobol_to_java" / "det" / "cobolrt" / "DetProgram.java"
-JAVA_FLAGS = ["-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8"]
 
 HARNESS = r"""
 import gg.cobolrt.DetProgram;
@@ -156,7 +155,7 @@ def test_det_program_performs_like_the_old_inline_dispatcher(tmp_path):
     )  # fmt: skip
     assert c.returncode == 0, c.stderr
     r = subprocess.run(  # noqa: S603
-        ["java", *JAVA_FLAGS, "-cp", str(out), "Diff"],  # noqa: S607
+        ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(out), "Diff"],  # noqa: S607
         capture_output=True, text=True, encoding="utf-8", check=False,
     )  # fmt: skip
     assert r.returncode == 0, r.stderr

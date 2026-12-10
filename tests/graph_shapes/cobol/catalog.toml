@@ -406,10 +406,8 @@ id = "CALL-COBOL-006"
 kind = "call"
 title = "PERFORM THRU"
 shape = "call:perform+thru"
-status = "gap"
-issue = 10725
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
-observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -752,10 +750,8 @@ id = "CALL-COBOL-016"
 kind = "call"
 title = "EXEC CICS LINK a literal"
 shape = "call:cics-link+literal"
-status = "gap"
-issue = 10724
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
-observed = []
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -784,10 +780,8 @@ id = "CALL-COBOL-017"
 kind = "call"
 title = "EXEC CICS XCTL a literal"
 shape = "call:cics-xctl+literal"
-status = "gap"
-issue = 10724
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB [transfer]"]
-observed = []
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -943,10 +937,8 @@ id = "CALL-COBOL-022"
 kind = "call"
 title = "PERFORM THRU n TIMES"
 shape = "call:perform+thru+times"
-status = "gap"
-issue = 10725
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
-observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -978,10 +970,8 @@ id = "CALL-COBOL-023"
 kind = "call"
 title = "PERFORM THRU UNTIL"
 shape = "call:perform+thru+until"
-status = "gap"
-issue = 10725
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
-observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -1013,10 +1003,8 @@ id = "CALL-COBOL-024"
 kind = "call"
 title = "PERFORM THRU VARYING"
 shape = "call:perform+thru+varying"
-status = "gap"
-issue = 10725
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
-observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -1273,4 +1261,172 @@ observed = []
        ALT-PARA.
            ENTRY 'SUBENT'.
            GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-032"
+kind = "call"
+title = "EXEC CICS LINK with COMMAREA, LENGTH and RESP over several lines"
+shape = "call:cics-link+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CA PIC X(100).
+       01  WS-RESP PIC S9(8) COMP.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS LINK
+               PROGRAM('SUB')
+               COMMAREA(WS-CA)
+               LENGTH(LENGTH OF WS-CA)
+               RESP(WS-RESP)
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-033"
+kind = "call"
+title = "EXEC CICS XCTL a double-quoted literal with a COMMAREA"
+shape = "call:cics-xctl+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CA PIC X(100).
+       01  WS-RESP PIC S9(8) COMP.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           EXEC CICS XCTL PROGRAM("SUB") COMMAREA(WS-CA)
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-034"
+kind = "call"
+title = "LINK and XCTL one program from two paragraphs"
+shape = "call:cics-link+literal"
+status = "supported"
+expect = ["app.cbl:ASK-PARA -> SUB.cbl:SUB", "app.cbl:LEAVE-PARA -> SUB.cbl:SUB [transfer]"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-CA PIC X(100).
+       01  WS-RESP PIC S9(8) COMP.
+       PROCEDURE DIVISION.
+       ASK-PARA.
+           EXEC CICS LINK PROGRAM('SUB')
+           END-EXEC.
+       LEAVE-PARA.
+           EXEC CICS XCTL PROGRAM('SUB')
+           END-EXEC.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-040"
+kind = "call"
+title = "PERFORM THRU runs the paragraphs between its two ends"
+shape = "call:perform+thru"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P-MID", "app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2 THRU P3.
+           GOBACK.
+       P2.
+           CONTINUE.
+       P-MID.
+           CONTINUE.
+       P3.
+           CONTINUE.
+'''
+
+[[case]]
+id = "CALL-COBOL-041"
+kind = "call"
+title = "PERFORM qualified THRU qualified"
+shape = "call:perform+qualified+thru"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-SECT SECTION.
+       MAIN-PARA.
+           PERFORM P2 OF WORK-SECT THROUGH P3 IN WORK-SECT.
+           GOBACK.
+       WORK-SECT SECTION.
+       P2.
+           CONTINUE.
+       P3.
+           CONTINUE.
+'''
+
+[[case]]
+id = "CALL-COBOL-042"
+kind = "call"
+title = "PERFORM THRU in a comment or a literal"
+decoy = "comment"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P1"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+      *    PERFORM P1 THRU P3.
+           DISPLAY 'PERFORM P1 THRU P3'.
+           PERFORM P1.
+           GOBACK.
+       P1.
+           CONTINUE.
+       P2.
+           CONTINUE.
+       P3.
+           CONTINUE.
 '''

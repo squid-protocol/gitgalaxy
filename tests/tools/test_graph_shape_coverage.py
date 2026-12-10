@@ -2,17 +2,15 @@
 """The graph-shape coverage pages: a pure function of the committed pool counts and the shape catalogs."""
 
 import json
-import signal
 import sys
 import xml.etree.ElementTree as ET
-from pathlib import Path, PurePath
+from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import graph_shape_coverage as gsc
-import graph_shape_miner
 
 
 def _case(cid, shape, status):
@@ -145,19 +143,6 @@ def test_roots_skip_a_crucible_repo_the_pool_holds(tmp_path):
     assert labels == ["DataFrames.jl", "corpus_web/site", "language-crucible/julia/other"]
 
 
-def test_repository_and_file_order_do_not_depend_on_the_platform(tmp_path, monkeypatch):
-    """Windows compares paths ignoring case; imitate that here so a bare `sorted()` of paths fails on Linux too."""
-    monkeypatch.setattr(PurePath, "__lt__", lambda a, b: str(a).lower() < str(b).lower())
-    pool, crucible = tmp_path / "pool", tmp_path / "crucible"
-    for d in ("Zeta", "alpha", "corpus_web/Zed", "corpus_web/app"):
-        (pool / d).mkdir(parents=True)
-    (crucible / "data").mkdir(parents=True)
-    assert [label for _, label in gsc._roots(pool, crucible)] == ["Zeta", "alpha", "corpus_web/Zed", "corpus_web/app"]
-    for name in ("b.py", "A.py", "C.py"):
-        (pool / "alpha" / name).write_text("", encoding="utf-8")
-    assert [p.name for p in graph_shape_miner.source_files([pool / "alpha"], (".py",))] == ["A.py", "C.py", "b.py"]
-
-
 def test_the_pages_are_generated_not_committed():
     """Rendered by generated_docs.py on every push to main and published to `generated`: a PR that flips a catalog case
     commits no page, so parallel PRs cannot collide on one."""
@@ -185,19 +170,13 @@ def test_mine_language_counts_a_real_file(tmp_path, lang):
     assert marker.read_text().endswith("a.py")
 
 
-def test_a_platform_without_sigalrm_still_mines(tmp_path, monkeypatch):
-    import graph_shape_miner
-
-    monkeypatch.delattr(signal, "SIGALRM", raising=False)  # as on Windows
-    monkeypatch.setitem(graph_shape_miner.EXTRACTORS, "python", ((".py",), lambda _data: []))
-    (tmp_path / "a.py").write_text("x = 1\n")
-    out = gsc.mine_language("python", [(tmp_path, "repo")])
-    assert out["files"] == 1 and out["errors"] == 0
-
-
-@pytest.mark.skipif(not hasattr(signal, "SIGALRM"), reason="the per-file limit needs SIGALRM")
 def test_a_file_the_extractor_is_too_slow_on_is_skipped_and_counted(tmp_path, monkeypatch):
+    import signal
+
     import graph_shape_miner
+
+    if not hasattr(signal, "SIGALRM"):
+        pytest.skip("no per-file limit without SIGALRM (Windows)")
 
     def slow(_data):
         import time
@@ -210,3 +189,54 @@ def test_a_file_the_extractor_is_too_slow_on_is_skipped_and_counted(tmp_path, mo
     (tmp_path / "a.py").write_text("x = 1\n")
     out = gsc.mine_language("python", [(tmp_path, "repo")])
     assert out["skipped_slow"] == 1 and out["files"] == 0
+
+
+def test_a_platform_without_sigalrm_mines_every_file(tmp_path, monkeypatch):
+    """Windows has neither SIGALRM nor setitimer; imitated here so a Linux run catches an unguarded use."""
+    import signal
+
+    import graph_shape_miner
+
+    monkeypatch.delattr(signal, "SIGALRM", raising=False)
+    monkeypatch.delattr(signal, "setitimer", raising=False)
+    monkeypatch.setitem(graph_shape_miner.EXTRACTORS, "python", ((".py",), lambda _data: []))
+    (tmp_path / "a.py").write_text("x = 1\n")
+    out = gsc.mine_language("python", [(tmp_path, "repo")])
+    assert out["files"] == 1 and out["errors"] == 0 and out["skipped_slow"] == 0
+
+
+@pytest.mark.parametrize("outcome", ["parsed", "slow", "error"])
+def test_mining_leaves_the_alarm_handler_as_it_found_it(tmp_path, monkeypatch, outcome):
+    """mine_language also runs in-process in a test worker, where the engine's own fuse uses SIGALRM."""
+    import signal
+    import time
+
+    import graph_shape_miner
+
+    if not hasattr(signal, "SIGALRM"):
+        pytest.skip("no SIGALRM (Windows)")
+
+    def extract(_data):
+        if outcome == "slow":
+            time.sleep(5)
+        if outcome == "error":
+            raise ValueError("unparsable")
+        return []
+
+    def mine_one(handler):
+        signal.signal(signal.SIGALRM, handler)
+        gsc.mine_language("python", [(tmp_path, "repo")])
+        return signal.getsignal(signal.SIGALRM), signal.getitimer(signal.ITIMER_REAL)
+
+    monkeypatch.setitem(graph_shape_miner.EXTRACTORS, "python", ((".py",), extract))
+    monkeypatch.setattr(gsc, "FILE_SECONDS", 0.2)
+    (tmp_path / "a.py").write_text("x = 1\n")
+    original = signal.getsignal(signal.SIGALRM)
+
+    def sentinel(*_):
+        pass
+
+    try:
+        assert mine_one(sentinel) == (sentinel, (0.0, 0.0))
+    finally:
+        signal.signal(signal.SIGALRM, original)

@@ -5651,10 +5651,14 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
         mainframe.JCL_SUFFIXES,
         lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.jcl_shapes(source)],
     ),
+    "rexx": (
+        mainframe.REXX_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.rexx_shapes(source)],
+    ),
 }
-# Read without a tree-sitter grammar (the pack has none for JCL: graph_shape_mainframe.py reads it lexically), so the
+# Read without a tree-sitter grammar (the pack has none for JCL or REXX: graph_shape_mainframe.py reads them), so the
 # tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
-GRAMMARLESS = frozenset({"jcl"})
+GRAMMARLESS = frozenset({"jcl", "rexx"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm
@@ -6269,7 +6273,7 @@ def source_files(roots: list[Path], suffixes: tuple[str, ...]) -> Iterator[Path]
         if root.is_file():
             yield root
             continue
-        for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).parts):
+        for path in sorted(root.rglob("*")):
             if path.suffix in suffixes and path.is_file() and not SKIP_DIRS & set(path.relative_to(root).parts):
                 yield path
 

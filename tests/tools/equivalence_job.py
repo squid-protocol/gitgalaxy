@@ -19,8 +19,10 @@ REWRITEs): what is fed is the earlier step's COBOL-side unload (`ul<DD>`, primar
 fixed-length lines and loaded, keyed as the next step's SELECT declares (`keys`), into both sides. Same composition
 claim as a sequential feed. A step may be a batch case with `subprograms` (#8884: a static CALL of a COBOL program in
 its estate, as CBSTM03A CALLs CBSTM03B): the harness hands the whole case to both sides, so each compiles / translates
-the subprograms exactly as the step's own proof does. Refused by name: a Db2 / IMS / CICS / `kind: call` step, a feed between an indexed and a sequential
-dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
+the subprograms exactly as the step's own proof does. An IMS step is accepted alone, as its JCL job's own step (`job`
+equals the case's `job`, and the step carries nothing but its case): the stub's databases are compared as the step case's
+are (#10497). Refused by name: a Db2 / CICS / `kind: call` step, an IMS step in a chain, a feed between an indexed and a
+sequential dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
 step does not compare, record lengths that differ across a feed, a fault run on a step (a fault plan names one step's
 datasets; not modelled in the job). A step that abended feeds nothing (the job stops). An `inputs` value beginning
 `@corpus/` names a file in the step's corpus (CardDemo's shipped data) instead of one beside the job case.
@@ -579,6 +581,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
     if len(steps) < 2 and not (program_less or one_sort or one_read):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
+    # an IMS step is proven only as a whole job (#10497): that JCL job's own step, with nothing wired to it. Inside a
+    # chain, a database passed from step to step is not modelled.
+    ims_job = one_read and set(steps[0]) <= {"case", "job"}
     # a program step's case names its own corpus: a job-level one is allowed beside it only when it is the same (#10497)
     if (
         job.get("corpus")
@@ -619,8 +624,9 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             _check_sort_assume(job, steps, i, case)
         _check_made_up(job, step)
         intrdr.check_submits(steps, gdg.job_names(job), i, CORPUS_PREFIX)
-        if what != "batch":
-            raise Unsupported(f"step {name}: a {what} step is not modelled in a job case (batch steps only)")
+        if what != "batch" and not (what == "ims" and ims_job):
+            only = "batch steps only; an IMS step alone, as its JCL job's own step"
+            raise Unsupported(f"step {name}: a {what} step is not modelled in a job case ({only})")
         _check_subprograms(name, case)
         for dd, feed in step.get("feeds", {}).items():
             if any(s["case"] == feed.get("step") and "assume" in s.get("idcams", {}) for s in steps[:i]):
@@ -1040,11 +1046,22 @@ def is_det_port_case(name: str) -> bool:
     return bool(json.loads(record.read_text(encoding="utf-8")).get("port", {}).get("det_port"))
 
 
+def is_unrecorded_swept_case(name: str) -> bool:
+    """A step case with no evidence record that the det sweep still proves: a `case.json`, and no entry in the sweep's
+    baseline of ports it does not prove."""
+    case_dir = JOBS.parent / name
+    if not (case_dir / "case.json").is_file() or (case_dir / "evidence.json").is_file():
+        return False
+    baseline = JOBS.parent / "det_sweep_baseline.json"
+    return name not in json.loads(baseline.read_text(encoding="utf-8"))["det"]
+
+
 def det_port_dir(name: str, case: dict[str, Any], corpus: Path, work: Path) -> Path | None:
     """#10497: a step case proven by the det sweep commits no port (its evidence is `det_port`); the det translator
-    writes it here instead, so the job's Java side is the same translation the sweep proves. None when the case has
+    writes it here instead, so the job's Java side is the same translation the sweep proves. A swept case with no
+    evidence record yet is the same (`proof_sweep.det_cases` proves every `*/case.json`). None when the case has
     a committed port or is not a det-port case. A translation with holes is refused: a hole is Java the job would silently not run."""
-    if has_committed_port(name, case) or not is_det_port_case(name):
+    if has_committed_port(name, case) or not (is_det_port_case(name) or is_unrecorded_swept_case(name)):
         return None
     import det_port
 

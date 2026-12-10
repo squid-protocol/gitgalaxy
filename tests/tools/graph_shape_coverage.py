@@ -32,10 +32,12 @@ scan. See .claude/skills/graph-shape-gaps/SKILL.md.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import os
 import re
+import signal
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterator
@@ -125,13 +127,32 @@ class _SlowFileError(Exception):
     """The extractor took longer than FILE_SECONDS on one file."""
 
 
+@contextlib.contextmanager
+def _file_limit() -> Iterator[None]:
+    """Raise _SlowFileError in the block after FILE_SECONDS, and put the previous handler back. Windows has no
+    SIGALRM: there the block runs unbounded."""
+    if not hasattr(signal, "SIGALRM"):
+        yield
+        return
+
+    def _too_slow(*_: object) -> None:
+        raise _SlowFileError
+
+    old = signal.signal(signal.SIGALRM, _too_slow)
+    signal.setitimer(signal.ITIMER_REAL, FILE_SECONDS)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+
+
 def mine_language(
     lang: str, roots: list[tuple[Path, str]], skip: frozenset[str] = frozenset(), marker: Path | None = None
 ) -> dict[str, Any]:
     """One language's counts over every root: occurrences, repositories and family per shape key. Before each parse
     the file's path is written to `marker`, so a parser that aborts the process (a C assertion in a grammar's
-    scanner) can be named and skipped by the caller. The FILE_SECONDS limit needs SIGALRM: Windows has none, so
-    a file there is parsed without it."""
+    scanner) can be named and skipped by the caller."""
     import graph_shape_miner as miner
 
     suffixes, extract = miner.EXTRACTORS[lang]
@@ -140,14 +161,6 @@ def mine_language(
     repos: dict[str, set[str]] = defaultdict(set)
     files = errors = skipped = slow = 0
     mark = marker.open("w", encoding="utf-8") if marker else None
-    import signal
-
-    def _too_slow(*_: object) -> None:
-        raise _SlowFileError
-
-    fused = hasattr(signal, "SIGALRM")
-    if fused:
-        signal.signal(signal.SIGALRM, _too_slow)
     for root, label in roots:
         for path in _files(root, suffixes, miner.SKIP_DIRS):
             if str(path) in skip:
@@ -161,13 +174,8 @@ def mine_language(
                     mark.write(str(path))
                     mark.truncate()
                     mark.flush()
-                if fused:
-                    signal.setitimer(signal.ITIMER_REAL, FILE_SECONDS)
-                try:
+                with _file_limit():
                     shapes = extract(path.read_bytes())
-                finally:
-                    if fused:
-                        signal.setitimer(signal.ITIMER_REAL, 0)
             except _SlowFileError:  # 2026-12-09: one bundled Next.js file held JavaScript for over half an hour
                 slow += 1
                 continue

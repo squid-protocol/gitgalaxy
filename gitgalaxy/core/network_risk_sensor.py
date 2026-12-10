@@ -1527,11 +1527,21 @@ class NetworkRiskSensor:
 
     def _declared_file(self, package_dir: str, target: str) -> str | None:
         """The scanned file a package.json target (`./src/index.ts`, `./v4/index.js`) names:
-        exactly that file, its emitted-spelling source (`.js` -> `.ts`), or, for an
-        extensionless / directory target, the file with a source extension or an `index`."""
+        that file, else, when it is build output (`./dist/x.js`), the source it is emitted from."""
         if not target.startswith("./") or ".." in target.split("/"):
             return None
         rel = posixpath.normpath(posixpath.join(package_dir, target))
+        hit = self._scanned_spelling(rel)
+        if hit is not None or self.root is None:
+            return hit
+        if self._tsconfig is None:
+            self._tsconfig = TsConfigPaths(self.root)
+        source = self._tsconfig.source_path(package_dir, rel)
+        return None if source is None else self._scanned_spelling(source)
+
+    def _scanned_spelling(self, rel: str) -> str | None:
+        """The scanned file the path `rel` names: exactly that file, its emitted-spelling source (`.js` -> `.ts`),
+        or, for an extensionless / directory path, the file with a source extension or an `index`."""
         stem, ext = posixpath.splitext(rel)
         exact = self._by_norm_path.get(rel)
         if exact is not None:

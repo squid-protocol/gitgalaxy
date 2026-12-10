@@ -2009,6 +2009,34 @@ def _verdict_count(project: Path, key: str) -> int:
                and e.get("event") in ("proven", "proof-failed"))  # fmt: skip
 
 
+def run_plan(t: dict[str, Any]) -> list[tuple[str, int]]:
+    """[(leg, sample)] for every registered leg and each of its registered samples, in registration order. Pure."""
+    legs = t["system"].get("legs")
+    if not legs:
+        raise SystemExit(f"{t['id']} registered no legs: it runs its one backend, not --all-legs")
+    return [(name, n) for name, spec in legs.items() for n in range(1, spec["samples"] + 1)]
+
+
+def cmd_run_all_legs(opts: argparse.Namespace) -> int:
+    """`run --all-legs` (#10651): every registered leg and sample through `cmd_run --leg`, so the same refusals and
+    resumability apply. The key is checked once up front: a missing key must not leave the det leg run and the model
+    legs not."""
+    import copy
+    import os
+
+    t = _trial(load(opts.ledger), opts.trial)
+    plan = run_plan(t)
+    if any(LEGS[leg][0] != "det" for leg, _n in plan) and not os.environ.get(opts.api_key_env):
+        raise SystemExit(f"the model legs need ${opts.api_key_env} (a key and spend only the owner grants)")
+    for leg, n in plan:
+        sub = copy.copy(opts)
+        sub.all_legs, sub.leg, sub.sample = False, leg, n
+        print(f"== leg {leg} sample {n} of {t['system']['legs'][leg]['samples']}")
+        if rc := cmd_run(sub):
+            return rc
+    return 0
+
+
 def cmd_run(opts: argparse.Namespace) -> int:
     """The det translator's first attempt per eligible program, at the FROZEN engine, then proved under Run A
     (the frozen harness) and Run B (the harness at HEAD), each on its own copy of the project so no log holds
@@ -2018,6 +2046,8 @@ def cmd_run(opts: argparse.Namespace) -> int:
 
     from gitgalaxy.tools.cobol_to_java import port_runner
 
+    if getattr(opts, "all_legs", False):
+        return cmd_run_all_legs(opts)
     ledger = load(opts.ledger)
     t = _trial(ledger, opts.trial)
     work = opts.work.resolve()
@@ -2305,6 +2335,8 @@ def main(argv: list[str] | None = None) -> int:
     rn.add_argument("--backend", choices=("det", "anthropic"), default="det",
                     help="det (default) or the registered model leg, det-then-model: needs the key and spend")  # fmt: skip
     rn.add_argument("--leg", choices=sorted(LEGS), help="run a leg the trial registered (#10651); replaces --backend")
+    rn.add_argument("--all-legs", action="store_true",
+                    help="run every leg and sample the trial registered (#10651), det then the model legs")  # fmt: skip
     rn.add_argument("--sample", type=int, default=1, help="which registered sample of the leg (1..samples)")
     rn.add_argument("--api-key-env", default="ANTHROPIC_API_KEY", help="the NAME of the variable holding the key")
     raw = list(sys.argv[1:] if argv is None else argv)

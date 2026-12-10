@@ -730,13 +730,89 @@ def _declared_export(pkg: dict, pkg_dir: str, tail: str, group: Group) -> set[st
             if key.endswith("*") and sub.startswith(key[:-1]) and "*" not in key[:-1]:
                 leaves = [t.replace("*", sub[len(key) - 1 :]) for t in _exports_leaves(value)]
                 break
+    return _declared_targets(leaves, pkg_dir, group)
+
+
+def _declared_targets(leaves: list[str], pkg_dir: str, group: Group) -> set[str] | None:
+    """The scanned file of the first package.json target that names one: the file itself, its TypeScript source, or the
+    source a build output is emitted from (`outDir` -> `rootDir`)."""
     for target in leaves:
         base = posixpath.normpath(posixpath.join(pkg_dir, target))
-        stem, ext = posixpath.splitext(base)
-        found = {c for c in [base, *(stem + e for e in (".ts", ".tsx", ".mts", ".cts"))] if c in group.files}
-        if found:
-            return found
+        for path in (base, _built_source(base, pkg_dir, group)):
+            if path is None:
+                continue
+            stem = posixpath.splitext(path)[0]
+            found = {c for c in [path, *(stem + e for e in (".ts", ".tsx", ".mts", ".cts"))] if c in group.files}
+            if found:
+                return found
     return None
+
+
+def _build_dirs(cfg: str, group: Group, depth: int = 0) -> dict[str, str]:
+    """`outDir` / `rootDir` of one tsconfig as group-relative directories, inherited through relative `extends`."""
+    try:
+        data = _json_with_comments(read_source(group.root / cfg).text) if group.root is not None else None  # type: ignore[operator]
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    cfg_dir = posixpath.dirname(cfg)
+    out: dict[str, str] = {}
+    parent = data.get("extends")
+    if depth < 4 and isinstance(parent, str) and parent.startswith("."):
+        name = parent if parent.endswith(".json") else parent + ".json"
+        out = _build_dirs(posixpath.normpath(posixpath.join(cfg_dir, name)), group, depth + 1)
+    options = data.get("compilerOptions")
+    for key in ("outDir", "rootDir"):
+        value = options.get(key) if isinstance(options, dict) else None
+        if isinstance(value, str):
+            out[key] = posixpath.normpath(posixpath.join(cfg_dir, value))
+    return out
+
+
+def _built_source(path: str, pkg_dir: str, group: Group) -> str | None:
+    """The path under `rootDir` that the package's tsconfig.json emits to `path`, or None."""
+    dirs = _build_dirs(posixpath.join(pkg_dir, "tsconfig.json"), group)
+    out, root = dirs.get("outDir"), dirs.get("rootDir")
+    if out is None or root is None or not path.startswith(out + "/"):
+        return None
+    return posixpath.normpath(posixpath.join(root, path[len(out) + 1 :]))
+
+
+def _subpath_import(spec: str, rel: str, group: Group) -> set[str] | None:
+    """#10124: a `#alias` the nearest package.json's `imports` map declares (an exact key beats a pattern, the longest
+    prefix wins). None when no key matches or no target is a scanned file of the package."""
+    if group.root is None or not spec.startswith("#"):
+        return None
+    here = posixpath.dirname(rel)
+    while True:
+        if (group.root / here / "package.json").is_file():
+            try:
+                pkg = json.loads(read_source(group.root / here / "package.json").text)
+            except (OSError, ValueError):
+                return None
+            break
+        if not here:
+            return None
+        here = posixpath.dirname(here)
+    imports = pkg.get("imports") if isinstance(pkg, dict) else None
+    if not isinstance(imports, dict):
+        return None
+    leaves = _exports_leaves(imports[spec]) if spec in imports and "*" not in spec else []
+    if not leaves:
+        best = -1
+        for key, value in imports.items():
+            head, star, tail = key.partition("*")
+            if (
+                star
+                and len(head) > best
+                and len(spec) >= len(head) + len(tail)
+                and spec.startswith(head)
+                and spec.endswith(tail)
+            ):
+                best, capture = len(head), spec[len(head) : len(spec) - len(tail)]
+                leaves = [t.replace("*", capture) for t in _exports_leaves(value)]
+    return _declared_targets([t for t in leaves if t.startswith("./")], here, group)
 
 
 def _workspace_sibling(spec: str, group: Group) -> set[str] | None:
@@ -893,6 +969,7 @@ def js_imports(lang: str) -> Callable[[bytes, str, Group], list[set[str]]]:
         if not spec.startswith(("./", "../")):
             return (
                 _tsconfig_alias(spec, rel, group)
+                or _subpath_import(spec, rel, group)
                 or _self_reference(spec, rel, group)
                 or _workspace_sibling(spec, group)
             )  # else not scored

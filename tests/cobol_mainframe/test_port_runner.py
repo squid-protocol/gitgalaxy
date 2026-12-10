@@ -436,3 +436,12 @@ def test_a_stream_that_errors_or_stops_early_is_refused_not_returned_short(monke
         pr._post_stream("https://api.anthropic.com/v1/messages", {}, {}, 5)
     with pytest.raises(SystemExit, match="https"):
         pr._post_stream("http://example.com/v1/messages", {}, {}, 5)
+
+
+def test_the_default_max_tokens_clears_the_32000_cutoff_and_so_streams(monkeypatch):
+    """#10581: both rehearsal cut-offs stopped at 32000; the CLI default is now the 64000 model-leg cap."""
+    seen = []
+    monkeypatch.setattr(pr, "cmd_run", lambda o: seen.append(o) or 0)
+    assert pr.main(["run", ".", "--ticket", "K", "--backend", "anthropic"]) == 0
+    assert pr.DEFAULT_MAX_TOKENS == seen[0].max_tokens == 64000
+    assert seen[0].stream is None and pr.streams(seen[0])

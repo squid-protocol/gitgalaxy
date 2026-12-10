@@ -1475,3 +1475,84 @@ expect = ["app.cbl:MAIN-PARA -> app.cbl:P2 [transfer]", "app.cbl:MAIN-PARA -> ap
        P3.
            EXIT.
 '''
+
+[[case]]
+id = "IMP-COBOL-012"
+kind = "import"
+title = "++INCLUDE (CA Panvalet) draws the copybook, never the same-named program"
+shape = "import:panvalet"
+status = "supported"
+expect = ["app.cbl -> copy/CUSTREC.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       ++INCLUDE CUSTREC.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"copy/CUSTREC.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+"src/CUSTREC.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CUSTREC.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-COBOL-013"
+kind = "import"
+title = "-INC (CA Librarian) in column 1 draws the copybook, never the same-named program"
+shape = "import:librarian"
+status = "supported"
+expect = ["app.cbl -> copy/CUSTREC.cpy"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+-INC CUSTREC
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"copy/CUSTREC.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''
+"src/CUSTREC.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CUSTREC.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+
+[[case]]
+id = "IMP-COBOL-014"
+kind = "import"
+title = "commented-out ++INCLUDE and -INC load nothing"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+      * ++INCLUDE CUSTREC
+      *-INC CUSTREC
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           GOBACK.
+'''
+"copy/CUSTREC.cpy" = '''
+       01  CUST-REC PIC X(10).
+'''

@@ -42,10 +42,8 @@ id = "CALL-JCL-004"
 kind = "call"
 title = "EXEC of a cataloged procedure by name"
 shape = "call:exec-proc"
-status = "gap"
-issue = 10727
+status = "supported"
 expect = ["MYPROC.prc -> MAINPGM.cbl [exec]", "RUNJOB.jcl -> MYPROC.prc [exec]"]
-observed = ["MYPROC.prc -> MAINPGM.cbl [exec]"]
 
 [case.files]
 "RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC MYPROC\n"
@@ -57,10 +55,8 @@ id = "CALL-JCL-005"
 kind = "call"
 title = "EXEC PROC= of a cataloged procedure"
 shape = "call:exec-proc"
-status = "gap"
-issue = 10727
+status = "supported"
 expect = ["MYPROC.prc -> MAINPGM.cbl [exec]", "RUNJOB.jcl -> MYPROC.prc [exec]"]
-observed = ["MYPROC.prc -> MAINPGM.cbl [exec]"]
 
 [case.files]
 "RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC PROC=MYPROC\n"
@@ -198,3 +194,42 @@ expect = []
 [case.files]
 "RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//STEP1    EXEC PGM=IEFBR14\n//COMMON   DD DUMMY\n"
 "COMMON.jcl" = "//SYSOUT   DD SYSOUT=*\n"
+
+[[case]]
+id = "CALL-JCL-012"
+kind = "call"
+title = "a procedure that runs another procedure"
+shape = "call:exec-proc+in-proc"
+status = "supported"
+expect = ["MYPROC.prc -> MAINPGM.cbl [exec]", "OUTER.prc -> MYPROC.prc [exec]"]
+
+[case.files]
+"OUTER.prc" = "//OUTER    PROC\n//S1       EXEC MYPROC\n//         PEND\n"
+"MYPROC.prc" = "//MYPROC   PROC\n//S1       EXEC PGM=MAINPGM\n//         PEND\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-013"
+kind = "call"
+title = "an in-stream procedure calling a cataloged procedure"
+shape = "call:exec-proc+in-proc"
+status = "supported"
+expect = ["MYPROC.prc -> MAINPGM.cbl [exec]", "RUNJOB.jcl -> MYPROC.prc [exec]"]
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//LOCAL    PROC\n//S1       EXEC MYPROC\n//         PEND\n//STEP1    EXEC LOCAL\n"
+"MYPROC.prc" = "//MYPROC   PROC\n//S1       EXEC PGM=MAINPGM\n//         PEND\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"
+
+[[case]]
+id = "CALL-JCL-014"
+kind = "call"
+title = "an in-stream procedure takes precedence over a member of the same name"
+shape = "call:exec-proc"
+status = "supported"
+expect = ["MYPROC.prc -> MAINPGM.cbl [exec]"]
+
+[case.files]
+"RUNJOB.jcl" = "//RUNJOB   JOB (ACCT),'TEST',CLASS=A\n//MYPROC   PROC\n//S1       EXEC PGM=IEFBR14\n//         PEND\n//STEP1    EXEC MYPROC\n"
+"MYPROC.prc" = "//MYPROC   PROC\n//S1       EXEC PGM=MAINPGM\n//         PEND\n"
+"MAINPGM.cbl" = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. MAINPGM.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       PROCEDURE DIVISION.\n       MAIN-PARA.\n           DISPLAY 'MAIN'.\n           GOBACK.\n"

@@ -206,7 +206,7 @@ public final class Idcams {
     public static final class Dummy {
     }
 
-    /** A DD of the step coded SYSOUT=: no dataset (the spool is not modelled). */
+    /** A DD of the step coded SYSOUT=: no dataset (a spool file's record format and length come from JES, which is not modelled). */
     public static final class Sysout {
     }
 
@@ -1003,7 +1003,7 @@ public final class Idcams {
             if (kind.endsWith("FILE")) {
                 Object dd = noDataset.get(name);
                 if (dd instanceof Sysout) {
-                    throw new Refused("REPRO " + kind + "(" + name + ") is a SYSOUT DD (the spool is not modelled)");
+                    throw new Refused("REPRO " + kind + "(" + name + ") is a SYSOUT DD (a spool file's record format and length come from JES, which is not modelled)");
                 }
                 if (dd != null) {
                     if (side.equals("IN")) {

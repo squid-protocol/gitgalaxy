@@ -59,21 +59,23 @@ def test_the_parse_command_prints_json(tmp_path, capsys):
 def test_submit_sends_80_column_cards_and_refuses_a_non_jcl_deck(tmp_path):
     deck = tmp_path / "d.jcl"
     deck.write_text("//T JOB\n//S EXEC PGM=IEFBR14\n")
-    srv = socket.socket()
-    srv.bind(("127.0.0.1", 0))
-    srv.listen(1)
     got = []
+    with socket.socket() as srv:
+        srv.bind(("127.0.0.1", 0))
+        srv.listen(1)
+        srv.settimeout(10)
 
-    def serve():
-        c, _ = srv.accept()
-        with c:
-            got.append(b"".join(iter(lambda: c.recv(4096), b"")))
+        def serve():
+            c, _ = srv.accept()
+            with c:
+                got.append(b"".join(iter(lambda: c.recv(4096), b"")))
 
-    t = threading.Thread(target=serve)
-    t.start()
-    runner.submit(deck, "127.0.0.1", srv.getsockname()[1])
-    t.join(10)
-    srv.close()
+        # daemon and an accept timeout: a submit that raises must fail this test, not hang the pytest run
+        t = threading.Thread(target=serve, daemon=True)
+        t.start()
+        runner.submit(deck, "127.0.0.1", srv.getsockname()[1])
+        t.join(10)
+        assert not t.is_alive()
     assert [len(x) for x in got[0].decode().splitlines()] == [80, 80]
     bad = tmp_path / "bad.txt"
     bad.write_text("hello\n")

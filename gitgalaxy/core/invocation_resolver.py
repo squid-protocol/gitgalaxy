@@ -31,7 +31,7 @@
 # confident function calls into every other language's graph, which left this
 # family the one exception (CBSA's ABNDPROC, LINKed from 23 programs, ranked 0).
 # #3237 settled it the #3333 way: every RESOLVED edge here -- a static or
-# VALUE-resolved CALL, a LINK / XCTL, an EXEC PGM= -- joins the graph at
+# VALUE-resolved CALL, a LINK / XCTL, an EXEC PGM= or of a procedure -- joins the graph at
 # CALL_EDGE_WEIGHT wherever no import or function call already joins the pair
 # (NetworkRiskSensor.build_dependency_graph), so pagerank_score, popularity,
 # internal_dependency_links, betweenness and blast radius count runtime
@@ -211,7 +211,9 @@ def resolve_invocations(
         `resolved_path: None`. That is #3200's "unresolved targets are recorded
         nowhere", answered: they are rows, not silence.
       - `edges` is one row per (src, dst, kind) pair with a `call_sites` count,
-        shaped like #2992's import edges so edge_data takes them unchanged.
+        shaped like #2992's import edges so edge_data takes them unchanged. It
+        also holds an `exec` edge per JCL step running a procedure member (#10727),
+        which has no `call_sites` row.
 
     `ambiguities`, when given, collects the sites whose PROGRAM-ID several members declare
     and none is named for (#4419): src_path, target, the chosen path and all candidates.
@@ -257,18 +259,59 @@ def resolve_invocations(
             if not resolved or resolved == src_path:
                 continue
             kind = "exec" if site.get("verb") in _EXEC_VERBS else "call"
-            edge = edges.setdefault(
-                (src_path, resolved, kind),
-                {"src": src_path, "dst": resolved, "edge_kind": kind, "weight": 0.0, "call_sites": 0},
-            )
-            # One unit of weight per site, matching the import edge's "1.0 per
-            # plain import": edge_data's record of how many sites the edge has.
-            # The graph weighs the edge at CALL_EDGE_WEIGHT, as a function call (#3237).
-            edge["weight"] += 1.0
-            edge["call_sites"] += 1
+            _add_site(edges, src_path, resolved, kind)
+
+    for src_path, dst_path in _procedure_calls(parsed_files):
+        _add_site(edges, src_path, dst_path, "exec")
 
     ordered = sorted(edges.values(), key=lambda e: (e["src"], e["dst"], e["edge_kind"]))
     return sites, ordered
+
+
+def _procedure_calls(parsed_files: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    """#10727: (caller path, procedure member path) for each JCL step that runs a procedure member.
+
+    `EXEC name` / `EXEC PROC=name` (z/OS MVS JCL Reference, EXEC statement). A procedure
+    member is a JCL file with a step and no JOB statement, named by its file stem; among
+    several the nearest wins. An in-stream procedure of the same job takes precedence, so
+    such a call reaches no member. Read from `job_flow`, so a call adds no call_site row."""
+    members: dict[str, list[str]] = {}
+    for f in parsed_files:
+        if str(f.get("lang_id", "")).lower() != "jcl":
+            continue
+        kinds = {r.get("kind") for r in f.get("job_flow", []) or []}
+        if "STEP" in kinds and "JOB" not in kinds:
+            path = f.get("path", "")
+            members.setdefault(nfc(Path(path).stem.upper()), []).append(path)
+
+    calls: list[tuple[str, str]] = []
+    for f in parsed_files:
+        src_path = f.get("path", "")
+        instream: set[str] = set()  # in-stream procedures the current job has defined so far
+        for row in f.get("job_flow", []) or []:
+            if row.get("kind") == "JOB":
+                instream = set()
+                continue
+            if row.get("in_proc"):
+                instream.add(nfc(str(row["in_proc"]).upper()))
+            name = nfc(str(row.get("proc") or "").upper())
+            if row.get("kind") != "STEP" or not name or name in instream:
+                continue
+            resolved = nearest_path(members.get(name, []), src_path)
+            if resolved and resolved != src_path:
+                calls.append((src_path, resolved))
+    return calls
+
+
+def _add_site(edges: dict[tuple[str, str, str], dict[str, Any]], src: str, dst: str, kind: str) -> None:
+    """Count one call site on the (src, dst, kind) edge: one unit of weight per site, matching
+    the import edge's "1.0 per plain import". The graph weighs the edge at CALL_EDGE_WEIGHT,
+    as a function call (#3237)."""
+    edge = edges.setdefault(
+        (src, dst, kind), {"src": src, "dst": dst, "edge_kind": kind, "weight": 0.0, "call_sites": 0}
+    )
+    edge["weight"] += 1.0
+    edge["call_sites"] += 1
 
 
 def _enclosing_unit(f: dict[str, Any], line: int) -> dict[str, Any] | None:

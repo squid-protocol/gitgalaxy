@@ -3090,6 +3090,27 @@ def to_java(values: dict[str, Any], shape: dict[str, Any], text: frozenset[str] 
     return out
 
 
+def dto_raw_overlay(
+    sc: dict[str, Any], ca: dict[str, Any], shape: dict[str, Any], ca_fields: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """#9630: `"dto_raw": {"CA-TYPE": "SDRX"}` on a `dto_entry` scenario: DTO text exactly as stated, not cut to the
+    record's PICTURE. The COBOL side still runs the cut record (`commarea`), so a port whose typed write-back does not
+    put the DTO back to what the area holds (a program that never touches the area round-trips what it loaded, and
+    the normalised input hides a deleted `fill_` setter) leaves the uncut text and differs from the COBOL area.
+    Alphanumeric fields only: a number has no text to overrun."""
+    raw = sc.get("dto_raw")
+    if raw is None:
+        return ca
+    name = sc.get("name")
+    if not sc.get("dto_entry") or not isinstance(raw, dict) or not raw:
+        raise Unsupported(f'scenario {name}: "dto_raw" is a non-empty object on a "dto_entry" scenario', ["COMMAREA"])
+    text = alphanumeric(ca_fields)
+    bad = sorted(k for k, v in raw.items() if k not in text or not isinstance(v, str))
+    if bad:
+        raise Unsupported(f'scenario {name}: "dto_raw" names {bad}: only alphanumeric fields, with text', ["COMMAREA"])
+    return {**ca, **to_java(raw, shape, text)}
+
+
 def shape_names(shape: dict[str, Any]) -> set[str]:
     """The COBOL names a DTO shape carries (its nested groups' too)."""
     out: set[str] = set()
@@ -4577,6 +4598,7 @@ def run_java_cics(case: dict[str, Any], corpus: Path, work: Path, cobol_work: Pa
                 raise Unsupported(f"scenario {sc['name']}: the COMMAREA DTO {ca_cls} has no field for {lost} -- "
                                   f"describe the COMMAREA with the record the DTO is generated from")  # fmt: skip
             ca = to_java(values, shape, alphanumeric(ca_fields))
+            ca = dto_raw_overlay(sc, ca, shape, ca_fields)  # #9630: DTO text the record would have cut
             if (case.get("linked") or tabled or raw_names) and not sc.get(
                 "dto_entry"
             ):  # #4765: the very bytes the COBOL task was LINKed with (CicsTask.withLinkArea)

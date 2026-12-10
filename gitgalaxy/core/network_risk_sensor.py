@@ -1294,6 +1294,11 @@ class NetworkRiskSensor:
             return exact
         if directory:
             return self._resolve_directory(base, curr_path, resolution_map, src_lang, file_facts)
+        # #10128: `#include <ostream>` beside an `ostream.h` names the file `ostream`, never that header.
+        if not posixpath.splitext(base)[1] and LANGUAGE_DEFINITIONS.get(src_lang or "", {}).get(
+            "include_names_file_literally"
+        ):
+            return None
         # A token WITH an extension names that file: `<poll.h>` is never poll.c.
         # The one exception is the ESM spelling of a TypeScript source (#3552).
         ext = posixpath.splitext(base)[1].lower()

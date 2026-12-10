@@ -41,6 +41,7 @@ from gitgalaxy.core.call_resolver import (
     INIT_LIST_QUALIFIER,
     SINGLETON_NEW_SHAPE,
 )
+from gitgalaxy.core.cobol_perform_ranges import apply_perform_ranges
 from gitgalaxy.core.cobol_source_format import FIXED, line_formats
 from gitgalaxy.core.cpp_ctor_forms import ctor_sites
 from gitgalaxy.core.dense_source import DENSE_LANGS, defines_inline, split_inline_definitions
@@ -7370,6 +7371,18 @@ class StructuralExtractor:
                 if self.primary_lang_id == "cobol" and functions
                 else frozenset()
             )
+            # #10725: `PERFORM A THRU B` also runs what lies between: edges to the whole range, none of it unused.
+            cobol_range_starts: set[int] = (
+                apply_perform_ranges(
+                    code_stream,
+                    functions,
+                    _COBOL_PROCEDURE_DIVISION_RE,
+                    self.languages["cobol"]["rules"].get("_calls_out_masked_blocks"),
+                    COBOL_MAIN_LINE_SHAPE,
+                )
+                if self.primary_lang_id == "cobol" and functions
+                else set()
+            )
 
             for func in functions:
                 func_name = func.get("name", "")
@@ -7404,6 +7417,7 @@ class StructuralExtractor:
                     and func_name not in self._keyword_bucket_names
                     # #7206: the unit a PROCEDURE DIVISION falls into is reached with no PERFORM.
                     and func.get("start_idx") not in cobol_entry_starts
+                    and func.get("start_idx") not in cobol_range_starts
                     # #7170: a COBOL main line is entered at the program's start, never by
                     # name, so "nothing names it" is not dead code and its name is the program's.
                     and func.get("def_shape") != COBOL_MAIN_LINE_SHAPE

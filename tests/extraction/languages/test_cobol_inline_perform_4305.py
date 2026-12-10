@@ -60,5 +60,5 @@ def test_inline_perform_forms_draw_no_callee():
     )
     calls = {f["name"]: f["calls_out_to"] for f in out["functions"]}
     # WORK-PARA (WITH TEST AFTER, and `3 TIMES` out of line) and TIMES-PARA (`WS-N TIMES` out of
-    # line) are real; CBLTDLI is a real CALL.
-    assert calls["MAIN-PARA"] == ["WORK-PARA", "TIMES-PARA", "CBLTDLI"]
+    # line) are real; CBLTDLI is a real CALL; WORK-EXIT ends the THRU range (#10725), added after.
+    assert calls["MAIN-PARA"] == ["WORK-PARA", "TIMES-PARA", "CBLTDLI", "WORK-EXIT"]

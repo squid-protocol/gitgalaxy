@@ -179,6 +179,10 @@ file graph do not. Dropping it outright would have orphaned the quarter of the c
 COBOL paragraphs (2,288 of 9,148) that nothing PERFORMs, which is also how the mainframe answer
 keys read liveness.
 
+**A range is every procedure in it.** COBOL `PERFORM A THRU B` calls each paragraph and section from A through B
+in source order (a section brings its paragraphs), not only the two written names (#10725). B written before A adds B
+alone, and a name two procedures of the program share gets no edge: neither is guessed.
+
 **C5 · A declaration is not a call.** A function or class declared inside the body
 (`def inner(`, `local function f (`, a nested `fn`) is not a call to `inner`. Shared
 `CALLS_OUT_C_STYLE` still matches these headers, and since #3360 the detector drops a capture

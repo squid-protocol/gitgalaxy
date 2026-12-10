@@ -2009,6 +2009,21 @@ def _verdict_count(project: Path, key: str) -> int:
                and e.get("event") in ("proven", "proof-failed"))  # fmt: skip
 
 
+def model_leg_flags(model: str, api_key_env: str, prompt: str, max_tokens: int, streams: bool = True) -> list[str]:
+    """The port_runner flags of a model leg's propose call: one builder for `run` and `rehearse` (#10651). Pure."""
+    return ["--model", model, "--api-key-env", api_key_env, "--prompt", prompt, "--max-tokens", str(max_tokens),
+            "--stream" if streams else "--no-stream"]  # fmt: skip
+
+
+def require_model_key(plan: list[tuple[str, int]], api_key_env: str) -> None:
+    """Refuse before any call when a planned leg is a model leg and the key variable is unset (shared by `run
+    --all-legs` and `rehearse`: a missing key must not leave the det leg run and the model legs not)."""
+    import os
+
+    if any(LEGS[leg][0] != "det" for leg, _n in plan) and not os.environ.get(api_key_env):
+        raise SystemExit(f"the model legs need ${api_key_env} (a key and spend only the owner grants)")
+
+
 def run_plan(t: dict[str, Any]) -> list[tuple[str, int]]:
     """[(leg, sample)] for every registered leg and each of its registered samples, in registration order. Pure."""
     legs = t["system"].get("legs")
@@ -2022,12 +2037,10 @@ def cmd_run_all_legs(opts: argparse.Namespace) -> int:
     resumability apply. The key is checked once up front: a missing key must not leave the det leg run and the model
     legs not."""
     import copy
-    import os
 
     t = _trial(load(opts.ledger), opts.trial)
     plan = run_plan(t)
-    if any(LEGS[leg][0] != "det" for leg, _n in plan) and not os.environ.get(opts.api_key_env):
-        raise SystemExit(f"the model legs need ${opts.api_key_env} (a key and spend only the owner grants)")
+    require_model_key(plan, opts.api_key_env)
     for leg, n in plan:
         sub = copy.copy(opts)
         sub.all_legs, sub.leg, sub.sample = False, leg, n
@@ -2101,9 +2114,9 @@ def cmd_run(opts: argparse.Namespace) -> int:
         if backend == "det":
             argv += ["--source-root", str(estate)]
         elif spec is not None:
-            argv += ["--model", spec["model"], "--api-key-env", opts.api_key_env, "--prompt", spec["prompt"],
-                     "--max-tokens", str(spec["max_tokens"]),
-                     "--stream" if spec["streams"] else "--no-stream"]  # fmt: skip
+            argv += model_leg_flags(
+                spec["model"], opts.api_key_env, spec["prompt"], spec["max_tokens"], spec["streams"]
+            )
         else:
             argv += ["--model", t["system"]["model"], "--api-key-env", opts.api_key_env]
         proc = subprocess.run(argv, capture_output=True, text=True, check=False, cwd=tree, env=_frozen_env(tree))  # noqa: S603
@@ -2173,8 +2186,7 @@ def cmd_rehearse(opts: argparse.Namespace) -> int:
     from gitgalaxy.tools.cobol_to_java import port_runner
 
     plan = rehearse_plan([x for x in opts.legs.split(",") if x], opts.samples)
-    if any(LEGS[leg][0] != "det" for leg, _n in plan) and not os.environ.get(opts.api_key_env):
-        raise SystemExit(f"the model legs need ${opts.api_key_env} (a key and spend only the owner grants)")
+    require_model_key(plan, opts.api_key_env)
     work, estate, repo = opts.work.resolve(), opts.estate_path.resolve(), opts.repo.resolve()
     decl = work / "declaration.json"
     if not decl.exists():
@@ -2205,8 +2217,7 @@ def cmd_rehearse(opts: argparse.Namespace) -> int:
             argv = [sys.executable, "-m", "gitgalaxy.tools.cobol_to_java.port_runner", "run", str(proj), "--ticket",
                     key, "--backend", backend, "--source-root", str(estate)]  # fmt: skip
             if backend != "det":
-                argv += ["--model", opts.model, "--api-key-env", opts.api_key_env, "--prompt", prompt,
-                         "--max-tokens", str(opts.max_tokens), "--stream"]  # fmt: skip
+                argv += model_leg_flags(opts.model, opts.api_key_env, prompt, opts.max_tokens)
             proc = subprocess.run(argv, capture_output=True, text=True, check=False, cwd=repo, env=env)  # noqa: S603
             print(f"[{leg} {n}] {(proc.stdout or proc.stderr).strip().splitlines()[-1:] or [key]}")
         for key in eligible:  # 2. prove with the harness at this checkout

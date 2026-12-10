@@ -2,6 +2,7 @@
 """The graph-shape coverage pages: a pure function of the committed pool counts and the shape catalogs."""
 
 import json
+import signal
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path, PurePath
@@ -184,6 +185,17 @@ def test_mine_language_counts_a_real_file(tmp_path, lang):
     assert marker.read_text().endswith("a.py")
 
 
+def test_a_platform_without_sigalrm_still_mines(tmp_path, monkeypatch):
+    import graph_shape_miner
+
+    monkeypatch.delattr(signal, "SIGALRM", raising=False)  # as on Windows
+    monkeypatch.setitem(graph_shape_miner.EXTRACTORS, "python", ((".py",), lambda _data: []))
+    (tmp_path / "a.py").write_text("x = 1\n")
+    out = gsc.mine_language("python", [(tmp_path, "repo")])
+    assert out["files"] == 1 and out["errors"] == 0
+
+
+@pytest.mark.skipif(not hasattr(signal, "SIGALRM"), reason="the per-file limit needs SIGALRM")
 def test_a_file_the_extractor_is_too_slow_on_is_skipped_and_counted(tmp_path, monkeypatch):
     import graph_shape_miner
 

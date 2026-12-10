@@ -130,7 +130,8 @@ def mine_language(
 ) -> dict[str, Any]:
     """One language's counts over every root: occurrences, repositories and family per shape key. Before each parse
     the file's path is written to `marker`, so a parser that aborts the process (a C assertion in a grammar's
-    scanner) can be named and skipped by the caller."""
+    scanner) can be named and skipped by the caller. The FILE_SECONDS limit needs SIGALRM: Windows has none, so
+    a file there is parsed without it."""
     import graph_shape_miner as miner
 
     suffixes, extract = miner.EXTRACTORS[lang]
@@ -144,7 +145,9 @@ def mine_language(
     def _too_slow(*_: object) -> None:
         raise _SlowFileError
 
-    signal.signal(signal.SIGALRM, _too_slow)
+    fused = hasattr(signal, "SIGALRM")
+    if fused:
+        signal.signal(signal.SIGALRM, _too_slow)
     for root, label in roots:
         for path in _files(root, suffixes, miner.SKIP_DIRS):
             if str(path) in skip:
@@ -158,11 +161,13 @@ def mine_language(
                     mark.write(str(path))
                     mark.truncate()
                     mark.flush()
-                signal.setitimer(signal.ITIMER_REAL, FILE_SECONDS)
+                if fused:
+                    signal.setitimer(signal.ITIMER_REAL, FILE_SECONDS)
                 try:
                     shapes = extract(path.read_bytes())
                 finally:
-                    signal.setitimer(signal.ITIMER_REAL, 0)
+                    if fused:
+                        signal.setitimer(signal.ITIMER_REAL, 0)
             except _SlowFileError:  # 2026-12-09: one bundled Next.js file held JavaScript for over half an hour
                 slow += 1
                 continue

@@ -42386,20 +42386,20 @@
     "pli/dsf_cics_admin": {
       "pli/dsf_cics_admin/R0010301.pli": {
         "ATK_KONTROLL@539": 0,
-        "R00103@26": 1
+        "R00103@26": 3
       },
       "pli/dsf_cics_admin/R0010420.pli": {
-        "R001B1@28": 0
+        "R001B1@28": 5
       },
       "pli/dsf_cics_admin/R0010421.pli": {
-        "R001B1@20": 0
+        "R001B1@20": 2
       },
       "pli/dsf_cics_admin/R0010422.pli": {
         "BLANK_TEKST@186": 0,
         "KONTROLL_AV_INPUT@265": 1,
         "OVERFØR_FRA_MAP@240": 0,
         "OVERFØR_TIL_MAP@225": 0,
-        "R001B1@21": 4,
+        "R001B1@21": 6,
         "SEND_MAP@180": 0,
         "TEKST_PROT@211": 0,
         "TEKST_UNP@197": 0
@@ -42409,7 +42409,7 @@
         "KONTROLL_AV_INPUT@315": 1,
         "OVERFØR_FRA_MAP@298": 0,
         "OVERFØR_TIL_MAP@290": 0,
-        "R001B1@23": 5,
+        "R001B1@23": 7,
         "SEND_MAP@257": 0,
         "TEKST_PROT@280": 0,
         "TEKST_UNP@270": 0
@@ -42419,7 +42419,7 @@
         "KONTROLL_AV_INPUT@302": 1,
         "OVERFØR_FRA_MAP@289": 0,
         "OVERFØR_TIL_MAP@283": 0,
-        "R001B1@21": 5,
+        "R001B1@21": 7,
         "SEND_MAP@256": 0,
         "TEKST_PROT@275": 0,
         "TEKST_UNP@267": 0
@@ -42429,13 +42429,13 @@
         "KONTROLL_AV_INPUT@311": 1,
         "OVERFØR_FRA_MAP@302": 0,
         "OVERFØR_TIL_MAP@295": 0,
-        "R001B1@22": 5,
+        "R001B1@22": 7,
         "SEND_MAP@268": 0,
         "TEKST_PROT@287": 0,
         "TEKST_UNP@279": 0
       },
       "pli/dsf_cics_admin/R0010426.pli": {
-        "R001B1@32": 0
+        "R001B1@32": 1
       },
       "pli/dsf_cics_admin/R0010427.pli": {
         "R001427@22": 0
@@ -42446,7 +42446,7 @@
     },
     "pli/dsf_pli_more": {
       "pli/dsf_pli_more/src_A0010301.pli": {
-        "R00103@6": 0
+        "R00103@6": 2
       },
       "pli/dsf_pli_more/src_GML_R0011121.pli": {
         "OPPRETT_STATUS_BP_BARN@24": 0

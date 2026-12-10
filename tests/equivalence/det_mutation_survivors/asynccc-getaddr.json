@@ -715,12 +715,18 @@
    "verdict": "equivalent",
    "reason": "caBack is only ever assigned the no-op `() -> { }` (in runTask and at the RETURN), so resetting it to that again changes nothing",
    "tried": [
-    "commarea-8-pf3",
-    "get-container-faulted-0001",
-    "get-faulted-after-no-channel",
-    "no-channel-after-put",
-    "no-channel-pf1",
-    "second-put-faulted"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -1203,6 +1209,52 @@
    ]
   },
   {
+   "id": "bc873d709b",
+   "op": "ROR",
+   "line": 170,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen != 0 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 206: the mutant tests calen != 0 instead of calen == 0 in front of `task.linkArea() != null`; the guard's second operand task.linkArea() returns null for every task of this estate: no program in the corpus names COMMAREA, CSSTATUS issues LINK GETPOL and LINK GETSPND with no COMMAREA clause and the rest start by RUN TRANSID, so the && is false and calen is left as it was; the one side effect of the call, linkAreaTaken = true, is read only by linkAreaBack and lastLinkBytes, which need a LINK that passed an area",
+   "tried": [
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
+   ]
+  },
+  {
+   "id": "cc2f4b89f2",
+   "op": "CON",
+   "line": 170,
+   "before": "if (calen == 0 && task.linkArea() != null) {",
+   "after": "if (calen == 1 && task.linkArea() != null) {",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 206: the mutant compares calen with 1 instead of 0 in front of `task.linkArea() != null`; the guard's second operand task.linkArea() returns null for every task of this estate: no program in the corpus names COMMAREA, CSSTATUS issues LINK GETPOL and LINK GETSPND with no COMMAREA clause and the rest start by RUN TRANSID, so the && is false and calen is left as it was; the one side effect of the call, linkAreaTaken = true, is read only by linkAreaBack and lastLinkBytes, which need a LINK that passed an area",
+   "tried": [
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
+   ]
+  },
+  {
    "id": "3e51ac48c3",
    "op": "DEL",
    "line": 171,
@@ -1211,7 +1263,18 @@
    "verdict": "equivalent",
    "reason": "calen only feeds a store into EIBCALEN, which nothing reads: the deleted link-area fallback (guarded by linkArea() != null, which only reads the length) is never seen (eib-calen-unread)",
    "tried": [
-    "eib-calen-unread"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -1250,7 +1313,18 @@
    "verdict": "equivalent",
    "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
    "tried": [
-    "caback-noop"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -1335,36 +1409,6 @@
     "get-container-faulted-0001",
     "no-channel-pf1",
     "second-put-faulted"
-   ]
-  },
-  {
-   "id": "bc873d709b",
-   "op": "ROR",
-   "line": 206,
-   "before": "if (calen == 0 && task.linkArea() != null) {",
-   "after": "if (calen != 0 && task.linkArea() != null) {",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 206: the mutant tests calen != 0 instead of calen == 0 in front of `task.linkArea() != null`; the guard's second operand task.linkArea() returns null for every task of this estate: no program in the corpus names COMMAREA, CSSTATUS issues LINK GETPOL and LINK GETSPND with no COMMAREA clause and the rest start by RUN TRANSID, so the && is false and calen is left as it was; the one side effect of the call, linkAreaTaken = true, is read only by linkAreaBack and lastLinkBytes, which need a LINK that passed an area",
-   "tried": [
-    "attack-a-account-0001",
-    "attack-a-terminal-0001",
-    "attack-b-delay-invreq",
-    "attack-b-send-text-invreq"
-   ]
-  },
-  {
-   "id": "cc2f4b89f2",
-   "op": "CON",
-   "line": 206,
-   "before": "if (calen == 0 && task.linkArea() != null) {",
-   "after": "if (calen == 1 && task.linkArea() != null) {",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 206: the mutant compares calen with 1 instead of 0 in front of `task.linkArea() != null`; the guard's second operand task.linkArea() returns null for every task of this estate: no program in the corpus names COMMAREA, CSSTATUS issues LINK GETPOL and LINK GETSPND with no COMMAREA clause and the rest start by RUN TRANSID, so the && is false and calen is left as it was; the one side effect of the call, linkAreaTaken = true, is read only by linkAreaBack and lastLinkBytes, which need a LINK that passed an area",
-   "tried": [
-    "attack-a-account-0001",
-    "attack-a-terminal-0001",
-    "attack-b-delay-invreq",
-    "attack-b-send-text-invreq"
    ]
   },
   {
@@ -1736,7 +1780,18 @@
    "verdict": "equivalent",
    "reason": "f43_EIBRESP at line 269 is unconditionally overwritten by f43_EIBRESP at line 288 before any read (store-dominates-read)",
    "tried": [
-    "store-dominates-read"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -1748,7 +1803,18 @@
    "verdict": "equivalent",
    "reason": "f44_EIBRESP2 at line 270 is unconditionally overwritten by f44_EIBRESP2 at line 289 before any read (store-dominates-read)",
    "tried": [
-    "store-dominates-read"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -1774,9 +1840,18 @@
    "verdict": "equivalent",
    "reason": "GetaddrService.java line 271: deletes the store of the command's answer into COMMAND-RESP; GETADDR.cbl names COMMAND-RESP only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
    "tried": [
-    "delay-faulted-with-aid",
-    "get-container-faulted",
-    "second-put-container-faulted"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -1788,9 +1863,18 @@
    "verdict": "equivalent",
    "reason": "GetaddrService.java line 272: deletes the store of the command's answer into COMMAND-RESP2; GETADDR.cbl names COMMAND-RESP2 only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
    "tried": [
-    "delay-faulted-with-aid",
-    "get-container-faulted",
-    "second-put-container-faulted"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -1850,6 +1934,98 @@
    ]
   },
   {
+   "id": "7cc04b44e6",
+   "op": "DEL",
+   "line": 288,
+   "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS);",
+   "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 321: the store of the DELAY's answer into f43_EIBRESP is dead: f43_EIBRESP is written in GetaddrService.java and read nowhere, and the branch after it tests planned[0] itself, not the field",
+   "tried": [
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
+   ]
+  },
+  {
+   "id": "cb13bfe54b",
+   "op": "CON",
+   "line": 288,
+   "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS);",
+   "after": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[1]), false, CS);",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 321: the value stored into f43_EIBRESP is changed (valueOf(planned2[1])); f43_EIBRESP is only ever written in GetaddrService.java, nothing reads it, so any value is unseen",
+   "tried": [
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
+   ]
+  },
+  {
+   "id": "a31755a54a",
+   "op": "DEL",
+   "line": 289,
+   "before": "Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS);",
+   "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 322: the store of the DELAY's answer into f44_EIBRESP2 is dead: f44_EIBRESP2 is written in GetaddrService.java and read nowhere, and the branch after it tests planned[0] itself, not the field",
+   "tried": [
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
+   ]
+  },
+  {
+   "id": "9dbc769aaf",
+   "op": "CON",
+   "line": 290,
+   "before": "if (planned2[0] != 0) {",
+   "after": "if (planned2[1] != 0) {",
+   "verdict": "equivalent",
+   "reason": "planned2[1] is the RESP2 of the planned DELAY fault. IBM gives a DELAY INVREQ only RESP2 4, 5, 6 or 22 (register X72, which refuses any other RESP2 in a fault plan: tried 5 and 22 as well as 4), so planned2[1] is nonzero exactly when planned2[0] is: the mutant behaves as the original on every DELAY answer the proof can plan (#5862)",
+   "tried": [
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
+   ]
+  },
+  {
    "id": "06ca052805",
    "op": "ROR",
    "line": 292,
@@ -1902,6 +2078,52 @@
    ]
   },
   {
+   "id": "2dd59abb94",
+   "op": "DEL",
+   "line": 297,
+   "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS);",
+   "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 330: the store of the PUT CONTAINER's answer into f43_EIBRESP is dead: f43_EIBRESP is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field",
+   "tried": [
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
+   ]
+  },
+  {
+   "id": "6af9cad108",
+   "op": "DEL",
+   "line": 298,
+   "before": "Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont3.resp2()), false, CS);",
+   "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont3.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 331: the store of the PUT CONTAINER's answer into f44_EIBRESP2 is dead: f44_EIBRESP2 is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field",
+   "tried": [
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
+   ]
+  },
+  {
    "id": "842dbc021a",
    "op": "DEL",
    "line": 299,
@@ -1910,9 +2132,18 @@
    "verdict": "equivalent",
    "reason": "GetaddrService.java line 299: deletes the store of the command's answer into COMMAND-RESP; GETADDR.cbl names COMMAND-RESP only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
    "tried": [
-    "delay-faulted-with-aid",
-    "get-container-faulted",
-    "second-put-container-faulted"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -1938,9 +2169,18 @@
    "verdict": "equivalent",
    "reason": "GetaddrService.java line 300: deletes the store of the command's answer into COMMAND-RESP2; GETADDR.cbl names COMMAND-RESP2 only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
    "tried": [
-    "delay-faulted-with-aid",
-    "get-container-faulted",
-    "second-put-container-faulted"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -1955,6 +2195,52 @@
     "delay-faulted-with-aid",
     "get-container-faulted",
     "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "a754d9598f",
+   "op": "DEL",
+   "line": 304,
+   "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont5.resp())), false, CS);",
+   "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont5.resp())), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 337: the store of the PUT CONTAINER's answer into f43_EIBRESP is dead: f43_EIBRESP is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field",
+   "tried": [
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
+   ]
+  },
+  {
+   "id": "3936c0ae0c",
+   "op": "DEL",
+   "line": 305,
+   "before": "Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont5.resp2()), false, CS);",
+   "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont5.resp2()), false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 338: the store of the PUT CONTAINER's answer into f44_EIBRESP2 is dead: f44_EIBRESP2 is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field",
+   "tried": [
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -1980,9 +2266,18 @@
    "verdict": "equivalent",
    "reason": "GetaddrService.java line 306: deletes the store of the command's answer into COMMAND-RESP; GETADDR.cbl names COMMAND-RESP only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
    "tried": [
-    "delay-faulted-with-aid",
-    "get-container-faulted",
-    "second-put-container-faulted"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -2008,9 +2303,18 @@
    "verdict": "equivalent",
    "reason": "GetaddrService.java line 307: deletes the store of the command's answer into COMMAND-RESP2; GETADDR.cbl names COMMAND-RESP2 only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
    "tried": [
-    "delay-faulted-with-aid",
-    "get-container-faulted",
-    "second-put-container-faulted"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -2022,7 +2326,18 @@
    "verdict": "equivalent",
    "reason": "caBack is declared and only ever assigned `() -> { }`, so caBack.run() does nothing: the deleted call is never seen (caback-noop)",
    "tried": [
-    "caback-noop"
+    "all-puts-faulted",
+    "both-puts-fault-then-pf3",
+    "commarea-16-other-account",
+    "commarea-2-no-channel-pf3",
+    "delay-invreq-resp2-22",
+    "delay-invreq-resp2-5",
+    "get-fault-then-put",
+    "link-commarea-1-nochan",
+    "link-commarea-8",
+    "link-commarea-9-nochan",
+    "put1-fault-containererr",
+    "put2-fault-length"
    ]
   },
   {
@@ -2066,78 +2381,6 @@
    "tried": [
     "dead-after-throw"
    ]
-  },
-  {
-   "id": "7cc04b44e6",
-   "op": "DEL",
-   "line": 321,
-   "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS);",
-   "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 321: the store of the DELAY's answer into f43_EIBRESP is dead: f43_EIBRESP is written in GetaddrService.java and read nowhere, and the branch after it tests planned[0] itself, not the field"
-  },
-  {
-   "id": "cb13bfe54b",
-   "op": "CON",
-   "line": 321,
-   "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[0]), false, CS);",
-   "after": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(planned2[1]), false, CS);",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 321: the value stored into f43_EIBRESP is changed (valueOf(planned2[1])); f43_EIBRESP is only ever written in GetaddrService.java, nothing reads it, so any value is unseen"
-  },
-  {
-   "id": "a31755a54a",
-   "op": "DEL",
-   "line": 322,
-   "before": "Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS);",
-   "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(planned2[1]), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 322: the store of the DELAY's answer into f44_EIBRESP2 is dead: f44_EIBRESP2 is written in GetaddrService.java and read nowhere, and the branch after it tests planned[0] itself, not the field"
-  },
-  {
-   "id": "9dbc769aaf",
-   "op": "CON",
-   "line": 323,
-   "before": "if (planned2[0] != 0) {",
-   "after": "if (planned2[1] != 0) {",
-   "verdict": "equivalent",
-   "reason": "planned2[1] is the RESP2 of the planned DELAY fault. Every DELAY fault this case plans is an INVREQ that carries a nonzero RESP2 (4; IBM sets RESP2 for these INVREQs), so planned[1] == 0 exactly when planned[0] == 0 on every input the case can plan, and the mutant behaves as the original (register X72, #5862)"
-  },
-  {
-   "id": "2dd59abb94",
-   "op": "DEL",
-   "line": 330,
-   "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS);",
-   "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont3.resp())), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 330: the store of the PUT CONTAINER's answer into f43_EIBRESP is dead: f43_EIBRESP is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
-  },
-  {
-   "id": "6af9cad108",
-   "op": "DEL",
-   "line": 331,
-   "before": "Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont3.resp2()), false, CS);",
-   "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont3.resp2()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 331: the store of the PUT CONTAINER's answer into f44_EIBRESP2 is dead: f44_EIBRESP2 is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
-  },
-  {
-   "id": "a754d9598f",
-   "op": "DEL",
-   "line": 337,
-   "before": "Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont5.resp())), false, CS);",
-   "after": "/* Cobol.store(f43_EIBRESP, BigDecimal.valueOf(DetCics.resp(cont5.resp())), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 337: the store of the PUT CONTAINER's answer into f43_EIBRESP is dead: f43_EIBRESP is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
-  },
-  {
-   "id": "3936c0ae0c",
-   "op": "DEL",
-   "line": 338,
-   "before": "Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont5.resp2()), false, CS);",
-   "after": "/* Cobol.store(f44_EIBRESP2, BigDecimal.valueOf(cont5.resp2()), false, CS); */",
-   "verdict": "equivalent",
-   "reason": "GetaddrService.java line 338: the store of the PUT CONTAINER's answer into f44_EIBRESP2 is dead: f44_EIBRESP2 is written in GetaddrService.java and read nowhere, and the next statement is another store or the RETURN, which shows no EIB or working-storage field"
   }
  ]
 }

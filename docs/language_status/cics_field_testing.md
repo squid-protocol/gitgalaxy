@@ -28,7 +28,6 @@ counted in it (their fact counts are not recorded here).
 | unit extents | 7 | 0 | 2 | 2,210 | 0 | 0 | 2 | 200 | 1.5% | open | 100 more clean fresh facts |
 | intra-program edges | 7 | 0 | 2 | 1,989 | 1 | 0 | 2 | 184 | 1.6% | open | 116 more clean fresh facts |
 | JCL resolved DSNs | 7 | 0 | 4 | 830 | 1 | 0 | 3 | 180 | 1.7% | open | 120 more clean fresh facts |
-| JCL job flow | 7 | 0 | 4 | 1,784 | 2 | 0 | 1 | 116 | 2.6% | open | 1 more clean fresh round(s), 184 more clean fresh facts |
 | CICS resources | 8 | 0 | 6 | 3,699 | 1 | 0 | 3 | 111 | 2.7% | open | 189 more clean fresh facts |
 | dynamic call targets | 8 | 0 | 5 | 306 | 0 | 0 | 5 | 90 | 3.3% | open | 210 more clean fresh facts |
 | copybook paths | 7 | 0 | 4 | 503 | 9 | 1 | 1 | 72 | 4.2% | open | 1 more clean fresh round(s), 228 more clean fresh facts |
@@ -51,6 +50,7 @@ counted in it (their fact counts are not recorded here).
 | IMS segment access | 2 | 0 | 1 | 21 | 0 | 0 | 1 | 1 | - | open | 1 more clean fresh round(s), 299 more clean fresh facts |
 | async children | 2 | 0 | 1 | 6 | 0 | 0 | 1 | 1 | - | open | 1 more clean fresh round(s), 299 more clean fresh facts |
 | data moves | 9 | 0 | 6 | 13,905 | 5 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
+| JCL job flow | 7 | 0 | 4 | 1,784 | 3 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | CALL USING | 6 | 0 | 3 | 153 | 1 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | CICS RIDFLD | 5 | 0 | 0 | 781 | 0 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
 | copybook layouts | 5 | 0 | 0 | 2,759 | 1 | 0 | 0 | 0 | - | open | 2 more clean fresh round(s), 300 more clean fresh facts |
@@ -150,6 +150,7 @@ counted in it (their fact counts are not recorded here).
 | D055 | review, after 8 | engine | fact | copybook paths | #8074 | An extensionless copybook member under a library directory was claimed as COBOL only when a data item carried PIC, USAGE, COMP, COMP-3, BINARY, OCCURS or REDEFINES on its own line, so a group-only layout, an 88-level or VALUE-only member, an item whose PIC sits on the next line, or a COMPUTATIONAL / SYNC item was never scanned: the engine drew no COPY edge and the program refused whole with CopyUnresolved although the estate held the member (the refusal's cause line read 'the language lens did not claim it as COBOL'). Found by class sweep of the blind-estate trial (#8073) over the lens's member-body evidence. The body evidence now reads a group header's period, VALUE, COMPUTATIONAL and COMP-1 to COMP-5, SYNC, JUSTIFIED, DISPLAY, INDEXED, POINTER, BLANK and PACKED-DECIMAL clauses, on the item's line or the next; prose in a library directory stays unclaimed. |
 | D056 | review, after 8 | engine | fact | copybook paths | #8074 | A COPY member whose name carries a national character (@, # or $, valid in a PDS member name) was scanned but never linked: the engine's COPY capture stopped at the character (COPY FAKE@I. read as FAKE), so no COPY edge was drawn and the program refused whole with CopyUnresolved although the estate held the member. Found by probing 22 authored directory and member-name shapes against one real scan (the translator's own COPY parser already read these names). The capture now reads @, # and $ in a member name, for COPY and EXEC SQL INCLUDE; the other probed shapes (.inc, .txt and .bak members, INCLUDE or MACLIB directories) are not searched by the translator either and stay unclaimed. |
 | D057 | 9 | engine | fact | data moves | #8120 | A MOVE whose source operand is followed by a comma (MOVE DB2-MEDICATION-ID, TO CA-MEDICATION-ID OF CA-MEDICATIONS (ws-counter), HCIMDB01 L243) is missed by the engine's data-moves reader, while the same program's comma-free MOVEs with the same subscripted OF target are read. One draft-tier miss; the fix is not in this PR. |
+| D058 | review, after 9 | engine | fact | JCL job flow | #10727 | A job step that runs a procedure (EXEC name or EXEC PROC=name) was read into the job flow but drew no exec edge to the member holding that procedure, so a cataloged procedure had no caller in the dependency graph. The call-graph resolver now draws one edge per such step, not for a procedure the same job defines in-stream; the member is chosen by nearest path, not by JCLLIB order. |
 
 Key errors (the census's findings against the answer key itself) are counted from each key's
 rulings, not logged by hand. The engine agreeing with a key is only as good as the key: a key

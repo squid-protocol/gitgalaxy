@@ -161,6 +161,9 @@ def promote_single_paragraph_locals(java: str) -> tuple[str, list[str]]:
     promoted: list[str] = []
 
     init_method = next((m for m in methods if m.name == "initialState"), None)
+    # Every line of the class, comment- and string-stripped: a field read by a member `_scan_methods` does not span
+    # (a one-line 88-level helper `private boolean isX() { return f.equals("Y"); }`, #10812) must stay a field.
+    all_codes = [_strip_comments_and_strings(ln) for ln in lines]
     reserved_methods = {
         "initialState",
         "runProgram",
@@ -182,6 +185,13 @@ def promote_single_paragraph_locals(java: str) -> tuple[str, list[str]]:
             continue
         mi = users[0]
         m = methods[mi]
+        init_span = range(init_method.header_idx, init_method.end_idx + 1) if init_method is not None else range(0)
+        if any(
+            _contains_ident(code, fname)
+            for idx, code in enumerate(all_codes)
+            if idx != decl_idx and not (m.header_idx < idx < m.end_idx) and idx not in init_span
+        ):
+            continue
         if m.name in reserved_methods or m.name.startswith(("pack_", "unpack_")) or not m.is_private_void_zero_arg:
             continue
         # Check first reference inside `m` is an unconditional top-level assignment `        fname = rhs;`
@@ -230,15 +240,14 @@ def parameterize_leaf_methods(java: str, *, max_params: int = 4) -> tuple[str, l
         [_strip_comments_and_strings(lines[k]) for k in range(m.header_idx + 1, m.end_idx)] for m in methods
     ]
 
-    # Count call sites of each pv0 method across the class
+    # Count call sites of each pv0 method across the class: every line, so a call inside a one-line member that
+    # `_scan_methods` does not span is rewritten with the others (#10812's sibling)
     call_sites: dict[str, list[int]] = {name: [] for name in pv0_names}
-    for mi, m in enumerate(methods):
-        for off, code in enumerate(method_codes[mi]):
-            ln_idx = m.header_idx + 1 + off
-            stripped = code.strip()
-            for target in pv0_names:
-                if f"{target}();" in stripped:
-                    call_sites[target].append(ln_idx)
+    for ln_idx, ln in enumerate(lines):
+        stripped = _strip_comments_and_strings(ln).strip()
+        for target in pv0_names:
+            if f"{target}();" in stripped:
+                call_sites[target].append(ln_idx)
 
     changes: list[dict[str, Any]] = []
     header_edits: dict[int, str] = {}
@@ -458,7 +467,7 @@ def build_record_dtos(service: str, package: str, records: list[L.Item]) -> tupl
         ]
         if not elems or len(elems) > 30:
             continue
-        type_name = _pascal(rec.name)
+        type_name = G.legal_ident(_pascal(rec.name), "R")  # #10813: 01 50702-MESSAGE -> R50702Message
         if type_name in seen_types:
             continue
         seen_types.add(type_name)

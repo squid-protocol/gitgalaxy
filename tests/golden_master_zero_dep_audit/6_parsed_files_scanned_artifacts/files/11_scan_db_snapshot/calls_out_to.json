@@ -69965,7 +69965,9 @@
           "includes?",
           "raise_invalid_host"
         ],
-        "close@820": [],
+        "close@820": [
+          "close"
+        ],
         "connect_timeout=@327": [
           "connect_timeout",
           "seconds"
@@ -70052,6 +70054,7 @@
         ],
         "handle_response@713": [
           "body_io?",
+          "close",
           "keep_alive?"
         ],
         "host_header@861": [],
@@ -70107,7 +70110,10 @@
           "nil?",
           "should_retry_request?"
         ],
-        "run_before_request_callbacks@749": [],
+        "run_before_request_callbacks@749": [
+          "each",
+          "call"
+        ],
         "self@443": [
           "id",
           "upcase"
@@ -70165,7 +70171,8 @@
           "gets_to_end"
         ],
         "content_type@52": [
-          "String?"
+          "String?",
+          "media_type"
         ],
         "cookies@44": [
           "from_server_headers"
@@ -70251,7 +70258,9 @@
           "write",
           "unsafe_chr"
         ],
-        "expect_continue?@372": [],
+        "expect_continue?@372": [
+          "downcase"
+        ],
         "format_time@405": [
           "format"
         ],
@@ -70263,6 +70272,7 @@
           "version",
           "headers",
           "get?",
+          "each",
           "downcase",
           "split",
           "strip"
@@ -70519,6 +70529,7 @@
         ],
         "expired?@200": [
           "utc",
+          "zero?",
           "expiration_time"
         ],
         "initialize@38": [
@@ -70558,6 +70569,7 @@
           "Cookie?",
           "match",
           "parse_time",
+          "to_i64",
           "seconds",
           "starts_with?",
           "ends_with?",
@@ -70644,7 +70656,8 @@
           "bytesize",
           "value",
           "build",
-          "join"
+          "join",
+          "to_cookie_header"
         ],
         "add_response_headers@198": [
           "delete",
@@ -70686,15 +70699,18 @@
         ],
         "from_client_headers@32": [
           "new",
-          "tap"
+          "tap",
+          "fill_from_client_headers"
         ],
         "from_headers@16": [
           "new",
-          "tap"
+          "tap",
+          "fill_from_headers"
         ],
         "from_server_headers@49": [
           "new",
-          "tap"
+          "tap",
+          "fill_from_server_headers"
         ],
         "has_key?@130": [
           "has_key?"
@@ -71002,8 +71018,8 @@
           "list",
           "keys",
           "sort_by!",
-          "group",
           "name",
+          "group",
           "text",
           "nest",
           "breakable",
@@ -71063,6 +71079,7 @@
       "crystal/crystal_stdlib_http/log.cr": {
         "emit_log@11": [
           "debug",
+          "emit",
           "method",
           "resource"
         ]
@@ -71090,7 +71107,8 @@
         ],
         "content_length@138": [
           "Int64?",
-          "content_length"
+          "content_length",
+          "to_i64"
         ],
         "cookies@88": [
           "from_client_headers"
@@ -71161,7 +71179,8 @@
           "validate_token"
         ],
         "new@65": [
-          "Headers?"
+          "Headers?",
+          "dup"
         ],
         "parse_etags@410": [
           "new",
@@ -71215,7 +71234,9 @@
           "in?",
           "has_key?"
         ],
-        "resource@120": [],
+        "resource@120": [
+          "request_target"
+        ],
         "to_io@158": [
           "add_request_headers",
           "serialize_headers_and_body",
@@ -71510,7 +71531,8 @@
           "parse_port",
           "puts",
           "exit",
-          "extra_options"
+          "extra_options",
+          "call"
         ],
         "parse_port@56": [
           "to_i?",
@@ -71860,6 +71882,7 @@
       },
       "crystal/kemal_framework/kemal_file_upload.cr": {
         "cleanup@61": [
+          "close",
           "delete",
           "exists?"
         ],

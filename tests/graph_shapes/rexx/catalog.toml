@@ -1,0 +1,659 @@
+# Graph shapes for REXX (#10722, #10127). Our own fixtures; `expect` is what z/OS TSO/E REXX (or, for the message send
+# and ::REQUIRES, Open Object Rexx) does, `observed` what the engine draws today. Labels are the routines; the main
+# line is `<module>`. Run: python tests/tools/graph_shapes.py rexx
+
+[[case]]
+id = "CALL-REXX-001"
+kind = "call"
+title = "CALL of an internal routine from the main line"
+shape = "call:call"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:<module> -> MAIN.rexx:helper"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+call helper
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-002"
+kind = "call"
+title = "CALL of an internal routine from a routine"
+shape = "call:call"
+status = "supported"
+expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+call helper
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-003"
+kind = "call"
+title = "CALL from inside a PROCEDURE routine"
+shape = "call:call"
+status = "supported"
+expect = ["MAIN.rexx:run -> MAIN.rexx:outer", "MAIN.rexx:outer -> MAIN.rexx:helper"]
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+call outer
+exit 0
+outer: procedure
+  call helper
+  return
+helper: procedure
+  return
+'''
+
+[[case]]
+id = "CALL-REXX-004"
+kind = "call"
+title = "CALL after THEN"
+shape = "call:call"
+status = "supported"
+expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+if 1 = 1 then call helper
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-005"
+kind = "call"
+title = "CALL of a quoted internal-looking name skips the label"
+shape = "call:call+string"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+call 'helper'
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-006"
+kind = "call"
+title = "CALL of a computed name"
+shape = "call:call+dynamic"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+name = 'helper'
+call (name)
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-007"
+kind = "call"
+title = "CALL of a built-in function"
+shape = "call:call+builtin"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+call time 'R'
+'''
+
+[[case]]
+id = "CALL-REXX-008"
+kind = "call"
+title = "function call of an internal routine"
+shape = "call:function"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+x = helper()
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-009"
+kind = "call"
+title = "function call inside a SAY expression"
+shape = "call:function"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+say 'value' helper(1)
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-010"
+kind = "call"
+title = "quoted function name skips the label"
+shape = "call:function+string"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+x = 'helper'(1)
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-011"
+kind = "call"
+title = "built-in function call"
+shape = "call:function+builtin"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+x = substr('abc', 2)
+'''
+
+[[case]]
+id = "CALL-REXX-012"
+kind = "call"
+title = "CALL ON condition trap with a NAME"
+shape = "call:call-on"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+call on error name helper
+exit 0
+helper:
+  return
+'''
+
+[[case]]
+id = "CALL-REXX-013"
+kind = "call"
+title = "SIGNAL to a label"
+shape = "call:signal"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+signal helper
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-014"
+kind = "call"
+title = "SIGNAL to a quoted label"
+shape = "call:signal+string"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+signal 'HELPER'
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-015"
+kind = "call"
+title = "SIGNAL VALUE computes the label"
+shape = "call:signal+value"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+x = 'helper'
+signal value x
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-016"
+kind = "call"
+title = "SIGNAL ON condition trap with a NAME"
+shape = "call:signal-on"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> MAIN.rexx:helper"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+signal on syntax name helper
+exit 0
+helper:
+  exit 8
+'''
+
+[[case]]
+id = "CALL-REXX-017"
+kind = "call"
+title = "CALL of an external exec"
+shape = "call:call"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> SUBPGM.rexx:SUBPGM"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+call subpgm
+'''
+"SUBPGM.rexx" = '''
+/* REXX */
+say 'in sub'
+exit 0
+'''
+
+[[case]]
+id = "CALL-REXX-018"
+kind = "call"
+title = "external function call"
+shape = "call:function"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> SUBPGM.rexx:SUBPGM"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+x = subpgm()
+'''
+"SUBPGM.rexx" = '''
+/* REXX */
+say 'in sub'
+exit 0
+'''
+
+[[case]]
+id = "CALL-REXX-019"
+kind = "call"
+title = "TSO EXEC of a library member"
+shape = "call:host-exec"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> SUBPGM.rexx:SUBPGM"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+address tso "EXEC 'USER1.EXEC(SUBPGM)'"
+'''
+"SUBPGM.rexx" = '''
+/* REXX */
+say 'in sub'
+exit 0
+'''
+
+[[case]]
+id = "CALL-REXX-020"
+kind = "call"
+title = "TSO %member invocation"
+shape = "call:host-exec+percent"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> SUBPGM.rexx:SUBPGM"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+"%SUBPGM"
+'''
+"SUBPGM.rexx" = '''
+/* REXX */
+say 'in sub'
+exit 0
+'''
+
+[[case]]
+id = "CALL-REXX-021"
+kind = "call"
+title = "TSO EXEC of a computed member"
+shape = "call:host-exec+dynamic"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+dsn = 'A.B(C)'
+"EXEC '"dsn"'"
+'''
+
+[[case]]
+id = "CALL-REXX-022"
+kind = "call"
+title = "TSO CALL of a load module"
+shape = "call:host-call"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> MAINPGM.cbl:MAINPGM"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+"CALL 'USER1.LOAD(MAINPGM)'"
+'''
+"MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-REXX-023"
+kind = "call"
+title = "ADDRESS LINKMVS to a program"
+shape = "call:host-link"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> MAINPGM.cbl:MAINPGM"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+address linkmvs "MAINPGM parm"
+'''
+"MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-REXX-024"
+kind = "call"
+title = "ADDRESS ATTCHMVS to a program"
+shape = "call:host-link+attach"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> MAINPGM.cbl:MAINPGM"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+address attchmvs "MAINPGM"
+'''
+"MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-REXX-025"
+kind = "call"
+title = "ISPF SELECT PGM"
+shape = "call:host-select+pgm"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> MAINPGM.cbl:MAINPGM"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+address ispexec "SELECT PGM(MAINPGM)"
+'''
+"MAINPGM.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPGM.
+       PROCEDURE DIVISION.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-REXX-026"
+kind = "call"
+title = "ISPF SELECT CMD"
+shape = "call:host-select+cmd"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> SUBPGM.rexx:SUBPGM"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+"ISPEXEC SELECT CMD(%SUBPGM)"
+'''
+"SUBPGM.rexx" = '''
+/* REXX */
+say 'in sub'
+exit 0
+'''
+
+[[case]]
+id = "CALL-REXX-027"
+kind = "call"
+title = "message send to a method of a class in the file"
+shape = "call:message"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx:run -> MAIN.rexx:fill"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+run:
+x = .box~new
+x~fill
+exit 0
+::class box
+::method fill
+  return
+'''
+
+[[case]]
+id = "CALL-REXX-028"
+kind = "call"
+title = "CALL written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+/* call helper */
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-029"
+kind = "call"
+title = "CALL written in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+say 'call helper'
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "CALL-REXX-030"
+kind = "call"
+title = "a variable with a routine's name is no call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+run:
+helper = 1
+say helper
+exit 0
+helper:
+  return 1
+'''
+
+[[case]]
+id = "IMP-REXX-001"
+kind = "import"
+title = "%INCLUDE directive of a member"
+shape = "import:include"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx -> UTIL.rexx"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+/*%INCLUDE UTIL */
+'''
+"UTIL.rexx" = '''
+/* REXX */
+say 'util'
+'''
+
+[[case]]
+id = "IMP-REXX-002"
+kind = "import"
+title = "::REQUIRES of a package file"
+shape = "import:requires"
+status = "gap"
+issue = 10722
+expect = ["MAIN.rexx -> util.rex"]
+observed = []
+[case.files]
+"MAIN.rexx" = '''
+say 'x'
+::requires 'util.rex'
+'''
+"util.rex" = '''
+/* REXX */
+say 'util'
+'''
+
+[[case]]
+id = "IMP-REXX-003"
+kind = "import"
+title = "%INCLUDE written in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+say '/*%INCLUDE UTIL */'
+'''
+"UTIL.rexx" = '''
+/* REXX */
+say 'util'
+'''
+
+[[case]]
+id = "IMP-REXX-004"
+kind = "import"
+title = "::REQUIRES inside a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+/*
+::requires 'util.rex'
+*/
+'''
+"util.rex" = '''
+/* REXX */
+say 'util'
+'''
+
+[[case]]
+id = "IMP-REXX-005"
+kind = "import"
+title = "a variable named like a member is no include"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"MAIN.rexx" = '''
+/* REXX */
+util = 1
+say util
+'''
+"UTIL.rexx" = '''
+/* REXX */
+say 'util'
+'''

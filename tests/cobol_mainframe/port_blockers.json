@@ -1988,7 +1988,7 @@
       "fixed_by": "#10521",
       "refused_by_name": false,
       "new_class": false,
-      "summary": "The DUSRSECJ job could not be a job case: the harness ran no IEFBR14 or IEBGENER step, and both IDCAMS implementations refused DEFINE CLUSTER with REUSE or a cluster-level CISZ. Fix: leading utility steps carry sequential datasets by DSN into the IDCAMS steps, and the two parameters are accepted (an alternate index over a REUSE cluster stays refused)."
+      "summary": "The DUSRSECJ job could not be a job case: the harness ran no IEFBR14 or IEBGENER step, and both IDCAMS implementations refused DEFINE CLUSTER with REUSE or a cluster-level CISZ. Fix: leading utility steps carry sequential datasets by DSN into the IDCAMS steps, and the two parameters are accepted (an alternate index over a REUSE cluster stays refused). Later slice of the same issue: the harness also refused every IMS step, so CBPAUP0J, LOADPADB, UNLDGSAM and UNLDPADB had no job case (fixed: an IMS step is accepted alone as its JCL job's own step). Still open: TRANEXTR (IBM DSNTIAUL under IKJEFT01) and DBPAUTP0 (IBM DFSURGU0 HD unload) run IBM programs the harness does not model."
     },
     {
       "id": "P132",

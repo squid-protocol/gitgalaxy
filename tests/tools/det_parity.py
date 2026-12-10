@@ -10,7 +10,9 @@ fixed overhead plus a slope (Theil-Sen fits below), so a port is compared with w
 
 A ratio outside BANDS (wider than any proven port reached) is a warning: a translation that dropped or duplicated
 paragraphs, or expanded a construct far more than usual, is worth a look before GnuCOBOL and Db2 spend their time.
-The fit is the 2026-10-02 estate's; refit (docs/language_status/det_port_design.md) when the emitter's shape moves
+The fit above is the 2026-10-02 estate's; MODEL below is the 2026-12-10 refit over the 128 programs of every reachable
+corpus (Theil-Sen, after the PERFORM machinery moved into cobolrt's DetProgram: the overhead fell 8 branches and 2
+methods a port). Refit (docs/language_status/det_port_design.md) when the emitter's shape moves
 or the scanner's counting does (branches refit after Java stopped counting `?`/`:` inside literals and a ternary twice).
 """
 
@@ -23,8 +25,8 @@ from typing import Any
 
 # kind -> metric -> (overhead, slope)
 MODEL = {
-    "batch": {"methods": (11.4, 1.12), "branches": (12.6, 1.30)},
-    "cics": {"methods": (20.8, 1.13), "branches": (51.8, 2.33)},
+    "batch": {"methods": (8.5, 1.0), "branches": (14.6, 1.2)},
+    "cics": {"methods": (17.5, 1.27), "branches": (44.2, 2.91)},
 }
 # metric -> (low, high): port / prediction outside this band warns
 BANDS = {"methods": (0.6, 1.6), "branches": (0.5, 2.5)}

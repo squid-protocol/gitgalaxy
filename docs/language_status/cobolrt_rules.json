@@ -117,6 +117,7 @@
    "title": "statements and data movement",
    "files": [
     "Cobol.java",
+    "DetProgram.java",
     "MoveSpec.java",
     "CompareSpec.java",
     "ArithSpec.java",
@@ -127,6 +128,10 @@
    "done": true,
    "about": "MOVE, arithmetic stores and intermediates, comparisons, class tests, DISPLAY, STRING / UNSTRING / INSPECT, the LINK COMMAREA.",
    "plumbing": [
+    "paragraphCount",
+    "run",
+    "perform",
+    "resetPerform",
     "cmpSlices",
     "decimalComma",
     "group",

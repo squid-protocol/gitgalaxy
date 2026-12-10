@@ -771,6 +771,7 @@
       "cobol/cics-banking-sample-application-cbsa/BNK1CAC.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/CREACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/CREACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -784,12 +785,14 @@
       "cobol/cics-banking-sample-application-cbsa/BNK1CCS.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/CRECUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/CRECUST.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
       "cobol/cics-banking-sample-application-cbsa/BNK1CRA.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/DBCRFUN.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DBCRFUN.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -797,6 +800,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/INQACC.cpy"
@@ -806,6 +811,9 @@
         "call:cobol/cics-banking-sample-application-cbsa/DELCUS.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/UPDCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DELCUS.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/UPDCUST.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
@@ -816,6 +824,7 @@
       "cobol/cics-banking-sample-application-cbsa/BNK1TFN.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/XFRFUN.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/XFRFUN.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -823,6 +832,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/UPDACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/UPDACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -860,6 +871,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCDB2.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCOUNT.cpy",
@@ -912,6 +925,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCOUNT.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/CUSTOMER.cpy",
@@ -942,6 +957,7 @@
       "cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCDB2.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCOUNT.cpy",
@@ -990,28 +1006,33 @@
         "call:cobol/cics-genapp/lgacdb02.cbl",
         "call:cobol/cics-genapp/lgacvs01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
       ],
       "cobol/cics-genapp/lgacdb02.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
       ],
       "cobol/cics-genapp/lgacus01.cbl": [
         "call:cobol/cics-genapp/lgacdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy"
       ],
       "cobol/cics-genapp/lgacvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgapdb01.cbl": [
         "call:cobol/cics-genapp/lgapvs01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -1019,10 +1040,12 @@
       "cobol/cics-genapp/lgapol01.cbl": [
         "call:cobol/cics-genapp/lgapdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgapvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgastat1.cbl": [
@@ -1031,20 +1054,24 @@
       "cobol/cics-genapp/lgdpdb01.cbl": [
         "call:cobol/cics-genapp/lgdpvs01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
       ],
       "cobol/cics-genapp/lgdpol01.cbl": [
         "call:cobol/cics-genapp/lgdpdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgdpvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgicdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -1052,11 +1079,13 @@
       "cobol/cics-genapp/lgicus01.cbl": [
         "call:cobol/cics-genapp/lgicdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy"
       ],
       "cobol/cics-genapp/lgipdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -1064,6 +1093,7 @@
       "cobol/cics-genapp/lgipol01.cbl": [
         "call:cobol/cics-genapp/lgipdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy"
       ],
@@ -1071,6 +1101,9 @@
         "call:cobol/cics-genapp/lgacus01.cbl",
         "call:cobol/cics-genapp/lgicus01.cbl",
         "call:cobol/cics-genapp/lgucus01.cbl",
+        "fcall:cobol/cics-genapp/lgacus01.cbl",
+        "fcall:cobol/cics-genapp/lgicus01.cbl",
+        "fcall:cobol/cics-genapp/lgucus01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp1.cbl": [
@@ -1078,6 +1111,10 @@
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
         "call:cobol/cics-genapp/lgupol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgupol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp2.cbl": [
@@ -1085,6 +1122,10 @@
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
         "call:cobol/cics-genapp/lgupol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgupol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp3.cbl": [
@@ -1092,17 +1133,25 @@
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
         "call:cobol/cics-genapp/lgupol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgupol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp4.cbl": [
         "call:cobol/cics-genapp/lgapol01.cbl",
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgucdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgucvs01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -1110,15 +1159,18 @@
       "cobol/cics-genapp/lgucus01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgucdb01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgucvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgupdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgupvs01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -1126,10 +1178,12 @@
       "cobol/cics-genapp/lgupol01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgupdb01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgupvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ]
     },

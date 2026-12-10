@@ -86,37 +86,42 @@ SQL_ROUTINE_LANGUAGES = ("db2_sql", "postgresql")
 # `CALL`/`LINK`/`XCTL` are COBOL-side invocations; `EXEC PGM` is JCL's.
 _EXEC_VERBS = ("EXEC PGM",)
 
+# #10724: the CICS program transfers, with the `fcall_data` kind each one is. No
+# `calls_out` carries them (EXEC blocks are masked there), so `unit_call_sites`
+# draws their unit-level row. LINK returns; XCTL does not.
+_UNIT_ROW_KINDS = {"LINK": "call", "XCTL": "transfer"}
+
+
+def _declared_programs(f: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
+    """The programs this file declares: (NAME, "class" / "function", the declaring unit).
+
+    #3815: names are NFC and upper-cased, as the stored paths are, so a name spelled
+    decomposed in the source (or on a macOS-exported file name) meets the composed one."""
+    lang = str(f.get("lang_id", "")).lower()
+    if lang in MEMBER_NAMED_PROGRAM_LANGUAGES:
+        functions = f.get("functions", []) or []
+        if not functions:  # a member with no procedure is %INCLUDE text, not a program
+            return []
+        # The outermost procedure opens first (`functions` is ordered by size).
+        outer = min(functions, key=lambda fn: int(fn.get("start_line") or 0))
+        names = {nfc(Path(f.get("path", "")).stem.upper()), nfc(str(outer.get("name", "")).strip().upper())}
+        return [(n, "function", outer) for n in sorted(names) if n]
+    if lang in UNIT_DECLARED_PROGRAM_LANGUAGES:
+        kind, key = "function", "functions"
+    elif lang in PROGRAM_DECLARING_LANGUAGES:
+        kind, key = "class", "classes"
+    else:
+        return []
+    named = ((str(u.get("name", "")).strip().upper(), u) for u in f.get(key, []) or [])
+    return [(nfc(name), kind, u) for name, u in named if name]
+
 
 def _program_index(parsed_files: list[dict[str, Any]]) -> dict[str, list[str]]:
-    """PROGRAM-ID (upper-cased, NFC) -> the paths declaring it, in scan order.
-
-    #3815: keyed in NFC, as the stored paths are, so a name spelled decomposed in the
-    source (or on a macOS-exported file name) meets the one spelled composed."""
+    """PROGRAM-ID (upper-cased, NFC) -> the paths declaring it, in scan order."""
     index: dict[str, list[str]] = {}
     for f in parsed_files:
-        lang = str(f.get("lang_id", "")).lower()
-        if lang in MEMBER_NAMED_PROGRAM_LANGUAGES:
-            functions = f.get("functions", []) or []
-            if functions:  # a member with no procedure is %INCLUDE text, not a program
-                path = f.get("path", "")
-                # The outermost procedure opens first (`functions` is ordered by size).
-                outer = min(functions, key=lambda fn: int(fn.get("start_line") or 0))
-                names = {nfc(Path(path).stem.upper()), nfc(str(outer.get("name", "")).strip().upper())}
-                for name in sorted(n for n in names if n):
-                    index.setdefault(name, []).append(path)
-            continue
-        if lang in UNIT_DECLARED_PROGRAM_LANGUAGES:
-            for fn in f.get("functions", []) or []:
-                name = str(fn.get("name", "")).strip().upper()
-                if name:
-                    index.setdefault(nfc(name), []).append(f.get("path", ""))
-            continue
-        if lang not in PROGRAM_DECLARING_LANGUAGES:
-            continue
-        for cls in f.get("classes", []) or []:
-            name = str(cls.get("name", "")).strip().upper()
-            if name:
-                index.setdefault(nfc(name), []).append(f.get("path", ""))
+        for name, _kind, _unit in _declared_programs(f):
+            index.setdefault(name, []).append(f.get("path", ""))
     return index
 
 
@@ -264,6 +269,92 @@ def resolve_invocations(
 
     ordered = sorted(edges.values(), key=lambda e: (e["src"], e["dst"], e["edge_kind"]))
     return sites, ordered
+
+
+def _enclosing_unit(f: dict[str, Any], line: int) -> dict[str, Any] | None:
+    """The innermost function (paragraph, procedure, CSECT) of `f` holding `line`."""
+    holding = []
+    for fn in f.get("functions", []) or []:
+        start = int(fn.get("start_line") or 0)
+        end = int(fn.get("end_line") or 0) or start + int(fn.get("loc") or 0) - 1
+        if start <= line <= end:
+            holding.append(fn)
+    return max(holding, key=lambda fn: int(fn.get("start_line") or 0), default=None)
+
+
+def unit_call_sites(
+    parsed_files: list[dict[str, Any]],
+    sites: list[dict[str, Any]],
+    fcall_sites: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """#10724: the unit-level rows for literal CICS LINK / XCTL sites, shaped like `resolve_calls` sites.
+
+    `sites` is `resolve_invocations`' list and `fcall_sites` the rows the call resolver
+    already made: a unit that also reaches the program by CALL keeps that one row. Only a
+    LITERAL operand: a variable one, even with a VALUE clause, would need data flow."""
+    by_path = {f.get("path", ""): f for f in parsed_files}
+    declared: dict[tuple[str, str], tuple[str, dict[str, Any]]] = {}
+    paths: dict[str, set[str]] = {}
+    for f in parsed_files:
+        for name, dst_kind, unit in _declared_programs(f):
+            declared.setdefault((f.get("path", ""), name), (dst_kind, unit))
+            paths.setdefault(name, set()).add(f.get("path", ""))
+
+    def key(path: str, name: str, line: int, callee: str) -> tuple[str, str, int, str]:
+        return path, name, line, nfc(callee.upper())
+
+    seen = {key(s["src_path"], s["src_name"], s["src_line"], str(s["callee"])) for s in fcall_sites}
+    # `call` first: a unit that both LINKs and XCTLs one program keeps the `call` row.
+    wanted = sorted(
+        (
+            s
+            for s in sites
+            if s.get("verb") in _UNIT_ROW_KINDS and s.get("form") == "literal" and s.get("resolved_path")
+        ),
+        key=lambda s: _UNIT_ROW_KINDS[s["verb"]] != "call",
+    )
+    rows: list[dict[str, Any]] = []
+    for site in wanted:
+        src_path, dst_path, callee = site["src_path"], site["resolved_path"], str(site["target"])
+        caller = _enclosing_unit(by_path[src_path], int(site.get("line") or 0))
+        if caller is None:
+            continue
+        src_name, src_line = str(caller.get("name") or ""), int(caller.get("start_line") or 0)
+        row_key = key(src_path, src_name, src_line, callee)
+        if row_key in seen:
+            continue
+        seen.add(row_key)
+        name = nfc(callee.upper())
+        dst_kind, dst = declared[(dst_path, name)]
+        # As `_pick_program`: one declarer is `unique`, a member named for the target
+        # is evidence, and any other pick among several is a guess.
+        if len(paths[name]) == 1:
+            step, resolution = "unique", "unique"
+        elif nfc(Path(dst_path).stem.upper()) == name:
+            step, resolution = "proximate", "unique"
+        else:
+            step, resolution = "nearest", "ambiguous"
+        rows.append(
+            {
+                "src_path": src_path,
+                "src_name": src_name,
+                "src_line": src_line,
+                "src_synthetic": bool(caller.get("is_synthetic_slice")),
+                "callee": callee,
+                "kind": _UNIT_ROW_KINDS[site["verb"]],
+                "qualifier": "",
+                "step": step,
+                "resolution": resolution,
+                "candidates": len(paths[name]),
+                "dst_path": dst_path,
+                "dst_name": str(dst.get("name") or ""),
+                "dst_line": int(dst.get("start_line") or 0),
+                "dst_kind": dst_kind,
+                "dst_class_path": None,
+                "dst_class_name": None,
+            }
+        )
+    return rows
 
 
 def resolve_transactions(parsed_files: list[dict[str, Any]]) -> list[dict[str, Any]]:

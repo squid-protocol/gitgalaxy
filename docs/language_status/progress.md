@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `704dfce75` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `929158cf0` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -48,7 +48,7 @@ wired at S1 (owner ruling 2026-12-07). Source: S0: the estate's JCL jobs (estate
 
 | Estate | Jobs | Build | Unclassified | Operating (S bar total) | S0 | S1 (wired) | S1 detail, all jobs (no hole / flow) | S2 (chain) | S3 | S4 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aws-mainframe-modernization-carddemo` | 55 | 13 | 5 | 37 | 3 | 3 | 42/55 no hole, 55/55 flow | 31 | not measured | not measured |
+| `aws-mainframe-modernization-carddemo` | 55 | 13 | 5 | 37 | 2 | 4 | 43/55 no hole, 55/55 flow | 31 | not measured | not measured |
 | `cics-async-api-credit-card-application-example` | 0 | 0 | 0 | 0 | 0 | 0 | 0/0 no hole, 0/0 flow | 0 | not measured | not measured |
 | `cics-banking-sample-application-cbsa` | 46 | 39 | 5 | 2 | 2 | 0 | 0/46 no hole, 41/46 flow | 0 | not measured | not measured |
 | `cics-genapp` | 29 | 20 | 7 | 2 | 2 | 0 | 0/29 no hole, 29/29 flow | 0 | not measured | not measured |
@@ -155,7 +155,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-10T21:37:44Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-10T22:34:50Z.
 
 - `scope:core`: 12 open, 280 closed.
 - Milestone 28: 0 open, 51 closed.
@@ -166,7 +166,7 @@ Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-
 
 Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and each one is a new entry.
 
-- `scope:frontier`: 3 found in the last 7 days, 236 in total (75 open, 161 closed).
+- `scope:frontier`: 2 found in the last 7 days, 236 in total (75 open, 161 closed).
 - Milestone 30 (Gap Atlas): 38 issues.
 - `scope:sweep`: 2 open, 118 closed.
 - `scope:infra`: 45 open, 567 closed.

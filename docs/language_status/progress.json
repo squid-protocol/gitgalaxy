@@ -1,5 +1,5 @@
 {
- "commit": "704dfce75",
+ "commit": "929158cf0",
  "components": {
   "capabilities": {
    "groups": [
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T21:37:44Z",
+  "as_of": "2026-12-10T22:34:50Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1153,7 +1153,7 @@
   "eta": "84 days",
   "frontier": {
    "closed": 161,
-   "found_last_window": 3,
+   "found_last_window": 2,
    "open": 75,
    "total": 236
   },
@@ -1661,8 +1661,8 @@
      ],
      "jobs": 55,
      "levels": {
-      "S0": 3,
-      "S1": 3,
+      "S0": 2,
+      "S1": 4,
       "S2": 31,
       "S3": null,
       "S4": null
@@ -1675,23 +1675,22 @@
      "of": 37,
      "s1_counts": {
       "flow": {
-       "answered": 9,
-       "modelled_no_tests": 46
+       "answered": 11,
+       "modelled_no_tests": 44
       },
       "flow_matches": 55,
       "holes_by_kind": {
        "build": 6,
-       "db2-sql": 1,
        "ftp": 1,
        "ims-utility": 1,
        "runner": 2,
        "utility": 2
       },
       "jobs": 55,
-      "no_hole": 42,
+      "no_hole": 43,
       "not_measured": 0,
       "tested": 55,
-      "wired_both": 42
+      "wired_both": 43
      },
      "s2_without_s1": [],
      "unprovable": {
@@ -1746,6 +1745,7 @@
       "TCATBALF",
       "TRANBKP",
       "TRANCATG",
+      "TRANEXTR",
       "TRANFILE",
       "TRANIDX",
       "TRANREPT",

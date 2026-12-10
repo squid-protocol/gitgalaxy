@@ -1,10 +1,10 @@
-"""Graph-shape extractors for JCL, REXX and PL/I (#10722, #10127), read without a tree-sitter grammar.
+"""Graph-shape extractors for JCL, REXX, PL/I and HLASM (#10722, #10127), read without a tree-sitter grammar.
 
 The shape miner (graph_shape_miner.py) reads every other language through a grammar; the language pack has none for
-JCL, REXX or PL/I. So these extractors are lexical, written from IBM's documented syntax (z/OS MVS JCL Reference; z/OS
-TSO/E REXX Reference; Enterprise PL/I for z/OS Language Reference), and import no engine code: a shape count must never
-come from the reader it is used to judge. COBOL's extractor is cobol_shapes in graph_shape_miner.py; HLASM (#10722
-phase 2) belongs here.
+JCL, REXX, PL/I or HLASM. So these extractors are lexical, written from IBM's documented syntax (z/OS MVS JCL Reference;
+z/OS TSO/E REXX Reference; Enterprise PL/I for z/OS Language Reference; HLASM Language Reference; z/OS MVS Assembler
+Services Reference), and import no engine code: a shape count must never come from the reader it is used to judge.
+COBOL's extractor is cobol_shapes in graph_shape_miner.py.
 
     call:exec-pgm      EXEC PGM=name; +symbolic (PGM=&SYM) +backref (PGM=*.step.dd) +in-proc
     call:exec-proc     EXEC name / EXEC PROC=name; +in-proc
@@ -46,6 +46,24 @@ subscript. Declarations are read for the whole file: block scoping is not modell
     import:sql-include   EXEC SQL INCLUDE; +system (SQLCA, SQLDA)
     import:panvalet      ++INCLUDE
     import:librarian     -INC in column 1
+
+HLASM (a file with x86 or GNU assembler lines gets no key: `.asm` is shared):
+
+    call:call            the CALL macro; +register (CALL (15)) +symbolic (&name)
+    call:link            LINK, LINKX; +ep +eploc +de, with +register or +symbolic for the entry point's operand
+    call:xctl            XCTL, XCTLX; the same features
+    call:load            LOAD; the same features
+    call:attach          ATTACH, ATTACHX; the same features
+    call:vcon            a V-type address constant: =V(name) in an instruction, +dc in a DC
+    call:branch-link     BAL BAS BASSM BRAS BRASL JAS JASL; +register (the target is a register's content)
+    call:cics-link       EXEC CICS LINK PROGRAM(..); +literal +identifier
+    call:cics-xctl       EXEC CICS XCTL PROGRAM(..); +literal +identifier
+    call:cics-load       EXEC CICS LOAD PROGRAM(..); +literal +identifier
+    call:cics-start      EXEC CICS START TRANSID(..); +literal +identifier
+    call:macro           an operation that is no machine or assembler instruction; +inline (the file holds its
+                         prototype) +system (IBM supplies it)
+    import:copy          COPY member; +symbolic
+    import:sql-include   EXEC SQL INCLUDE; +system (SQLCA, SQLDA)
 
 A shape key is structure only, never a name. Families name what the edge is, for the coverage pages.
 """
@@ -748,3 +766,246 @@ def pli_shapes(source: bytes) -> list[_Shape]:
     for statement in reader.statements:
         reader.statement(statement)
     return sorted(includes + reader.shapes, key=lambda x: x.line)
+
+
+# ------------------------------------------------------------------------------------------------ HLASM
+
+HLASM_SUFFIXES = (".asm", ".hlasm", ".mac", ".psb", ".dbd", ".ASM", ".HLASM", ".MAC", ".PSB", ".DBD")
+
+# HLASM Language Reference, assembler and conditional assembly instructions
+_ASM_DIRECTIVES = frozenset(
+    "ACONTROL ADATA AEJECT ACTR AGO AGOB AIF AIFB AINSERT ALIAS AMODE ANOP AREAD ASPACE CATTR CCW CCW0 CCW1 CEJECT "
+    "CNOP COM COPY CSECT CXD DC DROP DS DSECT DXD EJECT END ENTRY EQU EXEC EXITCTL EXTRN GBLA GBLB GBLC ICTL ISEQ "
+    "LCLA LCLB LCLC LOCTR LTORG MACRO MEND MEXIT MNOTE OPSYN ORG POP PRINT PUNCH PUSH REPRO RMODE RSECT SETA SETAF "
+    "SETB SETC SETCF SPACE START TITLE USING WXTRN XATTR".split()
+)
+# z/Architecture Principles of Operation, mnemonics (the groups an application program writes)
+_ASM_MACHINE = frozenset(
+    "A AD ADR AE AER AFI AG AGF AGFI AGFR AGHI AGHIK AGR AGRK AH AHI AHIK AHY AL ALC ALCG ALCGR ALCR ALFI ALG ALGF "
+    "ALGFR ALGR ALGRK ALR ALRK ALY AP AR ARK AU AUR AW AWR AY AXR "
+    "BAKR BAL BALR BAS BASR BASSM BC BCR BCT BCTG BCTGR BCTR BIC BRAS BRASL BRC BRCL BRCT BRCTG BRXH BRXLE BSM BXH "
+    "BXLE "
+    "C CD CDR CDS CDSG CDSY CE CER CFI CG CGF CGFI CGFR CGHI CGR CGRJ CGIJ CH CHI CHSI CHY CIJ CIB CL CLC CLCL CLCLE "
+    "CLCLU CLFI CLG CLGF CLGFR CLGR CLGRJ CLGIJ CLHHSI CLI CLIJ CLIY CLM CLMH CLMY CLR CLRJ CLRL CLST CLY CP CR CRJ "
+    "CRL CS CSG CSY CU12 CU14 CU21 CU24 CU41 CU42 CUSE CUTFU CUUTF CVB CVBG CVBY CVD CVDG CVDY CY "
+    "D DD DDR DE DER DL DLG DLGR DLR DP DR DSG DSGF DSGFR DSGR "
+    "EAR ED EDMK EPSW EX EXRL HDR HER "
+    "IC ICM ICMH ICMY ICY IIHF IIHH IIHL IILF IILH IILL IPM "
+    "L LA LAA LAAG LAE LAEY LAM LAMY LAN LAO LARL LAX LAY LB LBR LCDR LCER LCGFR LCGR LCR LD LDE LDGR LDR LDY LE LER "
+    "LEY LFH LG LGB LGBR LGDR LGF LGFI LGFR LGFRL LGH LGHI LGHR LGR LGRL LH LHI LHR LHRL LHY LLC LLCR LLGC LLGCR LLGF "
+    "LLGFR LLGH LLGHR LLGT LLGTR LLH LLHR LLIHF LLIHH LLIHL LLILF LLILH LLILL LM LMG LMH LMY LNDR LNER LNGFR LNGR LNR "
+    "LOC LOCG LOCGR LOCR LPDR LPER LPGFR LPGR LPQ LPR LPSW LPSWE LR LRL LRV LRVG LRVGR LRVH LRVR LT LTDR LTER LTG "
+    "LTGF LTGFR LTGR LTR LXR LY LZDR LZER "
+    "M MD MDR ME MER MFY MH MHI MHY ML MLG MLGR MLR MP MR MS MSC MSFI MSG MSGC MSGF MSGFI MSGFR MSGR MSR MSY MVC MVCIN "
+    "MVCK MVCL MVCLE MVCLU MVCOS MVCP MVCS MVHHI MVHI MVGHI MVI MVIY MVN MVO MVST MVZ MXBR MY "
+    "N NC NG NGR NGRK NI NIHF NIHH NIHL NILF NILH NILL NIY NR NRK NY "
+    "O OC OG OGR OGRK OI OIHF OIHH OIHL OILF OILH OILL OIY OR ORK OY "
+    "PACK PC PFD PKA PKU PLO PPA PR PT "
+    "RISBG RISBGN RISBHG RISBLG RLL RLLG RNSBG ROSBG RXSBG "
+    "S SAC SACF SAM24 SAM31 SAM64 SAR SD SDR SE SER SG SGF SGFR SGR SGRK SH SHY SL SLA SLAG SLAK SLB SLBG SLBGR SLBR "
+    "SLDA SLDL SLFI SLG SLGF SLGFR SLGR SLGRK SLL SLLG SLLK SLR SLRK SLY SP SPM SQDR SR SRA SRAG SRAK SRDA SRDL SRK "
+    "SRL SRLG SRLK SRNM SRP SRST SRSTU ST STAM STAMY STC STCK STCKE STCKF STCM STCMH STCMY STCY STD STDY STE STEY STFH "
+    "STFL STFLE STG STGRL STH STHRL STHY STM STMG STMH STMY STNSM STOC STOCG STOSM STPQ STRL STRV STRVG STRVH STSI STY "
+    "SU SUR SVC SW SWR SXR SY "
+    "TAM TM TMH TMHH TMHL TML TMLH TMLL TMY TP TR TRE TROO TROT TRT TRTE TRTO TRTR TRTRE TRTT TS "
+    "UNPK UNPKA UNPKU UPT X XC XG XGR XGRK XI XIHF XILF XIY XR XRK XY ZAP "
+    "ADBR AEBR AXBR CDBR CEBR CXBR CDFBR CDGBR CEFBR CEGBR CFDBR CFEBR CGDBR CGEBR DDBR DEBR LDEBR LEDBR LTDBR LTEBR "
+    "MDB MDBR MEEBR SDB SDBR SEBR SQDBR SQEBR ADB AEB CDB CEB DDB DEB SEB "
+    "ADTR AXTR CDTR CXTR CDGTR CGDTR DDTR MDTR SDTR LTDTR".split()
+)
+# extended mnemonics: a branch or jump on a condition (HLASM Language Reference, "Extended branch mnemonics")
+_ASM_CONDITIONS = ("", "H", "L", "E", "NH", "NL", "NE", "O", "NO", "P", "M", "Z", "NP", "NM", "NZ")
+_ASM_BRANCHES = frozenset(
+    f"{head}{condition}{tail}"
+    for head, tail in (("B", ""), ("B", "R"), ("J", ""), ("BR", ""), ("JL", ""), ("BI", ""))
+    for condition in _ASM_CONDITIONS
+) | frozenset("NOP NOPR JNOP JC JCT JCTG JXH JXLE".split())
+# macros IBM supplies: z/OS services and data management, IMS generation, and the products' name prefixes
+_ASM_IBM_MACROS = frozenset(
+    "ABEND ACB BLDL CHAP CHECK CLOSE CVT DCB DCBD DELETE DEQ DETACH DYNALLOC ENDREQ ENQ ERASE ESPIE ESTAE ESTAEX "
+    "EXLST EXTRACT FIND FREEMAIN GENCB GET GETMAIN IDENTIFY MODCB MODESET NOTE OPEN POINT POST PUT READ RETURN RPL "
+    "SAVE SETRP SHOWCB SNAP SPIE STAE STCKCONV STIMER STORAGE STOW TESTCB TIME TTIMER WAIT WRITE WTL WTO WTOR YREGS "
+    "DATASET DBD DBDGEN FIELD FINISH LCHILD PCB PSBGEN SEGM SENFLD SENSEG XDFLD".split()
+)
+_ASM_IBM_PREFIXES = ("DFH", "DFS", "DSN", "IEA", "IEF", "IEZ", "IGG", "IHA", "IKJ", "ISG", "IXC")
+_ASM_BRANCH_LINK = frozenset("BAL BAS BRAS BRASL JAS JASL".split())
+_ASM_BRANCH_LINK_RR = frozenset("BALR BASR BASSM".split())
+_ASM_SERVICES = {"LINK": "link", "LINKX": "link", "XCTL": "xctl", "XCTLX": "xctl", "LOAD": "load"}
+_ASM_SERVICES.update({"ATTACH": "attach", "ATTACHX": "attach"})
+# a line only an x86 or GNU assembler writes: a `;` comment, or its section and symbol directives
+_ASM_FOREIGN = re.compile(
+    r"^[ \t]*(?:;|section[ \t]+\.|global[ \t]+[\w.]+[ \t]*$|\.(?:globl|global|text|section)\b)", re.M | re.I
+)
+_ASM_VCON = re.compile(r"=[0-9]{0,4}V(?:L[0-9])?\(([^()]*)\)", re.I)
+_ASM_DC_VCON = re.compile(r"(?:^|,)[0-9]{0,4}V(?:L[0-9])?\(([^()]*)\)", re.I)
+_ASM_QUOTED = re.compile(r"'(?:[^']|'')*'")
+# an attribute reference (L'FIELD, T'&P): the apostrophe opens no string
+_ASM_ATTRIBUTE = re.compile(r"(?<![\w@#$&])[LKNISDOT]'(?=[A-Za-z@#$&_*=])", re.I)
+_ASM_CICS = re.compile(r"CICS[ \t]+(LINK|XCTL|LOAD|START)\b(.*)", re.I)
+_ASM_SQL = re.compile(r"SQL[ \t]+INCLUDE[ \t]+([\w@#$]+)", re.I)
+# an operation is an ordinary symbol; anything else is a line that lost its continuation mark
+_ASM_SYMBOL = re.compile(r"[A-Z@#$_][\w@#$]*\Z", re.I)
+
+
+class _AsmStatement(NamedTuple):
+    op: str
+    operands: str  # without the remarks
+    text: str  # everything after the operation: EXEC reads words, so it has no remarks
+    line: int
+
+
+def _asm_quote(text: str, i: int) -> bool:
+    """Whether the apostrophe at `i` opens or closes a string (it is not an attribute reference's)."""
+    return not (i and _ASM_ATTRIBUTE.match(text, i - 1))
+
+
+def _asm_operands(segments: list[str]) -> str:
+    """The operand field of a statement: it ends at the first blank outside quotes, unless a comma stands before the
+    blank and a continuation line follows (the alternate continuation format)."""
+    out: list[str] = []
+    quoted = False
+    for index, segment in enumerate(segments):
+        text = segment if quoted else segment.lstrip()
+        ended = False
+        for i, char in enumerate(text):
+            if char == "'" and (quoted or _asm_quote(text, i)):
+                quoted = not quoted
+            elif char.isspace() and not quoted:
+                ended = True
+                break
+            out.append(char)
+        if index and not text:
+            break
+        if ended and not (out and out[-1] == ","):
+            break
+    return "".join(out)
+
+
+def _asm_statements(text: str) -> list[_AsmStatement]:
+    """The statements: column 1 `*` or `.*` is a comment, a non-blank column 72 continues the statement at column 16,
+    columns 73 and on are the sequence field."""
+    lines = [line.expandtabs() for line in text.splitlines()]
+    statements: list[_AsmStatement] = []
+    i = 0
+    while i < len(lines):
+        first, number = lines[i], i + 1
+        segments = [first[:71].rstrip()]
+        while lines[i][71:72].strip() and i + 1 < len(lines):
+            i += 1
+            segments.append(lines[i][15:71].rstrip())
+        i += 1
+        if first.startswith(("*", ".*")):
+            continue
+        words = segments[0].split()
+        if not segments[0][:1].isspace():
+            words = words[1:]  # the name field
+        if not words:
+            continue
+        after_name = segments[0] if segments[0][:1].isspace() else segments[0].split(None, 1)[1]
+        parts = after_name.split(None, 1)
+        tail = [parts[1] if len(parts) > 1 else "", *segments[1:]]
+        # a statement whose operands start on the continuation line has none on the first
+        operands = _asm_operands(tail if tail[0] else tail[1:])
+        statements.append(_AsmStatement(parts[0].upper(), operands, " ".join(t.strip() for t in tail).strip(), number))
+    return statements
+
+
+def _asm_split(operands: str) -> list[str]:
+    """The operands, cut at the commas outside every parenthesis and quoted string."""
+    items: list[str] = []
+    depth, start, quoted = 0, 0, False
+    for i, char in enumerate(operands):
+        if char == "'" and (quoted or _asm_quote(operands, i)):
+            quoted = not quoted
+        elif not quoted and char in "()":
+            depth += 1 if char == "(" else -1
+        elif not quoted and char == "," and depth == 0:
+            items.append(operands[start:i])
+            start = i + 1
+    items.append(operands[start:])
+    return items
+
+
+def _asm_form(operand: str) -> set[str]:
+    """What an entry-point operand holds when it is no name: a register's content or a variable symbol."""
+    if operand.startswith("("):
+        return {"register"}
+    return {"symbolic"} if "&" in operand else set()
+
+
+def _asm_exec(statement: _AsmStatement) -> list[_Shape]:
+    include = _ASM_SQL.match(statement.text)
+    if include:
+        features = {"system"} if include.group(1).upper() in ("SQLCA", "SQLDA") else set()
+        return [_Shape(_key("import", "sql-include", features), "include", statement.line)]
+    command = _ASM_CICS.match(statement.text)
+    if not command:
+        return []
+    verb = command.group(1).lower()
+    option = "TRANSID" if verb == "start" else "PROGRAM"
+    target = re.search(rf"\b{option}[ \t]*\([ \t]*(['\w@#$&])", command.group(2), re.I)
+    if not target:
+        return []
+    features = {"literal" if target.group(1) == "'" else "identifier"}
+    return [_Shape(_key("call", f"cics-{verb}", features), "cics", statement.line)]
+
+
+def _asm_vcons(statement: _AsmStatement) -> list[_Shape]:
+    if statement.op == "DC":  # the constant is the operand itself
+        pattern, scanned, features = _ASM_DC_VCON, statement.operands, {"dc"}
+    else:  # a literal in an instruction's operand
+        pattern, scanned, features = _ASM_VCON, _ASM_QUOTED.sub("''", statement.operands), set()
+    names = [name for found in pattern.finditer(scanned) for name in found.group(1).split(",") if name.strip()]
+    return [_Shape(_key("call", "vcon", features), "vcon", statement.line) for _name in names]
+
+
+def _asm_shapes_of(statement: _AsmStatement, inline: set[str]) -> list[_Shape]:
+    op, operands, line = statement.op, statement.operands, statement.line
+    if op == "EXEC":
+        return _asm_exec(statement)
+    if op == "COPY":
+        features = {"symbolic"} if "&" in operands else set()
+        return [_Shape(_key("import", "copy", features), "include", line)] if operands else []
+    shapes = _asm_vcons(statement)
+    if op in _ASM_DIRECTIVES or not _ASM_SYMBOL.match(op):
+        return shapes
+    items = _asm_split(operands)
+    if op in _ASM_BRANCH_LINK:
+        if len(items) > 1:
+            features = {"register"} if "(" in items[1] else set()
+            shapes.append(_Shape(_key("call", "branch-link", features), "branch", line))
+    elif op in _ASM_BRANCH_LINK_RR:
+        if len(items) > 1 and items[1].upper() not in ("0", "R0"):  # register 0: no branch is taken
+            shapes.append(_Shape(_key("call", "branch-link", {"register"}), "branch", line))
+    elif op in _ASM_MACHINE or op in _ASM_BRANCHES:
+        return shapes
+    elif op == "CALL":
+        if items[0]:
+            shapes.append(_Shape(_key("call", "call", _asm_form(items[0])), "program-call", line))
+    elif op in _ASM_SERVICES:
+        for item in items:
+            keyword, equals, value = item.partition("=")
+            if equals and keyword.upper() in ("EP", "EPLOC", "DE"):
+                features = {keyword.lower()} | (_asm_form(value) if keyword.upper() == "EP" else set())
+                shapes.append(_Shape(_key("call", _ASM_SERVICES[op], features), "program-call", line))
+    else:
+        if op in inline:
+            features = {"inline"}
+        else:
+            features = {"system"} if op in _ASM_IBM_MACROS or op.startswith(_ASM_IBM_PREFIXES) else set()
+        shapes.append(_Shape(_key("call", "macro", features), "macro", line))
+    return shapes
+
+
+def hlasm_shapes(source: bytes) -> list[_Shape]:
+    text = source.decode("utf-8", "replace")
+    if _ASM_FOREIGN.search(text):
+        return []
+    statements = _asm_statements(text)
+    prototypes = {i + 1 for i, s in enumerate(statements) if s.op == "MACRO"}
+    inline = {statements[i].op for i in prototypes if i < len(statements)}
+    shapes: list[_Shape] = []
+    for i, statement in enumerate(statements):
+        if i not in prototypes:
+            shapes.extend(_asm_shapes_of(statement, inline))
+    return shapes

@@ -81,6 +81,11 @@
           "program": "cbimport.cbl",
           "kind": "source_defect",
           "issue": "#5866"
+        },
+        "DBPAUTP0": {
+          "program": "DFSURGU0",
+          "kind": "unpublished_output",
+          "issue": "#10497"
         }
       }
     }

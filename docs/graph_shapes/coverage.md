@@ -52,7 +52,7 @@ statuses are read from the catalogs at render time.
 | [python](#python) | 108,806 | 336 | 158 | 97.2% | 0.0% | 0.0% | 2.8% | 256 | 84.4% | 0.0% | 0.0% | 15.6% |
 | [r](#r) | 438 | 13 | 22 | 0.0% | 0.0% | 80.4% | 19.6% | 15 | 55.4% | 0.0% | 3.6% | 41.1% |
 | [rexx](#rexx) | 121 | 13 | 13 | 56.7% | 18.4% | 24.9% | 0.0% | 2 | 0.0% | 0.0% | 100% | 0.0% |
-| [ruby](#ruby) | 21,761 | 29 | 999 | 74.8% | 3.1% | 0.0% | 22.0% | 113 | 90.3% | 0.0% | 0.0% | 9.5% |
+| [ruby](#ruby) | 21,761 | 29 | 999 | 77.7% | 0.2% | 0.0% | 22.0% | 113 | 90.3% | 0.0% | 0.0% | 9.5% |
 | [rust](#rust) | 63,495 | 58 | 132 | 80.4% | 0.0% | 0.2% | 19.4% | 57 | 64.0% | 0.0% | 1.9% | 34.1% |
 | [scala](#scala) | 859 | 9 | 87 | 67.2% | 0.0% | 0.6% | 32.2% | 5 | 100% | 0.0% | 0.0% | 0.0% |
 | [scheme](#scheme) | 530 | 12 | 12 | 41.7% | 22.3% | 20.1% | 15.8% | 20 | 93.7% | 0.0% | 0.0% | 6.3% |
@@ -965,8 +965,6 @@ Known gaps by uses:
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:local+no-parens` | 57,172 | 17 | Partly supported | CALL-RB-007, CALL-RB-112, CALL-RB-142, CALL-RB-152 |
-| `call:writer` | 11,375 | 11 | Partly supported | CALL-RB-032, CALL-RB-102, CALL-RB-103, CALL-RB-104, CALL-RB-105, CALL-RB-107, CALL-RB-113, CALL-RB-196 |
 | `call:new+no-parens` | 4,355 | 12 | Partly supported | CALL-RB-014, CALL-RB-043, CALL-RB-073, CALL-RB-074, CALL-RB-091, CALL-RB-092, CALL-RB-093, CALL-RB-094, CALL-RB-097, CALL-RB-098, CALL-RB-099, CALL-RB-141, CALL-RB-148, CALL-RB-156, CALL-RB-159, CALL-RB-160, CALL-RB-161, CALL-RB-162, CALL-RB-163, CALL-RB-164, CALL-RB-165 |
 | `call:new+no-parens+safe-nav` | 1 | 1 | Known gap | CALL-RB-101 |
 

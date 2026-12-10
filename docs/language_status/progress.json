@@ -1,5 +1,5 @@
 {
- "commit": "6f29eec56",
+ "commit": "704dfce75",
  "components": {
   "capabilities": {
    "groups": [
@@ -668,7 +668,7 @@
      "programs": 44,
      "raw_pct": 51.7,
      "ready": 0,
-     "sampled": 12366,
+     "sampled": 12369,
      "sampled_pct": 41.3,
      "survived": 5740,
      "unreachable": 210
@@ -681,11 +681,11 @@
      "equivalent": 751,
      "l5": 3,
      "measured": 10,
-     "mutants": 5656,
+     "mutants": 5521,
      "programs": 10,
      "raw_pct": 74.8,
      "ready": 0,
-     "sampled": 5656,
+     "sampled": 5521,
      "sampled_pct": 100.0,
      "survived": 1369,
      "unreachable": 71
@@ -698,11 +698,11 @@
      "equivalent": 2814,
      "l5": 4,
      "measured": 23,
-     "mutants": 47992,
+     "mutants": 47898,
      "programs": 31,
      "raw_pct": 42.9,
      "ready": 0,
-     "sampled": 9072,
+     "sampled": 9046,
      "sampled_pct": 18.9,
      "survived": 4992,
      "unreachable": 826
@@ -789,7 +789,7 @@
      "programs": 139,
      "raw_pct": 29.9,
      "ready": 0,
-     "sampled": 22380,
+     "sampled": 22384,
      "sampled_pct": 61.7,
      "survived": 15439,
      "unreachable": 324
@@ -803,12 +803,12 @@
     "equivalent": 7628,
     "l5": 13,
     "measured": 75,
-    "mutants": 97075,
+    "mutants": 96846,
     "programs": 158,
     "raw_pct": 46.3,
     "ready": 0,
-    "sampled": 40556,
-    "sampled_pct": 41.8,
+    "sampled": 40398,
+    "sampled_pct": 41.7,
     "survived": 21048,
     "unreachable": 1469
    }
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T20:51:47Z",
+  "as_of": "2026-12-10T21:37:44Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1165,8 +1165,8 @@
   },
   "infra": {
    "closed": 567,
-   "open": 44,
-   "total": 611
+   "open": 45,
+   "total": 612
   },
   "measured": true,
   "milestones": [
@@ -1425,9 +1425,9 @@
    {
     "closed": 281,
     "number": 40,
-    "open": 9,
+    "open": 10,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
-    "total": 290
+    "total": 291
    },
    {
     "closed": 0,

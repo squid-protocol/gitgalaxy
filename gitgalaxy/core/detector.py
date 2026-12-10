@@ -2485,7 +2485,27 @@ _C_MACRO_STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'')
 # nothing. A `//` comment runs to the end of the joined body; a block comment the line ends inside runs to it too.
 # One left-to-right pass with the literals, so a quote inside a comment (`/* don't */`) opens no literal, nor the reverse.
 _C_MACRO_COMMENT = re.compile(r"(" + _C_MACRO_STRING.pattern + r")|/\*.*?(?:\*/|\Z)|//.*", re.S)
-_C_MACRO_NOT_CALLS = frozenset(["sizeof", "defined", "alignof", "_Alignof", "typeof", "__typeof__", "offsetof"])
+# #10128: standard type names. `void()`, `int64_t(x)` and `size_t(n)` convert a value; they call nothing. `int` and
+# `bool` are left out: a bare `int(x)` is already no call, and `v.operator int()` is a real one.
+_C_BUILTIN_TYPE_NAMES = frozenset(
+    "void wchar_t char8_t char16_t char32_t".split()
+    + "size_t ssize_t ptrdiff_t intptr_t uintptr_t max_align_t nullptr_t".split()
+    + [f"{sign}int{width}_t" for sign in ("", "u") for width in (8, 16, 32, 64)]
+)
+# #10128: Microsoft SAL annotations (`__control_entrypoint(DllExport)`) describe a declaration; they run nothing.
+# `__analysis_assume` / `_Analysis_assume_` are left out: both are written as statements that carry an expression.
+_C_SAL_ANNOTATIONS = frozenset(
+    "__control_entrypoint __success __drv_requiresIRQL __drv_maxIRQL _Success_ _When_ _At_ _At_buffer_ _Group_".split()
+    + "_Pre_satisfies_ _Post_satisfies_ _Return_type_success_ _In_reads_ _In_reads_bytes_ _In_reads_opt_".split()
+    + "_Inout_updates_ _Inout_updates_bytes_ _Out_writes_ _Out_writes_bytes_ _Out_writes_opt_ _Out_writes_to_".split()
+    + "_Outptr_result_buffer_ _Outptr_result_bytebuffer_ _Ret_writes_ _Ret_range_ _In_range_ _Out_range_".split()
+    + "_Field_size_ _Field_size_bytes_ _Field_range_ _Struct_size_bytes_ _IRQL_requires_ _IRQL_requires_max_".split()
+    + "_Requires_lock_held_ _Requires_lock_not_held_ _Acquires_lock_ _Releases_lock_ __in_bcount __out_ecount".split()
+)
+_C_NON_CALLEES = _C_BUILTIN_TYPE_NAMES | _C_SAL_ANNOTATIONS
+_C_MACRO_NOT_CALLS = (
+    frozenset(["sizeof", "defined", "alignof", "_Alignof", "typeof", "__typeof__", "offsetof"]) | _C_NON_CALLEES
+)
 _C_MACRO_EXPANSION_DEPTH = 4
 
 
@@ -16345,6 +16365,8 @@ class StructuralExtractor:
         # `func` keyword vs a `Func()` method, rust's `let` vs an `Expr::Let(`
         # variant, C#'s `this(` chaining vs a `factory.This()` call).
         lang_ignore = rules.get("_calls_out_ignore") or frozenset()
+        if self._call_lang() in _UNSET_TOGGLE_LANGS:  # the C family (#10128)
+            lang_ignore = lang_ignore | _C_NON_CALLEES
         global_exempt = _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS.get(self.primary_lang_id, frozenset())
         _fold_ignore = (
             self.languages.get(self.primary_lang_id, {}).get("identifier_case") == IDENTIFIER_CASE_INSENSITIVE

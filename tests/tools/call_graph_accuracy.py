@@ -758,8 +758,12 @@ def _ruby_write_names(node: Any, name: str) -> list[str]:
     parent = node.parent
     if node.type != "call" or parent is None or node.child_by_field_name("receiver") is None:
         return [name]
-    if parent.type == "left_assignment_list":  # `a.x, b.y = ...`
+    # `a.x, b.y = ...`, `*a.x = ...`, `(a.x, b) = ...`, `rescue => a.x`
+    if parent.type in ("left_assignment_list", "rest_assignment", "destructured_left_assignment", "exception_variable"):
         return [name + "="]
+    if parent.type == "for":  # `for a.x in list`
+        pattern = parent.child_by_field_name("pattern")
+        return [name + "=" if pattern is not None and pattern.id == node.id else name]
     left = parent.child_by_field_name("left")
     if left is None or left.id != node.id:
         return [name]

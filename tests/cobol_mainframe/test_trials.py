@@ -1351,3 +1351,44 @@ def test_the_trial_page_lists_the_registered_legs():
     assert "## Registered comparison legs" in page
     assert "| bare | model | bare | claude-sonnet-5-5-20261201 | 64000 | 3 | yes | 0-1 of 2 |" in page
     assert "| det | det | - | - | - | 1 | no | 0-2 of 2 |" in page
+
+
+def _leg_run(states):
+    progs = {k: {"state": s, "oracle": "ok"} for k, s in states.items()}
+    counts = {s: sum(1 for v in states.values() if v == s) for s in trial._LEG_STATES}
+    return {"programs": progs, "counts": counts, "eligible": len(progs)}
+
+
+def test_a_leg_sample_is_booked_beside_the_attempts_and_never_rewritten():  # #10651
+    t = _legged_trial()
+    t["programs"] = {k: {"attempts": [], "final": "open"} for k in "AB"}
+    assert trial.book_leg_run(t, "bare", 2, _leg_run({"A": "proven", "B": "not-judged"}), "2026-12-10") is True
+    assert t["leg_results"]["bare"]["2"]["counts"]["not-judged"] == 1
+    assert t["programs"]["A"]["attempts"] == []  # the det port's attempts are untouched
+    assert trial.book_leg_run(t, "bare", 2, _leg_run({"A": "proven", "B": "not-judged"}), "2026-12-11") is False
+    with pytest.raises(SystemExit, match="never rewritten"):
+        trial.book_leg_run(t, "bare", 2, _leg_run({"A": "proven", "B": "proven"}), "2026-12-10")
+    assert trial._validate_leg_results(t) == []
+
+
+def test_booking_refuses_an_unregistered_leg_sample_or_program_set():
+    t = _legged_trial()
+    t["programs"] = {k: {"attempts": [], "final": "open"} for k in "AB"}
+    run = _leg_run({"A": "proven", "B": "proven"})
+    with pytest.raises(SystemExit, match="not sample 4"):
+        trial.book_leg_run(t, "bare", 4, run, "d")
+    with pytest.raises(SystemExit, match="disagree"):
+        trial.book_leg_run(t, "bare", 1, _leg_run({"A": "proven"}), "d")
+    t["leg_results"] = {"bare": {"9": {"programs": {}}}, "nope": {}}
+    assert len(trial._validate_leg_results(t)) == 2
+
+
+def test_the_page_shows_each_leg_sample_and_the_spread_with_not_judged_apart():
+    t = _legged_trial()
+    t["programs"] = {k: {"attempts": [], "final": "open"} for k in "AB"}
+    trial.book_leg_run(t, "bare", 1, _leg_run({"A": "proven", "B": "not-judged"}), "d")
+    trial.book_leg_run(t, "bare", 2, _leg_run({"A": "not-proven", "B": "no-port"}), "d")
+    page = "\n".join(trial.leg_results_rows(t))
+    assert "| bare | 1 | 1 of 2 | 0 | 1 | 0 | 0 |" in page
+    assert "| bare | 2 | 0 of 2 | 1 | 0 | 1 | 0 |" in page
+    assert "| **bare** | spread over 2 of 3 | 0-1 of 2 |" in page

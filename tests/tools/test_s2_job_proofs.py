@@ -6,9 +6,16 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
+sys.path.insert(0, str(TOOLS.parents[1]))
+
+import job_class  # noqa: E402
+import ladder_exclusions  # noqa: E402
+import progress_report as pr  # noqa: E402
 import s2_job_proofs as s2  # noqa: E402
 
 
@@ -137,3 +144,93 @@ def test_result_row_with_no_report_uses_the_case_verdict():
     assert row["proven_jobs"] == []
     assert row["failed_jobs"] == ["A", "B", "C", "D"]
     assert s2.result_row(NIGHTLY, None, True, "ERROR", 0)["proven_jobs"] == ["A", "B", "C", "D"]
+
+
+# -- #10497: an operating job that runs an excluded program is listed with its blocker ------------------------------
+
+EXCLUDED = {"program": "bad.cbl", "kind": "source_defect", "issue": "#1"}
+
+
+def _job(name, runs, cls="operating"):
+    steps = [job_class.Step(f"S{i}", r[0] if r else "", runs=r) for i, r in enumerate(runs)]
+    return job_class.JobClass("a.jcl", name, 0, cls, False, "", steps)
+
+
+@pytest.fixture
+def one_exclusion(monkeypatch):
+    entry = {"kind": "source_defect", "issue": "#1", "reason": "r", "short": "s"}
+    monkeypatch.setattr(ladder_exclusions, "EXCLUSIONS", {("est", "bad.cbl"): entry})
+
+
+@pytest.mark.parametrize("kind", ladder_exclusions.KINDS)
+def test_every_exclusion_kind_blocks(monkeypatch, kind):
+    entry = {"kind": kind, "issue": "#2", "reason": "r", "short": "s"}
+    monkeypatch.setattr(ladder_exclusions, "EXCLUSIONS", {("est", "zz.asm"): entry})
+    assert s2.unprovable_jobs("est", [_job("J", [("ZZ",)])]) == {
+        "J": {"program": "zz.asm", "kind": kind, "issue": "#2"}
+    }
+
+
+def test_only_an_operating_job_of_that_estate_that_runs_it_is_listed(one_exclusion):
+    jobs = [
+        _job("LATER", [("IDCAMS",), ("BAD",)]),
+        _job("TSO", [("IKJEFT01", "OK", "BAD")]),
+        _job("BUILD", [("BAD",)], cls="build"),
+        _job("UNKNOWN", [("BAD",)], cls="unclassified"),
+        _job("UTILS", [("IDCAMS",), ()]),
+        _job("NEAR", [("BAD2",)]),
+    ]
+    assert s2.unprovable_jobs("est", jobs) == {"LATER": EXCLUDED, "TSO": EXCLUDED}
+    assert s2.unprovable_jobs("other", jobs) == {}
+
+
+def test_a_step_runs_its_program_through_a_proc_the_tso_monitor_and_an_ims_region(one_exclusion, tmp_path):
+    (tmp_path / "bad.cbl").write_text("       IDENTIFICATION DIVISION.\n", encoding="utf-8")
+    jcl = {
+        "direct": "//DIRECT JOB\n//S1 EXEC PGM=BAD\n",
+        "proc": "//PROCJ JOB\n//P PROC\n//S1 EXEC PGM=bad\n// PEND\n//GO EXEC P\n",
+        "tso": "//TSOJ JOB\n//S1 EXEC PGM=IKJEFT01\n//SYSTSIN DD *\n  RUN PROGRAM(BAD) PLAN(P)\n/*\n",
+        "ims": "//IMSJ JOB\n//S1 EXEC PGM=DFSRRC00,PARM='BMP,BAD,PSB'\n",
+    }
+    for name, text in jcl.items():
+        (tmp_path / f"{name}.jcl").write_text(text, encoding="utf-8")
+    jobs = job_class.measure_estate(tmp_path, "est").jobs
+    assert sorted(s2.unprovable_jobs("est", jobs)) == ["DIRECT", "IMSJ", "PROCJ", "TSOJ"]
+
+
+def test_a_missing_corpus_is_an_error_not_an_empty_list(one_exclusion, tmp_path):
+    with pytest.raises(FileNotFoundError):
+        s2.measure_unprovable(tmp_path, {"est"})
+    assert s2.measure_unprovable(tmp_path, {"no-exclusion"}) == {}
+
+
+def test_the_payload_keeps_an_estate_with_only_unprovable_jobs(tmp_path):
+    results = [{"case": "c", "corpus": "est", "declared_jobs": ["J"], "passed": True}]
+    assert "unprovable_jobs" not in s2.build_payload(results, commit="x")["estates"]["est"]
+    payload = s2.build_payload(results, commit="x", unprovable={"two": {"K": EXCLUDED}})
+    assert payload["estates"]["two"] == {"proven_jobs": [], "passing_cases": [], "unprovable_jobs": {"K": EXCLUDED}}
+    out = tmp_path / "s2.json"
+    out.write_text(json.dumps(payload), encoding="utf-8")
+    assert s2.load_unprovable(out) == {"two": {"K": EXCLUDED}}
+    assert s2.load_unprovable(tmp_path / "missing.json") == {}
+
+
+def test_the_committed_record_lists_the_carddemo_program_reads():
+    estate = "aws-mainframe-modernization-carddemo"
+    proven = set(s2.load()[estate])
+    blocked = s2.load_unprovable()[estate]
+    assert {"READACCT", "READCARD", "READCUST", "READXREF"} <= proven
+    assert {"CBEXPORT", "CBIMPORT"} <= set(blocked)
+    assert not proven & set(blocked)
+    assert blocked["CBEXPORT"] == {"program": "cbexport.cbl", "kind": "source_defect", "issue": "#5866"}
+
+
+def test_the_report_names_an_unprovable_job_and_keeps_it_in_the_bar():
+    classes = {"counts": {"operating": 1}, "operating_keys": {"a.jcl#0": "K"}}
+    sy = pr.system_ladder(1, [], classes=classes, wired_keys=["a.jcl#0"], unprovable={"K": EXCLUDED})
+    assert sy["of"] == 1 and sy["levels"]["S1"] == 1
+    text = "\n".join(pr._system_ladder_lines({"est": {"system": sy}}, "src"))
+    assert "`est` K (`bad.cbl`: source defect (source IBM rejects), #1)" in text
+    plain = pr.system_ladder(1, [], classes=classes, wired_keys=["a.jcl#0"])
+    assert "unprovable" not in plain
+    assert "no job case can prove" not in "\n".join(pr._system_ladder_lines({"est": {"system": plain}}, "src"))

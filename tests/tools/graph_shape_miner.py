@@ -37,6 +37,7 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import crucible_pins  # noqa: E402
+import graph_shape_mainframe as mainframe  # noqa: E402
 import graph_shapes  # noqa: E402
 
 SKIP_DIRS = frozenset({".git", "node_modules", "venv", ".venv", "__pycache__", "site-packages", "build", "dist"})
@@ -5646,7 +5647,14 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "hcl": ((".tf", ".tfvars", ".hcl"), hcl_shapes),
     "cobol": ((".cbl", ".cob", ".cpy", ".CBL", ".COB", ".CPY"), cobol_shapes),
     "nim": ((".nim", ".nims", ".nimble"), nim_shapes),
+    "jcl": (
+        mainframe.JCL_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.jcl_shapes(source)],
+    ),
 }
+# Read without a tree-sitter grammar (the pack has none for JCL: graph_shape_mainframe.py reads it lexically), so the
+# tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
+GRAMMARLESS = frozenset({"jcl"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm
@@ -6397,7 +6405,7 @@ not whether the engine draws its edge.
 
 def write_report(target: Path) -> None:
     sections = [_REPORT_HEAD]
-    for lang in EXTRACTORS:
+    for lang in (x for x in EXTRACTORS if x not in GRAMMARLESS):  # their cross-checks parse with a grammar
         corpora = pinned_corpora(lang)
         paths = [p for c in corpora for p in tracked_files(c, EXTRACTORS[lang][0])]
         if not paths:

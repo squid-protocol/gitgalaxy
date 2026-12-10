@@ -182,3 +182,19 @@ def test_mine_language_counts_a_real_file(tmp_path, lang):
     assert out["files"] == 1 and out["skipped_large"] == 1 and out["repos"] == 1
     assert out["shapes"]["call:name"][:2] == [2, 1]
     assert marker.read_text().endswith("a.py")
+
+
+def test_a_file_the_extractor_is_too_slow_on_is_skipped_and_counted(tmp_path, monkeypatch):
+    import graph_shape_miner
+
+    def slow(_data):
+        import time
+
+        time.sleep(5)
+        return []
+
+    monkeypatch.setitem(graph_shape_miner.EXTRACTORS, "python", ((".py",), slow))
+    monkeypatch.setattr(gsc, "FILE_SECONDS", 0.2)
+    (tmp_path / "a.py").write_text("x = 1\n")
+    out = gsc.mine_language("python", [(tmp_path, "repo")])
+    assert out["skipped_slow"] == 1 and out["files"] == 0

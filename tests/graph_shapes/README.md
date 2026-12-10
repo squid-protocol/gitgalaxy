@@ -93,6 +93,12 @@ repos, and refuses a missing, off-pin or modified checkout (`IMPORT_GRAPH_CORPUS
 `python tests/tools/graph_shape_miner.py --write docs/graph_shape_mining.md`
 ([the report](../../docs/graph_shape_mining.md), a snapshot: nothing in CI regenerates it).
 
+**JCL** (#10722) has no tree-sitter grammar in the pack. `tests/tools/graph_shape_mainframe.py` reads it lexically
+(statements, continuations, comment statements, in-stream data), each key cited to the z/OS MVS JCL Reference, and
+`tests/tools/test_graph_shape_mainframe.py` tests every key. It is in `graph_shape_miner.GRAMMARLESS`, so the tags.scm
+and token checks and the recorded report skip it. A step's program or procedure is a file-level edge, so a JCL case
+lists `RUN.jcl -> A.cbl [exec]` rows from `edge_data` (`graph_shapes.INVOCATION_LANGS`).
+
 ## Adding a language
 
 1. `<lang>/catalog.toml`.

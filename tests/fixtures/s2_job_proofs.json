@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "b16f01505",
+  "commit": "d11767e54",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -60,7 +60,19 @@
         "carddemo-job-tranrept",
         "carddemo-job-trantype",
         "carddemo-job-xreffile"
-      ]
+      ],
+      "unprovable_jobs": {
+        "CBEXPORT": {
+          "program": "cbexport.cbl",
+          "kind": "source_defect",
+          "issue": "#5866"
+        },
+        "CBIMPORT": {
+          "program": "cbimport.cbl",
+          "kind": "source_defect",
+          "issue": "#5866"
+        }
+      }
     }
   },
   "cases": [

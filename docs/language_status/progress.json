@@ -1,5 +1,5 @@
 {
- "commit": "81d73b854",
+ "commit": "fe51132c5",
  "components": {
   "capabilities": {
    "groups": [
@@ -674,7 +674,7 @@
      "closed": 4,
      "closed_caught": 682,
      "closed_survived": 101,
-     "equivalent": 500,
+     "equivalent": 616,
      "l5": 4,
      "measured": 10,
      "mutants": 5658,
@@ -684,7 +684,7 @@
      "sampled": 5658,
      "sampled_pct": 100.0,
      "survived": 768,
-     "unreachable": 73
+     "unreachable": 71
     },
     "cics-banking-sample-application-cbsa": {
      "caught": 3776,
@@ -796,7 +796,7 @@
     "closed": 17,
     "closed_caught": 2870,
     "closed_survived": 1761,
-    "equivalent": 7367,
+    "equivalent": 7483,
     "l5": 17,
     "measured": 75,
     "mutants": 97077,
@@ -806,7 +806,7 @@
     "sampled": 40558,
     "sampled_pct": 41.8,
     "survived": 20451,
-    "unreachable": 1463
+    "unreachable": 1461
    }
   },
   "mutation": {
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T09:50:30Z",
+  "as_of": "2026-12-10T11:03:56Z",
   "core": {
    "closed": 280,
    "open": 12,

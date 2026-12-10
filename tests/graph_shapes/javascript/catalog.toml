@@ -2197,3 +2197,39 @@ expect = []
 [case.files]
 "app.js" = "/** @type {import('./m').T} */\nlet z;\n"
 "m.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-081"
+kind = "import"
+title = "package.json imports alias"
+shape = "import:static+named+package"
+status = "supported"
+expect = ["app.js -> src/helpers/u.js"]
+[case.files]
+"app.js" = "import { run } from '#utils';\n"
+"package.json" = "{\"imports\": {\"#utils\": \"./src/helpers/u.js\"}}\n"
+"src/helpers/u.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-082"
+kind = "import"
+title = "package.json imports pattern"
+shape = "import:static+named+package"
+status = "supported"
+expect = ["app.js -> src/lib/a.js"]
+[case.files]
+"app.js" = "import { run } from '#in/a';\n"
+"package.json" = "{\"imports\": {\"#in/*\": \"./src/lib/*.js\"}}\n"
+"src/lib/a.js" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-JS-083"
+kind = "import"
+title = "imports alias of another package is not a local file"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.js" = "import pad from '#pad';\n"
+"package.json" = "{\"imports\": {\"#pad\": \"left-pad\"}}\n"
+"pad.js" = "export function run() {\n  return 1;\n}\n"

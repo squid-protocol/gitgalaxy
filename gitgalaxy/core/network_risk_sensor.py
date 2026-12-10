@@ -43,6 +43,7 @@ from gitgalaxy.core.matlab_packages import MatlabPackages
 from gitgalaxy.core.package_self_reference import (
     Package,
     export_targets,
+    import_targets,
     owning_package,
     split_specifier,
     workspace_packages,
@@ -760,8 +761,12 @@ class NetworkRiskSensor:
         # A JS/TS bare specifier names a package; only an aliased or multi-
         # segment one that mirrors a real file path is local (see the flag).
         if src_def.get("bare_import_names_package") and not is_relative and not target_token.startswith("/"):
+            # #10124: an alias the manifest maps only to other packages is not a local file of the same name.
+            if target_token.startswith("#") and self._is_external_alias(target_token, curr_path):
+                return self._resolve_tsconfig(target_token, curr_path, resolution_map, src_lang, file_facts)
             return (
                 self._resolve_tsconfig(target_token, curr_path, resolution_map, src_lang, file_facts)
+                or self._resolve_subpath_import(target_token, curr_path)
                 or self._resolve_self_reference(target_token, curr_path)
                 or self._resolve_workspace_sibling(target_token, curr_path)
                 or self._resolve_path_mirror(target_token, resolution_map, src_lang, file_facts)
@@ -1431,6 +1436,33 @@ class NetworkRiskSensor:
             return None
         for target in export_targets(pkg, subpath):
             hit = self._declared_file(pkg.dir, target)
+            if hit is not None and hit != curr_path:
+                return hit
+        return None
+
+    def _subpath_targets(self, specifier: str, curr_path: str) -> tuple[str, list[str]] | None:
+        """#10124: (package dir, targets) the nearest package.json's `imports` declares for a `#alias`."""
+        if self.root is None or not specifier.startswith("#"):
+            return None
+        pkg = owning_package(self.root, posixpath.dirname(curr_path.replace("\\", "/")), self._packages)
+        if pkg is None:
+            return None
+        targets = import_targets(pkg, specifier)
+        return None if targets is None else (pkg.dir, targets)
+
+    def _is_external_alias(self, specifier: str, curr_path: str) -> bool:
+        """#10124: `specifier` is a declared `#alias` none of whose targets is a file of its package."""
+        declared = self._subpath_targets(specifier, curr_path)
+        return declared is not None and not any(t.startswith("./") for t in declared[1])
+
+    def _resolve_subpath_import(self, specifier: str, curr_path: str) -> str | None:
+        """#10124: `from "#utils"` -> the file the package's own `imports` map declares for it."""
+        declared = self._subpath_targets(specifier, curr_path)
+        if declared is None:
+            return None
+        package_dir, targets = declared
+        for target in targets:
+            hit = self._declared_file(package_dir, target)
             if hit is not None and hit != curr_path:
                 return hit
         return None

@@ -5363,6 +5363,20 @@ class GalaxyIR:
                                 d_["output_unresolved"] = none
                     return over_rows
 
+                def proc_outputs(d_rows: list, src: list, pjf: list) -> None:
+                    """#10086: a procedure's sysout DD reaches only an OUTPUT statement of the procedure that precedes
+                    it (JCL Reference, DD OUTPUT "Location in the JCL"), never the calling job's. Applies to a DD of
+                    a simple call and of every level of a nested one (`pjf` holds the procedure's rows)."""
+                    for d_, r in zip(d_rows, src, strict=True):
+                        if r.kind == "SYSOUT" and r.output_refs:
+                            here = {(o.name or "").upper() for o in pjf if o.kind == "OUTPUT" and o.name
+                                    and (o.in_proc or "").upper() == (r.in_proc or "").upper()
+                                    and o.line < r.line}  # fmt: skip
+                            none = [x for x in r.output_refs if x.startswith("*.") and x.count(".") == 1
+                                    and x[2:].upper() not in here]  # fmt: skip
+                            if none:
+                                d_["output_unresolved"] = none
+
                 for st in (r for r in rows if r.kind == "STEP" and not r.in_proc):
                     if st.proc:
                         where, inner = self._proc_steps(f, st.proc, rows)
@@ -5373,8 +5387,10 @@ class GalaxyIR:
                                     lf_rows = rows if lf is f else lf.job_flow
                                     own = by_step(lf_rows, ps.in_proc).get(id(ps), [])
                                     at = (st.step_name, ps.step_name, st.step_ordinal)
+                                    own_rows = [row(lf, job.name, *at, r, values, True) for r in own]
+                                    proc_outputs(own_rows, own, lf_rows)
                                     out += overlaid(
-                                        [row(lf, job.name, *at, r, values, True) for r in own],
+                                        own_rows,
                                         job_stream(
                                             [row(sf, job.name, *at, r, None, bool(r.in_proc)) for r in over],
                                             st.step_name,
@@ -5391,18 +5407,7 @@ class GalaxyIR:
                             mine_ps = [r for r in over if (r.step_name or "").upper() == (ps.step_name or "").upper()]
                             rows_ = [row(pf, job.name, st.step_name, ps.step_name, st.step_ordinal, r, values)
                                      for r in theirs.get(id(ps), [])]  # fmt: skip
-                            # #10086: a procedure's sysout DD reaches only an OUTPUT statement of the procedure that
-                            # precedes it (JCL Reference, DD OUTPUT "Location in the JCL"), never the calling job's
-                            pjf = rows if pf is f else pf.job_flow
-                            for d_, r in zip(rows_, theirs.get(id(ps), []), strict=True):
-                                if r.kind == "SYSOUT" and r.output_refs:
-                                    here = {(o.name or "").upper() for o in pjf if o.kind == "OUTPUT" and o.name
-                                            and (o.in_proc or "").upper() == (r.in_proc or "").upper()
-                                            and o.line < r.line}  # fmt: skip
-                                    none = [x for x in r.output_refs if x.startswith("*.") and x.count(".") == 1
-                                            and x[2:].upper() not in here]  # fmt: skip
-                                    if none:
-                                        d_["output_unresolved"] = none
+                            proc_outputs(rows_, theirs.get(id(ps), []), rows if pf is f else pf.job_flow)
                             out += overlaid(
                                 rows_,
                                 job_stream(

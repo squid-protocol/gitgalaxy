@@ -6,10 +6,9 @@
         "jobs": 55,
         "not_measured": 0,
         "tested": 55,
-        "no_hole": 42,
+        "no_hole": 43,
         "holes_by_kind": {
           "build": 6,
-          "db2-sql": 1,
           "ftp": 1,
           "ims-utility": 1,
           "runner": 2,
@@ -17,10 +16,10 @@
         },
         "flow_matches": 55,
         "flow": {
-          "answered": 9,
-          "modelled_no_tests": 46
+          "answered": 11,
+          "modelled_no_tests": 44
         },
-        "wired_both": 42
+        "wired_both": 43
       },
       "census_jobs": [
         "ACCTFILE",
@@ -114,6 +113,7 @@
         "TCATBALF",
         "TRANBKP",
         "TRANCATG",
+        "TRANEXTR",
         "TRANFILE",
         "TRANIDX",
         "TRANREPT",
@@ -129,6 +129,7 @@
         "app/app-authorization-ims-db2-mq/jcl/UNLDGSAM.JCL#0",
         "app/app-authorization-ims-db2-mq/jcl/UNLDPADB.JCL#0",
         "app/app-transaction-type-db2/jcl/MNTTRDB2.jcl#0",
+        "app/app-transaction-type-db2/jcl/TRANEXTR.jcl#0",
         "app/jcl/ACCTFILE.jcl#0",
         "app/jcl/CARDFILE.jcl#0",
         "app/jcl/CBEXPORT.jcl#0",

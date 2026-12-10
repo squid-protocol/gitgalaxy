@@ -4,6 +4,7 @@ record, a receipt that no longer describes the record is ignored, and the releas
 
 import copy
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -303,6 +304,32 @@ def test_the_pages_job_fetches_the_receipts_first():
     pages = runs(jobs("evidence-pages.yml")["pages"])
     assert "  schedule:\n" in (WORKFLOWS / "evidence-pages.yml").read_text(encoding="utf-8")  # no push on a quiet night
     assert pages.index(RECEIPTS_PATH) < pages.index("evidence.py render")
+
+
+LEDGER_RECEIPTS = ("tests/equivalence/det_sweep_receipts.json", "tests/equivalence/det_mutation_receipts.json")
+# (a command that judges staleness live, the receipts it must have fetched first)
+LIVE_READERS = (
+    ("evidence_report.py .*--live", (RECEIPTS_PATH, *LEDGER_RECEIPTS)),
+    ("evidence.py render", (RECEIPTS_PATH,)),
+)
+
+
+def test_every_workflow_job_that_reads_staleness_fetches_the_receipts_first():
+    found = set()
+    for workflow in sorted(WORKFLOWS.glob("*.yml")):
+        for name, job in jobs(workflow.name).items():
+            # one command per line, comments dropped; a folded or backslash-continued command is joined
+            script = runs({"steps": job.get("steps", [])}).replace("\\\n", " ")
+            script = "\n".join(line for line in script.splitlines() if not line.lstrip().startswith("#"))
+            for command, needed in LIVE_READERS:
+                if not (read := re.search(command, script)):
+                    continue
+                found.add((workflow.name, command))
+                before = script[: read.start()]
+                fetched = " ".join(re.findall(r"generated_branch\.py fetch ([^\n|&;]+)", before)).split()
+                missing = [path for path in needed if path not in fetched]
+                assert not missing, f"{workflow.name} job {name} runs `{command}` without fetching {missing}"
+    assert {command for _, command in found} == {command for command, _ in LIVE_READERS}, found
 
 
 @pytest.mark.skipif(sys.platform != "linux" or not shutil.which("bash"), reason="the step uses GNU cp --parents")

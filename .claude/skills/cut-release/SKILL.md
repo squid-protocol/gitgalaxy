@@ -31,13 +31,15 @@ commit could meet while translator PRs landed during the 2-3 h refresh; since 20
    `python tests/tools/release_evidence_gate.py <sha>`. It prints `evidence as of commit X`: the commit the newest
    refresh measured. The release note quotes the ladder as of X and names it. The 7-day limit is `MAX_AGE_DAYS` in that
    file and nowhere else.
+   - A refresh counts either as a merged bot PR or as the `refreshed` stamp that a full run with nothing to put on
+     main writes in `tests/equivalence/evidence_receipts.json` on `generated` (#8033). The gate reads the stamp itself.
    - It fails when the newest refresh is older than 7 days. Go to step 2.
    - `evidence_report.py --check --live` is no longer the gate. It fails on almost every commit because translator PRs
      land during the refresh; use it (or `--deltas --live`) only to see what is stale.
-2. **The evidence-refresh bot PR must not be stuck.** The refresh reaches main only through the bot PR on branch
+2. **The evidence-refresh bot PR must not be stuck.** A changed claim reaches main only through the bot PR on branch
    `auto/evidence-refresh-full` (auto-merge on):
    `gh pr list --state all --search "head:auto/evidence-refresh-full" -L 5`
-   - Normally one merges a day. One open for more than a day means its refresh is not landing, however green the
+   - A day with no bot PR is normal when only fingerprints moved (#8033). One open for more than a day means its refresh is not landing, however green the
      Evidence Refresh runs look: read the bot PR's failing checks, not the refresh run's conclusion.
    - **Known failure (fixed in #7718):** the `det` / `detmut` check printing
      `det mutation: <case>: this run judged N mutants and replaces one that judged M`.

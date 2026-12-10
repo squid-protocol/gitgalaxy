@@ -1002,7 +1002,8 @@ class Gen:
         return self._methods[i]
 
     def perform_call(self, a: int, b: int, ind: str) -> list[str]:
-        """PERFORM a THRU b: the dispatcher, or (structured) each non-empty paragraph of the range called in order."""
+        """PERFORM a THRU b: the dispatcher, or (structured) each non-empty paragraph of the range called in order (#8488: the
+        skipped ones keep their methods)."""
         if not self.structured:
             return [f"{ind}perform({a}, {b});"]
         return [f"{ind}{self.method(i)}();" for i in range(a, b + 1) if i not in self.pruned_paras]

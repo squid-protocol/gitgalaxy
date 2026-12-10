@@ -1,7 +1,7 @@
 """Idiomatic Java post-translation passes for deterministic COBOL ports.
 
 Four semantics-preserving passes that make generated Java read and classify like native Java:
-1. Prune empty SECTION/EXIT paragraphs (implemented in ``det/program.py`` + ``det/gen.py``).
+1. Prune calls to empty SECTION/EXIT paragraphs; each keeps its method (#8488) (implemented in ``det/program.py`` + ``det/gen.py``).
 2. ``promote_single_paragraph_locals``: promote lifted instance fields used exclusively in one
    paragraph (written unconditionally before first read) to Java local variables.
 3. ``apply_exit_route``: rewrite ``cobolrt`` arithmetic/string calls to plain Java operators when
@@ -408,7 +408,7 @@ def apply_exit_route(java: str, telemetry_counts: dict[str, int]) -> tuple[str, 
     dc_lits = _dc_literals(lines)
     out_lines: list[str] = []
     rewrites: list[dict[str, Any]] = []
-    ops = (("Cobol.add(", "add"), ("Cobol.sub(", "subtract"), ("Cobol.mul(", "multiply"))
+    ops = (("Cobol.add(", "add"), ("Cobol.subtract(", "subtract"), ("Cobol.multiply(", "multiply"))
     for lineno, raw in enumerate(lines, start=1):
         cur = raw
         if not cur.lstrip().startswith("//"):

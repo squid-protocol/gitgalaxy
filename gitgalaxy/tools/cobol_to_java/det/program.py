@@ -335,7 +335,8 @@ def structurable(proc: S.Procedure) -> bool:
 
 
 def _empty_structured_paras(proc: S.Procedure) -> set[int]:
-    """Indices of empty SECTION headers / EXIT-only paragraphs that are pure no-ops in structured mode."""
+    """Indices of empty SECTION headers / EXIT-only paragraphs, pure no-ops in structured mode: no call is emitted to
+    them, but each keeps its method and Javadoc (#8488)."""
     goto_targets: set[str] = set()
     for p in proc.paragraphs:
         for s in S.walk(p.body):
@@ -1494,8 +1495,6 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     para_code = []
     for i, p in enumerate(proc.paragraphs):
         gen.cur = i
-        if structured and i in gen.pruned_paras:
-            continue
         body = [x.replace("__PACKAGE__", package) for x in gen.paragraph(p, "        ")]
         if structured:
             para_code.append(

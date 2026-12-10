@@ -75,11 +75,14 @@ def test_all_four_idiomatic_passes_and_javac(tmp_path: Path) -> None:
     )
     ist = res.stats["idiomatic"]
 
-    # Pass 1: empty SECTION headers and EXIT-only paragraphs pruned
+    # Pass 1: calls to empty SECTION headers and EXIT-only paragraphs pruned; each keeps its method (#8488)
     assert ist["pruned_empty_paras"] >= 6
-    assert "private void mainExit()" not in res.java
-    assert "private void calcExit()" not in res.java
-    assert "private void formatExit()" not in res.java
+    assert "private void mainExit()" in res.java
+    assert "        mainExit();" not in res.java
+    assert "private void calcExit()" in res.java
+    assert "        calcExit();" not in res.java
+    assert "private void formatExit()" in res.java
+    assert "        formatExit();" not in res.java
 
     # Pass 2: single-paragraph def-before-use lifted field promoted to local variable
     assert "wsTemp" in ist["promoted_locals"]
@@ -158,6 +161,10 @@ def test_apply_exit_route_respects_quirk_gate() -> None:
     rewritten, changes = IDIOM.apply_exit_route(sample, {"RT-NUM-PACKED-SIGN": 10})
     assert len(changes) == 1
     assert "(wsRate).add(K0)" in rewritten
+
+    # the runtime's own names (#10789): subtract and multiply, nested calls included
+    nested = "        x = Cobol.subtract(Cobol.multiply(a, b), c);\n"
+    assert IDIOM.apply_exit_route(nested, {})[0] == "        x = ((a).multiply(b)).subtract(c);\n"
 
     kept, blocked = IDIOM.apply_exit_route(sample, {"RT-NUM-NONDIGIT-ARITHMETIC": 1})
     assert blocked == []

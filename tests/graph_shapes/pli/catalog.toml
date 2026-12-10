@@ -146,10 +146,8 @@ id = "IMP-PLI-009"
 kind = "import"
 title = "++INCLUDE (CA Panvalet)"
 shape = "import:panvalet"
-status = "gap"
-issue = 10726
+status = "supported"
 expect = ["MAIN.pli -> MEMB.plinc"]
-observed = []
 [case.files]
 "MAIN.pli" = '''
  MAIN: PROC OPTIONS(MAIN);
@@ -165,10 +163,8 @@ id = "IMP-PLI-010"
 kind = "import"
 title = "-INC (CA Librarian) in column 1"
 shape = "import:librarian"
-status = "gap"
-issue = 10726
+status = "supported"
 expect = ["MAIN.pli -> MEMB.plinc"]
-observed = []
 [case.files]
 "MAIN.pli" = '''
  MAIN: PROC OPTIONS(MAIN);

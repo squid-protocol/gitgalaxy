@@ -619,8 +619,13 @@ def _params(spec: Spec, node) -> int:
     return n
 
 
+def _own_attributes(node) -> list:
+    """Rust, pack 1.28: attributes and doc comments are the item's own `attributes` child, no longer its siblings."""
+    return [a for c in node.children if c.type == "attributes" for a in c.named_children]
+
+
 def _decorators(node, go: bool = False) -> list[str]:
-    out: list[str] = []
+    out: list[str] = [_text(a).split("(")[0] for a in _own_attributes(node) if a.type == "attribute_item"]
     for c in node.children:
         if c.type == "modifiers":  # Java: annotations sit inside the modifiers
             out.extend(_text(m).split("(")[0] for m in c.children if m.type in ("marker_annotation", "annotation"))
@@ -695,6 +700,8 @@ def _documented(spec: Spec, node) -> bool:
             or (node.parent.type == "assignment_expression" and node.parent.child_by_field_name("right") == node)
         ):
             node = node.parent
+    if any("comment" in a.type and _text(a).startswith(("///", "/**")) for a in _own_attributes(node)):
+        return True
     prev = node.prev_named_sibling
     while prev is not None and prev.type in ("attribute_item", "decorator"):
         prev = prev.prev_named_sibling

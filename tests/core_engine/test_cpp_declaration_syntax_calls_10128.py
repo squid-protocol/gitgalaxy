@@ -54,7 +54,10 @@ def test_inline_assembly_calls_nothing(lang: str) -> None:
         ("  r.insert<a::B,\n           c::D>();", "insert"),
         ("  isa<A, B, \n      C>(op);", "isa"),
         ("  make<std::pair<int,\n                 int>>(x);", "make"),
-        ("  r.insert<" + ",\n                  ".join(f"mlir::dialect{i}::Dialect" for i in range(8)) + ">();", "insert"),
+        (
+            "  r.insert<" + ",\n                  ".join(f"mlir::dialect{i}::Dialect" for i in range(8)) + ">();",
+            "insert",
+        ),
         ("  std::hash<std::wstring>{}(x);", "hash"),
     ],
 )

@@ -11749,8 +11749,7 @@
         "_countbits@30": [
           "IsTiny",
           "X86_HAVE",
-          "__builtin_memcpy",
-          "asm"
+          "__builtin_memcpy"
         ]
       }
     },
@@ -23589,9 +23588,7 @@
         "Configlist_sortbasis@1533": [
           "msort"
         ],
-        "Configtable_clear@6067": [
-          "int"
-        ],
+        "Configtable_clear@6067": [],
         "Configtable_find@6050": [
           "confighash",
           "Configcmp"
@@ -56896,7 +56893,6 @@
           "check_level_78",
           "strcasecmp",
           "cb_find_defined_program_by_name",
-          "int",
           "CB_CHAIN",
           "CB_VALUE",
           "CB_PROGRAM",
@@ -59635,7 +59631,6 @@
           "str"
         ],
         "VBufStorage_fieldNode_t::getTextInRange@274": [
-          "bool",
           "LOG_DEBUG",
           "nhAssert",
           "generateMarkupOpeningTag",
@@ -59681,7 +59676,6 @@
           "str"
         ],
         "VBufStorage_textFieldNode_t::getTextInRange@402": [
-          "bool",
           "LOG_DEBUG",
           "generateMarkupOpeningTag",
           "nhAssert",
@@ -65302,7 +65296,6 @@
           "_propagate_physics_interpolation_reset_requested"
         ],
         "Node::rpc_config@805": [
-          "ERR_THREAD_GUARD",
           "get_type",
           "Dictionary",
           "erase",
@@ -65316,7 +65309,6 @@
           "rpcp"
         ],
         "Node::set_auto_translate_mode@1342": [
-          "ERR_THREAD_GUARD",
           "ERR_FAIL_MSG",
           "propagate_notification"
         ],
@@ -65334,7 +65326,6 @@
           "_emit_editor_state_changed"
         ],
         "Node::set_editor_description@2642": [
-          "ERR_THREAD_GUARD",
           "emit_signal",
           "SNAME"
         ],
@@ -65365,7 +65356,6 @@
           "tree_changed"
         ],
         "Node::set_owner@2270": [
-          "ERR_MAIN_THREAD_GUARD",
           "_clean_up_owner",
           "ERR_FAIL_COND",
           "is_ancestor_of",
@@ -65375,42 +65365,36 @@
           "_emit_editor_state_changed"
         ],
         "Node::set_physics_interpolation_mode@942": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "is_physics_interpolated",
           "_propagate_physics_interpolated",
           "propagate_notification"
         ],
         "Node::set_physics_process@619": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "_is_any_processing",
           "_remove_from_process_thread_group",
           "_add_to_process_thread_group"
         ],
         "Node::set_physics_process_internal@645": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "_is_any_processing",
           "_remove_from_process_thread_group",
           "_add_to_process_thread_group"
         ],
         "Node::set_physics_process_priority@1179": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "_is_any_processing",
           "_remove_from_process_thread_group",
           "_add_to_process_thread_group"
         ],
         "Node::set_process@1027": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "_is_any_processing",
           "_remove_from_process_thread_group",
           "_add_to_process_thread_group"
         ],
         "Node::set_process_input@1257": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "add_to_group",
           "itos",
@@ -65419,14 +65403,12 @@
           "remove_from_group"
         ],
         "Node::set_process_internal@1053": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "_is_any_processing",
           "_remove_from_process_thread_group",
           "_add_to_process_thread_group"
         ],
         "Node::set_process_mode@671": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "can_process",
           "_is_enabled",
@@ -65434,14 +65416,12 @@
           "_propagate_process_owner"
         ],
         "Node::set_process_priority@1153": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "_is_any_processing",
           "_remove_from_process_thread_group",
           "_add_to_process_thread_group"
         ],
         "Node::set_process_shortcut_input@1279": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "add_to_group",
           "itos",
@@ -65460,14 +65440,10 @@
           "notify_property_list_changed"
         ],
         "Node::set_process_thread_group_order@1133": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree"
         ],
-        "Node::set_process_thread_messages@1244": [
-          "ERR_THREAD_GUARD"
-        ],
+        "Node::set_process_thread_messages@1244": [],
         "Node::set_process_unhandled_input@1300": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "add_to_group",
           "itos",
@@ -65476,7 +65452,6 @@
           "remove_from_group"
         ],
         "Node::set_process_unhandled_key_input@1321": [
-          "ERR_THREAD_GUARD",
           "is_inside_tree",
           "add_to_group",
           "itos",
@@ -65512,15 +65487,12 @@
           "set_deferred_thread_group"
         ],
         "Node::set_translation_domain@1395": [
-          "ERR_THREAD_GUARD",
           "_propagate_translation_domain_dirty"
         ],
         "Node::set_translation_domain_inherited@1408": [
-          "ERR_THREAD_GUARD",
           "_propagate_translation_domain_dirty"
         ],
         "Node::set_unique_name_in_owner@2247": [
-          "ERR_MAIN_THREAD_GUARD",
           "_release_unique_name_in_owner",
           "_acquire_unique_name_in_owner",
           "update_configuration_warnings",
@@ -65887,7 +65859,6 @@
         "Object::call_const@817": [
           "CoreStringName",
           "Variant",
-          "OBJ_DEBUG_LOCK",
           "call_const",
           "get_method",
           "get_class_name",
@@ -65902,7 +65873,6 @@
           "CoreStringName",
           "memdelete",
           "Variant",
-          "OBJ_DEBUG_LOCK",
           "callp",
           "get_method",
           "get_class_name",
@@ -67859,7 +67829,9 @@
         "Insert@625": [
           "move"
         ],
-        "IsConst@272": [],
+        "IsConst@272": [
+          "isa"
+        ],
         "IsTFResourceOp@279": [
           "getOperands",
           "getElementTypeOrSelf",
@@ -67868,7 +67840,9 @@
           "getResults"
         ],
         "IsUnsupportedFlexOp@296": [],
-        "IsUnsupportedLocation@303": [],
+        "IsUnsupportedLocation@303": [
+          "isa"
+        ],
         "IsValidTFLiteMlirModule@418": [
           "getContext",
           "lookupSymbol",
@@ -69167,6 +69141,7 @@
           "MlirV1CompatOptimizationPassRegistry"
         ],
         "RegisterDialects@164": [
+          "insert",
           "registerAllExtensions"
         ],
         "StringRefToView@110": [
@@ -69217,6 +69192,7 @@
           "registerAllExtensions",
           "make_unique",
           "RegisterAllTensorFlowDialects",
+          "insert",
           "appendDialectRegistry",
           "empty",
           "errs",
@@ -69611,6 +69587,7 @@
       },
       "cpp/powertoys/centralized_kb_hook.cpp": {
         "AddPressedKeyAction@197": [
+          "hash",
           "insert",
           "move"
         ],
@@ -69876,9 +69853,7 @@
         "Detail::detect_cpu_features_uncached@30": [
           "cpuid"
         ],
-        "cpuid@20": [
-          "asm"
-        ]
+        "cpuid@20": []
       },
       "cpp/serenity_ak_siphash_cpu/SipHash.cpp": {
         "SipHashKey@138": [
@@ -258686,7 +258661,6 @@
           "check_level_78",
           "strcasecmp",
           "cb_find_defined_program_by_name",
-          "int",
           "CB_CHAIN",
           "CB_VALUE",
           "CB_PROGRAM",

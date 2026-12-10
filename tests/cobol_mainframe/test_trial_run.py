@@ -220,3 +220,43 @@ def test_rehearse_defaults_to_the_trial_legs_cap_not_the_cut_off_one(tmp_path, m
     monkeypatch.setattr(trial, "cmd_rehearse", lambda opts: seen.append(opts) or 0)
     trial.main(["rehearse", "e", "--estate-path", str(tmp_path), "--work", str(tmp_path / "w")])
     assert seen and seen[0].max_tokens == trial.MODEL_LEG_MIN_TOKENS == 64000
+
+
+def _legged(trial_mod):
+    legs = trial_mod.build_legs(["det", "scaffold", "bare"], "m", "m-1", 64000)
+    return {"id": "trial-001", "system": {"legs": legs}}
+
+
+def test_run_all_legs_plans_every_registered_leg_and_sample():
+    t = _legged(trial)
+    assert trial.run_plan(t) == [("det", 1), ("scaffold", 1), ("scaffold", 2), ("scaffold", 3),
+                                 ("bare", 1), ("bare", 2), ("bare", 3)]  # fmt: skip
+    del t["system"]["legs"]["bare"]
+    assert [leg for leg, _n in trial.run_plan(t)] == ["det", "scaffold", "scaffold", "scaffold"]
+    with pytest.raises(SystemExit, match="registered no legs"):
+        trial.run_plan({"id": "trial-001", "system": {}})
+
+
+def test_run_all_legs_refuses_a_missing_key_before_the_det_leg_runs(tmp_path, monkeypatch):
+    monkeypatch.delenv("GG_TEST_NO_SUCH_KEY", raising=False)
+    ledger = {"trials": [_legged(trial)]}
+    monkeypatch.setattr(trial, "load", lambda *_a, **_k: ledger)
+    ran = []
+    monkeypatch.setattr(trial, "cmd_run", lambda o: ran.append((o.leg, o.sample)) or 0)
+    opts = _run_opts(tmp_path, "det")
+    opts.all_legs = True
+    with pytest.raises(SystemExit, match="GG_TEST_NO_SUCH_KEY"):
+        trial.cmd_run_all_legs(opts)
+    assert not ran
+
+
+def test_run_all_legs_runs_each_leg_sample_through_run_leg(tmp_path, monkeypatch):
+    monkeypatch.setenv("GG_TEST_NO_SUCH_KEY", "x")
+    ledger = {"trials": [_legged(trial)]}
+    monkeypatch.setattr(trial, "load", lambda *_a, **_k: ledger)
+    ran = []
+    monkeypatch.setattr(trial, "cmd_run", lambda o: ran.append((o.leg, o.sample, o.all_legs)) or 0)
+    opts = _run_opts(tmp_path, "det")
+    opts.all_legs = True
+    assert trial.cmd_run_all_legs(opts) == 0
+    assert ran[0] == ("det", 1, False) and len(ran) == 7

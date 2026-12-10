@@ -4,7 +4,9 @@ regressions only. The last test is the gate itself: it measures this tree agains
 
 from __future__ import annotations
 
+import ast
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -87,6 +89,45 @@ def test_every_planted_case_module_is_refreshed():
     names = {p.name for p in fvr.case_files()}
     assert "test_planted_python.py" in names and "test_planted_java_holes.py" in names
     assert "test_python_import_aliases.py" not in names  # a plain test module, no case set
+
+
+def _import_time_imports(node):
+    """Every module name imported when `node`'s module is executed (function bodies are lazy, so skipped)."""
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, ast.Import):
+            yield from (a.name for a in child.names)
+        elif isinstance(child, ast.ImportFrom) and not child.level:
+            if child.module == "tests.tools":
+                yield from (f"tests.tools.{a.name}" for a in child.names)
+            else:
+                yield child.module
+        elif not isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            yield from _import_time_imports(child)
+
+
+def test_the_refresh_workflow_installs_every_package_the_refresh_imports():
+    """#10794: main's job died on `import pytest` in a planted case module. Follow the script and the case modules."""
+    todo, seen, third_party = [Path(fvr.__file__), *fvr.case_files()], set(), {}
+    while todo:
+        path = todo.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        for name in _import_time_imports(ast.parse(path.read_text(encoding="utf-8"))):
+            local = fvr.TOOLS / f"{name.removeprefix('tests.tools.')}.py"
+            root = name.split(".")[0]
+            if local.is_file():
+                todo.append(local)
+            elif root not in sys.stdlib_module_names and root != "gitgalaxy":
+                third_party.setdefault(root.lower().replace("_", "-"), path.name)
+    workflow = (fvr.REPO / ".github/workflows/family-validity-refresh.yml").read_text(encoding="utf-8")
+    installed = set()
+    for req in re.findall(r"^[^#\n]*pip install [^\n]*-r gitgalaxy/(\S+\.txt)", workflow, re.M):
+        pins = re.findall(r"^([\w.-]+)==", (fvr.REPO / req).read_text(encoding="utf-8"), re.M)
+        installed.update(p.lower().replace("_", "-") for p in pins)
+    assert "pytest" in third_party  # the walk reached the case modules
+    missing = {pkg: user for pkg, user in third_party.items() if pkg not in installed}
+    assert not missing, f"family-validity-refresh.yml installs no pin for {missing} (package: first importer)"
 
 
 @pytest.mark.slow(

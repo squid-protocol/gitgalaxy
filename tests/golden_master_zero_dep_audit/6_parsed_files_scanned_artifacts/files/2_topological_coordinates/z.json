@@ -1765,7 +1765,7 @@
       "go/kubernetes/scheduler.go": -3991.39
     },
     "go/kubernetes_kubectl_tls": {
-      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 11992.41
+      "go/kubernetes_kubectl_tls/create_secret_tls_test.go": 11992.61
     },
     "groovy": {
       "groovy/SOURCES.md": -9800.97
@@ -3078,7 +3078,7 @@
       "matlab/fieldtrip_plotting_utils/utilities_ft_datatype_comp.m": -3819.19
     },
     "mlir": {
-      "mlir/SOURCES.md": 12080.8
+      "mlir/SOURCES.md": 12081.0
     },
     "mlir/tensorflow/compiler/mlir/tfrt/tests": {
       "mlir/tensorflow/compiler/mlir/tfrt/tests/runtime_lowering_gpu.mlir": 2400.16,
@@ -3256,19 +3256,19 @@
     "perl/mojo": {
       "perl/mojo/IOLoop.pm": 5003.53,
       "perl/mojo/Makefile.PL": 5381.5,
-      "perl/mojo/Promise.pm": 5481.66,
+      "perl/mojo/Promise.pm": 5481.67,
       "perl/mojo/Template.pm": 5521.0,
       "perl/mojo/WebSocket.pm": 5879.76
     },
     "perl/spamassassin": {
-      "perl/spamassassin/AsyncLoop.pm": 10290.54,
+      "perl/spamassassin/AsyncLoop.pm": 10290.58,
       "perl/spamassassin/Bayes.pm": 9933.29,
-      "perl/spamassassin/HTML.pm": 10508.5,
-      "perl/spamassassin/Makefile.PL": 11226.95,
-      "perl/spamassassin/Message.pm": 10652.71,
-      "perl/spamassassin/Parser.pm": 10190.78,
-      "perl/spamassassin/PerMsgStatus.pm": 10995.57,
-      "perl/spamassassin/SpamAssassin.pm": 10932.48
+      "perl/spamassassin/HTML.pm": 10508.57,
+      "perl/spamassassin/Makefile.PL": 11227.11,
+      "perl/spamassassin/Message.pm": 10652.73,
+      "perl/spamassassin/Parser.pm": 10190.58,
+      "perl/spamassassin/PerMsgStatus.pm": 10995.93,
+      "perl/spamassassin/SpamAssassin.pm": 10932.71
     },
     "php": {
       "php/SOURCES.md": -11677.0
@@ -4633,11 +4633,11 @@
       "sqlite/prisma_typed_sql/getString.sql": -10184.68
     },
     "sqlite/sqitch_sqlite_engine": {
-      "sqlite/sqitch_sqlite_engine/LICENSE.md": 11195.71,
-      "sqlite/sqitch_sqlite_engine/engine_sqlite.sql": 11581.19,
-      "sqlite/sqitch_sqlite_engine/t_upgradable_registry.sql": 10915.56,
-      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.0.sql": 11404.82,
-      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.1.sql": 11569.02
+      "sqlite/sqitch_sqlite_engine/LICENSE.md": 11195.91,
+      "sqlite/sqitch_sqlite_engine/engine_sqlite.sql": 11581.39,
+      "sqlite/sqitch_sqlite_engine/t_upgradable_registry.sql": 10915.76,
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.0.sql": 11405.02,
+      "sqlite/sqitch_sqlite_engine/upgrade_sqlite-1.1.sql": 11569.22
     },
     "sqlite/sqlite_cli_scripts": {
       "sqlite/sqlite_cli_scripts/LICENSE.md": -4534.59,

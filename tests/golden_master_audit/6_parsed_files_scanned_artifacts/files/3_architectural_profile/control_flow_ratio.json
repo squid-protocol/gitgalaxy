@@ -3263,10 +3263,10 @@
     "perl/spamassassin": {
       "perl/spamassassin/AsyncLoop.pm": "27.1%",
       "perl/spamassassin/Bayes.pm": "19.4%",
-      "perl/spamassassin/HTML.pm": "35.0%",
+      "perl/spamassassin/HTML.pm": "35.1%",
       "perl/spamassassin/Makefile.PL": "13.4%",
-      "perl/spamassassin/Message.pm": "30.5%",
-      "perl/spamassassin/Parser.pm": "29.2%",
+      "perl/spamassassin/Message.pm": "30.6%",
+      "perl/spamassassin/Parser.pm": "29.3%",
       "perl/spamassassin/PerMsgStatus.pm": "27.6%",
       "perl/spamassassin/SpamAssassin.pm": "25.1%"
     },

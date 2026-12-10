@@ -3246,7 +3246,7 @@
       "perl/bugzilla/Requirements.pm": 84
     },
     "perl/exiftool": {
-      "perl/exiftool/ExifTool.pm": 2230,
+      "perl/exiftool/ExifTool.pm": 2231,
       "perl/exiftool/META.json": 0,
       "perl/exiftool/Makefile.PL": 5,
       "perl/exiftool/README": 0,

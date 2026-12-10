@@ -24,7 +24,7 @@ statuses are read from the catalogs at render time.
 | [ada](#ada) | 524 | 5 | 12 | 9.4% | 0.0% | 28.9% | 61.7% | 5 | 95.5% | 0.0% | 0.0% | 4.5% |
 | [apex](#apex) | 194 | 7 | 57 | 41.0% | 51.3% | 4.9% | 2.8% | 1 | 0.0% | 100% | 0.0% | 0.0% |
 | [c](#c) | 259,086 | 166 | 20 | 81.5% | 0.0% | 2.9% | 15.6% | 3 | 99.9% | 0.0% | 0.1% | 0.0% |
-| [cobol](#cobol) | 6,007 | 33 | 32 | 95.3% | 0.2% | 4.1% | 0.0% | 7 | 99.4% | 0.0% | 0.0% | 0.6% |
+| [cobol](#cobol) | 6,007 | 33 | 32 | 99.2% | 0.2% | 0.2% | 0.0% | 7 | 99.4% | 0.0% | 0.0% | 0.6% |
 | [cpp](#cpp) | 65,455 | 83 | 36 | 91.6% | 0.0% | 0.3% | 8.2% | 3 | 100% | 0.0% | 0.0% | 0.0% |
 | [crystal](#crystal) | 2,533 | 5 | 83 | 51.0% | 0.0% | 0.0% | 49.0% | 11 | 94.2% | 0.0% | 5.4% | 0.3% |
 | [csharp](#csharp) | 55,205 | 33 | 124 | 80.6% | 0.0% | 0.0% | 19.4% | 5 | 100% | 0.0% | 0.0% | 0.0% |
@@ -166,7 +166,6 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | `import:copy+literal+replacing` | 22 | 2 | dotted-module |
 | `call:sort-procedure+input+thru` | 12 | 2 | other-call-shape |
 | `call:go-to+depending+without-to` | 3 | 2 | other-call-shape |
-| `call:perform+qualified+thru` | 2 | 1 | other-call-shape |
 | `call:call+identifier+on-exception` | 1 | 1 | other-call-shape |
 | `call:go-to+qualified+without-to` | 1 | 1 | other-call-shape |
 
@@ -174,16 +173,12 @@ Known gaps by uses:
 
 | shape | uses | repos | status | cases |
 |---|---:|---:|---|---|
-| `call:perform+thru` | 6,032 | 8 | Known gap | CALL-COBOL-006 |
-| `call:cics-link+literal` | 283 | 6 | Known gap | CALL-COBOL-016 |
 | `call:call+literal` | 254 | 9 | Partly supported | CALL-COBOL-001, CALL-COBOL-030, CALL-COBOL-031 |
-| `call:perform+thru+times` | 116 | 3 | Known gap | CALL-COBOL-022 |
 | `call:sort-procedure+output` | 77 | 5 | Known gap | CALL-COBOL-012 |
-| `call:perform+thru+varying` | 73 | 4 | Known gap | CALL-COBOL-024 |
 | `call:go-to+depending` | 70 | 4 | Known gap | CALL-COBOL-015 |
 | `call:sort-procedure+input` | 70 | 5 | Known gap | CALL-COBOL-011 |
-| `call:perform+thru+until` | 42 | 7 | Known gap | CALL-COBOL-023 |
 | `call:go-to+without-to` | 36 | 2 | Known gap | CALL-COBOL-014 |
+| `call:sort-procedure+output+thru` | 20 | 3 | Known gap | CALL-COBOL-025 |
 
 Catalog shapes not seen in the mined sources: 1.
 

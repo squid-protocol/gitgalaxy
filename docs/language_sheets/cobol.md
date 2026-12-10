@@ -48,13 +48,13 @@ weakest review behind a field in each corpus; the mix column counts facts per ti
 | CICS task control | 223 | 223 | 223 | 56 cross_verified, 167 sample_verified |
 | call targets | 202 | 202 | 202 | 202 cross_verified |
 | MOVE truncation | 187 | 187 | 192 | 187 sample_verified |
-| dead (differs by design, not in the aggregate) | 177 | 125 | 332 | 177 cross_verified |
+| dead (differs by design, not in the aggregate) | 177 | 125 | 331 | 177 cross_verified |
 | program_id | 168 | 168 | 168 | 168 cross_verified |
 | CALL USING | 153 | 153 | 153 | 153 cross_verified |
 | file control | 89 | 89 | 89 | 89 cross_verified |
 | entry transactions | 62 | 62 | 62 | 62 cross_verified |
 | inputs | 55 | 55 | 55 | 55 cross_verified |
-| dead (non-trivial) (differs by design, not in the aggregate) | 42 | 33 | 240 | 42 cross_verified |
+| dead (non-trivial) (differs by design, not in the aggregate) | 42 | 33 | 239 | 42 cross_verified |
 | IMS definitions | 39 | 39 | 39 | 39 cross_verified |
 | outputs | 37 | 37 | 37 | 37 cross_verified |
 | DL/I calls | 36 | 36 | 36 | 36 cross_verified |

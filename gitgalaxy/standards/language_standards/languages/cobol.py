@@ -42,7 +42,7 @@ _MAX_GO_TARGETS = 255  # the Language Reference's limit
 # in column 7 is a continuation line, never a directive. The member stands on the directive's own line.
 _LIBRARY_DIRECTIVE = (
     r"^(?:(?:[0-9a-zA-Z" + NATIONAL + r" \t]{6}[ \t])?[ \t]*\+\+INCLUDE"
-    r"|(?:[0-9a-zA-Z" + NATIONAL + r" ]{6} [ \t]*|[0-9a-zA-Z" + NATIONAL + r" ]{0,6}\t[ \t]*)?-INC)"
+    r"|(?:[0-9a-zA-Z" + NATIONAL + r" \t]{6} [ \t]*|[0-9a-zA-Z" + NATIONAL + r" \t]{0,6}\t[ \t]*)?-INC)"
 )
 
 
@@ -766,7 +766,7 @@ DEFINITION: dict[str, Any] = {
             + NATIONAL
             + r" \t]{6}[ \-]?)?[ \t\u3000]*(?:EXEC[ \t\u3000]+SQL[ \t\u3000]+)?(?:COPY|INCLUDE)"
             r"|(?<=\.)[ \t\u3000]+(?:COPY|EXEC[ \t\u3000]+SQL[ \t\u3000]+INCLUDE))\b"
-            r"|" + _LIBRARY_DIRECTIVE + r"(?=[ \t]+['\"]?[A-Z" + NATIONAL + r"@#$0-9])",
+            r"|" + _LIBRARY_DIRECTIVE + r"(?=[ \t]+['\"]?[A-Z" + NATIONAL + WIDE_DIGITS + WIDE_HYPHENS + r"@#$0-9_-])",
             re.I | re.M,
         ),
         "_dependency_capture": re.compile(

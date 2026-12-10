@@ -1225,10 +1225,8 @@ id = "CALL-COBOL-031"
 kind = "call"
 title = "CALL an alternate ENTRY point of another program"
 shape = "call:call+literal"
-status = "gap"
-issue = 10729
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
-observed = []
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -1555,4 +1553,71 @@ expect = []
 '''
 "copy/CUSTREC.cpy" = '''
        01  CUST-REC PIC X(10).
+'''
+
+[[case]]
+id = "CALL-COBOL-045"
+kind = "call"
+title = "CALL an ENTRY point USING data"
+shape = "call:call+literal+using"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> SUB.cbl:SUB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-REC PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL 'SUBENT' USING WS-REC.
+           GOBACK.
+'''
+"SUB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUB.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LK-REC PIC X(10).
+       PROCEDURE DIVISION.
+       SUB-PARA.
+           GOBACK.
+       ALT-PARA.
+           ENTRY 'SUBENT' USING LK-REC.
+           GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-046"
+kind = "call"
+title = "CALL an ENTRY point of the second program in one member"
+shape = "call:call+literal"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> LIB.cbl:SUBB"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL "SUBENT".
+           GOBACK.
+'''
+"LIB.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBA.
+       PROCEDURE DIVISION.
+       A-PARA.
+           GOBACK.
+       END PROGRAM SUBA.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUBB.
+       PROCEDURE DIVISION.
+       B-PARA.
+           GOBACK.
+       ALT-PARA.
+           ENTRY "SUBENT".
+           GOBACK.
+       END PROGRAM SUBB.
 '''

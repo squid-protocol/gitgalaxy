@@ -319,20 +319,30 @@ CALLS_OUT_C_STYLE_NO_ANNOTATION = re.compile(rf"(?<!@)\b([{ID_START}][{ID_CONTIN
 #
 # #6266: the list may be empty, `DLList_Reverse<>(&head)` (every template argument deduced, eternity): `<>` then `(`.
 # `a <> (b)` is no C++/TypeScript/C# comparison, and the list still opens right after the name.
+#
+# #10128: the list may wrap after a comma (`isa<ConstantOp,\n VariableOp>(op)`), at either level; the
+# lookbehinds keep that line break disjoint from every other element. A C++ list may also be followed by
+# an empty brace pair, `std::hash<T>{}(x)`: the temporary is built and called. A wrapped list is long
+# (one dialect per line), so the list bound is 600 elements; it stays linear, one element per first char.
 _GENERIC_ARG_CHAR = r"[^<>()\n;{}=|!?\"']"
 _GENERIC_OPERAND = r"(?:decltype|sizeof|alignof|noexcept)[ \t]*\(" + _GENERIC_ARG_CHAR + r"{0,100}\)"
 _GENERIC_FNPTR = r"\([ \t]*[^<>()\n;{}=|!?\"'*&]{0,100}[*&][ \t]*\)[ \t]*\(" + _GENERIC_ARG_CHAR + r"{0,200}\)"
+_GENERIC_WRAP = r"(?:(?<=,)|(?<=,[ \t])|(?<=,\r))\n"
 CALLS_OUT_C_STYLE_GENERIC = re.compile(
     rf"\b([{ID_START}][{ID_CONTINUE}]*)"
     r"(?:<(?:"
     + _GENERIC_ARG_CHAR
-    + r"|<"
+    + r"|"
+    + _GENERIC_WRAP
+    + r"|<(?:"
     + _GENERIC_ARG_CHAR
-    + r"{0,200}>|"
+    + r"|"
+    + _GENERIC_WRAP
+    + r"){0,200}>|"
     + _GENERIC_FNPTR
     + r"|"
     + _GENERIC_OPERAND
-    + r"){0,200}>[ \t]*)?"
+    + r"){0,600}>(?:\{\})?[ \t]*)?"
     r"\s*\("
 )
 

@@ -5691,10 +5691,14 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
         mainframe.PLI_SUFFIXES,
         lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.pli_shapes(source)],
     ),
+    "hlasm": (
+        mainframe.HLASM_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.hlasm_shapes(source)],
+    ),
 }
-# Read without a tree-sitter grammar (the pack has none for JCL, REXX or PL/I: graph_shape_mainframe.py reads them), so the
-# tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
-GRAMMARLESS = frozenset({"jcl", "pli", "rexx"})
+# Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I or HLASM: graph_shape_mainframe.py reads
+# them), so the tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
+GRAMMARLESS = frozenset({"hlasm", "jcl", "pli", "rexx"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm

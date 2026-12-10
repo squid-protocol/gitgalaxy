@@ -922,6 +922,13 @@ _CLASS_START_NAMED_EXTRACTION_LANGS = frozenset(
         # documented in docs/language_status/yacc.md §8.
         "yacc",
         "zig",
+        # #9200: each names declarations its own way (`-record(state, ...)`, `mutable struct X`,
+        # `Foo* = ref object`, `X <- R6Class(...)`), none of which the generic fallback reads. Their
+        # spans are not brace spans either: see `_resolve_class_scope_end` and the indentation tuple.
+        "erlang",
+        "julia",
+        "nim",
+        "r",
     }
 )
 
@@ -4729,6 +4736,10 @@ _DOCKERFILE_HEREDOC_OPENER_RE = re.compile(r"<<-?[ \t]*(?:['\"]?)([A-Za-z_][A-Za
 _COBOL_ENTRY_STATEMENT_RE = re.compile(r"^(?:[0-9a-zA-Z \t]{6}[ \-]?)?[ \t]*ENTRY\b", re.IGNORECASE)
 
 
+# #9200: the `).` that ends an Erlang module attribute (`1.0).` inside a default does not match early)
+_ERLANG_ATTRIBUTE_END = re.compile(r"\)[ \t\r\n]*\.(?=\s|$)")
+
+
 def _resolve_class_start_match(match: re.Match, groups_count: int) -> tuple[int | None, str, list[str]]:
     """Given a `class_start` regex match and its pattern's total capture-group
     count, return `(name_group_idx, name, inheritance)`.
@@ -6909,13 +6920,19 @@ class StructuralExtractor:
                 "yaml",
                 "ruby",
                 "crystal",
+                # #9200: a struct / object body is the lines indented under its header (a Julia
+                # `module` whose body is not indented therefore owns nothing).
+                "julia",
+                "nim",
             ) or lang_family in (
                 "single_line_only",
                 "multi_style_dash",
                 "recursive_block_sql",
             )
+            # #9200: only julia / nim need their own quote rule here (`a'`, `5'i32`)
+            quote_lang = self.primary_lang_id if self.primary_lang_id in ("julia", "nim") else None
             class_safe_stream = (
-                self._build_indentation_safe_stream(code_stream)
+                self._build_indentation_safe_stream(code_stream, quote_lang)
                 if use_indentation_scoping
                 else self._build_brace_safe_stream(code_stream, self.primary_lang_id)
             )
@@ -8326,6 +8343,17 @@ class StructuralExtractor:
             return len(safe_stream)
 
         search_limit = min(header_start + 2000, len(safe_stream))
+        if self.primary_lang_id == "erlang":
+            # #9200: `-module(x).` / `-record(x, {...}).` is one form that holds no function; it ends at
+            # its own `).`, not at the first `{` of a later clause.
+            closing = _ERLANG_ATTRIBUTE_END.search(safe_stream, line_start_idx, search_limit)
+            return closing.end() if closing else header_line_end
+        if self.primary_lang_id == "r":
+            # #9200: a class is the `setClass(...)` / `R6Class(...)` call, not the first method's `{`
+            paren_idx = safe_stream.find("(", line_start_idx, search_limit)
+            if paren_idx == -1:
+                return header_line_end
+            return self._find_balanced_end(safe_stream, paren_idx, "(", ")")
         if self.primary_lang_id == "rust":
             # #8161 (R2): a tuple or unit struct (`struct X;`, `struct X(T);`, `struct X<T>(T) where ..;`) has
             # no body: its span ends at that `;`, not at the next block's `{` (an `impl`, whose methods it stole)
@@ -12389,6 +12417,9 @@ class StructuralExtractor:
         if lang_id == "nim":
             # #6572: Nim's `5'i32` literal suffix is an unpaired `'` just as Haskell's `x'` is.
             single_quote = r"'(?:\\.|[^'\\]){0,10}'"
+        if lang_id == "julia":
+            # #9200: `A'` is the adjoint operator; only a `'` not ending an expression opens a Char literal
+            single_quote = "(?<![" + ID_CONTINUE + r"'.)\]}])'(?:\\[^\n][^'\n]{0,8}|[^'\\\n])'"
         if lang_id == "haskell":
             # #10128: a prime ending a name opens no char literal (`f' c = c == ' '` blanked its own `=`)
             single_quote = "(?<![" + ID_CONTINUE + r"'])'(?:\\[^\n][^'\n]{0,7}|[^'\\\n])'"

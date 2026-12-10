@@ -813,10 +813,10 @@ NODE_MAPS = {
         # grammar models all of those as one `routine` node (no `name` field: the name is its first `symbol` child)
         # and an anonymous `proc (x: int)` as routineExpr, which the engine rule also leaves out (it names nothing).
         "func_node_types": {"routine"},
-        # Classes (a `type` entry that declares an object / enum / tuple / concept) are not mapped yet: the name sits
-        # on the enclosing typeDef, not on the declaration node, and the engine's named class extraction is a
-        # per-language allowlist (detector.py, #1264) that Nim is not on.
-        "class_node_types": set(),
+        # class_start: a `type` entry declaring an object / enum / tuple / concept / distinct. One typeDef holds a
+        # whole section, so the class node is the entry's primaryTypeDef and the name its preceding `symbol`
+        # (an alias, `A = int`, declares no class and gets no name).
+        "class_node_types": {"primaryTypeDef"},
     },
     "julia": {
         "ts_lang": "julia",
@@ -826,9 +826,9 @@ NODE_MAPS = {
         # `assignment` is a candidate node and _get_node_name returns a name only for the call-shaped ones (a plain
         # `y = f(3)` has none and is skipped). The name is the callee's last identifier (`Base.show` is `show`).
         "func_node_types": {"function_definition", "assignment"},
-        # Classes (struct / module / abstract type / primitive type) are not mapped yet: the name sits in a type_head
-        # and the engine's named class extraction is a per-language allowlist (detector.py, #1264) Julia is not on.
-        "class_node_types": set(),
+        # class_start: struct / module / abstract type / primitive type. All but a module name themselves inside a
+        # `type_head` (`B{T} <: V{T}`: the first identifier is the name).
+        "class_node_types": {"struct_definition", "abstract_definition", "primitive_definition", "module_definition"},
     },
     "r": {
         "ts_lang": "r",
@@ -1211,7 +1211,40 @@ def _fsharp_and_bindings(node: Any) -> list[tuple[str, int, int]]:
     return out
 
 
+def _nim_type_name(node: Any) -> str | None:
+    """The name of a Nim `type` entry that declares a class, from its primaryTypeDef node."""
+    declares = any(
+        c.type in ("objectDecl", "enumDecl", "tupleDecl", "conceptDecl")
+        or (c.type == "primaryPrefix" and c.text.split()[:1] == [b"distinct"])
+        for c in node.named_children
+    )
+    sym = node.prev_named_sibling
+    while sym is not None and sym.type != "symbol":
+        sym = sym.prev_named_sibling
+    return sym.text.decode("utf8") if declares and sym is not None else None
+
+
+def _julia_type_name(node: Any) -> str | None:
+    """The name of a Julia type or module definition: the first identifier of its `type_head`, or its own."""
+    head = next((c for c in node.named_children if c.type == "type_head"), node)
+    stack = [head]
+    while stack:
+        cur = stack.pop()
+        if cur.type == "identifier":
+            return cur.text.decode("utf8")
+        stack.extend(reversed(cur.named_children))
+    return None
+
+
 def _get_node_name(node: Any) -> str | None:
+    if node.type == "primaryTypeDef":
+        return _nim_type_name(node)
+    if node.type in ("struct_definition", "abstract_definition", "primitive_definition") and any(
+        c.type == "type_head" for c in node.named_children
+    ):
+        return _julia_type_name(node)
+    if node.type == "module_definition" and any(c.type == "identifier" for c in node.named_children):
+        return _julia_type_name(node)
     if node.type == "function_or_value_defn":
         # F#: a function has a function_declaration_left (name then argument_patterns); a value has a
         # value_declaration_left and is not a function.

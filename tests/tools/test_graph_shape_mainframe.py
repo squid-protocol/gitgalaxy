@@ -1,4 +1,4 @@
-"""The JCL, REXX and PL/I shape extractors (#10722): each documented form gets its key, comments and literals get none."""
+"""The JCL, REXX, PL/I and HLASM shape extractors (#10722): each documented form gets its key, comments and literals get none."""
 
 # ruff: noqa: S101
 
@@ -65,7 +65,7 @@ def test_a_parm_string_that_spells_a_step_is_one_step():
 
 
 def test_the_miner_registers_jcl_as_grammarless():
-    assert {"jcl", "pli", "rexx"} == miner.GRAMMARLESS
+    assert {"hlasm", "jcl", "pli", "rexx"} == miner.GRAMMARLESS
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]
@@ -196,3 +196,66 @@ def test_the_miner_registers_pli():
     assert ".pli" in suffixes
     shapes = extract(b"/* PL/I\n*/\n CALL HELPER;\n")
     assert [(s.key, s.line) for s in shapes] == [("call:call+undeclared", 3)]
+
+
+def _asm(*lines: str) -> bytes:
+    return "".join(f"{line}\n" for line in lines).encode()
+
+
+@pytest.mark.parametrize(
+    ("statement", "keys"),
+    [
+        ("         COPY  MEMB", ["import:copy"]),
+        ("         COPY  &M", ["import:copy+symbolic"]),
+        ("         EXEC SQL INCLUDE MEMB", ["import:sql-include"]),
+        ("         EXEC SQL INCLUDE SQLCA", ["import:sql-include+system"]),
+        ("         CALL  SUB", ["call:call"]),
+        ("         CALL  (15)", ["call:call+register"]),
+        ("         L     15,=V(SUB)", ["call:vcon"]),
+        ("ADDR     DC    V(SUB)", ["call:vcon+dc"]),
+        ("         LINK  EP=SUB", ["call:link+ep"]),
+        ("         XCTL  (2,12),EP=SUB", ["call:xctl+ep"]),
+        ("         LOAD  EPLOC=NAME", ["call:load+eploc"]),
+        ("         ATTACH DE=ENTRY", ["call:attach+de"]),
+        ("         BAL   14,NEXT", ["call:branch-link"]),
+        ("         BALR  14,15", ["call:branch-link+register"]),
+        ("         EXEC CICS LINK PROGRAM('SUB')", ["call:cics-link+literal"]),
+        ("         EXEC CICS XCTL PROGRAM(NAME)", ["call:cics-xctl+identifier"]),
+        ("         LOGIT 'HI'", ["call:macro"]),
+        ("         WTO   'HI'", ["call:macro+system"]),
+    ],
+)
+def test_hlasm_forms(statement, keys):
+    assert _keys(mf.hlasm_shapes(_asm(statement))) == keys
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        _asm("*        CALL  SUB", ".*       COPY  MEMB"),
+        _asm("         DC    C' CALL SUB =V(SUB)'"),
+        _asm("         SR    1,1                 LINK EP=SUB or =V(SUB)"),
+        _asm("         LA    1,L'FIELD             CALL SUB"),
+        _asm("         LA    1,SUB", "SUB      DS    F"),
+        _asm(" " * 72 + "CALL SUB"),
+        _asm("; x86 source", "section .text", "         call  printf"),
+        # a continuation mark one column late leaves a line that is no statement
+        _asm(f"{'*':<72}X", f"{'':<15}LENGTH(LEN)"),
+        _asm(f"{'':<15}LENGTH(LEN)"),
+    ],
+)
+def test_hlasm_text_that_calls_nothing_gets_no_key(source):
+    assert _keys(mf.hlasm_shapes(source)) == []
+
+
+def test_hlasm_continuation_and_inline_macros():
+    continued = _asm(f"{'         EXEC CICS LINK':<71}X", f"{'':<15}PROGRAM('SUB')")
+    assert [(s.key, s.line) for s in mf.hlasm_shapes(continued)] == [("call:cics-link+literal", 1)]
+    inline = _asm("         MACRO", "         LOGIT", "         MEND", "         LOGIT")
+    assert _keys(mf.hlasm_shapes(inline)) == ["call:macro+inline"]
+
+
+def test_the_miner_registers_hlasm():
+    suffixes, extract = miner.EXTRACTORS["hlasm"]
+    assert {".asm", ".mac", ".hlasm"} <= set(suffixes)
+    assert _keys(extract(b"* HLASM\n         CALL  HELPER\n")) == ["call:call"]

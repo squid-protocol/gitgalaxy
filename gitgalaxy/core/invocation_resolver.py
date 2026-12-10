@@ -116,6 +116,35 @@ def _declared_programs(f: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]
     return [(nfc(name), kind, u) for name, u in named if name]
 
 
+def entry_point_programs(f: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """#10729: (ENTRY NAME, the declaring program's `classes` unit) for each `ENTRY 'X'` of a COBOL file.
+
+    An ENTRY statement gives its program a second name a CALL can use (Enterprise COBOL
+    Language Reference, ENTRY statement). The owner is the last program that opens at or
+    before the statement: a contained program may not have one, so batched programs are
+    the only way a member holds several owners."""
+    if str(f.get("lang_id", "")).lower() not in PROGRAM_DECLARING_LANGUAGES:
+        return []
+    programs = sorted(f.get("classes", []) or [], key=lambda c: int(c.get("start_line") or 0))
+    found: list[tuple[str, dict[str, Any]]] = []
+    for row in f.get("entry_points", []) or []:
+        if row.get("kind") != "ENTRY" or not row.get("entry_name"):
+            continue
+        owners = [c for c in programs if int(c.get("start_line") or 0) <= int(row.get("line") or 0)]
+        if owners:
+            found.append((nfc(str(row["entry_name"]).upper()), owners[-1]))
+    return found
+
+
+def _entry_index(parsed_files: list[dict[str, Any]]) -> dict[str, list[str]]:
+    """#10729: ENTRY name -> the paths declaring it. Read only for a CALL no PROGRAM-ID answers."""
+    index: dict[str, list[str]] = {}
+    for f in parsed_files:
+        for name, _unit in entry_point_programs(f):
+            index.setdefault(name, []).append(f.get("path", ""))
+    return index
+
+
 def _program_index(parsed_files: list[dict[str, Any]]) -> dict[str, list[str]]:
     """PROGRAM-ID (upper-cased, NFC) -> the paths declaring it, in scan order."""
     index: dict[str, list[str]] = {}
@@ -220,6 +249,7 @@ def resolve_invocations(
     """
     index = _program_index(parsed_files)
     sql_index = _sql_routine_index(parsed_files)
+    entry_index = _entry_index(parsed_files)
     included = _pli_included_procedures(parsed_files)
     sites: list[dict[str, Any]] = []
     edges: dict[tuple[str, str, str], dict[str, Any]] = {}
@@ -239,9 +269,12 @@ def resolve_invocations(
             # never matched against the PROGRAM-ID index here. It still rides in
             # call_site_data as a row, just with no program destination.
             if target and site.get("verb") not in TRANSACTION_ROUTING_VERBS:
-                resolved = _pick_program(
-                    site_index.get(nfc(str(target).upper()), []), str(target), src_path, ambiguities
-                )
+                name = nfc(str(target).upper())
+                candidates = site_index.get(name, [])
+                # #10729: only CALL reaches an alternate entry point; LINK, XCTL and EXEC PGM name a program.
+                if not candidates and site.get("verb") == "CALL" and lang not in SQL_ROUTINE_LANGUAGES:
+                    candidates = entry_index.get(name, [])
+                resolved = _pick_program(candidates, str(target), src_path, ambiguities)
                 # A program calling itself is recursion, not an edge: the
                 # import graph drops self-edges for the same reason. #4447: but a member
                 # that holds SEVERAL programs (nested / batched, `END PROGRAM`-closed) can

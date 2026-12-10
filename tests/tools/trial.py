@@ -2227,7 +2227,8 @@ def main(argv: list[str] | None = None) -> int:
     rh.add_argument("--program", action="append", help="only this program (repeatable)")
     rh.add_argument("--model", default="claude-sonnet-5-5")
     rh.add_argument("--api-key-env", default="ANTHROPIC_API_KEY", help="the NAME of the variable holding the key")
-    rh.add_argument("--max-tokens", type=int, default=32000)
+    rh.add_argument("--max-tokens", type=int, default=MODEL_LEG_MIN_TOKENS,
+                    help="a model leg's output cap (streamed; both 12-09 cut-offs stopped at 32000)")  # fmt: skip
     rp = sub.add_parser("report")
     rp.add_argument("--write", action="store_true")
     sub.add_parser("check")

@@ -2260,12 +2260,13 @@ expect = []
 id = "IMP-JS-086"
 kind = "import"
 title = "module.require wrapped before the dot"
-shape = "import:require"
+shape = "import:require+relative"
 status = "supported"
-expect = ["app.js -> u.js"]
+expect = ["app.js -> u.js", "app.js -> v.js"]
 [case.files]
-"app.js" = "const u = module\n  .require('./u');\n"
+"app.js" = "const v = require('./v');\nconst u = module\n  .require('./u');\n"
 "u.js" = "export function run() {\n  return 1;\n}\n"
+"v.js" = "export function run() {\n  return 1;\n}\n"
 
 [[case]]
 id = "IMP-JS-087"

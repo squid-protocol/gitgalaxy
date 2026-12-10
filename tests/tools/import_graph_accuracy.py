@@ -1115,13 +1115,9 @@ def php_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
 def zig_imports(src: bytes, rel: str, group: Group) -> list[set[str]]:
     out = []
     for n in _walk(_ts_tree("zig", src)):
-        if n.type == "BUILTINIDENTIFIER" and _text(n, src) == "@import" and n.parent is not None:
-            args = next((c for c in n.parent.children if c.type == "FnCallArguments"), None)
-            s = (
-                next((c for c in _walk(args) if c.type in ("STRINGLITERALSINGLE", "STRINGLITERAL")), None)
-                if args
-                else None
-            )
+        if n.type == "builtin_identifier" and _text(n, src) == "@import" and n.parent is not None:
+            args = next((c for c in n.parent.children if c.type == "arguments"), None)
+            s = next((c for c in _walk(args) if c.type == "string"), None) if args else None
             spec = _string_value(s, src) if s is not None else None
             if spec and spec.endswith((".zig", ".zon")):
                 out.append(group.exact(posixpath.join(posixpath.dirname(rel), spec)))

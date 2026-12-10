@@ -348,6 +348,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 CRUCIBLE_PATH = Path(os.environ.get("LANGUAGE_CRUCIBLE_PATH", REPO_ROOT.parent / "language-crucible"))
 
 
+_ZIG_CONTAINERS = (
+    "struct_declaration",
+    "enum_declaration",
+    "union_declaration",
+    "opaque_declaration",
+    "error_set_declaration",
+)
+
 NODE_MAPS = {
     "javascript": {
         "ts_lang": "javascript",
@@ -690,18 +698,10 @@ NODE_MAPS = {
     },
     "zig": {
         "ts_lang": "zig",
-        # #1313: "FnProto" is correctly named, but (like kotlin) has no "name" FIELD -- the
-        # identifier is a plain `IDENTIFIER` child. "ContainerDecl" (struct/enum/union/opaque) has
-        # no name at all of its own -- see _get_zig_container_name's docstring for why the real
-        # name lives on an ancestor VarDecl instead.
-        "func_node_types": {"FnProto"},
-        # #1295: zig's error sets (`const Foo = error{...};`) get their own `ErrorSetDecl` node
-        # type, distinct from `ContainerDecl` -- a real class-like entity GitGalaxy's own
-        # class_start regex intentionally matches (its comment says so: "Defines structural
-        # entities (struct, enum, union, error, opaque)"). Same shape as `_get_zig_container_name`
-        # (the real name lives on the enclosing VarDecl, not the ErrorSetDecl itself) so it's
-        # dispatched through the same resolver in `_get_node_name`.
-        "class_node_types": {"ContainerDecl", "ErrorSetDecl"},
+        # #1313, #1295: struct/enum/union/opaque and error-set literals carry no name of their own;
+        # the name lives on the enclosing variable_declaration (_get_zig_container_name).
+        "func_node_types": {"function_declaration"},
+        "class_node_types": set(_ZIG_CONTAINERS),
     },
     "apex": {
         "ts_lang": "apex",
@@ -1026,19 +1026,19 @@ def _unwrap_c_style_declarator(node: Any) -> str | None:
 
 
 def _get_zig_container_name(node: Any, max_hops: int = 6) -> str | None:
-    """Zig struct/enum/union/opaque literals ("ContainerDecl") carry no name of their own -- the
+    """Zig struct/enum/union/opaque/error-set literals carry no name of their own -- the
     grammar treats them as anonymous type EXPRESSIONS, wrapped in a chain of intermediate nodes
     (SuffixExpr/ErrorUnionExpr/GroupedExpr/AssignExpr/...) until they land on the right-hand side
     of a `const`/`var` declaration, which is where the real name actually lives (confirmed
     empirically -- see #1313). This matches GitGalaxy's own class_start rule, which anchors on
     exactly this `const NAME = ... struct|enum|union|opaque` shape rather than the container
-    itself. Walks a bounded number of ancestor hops for the enclosing VarDecl; returns None
+    itself. Walks a bounded number of ancestor hops for the enclosing declaration; returns None
     (skip, don't count) for the rare shapes that never resolve to one within that bound.
     """
     current = node.parent
     hops = 0
     while current is not None and hops < max_hops:
-        if current.type == "VarDecl":
+        if current.type == "variable_declaration":
             # #2168: Ignore anonymous inline enums/structs used as local variable TYPE annotations
             # (e.g. `const name: enum { ... } = value`). GitGalaxy's regex ignores these because it
             # requires the `enum` to be on the right side of the `=`.
@@ -1052,7 +1052,7 @@ def _get_zig_container_name(node: Any, max_hops: int = 6) -> str | None:
                 return None
 
             for child in current.children:
-                if child.type == "IDENTIFIER":
+                if child.type == "identifier":
                     return child.text.decode("utf8")
             return None
         current = current.parent
@@ -1598,14 +1598,8 @@ def _get_node_name(node: Any) -> str | None:
                 return child.text.decode("utf8")
         return None
 
-    # #1313: zig's FnProto has no "name" field -- the identifier is a plainly-typed "IDENTIFIER"
-    # child. ContainerDecl has no name of its own at all -- see _get_zig_container_name.
-    if node.type == "FnProto":
-        for child in node.children:
-            if child.type == "IDENTIFIER":
-                return child.text.decode("utf8")
-        return None
-    if node.type in ("ContainerDecl", "ErrorSetDecl"):
+    # #1313: zig containers have no name of their own -- see _get_zig_container_name.
+    if node.type in _ZIG_CONTAINERS:
         return _get_zig_container_name(node)
 
     # #1295: go's type_declaration (struct/interface/type-alias) has no "name" field of its own --
@@ -2084,7 +2078,9 @@ def _get_param_count(node: Any, lang: str = "") -> int:
         # "parameter" node sitting directly as a sibling of the "(", ")" tokens. Every real swift
         # function with 1+ params was measured as having 0 (confirmed:
         # `func bar(x: Int, y: String) -> Int` measured real=0 against GitGalaxy's correct got=2).
-        return sum(1 for child in node.children if child.type == "parameter")
+        # zig: wrapped in a "parameters" node.
+        holder = next((c for c in node.children if c.type == "parameters"), node)
+        return sum(1 for child in holder.children if child.type == "parameter")
     elif node.type == "init_declaration":
         # swift initializers: same bare "parameter" sibling shape as function_declaration above.
         return sum(1 for child in node.children if child.type == "parameter")
@@ -2094,10 +2090,6 @@ def _get_param_count(node: Any, lang: str = "") -> int:
         for child in node.children:
             if child.type == "class_method_parameter_list":
                 return sum(1 for p in child.children if p.type == "class_method_parameter")
-    elif node.type == "FnProto":
-        for child in node.children:
-            if child.type == "ParamDeclList":
-                return sum(1 for p in child.children if p.type == "ParamDecl")
     elif node.type in ("method_definition", "method_declaration"):
         # #1314 (follow-up): objc's keyword-message methods have no "parameters"/"parameter"
         # field at all -- each `label:(Type)name` segment is its own plainly-typed

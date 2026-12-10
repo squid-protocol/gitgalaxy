@@ -1970,18 +1970,27 @@ def dart_shapes(source: bytes) -> list[Shape]:
 _ZIG_LOADS = frozenset({"@import", "@cInclude"})
 _ZIG_LOAD_WRAPPERS = _ZIG_LOADS | {"@cImport"}  # the import contract owns these: no call shape
 _ZIG_SDK = frozenset({"std", "builtin", "root"})
-_ZIG_SUFFIX_OPS = {".*": "deref", ".?": "optional"}
+_ZIG_SUFFIX_OPS = {
+    "dereference_expression": "deref",
+    "null_coercion_expression": "optional",
+    "index_expression": "index",
+}
+_ZIG_CALLS = ("call_expression", "builtin_function")  # a builtin is its own node type, not a call
 
 
 def _zig_context(ancestors: list[Any]) -> set[str]:
     for depth in range(len(ancestors) - 1, -1, -1):
         node = ancestors[depth]
-        if node.type == "TestDecl":
+        if node.type == "test_declaration":
             return {"in-test"}
-        in_body = depth + 1 < len(ancestors) and ancestors[depth + 1].type == "Block"
-        if node.type == "Decl" and in_body and any(c.type == "FnProto" for c in node.children):
+        in_body = depth + 1 < len(ancestors) and ancestors[depth + 1].type == "block"
+        if node.type == "function_declaration" and in_body:
             return {"in-function"}
     return set()
+
+
+def _zig_arguments(node: Any) -> Any:
+    return next((c for c in node.children if c.type == "arguments"), None) if node is not None else None
 
 
 def _zig_literal(arguments: Any) -> str | None:
@@ -1994,11 +2003,9 @@ def _zig_literal(arguments: Any) -> str | None:
 
 def _zig_import(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
     """(shape key, the module token, the argument list) of `@import("x")` / `@cInclude("x.h")`, or None."""
-    siblings = ancestors[-1].children
-    at = next(i for i, c in enumerate(siblings) if c == node)
-    arguments = siblings[at + 1] if at + 1 < len(siblings) else None
+    arguments = _zig_arguments(ancestors[-1])
     token = _zig_literal(arguments)
-    if token is None or arguments is None:
+    if token is None:
         return None
     features = _zig_context(ancestors)
     word = _text(node)[1:]
@@ -2009,61 +2016,75 @@ def _zig_import(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
             features.add("zon")
         elif not token.endswith(".zig"):
             features.add("module")
-        if at + 2 < len(siblings) and siblings[at + 2].type == "FieldOrFnCall":
+        if len(ancestors) > 1 and ancestors[-2].type == "field_expression":
             features.add("member")
-        if any(c.type == "usingnamespace" for a in ancestors for c in a.children):
+        if any(a.type == "using_namespace_declaration" for a in ancestors):
             features.add("usingnamespace")
     return _key("import", word.lower(), features), token, arguments
 
 
-def _zig_call(node: Any, ancestors: list[Any]) -> tuple[str, str, Any] | None:
-    """(shape key, the called name, the call's first node) of a `FnCallArguments`: Zig has no call node."""
-    parent = ancestors[-1]
-    features = _zig_context(ancestors)
-    if node.start_point[0] != node.end_point[0]:
-        features.add("multiline")
-    if parent.type == "FieldOrFnCall":
-        suffix, member = ancestors[-2], parent
-    else:
-        suffix, member = parent, node
-    siblings = suffix.children
-    at = next(i for i, c in enumerate(siblings) if c == member)
-    before = [c for c in siblings[:at] if c.type != "async"]
-    if len(before) < len(siblings[:at]):
-        features.add("async")
-    name = ""
-    if member is not node:
-        identifier = next((c for c in member.named_children if c.type == "IDENTIFIER"), None)
-        name = _text(identifier)
-        features |= {_ZIG_SUFFIX_OPS.get(_text(c), "index") for c in before if c.type == "SuffixOp"}
-        calls = [
-            i
-            for i, c in enumerate(before)
-            if c.type == "FnCallArguments" or any(g.type == "FnCallArguments" for g in c.children)
-        ]
-        if calls:
-            loaded = calls == [1] and _text(before[0]) == "@import"
-            head = "import-member" if loaded else "chained"
-        elif not before or before[0].type != "IDENTIFIER":
-            head = "dot-literal" if before and before[0].type == "." else "other"
-        elif len(before) == 1 and _text(before[0]) == "self":
-            head = "self"
+def _zig_receiver(function: Any) -> tuple[str, set[str]]:
+    """(head, suffix features) of a `a.b.f` callee, from what stands left of `f`."""
+    features: set[str] = set()
+    calls: list[Any] = []
+    receiver = function.child_by_field_name("object")
+    node = receiver
+    while node is not None:
+        if node.type in _ZIG_SUFFIX_OPS:
+            features.add(_ZIG_SUFFIX_OPS[node.type])
+            node = node.named_children[0] if node.named_children else None
+        elif node.type == "field_expression":
+            node = node.child_by_field_name("object")
+            if node is None:
+                return ("chained" if calls else "dot-literal"), features
+        elif node.type == "call_expression":
+            calls.append(node)
+            node = node.child_by_field_name("function")
         else:
-            head = "selector"
-    elif before and before[-1].type == "BUILTINIDENTIFIER":
-        name = _text(before[-1])
+            break
+    if node is not None and node.type == "builtin_function":
+        calls.append(node)
+    if calls:
+        loaded = len(calls) == 1 and calls[0].type == "builtin_function" and _text(calls[0]).startswith("@import")
+        return ("import-member" if loaded else "chained"), features
+    if receiver is None:
+        return "dot-literal", features
+    if node is None or node.type != "identifier":
+        return "other", features
+    return ("self" if node == receiver and _text(node) == "self" else "selector"), features
+
+
+def _zig_call(node: Any, ancestors: list[Any]) -> tuple[str, str, tuple[int, int]] | None:
+    """(shape key, the called name, the call's byte span) of a call or a builtin call."""
+    arguments = _zig_arguments(node)
+    if arguments is None:
+        return None
+    features = _zig_context(ancestors)
+    if arguments.start_point[0] != arguments.end_point[0]:
+        features.add("multiline")
+    outer = node
+    if ancestors and ancestors[-1].type == "async_expression":
+        features.add("async")
+        outer = ancestors[-1]
+    name = ""
+    head = "other"
+    if node.type == "builtin_function":
+        name = _text(node.named_children[0])
         if name in _ZIG_LOAD_WRAPPERS:
             return None
         head = "at-call" if name == "@call" else "builtin"
-        if head == "at-call" and len(node.named_children) > 1:
-            name = _text(node.named_children[1]).rsplit(".", 1)[-1]
+        if head == "at-call" and len(arguments.named_children) > 1:
+            name = _text(arguments.named_children[1]).rsplit(".", 1)[-1]
         name = name.lstrip("@")
-    elif before and before[-1].type == "IDENTIFIER":
-        name = _text(before[-1])
-        head = "dot-literal" if len(before) > 1 and before[-2].type == "." else "name"
     else:
-        head = "other"
-    return _key("call", head, features), name, suffix
+        function = node.child_by_field_name("function")
+        if function is not None and function.type == "identifier":
+            name, head = _text(function), "name"
+        elif function is not None and function.type == "field_expression":
+            name = _text(function.child_by_field_name("member"))
+            head, suffixes = _zig_receiver(function)
+            features |= suffixes
+    return _key("call", head, features), name, (outer.start_byte, node.end_byte)
 
 
 def zig_shapes(source: bytes) -> list[Shape]:
@@ -2075,16 +2096,17 @@ def zig_shapes(source: bytes) -> list[Shape]:
     found: list[Shape] = []
     for node, ancestors in _walk(root):
         line = node.start_point[0] + 1
-        if node.type == "BUILTINIDENTIFIER" and _text(node) in _ZIG_LOADS:
+        if node.type == "builtin_identifier" and _text(node) in _ZIG_LOADS:
             load = _zig_import(node, ancestors)
             if load is not None:
                 anchor = (node.start_byte, load[2].end_byte)
                 found.append(Shape(load[0], import_shape(load[1]), line, anchor=anchor))
-        elif node.type == "FnCallArguments" and len(ancestors) > 1:
+        elif node.type in _ZIG_CALLS:
             call = _zig_call(node, ancestors)
             if call is not None:
-                span = (call[2].start_byte, node.end_byte)
-                found.append(Shape(call[0], shape_family(lines[node.start_point[0]], call[1]), line, span))
+                arguments = _zig_arguments(node)
+                line = arguments.start_point[0] + 1
+                found.append(Shape(call[0], shape_family(lines[line - 1], call[1]), line, call[2]))
     return found
 
 
@@ -5748,7 +5770,10 @@ def tags_references(source: bytes, lang: str) -> list[Any]:
     import tree_sitter_language_pack
 
     root, grammar = _parse(source, lang)
-    text = "\n".join(tree_sitter_language_pack.get_tags_query(name) for name in TAGS_QUERIES[lang])
+    queries = [tree_sitter_language_pack.get_tags_query(name) for name in TAGS_QUERIES[lang]]
+    if lang == "typescript" and "(call_expression" in queries[-1]:
+        queries = queries[-1:]  # pack 1.28: self-contained, and the JavaScript one no longer compiles for TypeScript
+    text = "\n".join(queries)
     found: dict[tuple[int, int], Any] = {}
     for _, captures in tree_sitter.QueryCursor(_compiled_query(grammar, text)).matches(root):
         for capture in _TAGS_CALLS:
@@ -5771,6 +5796,11 @@ def _tags_key(node: Any) -> str:
 
 def _skip_reason(node: Any, lang: str) -> str:
     """Why the extractor drops this reference on purpose, or UNSEEN."""
+    # pack 1.28's queries capture superclasses as `reference.class`
+    if node.type in ("class_heritage", "extends_clause", "superclass", "class_declaration") or (
+        lang == "python" and node.type == "argument_list" and node.parent.type == "class_definition"
+    ):
+        return "a superclass clause is not a call"
     if lang == "ruby":
         name = _text(node.child_by_field_name("method"))
         if name in _RB_KEYWORDS:
@@ -5939,13 +5969,13 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             if word in words:
                 found.append((word, node, ancestors))
             continue
+        if lang == "zig":  # a builtin's name is the head word, never a decorator
+            if node.type == "builtin_identifier" and _text(node) in words:
+                found.append((_text(node), node, ancestors))
+            continue
         if node.is_named and node.type not in ("identifier", "import", "symbol"):
             continue  # a comment, a string's content, a property name
         word = _text(node) if node.is_named else node.type
-        if lang == "zig":  # the `@` leaf of a builtin: the builtin's name is the head word, never a decorator
-            if word == "@" and _text(ancestors[-1]) in words:
-                found.append((_text(ancestors[-1]), node, ancestors))
-            continue
         if word == "@" and lang not in (
             "ruby",
             "swift",
@@ -6157,9 +6187,7 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
             return "no operand: no file is named"
         return "the operand is an expression: no file is named" if _shell_target(after[0]) is None else "UNSEEN"
     if lang == "zig":
-        siblings = ancestors[-2].children
-        at = next(i for i, c in enumerate(siblings) if c == parent)
-        if _zig_literal(siblings[at + 1] if at + 1 < len(siblings) else None) is None:
+        if _zig_literal(_zig_arguments(parent)) is None:
             return "the argument is not one string literal: no module is named"
         return "UNSEEN"
     if lang == "perl":

@@ -70,9 +70,9 @@ def test_cause_labels_inner_function_calls_and_non_calls():
 
 
 def test_cause_labels_a_call_lost_to_a_tree_sitter_parse_error():
-    """--buckets: tree-sitter-zig cannot parse tuple destructuring, so the callee after it is
+    """--buckets: a line tree-sitter-zig cannot parse can swallow a call, so the callee is
     missing from the tree; that is a grammar gap (`fp:ts-parse-error`), not a call GitGalaxy invented."""
-    src = b"fn run(zir: u32) void {\n    const a, _ = pair(zir);\n    use(a);\n}\nfn clean() void {\n    use(1);\n}\n"
+    src = b"fn run(zir: u32) void {\n    x = pair(zir) 2 use(zir);\n}\nfn clean() void {\n    use(1);\n}\n"
     fns = {n: node for n, _, _, node in cga.ts_functions(src, "zig", audit)}
     assert cga._cause("fp", "use", fns["run"], "zig", audit, False)[0] == "fp:ts-parse-error"
     assert cga._cause("fp", "nowhere", fns["clean"], "zig", audit, False)[0] == "fp:outside-ts-function"

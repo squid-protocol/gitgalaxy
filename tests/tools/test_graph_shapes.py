@@ -2287,7 +2287,7 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
         (
             "zig",
             b"const m = @import(name);\n",
-            "@import/BUILTINIDENTIFIER",
+            "@import/builtin_function",
             "the argument is not one string literal: no module is named",
         ),
         ("lua", b"local x = require\n", "require/expression_list", "`require` is named, not called"),

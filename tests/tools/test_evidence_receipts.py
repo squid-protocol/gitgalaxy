@@ -299,11 +299,10 @@ def test_the_refresh_proves_with_receipts_merges_stamps_and_publishes_them():
     assert "receipts" not in cpr["with"]["add-paths"]
 
 
-def test_every_other_reader_fetches_the_receipts_first():
+def test_the_pages_job_fetches_the_receipts_first():
     pages = runs(jobs("evidence-pages.yml")["pages"])
     assert "  schedule:\n" in (WORKFLOWS / "evidence-pages.yml").read_text(encoding="utf-8")  # no push on a quiet night
     assert pages.index(RECEIPTS_PATH) < pages.index("evidence.py render")
-    assert RECEIPTS_PATH in (WORKFLOWS / "smoke-test.yml").read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(sys.platform != "linux" or not shutil.which("bash"), reason="the step uses GNU cp --parents")

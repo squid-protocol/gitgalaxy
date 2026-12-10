@@ -65,7 +65,8 @@ after the draw fails `trial.py check`.
   recorded as such.
 - **Forecast:** one `first_try_proof` range per leg (`forecast.legs`), alongside the trial's per-figure forecast.
 - **Refusals:** `trial.py run --leg X --sample N` refuses a leg or sample the trial did not register, and `--backend`
-  on a trial that registered legs.
+  on a trial that registered legs. `trial.py run --all-legs` runs every registered leg and sample (det, then the model
+  legs), checking the API key once before any leg runs.
 - **Still to do before the draw (recorded here, not done by this amendment):** two independent design reviews (Gemini
   and Claude) reconciled in a dated amendment; the `count_tokens` price check with the owner's approval of the spend;
   streaming in `port_runner`'s anthropic backend; closing #10645.

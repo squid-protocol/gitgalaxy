@@ -21,7 +21,8 @@
 #                 named TODO. Otherwise listed, not generated. #10493: a PGM=FTP step is
 #                 refused by name (a remote transfer is not modelled), so its job is listed; likewise a
 #                 DSNTIAUL / DSNTEP2 / DSNTEP4 / DSNTIAD step (DB2_SAMPLES) and an IMS database
-#                 utility step (IMS_UTILITIES: PGM=, or a DFSRRC00 PARM that names it);
+#                 utility step (IMS_UTILITIES: PGM=, or a DFSRRC00 PARM that names it). #10497: the one
+#                 exception is a DSNTIAUL unload the model covers (`_dsntiaul_deck`), which is run;
 #   build         compilers, linkers, CSD updates, tooling -- listed, not generated.
 #
 # The listing is resources/batch/jcl-jobs.json. An application job becomes one
@@ -39,7 +40,9 @@
 #                         non-empty SYSIN editing decks); IDCAMS REPRO (`det/idcams.py`)
 #                         copies records and DFSORT (`SORT` / `DFSORT` / `ICEMAN`,
 #                         `det/dfsort.py`) lowers supported control statements to COBOL
-#                         (anything outside the modeled subset is refused by name); any other
+#                         (anything outside the modeled subset is refused by name); DSNTIAUL with
+#                         PARMS('SQL') unloads its SELECTs to the SYSRECnn datasets
+#                         (`det/dsntiaul.py`, record bytes ASSUMED, register F7); any other
 #                         unimplemented utility fails the job unless
 #                         gitgalaxy.batch.skip-unimplemented -- never a silent success;
 #   JclJobLauncher        runs a job by its JCL name (the REST endpoint, and the programs
@@ -60,7 +63,7 @@ from gitgalaxy.core.jcl_flow import flow_refusal, job_cond_refusal
 from gitgalaxy.core.jcl_runners import systsin_programs
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_common import TraceLog, java_path, status_text
 from gitgalaxy.tools.cobol_to_java.cobol_to_java_names import java_class_base
-from gitgalaxy.tools.cobol_to_java.det import dfsort, idcams, idcams_model, ims_region, tso
+from gitgalaxy.tools.cobol_to_java.det import dfsort, dsntiaul, idcams, idcams_model, ims_region, tso
 from gitgalaxy.tools.cobol_to_java.java_target import JavaTarget, record_charset_java
 
 SUBPACKAGE = "batch"
@@ -84,8 +87,8 @@ _SDSF_FILE_STATE = re.compile(
 # #10493: z/OS's batch FTP client moves files to or from a remote server. Not modelled: no oracle runs the server, and the
 # subcommands (SYSIN / INPUT) carry the logon, so the refusal quotes nothing the step codes.
 FTP = frozenset({"FTP"})
-# #10493: Db2's supplied programs that DSN RUN starts on SYSIN (SQL statements, or DSNTIAUL's table names). Not
-# modelled: no oracle runs them, and the target database need not be Db2 (its SQL can give other bytes).
+# #10493: Db2's supplied programs that DSN RUN starts on SYSIN (SQL statements, or DSNTIAUL's table names). No oracle
+# runs them. #10497: one DSNTIAUL shape is modelled (`_dsntiaul_deck`, register F7, ASSUMED); the rest are refused.
 DB2_SAMPLES = {
     "DSNTIAUL": "unloads rows to the SYSRECnn datasets",
     "DSNTEP2": "runs the SQL statements of SYSIN",
@@ -161,13 +164,14 @@ class Step:
         None  # #8886: an IDCAMS deck the det model runs (cobolrt/job/Idcams.java), not a REPRO copy
     )
     operator_commands: list[str] = field(default_factory=list)  # #10493: an SDSF step's modelled ISFIN commands
+    dsntiaul: str | None = None  # #10497: the SYSIN of a DSNTIAUL unload the model runs (cobolrt/job/Dsntiaul.java)
 
     @property
     def hole_kind(self) -> str:
         """#10493: the S1 hole kind of a step that has one of its own, "" for the job's kind."""
         if self.program in FTP:
             return "ftp"
-        if self.program in DB2_SAMPLES and not self.key:  # an estate program of the same name is run
+        if self.program in DB2_SAMPLES and not self.key and self.dsntiaul is None:  # an estate program is run
             return "db2-sql"
         if self.program in IMS_UTILITIES and not self.key:
             return "ims-utility"
@@ -566,9 +570,11 @@ class BatchForge:
             kind, reason = "utility", f"data utilities only ({', '.join(sorted(progs))})"
         else:
             kind, reason = "build", f"tooling ({', '.join(sorted(progs)) or 'no program'})"
-        # #10492: every step a utility the forge models (no runner, no TSO commands, no unknown program)
+        # #10492: every step a utility the forge models (no runner but a modelled DSNTIAUL unload, #10497, no TSO
+        # commands, no unknown program)
         modelled = kind == "utility" and all(
-            st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only for st in steps
+            (st.program in MODELLED_UTILITIES and not st.runner and not st.commands_only) or st.dsntiaul is not None
+            for st in steps
         )
         return Job(j["file"], j.get("job") or "", j.get("cond"), kind, reason, steps, index=j.get("job_index"),
                    modelled=modelled)  # fmt: skip
@@ -808,6 +814,27 @@ class BatchForge:
             return f"runs {run.program} in its SYSTSIN, not {st.program}"
         st.parm = run.parms
         return None
+
+    def _dsntiaul_deck(self, unit: tuple, ordinal: int, st: Step, member_text: str | None) -> str | None:
+        """#10497: the SYSIN of a DSNTIAUL step the model runs (`det/dsntiaul.py`), else None and the step stays a Db2
+        SQL utility step: not an estate program, one readable SYSTSIN giving PARMS('SQL'), one in-stream SYSIN of
+        SELECTs, SYSPUNCH DUMMY, and one SYSRECnn DD (a data set not extended by DISP=MOD, or DUMMY) per SELECT."""
+        systsin = self._deck(unit, ordinal, st, "SYSTSIN") or ([member_text] if member_text is not None else [])
+        if st.program != "DSNTIAUL" or st.key or st.refused or len(systsin) != 1:
+            return None
+        decks = self._deck(unit, ordinal, st, "SYSIN")
+        if (unit, ordinal, st.proc_step) in self.sysin_symbolic or len(decks) != 1:
+            return None
+        if any(d.get("dd") == "SYSIN" and d.get("dsn") for d in st.dds):
+            return None
+        records = [d for d in st.dds if str(d.get("dd") or "").startswith("SYSREC") and d.get("kind") != "DUMMY"]
+        if any(not d.get("dsn") or d.get("status") == "MOD" for d in records):
+            return None
+        try:
+            dsntiaul.check(st.parm, decks[0], {d["dd"]: d.get("kind") == "DUMMY" for d in st.dds if d.get("dd")})
+        except dfsort.Refused:
+            return None
+        return decks[0]
 
     def _ims_refusal(self, st: Step) -> str | None:
         """#4890: a DFSRRC00 step's PARM is the IMS region (`det/ims_region.py`), not the program's parameter: the program
@@ -1123,6 +1150,7 @@ class BatchForge:
             st.key = self.programs.get(st.program)
             if tso and pick.get("via") == "RUN PROGRAM":
                 st.refused = self._tso_refusal(unit, ordinal, st, member_text)
+                st.dsntiaul = self._dsntiaul_deck(unit, ordinal, st, member_text)
             elif pick.get("via") == "DFSRRC00":
                 st.refused = self._ims_refusal(st)
             return
@@ -1146,8 +1174,9 @@ class BatchForge:
             return {}
         pkg = f"{self.package}.{SUBPACKAGE}"
         idcams_used = any(st.idcams_deck for j in self.applications for st in j.steps)
+        dsntiaul_used = any(st.dsntiaul is not None for j in self.applications for st in j.steps)
         out = {
-            name: self._idcams_part(text, idcams_used)
+            name: self._optional_part(self._optional_part(text, "IDCAMS", idcams_used), "DSNTIAUL", dsntiaul_used)
             .replace(
                 "//{GDG_DEFINES}\n",
                 "".join(
@@ -1170,13 +1199,14 @@ class BatchForge:
             out["BatchJobController"] = _CONTROLLER.replace("{pkg}", pkg)
         for j in self.applications:
             out[j.cls] = self._job_source(j)
-        return {("base_pkg", SUBPACKAGE): out, **self._sort_sources(), **self._idcams_sources(idcams_used)}
+        used = [n for n, on in (("Idcams", idcams_used), ("Dsntiaul", dsntiaul_used)) if on]
+        return {("base_pkg", SUBPACKAGE): out, **self._sort_sources(), **self._model_sources(used)}
 
     @staticmethod
-    def _idcams_part(text: str, used: bool) -> str:
-        """#8886: JclSteps carries the `idcams` tasklet (and its import of the model) only for an estate with a step that
-        runs it; the marker lines go away with it, so every other estate's JclSteps is unchanged."""
-        for tag in ("IDCAMS_IMPORT", "IDCAMS_METHOD"):
+    def _optional_part(text: str, model: str, used: bool) -> str:
+        """#8886, #10497: JclSteps carries a model's tasklet (and its import of the model) only for an estate with a step
+        that runs it; the marker lines go away with it, so every other estate's JclSteps is unchanged."""
+        for tag in (f"{model}_IMPORT", f"{model}_METHOD"):
             start, end = f"//{{{tag}}}\n", f"//{{/{tag}}}\n"
             while start in text:
                 head, _, rest = text.partition(start)
@@ -1184,15 +1214,19 @@ class BatchForge:
                 text = head + (body if used else "") + tail
         return text
 
-    def _idcams_sources(self, used: bool) -> dict[tuple[str, ...], dict[str, str]]:
-        """#8886: the IDCAMS model's Java twin (cobolrt/job/Idcams.java, the catalog-and-datasets run of the step), only
-        when a step runs it. It imports nothing but java.*, so it needs none of the rest of cobolrt."""
+    def _model_sources(self, used: list[str]) -> dict[tuple[str, ...], dict[str, str]]:
+        """#8886, #10497: the Java twins of the models the steps run (cobolrt/job/<name>.java), only those used. Each
+        imports nothing but java.*, so it needs none of the rest of cobolrt."""
         if not used:
             return {}
         from gitgalaxy.tools.cobol_to_java.det import program as P
 
-        text = (P.RUNTIME / "job" / "Idcams.java").read_text(encoding="utf-8").replace("__PACKAGE__", self.package)
-        return {("base_pkg", "cobolrt/job"): {"Idcams": text}}
+        return {
+            ("base_pkg", "cobolrt/job"): {
+                n: (P.RUNTIME / "job" / f"{n}.java").read_text(encoding="utf-8").replace("__PACKAGE__", self.package)
+                for n in used
+            }
+        }
 
     def _sort_sources(self) -> dict[tuple[str, ...], dict[str, str]]:
         """#4268: the det services of the lowered SORT steps and the det runtime they run on (cobolrt, without its CICS
@@ -1402,7 +1436,7 @@ class BatchForge:
         if p in FTP:
             return (f"TODO: {st.jcl} runs FTP, which transfers files to or from a remote server (not modelled) "
                     "-- not run: an FTP transfer step")  # fmt: skip
-        if p in DB2_SAMPLES and not st.key:
+        if p in DB2_SAMPLES and not st.key and st.dsntiaul is None:
             return (f"TODO: {st.jcl} runs {p}, a Db2 program that {DB2_SAMPLES[p]} (not modelled) "
                     "-- not run: a Db2 SQL utility step")  # fmt: skip
         if p in SDSF:
@@ -1423,7 +1457,7 @@ class BatchForge:
             why = st.not_ported or "it is not det-ported yet"
             return (f"TODO: {st.jcl} runs {p}, lowered to the COBOL SORT / MERGE program {st.lowered_path} "
                     f"({st.lowered_note}) -- not run: {why}; a utility step to port")  # fmt: skip
-        if st.key or p in ("IEFBR14", *COPY):
+        if st.key or st.dsntiaul is not None or p in ("IEFBR14", *COPY):
             return None
         if p in RUNNERS and st.commands_only:
             return (
@@ -1500,6 +1534,8 @@ class BatchForge:
             return f"steps.ended({head}, 0, {_jstr(why)})"
         if st.program == "IEFBR14":
             return f"steps.iefbr14({head}, {consts})"
+        if st.dsntiaul is not None:  # #10497: the model refused every other shape; PARMS is 'SQL'
+            return f'steps.dsntiaul({head}, {consts}, "SQL", {_jstr(st.dsntiaul, text=True)})'
         if st.program in COPY and not st.refused:
             return f"steps.copy({head}, {consts})"
         if st.program in IDCAMS and st.copy_dds:
@@ -2896,6 +2932,15 @@ import java.util.ArrayList;
 import java.util.function.ToIntFunction;
 import __BASE__.cobolrt.job.Idcams;
 //{/IDCAMS_IMPORT}
+//{DSNTIAUL_IMPORT}
+import java.nio.charset.Charset;
+import java.nio.charset.CharsetEncoder;
+import java.sql.Connection;
+import java.sql.SQLException;
+import javax.sql.DataSource;
+import __BASE__.cobolrt.job.Dsntiaul;
+import org.springframework.beans.factory.annotation.Autowired;
+//{/DSNTIAUL_IMPORT}
 import java.util.function.IntSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -2925,6 +2970,11 @@ public class JclSteps {
 //{IDCAMS_IMPORT}
     private final Map<Long, Map<String, Idcams.Entry>> catalogs = new ConcurrentHashMap<>();
 //{/IDCAMS_IMPORT}
+
+//{DSNTIAUL_IMPORT}
+    @Autowired
+    private DataSource database;  // #10497: injected only where a DSNTIAUL step is run
+//{/DSNTIAUL_IMPORT}
 
     public JclSteps(DatasetResolver datasets,
             @Value("${gitgalaxy.batch.skip-unimplemented:false}") boolean skipUnimplemented) {
@@ -3219,6 +3269,79 @@ public class JclSteps {
         return true;
     }
 //{/IDCAMS_METHOD}
+//{DSNTIAUL_METHOD}
+
+    /**
+     * #10497: IKJEFT01 running DSNTIAUL with PARMS('SQL'): the SELECTs of `sysin` run on the application's database and
+     * each one's rows are the records of its SYSRECnn data set (`Dsntiaul`). The record layout is ASSUMED, not IBM's
+     * stated bytes (register F7). A column type, value or SQL the model does not cover fails the step by name, and no
+     * data set is written.
+     */
+    public Tasklet dsntiaul(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds,
+            String parms, String sysin) {
+        return guarded(jcl, jobCond, cond, ifCond, () -> {
+            Map<String, Boolean> dummies = new LinkedHashMap<>();
+            for (Dd dd : dds) {
+                dummies.put(dd.name(), "DUMMY".equals(dd.kind()));
+            }
+            try (Connection db = database.getConnection()) {
+                Map<String, byte[]> written = new LinkedHashMap<>();
+                for (Map.Entry<String, Dsntiaul.Unload> u : Dsntiaul.run(parms, sysin, db, dummies).entrySet()) {
+                    written.put(u.getKey(), inDataCharset(u.getValue()));
+                }
+                for (Dd dd : dds) {
+                    byte[] records = written.get(dd.name());
+                    if (records != null) {
+                        Path p = datasets.path(dd);
+                        Files.createDirectories(p.getParent() == null ? Path.of(".") : p.getParent());
+                        Files.write(p, records);
+                    }
+                }
+                return 0;
+            } catch (Dsntiaul.Refused e) {
+                throw new UnsupportedOperationException(jcl + " DSNTIAUL: " + e.getMessage(), e);
+            } catch (SQLException e) {
+                throw new IllegalStateException(jcl + " DSNTIAUL: " + e.getMessage(), e);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
+    }
+
+    /** The unload's records (EBCDIC cp037, all character data) in the code page the estate's data sets are held in
+     *  (gitgalaxy.data.charset, else data.record_charset), one byte per character. */
+    private static byte[] inDataCharset(Dsntiaul.Unload unload) {
+        Charset ebcdic = Charset.forName("IBM037");
+        Charset data = Charset.forName(System.getProperty("gitgalaxy.data.charset", "{record_charset}"));
+        byte[] out = new byte[unload.lrecl * unload.records.size()];
+        CharsetEncoder encoder = data.newEncoder();
+        int at = 0;
+        for (byte[] record : unload.records) {
+            byte[] bytes = record;
+            if (!data.equals(ebcdic)) {
+                char[] text = new String(record, ebcdic).toCharArray();
+                for (int i = 0; i < record.length; i++) {  // JDKs differ on X'15' and X'25' (as Dsntiaul does)
+                    if (record[i] == 0x25 || record[i] == 0x15) {
+                        text[i] = record[i] == 0x25 ? '\\n' : (char) 0x85;
+                    }
+                }
+                try {
+                    java.nio.ByteBuffer encoded = encoder.encode(java.nio.CharBuffer.wrap(text));
+                    if (encoded.remaining() != record.length) {
+                        throw new Dsntiaul.Refused(data + " does not hold one byte per character");
+                    }
+                    bytes = new byte[record.length];
+                    encoded.get(bytes);
+                } catch (java.nio.charset.CharacterCodingException e) {
+                    throw new Dsntiaul.Refused("a character " + data + " cannot hold");
+                }
+            }
+            System.arraycopy(bytes, 0, out, at, bytes.length);
+            at += bytes.length;
+        }
+        return out;
+    }
+//{/DSNTIAUL_METHOD}
 
     /** A step IBM ends before it does its work (a DFSORT ICE043A, #8886): its RC is the one IBM ends it with, the
      *  reason is logged, so COND / IF on it behave as in the chain. */

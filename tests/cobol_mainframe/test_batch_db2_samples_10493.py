@@ -1,5 +1,5 @@
-"""#10493: a step that runs one of Db2's supplied programs (DSNTIAUL, DSNTEP2, DSNTEP4, DSNTIAD). None is modelled: every
-shape is refused by name as a Db2 SQL utility step, with an S1 hole kind of its own, and no SQL of the step is copied into
+"""#10493: a step that runs one of Db2's supplied programs (DSNTIAUL, DSNTEP2, DSNTEP4, DSNTIAD). Only one DSNTIAUL
+shape is modelled (#10497, `test_batch_dsntiaul_10497.py`): every other is refused by name as a Db2 SQL utility step, with an S1 hole kind of its own, and no SQL of the step is copied into
 the TODO or the generated Java. An estate program of the same name is run."""
 
 import sys

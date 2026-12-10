@@ -538,9 +538,7 @@ _RUBY_COMPOUND_WRITE = re.compile(
     + _RUBY_COMPOUND_OP
 )
 # Any other receiver (`f(1).a`, `x[0].a`, a leading-dot line) cannot be repeated: the writer gets an anonymous `()`.
-_RUBY_COMPLEX_COMPOUND = re.compile(
-    rf"(?<!\.)(&?\.)((?:{_RUBY_LINE_GAP})?)({_RUBY_ATTR})" + _RUBY_COMPOUND_OP
-)
+_RUBY_COMPLEX_COMPOUND = re.compile(rf"(?<!\.)(&?\.)((?:{_RUBY_LINE_GAP})?)({_RUBY_ATTR})" + _RUBY_COMPOUND_OP)
 
 # #10123: writes with no `=` of their own after the name: `a.x, *b.y = ...`, `rescue => a.x`, `for a.x in`.
 # One target: an optional `(` / splat, a name, then member, index and argument trailers, each opened by its own character.

@@ -138,10 +138,11 @@ def test_the_forged_job_reproduces_each_expanded_step_answer(conditions_class, t
         assert not any(s.if_cond for s in planned.steps)
         steps = [{"name": s.jcl, "job_cond": planned.cond, "cond": s.cond, "if_cond": None} for s in planned.steps]
         for sc in j["scenarios"]:
-            lines.append(forged_case._line(sc["id"], steps, sc["given"]))
-            want[sc["id"]] = sc["expect"]
+            key = f"{j['job']}:{sc['id']}"
+            lines.append(forged_case._line(key, steps, sc["given"]))
+            want[key] = sc["expect"]
     got = {row[0]: dict(c.split("=") for c in row[1:]) for row in forged_case._drive(conditions_class, lines)}
-    assert len(want) == len(EXPANDED) == 7
+    assert len(want) == len(EXPANDED) == 19
     assert got == want
 
 
@@ -155,10 +156,13 @@ def test_every_carddemo_member_with_an_exec_cond_is_modelled_or_named_as_not_mod
                 for r in job_flow.jcl_job_flow(read_source(p).text)
             ):
                 with_cond.add(p.relative_to(CORPUS).as_posix())
-    modelled = {j["member"] for j in DOC["jobs"] + DOC["expanded_jobs"]}
+    # An expanded job's COND may sit in its procedure (BATCMP's COND is in BUILDBAT) or nowhere (BMSCMP): both count.
+    modelled = {j["member"] for j in DOC["jobs"]} | {
+        m["member"] for j in DOC["expanded_jobs"] for m in [j, *j["procedures"]]
+    }
     named = {n["member"] for n in DOC["not_modelled"] if "*" not in n["member"]}
-    assert with_cond == modelled | (named & with_cond), sorted(with_cond ^ modelled)
-    assert modelled <= with_cond
+    assert with_cond == (modelled & with_cond) | (named & with_cond), sorted(with_cond ^ modelled)
+    assert {j["member"] for j in DOC["jobs"]} <= with_cond
     assert with_cond - modelled <= named
     for n in DOC["not_modelled"]:
         assert n["reason"].strip()

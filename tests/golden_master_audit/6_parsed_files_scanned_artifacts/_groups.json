@@ -1791,7 +1791,7 @@
         "Instability Exposure": "50.0%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "44.73%",
-        "Tech Debt Exposure": "2.7%",
+        "Tech Debt Exposure": "2.39%",
         "Testing Exposure": "2.34%",
         "Volatility Exposure": "0.0%"
       },
@@ -2162,7 +2162,7 @@
         "Instability Exposure": "49.67%",
         "Specification Exposure": "0.0%",
         "State Flux Exposure": "82.92%",
-        "Tech Debt Exposure": "88.93%",
+        "Tech Debt Exposure": "85.27%",
         "Testing Exposure": "57.37%",
         "Volatility Exposure": "0.0%"
       },

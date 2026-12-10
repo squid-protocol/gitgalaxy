@@ -2,7 +2,7 @@
 the Python model (det/idcams_model.py), its Java twin (cobolrt/job/Idcams.java) and the batch forge.
 
 A REPRO onto a DUMMY output takes every record with no I/O (code 0, register F6); a DUMMY input holds zero records and
-a SYSOUT DD has no spool, so both are refused by name; a DD the deck does not name changes nothing."""
+a SYSOUT DD is a spool file whose record format and length are JES's (not modelled), so both are refused by name; a DD the deck does not name changes nothing."""
 
 from __future__ import annotations
 

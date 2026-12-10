@@ -5253,7 +5253,26 @@ def _hcl_reason(node: Any, ancestors: list[Any]) -> str:
 # ------------------------------------------------------------------------------------------------ cobol
 # Read from the source, not tree-sitter: the grammar turns `EXEC SQL INCLUDE` into an ERROR and loses what follows.
 
-_COB_LOADS = frozenset({"copy", "include"})  # `COPY` and `EXEC SQL INCLUDE`
+_COB_LOADS = frozenset({"copy", "include", "-inc"})  # `COPY`, `EXEC SQL INCLUDE`, `++INCLUDE` and `-INC`
+# #10726: the library-manager directives, and what may stand before each on its line: CA Panvalet's `++INCLUDE` in
+# column 1 or the code area, CA Librarian's `-INC` never with the `-` in column 7 (a continuation line)
+_COB_DIRECTIVES = {"++INCLUDE": "panvalet", "-INC": "librarian"}
+_COB_BEFORE_DIRECTIVE = {
+    "++INCLUDE": re.compile(rb"(?:.{6}[ \t])?[ \t]*"),
+    "-INC": re.compile(rb"(?:.{6} [ \t]*|.{0,6}\t[ \t]*)?"),
+}
+# written left of column 8, where fixed format otherwise reads a sequence number
+_COB_LEFT_DIRECTIVE = re.compile(rb"(?i)(?:[ \t]*\+\+include|-inc)(?=\s)")
+
+
+def _cob_directive(source: bytes, start: int, word: str) -> bool:
+    """Whether the upper-cased `word` at byte `start` stands where a library-manager directive does."""
+    if word not in _COB_DIRECTIVES:
+        return False
+    begin = source.rfind(b"\n", 0, start) + 1
+    return _COB_BEFORE_DIRECTIVE[word].fullmatch(source[begin:start]) is not None
+
+
 _COB_NOT_A_PARAGRAPH = frozenset({"UNTIL", "VARYING", "WITH", "TEST", "FOREVER"})  # what opens an inline PERFORM
 # a statement in the sequence area is only free format
 _COB_FREE = re.compile(
@@ -5285,7 +5304,7 @@ def _cob_tokens(source: bytes) -> list[_CobTok]:
         base, offset = offset, offset + len(line)
         body = line.rstrip(b"\r\n")
         first, last, indicator = 0, len(body), b" "
-        if not free:
+        if not free and not _COB_LEFT_DIRECTIVE.match(body):
             tab = body[:7].find(b"\t")
             if tab >= 0:
                 first = tab + 1
@@ -5438,6 +5457,11 @@ def cobol_shapes(source: bytes) -> list[Shape]:
                     features.add(_cob_word(tokens, j).lower())
             load("copy", name, features, start, tokens[i + 1].end)
             i += 1
+        elif _cob_directive(source, start, word):
+            name = _cob_name(tokens, i + 1)
+            if name is not None and source.count(b"\n", start, tokens[i + 1].start) == 0:
+                load(_COB_DIRECTIVES[word], name, set(), start, tokens[i + 1].end)
+                i += 1
         elif word == "EXEC":
             end = next((j for j in range(i + 1, len(tokens)) if _cob_word(tokens, j) == "END-EXEC"), len(tokens) - 1)
             system, verb = _cob_word(tokens, i + 1), _cob_word(tokens, i + 2)
@@ -5475,9 +5499,9 @@ def cobol_shapes(source: bytes) -> list[Shape]:
 
 
 def _cob_head_tokens(source: bytes) -> list[tuple[str, Any, list[Any]]]:
-    """Every COPY and INCLUDE word in the raw text, wherever it stands: independent of the reader above."""
+    """Every COPY, INCLUDE and -INC word in the raw text, wherever it stands: independent of the reader above."""
     found = []
-    for match in re.finditer(rb"(?i)(?<![\w$#@-])(copy|include)(?![\w$#@-])", source):
+    for match in re.finditer(rb"(?i)(?<![\w$#@-])(copy|include|-inc)(?![\w$#@-])", source):
         node = SimpleNamespace(start_byte=match.start(), end_byte=match.end(), source=source)
         found.append((match.group().decode().lower(), node, [SimpleNamespace(type="text")]))
     return found
@@ -5494,7 +5518,15 @@ def _cob_reason(node: Any) -> str:
         return "inside a literal"
     if len(before) >= 72 and _COB_FREE.search(source) is None:
         return "in the identification area, columns 73 and on"
-    if not any(t.start >= node.end_byte and t.kind in ("word", "lit") for t in _cob_tokens(source)):
+    word = source[node.start_byte : node.end_byte].upper()
+    directive = b"-INC" if word == b"-INC" else b"++INCLUDE" if before.endswith(b"++") else b""
+    end = len(source)
+    if directive:
+        if not _cob_directive(source, node.end_byte - len(directive), directive.decode()):
+            return "not where a library-manager directive stands"
+        line_end = source.find(b"\n", node.end_byte)
+        end = len(source) if line_end < 0 else line_end
+    if not any(node.end_byte <= t.start < end and t.kind in ("word", "lit") for t in _cob_tokens(source)):
         return "no operand: no member is named"
     return "UNSEEN"
 
@@ -5651,10 +5683,35 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
         mainframe.JCL_SUFFIXES,
         lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.jcl_shapes(source)],
     ),
+    "rexx": (
+        mainframe.REXX_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.rexx_shapes(source)],
+    ),
+    "pli": (
+        mainframe.PLI_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.pli_shapes(source)],
+    ),
+    "hlasm": (
+        mainframe.HLASM_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.hlasm_shapes(source)],
+    ),
+    "bms": (
+        mainframe.BMS_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.bms_shapes(source)],
+    ),
+    "csd": (
+        mainframe.CSD_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.csd_shapes(source)],
+    ),
+    "db2_sql": (
+        mainframe.SQL_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.db2_sql_shapes(source)],
+    ),
 }
-# Read without a tree-sitter grammar (the pack has none for JCL: graph_shape_mainframe.py reads it lexically), so the
-# tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
-GRAMMARLESS = frozenset({"jcl"})
+# Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
+# Db2 SQL PL:
+# graph_shape_mainframe.py reads them), so the tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
+GRAMMARLESS = frozenset({"bms", "csd", "db2_sql", "hlasm", "jcl", "pli", "rexx"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm

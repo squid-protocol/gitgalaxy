@@ -38,13 +38,13 @@
       "fn:engine-attributes-to-another-function": 201,
       "fn:receiver-qualified-call": 1,
       "fp:nested-named-function": 1,
-      "fp:not-a-call-in-ts": 49,
+      "fp:not-a-call-in-ts": 45,
       "fp:outside-ts-function": 163,
       "fp:statement-joined-to-macro-line": 1,
       "fp:ts-parse-error": 82
     },
     "fn": 451,
-    "fp": 296,
+    "fp": 292,
     "matched_functions": 2561,
     "parse_failures": 0,
     "precision_pct": 97.7,
@@ -56,24 +56,21 @@
       "fn:bare-name-call": 17,
       "fn:bare-name-call+generic": 1,
       "fn:computed-callee-call": 2,
-      "fn:computed-callee-call+generic": 1,
-      "fn:engine-attributes-to-another-function": 111,
+      "fn:engine-attributes-to-another-function": 97,
       "fn:receiver-qualified-call": 44,
-      "fn:receiver-qualified-call+generic": 4,
+      "fn:receiver-qualified-call+generic": 1,
       "fp:callee-from-macro-body": 1,
-      "fp:explicit-destructor-call": 1,
       "fp:nested-named-function": 3,
-      "fp:not-a-call-in-ts": 121,
-      "fp:outside-ts-function": 39,
-      "fp:ts-parse-error": 1
+      "fp:not-a-call-in-ts": 92,
+      "fp:outside-ts-function": 26
     },
-    "fn": 180,
-    "fp": 166,
+    "fn": 162,
+    "fp": 122,
     "matched_functions": 1291,
     "parse_failures": 0,
-    "precision_pct": 97.9,
-    "recall_pct": 97.7,
-    "tp": 7575
+    "precision_pct": 98.4,
+    "recall_pct": 97.9,
+    "tp": 7594
   },
   "crystal": {
     "families": {
@@ -514,11 +511,10 @@
     "families": {
       "fn:computed-callee-call": 4,
       "fn:computed-callee-call+generic": 1,
-      "fn:engine-attributes-to-another-function": 10,
-      "fp:nested-named-function": 5
+      "fn:engine-attributes-to-another-function": 10
     },
     "fn": 15,
-    "fp": 5,
+    "fp": 0,
     "matched_functions": 8484,
     "parse_failures": 0,
     "precision_pct": 100.0,

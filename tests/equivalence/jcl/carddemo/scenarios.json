@@ -1037,6 +1037,321 @@
     }
    ],
    "note": "Written from the job text, the BUILDONL text and the EXEC COND rule in written_from before jcl_flow or the batch forge ran on this job. Step names are CALLSTEP.PROCSTEP."
+  },
+  {
+   "job": "CNJBATMP",
+   "member": "samples/jcl/BATCMP.jcl",
+   "sha256": "ae512920b80849a064cfdc93eb5f629902ffd6b70f8158a594dae08daf4f2eef",
+   "procedures": [
+    {
+     "call": "BATCMP",
+     "member": "samples/proc/BUILDBAT.prc",
+     "sha256": "30144ee20082d07c27dc7d08869a86f38d15942b9ec2d8683fcdcb88f135dcec"
+    }
+   ],
+   "steps": [
+    "BATCMP.COMPILE",
+    "BATCMP.CBLPRINT",
+    "BATCMP.LKED"
+   ],
+   "note": "Written from the job text, the BUILDBAT text and the EXEC COND rule in written_from before jcl_flow or the batch forge ran on this job. Step names are CALLSTEP.PROCSTEP. The proc's COND=(8,LT,COMPILE) names a step of the same call.",
+   "scenarios": [
+    {
+     "id": "all-zero",
+     "given": {
+      "BATCMP.COMPILE": {
+       "rc": 0
+      },
+      "BATCMP.CBLPRINT": {
+       "rc": 0
+      },
+      "BATCMP.LKED": {
+       "rc": 0
+      }
+     },
+     "expect": {
+      "BATCMP.COMPILE": "run",
+      "BATCMP.CBLPRINT": "run",
+      "BATCMP.LKED": "run"
+     },
+     "basis": "No call COND. LKED's COND=(8,LT,COMPILE): 8 LT 0 is false, so it runs."
+    },
+    {
+     "id": "compile-rc8",
+     "given": {
+      "BATCMP.COMPILE": {
+       "rc": 8
+      },
+      "BATCMP.CBLPRINT": {
+       "rc": 0
+      },
+      "BATCMP.LKED": {
+       "rc": 0
+      }
+     },
+     "expect": {
+      "BATCMP.COMPILE": "run",
+      "BATCMP.CBLPRINT": "run",
+      "BATCMP.LKED": "run"
+     },
+     "basis": "Boundary: 8 LT 8 is false (LT is strictly less), so LKED runs. CBLPRINT has no COND and runs."
+    },
+    {
+     "id": "compile-rc9",
+     "given": {
+      "BATCMP.COMPILE": {
+       "rc": 9
+      },
+      "BATCMP.CBLPRINT": {
+       "rc": 0
+      }
+     },
+     "expect": {
+      "BATCMP.COMPILE": "run",
+      "BATCMP.CBLPRINT": "run",
+      "BATCMP.LKED": "bypass"
+     },
+     "basis": "8 LT 9 is true: LKED is bypassed. CBLPRINT has no COND and nothing abended, so it runs."
+    },
+    {
+     "id": "compile-rc12-cblprint-rc4",
+     "given": {
+      "BATCMP.COMPILE": {
+       "rc": 12
+      },
+      "BATCMP.CBLPRINT": {
+       "rc": 4
+      }
+     },
+     "expect": {
+      "BATCMP.COMPILE": "run",
+      "BATCMP.CBLPRINT": "run",
+      "BATCMP.LKED": "bypass"
+     },
+     "basis": "LKED tests only COMPILE, not CBLPRINT: 8 LT 12 is true, bypass."
+    },
+    {
+     "id": "cblprint-rc12",
+     "given": {
+      "BATCMP.COMPILE": {
+       "rc": 0
+      },
+      "BATCMP.CBLPRINT": {
+       "rc": 12
+      },
+      "BATCMP.LKED": {
+       "rc": 0
+      }
+     },
+     "expect": {
+      "BATCMP.COMPILE": "run",
+      "BATCMP.CBLPRINT": "run",
+      "BATCMP.LKED": "run"
+     },
+     "basis": "LKED's COND names COMPILE only, so CBLPRINT's rc 12 does not bypass it: 8 LT 0 is false."
+    },
+    {
+     "id": "compile-abend",
+     "given": {
+      "BATCMP.COMPILE": {
+       "abend": "S0C4"
+      }
+     },
+     "expect": {
+      "BATCMP.COMPILE": "run",
+      "BATCMP.CBLPRINT": "bypass",
+      "BATCMP.LKED": "bypass"
+     },
+     "basis": "After an abend later steps without EVEN or ONLY are bypassed."
+    },
+    {
+     "id": "cblprint-abend",
+     "given": {
+      "BATCMP.COMPILE": {
+       "rc": 0
+      },
+      "BATCMP.CBLPRINT": {
+       "abend": "S0C4"
+      }
+     },
+     "expect": {
+      "BATCMP.COMPILE": "run",
+      "BATCMP.CBLPRINT": "run",
+      "BATCMP.LKED": "bypass"
+     },
+     "basis": "CBLPRINT abends; LKED has no EVEN or ONLY and is bypassed."
+    },
+    {
+     "id": "lked-abend",
+     "given": {
+      "BATCMP.COMPILE": {
+       "rc": 0
+      },
+      "BATCMP.CBLPRINT": {
+       "rc": 0
+      },
+      "BATCMP.LKED": {
+       "abend": "S0C4"
+      }
+     },
+     "expect": {
+      "BATCMP.COMPILE": "run",
+      "BATCMP.CBLPRINT": "run",
+      "BATCMP.LKED": "run"
+     },
+     "basis": "LKED itself abends after running; it is the last step."
+    }
+   ]
+  },
+  {
+   "job": "CBLDBMS",
+   "member": "samples/jcl/BMSCMP.jcl",
+   "sha256": "0f849b796a3005ff05745e9e49639efb39924c4d19033d41170568652b317943",
+   "procedures": [
+    {
+     "call": "STEP1",
+     "member": "samples/proc/BUILDBMS.prc",
+     "sha256": "ffa528cb8e0afcdee35b95b71cb6379e33529ca1b273767990b7534bc58d1503"
+    }
+   ],
+   "steps": [
+    "STEP1.PRINT",
+    "STEP1.MAP",
+    "STEP1.LKED",
+    "STEP1.DSECT",
+    "STEP1.DISPLIST",
+    "STEP1.DELTEMP",
+    "SDSF1"
+   ],
+   "note": "Written from the job text, the BUILDBMS text and the EXEC COND rule in written_from before jcl_flow or the batch forge ran on this job. No COND or IF anywhere: only an abend changes the flow. Step names are CALLSTEP.PROCSTEP.",
+   "scenarios": [
+    {
+     "id": "all-zero",
+     "given": {
+      "STEP1.PRINT": {
+       "rc": 0
+      },
+      "STEP1.MAP": {
+       "rc": 0
+      },
+      "STEP1.LKED": {
+       "rc": 0
+      },
+      "STEP1.DSECT": {
+       "rc": 0
+      },
+      "STEP1.DISPLIST": {
+       "rc": 0
+      },
+      "STEP1.DELTEMP": {
+       "rc": 0
+      },
+      "SDSF1": {
+       "rc": 0
+      }
+     },
+     "expect": {
+      "STEP1.PRINT": "run",
+      "STEP1.MAP": "run",
+      "STEP1.LKED": "run",
+      "STEP1.DSECT": "run",
+      "STEP1.DISPLIST": "run",
+      "STEP1.DELTEMP": "run",
+      "SDSF1": "run"
+     },
+     "basis": "Neither the job nor BUILDBMS codes a COND or an IF: every step runs."
+    },
+    {
+     "id": "map-rc12",
+     "given": {
+      "STEP1.PRINT": {
+       "rc": 0
+      },
+      "STEP1.MAP": {
+       "rc": 12
+      },
+      "STEP1.LKED": {
+       "rc": 0
+      },
+      "STEP1.DSECT": {
+       "rc": 0
+      },
+      "STEP1.DISPLIST": {
+       "rc": 0
+      },
+      "STEP1.DELTEMP": {
+       "rc": 0
+      },
+      "SDSF1": {
+       "rc": 0
+      }
+     },
+     "expect": {
+      "STEP1.PRINT": "run",
+      "STEP1.MAP": "run",
+      "STEP1.LKED": "run",
+      "STEP1.DSECT": "run",
+      "STEP1.DISPLIST": "run",
+      "STEP1.DELTEMP": "run",
+      "SDSF1": "run"
+     },
+     "basis": "With no COND a nonzero rc bypasses nothing; only an abend flushes the job."
+    },
+    {
+     "id": "map-abend",
+     "given": {
+      "STEP1.PRINT": {
+       "rc": 0
+      },
+      "STEP1.MAP": {
+       "abend": "S0C4"
+      }
+     },
+     "expect": {
+      "STEP1.PRINT": "run",
+      "STEP1.MAP": "run",
+      "STEP1.LKED": "bypass",
+      "STEP1.DSECT": "bypass",
+      "STEP1.DISPLIST": "bypass",
+      "STEP1.DELTEMP": "bypass",
+      "SDSF1": "bypass"
+     },
+     "basis": "An abend flushes every later step, procedure steps and the job's own SDSF1 alike (no EVEN or ONLY)."
+    },
+    {
+     "id": "deltemp-abend",
+     "given": {
+      "STEP1.PRINT": {
+       "rc": 0
+      },
+      "STEP1.MAP": {
+       "rc": 0
+      },
+      "STEP1.LKED": {
+       "rc": 0
+      },
+      "STEP1.DSECT": {
+       "rc": 0
+      },
+      "STEP1.DISPLIST": {
+       "rc": 0
+      },
+      "STEP1.DELTEMP": {
+       "abend": "S0C4"
+      }
+     },
+     "expect": {
+      "STEP1.PRINT": "run",
+      "STEP1.MAP": "run",
+      "STEP1.LKED": "run",
+      "STEP1.DSECT": "run",
+      "STEP1.DISPLIST": "run",
+      "STEP1.DELTEMP": "run",
+      "SDSF1": "bypass"
+     },
+     "basis": "DELTEMP is the last procedure step; its abend bypasses the job's SDSF1 that follows the call."
+    }
+   ]
   }
  ],
  "assumed": [
@@ -1050,7 +1365,7 @@
   },
   {
    "id": "A5",
-   "text": "In `jobs`, a PROC call is one step row. TRANBKP calls REPROC, which has the single step PRC001, so the call's rc stands for it. A procedure with several steps is read expanded, one row per procedure step (`expanded_jobs`: CICCMP)."
+   "text": "In `jobs`, a PROC call is one step row. TRANBKP calls REPROC, which has the single step PRC001, so the call's rc stands for it. A procedure with several steps is read expanded, one row per procedure step (`expanded_jobs`: CICCMP, BATCMP, BMSCMP)."
   },
   {
    "id": "T1",
@@ -1061,10 +1376,6 @@
   {
    "member": "samples/proc/BLDCIDB2.prc",
    "reason": "a PROC, not a job; it has IF/THEN around steps with a COND, and jcl_proc refuses by name a call of a procedure that holds an IF"
-  },
-  {
-   "member": "samples/proc/BUILDBAT.prc",
-   "reason": "a PROC, not a job; jcl_proc re-points its COND=(8,LT,COMPILE) to CALLSTEP.COMPILE when a job calls it, and this case holds no answer for such a call"
   },
   {
    "member": "app/proc/TRANREPT.prc",

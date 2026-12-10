@@ -416,7 +416,7 @@ The keyed sources are the `pli_moves` set (every PL/I file of a small corpus, DS
 
 **Scoring.** `score` adds two rows. Neither has a forge column:
 - `unit extents`: `NAME L<start>-<end>`, exact on both ends. The main line is `(procedure division)`, and a sibling's units are `PROG:NAME`. The engine side is `function_data` (`start_line`, `start_line + loc - 1`). The row also reports **code lines outside any unit**: the key's code lines that no engine unit covers. The ledger pins that count in the scoreboard.
-- `intra-program edges`: `FROM -> PERFORM|GO TO|CALL TARGET`, one pair per distinct edge. PERFORM and PERFORM THRU score alike, because the engine keeps a range's first paragraph only. The engine side is:
+- `intra-program edges`: `FROM -> PERFORM|GO TO|CALL TARGET`, one pair per distinct edge. PERFORM and PERFORM THRU score alike, as the first target. The engine also records the rest of the range as callees (#10725); an engine edge the key's own reading puts inside that statement's range is not scored, and one outside it is a false edge. The engine side is:
   - `transfers_to` (GO TO);
   - `calls_out_to`, less every CALL / LINK / XCTL operand and target of the file (`call_site_data`);
   - the main line's `synthetic_unit_data` row (#4323), which has edges but no end, so it claims no extent.

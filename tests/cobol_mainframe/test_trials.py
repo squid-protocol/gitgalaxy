@@ -1392,3 +1392,18 @@ def test_the_page_shows_each_leg_sample_and_the_spread_with_not_judged_apart():
     assert "| bare | 1 | 1 of 2 | 0 | 1 | 0 | 0 |" in page
     assert "| bare | 2 | 0 of 2 | 1 | 0 | 1 | 0 |" in page
     assert "| **bare** | spread over 2 of 3 | 0-1 of 2 |" in page
+
+
+def test_the_svg_shows_each_leg_sample_with_not_judged_and_no_port_apart():  # #10651
+    t = _legged_trial()
+    t["programs"] = {k: {"attempts": [], "final": "open"} for k in "AB"}
+    t.update(estate="e", out_of_scope={})
+    t["system"].update(engine_version="v0", engine_commit="c", model="m", model_version="mv", backend="anthropic")
+    ledger = {"estates": [{"id": "e", "kind": "public", "status": "development"}], "trials": [t]}
+    assert "Comparison legs" not in trial.render_svg(ledger)  # nothing booked: the chart is unchanged
+    trial.book_leg_run(t, "bare", 1, _leg_run({"A": "proven", "B": "not-judged"}), "d")
+    trial.book_leg_run(t, "bare", 2, _leg_run({"A": "not-proven", "B": "no-port"}), "d")
+    svg = trial.render_svg(ledger)
+    assert "Comparison legs" in svg and "bare sample 2" in svg
+    assert "bare: spread 0-1 of 2 over 2 of 3 samples" in svg
+    assert "1 not-judged" in svg and "1 no-port" in svg and "1 not-proven" in svg

@@ -176913,6 +176913,7 @@
           "authenticate_or_request_with_http_token"
         ],
         "authenticate_with_request@30": [
+          "authenticate_with_http_token",
           "request_http_token_authentication"
         ],
         "display@15": [

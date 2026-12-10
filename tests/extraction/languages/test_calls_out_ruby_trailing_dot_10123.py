@@ -51,6 +51,18 @@ def test_split_call(lang, body, expected):
     assert _calls(lang, body) == expected
 
 
+@pytest.mark.parametrize(
+    "body, expected",
+    [
+        ("xs.map(&.name)", {"map": ["xs"], "name": ["<expr>"]}),
+        ("xs.sum(0,&.size)", {"sum": ["xs"], "size": ["<expr>"]}),
+        ("x.try &.close", {"close": ["<expr>"]}),
+    ],
+)
+def test_crystal_block_shorthand(body, expected):
+    assert _calls("crystal", body) == expected
+
+
 def test_ruby_split_writes():
     assert _calls("ruby", "g.\n    title = 1") == {"title=": ["g"]}
     # a compound write split at the dot records the reader only (open)

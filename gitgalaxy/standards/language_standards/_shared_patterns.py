@@ -467,6 +467,7 @@ _RUBY_DO_AFTER = (
     + _RUBY_NOT_WORD_START
     + r"do|\{)[ \t]*\|[^|\n]{0,100}\|"
 )
+# `&.name` after a space, line break, `(` or `,` is Crystal's block shorthand (`map(&.name)`) or a leading safe-nav.
 # #10123: a call split from its receiver by a line-ending dot (`g.` / `hello`, `g&.` / `hello`). The gap is the line
 # break, blank or shielded-comment lines and the next indentation. Crystal heredocs and `<<~'TAG'` bodies are still read
 # as code, so a name followed by two more bare words (prose after a full stop, never valid Ruby) is refused.
@@ -478,7 +479,7 @@ CALLS_OUT_RUBY = re.compile(
     + ID_CONTINUE
     + r")\]}?!\"'`]\.)|(?<=&\.)(?<=["
     + ID_CONTINUE
-    + r")\]}?!\"'`]&\.)|(?<=[ \t\n]\.)|(?<=[ \t\n]&\.)|(?<=\A\.)|(?<=::)(?<=["
+    + r")\]}?!\"'`]&\.)|(?<=[ \t\n]\.)|(?<=[ \t\n(,]&\.)|(?<=\A\.)|(?<=::)(?<=["
     + ID_CONTINUE
     + r"]::)(?=[a-z_])"
     r"|(?<=\.)(?:(?<=["

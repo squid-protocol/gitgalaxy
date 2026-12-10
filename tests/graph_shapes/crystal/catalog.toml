@@ -743,3 +743,14 @@ expect = ["app.cr:main -> greeter.cr:hello"]
 [case.files]
 "app.cr" = "require \"./greeter\"\n\ndef main(g)\n  g&.\n    hello\nend\n"
 "greeter.cr" = "class Greeter\n  def hello\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-CR-034"
+kind = "call"
+title = "block shorthand in parentheses"
+shape = "call:method"
+status = "supported"
+expect = ["app.cr:main -> greeter.cr:hello"]
+[case.files]
+"app.cr" = "require \"./greeter\"\n\ndef main(xs)\n  xs.map(&.hello)\nend\n"
+"greeter.cr" = "class Greeter\n  def hello\n    1\n  end\nend\n"

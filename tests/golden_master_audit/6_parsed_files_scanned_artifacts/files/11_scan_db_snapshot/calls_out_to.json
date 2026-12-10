@@ -24012,7 +24012,6 @@
           "lemonStrlen",
           "fprintf",
           "errline",
-          "void",
           "strlen"
         ],
         "handleswitch@2130": [
@@ -24022,8 +24021,7 @@
           "fprintf",
           "errline",
           "strtod",
-          "strtol",
-          "void"
+          "strtol"
         ],
         "has_destructor@3903": [],
         "lemon_addtext@155": [
@@ -64676,7 +64674,6 @@
           "_update_children_cache",
           "_move_child",
           "get_index",
-          "void",
           "_STR",
           "_err_print_error",
           "unlikely"
@@ -65149,7 +65146,6 @@
           "_move_child",
           "size",
           "get_child_count",
-          "void",
           "_STR",
           "_err_print_error",
           "unlikely"
@@ -65234,7 +65230,6 @@
           "emit_signal",
           "SNAME",
           "_propagate_after_exit_tree",
-          "void",
           "_STR",
           "_err_print_error",
           "unlikely"
@@ -69564,7 +69559,6 @@
       },
       "cpp/powertoys/ImageResizerExt.cpp": {
         "DllCanUnloadNow@6": [
-          "__control_entrypoint",
           "DllCanUnloadNow"
         ],
         "DllGetClassObject@11": [

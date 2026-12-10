@@ -312,6 +312,8 @@ def _leaf_name(node: Any, depth: int = 0) -> str | None:
         "indirect_access",
     ):
         return None
+    if node.type == "destructor_name":  # c++ `p->~AABB()` calls `~AABB`, not the type `AABB` (#10128)
+        return "".join(node.text.decode("utf-8", "replace").split())
     if node.type == "generic_function":  # rust `collect::<Vec<_>>()`: the function, not the type
         return _leaf_name(node.child_by_field_name("function"), depth + 1)
     if node.type in (

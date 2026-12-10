@@ -46,7 +46,7 @@
 <defs><linearGradient id="rainbow-legend" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0.0%" stop-color="#d62929"/><stop offset="8.3%" stop-color="#d66329"/><stop offset="16.7%" stop-color="#d69c29"/><stop offset="25.0%" stop-color="#d6d629"/><stop offset="33.3%" stop-color="#9cd629"/><stop offset="41.7%" stop-color="#63d629"/><stop offset="50.0%" stop-color="#29d629"/><stop offset="58.3%" stop-color="#29d663"/><stop offset="66.7%" stop-color="#29d69c"/><stop offset="75.0%" stop-color="#29d6d6"/><stop offset="83.3%" stop-color="#299cd6"/><stop offset="91.7%" stop-color="#2963d6"/><stop offset="100.0%" stop-color="#2929d6"/></linearGradient></defs>
 <rect class="surface" x="0" y="0" width="1121" height="2102"/>
 <text class="title" x="16" y="20">Tree-sitter Accuracy by Language -- GitGalaxy vs. Tree-sitter, Most Recent Run</text>
-<text class="subtitle" x="16" y="36">2026-12-10T11:12:01+00:00 &#183; commit fe51132 &#183; 66 languages (39 tree-sitter-compared, 27 GitGalaxy-only) &#183; source: docs/self_scan/tree_sitter_accuracy_history.csv</text>
+<text class="subtitle" x="16" y="36">2026-12-10T19:58:33+00:00 &#183; commit 6f29eec &#183; 66 languages (39 tree-sitter-compared, 27 GitGalaxy-only) &#183; source: docs/self_scan/tree_sitter_accuracy_history.csv</text>
 <text class="scope-note" x="16" y="52">Measures func_start/args/class_start NAME extraction only -- NOT GitGalaxy's structural-signature risk rules (branch/io/safety_bypasses/etc.), which are hardened and tested separately.</text>
 <text class="scope-note" x="16" y="64">Value labels are raw counts (found/real or found/found+extra), not just a percentage, so each bar's sample size is visible at a glance.</text>
 <text class="scope-note" x="16" y="76">css and html show n/a on the class panels by DESIGN, not as an unmeasured gap -- named class extraction was decided permanently out of scope for them (epic #1295): their class_start targets selectors/tags, not OOP-shaped entities. See tests/extraction/how_to_extend_class_start_named_extraction.md.</text>
@@ -220,12 +220,12 @@
 <text class="value-label" x="240.0" y="574.5">42 found</text>
 <text class="na-dash" x="149" y="584.5">n/a</text>
 <rect class="diff-outline" x="128.8" y="590.8" width="171.5" height="26.5" rx="3"/>
-<circle cx="135.5" cy="604.0" r="6" class="badge-gg"/>
-<text class="badge-text" x="135.5" y="606.5">G</text>
-<rect x="143" y="595.0" width="91.1" height="8" rx="2.5" fill="#2930d6"/>
-<text class="value-label" x="239.1" y="602.5">1223/1235</text>
-<rect x="143" y="605.0" width="68.4" height="8" rx="2.5" fill="#29d6d1"/>
-<text class="value-label" x="216.4" y="612.5">918/1235</text>
+<circle cx="135.5" cy="604.0" r="6" class="badge-ts"/>
+<text class="badge-text" x="135.5" y="606.5">T</text>
+<rect x="143" y="595.0" width="91.0" height="8" rx="2.5" fill="#2930d6"/>
+<text class="value-label" x="239.0" y="602.5">1223/1236</text>
+<rect x="143" y="605.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
+<text class="value-label" x="240.0" y="612.5">1236/1236</text>
 <rect x="143" y="623.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="240.0" y="630.5">164/164</text>
 <rect x="143" y="633.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
@@ -264,9 +264,9 @@
 <rect x="143" y="857.0" width="84.5" height="8" rx="2.5" fill="#2961d6"/>
 <text class="value-label" x="232.5" y="864.5">226/246</text>
 <rect x="143" y="875.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="240.0" y="882.5">265/265</text>
+<text class="value-label" x="240.0" y="882.5">271/271</text>
 <rect x="143" y="885.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="240.0" y="892.5">265/265</text>
+<text class="value-label" x="240.0" y="892.5">271/271</text>
 <rect x="143" y="903.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="240.0" y="910.5">917/917</text>
 <rect x="143" y="913.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
@@ -295,10 +295,13 @@
 <text class="value-label" x="240.0" y="1078.5">385/385</text>
 <rect x="143" y="1081.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="240.0" y="1088.5">385/385</text>
-<rect x="143" y="1099.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="240.0" y="1106.5">632/632</text>
+<rect class="diff-outline" x="128.8" y="1094.8" width="171.5" height="26.5" rx="3"/>
+<circle cx="135.5" cy="1108.0" r="6" class="badge-ts"/>
+<text class="badge-text" x="135.5" y="1110.5">T</text>
+<rect x="143" y="1099.0" width="91.1" height="8" rx="2.5" fill="#2930d6"/>
+<text class="value-label" x="239.1" y="1106.5">821/829</text>
 <rect x="143" y="1109.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="240.0" y="1116.5">632/632</text>
+<text class="value-label" x="240.0" y="1116.5">829/829</text>
 <rect x="143" y="1127.0" width="92.0" height="8" rx="2.5" class="bar-neutral"/>
 <text class="value-label" x="240.0" y="1134.5">376 found</text>
 <text class="na-dash" x="149" y="1144.5">n/a</text>
@@ -428,9 +431,9 @@
 <rect x="143" y="1865.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="240.0" y="1872.5">351/351</text>
 <rect x="143" y="1883.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="240.0" y="1890.5">369/369</text>
+<text class="value-label" x="240.0" y="1890.5">386/386</text>
 <rect x="143" y="1893.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="240.0" y="1900.5">369/369</text>
+<text class="value-label" x="240.0" y="1900.5">386/386</text>
 <rect x="143" y="1911.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="240.0" y="1918.5">8481/8484</text>
 <rect x="143" y="1921.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
@@ -508,7 +511,7 @@
 <rect x="344" y="595.0" width="91.9" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="440.9" y="602.5">1223/1224</text>
 <rect x="344" y="605.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="441.0" y="612.5">918/918</text>
+<text class="value-label" x="441.0" y="612.5">1236/1236</text>
 <rect x="344" y="623.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="441.0" y="630.5">164/164</text>
 <rect x="344" y="633.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
@@ -540,13 +543,10 @@
 <text class="value-label" x="441.0" y="854.5">246/246</text>
 <rect x="344" y="857.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="441.0" y="864.5">226/226</text>
-<rect class="diff-outline" x="329.8" y="870.8" width="171.5" height="26.5" rx="3"/>
-<circle cx="336.5" cy="884.0" r="6" class="badge-ts"/>
-<text class="badge-text" x="336.5" y="886.5">T</text>
-<rect x="344" y="875.0" width="90.0" height="8" rx="2.5" fill="#2938d6"/>
-<text class="value-label" x="439.0" y="882.5">265/271</text>
+<rect x="344" y="875.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
+<text class="value-label" x="441.0" y="882.5">271/271</text>
 <rect x="344" y="885.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="441.0" y="892.5">265/265</text>
+<text class="value-label" x="441.0" y="892.5">271/271</text>
 <rect x="344" y="903.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="441.0" y="910.5">917/917</text>
 <rect x="344" y="913.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
@@ -575,10 +575,10 @@
 <rect class="diff-outline" x="329.8" y="1094.8" width="171.5" height="26.5" rx="3"/>
 <circle cx="336.5" cy="1108.0" r="6" class="badge-ts"/>
 <text class="badge-text" x="336.5" y="1110.5">T</text>
-<rect x="344" y="1099.0" width="90.3" height="8" rx="2.5" fill="#2936d6"/>
-<text class="value-label" x="439.3" y="1106.5">632/644</text>
-<rect x="344" y="1109.0" width="91.7" height="8" rx="2.5" fill="#292bd6"/>
-<text class="value-label" x="440.7" y="1116.5">632/634</text>
+<rect x="344" y="1099.0" width="90.5" height="8" rx="2.5" fill="#2934d6"/>
+<text class="value-label" x="439.5" y="1106.5">821/834</text>
+<rect x="344" y="1109.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
+<text class="value-label" x="441.0" y="1116.5">829/829</text>
 <text class="na-dash" x="350" y="1134.5">n/a</text>
 <text class="na-dash" x="350" y="1144.5">n/a</text>
 <rect class="diff-outline" x="329.8" y="1150.8" width="171.5" height="26.5" rx="3"/>
@@ -705,10 +705,10 @@
 <rect class="diff-outline" x="329.8" y="1878.8" width="171.5" height="26.5" rx="3"/>
 <circle cx="336.5" cy="1892.0" r="6" class="badge-ts"/>
 <text class="badge-text" x="336.5" y="1894.5">T</text>
-<rect x="344" y="1883.0" width="88.9" height="8" rx="2.5" fill="#2940d6"/>
-<text class="value-label" x="437.9" y="1890.5">369/382</text>
+<rect x="344" y="1883.0" width="90.2" height="8" rx="2.5" fill="#2937d6"/>
+<text class="value-label" x="439.2" y="1890.5">386/394</text>
 <rect x="344" y="1893.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="441.0" y="1900.5">369/369</text>
+<text class="value-label" x="441.0" y="1900.5">386/386</text>
 <rect x="344" y="1911.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="441.0" y="1918.5">8481/8482</text>
 <rect x="344" y="1921.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
@@ -766,13 +766,10 @@
 <rect x="545" y="567.0" width="92.0" height="8" rx="2.5" class="bar-neutral"/>
 <text class="value-label" x="642.0" y="574.5">59 found</text>
 <text class="na-dash" x="551" y="584.5">n/a</text>
-<rect class="diff-outline" x="530.8" y="590.8" width="171.5" height="26.5" rx="3"/>
-<circle cx="537.5" cy="604.0" r="6" class="badge-gg"/>
-<text class="badge-text" x="537.5" y="606.5">G</text>
 <rect x="545" y="595.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="642.0" y="602.5">91/91</text>
-<rect x="545" y="605.0" width="82.9" height="8" rx="2.5" fill="#296dd6"/>
-<text class="value-label" x="632.9" y="612.5">82/91</text>
+<rect x="545" y="605.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
+<text class="value-label" x="642.0" y="612.5">91/91</text>
 <text class="na-dash" x="551" y="630.5">n/a</text>
 <text class="na-dash" x="551" y="640.5">n/a</text>
 <rect x="545" y="651.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
@@ -947,12 +944,12 @@
 <text class="value-label" x="642.0" y="1974.5">0 found</text>
 <text class="na-dash" x="551" y="1984.5">n/a</text>
 <rect class="diff-outline" x="530.8" y="1990.8" width="171.5" height="26.5" rx="3"/>
-<circle cx="537.5" cy="2004.0" r="6" class="badge-gg"/>
-<text class="badge-text" x="537.5" y="2006.5">G</text>
-<rect x="545" y="1995.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="642.0" y="2002.5">734/734</text>
-<rect x="545" y="2005.0" width="91.9" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="641.9" y="2012.5">733/734</text>
+<circle cx="537.5" cy="2004.0" r="6" class="badge-ts"/>
+<text class="badge-text" x="537.5" y="2006.5">T</text>
+<rect x="545" y="1995.0" width="91.6" height="8" rx="2.5" fill="#292cd6"/>
+<text class="value-label" x="641.6" y="2002.5">734/737</text>
+<rect x="545" y="2005.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
+<text class="value-label" x="642.0" y="2012.5">737/737</text>
 <text class="na-dash" x="551" y="2030.5">n/a</text>
 <text class="na-dash" x="551" y="2040.5">n/a</text>
 <text class="col-title" x="746" y="186">Class Precision</text>
@@ -1011,7 +1008,7 @@
 <rect x="746" y="595.0" width="91.0" height="8" rx="2.5" fill="#2930d6"/>
 <text class="value-label" x="842.0" y="602.5">91/92</text>
 <rect x="746" y="605.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="843.0" y="612.5">82/82</text>
+<text class="value-label" x="843.0" y="612.5">91/91</text>
 <text class="na-dash" x="752" y="630.5">n/a</text>
 <text class="na-dash" x="752" y="640.5">n/a</text>
 <rect class="diff-outline" x="731.8" y="646.8" width="171.5" height="26.5" rx="3"/>
@@ -1184,7 +1181,7 @@
 <rect x="746" y="1995.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="843.0" y="2002.5">734/734</text>
 <rect x="746" y="2005.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="843.0" y="2012.5">733/733</text>
+<text class="value-label" x="843.0" y="2012.5">737/737</text>
 <text class="na-dash" x="752" y="2030.5">n/a</text>
 <text class="na-dash" x="752" y="2040.5">n/a</text>
 <text class="col-title" x="947" y="186">Args Exact-Match</text>
@@ -1239,13 +1236,10 @@
 <text class="value-label" x="984.8" y="556.5">140/393</text>
 <text class="na-dash" x="953" y="574.5">n/a</text>
 <text class="na-dash" x="953" y="584.5">n/a</text>
-<rect class="diff-outline" x="932.8" y="590.8" width="171.5" height="26.5" rx="3"/>
-<circle cx="939.5" cy="604.0" r="6" class="badge-gg"/>
-<text class="badge-text" x="939.5" y="606.5">G</text>
 <rect x="947" y="595.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="1044.0" y="602.5">1223/1223</text>
-<rect x="947" y="605.0" width="68.2" height="8" rx="2.5" fill="#29d6d0"/>
-<text class="value-label" x="1020.2" y="612.5">906/1223</text>
+<rect x="947" y="605.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
+<text class="value-label" x="1044.0" y="612.5">1223/1223</text>
 <rect x="947" y="623.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="1044.0" y="630.5">164/164</text>
 <rect x="947" y="633.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
@@ -1283,10 +1277,10 @@
 <rect class="diff-outline" x="932.8" y="870.8" width="171.5" height="26.5" rx="3"/>
 <circle cx="939.5" cy="884.0" r="6" class="badge-gg"/>
 <text class="badge-text" x="939.5" y="886.5">G</text>
-<rect x="947" y="875.0" width="78.1" height="8" rx="2.5" fill="#2992d6"/>
-<text class="value-label" x="1030.1" y="882.5">225/265</text>
-<rect x="947" y="885.0" width="5.5" height="8" rx="2.5" fill="#d65229"/>
-<text class="value-label" x="957.5" y="892.5">16/265</text>
+<rect x="947" y="875.0" width="78.4" height="8" rx="2.5" fill="#298fd6"/>
+<text class="value-label" x="1030.4" y="882.5">231/271</text>
+<rect x="947" y="885.0" width="5.4" height="8" rx="2.5" fill="#d65229"/>
+<text class="value-label" x="957.4" y="892.5">16/271</text>
 <rect class="diff-outline" x="932.8" y="898.8" width="171.5" height="26.5" rx="3"/>
 <circle cx="939.5" cy="912.0" r="6" class="badge-ts"/>
 <text class="badge-text" x="939.5" y="914.5">T</text>
@@ -1318,10 +1312,10 @@
 <rect class="diff-outline" x="932.8" y="1094.8" width="171.5" height="26.5" rx="3"/>
 <circle cx="939.5" cy="1108.0" r="6" class="badge-ts"/>
 <text class="badge-text" x="939.5" y="1110.5">T</text>
-<rect x="947" y="1099.0" width="85.5" height="8" rx="2.5" fill="#295ad6"/>
-<text class="value-label" x="1037.5" y="1106.5">587/632</text>
+<rect x="947" y="1099.0" width="90.8" height="8" rx="2.5" fill="#2932d6"/>
+<text class="value-label" x="1042.8" y="1106.5">810/821</text>
 <rect x="947" y="1109.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="1044.0" y="1116.5">632/632</text>
+<text class="value-label" x="1044.0" y="1116.5">821/821</text>
 <text class="na-dash" x="953" y="1134.5">n/a</text>
 <text class="na-dash" x="953" y="1144.5">n/a</text>
 <rect class="diff-outline" x="932.8" y="1150.8" width="171.5" height="26.5" rx="3"/>
@@ -1449,9 +1443,9 @@
 <rect x="947" y="1865.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
 <text class="value-label" x="1044.0" y="1872.5">340/340</text>
 <rect x="947" y="1883.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="1044.0" y="1890.5">369/369</text>
+<text class="value-label" x="1044.0" y="1890.5">386/386</text>
 <rect x="947" y="1893.0" width="92.0" height="8" rx="2.5" fill="#2929d6"/>
-<text class="value-label" x="1044.0" y="1900.5">369/369</text>
+<text class="value-label" x="1044.0" y="1900.5">386/386</text>
 <rect class="diff-outline" x="932.8" y="1906.8" width="171.5" height="26.5" rx="3"/>
 <circle cx="939.5" cy="1920.0" r="6" class="badge-ts"/>
 <text class="badge-text" x="939.5" y="1922.5">T</text>

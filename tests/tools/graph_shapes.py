@@ -75,6 +75,8 @@ LANG_CODES = {
     "matlab": "MAT",
     "ada": "ADA",
     "hcl": "HCL",
+    "html": "HTML",
+    "css": "CSS",
     "nim": "NIM",
     "crystal": "CR",
     "cobol": "COBOL",

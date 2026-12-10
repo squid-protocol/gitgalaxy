@@ -15,7 +15,7 @@ import graph_shapes as gs  # noqa: E402
 LANGS = sorted(gs.LANG_CODES)
 # Read by a tree-sitter grammar: the head-token cross-checks parse with it (JCL is lexical, tested in its own file).
 PARSED = [x for x in LANGS if x not in miner.GRAMMARLESS]
-CALLLESS = {"hcl"}  # the engine reads no calls in these languages, so only imports have decoys
+CALLLESS = {"css", "hcl", "html"}  # the engine reads no calls in these languages, so only imports have decoys
 TAGGED = [
     lang for lang in LANGS if lang in miner.TAGS_QUERIES
 ]  # Scheme has no tags.scm; C's tags.scm names definitions only
@@ -1742,6 +1742,61 @@ def test_hcl_text_that_only_looks_like_a_module_call_has_no_shape():
     assert _hcl_keys(source) == []
 
 
+def _page_keys(extract, source):
+    pytest.importorskip("tree_sitter_language_pack")
+    return [s.key for s in sorted(extract(source), key=lambda s: (s.line, s.span or s.anchor))]
+
+
+def test_html_script_and_link_urls_have_their_own_shapes():
+    source = (
+        b'<script src="a.js"></script>\n<script src="./b.js?v=1"></script>\n<script src=\'/c.js\'></script>\n'
+        b'<SCRIPT SRC=d.js></SCRIPT>\n<script src="https://x.io/e.js"></script>\n<script src="{{ s }}/f.js"></script>\n'
+        b'<link rel="stylesheet" href="../g.css">\n<link rel="icon" href="~/h.svg">\n<link rel=stylesheet\n href="//x.io/i.css">\n'
+    )
+    assert _page_keys(miner.html_shapes, source) == [
+        "import:script+relative",
+        "import:script+dot+query",
+        "import:script+rooted+single-quoted",
+        "import:script+relative+unquoted+uppercase",
+        "import:script+scheme",
+        "import:script+template",
+        "import:link+parent",
+        "import:link+app-rooted+other-rel",
+        "import:link+multiline+protocol-relative",
+    ]
+
+
+def test_html_text_that_only_looks_like_a_load_has_no_shape():
+    source = (
+        b'<!-- <script src="a.js"></script> -->\n<script>var s = \'<link href="b.css">\';</script>\n'
+        b'<a href="c.js">c</a>\n<img src="d.png">\n<script data-src="e.js"></script>\n<link rel="x">\n<script src=""></script>\n'
+    )
+    assert _page_keys(miner.html_shapes, source) == []
+
+
+def test_stylesheet_load_forms_have_their_own_shapes():
+    source = (
+        b'@import "a.css", "b";\n@import url(c.css) screen;\n@IMPORT "./d";\n@import (reference) "e.less";\n'
+        b'@use "sass:math";\n@use "../f" as g;\n@use "_h" with ($i: 1);\n@forward "j/k" show l;\n.m { @import "~n/o"; }\n'
+    )
+    assert _page_keys(miner.css_shapes, source) == [
+        "import:@import+bare+ext+list",
+        "import:@import+bare+conditions+ext+url",
+        "import:@import+dot+uppercase",
+        "import:@import+bare+ext+options",
+        "import:@use+builtin",
+        "import:@use+as+dot",
+        "import:@use+bare+partial+with",
+        "import:@forward+path+show",
+        "import:@import+nested+package",
+    ]
+
+
+def test_stylesheet_text_that_only_looks_like_a_load_has_no_shape():
+    source = b'// @use "a";\n/* @import "b"; */\n.c { content: "@use \'d\';"; }\n@include e;\n@use-x "f";\n'
+    assert _page_keys(miner.css_shapes, source) == []
+
+
 def _cob_keys(source):
     return [s.key for s in miner.cobol_shapes(source)]
 
@@ -1931,6 +1986,8 @@ def test_crystal_load_words_that_load_nothing_have_no_import_shape():
 
 
 CALL_FIXTURES = {
+    "html": b'<script src="a.js"></script>\n',  # no calls: a load stands in
+    "css": b'@use "a";\n',
     "hcl": b'module "a" {\n  source = "./a"\n}\n',  # no calls: the source of a module block stands in
     "cobol": b"       CALL 'a'.\n",
     "nim": b"proc r() =\n  a(1)\n  b.c(2)\n  d 3\n  g(1).h(2)\n  i(\n    5)\n",
@@ -2056,6 +2113,15 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "html": (
+        b'<script src="a.js"></script>\n<script src="./b.js"></script>\n<script src="../c.js"></script>\n'
+        b'<SCRIPT SRC="/d.js"></SCRIPT>\n<link rel="stylesheet" href="e.css">\n<link rel="icon" href="f.svg" />\n'
+        b'<link rel=stylesheet href=g.css>\n<script\n type="module"\n src="h.js"></script>\n'
+    ),
+    "css": (
+        b'@import "a";\n@import url(b.css);\n@import "c", "d";\n@IMPORT "e";\n@use "f";\n@use "g" as h;\n'
+        b'@forward "i";\n@media print {\n  @import "j";\n}\n'
+    ),
     "cobol": (
         b"       COPY A.\n       COPY 'B'.\n       COPY C OF L.\n       COPY D IN L SUPPRESS.\n"
         b"       COPY E REPLACING ==:P:== BY ==Q==.\n       01 F PIC X. COPY F.\n"
@@ -2470,6 +2536,8 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
             b"./e.ps1 -x\nImport-ModuleHelper f\n",
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
+        ("html", b'<!-- <script src="a.js"></script> -->\n<p title="<script src=b>">x</p>\n<a href="c">d</a>\n'),
+        ("css", b'// @use "a";\n/* @import "b"; */\n.c { content: "@use \'d\';"; }\n@include e;\n'),
         ("hcl", b'# module "a" {\n#   source = "./a"\n# }\ns = "module"\nmodulex = 1\n'),
         ("nim", b'# import a\n#[ include b ]#\nlet s = "from c import d"\nlet importer = 1\nexport e\n'),
         ("ada", b'-- with A;\npackage P is\n  S : constant String := "with B;";\n  Without : Integer;\nend P;\n'),

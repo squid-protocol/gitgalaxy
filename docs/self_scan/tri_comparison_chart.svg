@@ -479,13 +479,15 @@
 <rect x="286" y="971" width="45.9" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="330.0" y="979">547/1048*</text>
 <rect class="bar-track" x="418" y="959" width="88" height="34" rx="2"/>
-<rect x="418" y="959" width="2.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="462.0" y="967">0*</text>
+<rect x="418" y="959" width="88.0" height="10" rx="2" fill="#2a78d6"/>
+<text class="bar-value-label" x="462.0" y="967">52</text>
 <rect x="418" y="971" width="88.0" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="462.0" y="979">52*</text>
+<text class="bar-value-label" x="462.0" y="979">52</text>
 <rect class="bar-track" x="550" y="959" width="88" height="34" rx="2"/>
-<rect x="550" y="959" width="2.0" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="594.0" y="967">0/52*</text>
+<rect x="550" y="959" width="88.0" height="10" rx="2" fill="#2a78d6"/>
+<text class="bar-value-label" x="594.0" y="967">52/52</text>
+<rect x="550" y="971" width="88.0" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="594.0" y="979">52/52</text>
 <rect class="bar-track" x="682" y="959" width="88" height="34" rx="2"/>
 <rect x="682" y="959" width="88.0" height="10" rx="2" fill="#2a78d6"/>
 <text class="bar-value-label" x="726.0" y="967">547*</text>
@@ -779,12 +781,14 @@
 <text class="bar-value-label" x="330.0" y="1463">959/981*</text>
 <rect class="bar-track" x="418" y="1443" width="88" height="34" rx="2"/>
 <rect x="418" y="1443" width="88.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="462.0" y="1451">24*</text>
-<rect x="418" y="1455" width="2.0" height="10" rx="2" fill="#eb6834"/>
-<text class="bar-value-label" x="462.0" y="1463">0*</text>
+<text class="bar-value-label" x="462.0" y="1451">30</text>
+<rect x="418" y="1455" width="88.0" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="462.0" y="1463">30</text>
 <rect class="bar-track" x="550" y="1443" width="88" height="34" rx="2"/>
-<rect x="550" y="1443" width="2.0" height="10" rx="2" fill="#2a78d6"/>
-<text class="bar-value-label" x="594.0" y="1451">0/24*</text>
+<rect x="550" y="1443" width="88.0" height="10" rx="2" fill="#2a78d6"/>
+<text class="bar-value-label" x="594.0" y="1451">30/30</text>
+<rect x="550" y="1455" width="88.0" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="594.0" y="1463">30/30</text>
 <rect class="bar-track" x="682" y="1443" width="88" height="34" rx="2"/>
 <rect x="682" y="1443" width="88.0" height="10" rx="2" fill="#2a78d6"/>
 <text class="bar-value-label" x="726.0" y="1451">959*</text>
@@ -960,7 +964,15 @@
 <rect x="286" y="1763" width="88.0" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="330.0" y="1771">809/809*</text>
 <rect class="bar-track" x="418" y="1751" width="88" height="34" rx="2"/>
+<rect x="418" y="1751" width="88.0" height="10" rx="2" fill="#2a78d6"/>
+<text class="bar-value-label" x="462.0" y="1759">53</text>
+<rect x="418" y="1763" width="88.0" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="462.0" y="1771">53</text>
 <rect class="bar-track" x="550" y="1751" width="88" height="34" rx="2"/>
+<rect x="550" y="1751" width="88.0" height="10" rx="2" fill="#2a78d6"/>
+<text class="bar-value-label" x="594.0" y="1759">53/53</text>
+<rect x="550" y="1763" width="88.0" height="10" rx="2" fill="#eb6834"/>
+<text class="bar-value-label" x="594.0" y="1771">53/53</text>
 <rect class="bar-track" x="682" y="1751" width="88" height="34" rx="2"/>
 <rect x="682" y="1751" width="88.0" height="10" rx="2" fill="#2a78d6"/>
 <text class="bar-value-label" x="726.0" y="1759">809*</text>
@@ -1529,10 +1541,10 @@
 <rect x="682" y="2687" width="88.0" height="10" rx="2" fill="#eb6834"/>
 <text class="bar-value-label" x="726.0" y="2695">3538</text>
 <line x1="16" y1="2724" x2="796" y2="2724" stroke="#3c3d46" stroke-width="1"/>
-<text class="summary-title" x="16" y="2738">Summary -- best tool per (language, metric), ranked panels only (Func/Class Precision), 59 real comparisons (1-bar groups and empty panels don't count)</text>
+<text class="summary-title" x="16" y="2738">Summary -- best tool per (language, metric), ranked panels only (Func/Class Precision), 62 real comparisons (1-bar groups and empty panels don't count)</text>
 <circle cx="23" cy="2756" r="7" fill="#2a78d6"/>
 <text class="badge-label" x="23" y="2759">G</text>
-<text class="legend-label" x="36" y="2760">GitGalaxy best: 31 (53%)</text>
+<text class="legend-label" x="36" y="2760">GitGalaxy best: 31 (50%)</text>
 <circle cx="215.8" cy="2756" r="7" fill="#eb6834"/>
 <text class="badge-label" x="215.8" y="2759">T</text>
 <text class="legend-label" x="228.8" y="2760">tree-sitter best: 3 (5%)</text>
@@ -1540,6 +1552,6 @@
 <text class="badge-label" x="408.6" y="2759">C</text>
 <text class="legend-label" x="421.6" y="2760">ctags best: 1 (2%)</text>
 <circle cx="564.2" cy="2756" r="7" fill="#77766f"/>
-<text class="legend-label" x="577.2" y="2760">Ties: 24 (41%)</text>
+<text class="legend-label" x="577.2" y="2760">Ties: 27 (44%)</text>
 <text class="scope-note" x="16" y="2780">Ranked-panel labels are matched/total; found-count panels are a single raw count, no denominator. Regenerate: tri_comparison_chart.py --all --write</text>
 </svg>

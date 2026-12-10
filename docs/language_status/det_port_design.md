@@ -717,6 +717,21 @@ images deflated before base64 (~5,000 lines: the image data lines go to about on
 GOBACK / PerformExit scaffolding moved into `cobolrt` (~2,600), the CICS EIBAID switch as a runtime table (~700),
 a storage that owns its image (`reset()` for the `arraycopy` line, ~900).
 
+**PERFORM / GOBACK scaffolding moved into `cobolrt` (`DetProgram`, 2026-12-10, #8486).** The first of the "next by
+size" items above. A service now `extends DetProgram` and keeps only `paragraphCount()` and the `run(int)` switch: the
+PERFORM stack, `perform`, `Goback`, `PerformExit`, `PerformDepthExceeded` and the GO TO bit live once in the runtime
+(a depth-limited program sets `performLimit`). Measured on the 195 cases of the five corpora reachable from a clean
+checkout, translate-only: service file median 1,045 -> 986 lines, 8-9 fewer branch points and 2 fewer methods a port,
+Java / COBOL code lines median x2.84 -> x2.69, `struct_branch` x6.10 -> x5.92. The invariance readings do not move
+(function_count 0.953, struct_branch 0.753, state_flux 0.781, arch_io 0.917, arch_ipc 0.714, code_loc 0.862). The
+dispatcher itself is checked against the text it replaced on random paragraph programs
+(`test_det_program_base_8486.py`: GO TO, PERFORM ranges, GOBACK, the depth limit, runaway loops). `det_parity.MODEL` is
+refit (the old overheads would warn on 74 ports). **Not measured here:** the equivalence proofs (no GnuCOBOL in the
+session), so every det port still has to be re-proved, and a port's mutants no longer include the dispatcher (it is
+runtime code now), so the L5 ledgers re-key. What remains of the ~325 median boilerplate lines a CICS service carries:
+`runTask`'s entry and exit, the two `handleLink` overloads, the COMMAREA `in_` / `fill_` / `out_` converters,
+`condition()` / `abended()` / `store()` and the `PARAGRAPHS` table.
+
 **Typed groups** (`--typed --groups`, no model). B3 types only items whose groups are never used whole, so a
 COMMAREA or a record read INTO stayed byte storage. With `--groups` the items inside such a group are typed too,
 and the group's bytes stay for its whole-group uses:

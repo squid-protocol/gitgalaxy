@@ -3991,8 +3991,9 @@ _CONVERSION_OPERATOR_RE = re.compile(
 _CONVERSION_CALL_OPENER_RE = re.compile(
     r"(?:(?<![\w$])(?:co_)?return|<<|[(,=?!+\-/|%^])[ \t\r\n]*(?:\w+[ \t]*::[ \t]*)*$"
 )
-_CONVERSION_TEMPLATE_ARGS = r"(?:<[^()<>;{}]{0,80}(?:<[^()<>;{}]{0,80}>[^()<>;{}]{0,80})?>)?"
-_CONVERSION_CALL_ARGS_RE = re.compile(r"[ \t\r\n]*" + _CONVERSION_TEMPLATE_ARGS + r"[ \t\r\n]*\([ \t\r\n]*\)")
+# The blank run after `>` sits inside the optional group: two adjacent runs backtrack polynomially (#3641).
+_CONVERSION_TEMPLATE_ARGS = r"(?:<[^()<>;{}]{0,80}(?:<[^()<>;{}]{0,80}>[^()<>;{}]{0,80})?>[ \t\r\n]*)?"
+_CONVERSION_CALL_ARGS_RE = re.compile(r"[ \t\r\n]*" + _CONVERSION_TEMPLATE_ARGS + r"\([ \t\r\n]*\)")
 
 
 def _is_conversion_call(safe: str, operator_pos: int, callee_end: int) -> bool:

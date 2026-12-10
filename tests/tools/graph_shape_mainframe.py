@@ -1,9 +1,9 @@
-"""Graph-shape extractors for JCL, REXX, PL/I, HLASM, BMS and CSD (#10722, #10127), read without a tree-sitter grammar.
+"""Graph-shape extractors for JCL, REXX, PL/I, HLASM, BMS, CSD and Db2 SQL (#10722, #10127), read without a tree-sitter grammar.
 
 The shape miner (graph_shape_miner.py) reads every other language through a grammar; the language pack has none for
-JCL, REXX, PL/I, HLASM, BMS or CSD. So these extractors are lexical, written from IBM's documented syntax (z/OS MVS JCL Reference;
+JCL, REXX, PL/I, HLASM, BMS, CSD or Db2 SQL. So these extractors are lexical, written from IBM's documented syntax (z/OS MVS JCL Reference;
 z/OS TSO/E REXX Reference; Enterprise PL/I for z/OS Language Reference; HLASM Language Reference; z/OS MVS Assembler
-Services Reference; CICS TS BMS macros and DFHCSDUP commands), and import no engine code: a shape count must never come from the reader it is used to judge.
+Services Reference; CICS TS BMS macros and DFHCSDUP commands; Db2 for z/OS SQL Reference), and import no engine code: a shape count must never come from the reader it is used to judge.
 COBOL's extractor is cobol_shapes in graph_shape_miner.py.
 
     call:exec-pgm      EXEC PGM=name; +symbolic (PGM=&SYM) +backref (PGM=*.step.dd) +in-proc
@@ -74,6 +74,14 @@ attributes count, so a keyword written inside another attribute's value gets non
 
     import:define-program      DEFINE PROGRAM(name): the resource's own name
     import:program-attribute   PROGRAM(name) on another resource; +<resource type> +continued (not the command's line)
+
+Db2 SQL and SQL PL (a statement ends at `;`, or at the character a `--#SET TERMINATOR` line names; DDL heads such as
+`REFERENCES t (`, built-in functions, data types and clause words get no key):
+
+    call:call            CALL name; +qualified (schema.name) +remote (location.schema.name) +delimited
+                         +no-arguments +in-procedure / +in-function / +in-trigger
+    call:function        name(...) of a user-defined function; +qualified +remote +delimited and the same contexts
+    import:connect       CONNECT TO database (a CLP script)
 
 A shape key is structure only, never a name. Families name what the edge is, for the coverage pages.
 """
@@ -1095,3 +1103,194 @@ def csd_shapes(source: bytes) -> list[_Shape]:
                 key = _key("import", "program-attribute", features)
                 shapes.append(_Shape(key, "resource-definition", line + below))
     return shapes
+
+
+# ------------------------------------------------------------------------------------------------ Db2 SQL
+
+SQL_SUFFIXES = (".sql", ".ddl", ".dml", ".SQL", ".DDL", ".DML")  # the extensions Db2 SQL claims (shared with others)
+
+# Db2 for z/OS SQL Reference, "Built-in functions" and "Data types": these before a `(` are no user-defined function
+_SQL_BUILTIN = frozenset(
+    """ABS ACOS ADD_DAYS ADD_MONTHS AGE_AT ARRAY_AGG ARRAY_DELETE ARRAY_FIRST ARRAY_LAST ARRAY_NEXT ARRAY_PRIOR ASCII
+    ASCII_CHR ASCII_STR ASIN ATAN ATAN2 ATANH AVG BIGINT BINARY BITAND BITANDNOT BITNOT BITOR BITXOR BLOB BTRIM CARDINALITY
+    CCSID_ENCODING CEIL CEILING CHAR CHAR9 CHARACTER_LENGTH CHR CLOB COALESCE COLLATION_KEY COMPARE_DECFLOAT CONCAT
+    CONTAINS CORRELATION COS COSH COUNT COUNT_BIG COVARIANCE COVARIANCE_SAMP CUME_DIST DATE DAY DAYOFMONTH DAYOFWEEK
+    DAYOFWEEK_ISO DAYOFYEAR DAYS DAYS_BETWEEN DBCLOB DEC DECFLOAT DECFLOAT_FORMAT DECFLOAT_SORTKEY DECIMAL DECODE
+    DECRYPT_BINARY DECRYPT_BIT DECRYPT_CHAR DECRYPT_DATAKEY_BIGINT DEGREES DENSE_RANK DIFFERENCE DIGITS DOUBLE
+    DOUBLE_PRECISION DSN_XMLVALIDATE EBCDIC_CHR EBCDIC_STR ENCRYPT_DATAKEY ENCRYPT_TDES EXP EXTRACT FIRST_VALUE FLOAT
+    FLOOR GENERATE_UNIQUE GETHINT GETVARIABLE GRAPHIC GREATEST GROUPING HASH HASH_CRC32 HASH_MD5 HASH_SHA1 HASH_SHA256
+    HEX HOUR IDENTITY_VAL_LOCAL IFNULL INSERT INSTR INT INTEGER JSON_ARRAY JSON_ARRAYAGG JSON_OBJECT JSON_OBJECTAGG
+    JSON_QUERY JSON_VAL JSON_VALUE JULIAN_DAY LAG LAST_DAY LAST_VALUE LCASE LEAD LEAST LEFT LENGTH LISTAGG LN LOCATE
+    LOCATE_IN_STRING LOG10 LOWER LPAD LTRIM MAX MAX_CARDINALITY MEDIAN MICROSECOND MIDNIGHT_SECONDS MIN MINUTE MOD
+    MONTH MONTHS_BETWEEN MQREAD MQREADALL MQRECEIVE MQSEND MULTIPLY_ALT NCHAR NCLOB NEXT_DAY NEXT_MONTH NORMALIZE_DECFLOAT
+    NORMALIZE_STRING NTH_VALUE NTILE NULLIF NUMERIC NVARCHAR NVL OVERLAY PACK PERCENT_RANK PERCENTILE_CONT
+    PERCENTILE_DISC POSITION POSSTR POWER QUANTIZE QUARTER RADIANS RAISE_ERROR RAND RANK RATIO_TO_REPORT REAL
+    REGEXP_COUNT REGEXP_INSTR REGEXP_LIKE REGEXP_REPLACE REGEXP_SUBSTR REGR_AVGX REGR_AVGY REGR_COUNT REGR_INTERCEPT
+    REGR_R2 REGR_SLOPE REGR_SXX REGR_SXY REGR_SYY REPEAT REPLACE RID RIGHT ROUND ROUND_TIMESTAMP ROW_NUMBER ROWID RPAD
+    RTRIM SCORE SECOND SIGN SIN SINH SMALLINT SOUNDEX SPACE SQRT STDDEV STDDEV_POP STDDEV_SAMP STRIP SUBSTR SUBSTRING
+    SUM TAN TANH TIME TIMESTAMP TIMESTAMPADD TIMESTAMPDIFF TIMESTAMP_FORMAT TIMESTAMP_ISO TIMESTAMP_TZ TO_CHAR TO_CLOB
+    TO_DATE TO_NUMBER TO_TIMESTAMP TOTALORDER TRANSLATE TRIM TRIM_ARRAY TRUNC TRUNCATE TRUNC_TIMESTAMP UCASE UNICODE
+    UNICODE_STR UNNEST UPPER VALUE VARBINARY VARCHAR VARCHAR9 VARCHAR_BIT_FORMAT VARCHAR_FORMAT VARGRAPHIC VARIANCE
+    VAR_POP VAR_SAMP VERIFY_GROUP_FOR_USER VERIFY_ROLE_FOR_USER VERIFY_TRUSTED_CONTEXT_ROLE_FOR_USER WEEK WEEK_ISO
+    WRAP XMLAGG XMLATTRIBUTES XMLCOMMENT XMLCONCAT XMLDOCUMENT XMLELEMENT XMLFOREST XMLNAMESPACES XMLPARSE XMLPI
+    XMLQUERY XMLSERIALIZE XMLTABLE XMLTEXT XMLEXISTS XMLCAST XML YEAR CAST""".split()
+)
+# Words of the SQL grammar that can stand before a `(`
+_SQL_CLAUSE = frozenset(
+    """ALL AND ANY ARRAY AS ASYMMETRIC AT ATOMIC BEGIN BETWEEN BY CASE CHARACTER CHECK COLUMNS CONSTRAINT CUBE DECLARE
+    DEFAULT DISTINCT DO ELSE ELSEIF END EXCEPT EXISTS FETCH FOR FOREIGN FROM FUNCTION GENERATED GROUPING HAVING IF IN
+    INDEX INNER INTERSECT INTERVAL INTO IS JOIN KEY LATERAL LIKE NOT OF OLD NEW ON OPTIONS OR ORDER OUTER OVER PARTITION
+    PERIOD PRIMARY PROCEDURE RANGE REFERENCES RETURN RETURNS ROLLUP ROW ROWS SELECT SET SETS SOME TABLE THEN TRIGGER
+    TYPE UNION UNIQUE UNTIL USING VALUES VARYING VIEW WHEN WHERE WHILE WITH WITHIN""".split()
+)
+# the word before a name that makes `name (` a declaration or a DDL head, not a reference
+_SQL_HEADS = frozenset(
+    "AS CONSTRAINT FUNCTION INDEX INTO KEY PROCEDURE REFERENCES TABLE TRIGGER TYPE VIEW WITH".split()
+)
+_SQL_ON_OBJECT = frozenset({"COMMENT", "CREATE", "GRANT", "LABEL", "REVOKE"})  # their `ON t (` names a table
+_SQL_SYSTEM_SCHEMAS = frozenset({"SYSIBM", "SYSFUN", "SYSPROC"})
+_SQL_TOKEN = re.compile(
+    r"(?P<comment>--[^\n]*|/\*.*?(?:\*/|\Z))"
+    r"|(?P<str>'(?:[^']|'')*'?)"
+    r'|(?P<delim>"(?:[^"\n]|"")*"?)'
+    r"|(?P<word>[\w#$@]+)"
+    r"|(?P<newline>\n)|(?P<blank>[^\S\n]+)|(?P<op>.)",
+    re.S,
+)
+_SQL_SET_TERMINATOR = re.compile(r"--#SET[ \t]+TERMINATOR[ \t]+(\S)", re.I)
+
+
+class _SqlToken(NamedTuple):
+    kind: str  # word | delim | str | op | end
+    text: str
+    line: int
+
+    @property
+    def word(self) -> str:
+        return self.text.upper() if self.kind == "word" else ""
+
+
+def _sql_statements(text: str) -> list[list[_SqlToken]]:
+    """The statements of a script. One ends at the terminator outside every BEGIN / CASE block, so a routine whose
+    body holds `;` stays one statement."""
+    statements: list[list[_SqlToken]] = [[]]
+    terminator, depth, pos, line = ";", 0, 0, 1
+    closing = False  # the last token was END: `END IF` and its kin close no block
+    while pos < len(text):
+        m = _SQL_TOKEN.match(text, pos)
+        assert m is not None  # noqa: S101 -- `op` and `newline` cover every character
+        kind, value, pos = m.lastgroup or "", m.group(), m.end()
+        if kind == "word" and terminator in value:  # `END@`: the terminator is also a name character
+            cut = value.index(terminator)
+            value = value[:cut] if cut else terminator
+            kind, pos = ("word" if cut else "op"), m.start() + len(value)
+        if kind in ("comment", "str", "blank", "newline"):
+            setting = _SQL_SET_TERMINATOR.match(value) if kind == "comment" else None
+            if setting:
+                terminator = setting.group(1)
+            if kind == "str":
+                statements[-1].append(_SqlToken("str", value, line))
+            line += value.count("\n")
+            continue
+        token = _SqlToken(kind, value, line)
+        word = token.word
+        if closing:
+            depth -= word not in ("IF", "WHILE", "LOOP", "REPEAT", "FOR")
+            closing = False
+            if word == "CASE":  # `END CASE` closes the CASE and opens none
+                statements[-1].append(token)
+                continue
+        if word in ("BEGIN", "CASE"):
+            depth += 1
+        elif word == "END":
+            closing = True
+        if value == terminator and kind == "op" and (terminator != ";" or depth <= 0):
+            statements.append([])
+            depth = 0
+        else:
+            statements[-1].append(token)
+    return [s for s in statements if s]
+
+
+def _sql_name(tokens: list[_SqlToken], start: int) -> tuple[list[_SqlToken], int]:
+    """The parts of a `a.b.c` name at `start` and the index after it; no part when no name stands there."""
+    parts: list[_SqlToken] = []
+    i = start
+    while i < len(tokens) and tokens[i].kind in ("word", "delim"):
+        parts.append(tokens[i])
+        i += 1
+        if i + 1 >= len(tokens) or tokens[i].text != "." or tokens[i + 1].kind not in ("word", "delim"):
+            break
+        i += 1
+    return parts, i
+
+
+def _sql_features(parts: list[_SqlToken], context: set[str]) -> set[str]:
+    features = set(context)
+    if len(parts) > 1:
+        features.add("remote" if len(parts) > 2 else "qualified")
+    if parts[-1].kind == "delim":
+        features.add("delimited")
+    return features
+
+
+def _sql_context(tokens: list[_SqlToken]) -> set[str]:
+    """+in-procedure / +in-function / +in-trigger for the statement that creates (or alters) one."""
+    words = [t.word for t in tokens[:6]]
+    if not words or words[0] not in ("CREATE", "ALTER"):
+        return set()
+    return next(({f"in-{w.lower()}"} for w in words[1:] if w in ("PROCEDURE", "FUNCTION", "TRIGGER")), set())
+
+
+def _sql_names_columns(tokens: list[_SqlToken], opening: int) -> bool:
+    """Whether the group at `opening` is followed by `AS (`: `name (columns) AS (` is a common table expression."""
+    depth = 0
+    for i in range(opening, len(tokens)):
+        if tokens[i].kind == "op":
+            depth += (tokens[i].text == "(") - (tokens[i].text == ")")
+        if depth <= 0:
+            return [t.text.upper() for t in tokens[i + 1 : i + 3]] == ["AS", "("]
+    return False
+
+
+def _sql_shapes_of(tokens: list[_SqlToken]) -> list[_Shape]:
+    shapes: list[_Shape] = []
+    context = _sql_context(tokens)
+    verb = tokens[0].word
+    if verb == "CONNECT" and len(tokens) > 2 and tokens[1].word == "TO":
+        shapes.append(_Shape(_key("import", "connect", set()), "include", tokens[0].line))
+    i = 0
+    while i < len(tokens):
+        previous = tokens[i - 1] if i else None
+        if tokens[i].word == "CALL" and (previous is None or previous.text != "."):
+            parts, after = _sql_name(tokens, i + 1)
+            if parts:
+                features = _sql_features(parts, context)
+                if after >= len(tokens) or tokens[after].text != "(":
+                    features.add("no-arguments")
+                shapes.append(_Shape(_key("call", "call", features), "plain-call", tokens[i].line))
+                i = after
+                continue
+        parts, after = _sql_name(tokens, i)
+        if not parts:
+            i += 1
+            continue
+        i = after
+        if after >= len(tokens) or tokens[after].text != "(":
+            continue
+        name, schema = parts[-1], parts[-2].text.upper() if len(parts) > 1 else ""
+        if schema in _SQL_SYSTEM_SCHEMAS or (len(parts) == 1 and name.word in _SQL_BUILTIN | _SQL_CLAUSE):
+            continue
+        head = previous.word if previous else ""
+        if head in _SQL_HEADS or (previous is not None and previous.text == ")"):
+            continue  # a declared name, or the column list of a correlation name
+        if (head == "ON" and verb in _SQL_ON_OBJECT and not context) or _sql_names_columns(tokens, after):
+            continue
+        key = _key("call", "function", _sql_features(parts, context))
+        shapes.append(_Shape(key, "plain-call", parts[0].line))
+    return shapes
+
+
+def db2_sql_shapes(source: bytes) -> list[_Shape]:
+    statements = _sql_statements(source.decode("utf-8", "replace"))
+    return [shape for statement in statements for shape in _sql_shapes_of(statement)]

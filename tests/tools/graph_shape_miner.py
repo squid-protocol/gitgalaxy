@@ -5703,10 +5703,15 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
         mainframe.CSD_SUFFIXES,
         lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.csd_shapes(source)],
     ),
+    "db2_sql": (
+        mainframe.SQL_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.db2_sql_shapes(source)],
+    ),
 }
-# Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD:
+# Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
+# Db2 SQL PL:
 # graph_shape_mainframe.py reads them), so the tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
-GRAMMARLESS = frozenset({"bms", "csd", "hlasm", "jcl", "pli", "rexx"})
+GRAMMARLESS = frozenset({"bms", "csd", "db2_sql", "hlasm", "jcl", "pli", "rexx"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm

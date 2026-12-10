@@ -18,6 +18,7 @@ import importlib.util
 import logging
 import multiprocessing
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -597,6 +598,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     `imports_skip_string_literals` (Python) a match that starts inside a string
     literal is text, not an import (IMP-PY-025). `imports_skip_literal_text` (Ruby, Crystal; the value is the
     language) does the same for a keyword in a string, heredoc, `%` literal or regex, on the RAW source (#10123).
+    `module_path_segments_group` (Ruby `File.join`) holds a list of quoted segments of one local path.
     """
     # #3641: a Scheme load form holds several targets, wrapped and spelled as lists,
     # so its forms are read whole instead of one capture per form.
@@ -631,6 +633,7 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
     local_group = lang_def.get("local_module_capture_group")
     path_group = lang_def.get("module_path_capture_group")  # one group, or a tuple of them (#10126)
     path_groups = path_group if isinstance(path_group, tuple) else (path_group,) if path_group else ()
+    segments_group = lang_def.get("module_path_segments_group")
     # #4544: Rust `mod tests { use super::*; }` -- a `self::`/`super::` path inside an
     # inline module is rewritten relative to the file (core/rust_modules.py).
     inline_spans = inline_module_spans(content) if lang_def.get("inline_module_scopes") else []
@@ -654,6 +657,13 @@ def extract_raw_imports(import_regex: "re.Pattern[str]", content: str, lang_def:
             module_path = named.strip().replace("\\", "/")
             if module_path and not module_path.startswith("/"):
                 tokens.add(module_path if module_path.startswith(("./", "../")) else "./" + module_path)
+            continue
+        if segments_group and match.group(segments_group):
+            # Not `posixpath.join` on the raw parts: Ruby's `File.join` does not restart at a leading `/`.
+            parts = (p.strip("/") for p in re.findall(r"""['"]([^'"]*)['"]""", match.group(segments_group)))
+            joined = posixpath.normpath("/".join(p for p in parts if p) or ".")
+            if joined not in (".", "..") and not joined.endswith("/.."):  # a directory, not a file
+                tokens.add(joined if joined.startswith("../") else "./" + joined)
             continue
         if local_group and match.group(local_group):
             tokens.add("./" + match.group(local_group).strip())

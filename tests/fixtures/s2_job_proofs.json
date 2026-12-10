@@ -1,6 +1,6 @@
 {
   "format": "s2-job-proofs/1",
-  "commit": "0bc5a98a2",
+  "commit": "1445025f7",
   "estates": {
     "aws-mainframe-modernization-carddemo": {
       "proven_jobs": [
@@ -18,6 +18,7 @@
         "INTRDRJ1",
         "INTRDRJ2",
         "LOADPADB",
+        "MNTTRDB2",
         "POSTTRAN",
         "READACCT",
         "READCARD",
@@ -51,6 +52,7 @@
         "carddemo-job-intrdrj1",
         "carddemo-job-intrdrj2",
         "carddemo-job-loadpadb",
+        "carddemo-job-mnttrdb2",
         "carddemo-job-posttran-intcalc",
         "carddemo-job-posttran-intcalc-forged",
         "carddemo-job-posttran-tranidx-onekey",
@@ -366,6 +368,23 @@
       "passed": true,
       "proven_jobs": [
         "LOADPADB"
+      ],
+      "failed_jobs": [],
+      "not_reached": [],
+      "stopped": []
+    },
+    {
+      "case": "carddemo-job-mnttrdb2",
+      "corpus": "aws-mainframe-modernization-carddemo",
+      "declared_jobs": [
+        "MNTTRDB2"
+      ],
+      "steps": 1,
+      "steps_passed": 1,
+      "verdict": "PROVEN",
+      "passed": true,
+      "proven_jobs": [
+        "MNTTRDB2"
       ],
       "failed_jobs": [],
       "not_reached": [],

@@ -288,7 +288,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 4
+   "tests": 6
   },
   {
    "corpus": "cics-async-api-credit-card-application-example",
@@ -900,7 +900,7 @@
    "status": "proven",
    "gaps": [],
    "reasons": {},
-   "tests": 36
+   "tests": 39
   },
   {
    "corpus": "zecs",
@@ -1562,7 +1562,7 @@
    "shipped": [],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 4
+   "tests": 6
   },
   "asynccc-getname": {
    "generated": [],
@@ -2760,7 +2760,7 @@
    ],
    "skipped": [],
    "scenarios_generated": false,
-   "tests": 36
+   "tests": 39
   },
   "zecs-zecsplt": {
    "generated": [],

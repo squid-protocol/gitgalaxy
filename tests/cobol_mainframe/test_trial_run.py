@@ -260,3 +260,13 @@ def test_run_all_legs_runs_each_leg_sample_through_run_leg(tmp_path, monkeypatch
     opts.all_legs = True
     assert trial.cmd_run_all_legs(opts) == 0
     assert ran[0] == ("det", 1, False) and len(ran) == 7
+
+
+def test_run_and_rehearse_share_the_model_leg_flags_and_the_key_check(monkeypatch):
+    assert trial.model_leg_flags("m", "K", "bare", 64000) == [
+        "--model", "m", "--api-key-env", "K", "--prompt", "bare", "--max-tokens", "64000", "--stream"]  # fmt: skip
+    assert trial.model_leg_flags("m", "K", "bare", 64000, False)[-1] == "--no-stream"
+    monkeypatch.delenv("GG_TEST_NO_SUCH_KEY", raising=False)
+    trial.require_model_key([("det", 1)], "GG_TEST_NO_SUCH_KEY")  # det alone needs no key
+    with pytest.raises(SystemExit, match="GG_TEST_NO_SUCH_KEY"):
+        trial.require_model_key([("det", 1), ("bare", 1)], "GG_TEST_NO_SUCH_KEY")

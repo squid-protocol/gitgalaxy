@@ -111,3 +111,32 @@ def test_a_call_overrides_sysout_dd_reaches_the_calling_job_stream_not_the_proce
     ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
     got = {d["step"]: d.get("output_unresolved") for d in ir.job_dds() if d["dd"] == "A"}
     assert got == {"S1": ["*.POUT"], "S2": None, "S3": None}
+
+
+def test_a_nested_procedures_sysout_dd_is_judged_like_a_simple_calls(tmp_path):
+    # the same rule at every level of a nested call (#10086): the inner procedure's DD names its own preceding OUTPUT
+    # statement; the calling job's, or the outer procedure's, is unreachable
+    jcl = [
+        "//J        JOB 1",
+        "//JOBOUT   OUTPUT DEST=X",
+        "//INNER     PROC",
+        "//IOUT     OUTPUT DEST=Z",
+        "//R        EXEC PGM=RPT",
+        "//A        DD SYSOUT=*,OUTPUT=*.IOUT",
+        "//B        DD SYSOUT=*,OUTPUT=*.JOBOUT",
+        "//         PEND",
+        "//OUTER     PROC",
+        "//OOUT     OUTPUT DEST=W",
+        "//O1        EXEC PROC=INNER",
+        "//O2        EXEC PGM=RPT",
+        "//C        DD SYSOUT=*,OUTPUT=*.OOUT",
+        "//D        DD SYSOUT=*,OUTPUT=*.JOBOUT",
+        "//         PEND",
+        "//S1       EXEC PROC=OUTER",
+    ]
+    repo = tmp_path / "repo"
+    (repo / "jcl").mkdir(parents=True)
+    (repo / "jcl/J.jcl").write_text("\n".join(jcl) + "\n")
+    ir = load_galaxy_ir(scan_to_db(repo, tmp_path / "scan"))
+    got = {d["dd"]: d.get("output_unresolved") for d in ir.job_dds()}
+    assert got == {"A": None, "B": ["*.JOBOUT"], "C": None, "D": ["*.JOBOUT"]}

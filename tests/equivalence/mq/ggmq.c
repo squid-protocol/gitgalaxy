@@ -1,5 +1,6 @@
 /*
- * ggmq.c -- a model of the IBM MQ calls a CICS COBOL program makes (MQI: MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE), for
+ * ggmq.c -- a model of the IBM MQ calls a CICS COBOL program makes (MQI: MQOPEN, MQGET, MQPUT, MQPUT1, MQCLOSE, and the
+ * accepted-but-inert MQCONN / MQDISC of W10), for
  * the equivalence harness (#4892, register W1-W8). GnuCOBOL has no queue manager; a program that CALLs "MQGET" runs
  * against this instead, and a port is proven against what this returns. The twin of det/cobolrt/mq/QueueManager.java:
  * the two are kept to the same rules, and tests/cobol_mainframe/test_det_mq.py runs one table of calls through both.
@@ -208,10 +209,14 @@ static void dump(void) {
     fclose(f);
 }
 
-static void hconn_ok(const char *call, const unsigned char *hconn) {
-    if (be32(hconn) != 0) /* MQHC_DEF_HCONN: CICS needs no MQCONN, W6 */
-        refuse(call, "an Hconn other than MQHC_DEF_HCONN (0) (MQCONN)");
+/* Hconn validity (W10): the only handle the model hands out or accepts is MQHC_DEF_HCONN (0), the CICS default
+ * connection (also what MQCONN returns here); any other value is MQRC_HCONN_ERROR (2018, "Connection handle not valid",
+ * listed on every call). The call that would answer 2018 still counts as a call of its verb (planned). */
+static int hconn_reason(const unsigned char *hconn, int planned_reason) {
+    return be32(hconn) != 0 ? 2018 : planned_reason;
 }
+
+static int connected = 0; /* an MQCONN has been issued (W10) */
 
 /* one event: the call, the queue it names (as the program named it, or the handle's), CompCode and Reason */
 static void ev(const char *verb, const char *queue, int cc, int rc, const char *extra, const unsigned char *data, int len) {
@@ -220,8 +225,8 @@ static void ev(const char *verb, const char *queue, int cc, int rc, const char *
     ggcics_event(line, (const char *)data, len);
 }
 
-/* IBM: MQCC_WARNING for the two truncation reasons modelled, MQCC_FAILED for every other reason */
-static int comp(int r) { return r == 0 ? 0 : (r == 2079 || r == 2080) ? 1 : 2; }
+/* IBM: MQCC_WARNING for the two truncation reasons and ALREADY_CONNECTED (MQCONN) modelled, MQCC_FAILED for every other reason */
+static int comp(int r) { return r == 0 ? 0 : (r == 2079 || r == 2080 || r == 2002) ? 1 : 2; }
 
 static void done(unsigned char *cc, unsigned char *rc, int r) {
     put32(cc, comp(r));
@@ -274,8 +279,7 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
            unsigned char *rc) {
     char name[49], extra[64];
     load("MQOPEN");
-    hconn_ok("MQOPEN", hconn);
-    int o = be32(options), fr = planned("MQOPEN");
+    int o = be32(options), fr = hconn_reason(hconn, planned("MQOPEN"));
     if (fr) {
         name48(od + 12, name);
         done(cc, rc, fr);
@@ -313,8 +317,7 @@ int MQOPEN(unsigned char *hconn, unsigned char *od, unsigned char *options, unsi
 /* MQCLOSE (Hconn, Hobj, Options, CompCode, Reason) */
 int MQCLOSE(unsigned char *hconn, unsigned char *hobj, unsigned char *options, unsigned char *cc, unsigned char *rc) {
     load("MQCLOSE");
-    hconn_ok("MQCLOSE", hconn);
-    int fr = planned("MQCLOSE");
+    int fr = hconn_reason(hconn, planned("MQCLOSE"));
     if (fr) {
         int fh = handle(hobj);
         done(cc, rc, fr);
@@ -346,8 +349,7 @@ int MQGET(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned
           unsigned char *buffer, unsigned char *datalen, unsigned char *cc, unsigned char *rc) {
     char extra[64];
     load("MQGET");
-    hconn_ok("MQGET", hconn);
-    int fr = planned("MQGET");
+    int fr = hconn_reason(hconn, planned("MQGET"));
     if (fr) {
         int fh = handle(hobj);
         done(cc, rc, fr);
@@ -477,8 +479,7 @@ static void put_event(const char *call, const char *queue, int r, const unsigned
 int MQPUT(unsigned char *hconn, unsigned char *hobj, unsigned char *md, unsigned char *pmo, unsigned char *buflen,
           unsigned char *buffer, unsigned char *cc, unsigned char *rc) {
     load("MQPUT");
-    hconn_ok("MQPUT", hconn);
-    int fr = planned("MQPUT");
+    int fr = hconn_reason(hconn, planned("MQPUT"));
     if (fr) {
         int fh = handle(hobj);
         done(cc, rc, fr);
@@ -499,8 +500,7 @@ int MQPUT1(unsigned char *hconn, unsigned char *od, unsigned char *md, unsigned 
            unsigned char *buffer, unsigned char *cc, unsigned char *rc) {
     char name[49];
     load("MQPUT1");
-    hconn_ok("MQPUT1", hconn);
-    int fr = planned("MQPUT1");
+    int fr = hconn_reason(hconn, planned("MQPUT1"));
     if (fr) {
         name48(od + 12, name);
         done(cc, rc, fr);
@@ -510,5 +510,34 @@ int MQPUT1(unsigned char *hconn, unsigned char *od, unsigned char *md, unsigned 
     int q = resolve_od("MQPUT1", od, name), r = q < 0 ? 2085 : put("MQPUT1", q, md, pmo, buflen, buffer);
     done(cc, rc, r);
     put_event("MQPUT1", name, r, md, buffer, be32(buflen));
+    return 0;
+}
+
+/* MQCONN (QMgrName, Hconn, CompCode, Reason) -- W10. IBM (MQCONN, "On z/OS"): a CICS application need not issue it, but the
+ * call is accepted; QMgrName "must still be specified, but its value is ignored"; a repeated MQCONN returns the same
+ * handle with MQCC_WARNING / MQRC_ALREADY_CONNECTED (usage note 3). The handle is MQHC_DEF_HCONN (0) and the first call is
+ * MQCC_OK: both assumed (IBM gives no value, and does not say whether the CICS region's own connection counts as one). */
+int MQCONN(unsigned char *qmgrname, unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
+    char extra[32];
+    (void)qmgrname;
+    load("MQCONN");
+    int r = connected ? 2002 : 0; /* MQRC_ALREADY_CONNECTED */
+    connected = 1;
+    put32(hconn, 0);
+    done(cc, rc, r);
+    snprintf(extra, sizeof extra, " hconn=0");
+    ev("MQCONN", "", comp(r), r, extra, NULL, 0);
+    return 0;
+}
+
+/* MQDISC (Hconn, CompCode, Reason) -- W10. IBM (MQDISC, "On z/OS"): "If a CICS application does make this call it has no
+ * effect" (no MQCONNX with a connection-tag option is modelled); so the connection, the open handles and the unit of work
+ * stay, and Hconn is left as it was (IBM sets it to a value "undefined" on z/OS: assumed here). An Hconn that is not the
+ * default handle is MQRC_HCONN_ERROR. */
+int MQDISC(unsigned char *hconn, unsigned char *cc, unsigned char *rc) {
+    load("MQDISC");
+    int r = hconn_reason(hconn, 0);
+    done(cc, rc, r);
+    ev("MQDISC", "", comp(r), r, "", NULL, 0);
     return 0;
 }

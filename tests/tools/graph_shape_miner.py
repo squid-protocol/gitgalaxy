@@ -29,6 +29,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from functools import cache
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, NamedTuple
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +37,7 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import crucible_pins  # noqa: E402
+import graph_shape_mainframe as mainframe  # noqa: E402
 import graph_shapes  # noqa: E402
 
 SKIP_DIRS = frozenset({".git", "node_modules", "venv", ".venv", "__pycache__", "site-packages", "build", "dist"})
@@ -4882,6 +4884,757 @@ def _gv_reason(word: str, node: Any, ancestors: list[Any]) -> str:
     return "no `new File(...)` given: no script file is named"
 
 
+# ------------------------------------------------------------------------------------------------ crystal
+
+_CR_MIXINS = frozenset({"include", "extend"})
+_CR_LOADS = frozenset({"require"}) | _CR_MIXINS
+# words the grammar parses as a call but that declare something or are language forms: no call edge.
+# A macro's body is counted: the engine draws its calls from the macro.
+_CR_DECLARERS = frozenset(
+    {
+        "macro", "private", "protected", "getter", "setter", "property", "class_getter", "class_setter",
+        "class_property", "record", "lib", "fun", "annotation", "raise", "typeof", "sizeof", "instance_sizeof",
+        "pointerof", "previous_def", "super", "forward_missing_to", "delegate",
+    }
+)  # fmt: skip
+
+
+def _cr_path(node: Any) -> str | None:
+    """The literal path a `require` names: a plain string, no interpolation."""
+    string = next((c for c in node.named_children if c.type == "string"), None)
+    if string is None or any(c.type == "interpolation" for c in string.named_children):
+        return None
+    return _text(string)[1:-1]
+
+
+def _cr_mixin(node: Any) -> tuple[set[str], str] | None:
+    """(features, module name) of an `include X` / `extend X` call with no receiver, or None."""
+    callee = node.child_by_field_name("method")
+    arguments = node.child_by_field_name("arguments")
+    if (
+        node.child_by_field_name("receiver") is not None
+        or callee is None
+        or _text(callee) not in _CR_MIXINS
+        or arguments is None
+        or not arguments.named_children
+    ):
+        return None
+    target = arguments.named_children[0]
+    if target.type not in ("constant", "generic_instance_type"):
+        return None
+    features = {"generic"} if target.type == "generic_instance_type" else set()
+    name = _text(target.named_children[0]) if features else _text(target)
+    if "::" in name:
+        features.add("scoped")
+    return features, name
+
+
+def _cr_head(node: Any) -> tuple[str, set[str]]:
+    receiver = node.child_by_field_name("receiver")
+    name = _text(node.child_by_field_name("method"))
+    if receiver is None:
+        return "name", set()
+    if receiver.type == "self":
+        return "self", set()
+    if receiver.type == "constant":
+        return ("new" if name == "new" else "constant"), ({"scoped"} if "::" in _text(receiver) else set())
+    if receiver.type == "call":
+        return "chained", set()
+    if receiver.type in ("instance_var", "class_var"):
+        return "ivar", set()
+    return "method", set()
+
+
+def crystal_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "crystal")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "require" and node.child_count > 1:
+            path = _cr_path(node)
+            if path is None:
+                continue
+            features = {"relative"} if path.startswith(("./", "../")) else set()
+            if "*" in path:
+                features.add("star")
+            shapes.append(Shape(_key("import", "require", features), import_shape(path), line, anchor=_span(node)))
+        elif node.type == "call":
+            method = node.child_by_field_name("method")
+            if method is None:
+                continue
+            mixin = _cr_mixin(node)
+            if mixin is not None:
+                features, name = mixin
+                key = _key("import", _text(method), features)
+                shapes.append(Shape(key, import_shape(name), line, anchor=_span(node)))
+                continue
+            name = _text(method)
+            if name in _CR_DECLARERS or name in _CR_MIXINS or not (name[:1].isalpha() or name[:1] == "_"):
+                continue
+            head, features = _cr_head(node)
+            if any(a.type in ("block", "proc") for a in ancestors):
+                features.add("in-block")
+            if any(a.type == "param" for a in ancestors):
+                features.add("in-default")
+            if node.start_point[0] != node.end_point[0]:
+                features.add("multiline")
+            if node.child_by_field_name("arguments") is None:
+                features.add("no-parens")
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return shapes
+
+
+def _cr_loads(node: Any, ancestors: list[Any]) -> bool:
+    """Does this head token start an import the extractor counts?"""
+    parent = ancestors[-1]
+    if parent.type == "require":
+        return _cr_path(parent) is not None
+    return parent.type == "call" and _cr_mixin(parent) is not None and parent.child_by_field_name("method") == node
+
+
+def _cr_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why a Crystal load word heads no import, or UNSEEN."""
+    parent = ancestors[-1]
+    if _cr_loads(node, ancestors):
+        return "UNSEEN"
+    if parent.type == "require":
+        return "the path is not a plain string: no file is named"
+    if parent.type != "call" or parent.child_by_field_name("method") != node:
+        return f"`{word}` is a name here, not a statement"
+    if parent.child_by_field_name("receiver") is not None:
+        return f"`{word}` is a method of another object, not a mixin"
+    return "the operand is no module name: nothing is mixed in"
+
+
+# ------------------------------------------------------------------------------------------------ matlab
+
+_MAT_LOADS = frozenset({"import"})  # `addpath`, `run` and `load` are calls: the engine reads only the `import` command
+
+
+def _mat_import(node: Any, ancestors: list[Any]) -> tuple[set[str], str] | None:
+    """(features, first token) of an `import` command, or None when it is another command or names nothing."""
+    name = next((c for c in node.named_children if c.type == "command_name"), None)
+    args = [_text(c) for c in node.named_children if c.type == "command_argument"]
+    if name is None or _text(name) not in _MAT_LOADS or not args:
+        return None
+    features: set[str] = set()
+    if len(args) > 1:
+        features.add("multi")
+    if any(a.endswith(".*") for a in args):
+        features.add("star")
+    if any(a.type == "function_definition" for a in ancestors):
+        features.add("in-function")
+    return features, args[0].removesuffix(".*")
+
+
+def _mat_call(node: Any, ancestors: list[Any]) -> tuple[str, str, set[str]] | None:
+    """(head, callee name, features) of a `function_call`, or None for an index or a callee that is no name."""
+    if any(c.type == "{" for c in node.children):
+        return None  # `v{i}` is a cell index (C3)
+    first = node.named_children[0] if node.named_children else None
+    if first is None or first.type != "identifier":
+        return None  # `c{1}(3)` and `s.(f)(3)`: the callee is an expression
+    features: set[str] = set()
+    parent = ancestors[-1] if ancestors else None
+    second = node.named_children[1] if len(node.named_children) > 1 else None
+    if second is not None and second.type == "superclass":
+        return "superclass", _text(second), features  # `obj@Base(x)` calls the superclass constructor
+    head = "name"
+    if parent is not None and parent.type == "field_expression":
+        before = parent.named_children[: parent.named_children.index(node)]
+        if before:
+            head = "method"
+            if before[0].type == "function_call":
+                features.add("chained")
+            elif len(before) > 1:
+                features.add("dotted")
+    if any(a.type == "lambda" for a in ancestors):
+        features.add("in-lambda")
+    return head, _text(first), features
+
+
+def matlab_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "matlab")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "command":
+            found = _mat_import(node, ancestors)
+            if found is not None:
+                shapes.append(
+                    Shape(_key("import", "import", found[0]), import_shape(found[1]), line, anchor=_span(node))
+                )
+        elif node.type == "function_call":
+            call = _mat_call(node, ancestors)
+            if call is None:
+                continue
+            head, name, features = call
+            if node.start_point[0] != node.end_point[0]:
+                features.add("multiline")
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return shapes
+
+
+def _mat_reason(node: Any, ancestors: list[Any]) -> str:
+    """Why a MATLAB `import` command heads no import, or UNSEEN."""
+    command = ancestors[-1]
+    if _mat_import(command, ancestors[:-1]) is not None:
+        return "UNSEEN"
+    return "no operand: no class or package is named"
+
+
+# ------------------------------------------------------------------------------------------------ ada
+
+_ADA_LOADS = frozenset({"with"})  # `use` opens a package already named by a `with`: the engine reads only `with`
+_ADA_CALLS = frozenset({"procedure_call_statement", "function_call"})
+
+
+def _ada_names(node: Any) -> list[Any]:
+    """The unit names of a `with` clause: identifiers and dotted names, no punctuation."""
+    return [c for c in node.named_children if c.type in ("identifier", "selected_component")]
+
+
+def _ada_callee(node: Any) -> Any | None:
+    """The name a call is made on, or None when the callee is no plain or dotted name."""
+    first = node.named_children[0] if node.named_children else None
+    return first if first is not None and first.type in ("identifier", "selected_component") else None
+
+
+def ada_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "ada")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, _ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type == "with_clause":
+            names = _ada_names(node)
+            if not names:
+                continue
+            features = {c.type for c in node.children if not c.is_named} & {"limited", "private"}
+            if len(names) > 1:
+                features.add("multi")
+            if names[0].type == "selected_component":
+                features.add("dotted")
+            shapes.append(
+                Shape(_key("import", "with", features), import_shape(_text(names[0])), line, anchor=_span(node))
+            )
+        elif node.type in _ADA_CALLS:
+            callee = _ada_callee(node)
+            if callee is None:
+                continue
+            features = set()
+            if node.type == "procedure_call_statement":
+                features.add("statement")
+                if not any(c.type == "actual_parameter_part" for c in node.named_children):
+                    features.add("no-parens")
+            if node.start_point[0] != node.end_point[0]:
+                features.add("multiline")
+            if callee.type == "selected_component":
+                head, name = "qualified", _text(callee.named_children[-1])
+            else:
+                head, name = "name", _text(callee)
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[line - 1], name), line, _span(node)))
+    return shapes
+
+
+def _ada_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why an Ada `with` heads no import, or UNSEEN."""
+    parent = ancestors[-1]
+    if parent.type == "with_clause":
+        return "UNSEEN" if _ada_names(parent) else "no unit is named"
+    if parent.type == "aspect_specification":
+        return "an aspect specification: no unit is loaded"
+    if parent.type == "record_extension_part":
+        return "a type extension: no unit is loaded"
+    return "a generic formal or other `with` form: no unit is loaded"
+
+
+# ------------------------------------------------------------------------------------------------ hcl
+
+_HCL_LOADS = frozenset({"module"})  # the only import: a top-level `module` block's `source` (calls are unsupported)
+
+
+def _hcl_module_source(block: Any) -> tuple[Any | None, set[str]]:
+    """(the `source` attribute of a module block, the features of how it is placed), or (None, {})."""
+    body = next((c for c in block.named_children if c.type == "body"), None)
+    if body is None:
+        return None, set()
+    features: set[str] = set()
+    for attr in body.named_children:
+        if attr.type != "attribute":
+            features.add("after-block")
+            continue
+        if _text(attr.named_children[0]) == "source":
+            return attr, features
+        value = attr.named_children[-1]
+        features.add("after-nested" if any(n.type == "object" for n, _a in _walk(value)) else "after-attrs")
+    return None, set()
+
+
+def _hcl_literal(attr: Any) -> tuple[str | None, bool]:
+    """(the literal text of a `source` value or None, whether it holds an interpolation or is a heredoc)."""
+    holes = False
+    parts: list[str] = []
+    for node, _ancestors in _walk(attr.named_children[-1]):
+        if node.type in ("template_interpolation", "template_directive", "heredoc_template"):
+            holes = True
+        elif node.type == "template_literal":
+            parts.append(_text(node))
+    return ("".join(parts) if parts else None), holes
+
+
+def _hcl_kind(token: str) -> str:
+    """How a module source is spelled: the engine draws edges only for the path forms."""
+    if token in (".", ".."):
+        return "dot"
+    if token.startswith("./"):
+        return "local"
+    if token.startswith("../"):
+        return "parent"
+    if token.startswith(("git::", "git@", "hg::")):
+        return "git"
+    if token.startswith(("github.com/", "bitbucket.org/")):
+        return "host"
+    if token.startswith(("http://", "https://")) or "::" in token:
+        return "url"
+    return "registry"
+
+
+def hcl_shapes(source: bytes) -> list[Shape]:
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "hcl")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        if node.type != "block" or len(ancestors) != 2 or ancestors[0].type != "config_file":
+            continue  # a module call is a top-level block
+        if not node.named_children or _text(node.named_children[0]) != "module":
+            continue
+        attr, features = _hcl_module_source(node)
+        if attr is None:
+            continue
+        token, holes = _hcl_literal(attr)
+        if holes:
+            features.add("interpolated")
+        if token is None:
+            continue
+        if not holes:
+            features.add(_hcl_kind(token))
+        shapes.append(
+            Shape(_key("import", "module", features), import_shape(token), attr.start_point[0] + 1, anchor=_span(node))
+        )
+    return shapes
+
+
+def _hcl_reason(node: Any, ancestors: list[Any]) -> str:
+    """Why an HCL `module` word heads no import, or UNSEEN."""
+    parent = ancestors[-1]
+    if len(ancestors) != 3:
+        return "a module block nested in another block: no module is called"
+    body = next((c for c in parent.named_children if c.type == "body"), None)
+    if body is None or not any(
+        a.type == "attribute" and _text(a.named_children[0]) == "source" for a in body.named_children
+    ):
+        return "a module block with no `source`: nothing is named"
+    return "UNSEEN"
+
+
+# ------------------------------------------------------------------------------------------------ cobol
+# Read from the source, not tree-sitter: the grammar turns `EXEC SQL INCLUDE` into an ERROR and loses what follows.
+
+_COB_LOADS = frozenset({"copy", "include", "-inc"})  # `COPY`, `EXEC SQL INCLUDE`, `++INCLUDE` and `-INC`
+# #10726: the library-manager directives, and what may stand before each on its line: CA Panvalet's `++INCLUDE` in
+# column 1 or the code area, CA Librarian's `-INC` never with the `-` in column 7 (a continuation line)
+_COB_DIRECTIVES = {"++INCLUDE": "panvalet", "-INC": "librarian"}
+_COB_BEFORE_DIRECTIVE = {
+    "++INCLUDE": re.compile(rb"(?:.{6}[ \t])?[ \t]*"),
+    "-INC": re.compile(rb"(?:.{6} [ \t]*|.{0,6}\t[ \t]*)?"),
+}
+# written left of column 8, where fixed format otherwise reads a sequence number
+_COB_LEFT_DIRECTIVE = re.compile(rb"(?i)(?:[ \t]*\+\+include|-inc)(?=\s)")
+
+
+def _cob_directive(source: bytes, start: int, word: str) -> bool:
+    """Whether the upper-cased `word` at byte `start` stands where a library-manager directive does."""
+    if word not in _COB_DIRECTIVES:
+        return False
+    begin = source.rfind(b"\n", 0, start) + 1
+    return _COB_BEFORE_DIRECTIVE[word].fullmatch(source[begin:start]) is not None
+
+
+_COB_NOT_A_PARAGRAPH = frozenset({"UNTIL", "VARYING", "WITH", "TEST", "FOREVER"})  # what opens an inline PERFORM
+# a statement in the sequence area is only free format
+_COB_FREE = re.compile(
+    rb"(?im)^(?:[ \t]*>>SOURCE\s+(?:FORMAT\s+)?(?:IS\s+)?FREE"
+    rb"|[ \t]{0,5}(?:IDENTIFICATION|PROCEDURE|DATA|ENVIRONMENT|PROGRAM-ID|WORKING-STORAGE|COPY|CALL|PERFORM|MOVE|EXEC)\b)"
+)
+_COB_TOKEN = re.compile(
+    rb"""(?P<lit>"(?:[^"]|"")*(?:"|$)|'(?:[^']|'')*(?:'|$))|(?P<comment>\*>)|(?P<pseudo>==)"""
+    rb"""|(?P<dot>\.(?=\s|$))|(?P<punct>[():])|(?P<word>(?:[^\s"'():.,;=*]|\*(?!>)|=(?!=)|[.,;](?!\s|$))+)"""
+)
+
+
+class _CobTok(NamedTuple):
+    kind: str  # word | lit | dot | punct
+    text: str
+    start: int
+    end: int
+
+
+def _cob_tokens(source: bytes) -> list[_CobTok]:
+    """The code tokens of a fixed, variable or free format source: no sequence or identification area, no comment
+    line, no `*>` comment and no pseudo-text; a continued word or literal is one token."""
+    free = _COB_FREE.search(source) is not None
+    tokens: list[_CobTok] = []
+    open_quote = b""  # the quote of a literal the line before left open
+    pseudo = False
+    offset = 0
+    for line in source.splitlines(keepends=True):
+        base, offset = offset, offset + len(line)
+        body = line.rstrip(b"\r\n")
+        first, last, indicator = 0, len(body), b" "
+        if not free and not _COB_LEFT_DIRECTIVE.match(body):
+            tab = body[:7].find(b"\t")
+            if tab >= 0:
+                first = tab + 1
+            else:
+                first, last, indicator = 7, min(len(body), 72), body[6:7] or b" "
+        if indicator in (b"*", b"/", b"D", b"d", b"$") or body[first:last].lstrip().startswith((b"*>", b">>")):
+            continue
+        code = body[first:last]
+        continued = indicator == b"-"
+        if continued:
+            skip = len(code) - len(code.lstrip())
+            if open_quote and code[skip : skip + 1] == open_quote and tokens and tokens[-1].kind == "lit":
+                skip += 1
+                rest = code.find(open_quote, skip)
+                close = len(code) if rest < 0 else rest + 1
+                before = tokens[-1]
+                tokens[-1] = before._replace(
+                    text=before.text + code[skip:close].decode("utf-8", "replace"), end=base + first + close
+                )
+                open_quote = open_quote if rest < 0 else b""
+                code = b" " * close + code[close:]
+                continued = False
+        for match in _COB_TOKEN.finditer(code):
+            kind, raw = match.lastgroup or "word", match.group()
+            if kind == "comment":
+                break
+            if kind == "pseudo":
+                pseudo = not pseudo
+                continue
+            if kind == "lit" and (len(raw) < 2 or raw[-1:] != raw[:1]):
+                open_quote = raw[:1]
+            if pseudo:
+                continue
+            text = raw.decode("utf-8", "replace")
+            start, end = base + first + match.start(), base + first + match.end()
+            if continued and kind == "word" and tokens and tokens[-1].kind == "word":
+                tokens[-1] = tokens[-1]._replace(text=tokens[-1].text + text, end=end)
+            else:
+                tokens.append(_CobTok(kind, text, start, end))
+            continued = False
+    return tokens
+
+
+def _cob_word(tokens: list[_CobTok], i: int) -> str:
+    """The upper-cased word at `i`, or "" for anything else."""
+    return tokens[i].text.upper() if 0 <= i < len(tokens) and tokens[i].kind == "word" else ""
+
+
+def _cob_name(tokens: list[_CobTok], i: int) -> tuple[str, set[str]] | None:
+    """(the name at `i`, how it is written) when a word or a literal is there."""
+    if not 0 <= i < len(tokens) or tokens[i].kind not in ("word", "lit"):
+        return None
+    if tokens[i].kind == "lit":
+        return tokens[i].text[1:].rstrip("\"'"), {"literal"}
+    return tokens[i].text, set()
+
+
+def _cob_qualified(tokens: list[_CobTok], i: int) -> set[str]:
+    return {"qualified"} if _cob_word(tokens, i + 1) in ("OF", "IN") else set()
+
+
+def _cob_call_features(tokens: list[_CobTok], i: int) -> set[str]:
+    """USING and the exception phrase of the CALL whose operand is at `i`."""
+    features: set[str] = set()
+    for j in range(i + 1, len(tokens)):
+        word = _cob_word(tokens, j)
+        if tokens[j].kind == "dot" or word in ("CALL", "END-CALL", "PERFORM", "MOVE", "IF", "DISPLAY", "GOBACK"):
+            break
+        if word == "USING":
+            features.add("using")
+        if word in ("EXCEPTION", "OVERFLOW"):
+            features.add("on-exception")
+    return features
+
+
+def _cob_perform(tokens: list[_CobTok], i: int) -> set[str] | None:
+    """The phrases of the out-of-line PERFORM at `i`, or None when it is inline and names no paragraph."""
+    name = _cob_word(tokens, i + 1)
+    if (
+        not name
+        or name in _COB_NOT_A_PARAGRAPH
+        or _cob_word(tokens, i + 2) == "TIMES"
+        or _cob_word(tokens, i - 1) == "EXIT"
+    ):
+        return None
+    features = _cob_qualified(tokens, i + 1)
+    j = i + (4 if features else 2)
+    if _cob_word(tokens, j) in ("THRU", "THROUGH"):
+        features.add("thru")
+        j += 4 if _cob_qualified(tokens, j + 1) else 2
+    if _cob_word(tokens, j) == "WITH":
+        j += 1
+    if _cob_word(tokens, j) == "TEST":
+        j += 2
+    if _cob_word(tokens, j) in ("UNTIL", "VARYING"):
+        features.add(_cob_word(tokens, j).lower())
+    elif _cob_word(tokens, j + 1) == "TIMES":
+        features.add("times")
+    return features
+
+
+def _cob_go(tokens: list[_CobTok], i: int) -> tuple[str, set[str]] | None:
+    """(the first target, features) of the GO TO at `i`; `TO` is optional."""
+    at = i + 2 if _cob_word(tokens, i + 1) == "TO" else i + 1
+    target = _cob_word(tokens, at)
+    if not target:
+        return None
+    features = _cob_qualified(tokens, at)
+    if at == i + 1:
+        features.add("without-to")
+    for j in range(at, len(tokens)):
+        if tokens[j].kind == "dot":
+            break
+        if _cob_word(tokens, j) == "DEPENDING":
+            features.add("depending")
+    return tokens[at].text, features
+
+
+def cobol_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    tokens = _cob_tokens(source)
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+
+    def load(head: str, name: tuple[str, set[str]], features: set[str], start: int, end: int) -> None:
+        row = source.count(b"\n", 0, start)
+        key = _key("import", head, name[1] | features)
+        shapes.append(Shape(key, import_shape(name[0]), row + 1, anchor=(start, end)))
+
+    def call(head: str, name: str, features: set[str], start: int, end: int) -> None:
+        row = source.count(b"\n", 0, start)
+        family = shape_family(lines[row], name) if name else "dynamic-call"
+        shapes.append(Shape(_key("call", head, features), family, row + 1, (start, end)))
+
+    i = -1
+    while i + 1 < len(tokens):
+        i += 1
+        word, start = _cob_word(tokens, i), tokens[i].start
+        if word == "COPY":
+            name = _cob_name(tokens, i + 1)
+            if name is None:
+                continue
+            features = {"library"} if _cob_qualified(tokens, i + 1) else set()
+            for j in range(i + 2, len(tokens)):
+                if tokens[j].kind == "dot":
+                    break
+                if _cob_word(tokens, j) in ("REPLACING", "SUPPRESS"):
+                    features.add(_cob_word(tokens, j).lower())
+            load("copy", name, features, start, tokens[i + 1].end)
+            i += 1
+        elif _cob_directive(source, start, word):
+            name = _cob_name(tokens, i + 1)
+            if name is not None and source.count(b"\n", start, tokens[i + 1].start) == 0:
+                load(_COB_DIRECTIVES[word], name, set(), start, tokens[i + 1].end)
+                i += 1
+        elif word == "EXEC":
+            end = next((j for j in range(i + 1, len(tokens)) if _cob_word(tokens, j) == "END-EXEC"), len(tokens) - 1)
+            system, verb = _cob_word(tokens, i + 1), _cob_word(tokens, i + 2)
+            if system == "SQL" and verb == "INCLUDE":
+                name = _cob_name(tokens, i + 3)
+                if name is not None:
+                    load("include", name, set(), start, tokens[end].end)
+            elif system == "CICS" and verb in ("LINK", "XCTL"):
+                at = next((j for j in range(i + 3, end) if _cob_word(tokens, j) == "PROGRAM"), end)
+                name = _cob_name(tokens, at + 2)
+                if name is not None:
+                    call(f"cics-{verb.lower()}", name[0], name[1] or {"identifier"}, start, tokens[end].end)
+            i = end
+        elif word == "CALL":
+            name = _cob_name(tokens, i + 1)
+            if name is not None:
+                features = (name[1] or {"identifier"}) | _cob_call_features(tokens, i + 1)
+                call("call", name[0], features, start, tokens[i + 1].end)
+        elif word == "PERFORM":
+            phrases = _cob_perform(tokens, i)
+            if phrases is not None:
+                call("perform", tokens[i + 1].text, phrases, start, tokens[i + 1].end)
+        elif word == "PROCEDURE" and _cob_word(tokens, i - 1) in ("INPUT", "OUTPUT"):
+            at = i + 2 if _cob_word(tokens, i + 1) == "IS" else i + 1
+            if _cob_word(tokens, at):
+                features = {_cob_word(tokens, i - 1).lower()}
+                if _cob_word(tokens, at + 1) in ("THRU", "THROUGH"):
+                    features.add("thru")
+                call("sort-procedure", tokens[at].text, features, start, tokens[at].end)
+        elif word == "GO":
+            jump = _cob_go(tokens, i)
+            if jump is not None:
+                call("go-to", jump[0], jump[1], start, tokens[i].end)
+    return shapes
+
+
+def _cob_head_tokens(source: bytes) -> list[tuple[str, Any, list[Any]]]:
+    """Every COPY, INCLUDE and -INC word in the raw text, wherever it stands: independent of the reader above."""
+    found = []
+    for match in re.finditer(rb"(?i)(?<![\w$#@-])(copy|include|-inc)(?![\w$#@-])", source):
+        node = SimpleNamespace(start_byte=match.start(), end_byte=match.end(), source=source)
+        found.append((match.group().decode().lower(), node, [SimpleNamespace(type="text")]))
+    return found
+
+
+def _cob_reason(node: Any) -> str:
+    """Why a COBOL `copy` or `include` word loads nothing, judged from its own line."""
+    source = node.source
+    begin = source.rfind(b"\n", 0, node.start_byte) + 1
+    before = source[begin : node.start_byte]
+    if before[6:7] in (b"*", b"/") or b"*>" in before:
+        return "inside a comment"
+    if before.count(b'"') % 2 or before.count(b"'") % 2:
+        return "inside a literal"
+    if len(before) >= 72 and _COB_FREE.search(source) is None:
+        return "in the identification area, columns 73 and on"
+    word = source[node.start_byte : node.end_byte].upper()
+    directive = b"-INC" if word == b"-INC" else b"++INCLUDE" if before.endswith(b"++") else b""
+    end = len(source)
+    if directive:
+        if not _cob_directive(source, node.end_byte - len(directive), directive.decode()):
+            return "not where a library-manager directive stands"
+        line_end = source.find(b"\n", node.end_byte)
+        end = len(source) if line_end < 0 else line_end
+    if not any(node.end_byte <= t.start < end and t.kind in ("word", "lit") for t in _cob_tokens(source)):
+        return "no operand: no member is named"
+    return "UNSEEN"
+
+
+# ------------------------------------------------------------------------------------------------ nim
+
+_NIM_LOADS = frozenset({"import", "from", "include"})  # `export` re-exports a module already imported
+
+
+def _nim_import(node: Any) -> tuple[str, set[str], str] | None:
+    """(head, features, first token) of an import, from or include statement, or None when it names no module."""
+    if node.type == "includeStmt":
+        head, names = "include", []
+        exprs = [c for c in node.named_children if c.type == "expr"]
+    elif node.type == "fromStmt":
+        inner = next((c for c in node.named_children if c.type == "importStmt"), None)
+        head = "from"
+        exprs = [c for c in node.named_children if c.type == "expr"][:1]
+        names = [c for c in inner.named_children if c.type == "expr"] if inner is not None else []
+    else:
+        head, names = "import", []
+        exprs = [c for c in node.named_children if c.type == "expr"]
+    if not exprs:
+        return None
+    first = exprs[0]
+    features: set[str] = set()
+    if len(exprs) > 1 or len(names) > 1:
+        features.add("multi")
+    if any(c.type == "importExceptStmt" for c in node.named_children):
+        features.add("except")
+    if any(o.type == "operator" and _text(o) == "as" for o in first.named_children):
+        features.add("as")
+    if any(o.type == "operator" and _text(o) == "/" for o in first.named_children):
+        features.add("path")
+    if any(n.type == "arrayConstr" for p in first.named_children for n in [p, *p.named_children]):
+        features.add("bracket")
+    if _text(first).startswith(("./", "../")):
+        features.add("relative")
+    if _text(first).startswith(('"', "'")):
+        features.add("string")
+    token = _text(first).split(" as ")[0]
+    return head, features, token
+
+
+def _nim_calls(node: Any) -> Iterator[tuple[str, str, set[str], Any]]:
+    """(head, callee name, features, call node) for each call a `primary` chain makes on a plain or dotted name."""
+    callee: Any | None = None
+    qualified = chained = False
+    for child in node.named_children:
+        if child.type == "symbol":
+            callee, qualified, chained = child, False, False
+            continue
+        if child.type != "primarySuffix" or not child.named_children:
+            continue
+        suffix = child.named_children[0]
+        if suffix.type == "qualifiedSuffix":
+            name = next((c for c in suffix.named_children if c.type == "symbol"), None)
+            if callee is not None or chained:
+                callee, qualified = name, True
+            continue
+        if suffix.type in ("functionCall", "cmdCall") and callee is not None:
+            features = set()
+            if suffix.type == "cmdCall":
+                features.add("command")
+            if callee.start_point[0] != child.end_point[0]:
+                features.add("multiline")
+            if chained:
+                features.add("chained")
+            yield ("qualified" if qualified else "name"), _text(callee), features, child
+        # a call or an index result is no name: a following `.m(...)` is a chained call
+        callee, chained = None, suffix.type == "functionCall"
+        qualified = False
+        continue
+
+
+def nim_shapes(source: bytes) -> list[Shape]:
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    root, _ = _parse(source, "nim")
+    lines = source.decode("utf-8", "replace").split("\n")
+    shapes: list[Shape] = []
+    for node, ancestors in _walk(root):
+        line = node.start_point[0] + 1
+        if node.type in ("importStmt", "fromStmt", "includeStmt") and not (
+            node.type == "importStmt" and ancestors and ancestors[-1].type == "fromStmt"
+        ):
+            found = _nim_import(node)
+            if found is not None:
+                head, features, token = found
+                shapes.append(Shape(_key("import", head, features), import_shape(token), line, anchor=_span(node)))
+        elif node.type == "primary":
+            for head, name, features, call in _nim_calls(node):
+                at = call.start_point[0] + 1
+                shapes.append(Shape(_key("call", head, features), shape_family(lines[at - 1], name), at, _span(call)))
+    return shapes
+
+
+def _nim_reason(word: str, node: Any, ancestors: list[Any]) -> str:
+    """Why a Nim import word heads no import, or UNSEEN."""
+    parent = ancestors[-1]
+    if parent.type in ("importStmt", "fromStmt", "includeStmt") and _nim_import(parent) is None:
+        return "no operand: no module is named"
+    if parent.type == "ERROR":
+        return "the grammar did not parse the statement: no module is named"
+    return "UNSEEN"
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -4920,7 +5673,45 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "fsharp": ((".fs", ".fsi", ".fsx"), fsharp_shapes),
     "r": ((".r", ".R"), r_shapes),
     "groovy": ((".groovy", ".gradle"), groovy_shapes),
+    "crystal": ((".cr",), crystal_shapes),
+    "matlab": ((".m",), matlab_shapes),
+    "ada": ((".adb", ".ads", ".ada"), ada_shapes),
+    "hcl": ((".tf", ".tfvars", ".hcl"), hcl_shapes),
+    "cobol": ((".cbl", ".cob", ".cpy", ".CBL", ".COB", ".CPY"), cobol_shapes),
+    "nim": ((".nim", ".nims", ".nimble"), nim_shapes),
+    "jcl": (
+        mainframe.JCL_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.jcl_shapes(source)],
+    ),
+    "rexx": (
+        mainframe.REXX_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.rexx_shapes(source)],
+    ),
+    "pli": (
+        mainframe.PLI_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.pli_shapes(source)],
+    ),
+    "hlasm": (
+        mainframe.HLASM_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.hlasm_shapes(source)],
+    ),
+    "bms": (
+        mainframe.BMS_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.bms_shapes(source)],
+    ),
+    "csd": (
+        mainframe.CSD_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.csd_shapes(source)],
+    ),
+    "db2_sql": (
+        mainframe.SQL_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.db2_sql_shapes(source)],
+    ),
 }
+# Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
+# Db2 SQL PL:
+# graph_shape_mainframe.py reads them), so the tags.scm and head-token cross-checks and the recorded report skip it; its own test file tests its keys.
+GRAMMARLESS = frozenset({"bms", "csd", "db2_sql", "hlasm", "jcl", "pli", "rexx"})
 
 
 # ------------------------------------------------------------------------------------------------ tags.scm
@@ -5063,6 +5854,12 @@ _HEAD_WORDS = {
     "fsharp": _FS_HEAD_WORDS,  # the anonymous `open` leaf
     "r": _R_LOADS,  # `@` is a slot access, never a decorator
     "groovy": _GV_LOADS,  # `@Annotation` is no import
+    "hcl": _HCL_LOADS,  # a `module` identifier; `@` is no HCL token
+    "cobol": _COB_LOADS,  # raw words; `@` is no COBOL token
+    "ada": _ADA_LOADS,  # `@` is no Ada token
+    "nim": _NIM_LOADS,  # `@` is the sequence-literal prefix, never a decorator
+    "matlab": _MAT_LOADS,  # `@` is a function handle, never a decorator
+    "crystal": _CR_LOADS,  # `@[Annotation]` is metadata, never a decorator here
     "ocaml": _ML_HEAD_WORDS,  # the anonymous keyword leaf; `@`, `[@` are attributes, never decorators here
 }
 # words that are a name, not a keyword: they head an import only as the thing called
@@ -5074,6 +5871,8 @@ _GRAMMARS = {"shell": "bash", "objective-c": "objc"}  # where the grammar's name
 
 def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
     """(word, leaf, its ancestors) for each token that can head an import or a decorator, in source order."""
+    if lang == "cobol":
+        return _cob_head_tokens(source)
     if lang == "powershell":
         source = _ps_source(source)
     if lang == "fortran":
@@ -5107,6 +5906,26 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             if not node.is_named and node.type in words:
                 found.append((node.type, node, ancestors))
             continue
+        if lang == "hcl":  # the identifier that heads a block: `module` as an attribute or a traversal is no block
+            if node.type == "identifier" and _text(node) in words and ancestors[-1].type == "block":
+                found.append((_text(node), node, ancestors))
+            continue
+        if lang == "ada":  # the keyword leaf only: `with` also heads an aspect, a type extension and a generic formal
+            if not node.is_named and node.type in words:
+                found.append((node.type, node, ancestors))
+            continue
+        if lang == "nim":  # the keyword leaf of a statement; `from x import y` is one import, headed by `from`
+            if (
+                node.type == "keyw"
+                and _text(node) in words
+                and not (_text(node) == "import" and ancestors[-2].type == "fromStmt")
+            ):
+                found.append((_text(node), node, ancestors))
+            continue
+        if lang == "matlab":  # `import` is the name of a command: a call named `import` is no leaf of that type
+            if node.type == "command_name" and _text(node) in words:
+                found.append((_text(node), node, ancestors))
+            continue
         if lang == "elixir":  # the directive is an identifier: an `alias` node is a module name
             if node.type == "identifier" and _text(node) in words:
                 found.append((_text(node), node, ancestors))
@@ -5134,6 +5953,7 @@ def head_tokens(source: bytes, lang: str) -> list[tuple[str, Any, list[Any]]]:
             "objective-c",
             "julia",
             "r",
+            "crystal",
         ):  # Swift: attribute, Perl: sigil, ObjC: `@class`, Julia: a macro call
             found.append((word, node, ancestors))
             continue
@@ -5316,6 +6136,18 @@ def _token_reason(word: str, node: Any, ancestors: list[Any], lang: str) -> str:
         return _r_reason(word, node, ancestors)
     if lang == "groovy":
         return _gv_reason(word, node, ancestors)
+    if lang == "ada":
+        return _ada_reason(word, node, ancestors)
+    if lang == "hcl":
+        return _hcl_reason(node, ancestors)
+    if lang == "cobol":
+        return _cob_reason(node)
+    if lang == "nim":
+        return _nim_reason(word, node, ancestors)
+    if lang == "matlab":
+        return _mat_reason(node, ancestors)
+    if lang == "crystal":
+        return _cr_reason(word, node, ancestors)
     if lang == "haskell" and parent.type == "foreign_import":
         return "a foreign import binds a foreign symbol: it loads no module"
     if lang == "shell":
@@ -5414,6 +6246,8 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
                     "erlang",
                     "ocaml",
                     "fsharp",
+                    "nim",
+                    "cobol",
                 )  # `include` is a Ruby mixin word too
                 or word not in _CALLED_WORDS
                 or _call_of(node, ancestors) is not None
@@ -5425,6 +6259,8 @@ def token_check(paths: Iterable[Path], lang: str) -> tuple[Counter[str], Counter
                 heads = _r_called(node, ancestors)
             if lang == "groovy":
                 heads = _gv_loads(source, node, ancestors, word)
+            if lang == "crystal":
+                heads = _cr_loads(node, ancestors)
             around = [a for a in anchors if heads and a[0][0] <= node.start_byte and node.end_byte <= a[0][1]]
             if around:
                 best = min(around, key=lambda a: a[0][1] - a[0][0])
@@ -5626,7 +6462,7 @@ not whether the engine draws its edge.
 
 def write_report(target: Path) -> None:
     sections = [_REPORT_HEAD]
-    for lang in EXTRACTORS:
+    for lang in (x for x in EXTRACTORS if x not in GRAMMARLESS):  # their cross-checks parse with a grammar
         corpora = pinned_corpora(lang)
         paths = [p for c in corpora for p in tracked_files(c, EXTRACTORS[lang][0])]
         if not paths:

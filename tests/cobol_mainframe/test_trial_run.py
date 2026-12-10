@@ -147,3 +147,126 @@ def test_offline_runs_other_trial_subcommands_under_the_guard(monkeypatch):
     monkeypatch.setattr(trial, "cmd_verify", lambda opts: 0)
     assert trial.main(["verify", "t", "--offline"]) == 0
     assert seen
+
+
+def test_rehearse_runs_det_once_and_each_model_leg_per_sample():
+    """#10581: det is deterministic, so extra samples would only repeat it."""
+    assert trial.rehearse_plan(["det", "scaffold", "bare"], 3) == [
+        ("det", 1), ("scaffold", 1), ("scaffold", 2), ("scaffold", 3), ("bare", 1), ("bare", 2), ("bare", 3)]  # fmt: skip
+    with pytest.raises(SystemExit, match="--legs"):
+        trial.rehearse_plan(["det", "nope"], 1)
+
+
+def test_leg_usage_totals_model_calls_and_counts_cut_off_answers():
+    events = [
+        {"event": "proposed", "backend": "anthropic", "usage": {"input_tokens": 5, "output_tokens": 7}},
+        {"event": "no-port", "backend": "anthropic", "stop_reason": "max_tokens", "usage": {"output_tokens": 32000}},
+        {"event": "proposed", "backend": "det"},
+        {"event": "proven", "backend": "anthropic", "usage": {"input_tokens": 999}},
+    ]
+    u = trial.leg_usage(events)
+    assert (u["calls"], u["input_tokens"], u["output_tokens"], u["stopped_at_max_tokens"]) == (2, 5, 32007, 1)
+
+
+def test_rehearse_refuses_a_model_leg_without_a_key_before_any_work(tmp_path, monkeypatch):
+    import argparse
+
+    monkeypatch.delenv("GG_TEST_NO_SUCH_KEY", raising=False)
+    called = []
+    monkeypatch.setattr(trial.subprocess, "run", lambda *a, **k: called.append(a))
+    opts = argparse.Namespace(estate="e", estate_path=tmp_path, work=tmp_path / "w", repo=tmp_path, legs="det,bare",
+                              samples=1, program=None, model="m", api_key_env="GG_TEST_NO_SUCH_KEY", max_tokens=1)  # fmt: skip
+    with pytest.raises(SystemExit, match="GG_TEST_NO_SUCH_KEY"):
+        trial.cmd_rehearse(opts)
+    assert not called and not (tmp_path / "w").exists()
+
+
+def _stub_rehearsal(tmp_path, monkeypatch, max_tokens):
+    """A rehearsal of one program with subprocess.run stubbed: no model call, no spend."""
+    import argparse
+    import shutil
+    import types
+
+    work = tmp_path / "w"
+    (work / "proj").mkdir(parents=True)
+    (work / "declaration.json").write_text(json.dumps({"project": str(work / "proj"), "eligible": ["P1"],
+                                                       "out_of_scope": []}), encoding="utf-8")  # fmt: skip
+    monkeypatch.setenv("GG_TEST_KEY", "k")
+    monkeypatch.setattr(trial, "case_map", lambda estate: {"P1": "case1"})
+    monkeypatch.setattr(trial, "git", lambda *a: "sha")
+    monkeypatch.setattr(shutil, "copytree", lambda *a, **k: None)
+    argvs: list[list[str]] = []
+
+    def fake_run(argv, **_kw):
+        argvs.append(argv)
+        return types.SimpleNamespace(stdout="stub", stderr="")
+
+    monkeypatch.setattr(trial.subprocess, "run", fake_run)
+    opts = argparse.Namespace(estate="e", estate_path=tmp_path, work=work, repo=tmp_path, legs="bare", samples=1,
+                              program=None, model="m", api_key_env="GG_TEST_KEY", max_tokens=max_tokens)  # fmt: skip
+    trial.cmd_rehearse(opts)
+    return argvs
+
+
+def test_rehearse_passes_the_raised_cap_and_streams_every_model_call(tmp_path, monkeypatch):
+    """#10581: a stubbed client sees the model leg asked for 64000 tokens, streamed; nothing is called for real."""
+    argvs = _stub_rehearsal(tmp_path, monkeypatch, trial.MODEL_LEG_MIN_TOKENS)
+    run = next(a for a in argvs if "run" in a and "--backend" in a)
+    assert run[run.index("--max-tokens") + 1] == "64000" and "--stream" in run
+
+
+def test_rehearse_defaults_to_the_trial_legs_cap_not_the_cut_off_one(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(trial, "cmd_rehearse", lambda opts: seen.append(opts) or 0)
+    trial.main(["rehearse", "e", "--estate-path", str(tmp_path), "--work", str(tmp_path / "w")])
+    assert seen and seen[0].max_tokens == trial.MODEL_LEG_MIN_TOKENS == 64000
+
+
+def _legged(trial_mod):
+    legs = trial_mod.build_legs(["det", "scaffold", "bare"], "m", "m-1", 64000)
+    return {"id": "trial-001", "system": {"legs": legs}}
+
+
+def test_run_all_legs_plans_every_registered_leg_and_sample():
+    t = _legged(trial)
+    assert trial.run_plan(t) == [("det", 1), ("scaffold", 1), ("scaffold", 2), ("scaffold", 3),
+                                 ("bare", 1), ("bare", 2), ("bare", 3)]  # fmt: skip
+    del t["system"]["legs"]["bare"]
+    assert [leg for leg, _n in trial.run_plan(t)] == ["det", "scaffold", "scaffold", "scaffold"]
+    with pytest.raises(SystemExit, match="registered no legs"):
+        trial.run_plan({"id": "trial-001", "system": {}})
+
+
+def test_run_all_legs_refuses_a_missing_key_before_the_det_leg_runs(tmp_path, monkeypatch):
+    monkeypatch.delenv("GG_TEST_NO_SUCH_KEY", raising=False)
+    ledger = {"trials": [_legged(trial)]}
+    monkeypatch.setattr(trial, "load", lambda *_a, **_k: ledger)
+    ran = []
+    monkeypatch.setattr(trial, "cmd_run", lambda o: ran.append((o.leg, o.sample)) or 0)
+    opts = _run_opts(tmp_path, "det")
+    opts.all_legs = True
+    with pytest.raises(SystemExit, match="GG_TEST_NO_SUCH_KEY"):
+        trial.cmd_run_all_legs(opts)
+    assert not ran
+
+
+def test_run_all_legs_runs_each_leg_sample_through_run_leg(tmp_path, monkeypatch):
+    monkeypatch.setenv("GG_TEST_NO_SUCH_KEY", "x")
+    ledger = {"trials": [_legged(trial)]}
+    monkeypatch.setattr(trial, "load", lambda *_a, **_k: ledger)
+    ran = []
+    monkeypatch.setattr(trial, "cmd_run", lambda o: ran.append((o.leg, o.sample, o.all_legs)) or 0)
+    opts = _run_opts(tmp_path, "det")
+    opts.all_legs = True
+    assert trial.cmd_run_all_legs(opts) == 0
+    assert ran[0] == ("det", 1, False) and len(ran) == 7
+
+
+def test_run_and_rehearse_share_the_model_leg_flags_and_the_key_check(monkeypatch):
+    assert trial.model_leg_flags("m", "K", "bare", 64000) == [
+        "--model", "m", "--api-key-env", "K", "--prompt", "bare", "--max-tokens", "64000", "--stream"]  # fmt: skip
+    assert trial.model_leg_flags("m", "K", "bare", 64000, False)[-1] == "--no-stream"
+    monkeypatch.delenv("GG_TEST_NO_SUCH_KEY", raising=False)
+    trial.require_model_key([("det", 1)], "GG_TEST_NO_SUCH_KEY")  # det alone needs no key
+    with pytest.raises(SystemExit, match="GG_TEST_NO_SUCH_KEY"):
+        trial.require_model_key([("det", 1), ("bare", 1)], "GG_TEST_NO_SUCH_KEY")

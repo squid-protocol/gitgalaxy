@@ -1001,6 +1001,51 @@ def _javac(args: list[str], env: dict[str, str]) -> bool:
         return False
 
 
+# #8599: javac of a project's main and test sources (~10 s of a CICS case) is a pure function of the source bytes, the
+# classpath jars, the options and the JDK. A build whose inputs all match an earlier one gets that build's class
+# files (javac wrote them from the same inputs), so nothing is shared between projects that differ in any byte of
+# any source. Off with GITGALAXY_EQUIV_CACHE=off.
+CLASS_CACHE_KEEP = 6
+
+
+def _class_cache_dir(project: Path, jars: list[str], shell: dict[str, str]) -> Path | None:
+    import equivalence_cache as ec
+
+    base = ec.root()
+    if base is None:
+        return None
+    h = hashlib.sha256()
+    h.update(json.dumps([JAVAC_OPTIONS, JAVAC_JVM_OPTIONS, shell["JAVA_HOME"]]).encode())
+    for jar in jars:  # (a jar rewritten in place changes size or time)
+        st = Path(jar).stat()
+        h.update(f"{jar}\0{st.st_size}\0{st.st_mtime_ns}\0".encode())
+    for sub in ("src/main/java", "src/test/java"):
+        for f in sorted((project / sub).rglob("*.java")):
+            h.update(
+                f"{sub}/{f.relative_to(project / sub).as_posix()}\0".encode() + hashlib.sha256(f.read_bytes()).digest()
+            )
+    return base / "classes" / h.hexdigest()[:32]
+
+
+def _keep_classes(kept: Path, classes: Path, test_classes: Path) -> None:
+    """Record a finished build under `kept`, whole or not at all (a parallel run may be recording the same key)."""
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    tmp = kept.parent / f".{kept.name}.{os.getpid()}"
+    shutil.rmtree(tmp, ignore_errors=True)
+    try:
+        shutil.copytree(classes, tmp / "classes")
+        shutil.copytree(test_classes, tmp / "test-classes")
+        (tmp / "DONE").write_text("", encoding="utf-8")
+        shutil.rmtree(kept, ignore_errors=True)
+        tmp.replace(kept)
+    except OSError:
+        shutil.rmtree(tmp, ignore_errors=True)
+        return
+    done = sorted(kept.parent.glob("*/DONE"), key=lambda p: p.stat().st_mtime, reverse=True)
+    for old in done[CLASS_CACHE_KEEP:]:
+        shutil.rmtree(old.parent, ignore_errors=True)
+
+
 def _javac_build(project: Path, shell: dict[str, str]) -> bool:
     """#5882: build `project` (main and test classes, resources) with javac on its pom's recorded classpath and mark it
     for `_run_direct`; False (nothing left behind) when Maven must build it."""
@@ -1021,14 +1066,22 @@ def _javac_build(project: Path, shell: dict[str, str]) -> bool:
     tests = sorted(str(f) for f in (project / "src/test/java").rglob("*.java"))
     for d in (classes, test_classes):
         shutil.rmtree(d, ignore_errors=True)
-        d.mkdir(parents=True)
-    ok = _javac(["-d", str(classes), "-cp", os.pathsep.join(jars), *main], shell) and _javac(
-        ["-d", str(test_classes), "-cp", os.pathsep.join([str(classes), *jars]), *tests], shell
-    )
-    if not ok:  # Maven builds it from scratch and says why
+    kept = _class_cache_dir(project, jars, shell)
+    if kept is not None and (kept / "DONE").is_file():  # #8599: these very inputs were compiled before
+        shutil.copytree(kept / "classes", classes)
+        shutil.copytree(kept / "test-classes", test_classes)
+    else:
         for d in (classes, test_classes):
-            shutil.rmtree(d, ignore_errors=True)
-        return False
+            d.mkdir(parents=True)
+        ok = _javac(["-d", str(classes), "-cp", os.pathsep.join(jars), *main], shell) and _javac(
+            ["-d", str(test_classes), "-cp", os.pathsep.join([str(classes), *jars]), *tests], shell
+        )
+        if not ok:  # Maven builds it from scratch and says why
+            for d in (classes, test_classes):
+                shutil.rmtree(d, ignore_errors=True)
+            return False
+        if kept is not None:
+            _keep_classes(kept, classes, test_classes)
     for res, dest in ((main_res, classes), (test_res, test_classes)):
         if res.is_dir():
             shutil.copytree(res, dest, dirs_exist_ok=True)
@@ -1169,7 +1222,8 @@ def run_maven(project: Path, work: Path, inputs: Path, env: dict[str, str] | Non
     props = f"{jvm_args(env or environment('default'))} {props}".strip()
     shell = dict(os.environ, JAVA_HOME=jtm._jdk(17))
     shell["PATH"] = str(Path(shell["JAVA_HOME"]) / "bin") + os.pathsep + shell["PATH"]
-    argline = f"{JVM_SHORT_RUN_FLAGS} -Dequivalence.in={inputs} -Dequivalence.out={out} -Dequivalence.datasets={datasets} {props}"  # fmt: skip
+    telemetry_arg = f"-Dcobolrt.telemetry.dump={out / 'RUNTIME-RULES'}" if session is None else ""
+    argline = f"{JVM_SHORT_RUN_FLAGS} -Dequivalence.in={inputs} -Dequivalence.out={out} -Dequivalence.datasets={datasets} {telemetry_arg} {props}".strip()  # fmt: skip
     maven_argline = (
         f"{JVM_UTF8_FLAGS} {argline}"  # #5161: surefire's fork names its charset; an env's own file.encoding follows
     )

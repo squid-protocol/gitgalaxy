@@ -967,7 +967,7 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 44.73,
-        "tech_debt": 2.7,
+        "tech_debt": 2.39,
         "verification": 2.34
       },
       "file_count": 50,
@@ -1081,7 +1081,7 @@
         "spec_match": 0.0,
         "stability": 49.67,
         "state_flux": 82.92,
-        "tech_debt": 88.93,
+        "tech_debt": 85.27,
         "verification": 57.37
       },
       "file_count": 151,
@@ -3574,7 +3574,7 @@
         "verification": 67.07
       },
       "file_count": 6,
-      "total_mass": 10416.42
+      "total_mass": 10416.32
     },
     "javascript/react_error_codes": {
       "avg_exposures": {
@@ -7684,10 +7684,10 @@
       "avg_exposures": {
         "api_exposure": 5.42,
         "churn": 0.0,
-        "cognitive_load": 29.05,
+        "cognitive_load": 29.62,
         "concurrency": 0.0,
         "dead_code": 0.0,
-        "documentation": 8.11,
+        "documentation": 6.25,
         "safety_score": 60.29,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
@@ -7697,7 +7697,7 @@
         "verification": 80.0
       },
       "file_count": 1,
-      "total_mass": 259.04
+      "total_mass": 271.54
     },
     "typescript/fp-ts": {
       "avg_exposures": {
@@ -7706,17 +7706,17 @@
         "cognitive_load": 3.49,
         "concurrency": 4.28,
         "dead_code": 0.0,
-        "documentation": 24.47,
+        "documentation": 24.27,
         "safety_score": 46.84,
         "secrets_risk": 0.0,
         "spec_match": 0.0,
         "stability": 40.0,
         "state_flux": 3.48,
-        "tech_debt": 4.84,
+        "tech_debt": 3.82,
         "verification": 48.46
       },
       "file_count": 5,
-      "total_mass": 1704.16
+      "total_mass": 1669.36
     },
     "typescript/nx_util_ai": {
       "avg_exposures": {

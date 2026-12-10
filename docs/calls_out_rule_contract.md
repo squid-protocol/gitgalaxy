@@ -274,12 +274,26 @@ text. The save records the version of those facts by language (`repo_data.fact_v
 `state_rehydrator.FACT_VERSIONS`), and a delta scans a file saved at an older version again, once. A change to what
 the engine extracts into a persisted per-file fact bumps that language's number, or delta no longer equals full.
 
+## Known-answer cases in keyword-rosetta
+
+[keyword-rosetta](https://github.com/squid-protocol/keyword-rosetta) holds a hand-written oracle of the callees
+each control folder must and must not emit (`calls_out_truth.json`, derived from the sources with the engine out
+of the loop). Its `check_calls_out_truth` tool compares that oracle with the folder's manifest, not with a scan.
+
+- **batch, mlir, hlo** have 12-probe control folders with oracle entries (keyword-rosetta#150).
+- **First batch of call-form plants** (keyword-rosetta#153): a call inside a string and inside a comment, a
+  function passed by name, a chained call, a constructor call, and `if (` look-alikes. python, javascript,
+  typescript, java and go landed in keyword-rosetta#193. c and cpp (keyword-rosetta#194) and python's `if (`
+  look-alike (keyword-rosetta#197) were still in review on 2026-12-09.
+- **Not planted:** a `while (` look-alike (a real loop moves the planted branch count), and a constructor call
+  in C, which has none. Go's is a named factory call.
+
 ## Fallback families
 
 | family | pattern | languages |
 |---|---|---|
 | C-style | `CALLS_OUT_C_STYLE` `\b(name)\s*\(` | the C-family languages, from ada to zig |
-| Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`), a bare name given a block (`run do`, `wrap {}`, #3641); never any other bare word (#3377) | ruby |
+| Ruby | `CALLS_OUT_RUBY`: `obj.name`, `name(`, `name?`/`name!`, a statement-opening command (`puts x`), a bare name given a block (`run do`, `wrap {}`, #3641; `{` also after a command word or a comma, `puts wrap {}`, #10123); never any other bare word (#3377) | ruby |
 | F# | `CALLS_OUT_FSHARP`: `name(`, the operand of a pipe, a function with an argument after a bang keyword, plain application (#10126) | fsharp |
 | CALL verb | `CALLS_OUT_CALL_VERB` | assembly, fortran, pli, rexx, db2_sql |
 | command position | `CALLS_OUT_COMMAND_POSITION` + a keyword `_calls_out_ignore` | tcl, powershell, livecode |
@@ -406,3 +420,5 @@ for each raw capture, the word before it. That preceding-word table is what sepa
 list and read by hand, because most list hits (`get`, `open`, `next`) are ordinary method names.
 
 A Ruby/Crystal `Const.new` (also `::Const.new`, `Const::new`) where no repository class or module carries the leaf constant (`Hash`, `Set`, `Struct`, `Net::HTTP`, an undefined name), or a local bound by it, is a library constructor and draws no edge, even when the repository defines some `new` method (#10123, CALL-RB-164, 165). A reopened or nested repository class of that name keeps its resolution (CALL-RB-159); a receiver that is not a constant (`x.new`) is unchanged.
+
+A Crystal generic receiver (`Box(Int32).new`, `::Box(T)::new`, `Hash(String, Array(Int32)).new`) is a type: its argument list is blanked before the scan (the language's `_calls_out_rewrite`), so the receiver reads as the constant `Box` and there is no call to `Box(`. `Box(Int32).new` constructs a repository `Box` like `Box.new`; `Hash(K, V).new` is a library constructor and draws no edge (#10123). Ruby is unchanged (`Foo(1).new` there is a method result).

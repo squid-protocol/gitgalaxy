@@ -771,6 +771,7 @@
       "cobol/cics-banking-sample-application-cbsa/BNK1CAC.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/CREACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/CREACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -784,12 +785,14 @@
       "cobol/cics-banking-sample-application-cbsa/BNK1CCS.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/CRECUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/CRECUST.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
       "cobol/cics-banking-sample-application-cbsa/BNK1CRA.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/DBCRFUN.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DBCRFUN.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -797,6 +800,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/INQACC.cpy"
@@ -806,6 +811,9 @@
         "call:cobol/cics-banking-sample-application-cbsa/DELCUS.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/UPDCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DELCUS.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/UPDCUST.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHBMSCA.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
@@ -816,6 +824,7 @@
       "cobol/cics-banking-sample-application-cbsa/BNK1TFN.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/XFRFUN.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/XFRFUN.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -823,6 +832,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/UPDACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/UPDACC.cbl",
         "import:cobol/aws-mainframe-modernization-carddemo/DFHAID.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy"
       ],
@@ -860,6 +871,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCDB2.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCOUNT.cpy",
@@ -912,6 +925,8 @@
         "call:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/DELACC.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCOUNT.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/CUSTOMER.cpy",
@@ -942,6 +957,7 @@
       "cobol/cics-banking-sample-application-cbsa/INQACCCU.cbl": [
         "call:cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl",
         "call:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
+        "fcall:cobol/cics-banking-sample-application-cbsa/INQCUST.cbl",
         "import:cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCDB2.cpy",
         "import:cobol/cics-banking-sample-application-cbsa/ACCOUNT.cpy",
@@ -990,28 +1006,33 @@
         "call:cobol/cics-genapp/lgacdb02.cbl",
         "call:cobol/cics-genapp/lgacvs01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
       ],
       "cobol/cics-genapp/lgacdb02.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
       ],
       "cobol/cics-genapp/lgacus01.cbl": [
         "call:cobol/cics-genapp/lgacdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy"
       ],
       "cobol/cics-genapp/lgacvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgapdb01.cbl": [
         "call:cobol/cics-genapp/lgapvs01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -1019,10 +1040,12 @@
       "cobol/cics-genapp/lgapol01.cbl": [
         "call:cobol/cics-genapp/lgapdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgapvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgastat1.cbl": [
@@ -1031,20 +1054,24 @@
       "cobol/cics-genapp/lgdpdb01.cbl": [
         "call:cobol/cics-genapp/lgdpvs01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
       ],
       "cobol/cics-genapp/lgdpol01.cbl": [
         "call:cobol/cics-genapp/lgdpdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgdpvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgicdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -1052,11 +1079,13 @@
       "cobol/cics-genapp/lgicus01.cbl": [
         "call:cobol/cics-genapp/lgicdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy"
       ],
       "cobol/cics-genapp/lgipdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -1064,6 +1093,7 @@
       "cobol/cics-genapp/lgipol01.cbl": [
         "call:cobol/cics-genapp/lgipdb01.cbl",
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy"
       ],
@@ -1071,6 +1101,9 @@
         "call:cobol/cics-genapp/lgacus01.cbl",
         "call:cobol/cics-genapp/lgicus01.cbl",
         "call:cobol/cics-genapp/lgucus01.cbl",
+        "fcall:cobol/cics-genapp/lgacus01.cbl",
+        "fcall:cobol/cics-genapp/lgicus01.cbl",
+        "fcall:cobol/cics-genapp/lgucus01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp1.cbl": [
@@ -1078,6 +1111,10 @@
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
         "call:cobol/cics-genapp/lgupol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgupol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp2.cbl": [
@@ -1085,6 +1122,10 @@
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
         "call:cobol/cics-genapp/lgupol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgupol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp3.cbl": [
@@ -1092,17 +1133,25 @@
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
         "call:cobol/cics-genapp/lgupol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgupol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgtestp4.cbl": [
         "call:cobol/cics-genapp/lgapol01.cbl",
         "call:cobol/cics-genapp/lgdpol01.cbl",
         "call:cobol/cics-genapp/lgipol01.cbl",
+        "fcall:cobol/cics-genapp/lgapol01.cbl",
+        "fcall:cobol/cics-genapp/lgdpol01.cbl",
+        "fcall:cobol/cics-genapp/lgipol01.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgucdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgucvs01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -1110,15 +1159,18 @@
       "cobol/cics-genapp/lgucus01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgucdb01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgucvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgupdb01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgupvs01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy",
         "import:cobol/cics-genapp/lgpolicy.cpy",
         "import:cobol/gnucobol/sqlca.cpy"
@@ -1126,10 +1178,12 @@
       "cobol/cics-genapp/lgupol01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
         "call:cobol/cics-genapp/lgupdb01.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ],
       "cobol/cics-genapp/lgupvs01.cbl": [
         "call:cobol/cics-genapp/lgstsq.cbl",
+        "fcall:cobol/cics-genapp/lgstsq.cbl",
         "import:cobol/cics-genapp/lgcmarea.cpy"
       ]
     },
@@ -1166,9 +1220,6 @@
       ],
       "cobol/gnucobol_internals/parser.y": [
         "fcall:cobol/gnucobol_internals/codegen.c"
-      ],
-      "cobol/gnucobol_internals/scanner.l": [
-        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y"
       ]
     },
     "cobol/zECS": {
@@ -2118,13 +2169,16 @@
     },
     "jcl/cics-banking-sample-application-cbsa": {
       "jcl/cics-banking-sample-application-cbsa/ABNDPROC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/ACCLOAD.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/BATCH.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/ACCOFFL.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/BATCH.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BANKDATA.jcl": [
@@ -2132,97 +2186,125 @@
         "import:cobol/cics-banking-sample-application-cbsa/CUSTOMER.cpy"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1ACC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CAC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CAM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CCA.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CCM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CCS.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CDM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1CRA.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1DAC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1DAM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1DCM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1DCS.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1MAI.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1TFM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1TFN.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1UAC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNK1UAM.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/BNKMENU.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/COMPALL.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/BATCH.jcl",
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
+        "exec:jcl/cics-banking-sample-application-cbsa/MAPGEN.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRDTAGY1.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRDTAGY2.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRDTAGY3.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRDTAGY4.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRDTAGY5.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CREACC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/CRECUST.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
@@ -2280,37 +2362,46 @@
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/DBCRFUN.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/DELACC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/DELCUS.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/EXTDCUST.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/BATCH.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/GETCOMPY.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/GETSCODE.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/INQACC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/INQACCCU.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/INQCUST.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
@@ -2318,14 +2409,17 @@
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/UPDACC.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/UPDCUST.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ],
       "jcl/cics-banking-sample-application-cbsa/XFRFUN.jcl": [
+        "exec:jcl/cics-banking-sample-application-cbsa/CICS.jcl",
         "fcall:jcl/cics-banking-sample-application-cbsa/CICSTS56.jcl",
         "import:jcl/cics-banking-sample-application-cbsa/DEFAULT.jcl"
       ]
@@ -2348,17 +2442,84 @@
       ]
     },
     "jcl/cobol-programming-course": {
+      "jcl/cobol-programming-course/ADDAMT.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0001J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0002J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0003J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0004J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0005J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0006J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0007J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0008J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0009J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0010J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0011J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0012J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0013J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0014J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL0033J.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBL006AJ.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
       "jcl/cobol-programming-course/CBL0106J.jcl": [
-        "exec:cobol/cobol-programming-course/CBL0106.cbl"
+        "exec:cobol/cobol-programming-course/CBL0106.cbl",
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CBLDB21C.jcl": [
+        "exec:jcl/cobol-programming-course/DB2CBL.jcl"
       ],
       "jcl/cobol-programming-course/CBLDB21R.jcl": [
         "exec:cobol/cobol-programming-course/CBLDB21.cbl"
       ],
+      "jcl/cobol-programming-course/CBLDB22C.jcl": [
+        "exec:jcl/cobol-programming-course/DB2CBL.jcl"
+      ],
       "jcl/cobol-programming-course/CBLDB22R.jcl": [
         "exec:cobol/cobol-programming-course/CBLDB22.cbl"
       ],
+      "jcl/cobol-programming-course/CBLDB23C.jcl": [
+        "exec:jcl/cobol-programming-course/DB2CBL.jcl"
+      ],
       "jcl/cobol-programming-course/CBLDB23R.jcl": [
         "exec:cobol/cobol-programming-course/CBLDB23.cbl"
+      ],
+      "jcl/cobol-programming-course/COBRUN.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/CRETBL.jcl": [
+        "exec:jcl/cobol-programming-course/DB2JCL.jcl"
       ],
       "jcl/cobol-programming-course/DB2CBL.jcl": [
         "import:jcl/cobol-programming-course/DBRMLIB.jcl"
@@ -2371,13 +2532,34 @@
         "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
       ],
       "jcl/cobol-programming-course/DEPTPAY.JCL": [
-        "exec:cobol/cobol-programming-course/DEPTPAY.CBL"
+        "exec:cobol/cobol-programming-course/DEPTPAY.CBL",
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
       ],
       "jcl/cobol-programming-course/EMPPAY.JCL": [
-        "exec:cobol/cobol-programming-course/EMPPAY.CBL"
+        "exec:cobol/cobol-programming-course/EMPPAY.CBL",
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/HELLO.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCLG.jcl"
       ],
       "jcl/cobol-programming-course/LOADTBL.jcl": [
+        "exec:jcl/cobol-programming-course/DSNUPROC.jcl",
         "fcall:jcl/cobol-programming-course/DSNUPROC.jcl"
+      ],
+      "jcl/cobol-programming-course/PAYROL00.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCLG.jcl"
+      ],
+      "jcl/cobol-programming-course/PAYROL0X.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCLG.jcl"
+      ],
+      "jcl/cobol-programming-course/SELTBL.jcl": [
+        "exec:jcl/cobol-programming-course/DB2JCL.jcl"
+      ],
+      "jcl/cobol-programming-course/SRCHBINJ.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
+      ],
+      "jcl/cobol-programming-course/SRCHSERJ.jcl": [
+        "exec:jcl/cobol-programming-course/IGYWCL.jcl"
       ]
     },
     "jcl/zopeneditor-sample": {
@@ -2388,6 +2570,7 @@
         "fcall:jcl/cics-banking-sample-application-cbsa/CRELIBS.jcl"
       ],
       "jcl/zopeneditor-sample/INCLUDE.jcl": [
+        "exec:jcl/zopeneditor-sample/COMPROC.jcl",
         "import:jcl/zopeneditor-sample/COMPSET.jcl"
       ],
       "jcl/zopeneditor-sample/PLIALLOC.jcl": [
@@ -5056,11 +5239,6 @@
       ],
       "yacc/freebsd_yacc_lex/usr.bin_m4_parser.y": [
         "fcall:assembly/xv6_x86_kernel/initcode.S"
-      ]
-    },
-    "yacc/gnucobol_cobc": {
-      "yacc/gnucobol_cobc/cobc_scanner.l": [
-        "fcall:yacc/prometheus_goyacc/promql_parser_generated_parser.y"
       ]
     },
     "yacc/sqlite_lemon": {

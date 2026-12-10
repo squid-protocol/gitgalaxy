@@ -1548,3 +1548,47 @@ def test_a_paragraph_that_can_return_is_not_a_throwing_paragraph():
     assert sa._paragraph_kind(lines, *spans["p1"][0]) == "falls"
     first = FLOW_PORT.replace("            if (true) throw new Goback();\n        } else {", "        } else {", 1)
     assert sa._paragraph_kind(first.splitlines(), *sa.methods(first)["p0"][0]) == "falls"
+
+
+_DFHCA_TXT = (
+    "class P {\n"
+    "    private final Storage s_DFHCOMMAREA = new Storage(IMAGE_s_DFHCOMMAREA.length);\n"
+    "    private final Field f1_DFHCOMMAREA = Field.group(s_DFHCOMMAREA, 0, 32767);\n"
+    "    private Runnable caBack = () -> { };\n"
+    "    void runTask() {\n"
+    "        in_X(x, s_DFHCOMMAREA, 0);\n"
+    "        caBack = () -> fill_X(x, s_DFHCOMMAREA, 0);\n"
+    "        Cobol.move(f1_DFHCOMMAREA.ref(1, Integer.valueOf(160)), f2_A, CS);\n"
+    "        caBack.run();\n"
+    "    }\n"
+    "}\n"
+)
+
+
+def _dfhca(text):
+    got = _plumb(text, _CB, "        /* caBack.run(); */")
+    return bool(got) and got["result"] == "caback-commarea-unwritten"
+
+
+def test_caback_deleted_is_settled_while_the_linkage_area_is_only_read_9630():
+    assert _dfhca(_DFHCA_TXT)
+    assert not _dfhca(
+        _DFHCA_TXT.replace(
+            "Cobol.move(f1_DFHCOMMAREA.ref(1, Integer.valueOf(160)), f2_A, CS);",
+            "Cobol.move(f2_A, f1_DFHCOMMAREA, CS);",
+        )
+    )  # a target
+    assert not _dfhca(
+        _DFHCA_TXT.replace(
+            "        caBack.run();", "        Cobol.store(f1_DFHCOMMAREA, x, false, CS);\n        caBack.run();"
+        )
+    )
+    assert not _dfhca(
+        _DFHCA_TXT.replace("        caBack.run();", "        s_DFHCOMMAREA.bytes[0] = 1;\n        caBack.run();")
+    )
+    assert not _dfhca(
+        _DFHCA_TXT.replace(
+            "        caBack.run();",
+            "        Field.zoned(s_DFHCOMMAREA, 0, 1, 0, false, false, false);\n        caBack.run();",
+        )
+    )

@@ -238,6 +238,7 @@ TRANSLATOR_INPUTS = (
     "gitgalaxy/core/compiler_options.py",
     "gitgalaxy/core/copy_libraries.py",  # the system-member text det/engine_layout lays out (#5649)
     "gitgalaxy/core/ebcdic_codecs.py",
+    "gitgalaxy/core/estate_options.py",
     "gitgalaxy/core/source_text.py",
     "tests/tools/det_survey.py",
 )  # fmt: skip
@@ -434,6 +435,7 @@ def record_summary(case: str, status: dict[str, Any] | None) -> dict[str, Any] |
     ran = sorted({c for o in outs.values() for c in o.get("commands") or []})  # #5229: the stub verbs the COBOL ran
     return {
         **({"commands_run": ran} if ran else {}),  # only when non-empty (python-test-traps.md)
+        **({"runtime_rules": rec["runtime_rules"]} if rec.get("runtime_rules") else {}),  # #4713: only when recorded
         "status_at_build": st["status"],
         "stale_inputs": st["stale"],
         "verdict": "all equal" if p.get("verdict") == "proven" else ("none" if not p else "not equal"),
@@ -780,6 +782,25 @@ def name_exclusion(translation: dict[str, Any], estate: str, prog: str) -> dict[
     return excl
 
 
+def runtime_rules_of(chosen: dict[str, Any] | None, ledger: dict[str, Any]) -> dict[str, Any] | None:
+    """#4713: Per-program exercised cobolrt rules enriched with live status & calibration, or None if not recorded."""
+    if not chosen:
+        return None
+    raw = (chosen.get("record") or {}).get("runtime_rules")
+    if not raw:
+        led = ledger.get(chosen["case"])
+        if isinstance(led, dict):
+            raw = led.get("runtime_rules")
+    if not isinstance(raw, dict):
+        return None
+    counts = raw.get("counts")
+    if not isinstance(counts, dict) or not counts:
+        return None
+    import cobolrt_exit_report
+
+    return cobolrt_exit_report.summarize_runtime_rules(counts)
+
+
 def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[str, Any]:
     r, prog = m["row"], m["program"]
     whole = cc.whole(r)
@@ -881,6 +902,9 @@ def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[s
         m.get("cards") or [],
         (chosen["record"] or {}).get("option_differences") if chosen and chosen["record"] else None,
     )
+    rr = runtime_rules_of(chosen, ctx["ledger"])
+    if rr:  # #4713: only when recorded (no always-present empty key)
+        p["runtime_rules"] = rr
     p["assumptions"] = {
         "named_by_commands": [
             {
@@ -907,6 +931,9 @@ def build_program(m: dict[str, Any], estate: str, ctx: dict[str, Any]) -> dict[s
         "commands": len(p["oracle_backing"]),
         "commands_backed": sum(b["backed"] for b in p["oracle_backing"]),
     }
+    row = m.get("row") or {}
+    if isinstance(row.get("readability"), dict):
+        p["readability"] = dict(row["readability"])
     return p
 
 
@@ -1183,6 +1210,28 @@ def validate(rep: dict[str, Any], strict: bool = False) -> list[str]:
         o = p["options"]
         if o.get("found", 0) + o.get("assumed", 0) != len(o.get("values", [])):
             errs.append(f"programs[{i}].options: found + assumed is not the number of values")
+    for i, p in enumerate(rep.get("programs", [])):
+        if "readability" not in p:
+            continue
+        rd = p["readability"]
+        errs += option_errors(
+            rd,
+            f"programs[{i}].readability",
+            (
+                "fields_lifted",
+                "fields_byte_backed",
+                "fields_total",
+                "lifted_share",
+                "runtime_calls",
+                "runtime_calls_per_statement",
+                "method_count",
+                "method_lines_median",
+                "method_lines_max",
+            ),
+        )
+        if isinstance(rd, dict) and {"fields_lifted", "fields_byte_backed", "fields_total"} <= set(rd):
+            if rd["fields_lifted"] + rd["fields_byte_backed"] != rd["fields_total"]:
+                errs.append(f"programs[{i}].readability: fields_lifted + fields_byte_backed != fields_total")
     for k in ("survey", "programs", "sweeps", "record_status", "det_coverage"):
         if k not in rep.get("measured", {}):
             errs.append(f"measured.{k} missing")
@@ -1207,6 +1256,17 @@ def validate(rep: dict[str, Any], strict: bool = False) -> list[str]:
         sss = rep.get("summary", {}).get("histogram_stale_survey")
         if sss is not None and sum(sss.values()) != sum(bool(p.get("survey_stale")) for p in rep.get("programs", [])):
             errs.append("summary.histogram_stale_survey disagrees with the programs")
+    for i, p in enumerate(rep.get("programs", [])):
+        if "runtime_rules" in p:
+            rr = p["runtime_rules"]
+            if (
+                not isinstance(rr, dict)
+                or not isinstance(rr.get("rules"), list)
+                or not isinstance(rr.get("summary"), str)
+            ):
+                errs.append(f"programs[{i}].runtime_rules malformed")
+            elif rr.get("total_rules") != len(rr["rules"]):
+                errs.append(f"programs[{i}].runtime_rules.total_rules disagrees with rules")
     hs = rep.get("summary", {}).get("histogram_stale")
     if hs is None:
         if strict:
@@ -1573,11 +1633,23 @@ def program_section(p: dict[str, Any]) -> list[str]:
         out += [f"  - hole: {h}" for h in t["holes"]]
     if t["source_defects"]:
         out.append("  - named source defects: " + "; ".join(t["source_defects"]))
+    if "readability" in p:
+        rd = p["readability"]
+        out.append(
+            f"- **Readability (#4715):** {rd['fields_lifted']}/{rd['fields_total']} fields lifted "
+            f"({rd['lifted_share'] * 100:.1f}%), {rd['runtime_calls']} runtime calls "
+            f"({rd['runtime_calls_per_statement']:.2f}/stmt), "
+            f"{rd['method_count']} methods (median {rd['method_lines_median']} lines, max {rd['method_lines_max']})"
+        )
     if "ladder_exclusion" in p:
         x = p["ladder_exclusion"]
         out.append(f"- **Not a translator gap:** {x['kind_label']} ({x['issue']}): {x['reason']}")
     if "options" in p:
         out += options_lines(p["options"])
+    if "runtime_rules" in p:
+        rr = p["runtime_rules"]
+        out.append(f"- **Runtime rules (#4713):** {rr['summary']}")
+        out += [f"  - `{r['id']}` ({r['hits']} hits, {r['status']}, {r['calibration']})" for r in rr["rules"]]
     if not eq["cases"]:
         out.append("- **Executed equivalence:** no equivalence case runs it")
     for c in eq["cases"]:

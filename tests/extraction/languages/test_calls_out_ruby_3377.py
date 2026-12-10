@@ -15,6 +15,7 @@ from gitgalaxy.core.detector import StructuralExtractor
 from gitgalaxy.standards.language_standards import LANGUAGE_DEFINITIONS
 from gitgalaxy.standards.language_standards._shared_patterns import (
     CALLS_OUT_RUBY,
+    _RUBY_LAMBDA_LAST,
     QUALIFIED_CALLS_OUT_PATTERNS,
 )
 
@@ -185,6 +186,22 @@ def test_ruby_methods_belong_to_their_class():
         ("  _helper do", ["_helper"]),
         ("  looper do", ["looper"]),
         ("  items.each { 1 }", ["each"]),
+        # #10123: `name do` after the closing `|x|`, `(`, `&&`, `||`, a statement word, or another `do`
+        ("  xs.each do |x| wrap do", ["each", "wrap"]),
+        ("  xs.each { |x, (a, b)| wrap do", ["each", "wrap"]),
+        ("  xs.each do |x|wrap do", ["each", "wrap"]),
+        ("  foo(wrap do", ["foo", "wrap"]),
+        ("  ok = (wrap do", ["wrap"]),
+        ("  a && check do", ["check"]),
+        ("  a || check do", ["check"]),
+        ("  if a then run do", ["run"]),
+        ("  a do wrap do", ["a", "wrap"]),
+        ("  begin run do", ["run"]),
+        ("  x ? 1 : 2; else run do", ["run"]),
+        ("  a and check do", ["check"]),
+        ("  a or check do", ["check"]),
+        ("  not check do", ["check"]),
+        ("  begin; ensure cleanup do", ["cleanup"]),
     ],
 )
 def test_ruby_bare_name_with_a_block_is_a_call(line, expected):
@@ -213,14 +230,116 @@ def test_ruby_bare_name_with_a_block_is_a_call(line, expected):
         "  %w{ a b }",
         r"  \u{41}",
         "  ->x { }",
-        "  -> x, y { }",
         "  [] of {String, Int32}",
         "  name {% if x %}",
         "  name {{ value }}",
+        # #10123: the new positions keep the same exclusions
+        "  a && loop do",
+        "  if a then sig do",
+        "  while a | b do",
+        "  a && b",
+        "  @then run do",
     ],
 )
 def test_ruby_block_shape_non_calls(line):
     assert _callees(line) == []
+
+
+@pytest.mark.parametrize(
+    "line,expected",
+    [
+        # #10123: only the outer word is a call; a `do` after a command argument binds to the command
+        ("  xs.each do |x| loop do", ["each"]),
+        ("  thenrun do", ["thenrun"]),
+        ("  x.do wrap do", ["do"]),
+        ("  puts foo do", ["puts"]),
+        ("  foo a, bar do", ["foo"]),
+        ("  x.then run do", ["then"]),
+    ],
+)
+def test_ruby_do_binds_to_the_outer_word(line, expected):
+    assert _callees(line) == expected
+
+
+@pytest.mark.parametrize("lang", ["ruby", "crystal"])
+@pytest.mark.parametrize(
+    "header", ["while a && b do", "until a || b do", "while a and b do", "for x in a && b do", "while not done do"]
+)
+def test_a_loop_headers_own_do_is_not_a_block_call(lang, header):
+    code = f"def main\n  {header}\n    step\n  end\nend\n"
+    functions = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    assert "b" not in {c for f in functions for c in f["calls_out_to"]}
+    assert "done" not in {c for f in functions for c in f["calls_out_to"]}
+
+
+@pytest.mark.parametrize("lang", ["ruby", "crystal"])
+def test_block_do_after_the_new_positions_through_splice(lang):
+    code = "def main(xs)\n  xs.each do |x| wrap do\n    a && check do\n      1\n    end\n  end\n  end\nend\n"
+    functions = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    assert {f["name"]: f["calls_out_to"] for f in functions}["main"] == ["each", "wrap", "check"]
+
+
+def _spliced_callees(lang: str, line: str) -> list[str]:
+    """Callees of a one-line method body, through the language's shield and `_calls_out_rewrite`."""
+    code = f"def main\n  {line}\nend\n"
+    functions = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(code, "")["functions"]
+    return [c for f in functions for c in f["calls_out_to"]]
+
+
+@pytest.mark.parametrize("lang", ["ruby", "crystal"])
+@pytest.mark.parametrize(
+    "line, expected",
+    [
+        # #10123: `name {` after a command word, a keyword or a comma: braces bind to the nearest name
+        ("puts foo { }", ["puts", "foo"]),
+        ("puts a, foo { 1 }", ["puts", "foo"]),
+        ("puts a,foo{1}", ["puts", "foo"]),
+        ("log.info foo { }", ["info", "foo"]),
+        ("puts options {}", ["puts", "options"]),
+        ("x = a, foo {}", ["foo"]),
+        ("return foo { 1 }", ["foo"]),
+        ("if foo { 1 }", ["foo"]),
+        # and the other mid-line argument positions
+        ("[foo { 1 }]", ["foo"]),
+        ("list << foo { }", ["foo"]),
+        ("h => foo {}", ["foo"]),
+        ("a ? foo { } : bar { }", ["foo", "bar"]),
+        ("k(a: foo { })", ["k", "foo"]),
+        ('s = "#{puts shown { 1 }}"', ["shown"]),
+    ],
+)
+def test_ruby_brace_block_after_a_word_or_comma_is_a_call(lang, line, expected):
+    assert _spliced_callees(lang, line) == expected
+
+
+@pytest.mark.parametrize("lang", ["ruby", "crystal"])
+@pytest.mark.parametrize(
+    "line, expected",
+    [
+        ("foo({ })", ["foo"]),
+        ("x = {}", []),
+        ("puts x, {a: 1}", ["puts"]),
+        ("{ k => {} }", []),
+        ("x = [] of {String, Int32}", []),
+        # a paren-less lambda's parameters are no calls
+        ("-> x { }", []),
+        ("-> a, b { }", []),
+        ("-> x, y { }", []),
+        ("-> a = 1, b { }", []),
+        ("-> *a, &blk { }", []),
+        ("scope :x, ->y { }", ["scope"]),
+        # literal text and comments
+        ('s = "puts hidden { }"', []),
+        ("s = 'a, hidden { }'", []),
+        ("# puts hidden { }", []),
+        ("x # y, hidden {", []),
+        ("r = /a, hidden {2}/", []),
+        ("a = %w[x, hidden { ]", []),
+        ('s = "multi\n    a, hidden {\n  "', []),
+    ],
+)
+def test_ruby_brace_after_a_word_or_comma_non_calls(lang, line, expected):
+    assert _spliced_callees(lang, line) == expected
 
 
 @pytest.mark.parametrize("lang", ["ruby", "crystal"])
@@ -257,7 +376,33 @@ def test_ruby_multiline_literal_text_is_not_a_call(literal):
         "= " * 50000,
         "{x " * 40000,
         "x do?" * 20000,
+        "do |" * 30000,
+        "do |" + "a" * 100000,
+        "{ |" * 30000,
+        "then " * 30000,
+        "&&" * 50000,
+        "while " + "a && " * 30000,
+        "a " * 50000 + "{",
+        "a, " * 40000,
+        ": " * 50000,
+        "<<" * 50000,
     ],
 )
 def test_ruby_block_shape_redos_immunity(payload):
     assert_redos_immune(CALLS_OUT_RUBY, payload, timeout_sec=3.0)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "->A,A,A" + "0,A0" * 29 + "\n",  # the PR gate's exponential attack
+        "-> " + "ab, " * 20 + "!",
+        "->" + "a" * 100000,
+        "->a " * 30000,
+        "->" + "a," * 50000,
+        "->a=" + "b" * 100000,
+        "->" + " " * 100000 + "a",
+    ],
+)
+def test_ruby_lambda_param_blanking_redos_immunity(payload):
+    assert_redos_immune(_RUBY_LAMBDA_LAST, payload, timeout_sec=3.0)

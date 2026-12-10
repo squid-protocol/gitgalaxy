@@ -2466,7 +2466,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -2530,7 +2530,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -2562,15 +2562,15 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 201,
       "last_seen_examples": [
         {
           "file_path": "c/cpython/ceval.c",
-          "name": "_PyTier2Interpreter -> dump_stack",
+          "name": "_PyTier2Interpreter -> _PyUOpPrint",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1421
+            "tree_sitter": 1435
           }
         },
         {
@@ -2583,10 +2583,10 @@
         },
         {
           "file_path": "c/cpython/ceval.c",
-          "name": "_PyTier2Interpreter -> _PyUOpPrint",
+          "name": "_PyTier2Interpreter -> dump_stack",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1435
+            "tree_sitter": 1421
           }
         },
         {
@@ -2626,7 +2626,7 @@
       "investigated_at": "2026-10-24T13:50:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 48,
       "last_seen_examples": [
         {
@@ -2655,18 +2655,18 @@
         },
         {
           "file_path": "c/cpython/object.c",
-          "name": "PyObject_GetOptionalAttr -> tp_getattro",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1432
-          }
-        },
-        {
-          "file_path": "c/cpython/object.c",
           "name": "PyObject_GetOptionalAttr -> tp_getattr",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 1440
+          }
+        },
+        {
+          "file_path": "c/cpython/object.c",
+          "name": "PyObject_GetOptionalAttr -> tp_getattro",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1432
           }
         }
       ],
@@ -2690,17 +2690,9 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 201,
       "last_seen_examples": [
-        {
-          "file_path": "c/cpython/ceval.c",
-          "name": "_PyTier2Interpreter -> Py_FatalError",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1459
-          }
-        },
         {
           "file_path": "c/cpython/ceval.c",
           "name": "_PyTier2Interpreter -> printf",
@@ -2715,6 +2707,14 @@
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 1437
+          }
+        },
+        {
+          "file_path": "c/cpython/ceval.c",
+          "name": "_PyTier2Interpreter -> Py_FatalError",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1459
           }
         },
         {
@@ -2754,7 +2754,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -2786,7 +2786,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -2816,7 +2816,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -2878,7 +2878,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -2910,7 +2910,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -2940,7 +2940,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -2972,7 +2972,7 @@
       "investigated_at": "2026-10-24T13:50:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 34,
       "last_seen_examples": [
         {
@@ -3034,7 +3034,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -3080,7 +3080,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3094,7 +3094,7 @@
       ],
       "metric": "not-a-call-in-ts:gnu_asm_expression<expression_statement",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. `asm(...)` is an inline-assembly statement, not a call."
     },
@@ -3112,7 +3112,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3144,7 +3144,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -3200,7 +3200,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3230,7 +3230,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3244,7 +3244,7 @@
       ],
       "metric": "not-a-call-in-ts:parameter_declaration<parameter_list",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 6 are function-pointer parameter declarations in a signature (`int (*cmp)(const char*,const char*)`, `void (*pre)(void *)`, `int(*f)(struct config *)`): the reported callee `int` / `void` is the pointed-to return type. Engine defect."
     },
@@ -3260,7 +3260,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3290,7 +3290,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3320,25 +3320,9 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
-      "last_seen_count": 3,
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
-        {
-          "file_path": "c/sqlite/lemon.c",
-          "name": "handleswitch -> void",
-          "readings": {
-            "gitgalaxy": 2198,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "c/sqlite/lemon.c",
-          "name": "handleflags -> void",
-          "readings": {
-            "gitgalaxy": 2114,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "c/sqlite/lemon.c",
           "name": "Action_sort -> int",
@@ -3368,12 +3352,12 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 163,
       "last_seen_examples": [
         {
           "file_path": "c/cpython/compile.c",
-          "name": "_PyCompile_CodeGen -> PyLong_FromLong",
+          "name": "_PyCompile_CodeGen -> PyDict_SetItemString",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -3381,7 +3365,7 @@
         },
         {
           "file_path": "c/cpython/compile.c",
-          "name": "_PyCompile_CodeGen -> PyDict_SetItemString",
+          "name": "_PyCompile_CodeGen -> PyLong_FromLong",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -3397,7 +3381,7 @@
         },
         {
           "file_path": "c/cpython/dictobject.c",
-          "name": "dict_setdefault_ref_lock_held -> PyErr_SetString",
+          "name": "dict_setdefault_ref_lock_held -> _PyDict_CheckConsistency",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -3405,7 +3389,7 @@
         },
         {
           "file_path": "c/cpython/dictobject.c",
-          "name": "dict_setdefault_ref_lock_held -> _PyDict_CheckConsistency",
+          "name": "dict_setdefault_ref_lock_held -> PyErr_SetString",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -3432,7 +3416,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3464,7 +3448,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "c",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 82,
       "last_seen_examples": [
         {
@@ -3485,7 +3469,15 @@
         },
         {
           "file_path": "c/cpython/dictobject.c",
-          "name": "new_keys_object -> PyMem_Malloc",
+          "name": "new_keys_object -> memset",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "c/cpython/dictobject.c",
+          "name": "new_keys_object -> PyErr_NoMemory",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -3494,14 +3486,6 @@
         {
           "file_path": "c/cpython/dictobject.c",
           "name": "new_keys_object -> _Py_FREELIST_POP_MEM",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "c/cpython/dictobject.c",
-          "name": "new_keys_object -> memset",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -3526,7 +3510,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "c",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-10T09:49:36Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3558,7 +3542,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -3572,7 +3556,7 @@
       ],
       "metric": "call_expression/compound_literal_expression+generic",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. `std::hash<std::wstring>{}(moduleName)` (powertoys centralized_kb_hook.cpp:200) calls a temporary's operator(); the `<..>{}` between the type and `(` defeats the engine's `name(` pattern."
     },
@@ -3590,39 +3574,15 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
-      "last_seen_count": 4,
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
-        {
-          "file_path": "cpp/godot/variant.cpp",
-          "name": "Variant::_clear_internal -> RID_Class",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1424
-          }
-        },
         {
           "file_path": "cpp/godot/variant.cpp",
           "name": "Variant::is_read_only -> is_read_only",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 3467
-          }
-        },
-        {
-          "file_path": "cpp/mlir/mlir_graph_optimization_pass.cc",
-          "name": "RegisterDialects -> insert",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 166
-          }
-        },
-        {
-          "file_path": "cpp/mlir/tf_tfl_translate.cc",
-          "name": "main -> insert",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 107
           }
         }
       ],
@@ -3646,23 +3606,23 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 35,
       "last_seen_examples": [
-        {
-          "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::_notification -> reset_cache",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1166
-          }
-        },
         {
           "file_path": "cpp/godot/editor_node.cpp",
           "name": "EditorNode::_notification -> set_quit_on_go_back",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 944
+          }
+        },
+        {
+          "file_path": "cpp/godot/editor_node.cpp",
+          "name": "EditorNode::_notification -> reset_cache",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 1166
           }
         },
         {
@@ -3710,7 +3670,7 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 17,
       "last_seen_examples": [
         {
@@ -3774,7 +3734,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -3814,7 +3774,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 118,
       "last_seen_examples": [
         {
@@ -3869,16 +3829,16 @@
         "tree_sitter"
       ],
       "credit_tools": [
-        "tree_sitter"
+        "gitgalaxy"
       ],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-12-02",
-      "investigated_by": "claude (churn worker, #3799)",
+      "investigated_at": "2026-12-10",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -3926,7 +3886,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy missed them. All 9 are real static calls (`EditorHelpHighlighter::create_singleton()` / `free_singleton()`, `SceneDebugger::add_to_cache(...)`, `ObjectDB::debug_objects(...)`, `EngineDebugger::is_active()`). On a fixture a `Class::method()` call is recorded outside a preprocessor block and not inside `#ifdef DEBUG_ENABLED`, where the node.cpp sites read sit. Engine defect."
+      "verdict": "GitGalaxy right (corrected #10128; the earlier 'engine defect' reading was wrong). All 9 call sites sit inside an `#ifdef` of a toggle that no scanned file defines (such as `DEBUG_ENABLED`), which the engine blanks on purpose (#6770). Every occurrence was checked against the engine's own line-liveness reading."
     },
     "cpp/call/call_expression/subscript_expression/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -3942,7 +3902,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -3982,7 +3942,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4014,7 +3974,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4046,17 +4006,9 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
-      "last_seen_count": 111,
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
+      "last_seen_count": 97,
       "last_seen_examples": [
-        {
-          "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::_notification -> EDITOR_DEF",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 945
-          }
-        },
         {
           "file_path": "cpp/godot/editor_node.cpp",
           "name": "EditorNode::_notification -> window_set_mode",
@@ -4067,10 +4019,10 @@
         },
         {
           "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::EditorNode -> get_constant",
+          "name": "EditorNode::_notification -> EDITOR_DEF",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 8624
+            "tree_sitter": 945
           }
         },
         {
@@ -4083,10 +4035,18 @@
         },
         {
           "file_path": "cpp/godot/editor_node.cpp",
-          "name": "EditorNode::EditorNode -> has_system_menu",
+          "name": "EditorNode::EditorNode -> get_constant",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 8963
+            "tree_sitter": 8624
+          }
+        },
+        {
+          "file_path": "cpp/godot/editor_node.cpp",
+          "name": "EditorNode::EditorNode -> add_shortcut",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 8968
           }
         }
       ],
@@ -4110,7 +4070,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4124,7 +4084,7 @@
       ],
       "metric": "explicit-destructor-call",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "The 1 read: `slot_callables[i].~Callable();` in godot object.cpp is an explicit destructor call (contract C3)."
     },
@@ -4142,7 +4102,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -4190,7 +4150,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -4246,7 +4206,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -4308,7 +4268,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4338,7 +4298,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4370,7 +4330,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4402,7 +4362,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4432,7 +4392,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -4470,7 +4430,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4502,8 +4462,8 @@
       "investigated_at": "2026-10-24T13:10:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
-      "last_seen_count": 55,
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
+      "last_seen_count": 34,
       "last_seen_examples": [
         {
           "file_path": "cpp/NVDA/storage.cpp",
@@ -4564,7 +4524,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -4618,7 +4578,7 @@
       "investigated_at": "2026-10-24T08:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -4639,17 +4599,17 @@
         },
         {
           "file_path": "cpp/powertoys/FancyZones.cpp",
-          "name": "FancyZones -> m_hinstance",
+          "name": "FancyZones -> m_draggingState",
           "readings": {
-            "gitgalaxy": 74,
+            "gitgalaxy": 75,
             "tree_sitter": null
           }
         },
         {
           "file_path": "cpp/powertoys/FancyZones.cpp",
-          "name": "FancyZones -> m_draggingState",
+          "name": "FancyZones -> m_hinstance",
           "readings": {
-            "gitgalaxy": 75,
+            "gitgalaxy": 74,
             "tree_sitter": null
           }
         }
@@ -4672,7 +4632,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 27,
       "last_seen_examples": [
         {
@@ -4734,7 +4694,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -4780,7 +4740,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -4802,7 +4762,7 @@
       ],
       "metric": "not-a-call-in-ts:function_definition<compound_statement",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. Read in object.cpp:784 and :827: OBJ_DEBUG_LOCK is a paren-less object-like macro. With the blank line and the `if (...)` after it, the declarator-constructs rule (#3644) reads it as `Type var(args)`. Reproduced on a small fixture."
     },
@@ -4818,7 +4778,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4834,7 +4794,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy wrong. `String stringify_vector(const T &vec, int recursion_count) {` (godot variant.cpp:1584) is the definition header of a template function; the engine reads the return type `String` followed by the name as a call to `String`. A declaration is not a call (C5)."
+      "verdict": "GitGalaxy right (corrected #10128; the earlier 'return type of the header' reading was wrong). godot variant.cpp:1586 `String str(\"[\");` inside `stringify_vector` constructs a String; the call is a real constructor call, not the `String` that opens the header on line 1584."
     },
     "cpp/call/not-a-call-in-ts:function_definition<translation_unit/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -4848,7 +4808,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -4878,7 +4838,7 @@
       ],
       "metric": "not-a-call-in-ts:function_definition<translation_unit",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 3 name `void` from a `void Class::method(..)` definition: a keyword, never a callee."
     },
@@ -4894,7 +4854,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -4908,7 +4868,7 @@
       ],
       "metric": "not-a-call-in-ts:gnu_asm_expression<expression_statement",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. `asm(\"cpuid\" ..)` (serenity CPUFeatures.cpp:23) is an inline-assembly statement, not a function call; the engine reads the keyword as a callee."
     },
@@ -4924,7 +4884,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -4962,7 +4922,7 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -5024,7 +4984,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -5046,7 +5006,7 @@
       ],
       "metric": "not-a-call-in-ts:parameter_declaration<parameter_list",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. `bool useMarkup` inside the signature `getTextInRange(int startOffset, int endOffset, std::wstring& text, bool useMarkup ..)` (NVDA storage.cpp:274, :402) is a parameter declaration; the engine reads the parameter type as a callee."
     },
@@ -5064,7 +5024,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 14,
       "last_seen_examples": [
         {
@@ -5126,7 +5086,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -5174,7 +5134,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy wrong: the unit's own out-of-class header `Class::method(` is captured as a call to `method`; recursion-dropping compares the qualified unit name with the bare callee (storage.cpp:1066 and the other recorded examples are all own headers). Engine defect #3644."
+      "verdict": "GitGalaxy right (corrected #10128; the earlier 'own header' reading was wrong). The recorded examples are calls in the body, not the headers: `Class::addTextFieldNode` calls the other `addTextFieldNode` overload (NVDA storage.cpp:608), and storage.cpp:553, 264, 363, 370 and 385 likewise call an overload, a base class method or a member of the same name on another object. A same-named call with a different target is a call (C3)."
     },
     "cpp/call/not-a-call-in-ts:qualified_identifier<operator_cast/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -5188,7 +5148,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -5228,7 +5188,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -5274,7 +5234,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -5322,7 +5282,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -5376,7 +5336,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -5440,7 +5400,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -5496,7 +5456,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 9,
       "last_seen_examples": [
         {
@@ -5558,7 +5518,7 @@
       "investigated_at": "2026-10-24T20:40:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -5614,28 +5574,12 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
-      "last_seen_count": 39,
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
+      "last_seen_count": 26,
       "last_seen_examples": [
         {
           "file_path": "cpp/godot/editor_node.cpp",
           "name": "EditorNode::_bind_methods -> get_gdtype_static_mutable",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/godot/node.cpp",
-          "name": "Node::get_path_to -> _STR",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "cpp/godot/node.cpp",
-          "name": "Node::get_path_to -> unlikely",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -5651,7 +5595,23 @@
         },
         {
           "file_path": "cpp/godot/node.cpp",
-          "name": "Node::move_child -> _STR",
+          "name": "Node::get_path_to -> unlikely",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "cpp/godot/node.cpp",
+          "name": "Node::get_path_to -> _STR",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "cpp/godot/node.cpp",
+          "name": "Node::move_child -> _err_print_error",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -5676,7 +5636,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5690,7 +5650,7 @@
       ],
       "metric": "ts-parse-error",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "The 1 read: GitGalaxy is wrong. `__control_entrypoint(DllExport)` ahead of `STDAPI DllCanUnloadNow()` is a source annotation, not a call."
     },
@@ -5706,7 +5666,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "cpp",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-10T09:49:36Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5720,7 +5680,7 @@
       ],
       "metric": "target-not-imported",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy is wrong. fmt/chrono.h includes the system `<ostream>`; the engine drew an edge to the repo's include/fmt/ostream.h."
     },
@@ -6480,7 +6440,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T06:00:22Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -6510,7 +6470,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T06:00:22Z",
       "last_seen_count": 143,
       "last_seen_examples": [
         {
@@ -6572,7 +6532,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T06:00:22Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -6634,7 +6594,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T06:00:22Z",
       "last_seen_count": 25,
       "last_seen_examples": [
         {
@@ -6696,7 +6656,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T06:00:22Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
@@ -6760,7 +6720,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T06:00:22Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -6800,7 +6760,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "csharp",
-      "last_reconciled_at": "2026-12-09T06:44:01Z",
+      "last_reconciled_at": "2026-12-10T06:00:22Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17342,7 +17302,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -17406,7 +17366,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -17452,7 +17412,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17484,7 +17444,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -17522,23 +17482,23 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 4,
       "last_seen_examples": [
-        {
-          "file_path": "objective-c/worldwideweb/HyperText.m",
-          "name": "adjustWindow -> sizeWindow",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 270
-          }
-        },
         {
           "file_path": "objective-c/worldwideweb/HyperText.m",
           "name": "adjustWindow -> moveTopLeftTo",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 271
+          }
+        },
+        {
+          "file_path": "objective-c/worldwideweb/HyperText.m",
+          "name": "adjustWindow -> sizeWindow",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 270
           }
         },
         {
@@ -17578,7 +17538,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -17642,7 +17602,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -17680,7 +17640,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -17744,12 +17704,12 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "description -> class",
+          "name": "description -> NSStringFromClass",
           "readings": {
             "gitgalaxy": 895,
             "tree_sitter": null
@@ -17757,7 +17717,7 @@
         },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "description -> NSStringFromClass",
+          "name": "description -> class",
           "readings": {
             "gitgalaxy": 895,
             "tree_sitter": null
@@ -17784,7 +17744,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17816,7 +17776,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17846,7 +17806,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17878,7 +17838,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -17908,7 +17868,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -17954,7 +17914,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -17992,7 +17952,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -18030,7 +17990,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18060,7 +18020,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -18122,7 +18082,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -18178,14 +18138,14 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 56,
       "last_seen_examples": [
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSession -> authenticationChallengeHandler",
+          "name": "URLSession -> evaluateServerTrust",
           "readings": {
-            "gitgalaxy": 971,
+            "gitgalaxy": 967,
             "tree_sitter": null
           }
         },
@@ -18199,9 +18159,9 @@
         },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSession -> evaluateServerTrust",
+          "name": "URLSession -> authenticationChallengeHandler",
           "readings": {
-            "gitgalaxy": 967,
+            "gitgalaxy": 971,
             "tree_sitter": null
           }
         },
@@ -18242,7 +18202,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -18255,7 +18215,7 @@
         },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSessionDidFinishEventsForBackgroundURLSession -> dispatch_async",
+          "name": "URLSessionDidFinishEventsForBackgroundURLSession -> dispatch_get_main_queue",
           "readings": {
             "gitgalaxy": 1177,
             "tree_sitter": null
@@ -18263,7 +18223,7 @@
         },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSessionDidFinishEventsForBackgroundURLSession -> dispatch_get_main_queue",
+          "name": "URLSessionDidFinishEventsForBackgroundURLSession -> dispatch_async",
           "readings": {
             "gitgalaxy": 1177,
             "tree_sitter": null
@@ -18288,7 +18248,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -18328,7 +18288,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -18390,7 +18350,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18420,7 +18380,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18452,7 +18412,7 @@
       "investigated_at": "2026-12-07",
       "investigated_by": "claude (churn worker, #10128)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -18498,7 +18458,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18528,7 +18488,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 12,
       "last_seen_examples": [
         {
@@ -18590,7 +18550,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18620,7 +18580,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -18684,7 +18644,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -18722,7 +18682,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -18754,25 +18714,9 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-09T06:44:02Z",
+      "last_reconciled_at": "2026-12-10T09:47:04Z",
       "last_seen_count": 74,
       "last_seen_examples": [
-        {
-          "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSession -> integerValue",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSession -> serverTrustErrorForServerTrust",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
           "name": "URLSession -> isKindOfClass",
@@ -18783,7 +18727,23 @@
         },
         {
           "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
-          "name": "URLSession -> NSAssert",
+          "name": "URLSession -> isEqualToString",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+          "name": "URLSession -> exceptionWithName",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "objective-c/afnetworking/AFNetworking_AFURLSessionManager.m",
+          "name": "URLSession -> credentialForTrust",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -18818,8 +18778,8 @@
       "investigated_at": "2026-09-25T18:15:04Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "objective-c",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
-      "last_seen_count": 10,
+      "last_reconciled_at": "2026-12-10T09:49:37Z",
+      "last_seen_count": 3,
       "last_seen_examples": [
         {
           "file_path": "SDWebImage/SDWebImage/include/SDWebImage/SDWebImage.h",
@@ -18838,24 +18798,8 @@
           }
         },
         {
-          "file_path": "Texture/Source/ASVideoNode.mm",
-          "name": "Texture/Source/ASVideoNode.mm -> Source/ASVideoNode.h (+1)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "Texture/Source/ASVideoPlayerNode.h",
-          "name": "Texture/Source/ASVideoPlayerNode.h -> Source/ASVideoNode.h (+1)",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "Texture/Source/AsyncDisplayKit.h",
-          "name": "Texture/Source/AsyncDisplayKit.h -> Source/ASVideoNode.h (+1)",
+          "file_path": "Texture/examples_extra/VideoTableView/Sample/NicCageNode.mm",
+          "name": "Texture/examples_extra/VideoTableView/Sample/NicCageNode.mm -> Source/ASVideoNode.h (+1)",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -32872,7 +32816,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -32902,7 +32846,7 @@
       "investigated_at": "2026-11-22T16:53:00Z",
       "investigated_by": "antigravity",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 23,
       "last_seen_examples": [
         {
@@ -32966,7 +32910,7 @@
       "investigated_at": "2026-10-24T14:33:04Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -32980,9 +32924,9 @@
       ],
       "metric": "call_expression/identifier",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": "GitGalaxy missed them. Read all 32 recorded examples (fp-ts, playwright, typescript compiler, vscode): all are real calls. Three forms: a call inside a template-literal interpolation (`${String(method)}`, `${escapeString(name)}`, `${getSymbolPath(p)}`); an optional call (`onBeforeEmitNode?.(node)`, `cleanupParams?.()`, `handler?.(response)`); and a call inside a returned arrow function whose enclosing named function the engine lists as empty (fp-ts `tryCatch`: `onRejected(reason)`). The engine's callee extractor does not see the call in any of the three. Engine gap."
+      "verdict": "GitGalaxy missed them. Read all 32 recorded examples (fp-ts, playwright, typescript compiler, vscode): all are real calls. Three forms: a call inside a template-literal interpolation (`${String(method)}`, `${escapeString(name)}`, `${getSymbolPath(p)}`); an optional call (`onBeforeEmitNode?.(node)`, `cleanupParams?.()`, `handler?.(response)`); and a call inside a returned arrow function whose enclosing named function the engine lists as empty (fp-ts `tryCatch`: `onRejected(reason)`). The engine's callee extractor does not see the call in any of the three. Engine gap. Fixed in #10128 for the last live row: `fromTaskOptionK<E1 | E2>(..)` (a union type argument) was not read."
     },
     "typescript/call/call_expression/member_expression+generic/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -32998,7 +32942,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33030,8 +32974,8 @@
       "investigated_at": "2026-10-24T08:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 4,
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
           "file_path": "typescript/fp-ts/TaskEither.ts",
@@ -33040,37 +32984,13 @@
             "gitgalaxy": null,
             "tree_sitter": 1628
           }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> isLeft",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1631
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> push",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1637
-          }
-        },
-        {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> head",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 1641
-          }
         }
       ],
       "metric": "call_expression/member_expression",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": "GitGalaxy missed them. All 5 recorded examples (assemblyscript compiler.ts :727, :729, :4598, :6768, :7731) are calls to a method whose NAME is a reserved word: `module.if(..)`, `module.return()`. After a `.` a reserved word is a property name, not a keyword, so C2 does not apply; the engine drops them via its keyword set. Engine gap: a keyword directly after `.` is a method call."
+      "verdict": "GitGalaxy missed them. The 4 recorded examples (fp-ts TaskEither.ts :1628, :1631, :1637, :1641: `.reduce`, `.isLeft`, `.push`, `.head`) are member calls inside the curried arrow body of traverseReadonlyNonEmptyArrayWithIndexSeq: the engine does not attribute the arrow body to that unit, the same unit-boundary cause as the engine-attributes-to-another-function shape. The earlier reserved-word reading (`module.if(..)`, `module.return()`) no longer reproduces: a keyword after `.` is a method name (C2) and is recorded. Engine gap: arrow-body unit attribution. Fixed in #10128 for the last live row: `reduce<Promise<Either<E, B>>>(` (type arguments three levels deep) was not read."
     },
     "typescript/call/call_expression/non_null_expression+bang/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -33086,7 +33006,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -33132,7 +33052,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33162,7 +33082,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -33216,7 +33136,7 @@
       "investigated_at": "2026-10-24T20:30:00Z",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
@@ -33270,57 +33190,55 @@
       "agreeing_tools": [
         "tree_sitter"
       ],
-      "credit_tools": [
-        "tree_sitter"
-      ],
+      "credit_tools": [],
       "dissenting_tools": [
         "gitgalaxy"
       ],
       "first_seen_at": "2026-09-25T17:52:23Z",
-      "investigated_at": "2026-09-25T17:53:57Z",
-      "investigated_by": "claude (agent standing in for a reviewer, #3641)",
+      "investigated_at": "2026-12-09",
+      "investigated_by": "claude (churn worker, #10128)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
-      "last_seen_count": 26,
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
+      "last_seen_count": 10,
       "last_seen_examples": [
         {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "taskify -> concat",
+          "file_path": "typescript/typescript_compiler/parser.ts",
+          "name": "createSourceFile -> setExternalModuleIndicator",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1488
+            "tree_sitter": 1361
           }
         },
         {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "taskify -> apply",
+          "file_path": "typescript/typescript_compiler/parser.ts",
+          "name": "parseJSDocTypeExpression -> parseExpected",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1488
+            "tree_sitter": 8811
           }
         },
         {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> map",
+          "file_path": "typescript/typescript_compiler/parser.ts",
+          "name": "createBaseSourceFileNode -> SourceFileConstructor",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1641
+            "tree_sitter": 433
           }
         },
         {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> then",
+          "file_path": "typescript/typescript_compiler/parser.ts",
+          "name": "createBaseIdentifierNode -> IdentifierConstructor",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1630
+            "tree_sitter": 434
           }
         },
         {
-          "file_path": "typescript/fp-ts/TaskEither.ts",
-          "name": "traverseReadonlyNonEmptyArrayWithIndexSeq -> f",
+          "file_path": "typescript/typescript_compiler/parser.ts",
+          "name": "createBasePrivateIdentifierNode -> PrivateIdentifierConstructor",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 1633
+            "tree_sitter": 435
           }
         }
       ],
@@ -33328,7 +33246,7 @@
       "status": "validated",
       "still_reproduces": true,
       "symbol_type": "call",
-      "verdict": "GitGalaxy missed them: every recorded example is a generic constructor `new Array<T>()` / `new Set<T>()` (compiler.ts); the engine sees the name elsewhere in the file but not this generic call. Engine defect #3644."
+      "verdict": "Tree-sitter's name is not a callee, no credit. The 10 rows: parser.ts:1361 `(override || setExternalModuleIndicator)(file)` and parser.ts:8811 `(a ? parseOptional : parseExpected)(..)` are dynamic targets (C1); parser.ts:433-437 are `new (X || (X = ..))(..)`, also dynamic (C1); async.ts:66, instantiationService.ts:77 and ipc.ts:1125 are `new class .. {}`, an anonymous class (C8), named by the harness after a member of the body. The earlier generic-call and cast-callee rows (`f<A | B>(`, `new Map<K, {..}>(`, `(this.emit as any)(`) no longer reproduce (#10128)."
     },
     "typescript/call/inner-named-arrow_function/agree[gitgalaxy]_vs[tree_sitter]": {
       "agreeing_tools": [
@@ -33342,7 +33260,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -33388,7 +33306,7 @@
       ],
       "metric": "inner-named-arrow_function",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong: the call sits inside a nested NAMED unit (tree-sitter node arrow_function); by C8 it belongs to that unit only, but the engine also lists it on the outer one because it scans the outer block including nested bodies. Read the recorded examples (e.g. NVDA __init__.py:416 nested def; fp-ts TaskEither.ts:758 object-literal arrows). Engine defect #3642."
     },
@@ -33404,22 +33322,14 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 5,
       "last_seen_examples": [
         {
           "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTypeChecker -> get",
+          "name": "createTypeChecker -> parseIsolatedEntityName",
           "readings": {
-            "gitgalaxy": 2428,
-            "tree_sitter": null
-          }
-        },
-        {
-          "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTypeChecker -> getLocalJsxNamespace",
-          "readings": {
-            "gitgalaxy": 2460,
+            "gitgalaxy": 2447,
             "tree_sitter": null
           }
         },
@@ -33433,24 +33343,32 @@
         },
         {
           "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTypeChecker -> parseIsolatedEntityName",
+          "name": "createTypeChecker -> isArray",
           "readings": {
-            "gitgalaxy": 2447,
+            "gitgalaxy": 2446,
             "tree_sitter": null
           }
         },
         {
           "file_path": "typescript/typescript_compiler/checker.ts",
-          "name": "createTypeChecker -> isArray",
+          "name": "createTypeChecker -> getLocalJsxNamespace",
           "readings": {
-            "gitgalaxy": 2446,
+            "gitgalaxy": 2460,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "typescript/typescript_compiler/checker.ts",
+          "name": "createTypeChecker -> get",
+          "readings": {
+            "gitgalaxy": 2428,
             "tree_sitter": null
           }
         }
       ],
       "metric": "inner-named-function_declaration",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong: the call sits inside a nested NAMED unit (tree-sitter node function_declaration); by C8 it belongs to that unit only, but the engine also lists it on the outer one because it scans the outer block including nested bodies. Read the recorded examples (e.g. NVDA __init__.py:416 nested def; fp-ts TaskEither.ts:758 object-literal arrows). Engine defect #3642."
     },
@@ -33466,7 +33384,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 4,
       "last_seen_examples": [
         {
@@ -33520,7 +33438,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -33566,7 +33484,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33598,7 +33516,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33612,7 +33530,7 @@
       ],
       "metric": "new_expression/identifier",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. Read in TaskEither.ts:1486 `new Promise((resolve) => {` and bidiConnection.ts:202 `new Promise<...>((resolve, reject) => {` with nested generic arguments: both construct Promise (C3)."
     },
@@ -33630,7 +33548,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33644,7 +33562,7 @@
       ],
       "metric": "new_expression/parenthesized_expression",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy missed it. Read in checker.ts:2940: `new (NodeLinks as any)()` constructs NodeLinks; the cast does not change the callee (C3)."
     },
@@ -33660,7 +33578,7 @@
       "investigated_at": "2026-11-22",
       "investigated_by": "claude",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 10,
       "last_seen_examples": [
         {
@@ -33722,7 +33640,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33752,7 +33670,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 8,
       "last_seen_examples": [
         {
@@ -33814,7 +33732,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -33844,7 +33762,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 11,
       "last_seen_examples": [
         {
@@ -33906,7 +33824,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-09T11:31:45Z",
+      "last_reconciled_at": "2026-12-10T00:35:46Z",
       "last_seen_count": 6,
       "last_seen_examples": [
         {
@@ -33927,7 +33845,7 @@
         },
         {
           "file_path": "typescript/fp-ts/Either.ts",
-          "name": "map -> dual",
+          "name": "map -> as_",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -33935,7 +33853,7 @@
         },
         {
           "file_path": "typescript/fp-ts/Either.ts",
-          "name": "map -> as_",
+          "name": "map -> dual",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -33952,7 +33870,7 @@
       ],
       "metric": "outside-ts-function",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "GitGalaxy wrong. All 5 sites are outside the named function: import lines, top-level `const` initialisers, and a statement after the one-line arrow `cbResolver`."
     },
@@ -33970,7 +33888,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-10T00:39:57Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -33992,7 +33910,7 @@
       ],
       "metric": "capture-missed",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "import",
       "verdict": "GitGalaxy missed it. Read in packages/docs/app/blog/layout.tsx:1 and app/(doc)/layout.tsx: `import { baseOptions } from \"@/app/layout.config\";`, and packages/docs/tsconfig.json maps `@/*` to `./*`, so the file is app/layout.config.tsx. Reproduced on a fixture: an alias path with a dotted leaf gets no edge, while the same alias with a plain leaf and the relative spelling both do."
     },
@@ -34008,7 +33926,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-10T00:39:57Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -34038,7 +33956,7 @@
       "investigated_at": "2026-12-02",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "typescript",
-      "last_reconciled_at": "2026-12-06T12:25:17Z",
+      "last_reconciled_at": "2026-12-10T00:39:57Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -34621,7 +34539,7 @@
         "fn:engine-attributes-to-another-function": 201,
         "fn:receiver-qualified-call": 1,
         "fp:nested-named-function": 1,
-        "fp:not-a-call-in-ts": 49,
+        "fp:not-a-call-in-ts": 45,
         "fp:outside-ts-function": 163,
         "fp:statement-joined-to-macro-line": 1,
         "fp:ts-parse-error": 82
@@ -34630,16 +34548,13 @@
         "fn:bare-name-call": 17,
         "fn:bare-name-call+generic": 1,
         "fn:computed-callee-call": 2,
-        "fn:computed-callee-call+generic": 1,
-        "fn:engine-attributes-to-another-function": 111,
+        "fn:engine-attributes-to-another-function": 97,
         "fn:receiver-qualified-call": 44,
-        "fn:receiver-qualified-call+generic": 4,
+        "fn:receiver-qualified-call+generic": 1,
         "fp:callee-from-macro-body": 1,
-        "fp:explicit-destructor-call": 1,
         "fp:nested-named-function": 3,
-        "fp:not-a-call-in-ts": 121,
-        "fp:outside-ts-function": 39,
-        "fp:ts-parse-error": 1
+        "fp:not-a-call-in-ts": 92,
+        "fp:outside-ts-function": 26
       },
       "crystal": {
         "fn:bare-name-call": 65,
@@ -34834,14 +34749,9 @@
         "fp:ts-parse-error": 86
       },
       "typescript": {
-        "fn:bare-name-call": 2,
-        "fn:computed-callee-call": 5,
+        "fn:computed-callee-call": 4,
         "fn:computed-callee-call+generic": 1,
-        "fn:engine-attributes-to-another-function": 26,
-        "fn:receiver-qualified-call": 4,
-        "fp:callback-attribution": 10,
-        "fp:nested-named-function": 5,
-        "fp:outside-ts-function": 6
+        "fn:engine-attributes-to-another-function": 10
       },
       "zig": {
         "fn:engine-attributes-to-another-function": 19,
@@ -34997,9 +34907,7 @@
         "fn:several-files-no-path-pick/no-token": 128
       },
       "c": {},
-      "cpp": {
-        "fp:target-not-imported/bare-name": 1
-      },
+      "cpp": {},
       "crystal": {
         "fn:token-unresolved/bare-name": 1,
         "fn:truth-names-several-files/bare-name": 1
@@ -35089,9 +34997,7 @@
         "fn:truth-names-several-files/no-token": 8,
         "fn:truth-names-several-files/scoped-name": 27
       },
-      "typescript": {
-        "fn:capture-missed/no-token": 2
-      },
+      "typescript": {},
       "zig": {}
     }
   }

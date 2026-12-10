@@ -19,8 +19,10 @@ REWRITEs): what is fed is the earlier step's COBOL-side unload (`ul<DD>`, primar
 fixed-length lines and loaded, keyed as the next step's SELECT declares (`keys`), into both sides. Same composition
 claim as a sequential feed. A step may be a batch case with `subprograms` (#8884: a static CALL of a COBOL program in
 its estate, as CBSTM03A CALLs CBSTM03B): the harness hands the whole case to both sides, so each compiles / translates
-the subprograms exactly as the step's own proof does. Refused by name: a Db2 / IMS / CICS / `kind: call` step, a feed between an indexed and a sequential
-dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
+the subprograms exactly as the step's own proof does. An IMS or Db2 step is accepted alone, as its JCL job's own step
+(`job` equals the case's `job`, and the step carries nothing but its case): the stub's databases, or the tables of a real
+Db2 created from the case's DDL, are compared as the step case's are (#10497). Refused by name: a CICS / `kind: call`
+step, an IMS or Db2 step in a chain, a feed between an indexed and a sequential dataset, indexed feeds whose keys or record lengths differ, a feed from a step that is not earlier or a dataset that
 step does not compare, record lengths that differ across a feed, a fault run on a step (a fault plan names one step's
 datasets; not modelled in the job). A step that abended feeds nothing (the job stops). An `inputs` value beginning
 `@corpus/` names a file in the step's corpus (CardDemo's shipped data) instead of one beside the job case.
@@ -44,6 +46,10 @@ An IDCAMS step may say `"assume": ["IDC1646I"]` (#10496, owner 2026-12-08): BLDI
 does not state, is then ASSUMED (`idcams_model.py`) on both sides instead of refused. The step reports `assumed`, the
 condition code 4 that assumption gives does not stop it, and the case is NEVER `proven` (it exits 1). Only on a deck file
 beside the case, with no `gdg_out`, on the last step of its JCL job, and no later step may read what it left.
+A lowered DFSORT step may say `"assume": {"outrec_over_lrecl": N}` (#10497, owner 2026-12-09, CardDemo PRTCATBL): its OUTREC
+builds more bytes than the JCL's SORTOUT `LRECL=N`, a case IBM states no outcome for (ICE043A reason 9 covers a shorter
+OUTREC, register F4). The step is then run as built, reports `assumed`, and the job is NEVER `proven`. Only on the last step
+of its JCL job, and no later step may read what it wrote. A job-level `corpus` may sit beside program steps of that corpus.
 The oracle is GnuCOBOL plus our stub, not z/OS; the JCL that wires the steps is the case's `feeds`, not a read job.
 An IDCAMS cluster DD fed by an indexed output starts loaded (CardDemo's TRANSACT KSDS from POSTTRAN); a `"path": NAME` DD is
 an output only, the records read through that path in alternate-key order (#8881). The catalog lives for one step, so the
@@ -60,6 +66,9 @@ TRANFILE) runs on neither side: its commands are listed in the report as not iss
 Leading `PGM=IEFBR14` / `PGM=IEBGENER` steps (DUSRSECJ) run first, in the harness: sequential datasets are carried by DSN
 (every one starts absent), DISP creates and deletes them, and IEBGENER copies in-stream (80-byte cp037 cards), DUMMY or
 carried SYSUT1 to SYSUT2. That part has no Java side: only the IDCAMS steps after it are compared with Java.
+A job whose steps do not read the JCL's own deck (PRTCATBL) has those leading steps run when it says
+`"utility_steps": "@corpus/<jcl>"` (beside its job-level `corpus`): the JOB must be the case's `job`, and every dataset
+they touch must end deleted, since nothing would carry one into the case's steps.
 An `IEBGENER` step AFTER an IDCAMS step (DEFGDGD) is modelled only as a first generation: SYSUT2 `BASE(+1)` with
 DISP=(NEW,CATLG), BASE a generation data group an IDCAMS step before it defined, once per base; SYSUT1 is declared in
 `sources` ({DSN: {"file": `@corpus/<file>`, "reclen": n}}), each base in `generations` ({BASE: {"reclen": n}}), both checked
@@ -328,6 +337,22 @@ def jcl_utility_steps(text: str) -> tuple[dict[str, tuple[int | None, bytes]], l
     return data, ran, named, rest
 
 
+def job_utility_steps(text: str, job: str | None) -> list[str]:
+    """The leading utility steps of a job that declares `utility_steps` (#10497, PRTCATBL's DELDEF), run in the harness;
+    a line per allocation. Refused: another JOB than the case's, no such step, a dataset left behind."""
+    statements = job_flow._statements(text.replace("\r\n", "\n"))
+    if (names := [name for _, name, op, _ in statements if op == "JOB"]) != [job]:
+        raise Unsupported(f"utility_steps: the JCL's JOB is {names}, the case's job is {job!r}")
+    data, ran, named, _ = jcl_utility_steps(text)
+    if not named:
+        raise Unsupported(f"utility_steps: job {job} has no leading IEFBR14 / IEBGENER step naming a dataset")
+    if data:
+        raise Unsupported(
+            f"utility_steps: {sorted(data)[0]} is left behind, and nothing carries it to the case's steps"
+        )
+    return ran
+
+
 def _utility_dd(step: str, dd: str, operands: str, body: str | None) -> dict[str, Any]:
     ops = job_flow._split(operands)
     keys = {("DSN" if k == "DSNAME" else k): v for k, v in ops if k}
@@ -494,6 +519,15 @@ def _check_wiring(step: dict[str, Any], jcl: list[tuple[str, dict[str, str | Non
             raise Unsupported(f"DD {dd}: the JCL names {wired[dd]}, the case feeds it {Path(rel).name}")
 
 
+def assumed_note(name: str, case: dict, step: dict) -> dict:
+    """The report's `assumed` entry for a step that declares `assume` (#10497), empty for the others."""
+    if "assume" not in step:
+        return {}
+    built, lrecl = case["datasets"]["SORTOUT"]["reclen"], step["assume"]["outrec_over_lrecl"]
+    return {"assumed": [(f"{name}: OUTREC builds {built} bytes against SORTOUT LRECL={lrecl}; IBM states no outcome, "
+                         "the step is ASSUMED to write it as built (never proven)")]}  # fmt: skip
+
+
 def _dd_name(key: str) -> str:
     """The DD name of a case's DD key: `OUT`, or `STEP03.OUT` for the DD of one JCL step (a DD name holds no period)."""
     return key.rpartition(".")[2]
@@ -547,7 +581,15 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
     one_read = len(steps) == 1 and bool(job.get("job")) and (cases.get(names[0]) or {}).get("job") == job["job"]
     if len(steps) < 2 and not (program_less or one_sort or one_read):
         raise Unsupported("a job case needs at least two steps (a one-step job is the step's own case)")
-    if job.get("corpus") and not program_less:
+    # an IMS or Db2 step is proven only as a whole job (#10497): that JCL job's own step, with nothing wired to it. Inside
+    # a chain, a database passed from step to step is not modelled.
+    own_job = one_read and set(steps[0]) <= {"case", "job"}
+    # a program step's case names its own corpus: a job-level one is allowed beside it only when it is the same (#10497)
+    if (
+        job.get("corpus")
+        and not program_less
+        and any("idcams" not in s and (cases.get(s["case"]) or {}).get("corpus") != job["corpus"] for s in steps)
+    ):
         raise Unsupported("a job-level corpus is for a job of utility steps only: a program step's case names its own")
     if not job.get("corpus") and any(
         "idcams" in s
@@ -555,6 +597,8 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         for s in steps
     ):
         raise Unsupported("an IDCAMS step reading the corpus needs a job-level corpus (a job of utility steps only)")
+    if "utility_steps" in job and not (job.get("corpus") and str(job["utility_steps"]).startswith(CORPUS_PREFIX)):
+        raise Unsupported(f"utility_steps needs a job-level corpus and a {CORPUS_PREFIX}<jcl> path")
     if len(set(names)) != len(names):
         raise Unsupported(f"a step case appears twice ({sorted({n for n in names if names.count(n) > 1})}): "
                           "a feed names its source step by case")  # fmt: skip
@@ -576,10 +620,13 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
             what = "batch"
         else:
             what = case.get("kind") or ("db2" if "db2" in case else "ims" if "ims" in case else "batch")
+        if "assume" in step:
+            _check_sort_assume(job, steps, i, case)
         _check_made_up(job, step)
         intrdr.check_submits(steps, gdg.job_names(job), i, CORPUS_PREFIX)
-        if what != "batch":
-            raise Unsupported(f"step {name}: a {what} step is not modelled in a job case (batch steps only)")
+        if what != "batch" and not (what in ("ims", "db2") and own_job):
+            only = "batch steps only; an IMS or Db2 step alone, as its JCL job's own step"
+            raise Unsupported(f"step {name}: a {what} step is not modelled in a job case ({only})")
         _check_subprograms(name, case)
         for dd, feed in step.get("feeds", {}).items():
             if any(s["case"] == feed.get("step") and "assume" in s.get("idcams", {}) for s in steps[:i]):
@@ -617,6 +664,7 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         "forged_job",
         "made_up",
         "submits",
+        "assume",
     }
     if unknown:
         raise Unsupported(f"unknown step key(s) {sorted(unknown)}")
@@ -625,6 +673,27 @@ def check_job(job: dict[str, Any], cases: dict[str, dict[str, Any]]) -> None:
         for rel in spec.get("generations", []):
             if not (JOBS / rel).is_file():
                 raise Unsupported(f"GDG {base}: no generation file {rel} beside the job case")
+
+
+def _check_sort_assume(job: dict[str, Any], steps: list[dict[str, Any]], i: int, case: dict[str, Any]) -> None:
+    """A lowered DFSORT step may say `"assume": {"outrec_over_lrecl": N}` (#10497, owner 2026-12-09, PRTCATBL): its OUTREC
+    builds more bytes than the JCL's SORTOUT `LRECL=N`. IBM states no outcome for that (ICE043A reason 9 covers a
+    shorter OUTREC, register F4), so the step is run as built and reported ASSUMED, never proven. Refused: any other
+    step, an OUTREC that fits, a step that is not the last of its JCL job, a later step reading what it wrote."""
+    name, spec = steps[i]["case"], steps[i]["assume"]
+    lrecl = spec.get("outrec_over_lrecl") if isinstance(spec, dict) and set(spec) == {"outrec_over_lrecl"} else None
+    if not isinstance(lrecl, int) or isinstance(lrecl, bool) or lrecl < 1:
+        raise Unsupported(f"step {name}: assume must be {{'outrec_over_lrecl': the JCL's SORTOUT LRECL}}, not {spec!r}")
+    if "idcams" in steps[i] or case.get("program") != DFSORT_PROGRAM:
+        raise Unsupported(f"step {name}: assume outrec_over_lrecl is for a lowered DFSORT step only")
+    built = (case.get("datasets", {}).get("SORTOUT") or {}).get("reclen", 0)
+    if built <= lrecl:
+        raise Unsupported(f"step {name}: assume outrec_over_lrecl {lrecl}: the OUTREC builds {built} bytes, which fits")
+    jobs = gdg.job_names(job)
+    if jobs[i + 1 : i + 2] == jobs[i : i + 1] and i + 1 < len(steps):
+        raise Unsupported(f"step {name}: assume only on the last step of its JCL job")
+    if any(f.get("step") == name for s in steps[i + 1 :] for f in s.get("feeds", {}).values()):
+        raise Unsupported(f"step {name}: a later step reads what a step with an ASSUMED outcome left (#10497)")
 
 
 def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
@@ -649,10 +718,11 @@ def _check_idcams(step: dict[str, Any], case: dict[str, Any]) -> None:
             or "cluster" in d
             or "path" in d
             or dd in step.get("gdg_in", {})
-            or not rel.startswith(CORPUS_PREFIX)
+            or not (rel.startswith(CORPUS_PREFIX) or (JOBS / rel).is_file())
         ):
             raise Unsupported(
-                f"step {name}: inputs on an IDCAMS step: {dd} must be a sequential DD given a {CORPUS_PREFIX} file"
+                f"step {name}: inputs on an IDCAMS step: {dd} must be a sequential DD given a {CORPUS_PREFIX} file "
+                "or a file beside the job case"
             )
     for k in ("gdg_in", "gdg_out"):  # #8885: a generation is a sequential dataset, so a cluster / path DD cannot be one
         for dd in step.get(k) or {}:
@@ -810,6 +880,17 @@ def forged_stop_run(case: dict[str, Any], java: dict[str, bytes]) -> dict[str, A
             "return_code": {"ibm": "16", "java": rc}, "outputs": {}, "written": written}  # fmt: skip
 
 
+def _prepare_db2(case: dict[str, Any], corpus: Path) -> None:
+    """A Db2 step (#10497), as the step case's own proof prepares it: a database of the pool to this process, then the
+    case's tables created from its DDL. Both sides' runs reset them to the seed."""
+    if not case.get("db2"):
+        return
+    import equivalence_db2
+
+    equivalence_db2.hold_lock()
+    equivalence_db2.create(case, corpus)
+
+
 def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol_only: bool = False) -> int:
     """Prove the job. `api` is the `equivalence` module (its run_cobol, compare_run, load_case, ... -- passed in so
     the script run as __main__ and this module share one set of globals)."""
@@ -831,6 +912,16 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
     if job.get("corpus"):
         (entry,) = mc.select([job["corpus"]])
         utility_corpus = mc.require_clone(entry)
+    if source := job.get("utility_steps"):  # #10497: the JCL's leading utility steps, ahead of the case's own
+        src = utility_corpus / source[len(CORPUS_PREFIX) :]
+        if not src.is_file():
+            raise SystemExit(f"{job['name']}: no corpus JCL {source}")
+        try:
+            report["utility_steps"] = job_utility_steps(src.read_text(encoding="latin-1"), job.get("job"))
+        except Unsupported as e:
+            raise SystemExit(f"{job['name']}: not runnable faithfully: {e}") from e
+        for line in report["utility_steps"]:
+            print(f"{job['name']} utility step {line}")
     ok = True
     stop = ibm_stop(job)
     stopped_job: str | None = None  # #8885: the JCL job IBM ended; its later steps are not reached, other jobs run
@@ -878,6 +969,7 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             (entry,) = mc.select([case["corpus"]])
             corpus = mc.require_clone(entry)
             sw = work / f"step{i + 1}-{name}"
+            _prepare_db2(case, corpus)
             cobol = api.run_cobol(case, corpus, sw / "cobol")
             outputs[name] = cobol
             gdg_created: dict[
@@ -890,8 +982,9 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             if cobol_only:
                 report["steps"].append({"case": name, "ok": True, "cobol_only": True, "fed": fed})
                 continue
+            det_dir = det_port_dir(name, case, corpus, sw) if port else None
             runs = ej.run_java_environments(case, corpus, sw / "java", sw / "cobol", [ej.environment("default")],
-                                            port=port)  # fmt: skip
+                                            port=port, port_dir=det_dir)  # fmt: skip
             held_to_ibm = i == stop and "forged_job" in step
             if held_to_ibm:
                 run = forged_stop_run(case, runs["default"])
@@ -900,6 +993,7 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
             ported = java_generations(step, gdg_created, runs["default"])
             java_out = java_outputs(step, case, cobol, runs["default"], run["outputs"])
             report["steps"].append({"case": name, "program": case["program"], "fed": fed, "ok": run["ok"],
+                                    **assumed_note(name, case, step),
                                     "return_code": run["return_code"], "abend": run["abend"],
                                     "outputs": run["outputs"],
                                     **({"held_against": "IBM ICE043A, not the COBOL stand-in",
@@ -949,6 +1043,45 @@ def run_case(api: Any, job: dict[str, Any], work: Path, port: bool = True, cobol
     print(f"{job['name']}: {'proven' if report['proven'] else 'NOT proven'} over {ran} of {len(job['steps'])} steps")
     print(f"report: {work / 'report.json'}")
     return 0 if report["proven"] or cobol_only else 1
+
+
+def has_committed_port(name: str, case: dict[str, Any]) -> bool:
+    """A step case proves its Java from `tests/equivalence/<case>/port` (or the case `port_from` names)."""
+    return (JOBS.parent / case.get("port_from", name) / "port").is_dir()
+
+
+def is_det_port_case(name: str) -> bool:
+    """True when the case's evidence record says its port is the det translator's (`port.det_port`)."""
+    record = JOBS.parent / name / "evidence.json"
+    if not record.is_file():
+        return False
+    return bool(json.loads(record.read_text(encoding="utf-8")).get("port", {}).get("det_port"))
+
+
+def is_unrecorded_swept_case(name: str) -> bool:
+    """A step case with no evidence record that the det sweep still proves: a `case.json`, and no entry in the sweep's
+    baseline of ports it does not prove."""
+    case_dir = JOBS.parent / name
+    if not (case_dir / "case.json").is_file() or (case_dir / "evidence.json").is_file():
+        return False
+    baseline = JOBS.parent / "det_sweep_baseline.json"
+    return name not in json.loads(baseline.read_text(encoding="utf-8"))["det"]
+
+
+def det_port_dir(name: str, case: dict[str, Any], corpus: Path, work: Path) -> Path | None:
+    """#10497: a step case proven by the det sweep commits no port (its evidence is `det_port`); the det translator
+    writes it here instead, so the job's Java side is the same translation the sweep proves. A swept case with no
+    evidence record yet is the same (`proof_sweep.det_cases` proves every `*/case.json`). None when the case has
+    a committed port or is not a det-port case. A translation with holes is refused: a hole is Java the job would silently not run."""
+    if has_committed_port(name, case) or not (is_det_port_case(name) or is_unrecorded_swept_case(name)):
+        return None
+    import det_port
+
+    res = det_port.port_case(name, work, det_port.estate(corpus, work), corpus)
+    if res.get("translated") is False or res.get("holes") or res.get("called_holes"):
+        why = res.get("error") or f"holes {res.get('holes') or res.get('called_holes')}"
+        raise SystemExit(f"{name}: the step has no committed port and its det translation is not whole: {why}")
+    return work / name / "port"
 
 
 def java_generations(
@@ -1129,7 +1262,8 @@ def _idcams_step(step: dict[str, Any], outputs: dict[str, dict[str, bytes]], rep
                     {"dd": dd, **made, "reclen": d["reclen"], "records": count, "statement": MADE_UP_STATEMENT}
                 )
             elif dd in step.get("inputs", {}):
-                src = corpus / step["inputs"][dd][len(CORPUS_PREFIX) :]
+                rel = step["inputs"][dd]  # a shipped file, or (#10497) fixed-block bytes beside the job case
+                src = corpus / rel[len(CORPUS_PREFIX) :] if rel.startswith(CORPUS_PREFIX) else JOBS / rel
                 if not src.is_file():
                     raise Unsupported(f"input {dd}: no corpus file {step['inputs'][dd]}")
                 data, feed = src.read_bytes(), None

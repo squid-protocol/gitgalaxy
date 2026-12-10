@@ -46,6 +46,15 @@ _LOADER_CALL = (
 # bounded, so a long comment run cannot backtrack.
 _ARG_GAP = r"(?:\s{0,200}(?:/\*(?:(?!\*/)[\s\S]){0,500}\*/|//[^\n]{0,500}(?:\n|$))){0,5}"
 
+# #10124: the type arguments of a loader call (`jest.requireActual<typeof import("./m")>("./m")`): `<...>`
+# nested four deep, `typeof import("x")`, `{ a: A; b: B }` and an arrow's `=>` admitted. Every repeat is
+# bounded and its alternatives start differently, so unclosed `<` text cannot backtrack.
+_TYPE_ATOM = r"(?:[^<>()=]|=>|\((?:[^()<>=]|=>){0,200}\))"
+_TYPE_ARGS = rf"<(?:{_TYPE_ATOM}){{0,300}}>"
+for _ in range(3):
+    _TYPE_ARGS = rf"<(?:{_TYPE_ATOM}|{_TYPE_ARGS}){{0,300}}>"
+_TEST_LOADER = r"(?:jest\.(?:requireActual|requireMock)|vi\.(?:importActual|importMock|requireActual))"
+
 # #10128: `readonly (A | B)[]` is a type modifier before a parenthesized array element type, not a call of `readonly(`.
 # Only that shape (the closing `)` is followed by `[`) after a type position token is blanked: a Vue `readonly(obj)`
 # stays a call. The `of` of a `for ... of (` header is blanked as in javascript.
@@ -54,10 +63,95 @@ _READONLY_TYPE = re.compile(
 )
 
 
+# #10128 (C3): `new` makes what follows a constructor, so two spellings the call pattern cannot read are
+# rewritten to the plain `new Name(`: a type-argument list holding quotes or `|` (`new Promise<X['k']>(`,
+# `new Map<string, A | B>()`; a comparison needs no `new`), and a parenthesised cast (`new (NodeLinks as any)()`,
+# `new (<any>X)()`, `new (X!)()`). A paren holding a call (`new (getCls())()`) is a dynamic target and stays.
+_NAME_CHARS = rf"[{ID_START}$][{ID_CONTINUE}$]{{0,100}}"
+_NAME_PATH = rf"{_NAME_CHARS}(?:\.{_NAME_CHARS}){{0,6}}"
+_NEW_TARGET = re.compile(rf"\bnew[ \t\n]+(?:({_NAME_PATH})[ \t\n]*(<)|(\())")
+_CAST_INNER = re.compile(
+    rf"\A[ \t\n]*(?:<[^<>()]{{0,100}}>[ \t\n]*)?({_NAME_PATH})(?:!|[ \t\n]+(?:as|satisfies)[ \t\n][^()]{{0,200}})?[ \t\n]*\Z"
+)
+_NEW_SCAN_LIMIT = 300
+
+
+def _blank_span(text: str, start: int, end: int) -> str:
+    """`text` with [start, end) replaced by blanks, newlines and length kept."""
+    return text[:start] + "".join(c if c == "\n" else " " for c in text[start:end]) + text[end:]
+
+
+def _close_of_type_args(text: str, open_at: int) -> int:
+    """Index of the `>` closing the `<` at `open_at` (strings skipped, `=>` is no closer), or -1 within the limit."""
+    depth = 0
+    i = open_at
+    stop = min(len(text), open_at + _NEW_SCAN_LIMIT)
+    while i < stop:
+        c = text[i]
+        if c in "\"'`":
+            j = text.find(c, i + 1, stop)
+            if j < 0:
+                return -1
+            i = j
+        elif c == "<":
+            depth += 1
+        elif c == ">" and text[i - 1] != "=":
+            depth -= 1
+            if depth == 0:
+                return i
+        elif c in ";{}" or (c == "\n" and text[i + 1 : i + 2] == "\n"):
+            return -1
+        i += 1
+    return -1
+
+
+def _new_constructor_spellings(text: str) -> str:
+    """Rewrite `new X<...>(` and `new (X as T)(` so the call pattern reads `new X(`, keeping every length."""
+    if "new" not in text:
+        return text
+    pos = 0
+    while True:
+        m = _NEW_TARGET.search(text, pos)
+        if m is None:
+            return text
+        pos = m.end()
+        if m.group(2):  # `new Name<...>(`
+            close = _close_of_type_args(text, m.start(2))
+            if close < 0 or not text[close + 1 : close + 1 + _NEW_SCAN_LIMIT].lstrip().startswith("("):
+                continue
+            text = _blank_span(text, m.start(2), close + 1)
+            pos = close + 1
+            continue
+        depth = 0  # `new (` ... `)`
+        end = -1
+        for i in range(m.start(3), min(len(text), m.start(3) + _NEW_SCAN_LIMIT)):
+            c = text[i]
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+                if depth == 0:
+                    end = i
+                    break
+        if end < 0 or not text[end + 1 : end + 1 + _NEW_SCAN_LIMIT].lstrip().startswith("("):
+            continue
+        inner = _CAST_INNER.match(text[m.start(3) + 1 : end])
+        if inner is None:
+            continue
+        keep_from = m.start(3) + 1 + inner.start(1)
+        keep_to = m.start(3) + 1 + inner.end(1)
+        text = _blank_span(_blank_span(text, m.start(3), keep_from), keep_to, end + 1)
+        pos = end + 1
+
+
 def _ts_calls_out_pre_shield(text: str) -> str:
-    """`_calls_out_pre_shield`: blank a type-position `readonly` and a for-of `of`, keeping every length."""
+    """`_calls_out_pre_shield`: blank a type-position `readonly` and a for-of `of`, keeping every length.
+
+    Also reads a `new` constructor written with a quoted / union type-argument list or a cast (#10128, C3).
+    """
     text = _js_calls_out_pre_shield(text)
-    return _READONLY_TYPE.sub(lambda m: m.group(1) + " " * 8, text)
+    text = _READONLY_TYPE.sub(lambda m: m.group(1) + " " * 8, text)
+    return _new_constructor_spellings(text)
 
 
 DEFINITION: dict[str, Any] = {
@@ -101,6 +195,7 @@ DEFINITION: dict[str, Any] = {
     # mini.ts fixture). network_risk_sensor.py resolves one only when its path, less
     # an `@/` / `~/` / `#` alias prefix, is the tail of a real file path.
     "bare_import_names_package": True,
+    "import_strip_quotes": True,  # #10124: `importScripts("a", "b")` captures the quoted argument list
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).
     "calls_out_receiver_types": True,
@@ -383,19 +478,30 @@ DEFINITION: dict[str, Any] = {
             # member-signature return type. The type keywords (`void`,
             # `string`, ...) stay excluded: they are never valid bare arrow
             # bodies in JS/TS in either context.
-            r"(?=[ \t\n]*=[ \t\n]*(?:async\s*)?(?:<(?:[^<>]|<[^<>]*>)*>\s*)?(?:function(?:\s*\*)?\b|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)(?:[^=;{()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*=>[ \t\n]*(?:[{<]|\(|!|$|["
+            # #10128: in the `IDENT = arrow` shape a body may also open with `[` (`(e) => [e]`) or a backtick
+            # (`(e) => \`${f(e)}\``): a value, never a type (a type alias is not matched here). The `:` branch
+            # below keeps them out: `c: (x: T) => [A, B]` is a member signature's tuple return type.
+            r"(?=[ \t\n]*=[ \t\n]*(?:async\s*)?(?:<(?:[^<>]|<[^<>]*>)*>\s*)?(?:function(?:\s*\*)?\b|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)(?:[^=;{()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*=>[ \t\n]*(?:[{<\[`]|\(|!|$|["
             + ID_START
             + r"$]["
             + ID_CONTINUE
-            + r"$]*(?=[ \t\n]*\()|(?!(?:void|string|number|boolean|any|unknown|never|object|symbol|bigint)\b)[a-z_][\w$]*)|["
+            + r"$]*(?:\.["
             + ID_START
             + r"$]["
             + ID_CONTINUE
-            + r"$]*[ \t\n]*=>[ \t\n]*(?:[{<]|\(|!|$|["
+            + r"$]*){0,8}(?=[ \t\n]*\()|(?!(?:void|string|number|boolean|any|unknown|never|object|symbol|bigint)\b)[a-z_][\w$]*)|["
             + ID_START
             + r"$]["
             + ID_CONTINUE
-            + r"$]*(?=[ \t\n]*\()|(?!(?:void|string|number|boolean|any|unknown|never|object|symbol|bigint)\b)[a-z_][\w$]*)))|"
+            + r"$]*[ \t\n]*=>[ \t\n]*(?:[{<\[`]|\(|!|$|["
+            + ID_START
+            + r"$]["
+            + ID_CONTINUE
+            + r"$]*(?:\.["
+            + ID_START
+            + r"$]["
+            + ID_CONTINUE
+            + r"$]*){0,8}(?=[ \t\n]*\()|(?!(?:void|string|number|boolean|any|unknown|never|object|symbol|bigint)\b)[a-z_][\w$]*)))|"
             r"(?:^[ \t]*|(?<=[,{])[ \t\n]*)(\[[^\]]+\]|[#]?["
             + ID_START
             + r"$]["
@@ -404,7 +510,11 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"$]["
             + ID_CONTINUE
-            + r"$]*(?=[ \t\n]*\()|(?!(?:void|string|number|boolean|any|unknown|never|object|symbol|bigint|undefined|null|readonly|keyof|unique)\b)[a-z_][\w$]*)|["
+            + r"$]*(?:\.["
+            + ID_START
+            + r"$]["
+            + ID_CONTINUE
+            + r"$]*){0,8}(?=[ \t\n]*\()|(?!(?:void|string|number|boolean|any|unknown|never|object|symbol|bigint|undefined|null|readonly|keyof|unique)\b)[a-z_][\w$]*)|["
             + ID_START
             + r"$]["
             + ID_CONTINUE
@@ -412,7 +522,11 @@ DEFINITION: dict[str, Any] = {
             + ID_START
             + r"$]["
             + ID_CONTINUE
-            + r"$]*(?=[ \t\n]*\()|(?!(?:void|string|number|boolean|any|unknown|never|object|symbol|bigint|undefined|null|readonly|keyof|unique)\b)[a-z_][\w$]*)))|"
+            + r"$]*(?:\.["
+            + ID_START
+            + r"$]["
+            + ID_CONTINUE
+            + r"$]*){0,8}(?=[ \t\n]*\()|(?!(?:void|string|number|boolean|any|unknown|never|object|symbol|bigint|undefined|null|readonly|keyof|unique)\b)[a-z_][\w$]*)))|"
             # #1221: the trailing lookahead used to be just
             # `(?=[ \t\n]{0,50}(?:<...>)?[ \t\n]{0,50}\()` -- proof a
             # `(` follows, nothing more -- so any bare call statement
@@ -899,6 +1013,9 @@ DEFINITION: dict[str, Any] = {
             r"|\b" + _LOADER_CALL + r"[ \t\n]*\(" + _ARG_GAP + r"[ \t\n]*['\"]([^'\"]+)['\"]"
             r"|(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
             r"|\b" + _LOADER_CALL + r"[ \t\n]{0,200}\(" + _ARG_GAP + r"[ \t\n]{0,200}`([^`$\s]+)`[ \t\n]{0,200}[,)]"
+            # #10124: the test framework's loaders read a file at run time: `jest.requireActual('./m')`,
+            # `jest.requireMock`, `vi.importActual`, `vi.importMock`, `vi.requireActual`. (`jest.mock` only names one.)
+            r"|(?<![\w$#.])" + _TEST_LOADER + r"[ \t\n]{0,200}\(" + _ARG_GAP + r"[ \t\n]{0,200}['\"]([^'\"]+)['\"]"
             # #10124: a worker is a file load with no import keyword: `new Worker(new URL('./w.js', import.meta.url))`
             # (and SharedWorker), and `importScripts('./w.js')` inside one. A bare specifier is read as written.
             r"|\bnew[ \t\n]+(?:Shared)?Worker[ \t\n]*\([ \t\n]*new[ \t\n]+URL[ \t\n]*\("
@@ -906,7 +1023,20 @@ DEFINITION: dict[str, Any] = {
             + r"[ \t\n]*['\"]([^'\"]+)['\"][ \t\n]*,[ \t\n]*import\.meta\.url"
             r"|(?<![\w$#.])(?:(?:self|globalThis)\.)?importScripts[ \t\n]*\("
             + _ARG_GAP
-            + r"[ \t\n]*['\"]([^'\"]+)['\"]",
+            + r"[ \t\n]*((?:'[^'\n]{1,500}'|\"[^\"\n]{1,500}\")(?:[ \t\n]{0,50},[ \t\n]{0,50}(?:'[^'\n]{1,500}'|\"[^\"\n]{1,500}\")){0,50})"
+            # #10124: `createRequire(import.meta.url)('./x')`, the immediate call, is a require load.
+            r"|(?<![\w$#.])createRequire[ \t\n]*\((?:[^()\n]|\([^()\n]{0,200}\)){0,300}\)[ \t\n]*\("
+            + _ARG_GAP
+            + r"[ \t\n]*['\"]([^'\"]+)['\"]"
+            # #10124: the same loaders and `require` with type arguments. The specifier is read in a lookahead,
+            # so an `import("./t")` inside the type arguments is still found.
+            r"|(?<![\w$#.])(?:require|"
+            + _TEST_LOADER
+            + r")(?="
+            + _TYPE_ARGS
+            + r"[ \t\n]{0,50}\("
+            + _ARG_GAP
+            + r"[ \t\n]{0,200}['\"]([^'\"\n]{1,500})['\"])",
             re.M,
         ),
         "_named_token_capture": re.compile(

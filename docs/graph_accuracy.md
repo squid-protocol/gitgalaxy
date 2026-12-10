@@ -832,6 +832,9 @@ Two skills turn these into a routine. `callgraph-language-onboarding` is the che
 adding a language's reference, and `callgraph-miss-sweep` is the fix loop: triage, then the
 known-pattern table, then source verification, then the fix, then the net-change rule. The
 Haiku `callgraph-triage-scout` agent does their mechanical runs.
+The graph-shape catalog's `gap` cases have their own loop, `graph-shape-gaps`: one issue per
+mechanism, sized by how often the corpus pool writes the shape, fixed across the languages that
+share the code path, and each fix adds cases for the most frequent untested shapes it covers.
 
 A fresh Claude Code on the web session installs all of this at CI's pins through
 `.claude/hooks/session-start.sh`. That covers pyan3, typescript 6.0.2, the test and lint

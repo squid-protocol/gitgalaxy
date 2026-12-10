@@ -750,7 +750,7 @@ class BatchForge:
         kinds = {d.get("dd"): d.get("kind") for d in st.dds if d.get("kind") in ("DUMMY", "SYSOUT")}
         for dd in (repro.infile, repro.outfile):
             if kinds.get(dd) == "SYSOUT":
-                return f"names the SYSOUT DD {dd} in its REPRO (the spool is not modelled)"
+                return f"names the SYSOUT DD {dd} in its REPRO (a spool file's record format and length come from JES, which is not modelled)"
         if kinds.get(repro.infile) == "DUMMY":
             return f"reads the DUMMY DD {repro.infile} in its REPRO: zero records, whose condition code is not modelled"
         if kinds.get(repro.outfile) == "DUMMY" and repro.infile in have:

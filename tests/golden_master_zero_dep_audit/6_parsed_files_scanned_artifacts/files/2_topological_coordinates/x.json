@@ -2178,7 +2178,7 @@
       "haskell/xmonad_core/tests_Properties_Stack.hs": -9394.79
     },
     "hcl": {
-      "hcl/SOURCES.md": -9321.47
+      "hcl/SOURCES.md": -9321.46
     },
     "hcl/terraform_aws_vpc": {
       "hcl/terraform_aws_vpc/examples_block-public-access_main.tf": -4899.6,
@@ -2321,8 +2321,8 @@
       "html/polyglot_odoo/database_manager.qweb.html": 12189.4
     },
     "html/polyglot_vscode": {
-      "html/polyglot_vscode/LICENSE.txt": -9562.37,
-      "html/polyglot_vscode/vscode_builtin.html": -9706.84
+      "html/polyglot_vscode/LICENSE.txt": -9562.36,
+      "html/polyglot_vscode/vscode_builtin.html": -9706.83
     },
     "html/revealjs_decks": {
       "html/revealjs_decks/500-slides.html": -5239.15,
@@ -2410,7 +2410,7 @@
       "javascript/react/ReactFiberBeginWork.js": -10513.27,
       "javascript/react/ReactFiberWorkLoop.js": -10872.21,
       "javascript/react/ReactFlightServer.js": -10542.26,
-      "javascript/react/ReactSymbols.js": -10076.13,
+      "javascript/react/ReactSymbols.js": -10076.15,
       "javascript/react/build.js": -10246.78
     },
     "javascript/react_error_codes": {
@@ -3336,7 +3336,7 @@
       "plaintext/ansible/requirements.txt": 13348.35
     },
     "plaintext/cpython/Lib/test/tokenizedata": {
-      "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": -11677.28
+      "plaintext/cpython/Lib/test/tokenizedata/tokenize_tests-utf8-coding-cookie-and-no-utf8-bom-sig.txt": -11678.93
     },
     "plaintext/cpython/Tools/unittestgui": {
       "plaintext/cpython/Tools/unittestgui/README.txt": -3339.88
@@ -4851,13 +4851,13 @@
       "typescript/excalibur_math/math_ray.ts": -5358.01
     },
     "typescript/excalidraw_text_wrapping": {
-      "typescript/excalidraw_text_wrapping/textWrapping.ts": -11175.22
+      "typescript/excalidraw_text_wrapping/textWrapping.ts": -11175.72
     },
     "typescript/fp-ts": {
-      "typescript/fp-ts/Either.ts": -9055.36,
+      "typescript/fp-ts/Either.ts": -9054.58,
       "typescript/fp-ts/HKT.ts": -8497.44,
       "typescript/fp-ts/TaskEither.ts": -8777.14,
-      "typescript/fp-ts/package.json": -9288.38,
+      "typescript/fp-ts/package.json": -9288.37,
       "typescript/fp-ts/pipeable.ts": -8785.11
     },
     "typescript/nx_util_ai": {
@@ -4933,8 +4933,8 @@
       "xml/odoo/views/views.xml": -12301.22
     },
     "xml/powertoys": {
-      "xml/powertoys/App.xaml.cs": -9079.99,
-      "xml/powertoys/MainWindow.xaml.cs": -8865.76
+      "xml/powertoys/App.xaml.cs": -9079.97,
+      "xml/powertoys/MainWindow.xaml.cs": -8865.75
     },
     "xml/springboot": {
       "xml/springboot/LICENSE.txt": 7879.0

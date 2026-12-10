@@ -23,7 +23,7 @@ kind = "import"
 title = "static import of a member"
 shape = "import:import+static"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["app.groovy -> a/b/D.groovy"]
 observed = []
 [case.files]
@@ -350,7 +350,7 @@ kind = "call"
 title = "call a script function from the script body"
 shape = "call:name"
 status = "gap"
-issue = 10127
+issue = 10708
 expect = ["app.groovy:<module> -> app.groovy:helper"]
 observed = []
 [case.files]

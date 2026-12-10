@@ -130,10 +130,14 @@ _ALIAS = _config(baseUrl=".", paths={"@lib/*": ["src/lib/*"]})
         ({"paths": {"@lib/*": ["../outside/*"]}}, "@lib/helpers", None),
         ({"baseUrl": "src"}, "react", None),
         ({"strict": True}, "@lib/helpers", None),
+        # #10128: a dotted leaf (`layout.config`) is a name, not an extension
+        ({"paths": {"@/*": ["./*"]}}, "@/app/layout.config", "app/layout.config.ts"),
+        ({"paths": {"@/*": ["./*"]}}, "@/app/layout.config.ts", "app/layout.config.ts"),
+        ({"paths": {"@/*": ["./*"]}}, "@/app/layout.config.json", None),
     ],
 )
 def test_tsconfig_mappings(tmp_path, options, spec, want):
-    files = "src/lib/helpers.ts src/lib/index.ts"
+    files = "src/lib/helpers.ts src/lib/index.ts app/layout.config.ts"
     _check(tmp_path, files, "app/main.ts", spec, want, {"tsconfig.json": _config(**options)})
 
 

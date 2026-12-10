@@ -189,7 +189,8 @@ DEFINITION: dict[str, Any] = {
         ),
         "_calls_out_rewrite": _rewrite_objc_literal_receivers,  # #10128: `[@{...} sel]`
         "_calls_out_masked_blocks": _NON_CALL_WORDS,  # #10128: block types, later selector keywords, annotations
-        "_calls_out_ignore": frozenset({"throw"}),  # #3645: `throw` is a keyword here; #10128: `[X self]` is a send
+        # #3645: `throw` is a keyword here; #10128: inline assembly calls nothing, and `[X self]` is a send
+        "_calls_out_ignore": frozenset({"throw", "asm", "__asm__", "__asm", "_asm", "volatile", "__volatile__"}),
         # --- PHASE 1: LOGIC TOPOLOGY & STRUCTURE ---
         # 1. branch: Decisions that split flow. Includes Obj-C specific @try/@catch blocks.
         # BUG FIX: @try/@catch/@finally were inside the shared \b(...)\b

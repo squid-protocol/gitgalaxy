@@ -5,8 +5,8 @@
   ],
   "value": {
     "avg_cognitive_load": 19.196,
-    "avg_documentation": 52.592,
+    "avg_documentation": 52.591,
     "avg_safety_score": 36.212,
-    "avg_tech_debt": 23.01
+    "avg_tech_debt": 22.874
   }
 }

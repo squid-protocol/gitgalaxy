@@ -54,7 +54,9 @@ def test_rewrite_keeps_the_line_count() -> None:
 
 
 def test_crystal_reads_the_shared_pattern_unchanged() -> None:
-    assert "_calls_out_rewrite" not in CRYSTAL["rules"]
+    # #10123: Crystal's own rewrite only blanks a generic receiver's type arguments; it is not Ruby's writer rewrite
+    assert CRYSTAL["rules"].get("_calls_out_rewrite") is not ruby_open_writers
+    assert CRYSTAL["rules"]["_calls_out_rewrite"]("  g.title = 1\n") == "  g.title = 1\n"
     assert [m.group(1) for m in CALLS_OUT_RUBY.finditer("  g.title=1\n")] == ["title"]
 
 

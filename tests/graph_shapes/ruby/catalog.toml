@@ -1029,6 +1029,39 @@ expect = ["app.rb:main -> helpers.rb:wrap"]
 "helpers.rb" = "def wrap\n  yield\nend\n"
 
 [[case]]
+id = "CALL-RB-190"
+kind = "call"
+title = "brace block on a command's argument"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  puts wrap { 1 }\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-191"
+kind = "call"
+title = "brace block on a later argument, after a comma"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  puts xs, wrap { 1 }\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-192"
+kind = "call"
+title = "decoy: a paren-less lambda's parameter before its body"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.map(&-> a, wrap { a })\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
 id = "CALL-RB-061"
 kind = "call"
 title = "command call on an indexed value inside a block"
@@ -2539,3 +2572,158 @@ expect = []
 [case.files]
 "lib/app.rb" = "def main\n  Net::HTTP.new\nend\n"
 "lib/other.rb" = "class Other\n  def self.new(x)\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-166"
+kind = "call"
+title = "method mixed in by an include inside a body-level if"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  if RUBY_VERSION > \"3\"\n    include Helpers\n  end\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-167"
+kind = "call"
+title = "decoy: a mixed-in module's def self. method is not an instance method of the includer"
+decoy = "name"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  include Helpers\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def self.run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-168"
+kind = "call"
+title = "a prepended module's method answers before the class's own"
+shape = "call:name+parenthesized"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:run"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\nclass App\n  prepend Helpers\n\n  def run\n    2\n  end\n\n  def main\n    run()\n  end\nend\n"
+"helpers.rb" = "module Helpers\n  def run\n    1\n  end\nend\n"
+
+[[case]]
+id = "CALL-RB-169"
+kind = "call"
+title = "bare name taking a block after a block's closing |x|"
+shape = "call:name+block+in-block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.each do |x| wrap do\n    x\n  end\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-170"
+kind = "call"
+title = "bare name taking a block after `(`"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.map(wrap do\n    1\n  end)\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-171"
+kind = "call"
+title = "bare name taking a block after `&&`"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs && wrap do\n    1\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-172"
+kind = "call"
+title = "bare name taking a block after `then`"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  if xs then wrap do\n    1\n  end\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-173"
+kind = "call"
+title = "bare name taking a block after another `do` on the same line"
+shape = "call:name+block+in-block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  1.times do wrap do\n    1\n  end\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-174"
+kind = "call"
+title = "decoy: a loop header's own `do` after `&&` is not a block call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  while xs && wrap do\n    xs = nil\n  end\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "IMP-RB-063"
+kind = "import"
+title = "File.join with two literal segments"
+shape = "import:require+computed"
+status = "supported"
+expect = ["lib/app.rb -> lib/sub/helpers.rb"]
+[case.files]
+"lib/app.rb" = "require File.join(__dir__, \"sub\", \"helpers\")\n"
+"lib/sub/helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-064"
+kind = "import"
+title = "File.join climbing with a .. segment"
+shape = "import:require+computed"
+status = "supported"
+expect = ["lib/app.rb -> util/helpers.rb"]
+[case.files]
+"lib/app.rb" = "require File.join(File.dirname(__FILE__), \"..\", \"util\", \"helpers\")\n"
+"util/helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-065"
+kind = "import"
+title = "paren-less File.join with several segments"
+shape = "import:require+computed"
+status = "supported"
+expect = ["lib/app.rb -> lib/sub/helpers.rb"]
+[case.files]
+"lib/app.rb" = "require File.join __dir__, \"sub\", \"helpers\"\n"
+"lib/sub/helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-066"
+kind = "import"
+title = "File.expand_path around File.join"
+shape = "import:require+computed"
+status = "supported"
+expect = ["lib/app.rb -> util/helpers.rb"]
+[case.files]
+"lib/app.rb" = "require File.expand_path(File.join(__dir__, \"..\", \"util\", \"helpers\"))\n"
+"util/helpers.rb" = "def run\n  1\nend\n"
+
+[[case]]
+id = "IMP-RB-067"
+kind = "import"
+title = "File.join segments followed by a concatenation"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"lib/app.rb" = "require File.join(__dir__, \"sub\", \"helpers\") + suffix\n"
+"lib/sub/helpers.rb" = "def run\n  1\nend\n"

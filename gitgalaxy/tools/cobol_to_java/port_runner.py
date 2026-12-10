@@ -18,7 +18,7 @@
 #   openai     any OpenAI-compatible chat endpoint (vLLM, Ollama, Azure, a gateway): --base-url, --model,
 #              --api-key-env (the NAME of the variable holding the key; the key is never stored,
 #              goes only over https -- or plain http to localhost -- and never follows a redirect)
-#   anthropic  the Anthropic Messages API: --model, --api-key-env
+#   anthropic  the Anthropic Messages API: --model, --api-key-env; --stream (automatic for a long --max-tokens)
 #   command    any CLI that reads the prompt file and prints the answer: --command, with {prompt_file}
 #              and {prompt_dir} placeholders (an in-house model, `agy -p`, `ollama run` ...)
 #   det        no model: the deterministic translator (cobol_to_java/det) writes the port from the COBOL
@@ -129,6 +129,35 @@ def build_prompt(project: Path, ticket: dict[str, Any]) -> tuple[str, str]:
     return system, "\n".join(parts) + "\n"
 
 
+def build_bare_prompt(project: Path, ticket: dict[str, Any], source_root: Path | None = None) -> tuple[str, str]:
+    """(system, user) for the model-only comparison leg (#10581): what a team with only an LLM would send.
+
+    The COBOL source and copybooks (raw from --source-root when given, else the ticket's listings), the generated
+    service to fill and the classes it imports -- the API surface the port must compile against, or the harness
+    cannot run it at all. Left out on purpose: the porting rules, the engine's verified facts, the worklist and
+    the extra runtime helpers. That difference IS the scaffold this leg measures the model without."""
+    tg, prog = ticket["target"], ticket["program"]
+    jobs = project / "ai_agent_jobs"
+    system = "\n".join([
+        "You port one COBOL program to Java. Fill in the given Java class so that it behaves exactly like the",
+        "COBOL program: same outputs for the same inputs. Use the other given classes as they are.",
+        "",
+        "Answer with exactly one ```java fenced block holding the complete file.",
+    ])  # fmt: skip
+    parts = [f"# Port {prog['key']} ({prog['language']}, {prog['file']})", "",
+             f"## The Java class to fill: {tg['file']}", "```java", _read(project / tg["file"]), "```"]  # fmt: skip
+    for f in [g["file"] for g in ticket["generated"]["imports"]]:
+        parts += ["", f"## Java class it may use: {f}", "```java", _read(project / f), "```"]
+    for s in [ticket["source"]["program"], *ticket["source"]["copybooks"]]:
+        raw = source_root / s["file"] if source_root else None
+        if raw is not None and raw.is_file():
+            text = _read(raw)
+        else:
+            text = _read(jobs / s["listing"]) if s.get("listing") else "(source not available)"
+        parts += ["", f"## COBOL source: {s['file']}", "```", text, "```"]
+    return system, "\n".join(parts) + "\n"
+
+
 def feedback(project: Path, key: str) -> tuple[int | None, str]:
     """(attempt, prompt section) for `run --feedback`: the latest attempt whose proof failed, with what the proof
     found -- its report.json's `feedback` (the harness's first divergences), else the tail of its proof log -- and
@@ -199,6 +228,59 @@ def _post(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: i
         return json.loads(resp.read().decode())
 
 
+def _post_stream(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: int) -> dict[str, Any]:
+    """POST with `stream: true` and fold the Server-Sent Events into the one message a plain call returns
+    (content, stop_reason, usage). A long answer (the 64000-token model legs, #10651) needs it: the API
+    refuses a non-streaming request that may run past ten minutes. `timeout` bounds each read, not the whole
+    answer; an `error` event or a stream that ends before `message_stop` raises, never a short answer."""
+    headers = {"Content-Type": "application/json", "Accept": "text/event-stream", **headers}
+    req = urllib.request.Request(  # noqa: S310
+        check_url(url), data=json.dumps({**payload, "stream": True}).encode(), headers=headers
+    )
+    opener = urllib.request.build_opener(_NoRedirect)
+    text: list[str] = []
+    usage: dict[str, Any] = {}
+    stop_reason: str | None = None
+    done = False
+    # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+    with opener.open(req, timeout=timeout) as resp:
+        for raw in resp:
+            line = raw.decode("utf-8", "replace").strip()
+            if not line.startswith("data:"):
+                continue
+            try:
+                ev = json.loads(line[5:].strip())
+            except ValueError:
+                continue
+            kind = ev.get("type")
+            if kind == "message_start":
+                usage.update((ev.get("message") or {}).get("usage") or {})
+            elif kind == "content_block_delta":
+                delta = ev.get("delta") or {}
+                if delta.get("type") == "text_delta":
+                    text.append(delta.get("text", ""))
+            elif kind == "message_delta":
+                stop_reason = (ev.get("delta") or {}).get("stop_reason") or stop_reason
+                usage.update(ev.get("usage") or {})
+            elif kind == "message_stop":
+                done = True
+            elif kind == "error":
+                raise SystemExit(f"the backend stream failed: {json.dumps(ev.get('error'))[:500]}")
+    if not done:
+        raise SystemExit("the backend stream ended before message_stop (a cut connection, not a finished answer)")
+    return {"content": [{"type": "text", "text": "".join(text)}], "stop_reason": stop_reason, "usage": usage}
+
+
+DEFAULT_MAX_TOKENS = 64000  # #10581: two rehearsal answers were cut off at the old 32000; the longer answer streams
+STREAM_ABOVE_TOKENS = 21333  # the API's non-streaming limit: a request that may take over ten minutes must stream
+
+
+def streams(opts: argparse.Namespace) -> bool:
+    """--stream / --no-stream, else automatic: stream when max_tokens could run past the non-streaming limit."""
+    explicit = getattr(opts, "stream", None)
+    return explicit if explicit is not None else opts.max_tokens > STREAM_ABOVE_TOKENS
+
+
 def _key(env: str | None) -> str:
     if not env:
         return ""
@@ -208,8 +290,14 @@ def _key(env: str | None) -> str:
     return value
 
 
+# What the last `ask` learned besides the text (#10581): the provider's stop reason and token usage, logged with
+# the attempt so a cut-off answer is told from a finished one and a run's spend is exact, not estimated.
+LAST_CALL: dict[str, Any] = {}
+
+
 def ask(backend: str, system: str, user: str, opts: argparse.Namespace, work: Path) -> str:
     """The backend's answer text."""
+    LAST_CALL.clear()
     if backend == "openai":
         key = _key(opts.api_key_env)
         body = {"model": opts.model, "temperature": 0,
@@ -222,9 +310,10 @@ def ask(backend: str, system: str, user: str, opts: argparse.Namespace, work: Pa
     if backend == "anthropic":
         body = {"model": opts.model, "max_tokens": opts.max_tokens, "system": system,
                 "messages": [{"role": "user", "content": user}]}  # fmt: skip
-        out = _post((opts.base_url or "https://api.anthropic.com").rstrip("/") + "/v1/messages", body,
+        out = (_post_stream if streams(opts) else _post)((opts.base_url or "https://api.anthropic.com").rstrip("/") + "/v1/messages", body,
                     {"x-api-key": _key(opts.api_key_env or "ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01"},
                     opts.timeout)  # fmt: skip
+        LAST_CALL.update({"stop_reason": out.get("stop_reason"), "usage": out.get("usage")})
         return "".join(b.get("text", "") for b in out.get("content", []))
     if backend == "command":
         prompt = work / "prompt.md"
@@ -395,7 +484,12 @@ def cmd_run(opts: argparse.Namespace) -> int:
         return 0
     work = project / PORTS / opts.ticket / "attempts" / f"{attempt:03d}_work"
     work.mkdir(parents=True, exist_ok=True)
-    system, user = build_prompt(project, ticket)
+    prompt_kind = getattr(opts, "prompt", "scaffold")
+    if prompt_kind == "bare":
+        src = opts.source_root.resolve() if opts.source_root else None
+        system, user = build_bare_prompt(project, ticket, src)
+    else:
+        system, user = build_prompt(project, ticket)
     fed_from = None
     if opts.feedback:
         fed_from, section = feedback(project, opts.ticket)
@@ -438,18 +532,21 @@ def cmd_run(opts: argparse.Namespace) -> int:
         print(f"{opts.ticket}: the backend failed with an error: {e}")
         return 1
     (work / "answer.md").write_text(answer, encoding="utf-8")
+    call = {k: v for k, v in LAST_CALL.items() if v is not None}
+    if prompt_kind != "scaffold":
+        call["prompt"] = prompt_kind
     java, notes = extract_java(answer)
     model = opts.model or (shlex.split(opts.command)[0] if opts.command else None)
     if java is None:
         log_event(project, {"event": "no-port", "ticket": opts.ticket, "attempt": attempt, "backend": opts.backend,
-                            "model": model, "started": started})  # fmt: skip
+                            "model": model, "started": started, **call})  # fmt: skip
         print(f"{opts.ticket}: the backend returned no Java (see {work / 'answer.md'})")
         return 1
     dest = _store(project, ticket, java, attempt)
     log_event(project, {"event": "proposed", "ticket": opts.ticket, "attempt": attempt, "backend": opts.backend,
                         "model": model, "started": started, "port": dest.relative_to(project).as_posix(), "notes": notes,
                         "ticket_sha256": ticket_hash(project, opts.ticket), "prompt_tokens": prompt_tokens,
-                        "feedback_from": fed_from})  # fmt: skip
+                        "feedback_from": fed_from, **call})  # fmt: skip
     print(f"{opts.ticket}: proposed port {dest.relative_to(project)} (attempt {attempt}); prove it, then review it")
     return 0
 
@@ -754,8 +851,15 @@ def main(argv: list[str] | None = None) -> int:
         x.add_argument("--api-key-env", help="the NAME of the environment variable holding the key")
         x.add_argument("--command", help="command backend: argv with {prompt_file} / {prompt_dir}")
         x.add_argument("--timeout", type=int, default=3600)
-        x.add_argument("--max-tokens", type=int, default=32000)
-    r.add_argument("--source-root", type=Path, help="det: the COBOL estate the project was generated from")
+        x.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS)
+        x.add_argument("--stream", action=argparse.BooleanOptionalAction, default=None,
+                       help="anthropic: stream the answer (default: when --max-tokens exceeds the API's "
+                            "non-streaming limit; the 64000-token trial legs always do, #10651)")  # fmt: skip
+    r.add_argument("--source-root", type=Path,
+                   help="det: the COBOL estate the project was generated from; --prompt bare: where the raw source is read")  # fmt: skip
+    r.add_argument("--prompt", choices=("scaffold", "bare"), default="scaffold",
+                   help="model backends: the full ticket (scaffold), or only the source and the classes the port "
+                        "compiles against (bare: the model-only comparison leg, #10581)")  # fmt: skip
     p.add_argument(
         "--source-root", type=Path, help="prove: optional COBOL estate root to record structural fidelity stamp"
     )

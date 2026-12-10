@@ -1,21 +1,27 @@
 """#4713 & #4716: Rule-usage evidence and exit-route simplification report for cobolrt.
 
-Joins a RuleTelemetry snapshot ({rule_id: count}) with docs/language_status/cobolrt_rules.json to produce:
+Joins a RuleTelemetry snapshot ({rule_id: count}) with docs/language_status/cobolrt_rules.json
+(and optionally a translated Java service file) to produce:
 1. #4713 Evidence summary: exercised rules, status breakdown (MATCHED/DIFFERS/ASSUMED/REFUSED), and calibration.
-2. #4716 Exit-route report: COBOL quirk rules that never fired (0 hits) -> safe plain-Java simplification candidates,
-   vs quirk rules that did fire (> 0 hits) -> keep cobolrt semantics.
+2. #4716 Exit-route report:
+   - Quirk-level summary: COBOL quirk rules that never fired (0 hits) -> safe plain-Java simplification candidates,
+     vs quirk rules that did fire (> 0 hits) -> keep cobolrt semantics.
+   - Per-program call-site suggestions (when --source is given): exact file:line locations, enclosing method,
+     plain-Java replacement, telemetry evidence, and a guard test to keep.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
 
 REPO = Path(__file__).resolve().parents[2]
 RULES_PATH = REPO / "docs" / "language_status" / "cobolrt_rules.json"
+REPORT_FORMAT = "cobolrt-exit-route/1"
 
 QUIRK_SIMPLIFICATIONS: dict[str, dict[str, str]] = {
     "RT-NUM-TRUNC-BINARY": {
@@ -50,14 +56,199 @@ QUIRK_SIMPLIFICATIONS: dict[str, dict[str, str]] = {
         "simplification": "Drop Cobol.align intermediate truncation and use standard BigDecimal expression evaluation.",
         "guard": "Verify intermediate scales do not rely on OS/VS alignment truncation.",
     },
+    "RT-CBL-COMPARE-FIGURATIVE": {
+        "simplification": "Replace Cobol.compare / Cobol.compareFigurative with plain Java String.equals / String.compareTo.",
+        "guard": "Add a unit test asserting compared alphanumeric fields contain no LOW-VALUES (0x00) or HIGH-VALUES (0xFF).",
+    },
 }
+
+_METHOD_DECL_RE = re.compile(
+    r"^\s*(?:public|private|protected)\s+(?:static\s+)?(?:final\s+)?[\w<>\[\], ?]+\s+([A-Za-z_]\w*)\s*\("
+)
+
+_CALL_PATTERNS: list[dict[str, Any]] = [
+    {
+        "category": "divide",
+        "pattern": re.compile(r"\bCobol\.divide\s*\("),
+        "governing_rules": ("RT-CBL-ZERO-DIVISOR-NAN", "RT-CBL-OSVS-INTERMEDIATE-ALIGN"),
+        "replacement": "Plain Java BigDecimal.divide(...) with an explicit zero-divisor check.",
+        "test_to_keep": 'assertNotEquals(0, divisor.signum(), "divisor must be non-zero");',
+    },
+    {
+        "category": "intermediate_align",
+        "pattern": re.compile(r"\bCobol\.align\s*\("),
+        "governing_rules": ("RT-CBL-OSVS-INTERMEDIATE-ALIGN",),
+        "replacement": "Plain Java BigDecimal expression without OS/VS intermediate alignment truncation.",
+        "test_to_keep": "Assert intermediate arithmetic results match BigDecimal without OS/VS truncation.",
+    },
+    {
+        "category": "numeric_store_or_arith",
+        "pattern": re.compile(r"\bCobol\.(?:store|add|subtract|multiply|zoned|binary)\s*\("),
+        "governing_rules": ("RT-NUM-TRUNC-BINARY", "RT-NUM-NONDIGIT-ARITHMETIC", "RT-NUM-NONDIGIT-GET-SIGN"),
+        "replacement": "Plain Java long / BigDecimal arithmetic and direct field assignment.",
+        "test_to_keep": "Assert numeric operands are valid digits and results fit within the COBOL PICTURE digit limit.",
+    },
+    {
+        "category": "figurative_compare",
+        "pattern": re.compile(r"\bCobol\.compareFigurative\s*\([^)]*(?:LOW_VALUES|HIGH_VALUES)"),
+        "governing_rules": ("RT-CBL-COMPARE-FIGURATIVE",),
+        "replacement": "Plain Java String.equals(...) / String.isBlank() (only if LOW-VALUES/HIGH-VALUES never occur).",
+        "test_to_keep": "Assert boundary records contain no 0x00 (LOW-VALUES) or 0xFF (HIGH-VALUES) bytes.",
+    },
+    {
+        "category": "compare",
+        "pattern": re.compile(r"\bCobol\.compare\s*\("),
+        "governing_rules": ("RT-CBL-COMPARE-FIGURATIVE", "RT-NUM-NONDIGIT-COMPARE"),
+        "replacement": "Plain Java String.equals(...) / String.compareTo(...) or Long.compare / BigDecimal.compareTo.",
+        "test_to_keep": "Assert compared values contain no LOW-VALUES/HIGH-VALUES or non-digit numeric bytes.",
+    },
+    {
+        "category": "move",
+        "pattern": re.compile(r"\bCobol\.move\s*\("),
+        "governing_rules": ("RT-CBL-MOVE-NONDIGIT", "RT-NUM-TRUNC-BINARY", "RT-NUM-ZONED-OVERPUNCH"),
+        "replacement": "Plain Java typed field/DTO assignment (String, long, or BigDecimal).",
+        "test_to_keep": "Assert moved values are well-typed (no spaces/letters into numeric receivers, no overpunch/truncation).",
+    },
+]
 
 
 def load_catalogue(path: Path = RULES_PATH) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def build_report(counts: dict[str, int], catalogue: dict[str, Any] | None = None) -> dict[str, Any]:
+def summarize_runtime_rules(counts: dict[str, int], catalogue: dict[str, Any] | None = None) -> dict[str, Any]:
+    """#4713: Compact, buyer-readable per-program runtime rule summary from a {rule_id: hits} snapshot."""
+    clean_counts = {str(k): int(v) for k, v in sorted(counts.items()) if int(v) > 0}
+    cat = catalogue if catalogue is not None else load_catalogue()
+    rules_by_id = {r["id"]: r for r in cat.get("rules", [])}
+    by_status: dict[str, int] = {}
+    by_calibration: dict[str, int] = {}
+    assumed: list[str] = []
+    differs: list[str] = []
+    rules: list[dict[str, Any]] = []
+    for rule_id, hits in clean_counts.items():
+        meta = rules_by_id.get(rule_id, {})
+        status = meta.get("status", "UNKNOWN")
+        cal = meta.get("calibration", "uncalibrated")
+        cal_key = cal if isinstance(cal, str) else cal.get("status", "z/OS-measured")
+        by_status[status] = by_status.get(status, 0) + 1
+        by_calibration[cal_key] = by_calibration.get(cal_key, 0) + 1
+        if status == "ASSUMED":
+            assumed.append(rule_id)
+        elif status == "DIFFERS":
+            differs.append(rule_id)
+        rules.append(
+            {
+                "id": rule_id,
+                "hits": hits,
+                "family": meta.get("family", ""),
+                "title": meta.get("title", ""),
+                "status": status,
+                "calibration": cal_key,
+            }
+        )
+    parts = [f"uses {len(rules)} rules"]
+    if by_status:
+        parts.append(", ".join(f"{cnt} {st.lower()}" for st, cnt in sorted(by_status.items())))
+    if assumed:
+        parts.append(f"assumed ({', '.join(assumed)})")
+    if differs:
+        parts.append(f"differs ({', '.join(differs)})")
+    if by_calibration:
+        parts.append(", ".join(f"{cnt} {ck}" for ck, cnt in sorted(by_calibration.items())))
+    return {
+        "summary": "; ".join(parts),
+        "total_rules": len(rules),
+        "counts": clean_counts,
+        "by_status": by_status,
+        "by_calibration": by_calibration,
+        "assumed": assumed,
+        "differs": differs,
+        "rules": rules,
+    }
+
+
+def scan_source_sites(source_text: str, source_name: str = "<source>") -> list[dict[str, Any]]:
+    """Scan a translated Java file for cobolrt call sites eligible for exit-route analysis."""
+    sites: list[dict[str, Any]] = []
+    current_method = "<class>"
+    for lineno, raw_line in enumerate(source_text.splitlines(), start=1):
+        m_decl = _METHOD_DECL_RE.match(raw_line)
+        if m_decl and not raw_line.strip().startswith("//"):
+            current_method = m_decl.group(1)
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("//") or stripped.startswith("*"):
+            continue
+        for spec in _CALL_PATTERNS:
+            if spec["pattern"].search(stripped):
+                sites.append(
+                    {
+                        "file": source_name,
+                        "line": lineno,
+                        "method": current_method,
+                        "category": spec["category"],
+                        "call": stripped,
+                        "governing_rules": list(spec["governing_rules"]),
+                        "replacement": spec["replacement"],
+                        "test_to_keep": spec["test_to_keep"],
+                    }
+                )
+                break
+    return sites
+
+
+def _analyze_program(
+    counts: dict[str, int],
+    *,
+    program: str | None,
+    source_text: str,
+    source_name: str,
+) -> dict[str, Any]:
+    sites = scan_source_sites(source_text, source_name=source_name)
+    total_obs = sum(int(v) for v in counts.values() if int(v) > 0)
+    suggestions: list[dict[str, Any]] = []
+    kept: list[dict[str, Any]] = []
+    for site in sites:
+        rule_counts = {r: int(counts.get(r, 0)) for r in site["governing_rules"]}
+        fired = {r: c for r, c in rule_counts.items() if c > 0}
+        entry = {
+            **site,
+            "evidence": {
+                "rule_counts": rule_counts,
+                "total_telemetry_hits": total_obs,
+                "summary": (
+                    f"0 quirk hits across {', '.join(site['governing_rules'])} ({total_obs} total telemetry hits)"
+                    if not fired
+                    else "fired: " + ", ".join(f"{r}={c}" for r, c in sorted(fired.items()))
+                ),
+            },
+        }
+        if not fired:
+            entry["status"] = "safe_to_simplify"
+            suggestions.append(entry)
+        else:
+            entry["status"] = "keep_runtime"
+            kept.append(entry)
+
+    return {
+        "name": program or Path(source_name).stem,
+        "source": source_name,
+        "total_sites": len(sites),
+        "safe_sites": len(suggestions),
+        "keep_sites": len(kept),
+        "suggestions": suggestions,
+        "kept": kept,
+    }
+
+
+def build_report(
+    counts: dict[str, int],
+    catalogue: dict[str, Any] | None = None,
+    *,
+    program: str | None = None,
+    source_path: Path | None = None,
+    source_text: str | None = None,
+) -> dict[str, Any]:
     cat = catalogue if catalogue is not None else load_catalogue()
     rules_by_id = {r["id"]: r for r in cat.get("rules", [])}
 
@@ -81,15 +272,17 @@ def build_report(counts: dict[str, int], catalogue: dict[str, Any] | None = None
             assumed_ids.append(rule_id)
         elif status == "DIFFERS":
             differs_ids.append(rule_id)
-        exercised.append({
-            "id": rule_id,
-            "hits": hits,
-            "family": meta.get("family", ""),
-            "title": meta.get("title", ""),
-            "status": status,
-            "calibration": cal,
-            "ibm": meta.get("ibm"),
-        })
+        exercised.append(
+            {
+                "id": rule_id,
+                "hits": hits,
+                "family": meta.get("family", ""),
+                "title": meta.get("title", ""),
+                "status": status,
+                "calibration": cal,
+                "ibm": meta.get("ibm"),
+            }
+        )
 
     parts = [f"uses {len(exercised)} rules"]
     if by_status:
@@ -116,7 +309,8 @@ def build_report(counts: dict[str, int], catalogue: dict[str, Any] | None = None
         else:
             keep_runtime.append(entry)
 
-    return {
+    report: dict[str, Any] = {
+        "format": REPORT_FORMAT,
         "evidence": {
             "summary": "; ".join(parts),
             "total_rules_exercised": len(exercised),
@@ -130,13 +324,33 @@ def build_report(counts: dict[str, int], catalogue: dict[str, Any] | None = None
         },
     }
 
+    if source_path is not None and source_text is None:
+        source_text = source_path.read_text(encoding="utf-8")
+    if source_text is not None:
+        source_name = str(source_path) if source_path is not None else (program or "<source>")
+        report["program"] = _analyze_program(
+            counts,
+            program=program,
+            source_text=source_text,
+            source_name=source_name,
+        )
+
+    return report
+
 
 def render_markdown(report: dict[str, Any]) -> str:
     ev = report["evidence"]
     ex = report["exit_route"]
+    prog = report.get("program")
+    heading = (
+        f"# cobolrt Rule Evidence & Exit-Route Report — {prog['name']}"
+        if prog
+        else "# cobolrt Rule Evidence & Exit-Route Report"
+    )
     lines = [
-        "# cobolrt Rule Evidence & Exit-Route Report",
+        heading,
         "",
+        f"**Format:** `{report.get('format', REPORT_FORMAT)}`  ",
         f"**Evidence summary:** {ev['summary']}",
         "",
         "## Exercised Rules (#4713)",
@@ -145,8 +359,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "|---|---:|---|---|---|",
     ]
     lines.extend(
-        f"| `{r['id']}` | {r['hits']} | {r['status']} | {r['calibration']} | {r['title']} |"
-        for r in ev["rules"]
+        f"| `{r['id']}` | {r['hits']} | {r['status']} | {r['calibration']} | {r['title']} |" for r in ev["rules"]
     )
 
     lines += [
@@ -170,21 +383,76 @@ def render_markdown(report: dict[str, Any]) -> str:
             lines.append(f"- **`{item['id']}`** ({item['hits']} hits): {item['title']}")
     else:
         lines.append("- None.")
+
+    if prog:
+        lines += [
+            "",
+            f"## Per-Program Call-Site Analysis: `{prog['name']}`",
+            "",
+            f"- **Source:** `{prog['source']}`",
+            (
+                f"- **Scanned `cobolrt` call sites:** {prog['total_sites']} "
+                f"({prog['safe_sites']} safe to simplify, {prog['keep_sites']} keep `cobolrt`)"
+            ),
+            "",
+            "### Suggested Simplifications",
+            "",
+        ]
+        if prog["suggestions"]:
+            lines += [
+                "| Line | Method | Category | Replacement | Evidence | Test to keep |",
+                "|---:|---|---|---|---|---|",
+            ]
+            for s in prog["suggestions"]:
+                lines.append(
+                    f"| {s['line']} | `{s['method']}` | `{s['category']}` "
+                    f"| {s['replacement']} | {s['evidence']['summary']} | {s['test_to_keep']} |"
+                )
+        else:
+            lines.append("- None (all scanned call sites had at least one governing quirk fire).")
+
+        lines += [
+            "",
+            "### Call Sites Keeping `cobolrt` Semantics",
+            "",
+        ]
+        if prog["kept"]:
+            lines += [
+                "| Line | Method | Category | Evidence |",
+                "|---:|---|---|---|",
+            ]
+            for k in prog["kept"]:
+                lines.append(f"| {k['line']} | `{k['method']}` | `{k['category']}` | {k['evidence']['summary']} |")
+        else:
+            lines.append("- None.")
+
     lines.append("")
     return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Generate #4713 evidence and #4716 exit-route report from RuleTelemetry JSON")
+    ap = argparse.ArgumentParser(
+        description="Generate #4713 evidence and #4716 exit-route report from RuleTelemetry JSON"
+    )
     ap.add_argument("telemetry_json", type=Path, help="Path to JSON file produced by RuleTelemetry.toJson()")
+    ap.add_argument(
+        "--source",
+        type=Path,
+        default=None,
+        help="Optional translated *Service.java for per-program call-site suggestions",
+    )
+    ap.add_argument("--program", type=str, default=None, help="Optional COBOL program name (defaults to --source stem)")
     ap.add_argument("--format", choices=("json", "md"), default="md")
+    ap.add_argument("--output", type=Path, default=None, help="Optional output file path (defaults to stdout)")
     args = ap.parse_args(argv)
     counts = json.loads(args.telemetry_json.read_text(encoding="utf-8"))
-    report = build_report(counts)
-    if args.format == "json":
-        print(json.dumps(report, indent=2))
+    report = build_report(counts, program=args.program, source_path=args.source)
+    rendered = json.dumps(report, indent=2) + "\n" if args.format == "json" else render_markdown(report)
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(rendered, encoding="utf-8")
     else:
-        print(render_markdown(report))
+        print(rendered, end="")
     return 0
 
 

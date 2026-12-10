@@ -1901,3 +1901,198 @@ expect = []
 [case.files]
 "app.ts" = "const s = \"new Worker(new URL('./worker', import.meta.url))\";\n"
 "worker.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-050"
+kind = "import"
+title = "jest.requireActual in a test"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts -> m.ts"]
+[case.files]
+"app.ts" = "jest.requireActual('./m');\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-051"
+kind = "import"
+title = "jest.requireMock"
+shape = "call:attribute"
+status = "supported"
+expect = ["app.ts -> m.ts"]
+[case.files]
+"app.ts" = "const m = jest.requireMock(\"./m\");\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-052"
+kind = "import"
+title = "vi.importActual, awaited"
+shape = "call:attribute+await"
+status = "supported"
+expect = ["app.ts -> m.ts"]
+[case.files]
+"app.ts" = "const m = await vi.importActual('./m');\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-053"
+kind = "import"
+title = "vi.importMock with a comment before the specifier"
+shape = "call:attribute+await"
+status = "supported"
+expect = ["app.ts -> m.ts"]
+[case.files]
+"app.ts" = "await vi.importMock(/* why */ './m');\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-054"
+kind = "import"
+title = "jest.mock only names the path"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "jest.mock('./m');\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-055"
+kind = "import"
+title = "user member jest.requireActual"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "helpers.jest.requireActual('./m');\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-056"
+kind = "import"
+title = "jest.requireActual inside a string"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "const s = \"jest.requireActual('./m')\";\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-057"
+kind = "import"
+title = "import.meta.resolve names a path"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "const u = import.meta.resolve('./m');\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-058"
+kind = "import"
+title = "import.meta.glob is a pattern"
+shape = "call:expression-attribute"
+status = "out-of-contract"
+why = "a glob names a set of files the engine does not expand for JS / TS: a sibling gap of #10124, no edge is drawn"
+expect = ["app.ts -> m.ts"]
+observed = []
+[case.files]
+"app.ts" = "const all = import.meta.glob('./m*.js');\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-059"
+kind = "import"
+title = "require.context is a pattern"
+shape = "call:attribute"
+status = "out-of-contract"
+why = "a directory pattern, not a file: a sibling gap of #10124, no edge is drawn"
+expect = ["app.ts -> m.ts"]
+observed = []
+[case.files]
+"app.ts" = "const all = require.context('./dir', true);\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-060"
+kind = "import"
+title = "JSDoc import type in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "/** @type {import('./m').T} */\nlet z;\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-061"
+kind = "import"
+title = "package.json imports alias"
+shape = "import:static+named+package"
+status = "supported"
+expect = ["app.ts -> src/helpers/u.ts"]
+[case.files]
+"app.ts" = "import { run } from '#utils';\n"
+"package.json" = "{\"imports\": {\"#utils\": \"./src/helpers/u.js\"}}\n"
+"src/helpers/u.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-062"
+kind = "import"
+title = "package.json imports pattern"
+shape = "import:static+named+package"
+status = "supported"
+expect = ["app.ts -> src/lib/a.ts"]
+[case.files]
+"app.ts" = "import { run } from '#in/a';\n"
+"package.json" = "{\"imports\": {\"#in/*\": \"./src/lib/*.js\"}}\n"
+"src/lib/a.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-063"
+kind = "import"
+title = "imports alias of another package is not a local file"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "import pad from '#pad';\n"
+"package.json" = "{\"imports\": {\"#pad\": \"left-pad\"}}\n"
+"pad.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-064"
+kind = "import"
+title = "test-framework loader with a type argument"
+shape = "call:attribute+type-args"
+status = "supported"
+expect = ["app.ts -> m.ts"]
+[case.files]
+"app.ts" = "const m = jest.requireActual<Mod>('./m');\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-065"
+kind = "import"
+title = "type import argument names another file"
+shape = "import:dynamic+relative"
+status = "supported"
+expect = ["app.ts -> m.ts", "app.ts -> t.ts"]
+[case.files]
+"app.ts" = "const m = await vi.importActual<typeof import('./t')>('./m');\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"
+"t.ts" = "export function run() {\n  return 1;\n}\n"
+
+[[case]]
+id = "IMP-TS-066"
+kind = "import"
+title = "a member require with a type argument"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.ts" = "const m = loader.require<Mod>('./m');\n"
+"m.ts" = "export function run() {\n  return 1;\n}\n"

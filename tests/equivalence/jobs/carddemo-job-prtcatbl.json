@@ -1,0 +1,45 @@
+{
+  "kind": "job",
+  "job": "PRTCATBL",
+  "corpus": "aws-mainframe-modernization-carddemo",
+  "utility_steps": "@corpus/app/jcl/PRTCATBL.jcl",
+  "notes": "app/jcl/PRTCATBL.jcl (#10497). ASSUMED, never proven (owner 2026-12-09, phone): STEP10R's OUTREC builds 41 bytes against SORTOUT LRECL=40, and IBM states no outcome for an OUTREC longer than the LRECL (ICE043A reason 9, register F4, covers a shorter one). The step runs on the assumption that DFSORT writes the OUTREC as built (41 bytes, the last a space from 9X); the step's `assume` says so and the job is never proven. Steps: (1) NOT part of the JCL: the load of the TCATBALF cluster, which the job expects to exist, from AWS.M2.CARDDEMO.TCATBALF.PS (50 records, fixed-block ASCII: the sort step's input, so both sides read the same bytes; the shipped TCATBALF.PS records decoded from EBCDIC and put in ascending key order, because the shipped file is in descending key order and an IDCAMS REPRO into an empty KSDS refuses a source out of key order) with the TCATBALF load statement; (2) STEP05R, the REPROC procedure's REPRO (app/proc/REPROC.prc, SYSIN CNTL member REPROCT, carddemo-reproct.idc) of that cluster to TCATBALF.BKUP(+1), LRECL=50; (3) STEP10R, the DFSORT step lowered (register F4) reading TCATBALF.BKUP(+1) and writing TCATBALF.REPT. The JCL's first step, DELDEF (IEFBR14 deleting the report file), runs ahead of these in the harness only (`utility_steps`, no Java side); the file is absent at start, so it is allocated and deleted. The IDCAMS oracle is det/idcams_model.py; the DFSORT oracle is GnuCOBOL on the lowering. GDG limit as DEFGDGB.jcl gives the other CardDemo bases.",
+  "gdgs": {
+    "AWS.M2.CARDDEMO.TCATBALF.BKUP": {
+      "limit": 5,
+      "reclen": 50
+    }
+  },
+  "steps": [
+    {
+      "case": "carddemo-prtcatbl-load",
+      "idcams": {
+        "deck": "@corpus/app/jcl/TCATBALF.jcl",
+        "dds": {
+          "TCATBAL": {"reclen": 50},
+          "TCATBALV": {"cluster": "AWS.M2.CARDDEMO.TCATBALF.VSAM.KSDS", "reclen": 50, "keys": [{"offset": 0, "length": 17}]}
+        }
+      },
+      "inputs": {
+        "TCATBAL": "AWS.M2.CARDDEMO.TCATBALF.PS"
+      }
+    },
+    {
+      "case": "carddemo-prtcatbl-idcams",
+      "idcams": {
+        "deck": "carddemo-reproct.idc",
+        "dds": {
+          "FILEIN": {"cluster": "AWS.M2.CARDDEMO.TCATBALF.VSAM.KSDS", "reclen": 50, "keys": [{"offset": 0, "length": 17}]},
+          "FILEOUT": {"reclen": 50, "compare": true}
+        }
+      },
+      "feeds": {"FILEIN": {"step": "carddemo-prtcatbl-load", "dd": "TCATBALV"}},
+      "gdg_out": {"FILEOUT": "AWS.M2.CARDDEMO.TCATBALF.BKUP"}
+    },
+    {
+      "case": "carddemo-sort-prtcatbl",
+      "assume": {"outrec_over_lrecl": 40},
+      "gdg_in": {"SORTIN": {"base": "AWS.M2.CARDDEMO.TCATBALF.BKUP", "gen": "+1"}}
+    }
+  ]
+}

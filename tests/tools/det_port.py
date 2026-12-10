@@ -310,6 +310,8 @@ def _prove(name: str, work: Path, faults: str) -> dict[str, Any]:
     out = {"proof_rc": rc, "proved": rc == 0 and bool(rep) and not rep.get("java_failed"),
            "java_failed": bool(rep.get("java_failed")), "log": str(log),
            "phases": json.loads(phases.read_text(encoding="utf-8")) if phases.is_file() else {}}  # fmt: skip
+    if rep.get("runtime_rules"):  # #4713: runtime rules exercised during the det proof
+        out["runtime_rules"] = rep["runtime_rules"]
     if rep.get("cobol_compile_failed"):  # #4493: only when set (python-test-traps.md: no always-present empty key)
         out["cobol_compile_failed"] = True
         out["cobc_stderr"] = rep.get("cobc_stderr", "")

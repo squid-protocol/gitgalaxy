@@ -138,3 +138,37 @@ def test_reuse_maps_the_recorded_classpath_when_earlier_is_the_resolved_spelling
 def test_reuse_with_neither_a_report_nor_a_record_says_so(tmp_path):
     with pytest.raises(RuntimeError, match="no surefire report or recorded classpath"):
         ej._compile_overlay(_project(tmp_path / "m"), tmp_path / "empty", ["Svc.java"], tmp_path / "work")
+
+
+def _tree(root: Path) -> dict[str, bytes]:
+    return {f.relative_to(root).as_posix(): f.read_bytes() for f in sorted(root.rglob("*.class"))}
+
+
+def test_a_build_with_the_same_inputs_takes_the_kept_classes_and_they_equal_a_fresh_compile(
+    tmp_path, cache, monkeypatch
+):
+    ec_env = "GITGALAXY_EQUIV_CACHE"
+    monkeypatch.setenv(ec_env, str(tmp_path / "eqcache"))
+    a, b, c = (_project(tmp_path / n) for n in "abc")
+    for p in (a, b, c):
+        ej._save_classpath(p, [])
+    assert ej._javac_build(a, _shell())  # compiles, keeps
+    calls: list[list[str]] = []
+    real = ej._javac
+    monkeypatch.setattr(ej, "_javac", lambda args, env: calls.append(args) or real(args, env))
+    assert ej._javac_build(b, _shell())  # same bytes in another directory: no javac
+    assert calls == []
+    monkeypatch.setenv(ec_env, "off")
+    assert ej._javac_build(c, _shell())  # a fresh compile
+    assert len(calls) == 2
+    assert _tree(b / "target") == _tree(c / "target") == _tree(a / "target") != {}
+
+
+def test_any_changed_source_byte_is_a_miss(tmp_path, cache, monkeypatch):
+    monkeypatch.setenv("GITGALAXY_EQUIV_CACHE", str(tmp_path / "eqcache"))
+    a, b = _project(tmp_path / "a"), _project(tmp_path / "b", "public int one() { return 2; }")
+    for p in (a, b):
+        ej._save_classpath(p, [])
+    assert ej._javac_build(a, _shell())
+    assert ej._javac_build(b, _shell())
+    assert _tree(a / "target") != _tree(b / "target")

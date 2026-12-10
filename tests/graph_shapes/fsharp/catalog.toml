@@ -181,7 +181,7 @@ kind = "call"
 title = "module-qualified call"
 shape = "call:qualified"
 status = "gap"
-issue = 10127
+issue = 10713
 expect = ["app.fs:main -> util.fs:helper"]
 observed = []
 [case.files]
@@ -242,7 +242,7 @@ kind = "call"
 title = "call inside a lambda"
 shape = "call:name+in-lambda"
 status = "gap"
-issue = 10127
+issue = 10709
 expect = ["app.fs:main -> app.fs:helper"]
 observed = []
 [case.files]
@@ -258,7 +258,7 @@ kind = "call"
 title = "call with the arguments on the next line"
 shape = "call:name+multiline"
 status = "gap"
-issue = 10127
+issue = 10709
 expect = ["app.fs:main -> app.fs:helper"]
 observed = []
 [case.files]
@@ -276,7 +276,7 @@ kind = "call"
 title = "method call on a value"
 shape = "call:qualified"
 status = "gap"
-issue = 10127
+issue = 10711
 expect = ["app.fs:main -> app.fs:Run"]
 observed = []
 [case.files]
@@ -293,7 +293,7 @@ kind = "call"
 title = "construct with new"
 shape = "call:new"
 status = "gap"
-issue = 10127
+issue = 10710
 expect = ["app.fs:main -> app.fs:T"]
 observed = []
 [case.files]
@@ -368,7 +368,7 @@ kind = "call"
 title = "method called on the result of another call"
 shape = "call:method"
 status = "gap"
-issue = 10127
+issue = 10711
 expect = ["app.fs:main -> app.fs:Run"]
 observed = ["app.fs:main -> app.fs:make"]
 [case.files]

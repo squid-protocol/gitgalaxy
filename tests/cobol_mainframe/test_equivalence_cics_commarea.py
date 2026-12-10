@@ -412,3 +412,23 @@ def test_stated_bytes_are_never_masked_as_an_absent_area_x10():
     java = [{"event": "COMMAREA", "commarea": {"N": 7}}]
     assert ec.mask_absent_commarea({"name": "s"}, low, java, [0]) != (low, java)
     assert ec.mask_absent_commarea({"name": "s", "commarea_hex": "0000"}, low, java, [0]) == (low, java)
+
+
+def test_dto_raw_overlays_uncut_text_on_a_dto_entry_scenario_9630():
+    """#9630: `dto_raw` gives the port DTO text the record's PICTURE would cut; the COBOL side is unchanged. Only
+    alphanumeric fields with text, only on `dto_entry`, never empty."""
+    fields = [{"name": "CA-TYPE", "pic": "X(3)"}, {"name": "CA-N", "pic": "9(3)"}]
+    shape = {"caType": "CA-TYPE", "caN": "CA-N"}
+    ca = {"caType": "SDR", "caN": 7}
+    sc = {"name": "s", "dto_entry": True, "dto_raw": {"CA-TYPE": "SDRXYZ"}}
+    assert ec.dto_raw_overlay(sc, ca, shape, fields) == {"caType": "SDRXYZ", "caN": 7}
+    assert ec.dto_raw_overlay({"name": "s"}, ca, shape, fields) is ca
+    for bad in (
+        {**sc, "dto_entry": None},
+        {**sc, "dto_raw": {}},
+        {**sc, "dto_raw": {"CA-N": "1234"}},
+        {**sc, "dto_raw": {"CA-TYPE": 5}},
+        {**sc, "dto_raw": {"NOPE": "x"}},
+    ):
+        with pytest.raises(ec.Unsupported, match="dto_raw"):
+            ec.dto_raw_overlay(bad, ca, shape, fields)

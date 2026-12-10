@@ -41,7 +41,7 @@ kind = "import"
 title = "require of a directory with an init.lua"
 shape = "import:require"
 status = "gap"
-issue = 10127
+issue = 10715
 expect = ["app.lua -> pkg/init.lua"]
 observed = []
 [case.files]
@@ -65,7 +65,7 @@ kind = "import"
 title = "loadfile of a path"
 shape = "import:loadfile"
 status = "gap"
-issue = 10127
+issue = 10716
 expect = ["app.lua -> util/helper.lua"]
 observed = []
 [case.files]
@@ -78,7 +78,7 @@ kind = "import"
 title = "a require in a string"
 decoy = "string"
 status = "gap"
-issue = 10127
+issue = 10717
 expect = []
 observed = ["app.lua -> util/helper.lua"]
 [case.files]
@@ -133,7 +133,7 @@ kind = "call"
 title = "method call with a colon on a named object"
 shape = "call:method+in-function"
 status = "gap"
-issue = 10127
+issue = 10711
 expect = ["main.lua:go -> main.lua:helper"]
 observed = []
 [case.files]
@@ -145,7 +145,7 @@ kind = "call"
 title = "method call through self"
 shape = "call:self+in-function"
 status = "gap"
-issue = 10127
+issue = 10711
 expect = ["main.lua:go -> main.lua:helper"]
 observed = []
 [case.files]
@@ -208,7 +208,7 @@ kind = "call"
 title = "call inside an anonymous function"
 shape = "call:name+in-closure"
 status = "gap"
-issue = 10127
+issue = 10709
 expect = ["main.lua:go -> main.lua:helper"]
 observed = ["main.lua:<module> -> main.lua:helper"]
 [case.files]

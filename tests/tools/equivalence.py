@@ -1106,10 +1106,35 @@ def main() -> int:
     return _recorded(args, work, 0 if ok else 1)
 
 
+def _collect_runtime_rules(work: Path) -> dict[str, Any] | None:
+    """#4713: Merge cobolrt RuleTelemetry dumps written during this proof run into a summary."""
+    counts: dict[str, int] = {}
+    for p in sorted(work.rglob("RUNTIME-RULES")):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(data, dict):
+            for k, v in data.items():
+                if isinstance(v, int) and v > 0:
+                    counts[str(k)] = counts.get(str(k), 0) + v
+    if not counts:
+        return None
+    import cobolrt_exit_report
+
+    return cobolrt_exit_report.summarize_runtime_rules(counts)
+
+
 def _recorded(args: argparse.Namespace, work: Path, rc: int) -> int:
     """#4048 `--record`: the evidence record of the run just made (report.json in `work`), proven or not."""
     report_file = work / "report.json"
     equivalence_common.write_phases(work)  # #5882: where this proof's time went (phases.json, not the report)
+    if report_file.is_file():
+        rt_rules = _collect_runtime_rules(work)
+        if rt_rules is not None:  # #4713: runtime rules exercised during this proof
+            report = json.loads(report_file.read_text(encoding="utf-8"))
+            report["runtime_rules"] = rt_rules
+            report_file.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if getattr(args, "option_differences", None) and report_file.is_file():  # #4706: what the proof cannot claim
         report = json.loads(report_file.read_text(encoding="utf-8"))
         report["option_differences"] = args.option_differences

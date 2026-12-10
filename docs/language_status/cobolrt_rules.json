@@ -127,6 +127,8 @@
    "done": true,
    "about": "MOVE, arithmetic stores and intermediates, comparisons, class tests, DISPLAY, STRING / UNSTRING / INSPECT, the LINK COMMAREA.",
    "plumbing": [
+    "cmpSlices",
+    "decimalComma",
     "group",
     "array",
     "table",
@@ -247,6 +249,7 @@
    "done": true,
    "about": "Numeric-edited PICTUREs.",
    "plumbing": [
+    "parsePic",
     "expandPic",
     "expand",
     "categoryName",
@@ -269,6 +272,7 @@
    "done": true,
    "about": "The intrinsic functions the translator calls.",
    "plumbing": [
+    "setIntdateLilian",
     "categoryName",
     "functionCategory",
     "ruleId"
@@ -426,6 +430,9 @@
    "about": "The item and storage model the other families work on.",
    "plumbing": [
     "decimalComma",
+    "zonedata",
+    "recordCharset",
+    "withZonedata",
     "decodeByte",
     "encodeChar",
     "group",
@@ -578,6 +585,17 @@
     "main",
     "describe"
    ]
+  },
+  {
+   "id": "DSNT",
+   "prefix": "DSNT",
+   "title": "DSNTIAUL unload step (job harness)",
+   "files": [
+    "job/Dsntiaul.java"
+   ],
+   "done": true,
+   "about": "IBM's DSNTIAUL with PARMS('SQL') (each SELECT of SYSIN unloaded to SYSREC00, SYSREC01, ...) as a second implementation of det/dsntiaul.py, checked against the model by tests/cobol_mainframe/test_dsntiaul_java_10497.py. Not wired into the job harness or the batch forge yet (#10497).",
+   "plumbing": []
   }
  ],
  "rules": [
@@ -4755,16 +4773,19 @@
   {
    "id": "RT-MQ-CONNECTION",
    "family": "MQ",
-   "title": "Only a CICS MQI call with Hconn MQHC_DEF_HCONN (0) is modelled; any other Hconn or MQI verb is refused by name",
+   "title": "Only a CICS MQI call is modelled: MQCONN / MQDISC are accepted, any Hconn other than MQHC_DEF_HCONN (0) is MQRC_HCONN_ERROR, any other MQI verb is refused by name",
    "methods": [
-    "hconnOk",
+    "hconnReason",
+    "mqconn",
+    "mqdisc",
     "refused"
    ],
    "ibm": null,
    "ibm_note": "the runtime stops by name outside the modelled calls",
    "options": [],
    "register": [
-    "W6"
+    "W6",
+    "W10"
    ],
    "status": "REFUSED",
    "calibration": "uncalibrated"
@@ -5026,6 +5047,45 @@
     "F6"
    ],
    "status": "MATCHED",
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-SYSIN",
+   "title": "SYSIN read as SELECT statements ending in a semicolon, columns 1-72; any other statement or a comment is refused by name",
+   "methods": [
+    "statements",
+    "trimBlanks"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTIAUL sample program"
+   },
+   "status": "MATCHED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "F7"
+   ],
+   "calibration": "uncalibrated"
+  },
+  {
+   "id": "RT-DSNT-RECORD",
+   "title": "Each SELECT unloaded to its SYSRECnn: fixed CHAR(n) NOT NULL columns as their cp037 bytes back to back (the record bytes are assumed)",
+   "methods": [
+    "run",
+    "unload",
+    "field"
+   ],
+   "ibm": {
+    "doc": "db2-app",
+    "section": "DSNTIAUL sample program"
+   },
+   "status": "ASSUMED",
+   "family": "DSNT",
+   "options": [],
+   "register": [
+    "F7"
+   ],
    "calibration": "uncalibrated"
   }
  ]

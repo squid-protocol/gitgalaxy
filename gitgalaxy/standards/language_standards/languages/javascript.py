@@ -141,6 +141,7 @@ DEFINITION: dict[str, Any] = {
     # mini.ts fixture). network_risk_sensor.py resolves one only when its path, less
     # an `@/` / `~/` / `#` alias prefix, is the tail of a real file path.
     "bare_import_names_package": True,
+    "import_strip_quotes": True,  # #10124: `importScripts("a", "b")` captures the quoted argument list
     # #8161 (X3): receiver types for the call resolver's `typed` step: parameters, locals, constructions and
     # struct/class fields name `x`'s class in `x.m()` (core/receiver_types.py).
     "calls_out_receiver_types": True,
@@ -580,12 +581,21 @@ DEFINITION: dict[str, Any] = {
             r"|\b" + _LOADER_CALL + r"\s*\(" + _ARG_GAP + r"\s*['\"]([^'\"]+)['\"]"
             r"|(?<![^\n;{}])[ \t]*import\b[ \t\n]{0,200}['\"]([^'\"\s]+)['\"]"
             r"|\b" + _LOADER_CALL + r"\s{0,200}\(" + _ARG_GAP + r"\s{0,200}`([^`$\s]+)`\s{0,200}[,)]"
+            # #10124: the test framework's loaders read a file at run time: `jest.requireActual('./m')`,
+            # `jest.requireMock`, `vi.importActual`, `vi.importMock`, `vi.requireActual`. (`jest.mock` only names one.)
+            r"|(?<![\w$#.])(?:jest\.(?:requireActual|requireMock)|vi\.(?:importActual|importMock|requireActual))\s{0,200}\("
+            + _ARG_GAP
+            + r"\s{0,200}['\"]([^'\"]+)['\"]"
             # #10124: a worker is a file load with no import keyword: `new Worker(new URL('./w.js', import.meta.url))`
             # (and SharedWorker), and `importScripts('./w.js')` inside one. A bare specifier is read as written.
             r"|\bnew[ \t\n]+(?:Shared)?Worker[ \t\n]*\([ \t\n]*new[ \t\n]+URL[ \t\n]*\("
             + _ARG_GAP
             + r"[ \t\n]*['\"]([^'\"]+)['\"][ \t\n]*,[ \t\n]*import\.meta\.url"
             r"|(?<![\w$#.])(?:(?:self|globalThis)\.)?importScripts[ \t\n]*\("
+            + _ARG_GAP
+            + r"[ \t\n]*((?:'[^'\n]{1,500}'|\"[^\"\n]{1,500}\")(?:[ \t\n]{0,50},[ \t\n]{0,50}(?:'[^'\n]{1,500}'|\"[^\"\n]{1,500}\")){0,50})"
+            # #10124: `createRequire(import.meta.url)('./x')`, the immediate call, is a require load.
+            r"|(?<![\w$#.])createRequire[ \t\n]*\((?:[^()\n]|\([^()\n]{0,200}\)){0,300}\)[ \t\n]*\("
             + _ARG_GAP
             + r"[ \t\n]*['\"]([^'\"]+)['\"]",
             re.M,

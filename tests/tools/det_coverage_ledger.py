@@ -235,7 +235,8 @@ def last_coverage(case: str, ledger: dict[str, dict[str, Any]]) -> dict[str, Any
     p, b = entry["paragraphs"], entry["branches"]
     return {"coverage": (p["covered"], p["live"], b["covered"], b["total"]), "stale_inputs": bad,
             "blocking": any(n in BLOCKING for n in bad), "measured_at": measured_at(entry),
-            **({"linked": entry["linked"]} if entry.get("linked") else {})}  # fmt: skip
+            **({"linked": entry["linked"]} if entry.get("linked") else {}),
+            **({"runtime_rules": entry["runtime_rules"]} if entry.get("runtime_rules") else {})}  # fmt: skip
 
 
 def sweep_rows(dirs: list[Path]) -> dict[str, dict[str, Any]]:
@@ -271,7 +272,9 @@ def build(det: dict[str, dict[str, Any]], old: dict[str, dict[str, Any]],
         if nums is not None:
             gaps = uncovered_lists(row)
             new = {**nums, **({"linked": row["linked"]} if row.get("linked") else {}),
-                   **({"uncovered": gaps} if gaps else {}), "inputs": fingerprints(case)}  # fmt: skip
+                   **({"uncovered": gaps} if gaps else {}),
+                   **({"runtime_rules": row["runtime_rules"]} if row.get("runtime_rules") else {}),
+                   "inputs": fingerprints(case)}  # fmt: skip
             prev = cases.get(case)
             # Same numbers from the same inputs: the entry is kept as it is, `measured_at` included (still true: those
             # inputs gave those numbers at that commit). Otherwise every refresh restamps every entry, the bot's own merge

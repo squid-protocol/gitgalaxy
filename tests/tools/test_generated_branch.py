@@ -106,8 +106,15 @@ def test_publish_refuses_a_missing_file(remote_and_clone):
 # copy: new bot output goes to `generated` through tests/tools/generated_branch.py.
 STILL_COMMITS_TO_MAIN = {
     "evidence-refresh.yml",  # evidence records + det-sweep ledger: inputs of human approval, must be on main (its report is MOVED)
+    "family-validity-refresh.yml",  # #8863 planted + SOP-001 decoy rows: every PR's regression gate reads them, must be on main
     "release-crucible-archive.yml",  # opens its PR in language-crucible, not in this repo
 }
+
+
+def generated_docs_pages():
+    import generated_docs
+
+    return list(generated_docs.PAGES)
 
 
 def generated_docs_sheet_names():
@@ -141,6 +148,7 @@ MOVED = {
         "docs/self_scan/family_validity_matrix.svg",
         *(f"docs/language_sheets/{n}" for n in generated_docs_sheet_names()),
         "docs/agents/baselines-register.md",  # #9665
+        *(rel for rel in generated_docs_pages() if rel.startswith("docs/graph_shapes/")),  # graph-shape coverage
     ],
 }
 

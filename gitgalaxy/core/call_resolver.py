@@ -61,6 +61,7 @@ from typing import Any, NamedTuple
 
 from gitgalaxy.core import overload_types
 from gitgalaxy.core.c_pointer_calls import VARIABLE_QUALIFIER
+from gitgalaxy.core.invocation_resolver import entry_point_programs
 from gitgalaxy.core.java_arg_types import choose as java_choose
 from gitgalaxy.standards.language_standards.identifiers import CAPITAL, ID_CONTINUE, ID_START
 
@@ -1114,6 +1115,7 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
     definitions.
     """
     index: dict[tuple[str, str], _Bucket] = {}
+    entries: list[tuple[tuple[str, str], _Definition]] = []  # #10729: COBOL ENTRY names, added last
     for f in parsed_files:
         path = f.get("path", "")
         lang = str(f.get("lang_id", "")).lower()
@@ -1121,6 +1123,11 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
         dir_, stem = _dirname(path), _stem(path)
         parts = _parts(dir_)
         pkg = _package_dir(dir_, lang)
+        for entry, cls in entry_point_programs(f):
+            name = str(cls.get("name") or "")
+            start = int(cls.get("start_line", 0) or 0)
+            definition = _Definition(path, dir_, parts, stem, name, start, None, "class", pkg=pkg)
+            entries.append(((group, _key(entry, lang)), definition))
         for func in f.get("functions", []) or []:
             if func.get("is_synthetic_slice"):
                 continue
@@ -1216,6 +1223,12 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                     if key:
                         d = _Definition(path, dir_, parts, stem, name, 0, None, "class", pkg=pkg)
                         index.setdefault((group, key), _Bucket()).add(d)
+    # #10729: `ENTRY 'X'` is a second key into its program, and only for a name nothing else defines, so it
+    # never shadows a paragraph or a PROGRAM-ID. A PERFORM cannot leave its program, so what is left is a CALL.
+    taken = {slot for slot, _alias in entries if slot in index}
+    for slot, alias in entries:
+        if slot not in taken:
+            index.setdefault(slot, _Bucket()).add(alias)
     return index
 
 
@@ -1575,6 +1588,10 @@ def _ancestry(parsed_files: list[dict[str, Any]]) -> _Parents:
             # #10123: the bases this one class declares, for same-named classes whose leaf rows merge above
             own = f"@{f.get('path')}|{cls.get('qualified_name') or name}"
             parents.setdefault((group, own), {}).update(dict.fromkeys(_key(b, lang) for b in bases))
+            # #10123: the modules this class prepends, which answer before its own methods
+            pre = [_key(m, lang) for m in cls.get("prepends", []) or []]
+            if pre:
+                parents.setdefault((group, "^" + _key(name, lang)), {}).update(dict.fromkeys(pre))
     return parents
 
 
@@ -2169,8 +2186,10 @@ class _File:
         "parts",
         "path",
         "pkg",
+        "prepends",
         "rust",
         "shadowed",
+        "singleton",
         "super_stems",
         "this_object",
     )
@@ -2190,6 +2209,8 @@ class _File:
         self.shadowed: frozenset[str] = frozenset()
         # #10124: the object the unit being resolved is a non-arrow member of: what its `this` is
         self.this_object: str | None = None
+        self.prepends: list[str] = []  # #10123: the unit's class's prepended modules, nearest first
+        self.singleton = False  # #10123: the unit is a Ruby/Crystal class-level method
         # #8161 (X4): C/C++ -- how many include hops away each visible file is (a header's paired source counts
         # one past its header), and the files the caller's translation unit actually includes (its closure)
         self.depth = depth
@@ -2590,9 +2611,12 @@ def _resolve_one(
         return "none", None
     by_owner = bucket.by_owner
 
-    def owned(owner_key: str) -> _Definition | None:
-        """The caller's own file's definition on that class, else the nearest one."""
+    def owned(owner_key: str, instance: bool = False) -> _Definition | None:
+        """The caller's own file's definition on that class, else the nearest one. `instance`: a message the
+        caller sends its own instance (#10123, Ruby/Crystal), which no class-level `def self.x` answers."""
         defs = by_owner.get(owner_key)
+        if instance and defs and caller.lang in _NEW_MESSAGE_LANGS and not caller.singleton:
+            defs = [d for d in defs if not (d.shape or "").startswith(SINGLETON_NEW_SHAPE)]
         if defs and caller.lang == "go":
             # #8161 (G1): a Go type's methods are in its own package; another package's type of the same name is
             # reached only through that package's import name (`_go_package_call`)
@@ -2611,8 +2635,13 @@ def _resolve_one(
         an override, which the scan cannot pick, so it is the ambiguous `receiver`
         step (an implementation as the guess), never a confident link. The
         caller's own class is checked in its own file, where it is defined."""
+        if owners is lineage and caller.prepends:
+            for pre_key in caller.prepends:
+                d = owned(pre_key, True)
+                if d is not None:
+                    return "class", d
         for i, owner_key in enumerate(owners):
-            d = owned(owner_key)
+            d = owned(owner_key, True)
             if d is not None and (i or d.path == caller.path):
                 return "class", d
             if any(s.owner_key == owner_key and (i or s.path == caller.path) for s in bucket.signatures):
@@ -3597,6 +3626,11 @@ def resolve_calls(
             caller_end = caller_line + int(func.get("loc", 0) or 0) - 1
             lineage = _lineage(func.get("parent_class_name") or _leaf(caller_name)[1], group, lang, parents)
             own_lineage = lineage
+            caller.prepends = (
+                [c for p in parents.get((group, "^" + lineage[0]), {}) for c in _lineage(p, group, lang, parents)[:1]]
+                if lineage and lang in _NEW_MESSAGE_LANGS
+                else []
+            )
             # #10123: a top-level `include M` (the detector's `@mixins` fact) is searched after the unit's own class
             for mixed in str((func.get("calls_out_receiver_types") or {}).get("@mixins") or "").split():
                 lineage = [*lineage, *(c for c in _lineage(mixed, group, lang, parents) if c not in lineage)]
@@ -3626,6 +3660,7 @@ def resolve_calls(
             )
             shape = str(func.get("def_shape") or "")
             caller.this_object = _object_of(shape) if shape.startswith("member:") else None
+            caller.singleton = shape.startswith(SINGLETON_NEW_SHAPE)
             caller.shadowed = local_heads  # before the return-type look-ups below, which resolve through it too
             if lang == "cpp" and cpp_class_fields and lineage:
                 # Out-of-line C++ methods in `.cc` files inherit member field types declared in the class header.

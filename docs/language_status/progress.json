@@ -1,5 +1,5 @@
 {
- "commit": "6adf68fd5",
+ "commit": "336d11350",
  "components": {
   "capabilities": {
    "groups": [
@@ -1122,7 +1122,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T06:46:48Z",
+  "as_of": "2026-12-10T07:38:25Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1149,7 +1149,7 @@
   "eta": "84 days",
   "frontier": {
    "closed": 161,
-   "found_last_window": 7,
+   "found_last_window": 6,
    "open": 75,
    "total": 236
   },
@@ -1161,8 +1161,8 @@
   },
   "infra": {
    "closed": 566,
-   "open": 43,
-   "total": 609
+   "open": 44,
+   "total": 610
   },
   "measured": true,
   "milestones": [
@@ -1421,9 +1421,9 @@
    {
     "closed": 281,
     "number": 40,
-    "open": 7,
+    "open": 8,
     "title": "Eagle Eye \ud83e\udd85 \u2014 Structure Accuracy: Do the Signals Measure What They Say?",
-    "total": 288
+    "total": 289
    },
    {
     "closed": 0,
@@ -1461,16 +1461,16 @@
     "total": 77
    },
    {
-    "closed": 178,
+    "closed": 179,
     "number": 46,
-    "open": 17,
+    "open": 16,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Languages, Dialects & Eras",
     "total": 195
    }
   ],
   "sweep": {
-   "closed": 115,
-   "open": 5,
+   "closed": 116,
+   "open": 4,
    "total": 120
   },
   "title_counts": {

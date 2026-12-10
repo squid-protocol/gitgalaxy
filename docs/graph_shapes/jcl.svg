@@ -23,12 +23,10 @@
 <text class="small" x="316.8" y="68.0">Out of contract</text>
 <rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
 <text class="small" x="433.8" y="68.0">Untested</text>
-<text class="head" x="20" y="96">Calls: 9 shapes, 3,549 uses. Supported 83.3%, partly 0.0%, known gap 13.6%, untested 3.1%</text>
-<rect x="64.0" y="104.0" width="741.0" height="16.0" rx="0" fill="#0aac23"><title>Supported: 2,956 of 3,549 uses (83.3%), 3 shapes</title></rect>
-<text class="seg" x="68.0" y="116.0">83.3%</text>
-<rect x="807.0" y="104.0" width="119.1" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 482 of 3,549 uses (13.6%), 1 shapes</title></rect>
-<text class="seg" x="811.0" y="116.0">13.6%</text>
-<rect x="928.1" y="104.0" width="25.9" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 111 of 3,549 uses (3.1%), 5 shapes</title></rect>
+<text class="head" x="20" y="96">Calls: 9 shapes, 3,549 uses. Supported 96.9%, partly 0.0%, known gap 0.0%, untested 3.1%</text>
+<rect x="64.0" y="104.0" width="862.6" height="16.0" rx="0" fill="#0aac23"><title>Supported: 3,440 of 3,549 uses (96.9%), 5 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">96.9%</text>
+<rect x="928.6" y="104.0" width="25.4" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 109 of 3,549 uses (3.1%), 4 shapes</title></rect>
 <line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
 <text class="axis" x="60" y="285.0" text-anchor="end">1</text>
 <line class="grid" x1="64" x2="956" y1="244.5" y2="244.5"/>
@@ -40,13 +38,13 @@
 <line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
 <text class="axis" x="60" y="135.0" text-anchor="end">10,000</text>
 <rect x="64.0" y="152.4" width="42.6" height="129.6" rx="2" fill="#0aac23"><title>call:exec-pgm: 2,864 uses in 23 repos (job-step); Supported; CALL-JCL-001, CALL-JCL-002, CALL-JCL-006, CALL-JCL-008</title></rect>
-<rect x="108.6" y="181.4" width="42.6" height="100.6" rx="2" fill="#f18a59"><title>call:exec-proc: 482 uses in 17 repos (job-step); Known gap; CALL-JCL-004, CALL-JCL-005</title></rect>
+<rect x="108.6" y="181.4" width="42.6" height="100.6" rx="2" fill="#0aac23"><title>call:exec-proc: 482 uses in 17 repos (job-step); Supported; CALL-JCL-004, CALL-JCL-005, CALL-JCL-014</title></rect>
 <rect x="153.2" y="206.8" width="42.6" height="75.2" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:tso-run: 101 uses in 7 repos (job-step); Untested</title></rect>
 <rect x="197.8" y="208.7" width="42.6" height="73.3" rx="2" fill="#0aac23"><title>call:exec-pgm+in-proc: 90 uses in 9 repos (job-step); Supported; CALL-JCL-003</title></rect>
 <rect x="242.4" y="259.4" width="42.6" height="22.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:exec-pgm+in-proc+symbolic: 4 uses in 2 repos (job-step); Untested</title></rect>
 <rect x="287.0" y="264.1" width="42.6" height="17.9" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:exec-pgm+backref+in-proc: 3 uses in 2 repos (job-step); Untested</title></rect>
 <rect x="331.6" y="270.7" width="42.6" height="11.3" rx="2" fill="#0aac23"><title>call:exec-pgm+symbolic: 2 uses in 1 repos (job-step); Supported; CALL-JCL-007</title></rect>
-<rect x="376.2" y="270.7" width="42.6" height="11.3" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:exec-proc+in-proc: 2 uses in 2 repos (job-step); Untested</title></rect>
+<rect x="376.2" y="270.7" width="42.6" height="11.3" rx="2" fill="#0aac23"><title>call:exec-proc+in-proc: 2 uses in 2 repos (job-step); Supported; CALL-JCL-012, CALL-JCL-013</title></rect>
 <rect x="420.8" y="280.5" width="42.6" height="1.5" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:exec-pgm+backref: 1 uses in 1 repos (job-step); Untested</title></rect>
 <line class="base" x1="64" x2="956" y1="282" y2="282"/>
 <text class="small" x="64" y="298">All 9 shapes drawn.</text>

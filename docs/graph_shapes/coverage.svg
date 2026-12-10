@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="980" height="914" viewBox="0 0 980 914" role="img" aria-label="graph shape coverage by language">
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="934" viewBox="0 0 980 934" role="img" aria-label="graph shape coverage by language">
 <style>
   .surface { fill: #0f1117; }
   .title { font: 600 15px system-ui, sans-serif; fill: #f0efec; }
@@ -10,7 +10,7 @@
   .grid { stroke: #22252e; stroke-width: 1; }
   .base { stroke: #3a3d46; stroke-width: 1; }
 </style>
-<rect class="surface" width="980" height="914"/>
+<rect class="surface" width="980" height="934"/>
 <text class="title" x="20" y="28">Graph shapes: the share of real calls and imports a catalog case covers</text>
 <text class="sub" x="20" y="46">Each bar is 100% of a language's mined uses, split by the status of the shape they are written in. Languages by uses, most first.</text>
 <rect x="20.0" y="57.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
@@ -422,22 +422,30 @@
 <text class="seg" x="561.0" y="842.0">77.2%</text>
 <rect x="867.9" y="832.0" width="90.1" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 114 of 499 uses (22.8%), 1 shapes</title></rect>
 <text class="small" x="871.9" y="842.0">22.8%</text>
-<text class="small" x="20" y="864">apex</text>
-<rect x="130.0" y="852.0" width="163.3" height="14.0" rx="0" fill="#0aac23"><title>Supported: 2,998 of 7,309 uses (41.0%), 18 shapes</title></rect>
-<text class="seg" x="134.0" y="862.0">41.0%</text>
-<rect x="295.3" y="852.0" width="204.8" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 3,751 of 7,309 uses (51.3%), 1 shapes</title></rect>
-<text class="seg" x="299.3" y="862.0">51.3%</text>
-<rect x="502.1" y="852.0" width="17.6" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 355 of 7,309 uses (4.9%), 13 shapes</title></rect>
-<rect x="521.7" y="852.0" width="9.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 205 of 7,309 uses (2.8%), 25 shapes</title></rect>
-<rect x="557.0" y="852.0" width="401.0" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 2 of 2 uses (100%), 1 shapes</title></rect>
+<text class="small" x="20" y="864">rexx</text>
+<rect x="130.0" y="852.0" width="226.4" height="14.0" rx="0" fill="#0aac23"><title>Supported: 5,147 of 9,080 uses (56.7%), 5 shapes</title></rect>
+<text class="seg" x="134.0" y="862.0">56.7%</text>
+<rect x="358.4" y="852.0" width="72.1" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 1,670 of 9,080 uses (18.4%), 1 shapes</title></rect>
+<text class="seg" x="362.4" y="862.0">18.4%</text>
+<rect x="432.6" y="852.0" width="98.3" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 2,259 of 9,080 uses (24.9%), 6 shapes</title></rect>
+<text class="seg" x="436.6" y="862.0">24.9%</text>
+<rect x="532.8" y="852.0" width="0.5" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 4 of 9,080 uses (0.0%), 1 shapes</title></rect>
+<rect x="557.0" y="852.0" width="401.0" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 6 of 6 uses (100%), 2 shapes</title></rect>
 <text class="seg" x="561.0" y="862.0">100%</text>
-<text class="small" x="20" y="884">jcl</text>
-<rect x="130.0" y="872.0" width="333.7" height="14.0" rx="0" fill="#0aac23"><title>Supported: 2,956 of 3,549 uses (83.3%), 3 shapes</title></rect>
-<text class="seg" x="134.0" y="882.0">83.3%</text>
-<rect x="465.7" y="872.0" width="52.7" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 482 of 3,549 uses (13.6%), 1 shapes</title></rect>
-<text class="seg" x="469.7" y="882.0">13.6%</text>
-<rect x="520.4" y="872.0" width="10.6" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 111 of 3,549 uses (3.1%), 5 shapes</title></rect>
-<rect x="557.0" y="872.0" width="401.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 478 of 478 uses (100%), 2 shapes</title></rect>
+<text class="small" x="20" y="884">apex</text>
+<rect x="130.0" y="872.0" width="163.3" height="14.0" rx="0" fill="#0aac23"><title>Supported: 2,998 of 7,309 uses (41.0%), 18 shapes</title></rect>
+<text class="seg" x="134.0" y="882.0">41.0%</text>
+<rect x="295.3" y="872.0" width="204.8" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 3,751 of 7,309 uses (51.3%), 1 shapes</title></rect>
+<text class="seg" x="299.3" y="882.0">51.3%</text>
+<rect x="502.1" y="872.0" width="17.6" height="14.0" rx="0" fill="#f18a59"><title>Known gap: 355 of 7,309 uses (4.9%), 13 shapes</title></rect>
+<rect x="521.7" y="872.0" width="9.3" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 205 of 7,309 uses (2.8%), 25 shapes</title></rect>
+<rect x="557.0" y="872.0" width="401.0" height="14.0" rx="0" fill="#fbb315"><title>Partly supported: 2 of 2 uses (100%), 1 shapes</title></rect>
 <text class="seg" x="561.0" y="882.0">100%</text>
-<text class="axis" x="20" y="904">Supported = the catalog fixture passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+<text class="small" x="20" y="904">jcl</text>
+<rect x="130.0" y="892.0" width="388.6" height="14.0" rx="0" fill="#0aac23"><title>Supported: 3,440 of 3,549 uses (96.9%), 5 shapes</title></rect>
+<text class="seg" x="134.0" y="902.0">96.9%</text>
+<rect x="520.6" y="892.0" width="10.4" height="14.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 109 of 3,549 uses (3.1%), 4 shapes</title></rect>
+<rect x="557.0" y="892.0" width="401.0" height="14.0" rx="0" fill="#0aac23"><title>Supported: 478 of 478 uses (100%), 2 shapes</title></rect>
+<text class="seg" x="561.0" y="902.0">100%</text>
+<text class="axis" x="20" y="924">Supported = the catalog fixture passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
 </svg>

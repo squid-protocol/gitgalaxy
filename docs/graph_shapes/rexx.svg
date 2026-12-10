@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="514" viewBox="0 0 980 514" role="img" aria-label="rexx graph shape coverage">
+<style>
+  .surface { fill: #0f1117; }
+  .title { font: 600 15px system-ui, sans-serif; fill: #f0efec; }
+  .sub { font: 11px system-ui, sans-serif; fill: #c3c2b7; }
+  .head { font: 600 12px system-ui, sans-serif; fill: #f0efec; }
+  .small { font: 10px system-ui, sans-serif; fill: #c3c2b7; }
+  .axis { font: 9px system-ui, sans-serif; fill: #8f8e86; }
+  .seg { font: 600 10px system-ui, sans-serif; fill: #0f1117; }
+  .grid { stroke: #22252e; stroke-width: 1; }
+  .base { stroke: #3a3d46; stroke-width: 1; }
+</style>
+<rect class="surface" width="980" height="514"/>
+<text class="title" x="20" y="28">rexx: call and import shapes in real code, and what the shape catalog covers</text>
+<text class="sub" x="20" y="46">121 files in 13 repositories. One bar per shape, most-written first (log scale); colour = the shape's status in tests/graph_shapes/rexx/catalog.toml.</text>
+<rect x="20.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#0aac23"></rect>
+<text class="small" x="34.0" y="68.0">Supported</text>
+<rect x="99.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#fbb315"></rect>
+<text class="small" x="113.8" y="68.0">Partly supported</text>
+<rect x="223.0" y="59.0" width="10.0" height="10.0" rx="2" fill="#f18a59"></rect>
+<text class="small" x="237.0" y="68.0">Known gap</text>
+<rect x="302.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#6b6f7b"></rect>
+<text class="small" x="316.8" y="68.0">Out of contract</text>
+<rect x="419.8" y="59.0" width="10.0" height="10.0" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"></rect>
+<text class="small" x="433.8" y="68.0">Untested</text>
+<text class="head" x="20" y="96">Calls: 13 shapes, 9,080 uses. Supported 56.7%, partly 18.4%, known gap 24.9%, untested 0.0%</text>
+<rect x="64.0" y="104.0" width="503.6" height="16.0" rx="0" fill="#0aac23"><title>Supported: 5,147 of 9,080 uses (56.7%), 5 shapes</title></rect>
+<text class="seg" x="68.0" y="116.0">56.7%</text>
+<rect x="569.6" y="104.0" width="162.1" height="16.0" rx="0" fill="#fbb315"><title>Partly supported: 1,670 of 9,080 uses (18.4%), 1 shapes</title></rect>
+<text class="seg" x="573.6" y="116.0">18.4%</text>
+<rect x="733.7" y="104.0" width="219.9" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 2,259 of 9,080 uses (24.9%), 6 shapes</title></rect>
+<text class="seg" x="737.7" y="116.0">24.9%</text>
+<rect x="955.6" y="104.0" width="0.5" height="16.0" rx="0" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>Untested: 4 of 9,080 uses (0.0%), 1 shapes</title></rect>
+<line class="grid" x1="64" x2="956" y1="282.0" y2="282.0"/>
+<text class="axis" x="60" y="285.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="244.5" y2="244.5"/>
+<text class="axis" x="60" y="247.5" text-anchor="end">10</text>
+<line class="grid" x1="64" x2="956" y1="207.0" y2="207.0"/>
+<text class="axis" x="60" y="210.0" text-anchor="end">100</text>
+<line class="grid" x1="64" x2="956" y1="169.5" y2="169.5"/>
+<text class="axis" x="60" y="172.5" text-anchor="end">1,000</text>
+<line class="grid" x1="64" x2="956" y1="132.0" y2="132.0"/>
+<text class="axis" x="60" y="135.0" text-anchor="end">10,000</text>
+<rect x="64.0" y="143.3" width="42.6" height="138.7" rx="2" fill="#0aac23"><title>call:function+builtin: 5,008 uses in 11 repos (routine); Supported; CALL-REXX-011</title></rect>
+<rect x="108.6" y="157.3" width="42.6" height="124.7" rx="2" fill="#f18a59"><title>call:function: 2,119 uses in 8 repos (routine); Known gap; CALL-REXX-008, CALL-REXX-009, CALL-REXX-018</title></rect>
+<rect x="153.2" y="161.1" width="42.6" height="120.9" rx="2" fill="#fbb315"><title>call:call: 1,670 uses in 8 repos (routine); Partly supported; CALL-REXX-001, CALL-REXX-002, CALL-REXX-003, CALL-REXX-004, CALL-REXX-017</title></rect>
+<rect x="197.8" y="203.0" width="42.6" height="79.0" rx="2" fill="#0aac23"><title>call:call+builtin: 128 uses in 2 repos (routine); Supported; CALL-REXX-007</title></rect>
+<rect x="242.4" y="210.0" width="42.6" height="72.0" rx="2" fill="#f18a59"><title>call:signal: 83 uses in 3 repos (goto); Known gap; CALL-REXX-013</title></rect>
+<rect x="287.0" y="220.7" width="42.6" height="61.3" rx="2" fill="#f18a59"><title>call:signal-on: 43 uses in 2 repos (condition-trap); Known gap; CALL-REXX-016</title></rect>
+<rect x="331.6" y="248.1" width="42.6" height="33.9" rx="2" fill="#f18a59"><title>call:host-link: 8 uses in 1 repos (host-command); Known gap; CALL-REXX-023</title></rect>
+<rect x="376.2" y="252.8" width="42.6" height="29.2" rx="2" fill="#0aac23"><title>call:call+string: 6 uses in 1 repos (routine); Supported; CALL-REXX-005</title></rect>
+<rect x="420.8" y="255.8" width="42.6" height="26.2" rx="2" fill="#f18a59"><title>call:host-select+cmd: 5 uses in 2 repos (host-command); Known gap; CALL-REXX-026</title></rect>
+<rect x="465.4" y="259.4" width="42.6" height="22.6" rx="2" fill="#2a2d36" stroke="#6b6f7b" stroke-width="1"><title>call:function+builtin+string: 4 uses in 1 repos (routine); Untested</title></rect>
+<rect x="510.0" y="264.1" width="42.6" height="17.9" rx="2" fill="#0aac23"><title>call:signal+value: 3 uses in 2 repos (goto); Supported; CALL-REXX-015</title></rect>
+<rect x="554.6" y="270.7" width="42.6" height="11.3" rx="2" fill="#0aac23"><title>call:host-exec+dynamic: 2 uses in 2 repos (host-command); Supported; CALL-REXX-021</title></rect>
+<rect x="599.2" y="280.5" width="42.6" height="1.5" rx="2" fill="#f18a59"><title>call:host-link+attach: 1 uses in 1 repos (host-command); Known gap; CALL-REXX-024</title></rect>
+<line class="base" x1="64" x2="956" y1="282" y2="282"/>
+<text class="small" x="64" y="298">All 13 shapes drawn.</text>
+<text class="head" x="20" y="332">Imports: 2 shapes, 6 uses. Supported 0.0%, partly 0.0%, known gap 100%, untested 0.0%</text>
+<rect x="64.0" y="340.0" width="890.0" height="16.0" rx="0" fill="#f18a59"><title>Known gap: 6 of 6 uses (100%), 2 shapes</title></rect>
+<text class="seg" x="68.0" y="352.0">100%</text>
+<line class="grid" x1="64" x2="956" y1="458.0" y2="458.0"/>
+<text class="axis" x="60" y="461.0" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="956" y1="368.0" y2="368.0"/>
+<text class="axis" x="60" y="371.0" text-anchor="end">10</text>
+<rect x="64.0" y="403.8" width="42.6" height="54.2" rx="2" fill="#f18a59"><title>import:include: 4 uses in 2 repos (include); Known gap; IMP-REXX-001</title></rect>
+<rect x="108.6" y="430.9" width="42.6" height="27.1" rx="2" fill="#f18a59"><title>import:requires: 2 uses in 2 repos (include); Known gap; IMP-REXX-002</title></rect>
+<line class="base" x1="64" x2="956" y1="458" y2="458"/>
+<text class="small" x="64" y="474">All 2 shapes drawn.</text>
+<text class="axis" x="20" y="502">Supported = the catalog fixture for the shape passes, not a measured accuracy. Counts: the local corpus pool (gitgalaxy-data, 2026-12-09) and language-crucible v1.9.0.</text>
+</svg>

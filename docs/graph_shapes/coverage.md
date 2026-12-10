@@ -38,7 +38,7 @@ statuses are read from the catalogs at render time.
 | [haskell](#haskell) | 566 | 8 | 135 | 49.5% | 17.4% | 2.6% | 28.6% | 24 | 72.7% | 24.6% | 0.0% | 2.7% |
 | [java](#java) | 78,264 | 61 | 140 | 59.3% | 23.2% | 0.2% | 17.3% | 4 | 99.5% | 0.0% | 0.5% | 0.0% |
 | [javascript](#javascript) | 168,711 | 325 | 650 | 76.2% | 0.0% | 0.0% | 23.1% | 183 | 45.6% | 0.0% | 0.0% | 54.4% |
-| [jcl](#jcl) | 2,702 | 23 | 9 | 83.3% | 0.0% | 13.6% | 3.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
+| [jcl](#jcl) | 2,702 | 23 | 9 | 96.9% | 0.0% | 0.0% | 3.1% | 2 | 100% | 0.0% | 0.0% | 0.0% |
 | [julia](#julia) | 78 | 5 | 76 | 0.0% | 0.0% | 11.5% | 88.5% | 17 | 21.6% | 0.0% | 33.3% | 45.0% |
 | [kotlin](#kotlin) | 73,990 | 22 | 284 | 39.9% | 0.0% | 2.0% | 58.1% | 3 | 10.3% | 89.7% | 0.0% | 0.0% |
 | [lua](#lua) | 293 | 17 | 54 | 57.8% | 0.0% | 8.4% | 33.8% | 7 | 35.6% | 23.6% | 0.7% | 40.1% |
@@ -51,6 +51,7 @@ statuses are read from the catalogs at render time.
 | [powershell](#powershell) | 1,020 | 47 | 279 | 77.0% | 0.0% | 3.1% | 19.9% | 57 | 23.2% | 0.0% | 45.9% | 30.9% |
 | [python](#python) | 108,806 | 336 | 158 | 97.2% | 0.0% | 0.0% | 2.8% | 256 | 84.4% | 0.0% | 0.0% | 15.6% |
 | [r](#r) | 438 | 13 | 22 | 0.0% | 0.0% | 80.4% | 19.6% | 15 | 55.4% | 0.0% | 3.6% | 41.1% |
+| [rexx](#rexx) | 121 | 13 | 13 | 56.7% | 18.4% | 24.9% | 0.0% | 2 | 0.0% | 0.0% | 100% | 0.0% |
 | [ruby](#ruby) | 21,761 | 29 | 999 | 74.8% | 3.1% | 0.0% | 22.0% | 113 | 90.3% | 0.0% | 0.0% | 9.5% |
 | [rust](#rust) | 63,495 | 58 | 132 | 80.4% | 0.0% | 0.2% | 19.4% | 57 | 64.0% | 0.0% | 1.9% | 34.1% |
 | [scala](#scala) | 859 | 9 | 87 | 67.2% | 0.0% | 0.6% | 32.2% | 5 | 100% | 0.0% | 0.0% | 0.0% |
@@ -553,14 +554,7 @@ Most-written untested shapes (most repositories first): the next catalog cases.
 | `call:tso-run` | 101 | 7 | job-step |
 | `call:exec-pgm+in-proc+symbolic` | 4 | 2 | job-step |
 | `call:exec-pgm+backref+in-proc` | 3 | 2 | job-step |
-| `call:exec-proc+in-proc` | 2 | 2 | job-step |
 | `call:exec-pgm+backref` | 1 | 1 | job-step |
-
-Known gaps by uses:
-
-| shape | uses | repos | status | cases |
-|---|---:|---:|---|---|
-| `call:exec-proc` | 482 | 17 | Known gap | CALL-JCL-004, CALL-JCL-005 |
 
 ## julia
 
@@ -927,6 +921,32 @@ Known gaps by uses:
 | `import:source` | 2 | 2 | Known gap | IMP-R-001, IMP-R-002 |
 
 Catalog shapes not seen in the mined sources: 1.
+
+## rexx
+
+![rexx](rexx.svg)
+
+Most-written untested shapes (most repositories first): the next catalog cases.
+
+| shape | uses | repos | family |
+|---|---:|---:|---|
+| `call:function+builtin+string` | 4 | 1 | routine |
+
+Known gaps by uses:
+
+| shape | uses | repos | status | cases |
+|---|---:|---:|---|---|
+| `call:function` | 2,119 | 8 | Known gap | CALL-REXX-008, CALL-REXX-009, CALL-REXX-018 |
+| `call:call` | 1,670 | 8 | Partly supported | CALL-REXX-001, CALL-REXX-002, CALL-REXX-003, CALL-REXX-004, CALL-REXX-017 |
+| `call:signal` | 83 | 3 | Known gap | CALL-REXX-013 |
+| `call:signal-on` | 43 | 2 | Known gap | CALL-REXX-016 |
+| `call:host-link` | 8 | 1 | Known gap | CALL-REXX-023 |
+| `call:host-select+cmd` | 5 | 2 | Known gap | CALL-REXX-026 |
+| `call:host-link+attach` | 1 | 1 | Known gap | CALL-REXX-024 |
+| `import:include` | 4 | 2 | Known gap | IMP-REXX-001 |
+| `import:requires` | 2 | 2 | Known gap | IMP-REXX-002 |
+
+Catalog shapes not seen in the mined sources: 9.
 
 ## ruby
 

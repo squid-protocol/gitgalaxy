@@ -1134,6 +1134,104 @@
    ]
   },
   {
+   "id": "69d9430ef5",
+   "op": "CON",
+   "line": 271,
+   "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS);",
+   "after": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 271: the digit count of the store into COMMAND-RESP (S9(8) COMP) goes 8 -> 9; GETADDR.cbl names COMMAND-RESP only as the RESP receiver of its three EXEC CICS commands and never reads it, and the values stored are 3-digit CICS codes that fit either width",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "9449c938a1",
+   "op": "DEL",
+   "line": 271,
+   "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS);",
+   "after": "/* f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont1.resp())), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 271: deletes the store of the command's answer into COMMAND-RESP; GETADDR.cbl names COMMAND-RESP only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "03f2e73f57",
+   "op": "DEL",
+   "line": 272,
+   "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS);",
+   "after": "/* f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 272: deletes the store of the command's answer into COMMAND-RESP2; GETADDR.cbl names COMMAND-RESP2 only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "160bd7e789",
+   "op": "CON",
+   "line": 272,
+   "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 8, true, false, CS);",
+   "after": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont1.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 272: the digit count of the store into COMMAND-RESP (S9(8) COMP) goes 8 -> 9; GETADDR.cbl names COMMAND-RESP only as the RESP receiver of its three EXEC CICS commands and never reads it, and the values stored are 3-digit CICS codes that fit either width",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "19a3d0f1db",
+   "op": "CON",
+   "line": 287,
+   "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "after": "if (planned2[1] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 287: tests planned2[1] (RESP2) instead of planned2[0] (RESP) for 'no fault planned'. task.planned returns {0,0} for an unplanned DELAY and {RESP,RESP2} with a nonzero RESP for a planned one, and a planned fault always carries an IBM RESP2 (INVREQ 4/5/6/22), so both tests agree on every DELAY; the DELAY-INVREQ and RESP2-22 faults tried (3 inputs, all survived) took the same path",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "63d0612da9",
+   "op": "LIT",
+   "line": 287,
+   "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "after": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"XELAY out of range\");",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 287: the 'DELAY out of range' text only labels the INVREQ delayOrInvreq builds when FOR SECONDS(5) is out of range; 5 is a literal, so that branch is never taken and the text is never shown",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "9797b55416",
+   "op": "CON",
+   "line": 287,
+   "before": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(5), null), \"DELAY out of range\");",
+   "after": "if (planned2[0] == 0) planned2 = task.delayOrInvreq(CicsTask.delayMillis(null, null, null, Long.valueOf(5), null), CicsTask.delayRange(null, null, null, Long.valueOf(6), null), \"DELAY out of range\");",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 287: the range limit of delayRange (5 -> 6) is only compared against the DELAY's own FOR SECONDS(5), a literal in range for either limit, so the out-of-range INVREQ it feeds never fires; no input of the program changes the DELAY's time",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
    "id": "06ca052805",
    "op": "ROR",
    "line": 292,
@@ -1146,6 +1244,34 @@
    ]
   },
   {
+   "id": "1ccee97f17",
+   "op": "ROR",
+   "line": 292,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (to < 0) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 292: `to < 0` for `to >= 0`; same arm as the negation: GETADDR has no HANDLE CONDITION, so condition() never returns a label (>= 0), and for the INVREQ a DELAY fault gives it throws the abend rather than return -1, so the line after the test is not reached",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "5179102502",
+   "op": "NEG",
+   "line": 292,
+   "before": "if (to >= 0) return GOTO | to;",
+   "after": "if (!(to >= 0)) return GOTO | to;",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 292: `to >= 0` negated; condition() for a DELAY fault returns -1 (no HANDLE CONDITION in GETADDR) or throws; every planned DELAY condition is INVREQ, whose default action is an abend, so condition() throws before this line and a -1 return is not reached; DELAY faults tried with RESP2 4 and 22 took the same path",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
    "id": "c4a6346438",
    "op": "CON",
    "line": 292,
@@ -1155,6 +1281,118 @@
    "reason": "`to >= 0` never holds: condition() returns -1 or throws, as no HANDLE CONDITION / HANDLE ABEND label exists (flow-plumbing)",
    "tried": [
     "flow-plumbing"
+   ]
+  },
+  {
+   "id": "842dbc021a",
+   "op": "DEL",
+   "line": 299,
+   "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 8, true, false, CS);",
+   "after": "/* f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 299: deletes the store of the command's answer into COMMAND-RESP; GETADDR.cbl names COMMAND-RESP only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "9f8a81481e",
+   "op": "CON",
+   "line": 299,
+   "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 8, true, false, CS);",
+   "after": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont3.resp())), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 299: the digit count of the store into COMMAND-RESP (S9(8) COMP) goes 8 -> 9; GETADDR.cbl names COMMAND-RESP only as the RESP receiver of its three EXEC CICS commands and never reads it, and the values stored are 3-digit CICS codes that fit either width",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "3da206b985",
+   "op": "DEL",
+   "line": 300,
+   "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 8, true, false, CS);",
+   "after": "/* f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 300: deletes the store of the command's answer into COMMAND-RESP2; GETADDR.cbl names COMMAND-RESP2 only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "9eeb5a278a",
+   "op": "CON",
+   "line": 300,
+   "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 8, true, false, CS);",
+   "after": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont3.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 300: the digit count of the store into COMMAND-RESP (S9(8) COMP) goes 8 -> 9; GETADDR.cbl names COMMAND-RESP only as the RESP receiver of its three EXEC CICS commands and never reads it, and the values stored are 3-digit CICS codes that fit either width",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "ae67945349",
+   "op": "CON",
+   "line": 306,
+   "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont5.resp())), 8, true, false, CS);",
+   "after": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont5.resp())), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 306: the digit count of the store into COMMAND-RESP (S9(8) COMP) goes 8 -> 9; GETADDR.cbl names COMMAND-RESP only as the RESP receiver of its three EXEC CICS commands and never reads it, and the values stored are 3-digit CICS codes that fit either width",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "bc76112150",
+   "op": "DEL",
+   "line": 306,
+   "before": "f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont5.resp())), 8, true, false, CS);",
+   "after": "/* f12_COMMAND_RESP = Cobol.binary(BigDecimal.valueOf(DetCics.resp(cont5.resp())), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 306: deletes the store of the command's answer into COMMAND-RESP; GETADDR.cbl names COMMAND-RESP only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "72afafd7f8",
+   "op": "CON",
+   "line": 307,
+   "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont5.resp2()), 8, true, false, CS);",
+   "after": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont5.resp2()), 9, true, false, CS);",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 307: the digit count of the store into COMMAND-RESP (S9(8) COMP) goes 8 -> 9; GETADDR.cbl names COMMAND-RESP only as the RESP receiver of its three EXEC CICS commands and never reads it, and the values stored are 3-digit CICS codes that fit either width",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
+   ]
+  },
+  {
+   "id": "f5b7bf38d7",
+   "op": "DEL",
+   "line": 307,
+   "before": "f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont5.resp2()), 8, true, false, CS);",
+   "after": "/* f13_COMMAND_RESP2 = Cobol.binary(BigDecimal.valueOf(cont5.resp2()), 8, true, false, CS); */",
+   "verdict": "equivalent",
+   "reason": "GetaddrService.java line 307: deletes the store of the command's answer into COMMAND-RESP2; GETADDR.cbl names COMMAND-RESP2 only as a RESP receiver (lines 68-97) and no IF, MOVE or other statement reads it, so the stale value is never seen; faults on GET CONTAINER and on the 1st and 2nd PUT CONTAINER tried, all survived",
+   "tried": [
+    "delay-faulted-with-aid",
+    "get-container-faulted",
+    "second-put-container-faulted"
    ]
   },
   {

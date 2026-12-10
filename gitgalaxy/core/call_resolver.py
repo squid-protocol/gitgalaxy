@@ -1225,10 +1225,10 @@ def _index(parsed_files: list[dict[str, Any]]) -> dict[tuple[str, str], _Bucket]
                         index.setdefault((group, key), _Bucket()).add(d)
     # #10729: `ENTRY 'X'` is a second key into its program, and only for a name nothing else defines, so it
     # never shadows a paragraph or a PROGRAM-ID. A PERFORM cannot leave its program, so what is left is a CALL.
-    taken = {key for key, _definition in entries if key in index}
-    for key, definition in entries:
-        if key not in taken:
-            index.setdefault(key, _Bucket()).add(definition)
+    taken = {slot for slot, _alias in entries if slot in index}
+    for slot, alias in entries:
+        if slot not in taken:
+            index.setdefault(slot, _Bucket()).add(alias)
     return index
 
 

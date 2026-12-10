@@ -452,9 +452,11 @@ jobs:
           KEYS: ${{ github.event.inputs.keys }}
         run: |
           cd gitgalaxy
+          # #8033: with the published receipts a record that only moved fingerprints is not stale, and stays so
+          python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json
           start=$(date +%s)
           # shellcheck disable=SC2086 -- KEYS is a space-separated list on purpose
-          python tests/tools/evidence.py refresh --stale --only-db2 --crucible ../cics-crucible --work "$RUNNER_TEMP/db2-evidence" $KEYS \
+          python tests/tools/evidence.py refresh --stale --receipts --only-db2 --crucible ../cics-crucible --work "$RUNNER_TEMP/db2-evidence" $KEYS \
             | tee "$RUNNER_TEMP/db2-refresh.txt"
           echo "records_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_OUTPUT"
 
@@ -473,6 +475,10 @@ jobs:
           git ls-files -z --modified --others --exclude-standard -- 'tests/equivalence/*/evidence.json' \
               'tests/cics_crucible/ports/*/*/evidence.json' \
             | while IFS= read -r -d '' f; do mkdir -p "$out/records/$(dirname "$f")"; cp "$f" "$out/records/$f"; done
+          # #8033: the receipts (git-ignored, so not listed above), outside records/, which takes evidence.json only
+          if [ -f tests/equivalence/evidence_receipts.json ]; then
+            mkdir -p "$out/receipts"; cp tests/equivalence/evidence_receipts.json "$out/receipts/db2.json"
+          fi
           find "$out" -type f | sort
 
       - name: Summary
@@ -607,7 +613,7 @@ jobs:
           for f in "$RUNNER_TEMP"/db2-in/*/sweep/sweep.json; do
             i=$((i + 1)); mkdir -p "$out/sweep/shard-$i"; cp "$f" "$out/sweep/shard-$i/sweep.json"
           done
-          for d in "$RUNNER_TEMP"/db2-in/*/records; do cp -r "$d" "$out/"; done
+          for d in "$RUNNER_TEMP"/db2-in/*/records "$RUNNER_TEMP"/db2-in/*/receipts; do cp -r "$d" "$out/"; done
           find "$out" -type f | sort
 
       - name: Summary
@@ -937,10 +943,11 @@ jobs:
           KEYS: ${{ github.event.inputs.keys }}
         run: |
           cd gitgalaxy
+          python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json  # #8033, as the Db2 records
           start=$(date +%s)
           # the Db2 records are the db2 job's (#4733): no Db2 container here
           # shellcheck disable=SC2086 -- KEYS is a space-separated list on purpose
-          python tests/tools/evidence.py refresh --stale --skip-db2 --shard "${{ matrix.shard }}" --crucible ../cics-crucible \
+          python tests/tools/evidence.py refresh --stale --receipts --skip-db2 --shard "${{ matrix.shard }}" --crucible ../cics-crucible \
             --work "$RUNNER_TEMP/evidence" $KEYS | tee "$RUNNER_TEMP/refresh.txt"
           echo "seconds: $(( $(date +%s) - start ))" >> "$RUNNER_TEMP/refresh.txt"
 
@@ -949,12 +956,16 @@ jobs:
         shell: bash
         run: |
           out="$RUNNER_TEMP/records-out"
-          mkdir -p "$out/records"
+          mkdir -p "$out/records" "$out/receipts"
           cd gitgalaxy
           # only the evidence records the proofs wrote (the refresh job re-renders the pages from them)
           git ls-files -z --modified --others --exclude-standard -- 'tests/equivalence/*/evidence.json' \
               'tests/cics_crucible/ports/*/*/evidence.json' \
             | while IFS= read -r -d '' f; do mkdir -p "$out/records/$(dirname "$f")"; cp "$f" "$out/records/$f"; done
+          # #8033: this shard's receipts (git-ignored), outside records/, which takes evidence.json only
+          if [ -f tests/equivalence/evidence_receipts.json ]; then
+            cp tests/equivalence/evidence_receipts.json "$out/receipts/shard-${{ strategy.job-index }}.json"
+          fi
           find "$out" -type f | sort
 
       - name: Summary
@@ -1501,6 +1512,17 @@ jobs:
           found=("$RUNNER_TEMP"/detmut-in/receipts/*.json)
           if [ "${#found[@]}" -gt 0 ]; then python tests/tools/det_mutation.py receipts "${found[@]}"; fi
 
+      # #8033: before the report is built, so a record that only moved fingerprints reads as current in it.
+      - name: Merge the evidence record receipts (#8033)
+        if: always()
+        shell: bash
+        run: |
+          cd gitgalaxy
+          python tests/tools/generated_branch.py fetch tests/equivalence/evidence_receipts.json
+          shopt -s nullglob
+          found=("$RUNNER_TEMP"/db2-in/receipts/*.json "$RUNNER_TEMP"/records-in/receipts/*.json)
+          if [ "${#found[@]}" -gt 0 ]; then python tests/tools/evidence.py receipts "${found[@]}"; fi
+
       - name: Take the det sweep shards' results (#4744)
         id: sweep_in
         if: needs.sweep.result == 'success' || needs.sweep.result == 'failure'
@@ -1659,29 +1681,40 @@ jobs:
       - name: Advance gitgalaxy to latest origin/main before staging the bot PR
         # The sweep, records, det-mutation and Db2 jobs take ~30-45 min on the pinned commit; merges to main in the
         # meantime otherwise leave the bot PR conflicting or behind on the files those merges touched. Re-home the
-        # refreshed JSON files onto current origin/main so the PR is clean against main.
+        # refreshed JSON files onto current origin/main so the PR is clean against main. #8033: only the files THIS RUN
+        # changed -- copying every pinned one back reverted whatever main had merged meanwhile. A file both changed
+        # keeps main's copy (the next run redoes it); a file the run removed stays removed.
+        id: advance
         if: steps.late_gate.outputs.publish != 'false'
         run: |
           stage="$RUNNER_TEMP/pr-stage"
           mkdir -p "$stage"
-          (
-            cd gitgalaxy
-            shopt -s nullglob
-            files=(
-              tests/equivalence/det_sweep_coverage/*.json
-              tests/equivalence/det_mutation/*.json
-              tests/equivalence/*/evidence.json
-              tests/cics_crucible/ports/*/*/evidence.json
-            )
-            if [ "${#files[@]}" -gt 0 ]; then
-              cp --parents "${files[@]}" "$stage/"
-            fi
-            git fetch -q origin main
-            git reset -q --hard origin/main
-            if [ -d "$stage/tests" ]; then
-              cp -r "$stage"/. .
-            fi
+          cd gitgalaxy
+          specs=(
+            'tests/equivalence/det_sweep_coverage/*.json'
+            'tests/equivalence/det_mutation/*.json'
+            'tests/equivalence/*/evidence.json'
+            'tests/cics_crucible/ports/*/*/evidence.json'
           )
+          git fetch -q origin main
+          removed=()
+          skipped=0
+          while IFS= read -r -d '' f; do
+            if ! git diff --quiet HEAD origin/main -- "$f"; then
+              echo "::warning title=Evidence refresh::$f changed on main during the run: main's copy is kept"
+              skipped=$((skipped + 1))
+            elif [ -e "$f" ]; then
+              cp --parents "$f" "$stage/"
+            else
+              removed+=("$f")
+            fi
+          done < <(git ls-files -z --modified --others --exclude-standard -- "${specs[@]}" | sort -zu)
+          git reset -q --hard origin/main
+          if [ -d "$stage/tests" ]; then
+            cp -r "$stage"/. .
+          fi
+          if [ "${#removed[@]}" -gt 0 ]; then rm -f -- "${removed[@]}"; fi
+          echo "skipped=$skipped" >> "$GITHUB_OUTPUT"
 
       - name: Open or update the bot PR with the refreshed records
         id: cpr
@@ -1711,6 +1744,29 @@ jobs:
             tests/equivalence/det_mutation/*.json
             tests/equivalence/*/evidence.json
             tests/cics_crucible/ports/*/*/evidence.json
+
+      # #8033: a full run that proved everything and had nothing to put on main opens no PR, so the release gate
+      # (release_evidence_gate.py) would find nothing recent: the published receipts name the commit it measured.
+      - name: Stamp a full refresh that needed nothing on main (#8033)
+        if: >-
+          github.event_name != 'push' && !github.event.inputs.keys && steps.cpr.outcome == 'success' &&
+          (steps.cpr.outputs.pull-request-number == '' || steps.cpr.outputs.pull-request-operation == 'closed') &&
+          steps.advance.outputs.skipped == '0' && steps.report.outcome == 'success' && needs.records.result == 'success' &&
+          steps.shardloss.outputs.failed == 'false' && needs.sweep.result == 'success' &&
+          steps.ledger_sweep.outcome == 'success' && needs.db2.result == 'success' && steps.feed.outcome != 'failure'
+        env:
+          SHA: ${{ steps.asof.outputs.sha }}
+        run: |
+          cd gitgalaxy
+          python tests/tools/evidence.py receipts --refreshed "$SHA"
+
+      - name: Keep the evidence record receipts for the publish job
+        if: always() && steps.report.outcome == 'success' && hashFiles('gitgalaxy/tests/equivalence/evidence_receipts.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-receipts
+          path: gitgalaxy/tests/equivalence/evidence_receipts.json
+          retention-days: 1
 
       - name: Enable squash auto-merge on the bot PR
         # Only after a clean run: a proof that failed is recorded as not proven and needs a person (#4048).
@@ -1812,6 +1868,25 @@ jobs:
           python tests/tools/generated_branch.py publish --stamp detmut-receipts \
             --message "det mutation receipts as of main $SHA" \
             tests/equivalence/det_mutation_receipts.json
+
+      # #8033: the evidence record receipts, when the refresh job wrote some.
+      - name: Download the evidence record receipts
+        id: record_receipts
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: evidence-receipts
+          path: main/tests/equivalence
+
+      - name: Publish the evidence record receipts to the generated branch
+        if: steps.record_receipts.outcome == 'success'
+        env:
+          SHA: ${{ needs.refresh.outputs.sha }}
+        run: |
+          cd main
+          python tests/tools/generated_branch.py publish --stamp evidence-receipts \
+            --message "evidence record receipts as of main $SHA" \
+            tests/equivalence/evidence_receipts.json
 
       # #4054: the estate roll-up, when the refresh job built one (a missing artifact skips, never fails, the report above).
       - name: Download the estate roll-up

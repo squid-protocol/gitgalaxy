@@ -16,19 +16,28 @@ but the older report files. The wheel ships no evidence report (pyproject exclud
 is the release note's evidence claims: they must come from a recent refresh and name the commit they describe.
 A refresh that stops landing (#8564 sat open 19 days) fails this gate after MAX_AGE_DAYS. Owner decision
 2026-11-05, 7 days chosen 2026-12-06.
+
+#8033: a refresh whose records only moved fingerprints opens no PR (they are receipts on the `generated` branch), so a
+quiet week would leave nothing on main to find. Such a run, when it is a full one and every proof succeeded, stamps
+the commit it measured and the time into the published receipts file. The gate accepts that stamp under the same two
+rules: at most MAX_AGE_DAYS old at REV, and its commit an ancestor of REV. No stamp, or none readable: the merged
+refresh alone decides, as before.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
 import sys
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 MAX_AGE_DAYS = 7  # the one place this limit is set (owner 2026-12-06); publish.yml and the cut-release skill name it
 REFRESH_RE = re.compile(r"evidence: refresh as of commit ([0-9a-f]{40})")
+STAMP_PATH = "tests/equivalence/evidence_receipts.json"  # evidence.py RECEIPTS, published on `generated`
 _DAY = 86400
 
 
@@ -55,10 +64,51 @@ def newest_refresh(cwd: Path, rev: str) -> tuple[str, int, str] | None:
     return (sha, int(ct), m.group(1)) if m else None
 
 
-def check(cwd: Path, rev: str = "HEAD", max_age_days: int = MAX_AGE_DAYS) -> Verdict:
+def parse_stamp(data: bytes | None) -> tuple[str, float] | None:
+    """(measured commit, time) of the receipts file's `refreshed` stamp, or None when it holds no well-formed one."""
+    try:
+        stamp = json.loads(data or b"")["refreshed"]
+        commit, at = stamp["commit"], datetime.fromisoformat(stamp["at"].replace("Z", "+00:00"))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+    if not (isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit)) or at.tzinfo is None:
+        return None
+    return commit, at.timestamp()
+
+
+def published_stamp(cwd: Path) -> tuple[str, float] | None:
+    """The stamp on `generated`; None without an origin, a branch, a file or a working network."""
+    if "origin" not in _git(cwd, "remote").stdout.split():
+        return None
+    import generated_branch  # noqa: PLC0415 -- the sibling tool; only a repo with an origin needs it
+
+    try:
+        return parse_stamp(generated_branch.read_published(STAMP_PATH, root=cwd))
+    except RuntimeError as e:
+        print(f"could not read the refresh stamp from `generated`: {e}", file=sys.stderr)
+        return None
+
+
+def check(
+    cwd: Path, rev: str = "HEAD", max_age_days: int = MAX_AGE_DAYS, stamp: tuple[str, float] | None = None
+) -> Verdict:
     tag = _git(cwd, "rev-parse", "--verify", f"{rev}^{{commit}}").stdout.strip()
     tag_time = int(_git(cwd, "show", "-s", "--format=%ct", tag).stdout)
     found = newest_refresh(cwd, tag)
+    if stamp and (found is None or stamp[1] > found[1]):
+        commit, at = stamp
+        age = (tag_time - at) / _DAY
+        if age <= max_age_days and _git(cwd, "merge-base", "--is-ancestor", commit, tag, check=False).returncode == 0:
+            since = _git(cwd, "rev-list", "--count", f"{commit}..{tag}").stdout.strip()
+            return Verdict(
+                True,
+                (
+                    f"evidence as of commit {commit} (measured by a full refresh that needed no change to main, "
+                    f"{max(age, 0):.1f} days before {tag[:12]}; stamp on `generated`)",
+                    f"{since} commits between the measured commit and the tag; the release note names {commit[:12]}",
+                ),
+                commit,
+            )
     if found is None:
         return Verdict(
             False, (f"no evidence refresh (`evidence: refresh as of commit <sha>`) in {tag[:12]}'s history",)
@@ -89,7 +139,7 @@ def check(cwd: Path, rev: str = "HEAD", max_age_days: int = MAX_AGE_DAYS) -> Ver
 
 def main(argv: list[str]) -> int:
     rev = argv[0] if argv else "HEAD"
-    v = check(Path.cwd(), rev)
+    v = check(Path.cwd(), rev, stamp=published_stamp(Path.cwd()))
     for line in v.lines:
         print(line)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

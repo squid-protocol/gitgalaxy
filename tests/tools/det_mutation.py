@@ -10,6 +10,8 @@ mode and seeded sample -- and each mutant the proof does not kill either killed 
     python tests/tools/det_mutation.py record CASE RUN_DIR PORT_DIR      # a mutation.py run dir -> the ledger
     python tests/tools/det_mutation.py refresh [CASE ...] --work DIR     # an input moved: same port? carry the verdicts
         [--run-moved [--budget-min N]]                                   # ... and `run` the ports that moved (#5862)
+        [--receipts]                                                     # ... fingerprint-only moves: a receipt (#8033)
+    python tests/tools/det_mutation.py receipts [FILE ...]               # merge shards' receipts files, prune (#8033)
     python tests/tools/det_mutation.py sibling CASE SIBLING --work DIR   # re-judge CASE's survivors on a sibling case
     python tests/tools/det_mutation.py check                             # the ledgers' form and the claims
     python tests/tools/det_mutation.py stale-check [--vs REF]            # exit 1: a ledger an input moved (the PR's cases)
@@ -47,6 +49,12 @@ Two committed directories, one <CASE>.json per case in each (two PRs measuring d
     case.json against the case's own det port; a kill moves the mutant to `killed`, is recorded under the entry's
     `siblings` with the sibling case's fingerprint (a moved sibling stales the entry), and drops its stated verdict.
 
+Receipts (#8033): when only fingerprints moved (the claim -- everything in the entry but `inputs` and `components`
+-- and the `BLOCKING` inputs are the committed ones), `refresh --receipts` leaves the entry alone and records the new
+fingerprints in tests/equivalence/det_mutation_receipts.json, which git ignores on main and Evidence Refresh publishes
+to the `generated` branch (`generated_branch.py fetch` reads it back). `load` applies a matching receipt; a missing
+file is the committed ledger. A moved verdict, count, line, case, corpus or survivors list still rewrites the entry.
+
     A run that KILLS a stated mutant fails (`record` exits 1 and `check` fails): the claim was wrong, the entry goes.
 
 Scope (`SCOPE`): a det port's service file carries every entry point the translator writes; the ones the case's kind
@@ -76,6 +84,7 @@ from typing import Any
 def _default_jobs() -> int:
     return min(os.cpu_count() or 4, 8)
 
+
 TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parents[1]
 sys.path.insert(0, str(TOOLS))
@@ -86,6 +95,8 @@ LEDGER_DIRS = {"det_mutation", "det_mutation_survivors"}  # under CASES but not 
 LEDGER = CASES / "det_mutation"  # one <CASE>.json per case (like det_sweep_coverage/, #4789: PRs do not collide)
 SURVIVORS = CASES / "det_mutation_survivors"  # one <CASE>.json per case
 FORMAT = "det-mutation/1"
+RECEIPTS = CASES / "det_mutation_receipts.json"  # #8033: published to the `generated` branch; git-ignored on main
+RECEIPTS_FORMAT = "det-mutation-receipts/1"
 
 # A judging run that kills EVERY mutant it judged is a broken judge, not a strong proof (#7954, 2026-11-18): the one-JVM
 # runner lost the X23 stop mark and reported all of UPDCUST's and ABNDPROC's mutants killed with no killer, and it also
@@ -329,12 +340,83 @@ def scope_filter(kind: str, port: Path) -> Callable[[list[Any]], list[Any]]:
 
 
 # ---- the ledgers -----------------------------------------------------------------------------------------------------
-def load(path: Path = LEDGER) -> dict[str, dict[str, Any]]:
-    """{case: ledger entry}, from path/<CASE>.json."""
+def committed(path: Path | None = None) -> dict[str, dict[str, Any]]:
+    """{case: ledger entry} as the files path/<CASE>.json have them (no receipts)."""
+    path = path or LEDGER
     out = {}
     for f in sorted(path.glob("*.json")) if path.is_dir() else []:
         out[f.stem] = json.loads(f.read_text(encoding="utf-8"))["entry"]
     return out
+
+
+def load(path: Path | None = None) -> dict[str, dict[str, Any]]:
+    """`committed`, and for the repo's own ledger each matching receipt's fingerprints in place of the entry's."""
+    ledger = committed(path)
+    if path is None or path == LEDGER:
+        return apply_receipts(ledger, load_receipts())
+    return ledger
+
+
+# ---- receipts (#8033) ------------------------------------------------------------------------------------------------
+def claim_digest(entry: dict[str, Any]) -> str:
+    """sha256 of what the entry claims: everything but the fingerprints (`inputs`, `components`)."""
+    claim = {k: v for k, v in entry.items() if k not in ("inputs", "components")}
+    return hashlib.sha256(json.dumps(claim, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def receipt_applies(entry: dict[str, Any], receipt: dict[str, Any]) -> bool:
+    """The receipt was taken for the entry's claim and its BLOCKING fingerprints are the entry's: a change that rewrote
+    the entry leaves an older receipt describing nothing, and it is ignored."""
+    held, inputs = entry.get("inputs") or {}, receipt.get("inputs")
+    return (isinstance(inputs, dict) and receipt.get("claim") == claim_digest(entry)
+            and all(inputs.get(n) == held.get(n) for n in BLOCKING))  # fmt: skip
+
+
+def apply_receipts(ledger: dict[str, dict[str, Any]], receipts: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """`ledger` with each applicable receipt's fingerprints in place of the entry's."""
+    out = {}
+    for case, entry in ledger.items():
+        r = receipts.get(case)
+        if r and receipt_applies(entry, r):
+            entry = {**entry, "inputs": r["inputs"], **({"components": r["components"]} if r.get("components") else {})}
+        out[case] = entry
+    return out
+
+
+def load_receipts(path: Path | None = None) -> dict[str, dict[str, Any]]:
+    """{case: receipt} from a receipts file; {} when there is none or it cannot be read (a reader then sees the
+    committed entries)."""
+    try:
+        data = json.loads((path or RECEIPTS).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    cases = data.get("cases") if isinstance(data, dict) and data.get("format") == RECEIPTS_FORMAT else None
+    return {c: r for c, r in cases.items() if isinstance(r, dict)} if isinstance(cases, dict) else {}
+
+
+def write_receipts(receipts: dict[str, dict[str, Any]], path: Path | None = None) -> None:
+    """Deterministic, so an unchanged set is an unchanged file (and `generated_branch.py publish` commits nothing)."""
+    about = ("#8033: det-port mutation ledger receipts -- per case, the fingerprints its committed entry "
+             "(tests/equivalence/det_mutation/) was last re-checked against with the same claim. Written by "
+             "`det_mutation.py refresh --receipts` in Evidence Refresh; published to the `generated` branch.")  # fmt: skip
+    body = {"format": RECEIPTS_FORMAT, "about": about, "cases": dict(sorted(receipts.items()))}
+    (path or RECEIPTS).write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8")
+
+
+def merge_receipts(files: list[Path]) -> int:
+    """The current receipts and each shard's `files`, the newest per case (`at`), into the receipts file; those the
+    committed entries no longer need (they do not apply, or say what the entry says) are dropped."""
+    best = load_receipts()
+    for f in files:
+        for case, r in load_receipts(f).items():
+            if case not in best or str(r.get("at") or "") >= str(best[case].get("at") or ""):
+                best[case] = r
+    ledger = committed()
+    kept = {c: r for c, r in best.items()
+            if c in ledger and receipt_applies(ledger[c], r) and apply_receipts({c: ledger[c]}, {c: r})[c] != ledger[c]}  # fmt: skip
+    write_receipts(kept)
+    print(f"det mutation: {len(kept)} receipt(s) kept of {len(best)}, from {len(files)} file(s)")
+    return 0
 
 
 def load_survivors(path: Path = SURVIVORS) -> dict[str, list[dict[str, Any]]]:
@@ -902,7 +984,7 @@ def shard_cases(cases: list[str], ledger: dict[str, dict[str, Any]], shard: tupl
 
 def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: float | None = None,
             shard: tuple[int, int] | None = None, jobs: int | None = None, case_jobs: int = 1,
-            skip_db2: bool = False) -> int:  # fmt: skip
+            skip_db2: bool = False, receipts: bool = False) -> int:  # fmt: skip
     """Renew each stale or drifted entry whose det port bytes did not move (#5862). Only generator / harness / oracle
     drifted: translate again, compare the port's bytes, renew the fingerprints. Case / corpus / survivors list moved:
     re-run only the recorded survivors (same seed, operators, scope and mode) and carry the other verdicts; a survivor that now dies drops out of the survivors (a stated
@@ -916,7 +998,8 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
 
     The budget counts from the start (the translation too), and a case whose re-run (its survivors and new mutants, at
     SECONDS_PER_MUTANT) cannot fit what is left is left for the next run before it starts: one large case once ran past the
-    job's limit and cancelled the night (2026-11-07). `shard` (I, N): only shard I's share of the stale cases (shard_cases)."""
+    job's limit and cancelled the night (2026-11-07). `shard` (I, N): only shard I's share of the stale cases (shard_cases).
+    With `receipts` (#8033), an entry that only moved fingerprints is left as committed and gets a receipt."""
     import evidence as ev
     import mutation as mu
 
@@ -938,6 +1021,8 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
         return 0
     print(f"det mutation: {len(todo)} of {len(ledger)} ledger(s) stale")
     det = _run_translate(todo, work, max(n_jobs, case_jobs))
+    as_committed = committed() if receipts else {}
+    taken = load_receipts() if receipts else {}
     lock = threading.Lock()
     rc, port_moved, moved_ports = 0, False, []
 
@@ -1007,12 +1092,26 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
             entry["inputs"][n] = v["sha256"]
             if "components" in v:
                 entry.setdefault("components", {})[n] = v["components"]
-        write(case, entry)
+        held = as_committed.get(case)
+        digest = claim_digest(held) if held else None
+        receipt = {"claim": digest, "inputs": entry["inputs"], "components": entry.get("components", {}),
+                   "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}  # fmt: skip
+        only_fingerprints = held is not None and claim_digest(entry) == digest and receipt_applies(held, receipt)
+        if not only_fingerprints:
+            write(case, entry)
         s = summary(case, entry)
         with lock:
-            print(f"{case}: renewed ({', '.join(moved + info)}){'' if same_port else ', program moved'}; {_row(s)}")
+            taken.pop(case, None)
+            if only_fingerprints:
+                taken[case] = receipt
+            print(
+                f"{case}: renewed ({', '.join(moved + info)}){'' if same_port else ', program moved'}"
+                f"{', receipt only' if only_fingerprints else ''}; {_row(s)}"
+            )
             for i in s["refuted"]:
-                print(f"{case}: {i} is stated {stated(case)[i]['verdict']} but the re-run killed it: the claim is wrong")
+                print(
+                    f"{case}: {i} is stated {stated(case)[i]['verdict']} but the re-run killed it: the claim is wrong"
+                )
                 case_rc = 1
         return case_rc, False, None
 
@@ -1026,6 +1125,8 @@ def refresh(cases: list[str], work: Path, run_moved: bool = False, budget_min: f
         port_moved |= moved_flag
         if moved_case is not None:
             moved_ports.append(moved_case)
+    if receipts:
+        write_receipts(taken)
     if run_moved and moved_ports:
         spent = (time.monotonic() - start) / 60
         left, rc_run = rerun_moved(moved_ports, work, None if budget_min is None else max(0, budget_min - spent))
@@ -1381,6 +1482,9 @@ def main(argv: list[str] | None = None) -> int:
     rf.add_argument("--skip-db2", action="store_true", help="leave the Db2 cases' ledgers for a run with Db2 (#9209)")
     rf.add_argument("--jobs", type=int, default=_default_jobs())
     rf.add_argument("--case-jobs", type=int, default=1, help="stale cases to refresh concurrently")
+    rf.add_argument("--receipts", action="store_true", help="fingerprint-only moves become receipts, not ledger edits")
+    mr = sub.add_parser("receipts")
+    mr.add_argument("files", nargs="*", type=Path, help="receipts files to merge (one per shard)")
     sb = sub.add_parser("sibling")
     sb.add_argument("case")
     sb.add_argument("sibling")
@@ -1405,7 +1509,9 @@ def main(argv: list[str] | None = None) -> int:
         return record(args.case, args.run_dir, args.port)
     if args.cmd == "refresh":
         return refresh(args.cases, args.work, args.run_moved, args.budget_min, args.shard,
-                       jobs=args.jobs, case_jobs=args.case_jobs, skip_db2=args.skip_db2)  # fmt: skip
+                       jobs=args.jobs, case_jobs=args.case_jobs, skip_db2=args.skip_db2, receipts=args.receipts)  # fmt: skip
+    if args.cmd == "receipts":
+        return merge_receipts(args.files)
     if args.cmd == "sibling":
         return sibling(args.case, args.sibling, args.work, args.jobs)
     if args.cmd == "stale-check":

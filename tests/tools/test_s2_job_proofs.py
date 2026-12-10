@@ -198,6 +198,36 @@ def test_a_step_runs_its_program_through_a_proc_the_tso_monitor_and_an_ims_regio
     assert sorted(s2.unprovable_jobs("est", jobs)) == ["DIRECT", "IMSJ", "PROCJ", "TSOJ"]
 
 
+CARDDEMO = "aws-mainframe-modernization-carddemo"
+UNLOAD = {"program": "DFSURGU0", "kind": "unpublished_output", "issue": "#10497"}
+
+
+def test_every_way_of_running_the_hd_unload_is_listed_and_nothing_near_it(tmp_path):
+    region = "EXEC PGM=DFSRRC00,PARM="
+    jcl = {
+        "region": f"//REGION JOB\n//S1 {region}(ULU,DFSURGU0,ZZDBD)\n",
+        "proc": f"//PROCJ JOB\n//P PROC\n//S1 {region}(ULU,DFSURGU0,ZZDBD)\n// PEND\n//GO EXEC P\n",
+        "reload": f"//RELOAD JOB\n//S1 {region}(ULU,DFSURGL0,ZZDBD)\n",
+        "bmp": f"//BMPJ JOB\n//S1 {region}'BMP,OTHER,PSB'\n",
+    }
+    for name, text in jcl.items():
+        (tmp_path / f"{name}.jcl").write_text(text, encoding="utf-8")
+    jobs = job_class.measure_estate(tmp_path, CARDDEMO).jobs
+    assert s2.unprovable_jobs(CARDDEMO, jobs) == {"PROCJ": UNLOAD, "REGION": UNLOAD}
+    assert s2.unprovable_jobs("other", jobs) == {}
+    assert s2.unprovable_jobs(CARDDEMO, [_job("B", [("DFSURGU0",)], cls="build")]) == {}
+    with pytest.raises(FileNotFoundError):  # the estate has a blocking program, so it must be measured
+        s2.measure_unprovable(tmp_path / "nowhere", {CARDDEMO})
+
+
+@pytest.mark.parametrize("kind", sorted(s2.KIND_LABEL))
+def test_the_report_labels_every_kind_that_can_block(kind):
+    classes = {"counts": {"operating": 1}, "operating_keys": {"a.jcl#0": "K"}}
+    why = {"program": "P", "kind": kind, "issue": "#1"}
+    sy = pr.system_ladder(1, [], classes=classes, wired_keys=["a.jcl#0"], unprovable={"K": why})
+    assert s2.KIND_LABEL[kind] in "\n".join(pr._system_ladder_lines({"est": {"system": sy}}, "src"))
+
+
 def test_a_missing_corpus_is_an_error_not_an_empty_list(one_exclusion, tmp_path):
     with pytest.raises(FileNotFoundError):
         s2.measure_unprovable(tmp_path, {"est"})
@@ -223,6 +253,7 @@ def test_the_committed_record_lists_the_carddemo_program_reads():
     assert {"CBEXPORT", "CBIMPORT"} <= set(blocked)
     assert not proven & set(blocked)
     assert blocked["CBEXPORT"] == {"program": "cbexport.cbl", "kind": "source_defect", "issue": "#5866"}
+    assert blocked["DBPAUTP0"] == UNLOAD
 
 
 def test_the_report_names_an_unprovable_job_and_keeps_it_in_the_bar():

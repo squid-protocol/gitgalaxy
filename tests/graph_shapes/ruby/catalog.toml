@@ -1029,6 +1029,39 @@ expect = ["app.rb:main -> helpers.rb:wrap"]
 "helpers.rb" = "def wrap\n  yield\nend\n"
 
 [[case]]
+id = "CALL-RB-190"
+kind = "call"
+title = "brace block on a command's argument"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  puts wrap { 1 }\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-191"
+kind = "call"
+title = "brace block on a later argument, after a comma"
+shape = "call:name+block+no-parens"
+status = "supported"
+expect = ["app.rb:main -> helpers.rb:wrap"]
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  puts xs, wrap { 1 }\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
+id = "CALL-RB-192"
+kind = "call"
+title = "decoy: a paren-less lambda's parameter before its body"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"app.rb" = "require_relative \"helpers\"\n\ndef main(xs)\n  xs.map(&-> a, wrap { a })\nend\n"
+"helpers.rb" = "def wrap\n  yield\nend\n"
+
+[[case]]
 id = "CALL-RB-061"
 kind = "call"
 title = "command call on an indexed value inside a block"

@@ -95,11 +95,9 @@ def _field(value: str | None, length: int) -> bytes:
     return data
 
 
-def run(step: tso.Run, sysin: str, query: Query, dds: Mapping[str, bool]) -> dict[str, Unload]:
-    """Run the step. `dds` maps each DD name of the step to whether it is DUMMY; the result holds the datasets written."""
-    if step.program != "DSNTIAUL":
-        raise Refused(f"the program {step.program} (not DSNTIAUL)")
-    if step.parms != "SQL":
+def check(parms: str | None, sysin: str, dds: Mapping[str, bool]) -> list[tuple[str, str]]:
+    """What can be refused before the database is read: [(SYSRECnn, its SELECT)], in SYSIN order. `dds` as `run`'s."""
+    if parms != "SQL":
         raise Refused("DSNTIAUL with any PARMS but 'SQL'")
     selects = statements(sysin)
     if len(selects) > _MAX_SELECTS:
@@ -113,8 +111,15 @@ def run(step: tso.Run, sysin: str, query: Query, dds: Mapping[str, bool]) -> dic
             raise Refused(f"a {name} DD with no SELECT")
     if dds.get(_SYSPUNCH) is not True:
         raise Refused("a SYSPUNCH DD that is not DUMMY")
+    return list(zip(names, selects, strict=True))
+
+
+def run(step: tso.Run, sysin: str, query: Query, dds: Mapping[str, bool]) -> dict[str, Unload]:
+    """Run the step. `dds` maps each DD name of the step to whether it is DUMMY; the result holds the datasets written."""
+    if step.program != "DSNTIAUL":
+        raise Refused(f"the program {step.program} (not DSNTIAUL)")
     out: dict[str, Unload] = {}
-    for name, stmt in zip(names, selects, strict=True):
+    for name, stmt in check(step.parms, sysin, dds):
         columns, rows = query(stmt)
         for col in columns:
             if col.type_name != "CHAR":

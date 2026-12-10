@@ -161,3 +161,52 @@ def test_cpp_base_class_call_of_the_same_name():
 )
 def test_call_qualifier_names_python_super(text, qualifier):
     assert _call_qualifier(text, len(text) - 2) == qualifier
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        "a[i]->m(k)",  # indexed
+        "a[i].m(k)",
+        "f().m(k)",  # call result
+        "X::get()->m(k)",  # singleton chain
+        "reinterpret_cast<const T *>(p)->m(k)",  # cast
+        "(*p).m(k)",  # dereference
+        "f()\n      ->m(k)",  # split across lines
+        "Other<T>::m(k)",  # a template-qualified body call
+    ],
+)
+def test_cpp_out_of_line_unit_keeps_a_same_name_call_on_an_expression(call):
+    # #10128: `<expr>` was stripped like template arguments and read as the unit's own header
+    code = f"void Cls::m(int k) {{\n  {call};\n}}\n"
+    file, _ = _scan("cpp", "a.cpp", code)
+    assert "m" in _unit(file, "Cls::m", 1)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "void Foo<T>::m(int k) {\n  g(k);\n}\n",  # the header itself, not a call
+        "void Foo<std::vector<T>>::m(int k) {\n  g(k);\n}\n",
+        "Foo<T>::m(int k) : x_{k} {\n  g(k);\n}\n",
+        "void Foo::m(int k) {\n  this->m(k - 1);\n}\n",
+        "void Foo::m(int k) {\n  Foo::m(k - 1);\n}\n",
+    ],
+)
+def test_cpp_out_of_line_header_and_own_receiver_are_not_calls(code):
+    file, edges = _scan("cpp", "a.cpp", code)
+    assert all("m" not in fn["calls_out_to"] for fn in file["functions"] if fn["name"].endswith("m"))
+    assert not [e for e in edges if e[2].endswith("m")]
+
+
+def test_cpp_expression_receiver_resolves_to_the_returned_class_and_invents_no_self_edge():
+    code = (
+        "class Engine {\n public:\n  static Engine *get();\n  void print();\n};\n"  # 1-5
+        "void Engine::print() {}\n"  # 6
+        "class Main {\n public:\n  void print();\n};\n"  # 7-10
+        "void Main::print() {\n  Engine::get()->print();\n}\n"  # 11-13
+        "void Solo::draw() {\n  items[0]->draw();\n}\n"  # 14-16
+    )
+    _, edges = _scan("cpp", "a.cpp", code)
+    assert ("Main::print", 11, "Engine::print", 6) in edges
+    assert not [e for e in edges if e[0] == "Solo::draw"]

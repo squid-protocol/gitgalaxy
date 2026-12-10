@@ -1410,7 +1410,6 @@ _QUALIFIER_SEPARATORS = ("->", "::", "?.", ".")
 # Only one directly followed by `::` matches, so `operator<`, `operator<<` and a return type's `<...>` stay.
 _CPP_TEMPLATE_ARGS = r"<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>"
 _CPP_TEMPLATE_QUALIFIER = re.compile(_CPP_TEMPLATE_ARGS + r"(?=[ \t]*::)")
-_CPP_TEMPLATE_ARGS_RE = re.compile(_CPP_TEMPLATE_ARGS)
 # #3837: in java `->` only ever ends a lambda's parameters (`() -> toJson(gson, x)`),
 # so a call right after it is bare, not one on an `<expr>` receiver. Kotlin, Groovy
 # and Scala read `->` the same way, but no compiler reference measures them yet.
@@ -16163,11 +16162,9 @@ class StructuralExtractor:
                         and qualifier
                         and (
                             qualifier in own_qualifiers
-                            # #3772: the header `Foo<T>::m(` is qualified `Foo<T>`, the unit `Foo::m`
-                            or (
-                                self.primary_lang_id == "cpp"
-                                and _CPP_TEMPLATE_ARGS_RE.sub("", qualifier) in own_qualifiers
-                            )
+                            # #3772: the header `Foo<T>::m(` reads as `<expr>`; #10128: past the body's `{`,
+                            # `<expr>` is a real receiver (`a[i]->m(`, `X::get().m(`), kept like an inline unit's
+                            or (self.primary_lang_id == "cpp" and qualifier == "<expr>" and not 0 <= body_start < callee_pos)
                         )
                     ):
                         continue

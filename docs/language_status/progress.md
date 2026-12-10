@@ -1,6 +1,6 @@
 # Progress
 
-Generated from main at `31b8efd62` by `tests/tools/progress_report.py` (#5280); do not edit. Every
+Generated from main at `782fac52f` by `tests/tools/progress_report.py` (#5280); do not edit. Every
 denominator is fixed and every number names its source below. A level is an evidence level, never a bare
 claim of correctness: the oracle is GnuCOBOL plus IBM documentation, not z/OS.
 
@@ -83,8 +83,8 @@ judged; *sample* is mutants judged of those the program has. Claims are the revi
 | `cics-genapp` | 31 | 11 | 0 | 0 | 26.6% (2706 of 10172) | 100.0% (10370 of 10370) | 1014 | 0 |
 | `dbb-mortgage-application` | 6 | 2 | 0 | 0 | 50.6% (322 of 636) | 100.0% (648 of 648) | 6 | 0 |
 | `example-health-apis` | 29 | 0 | 0 | 0 | not measured | not measured | 0 | 0 |
-| `zecs` | 7 | 4 | 1 | 0 | 50.1% (1178 of 2350) | 100.0% (2444 of 2445) | 858 | 360 |
-| **Total** | 158 | 75 | 17 | 0 | 48.1% (18943 of 39394) | 41.8% (40556 of 97075) | 7627 | 1467 |
+| `zecs` | 7 | 4 | 1 | 0 | 50.1% (1178 of 2350) | 100.0% (2444 of 2445) | 859 | 362 |
+| **Total** | 158 | 75 | 17 | 0 | 48.1% (18943 of 39394) | 41.8% (40556 of 97075) | 7628 | 1469 |
 | `cics-crucible` (test estate, not in the total) | 139 | 69 | 2 | 0 | 29.9% (6594 of 22029) | 61.7% (22380 of 36274) | 3992 | 324 |
 
 ## Capability ledger
@@ -155,7 +155,7 @@ Source: tests/fixtures/feature_inventory/<estate>.json (era_tags.py). Programs p
 
 ## 4. Core burn-down
 
-Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-10T14:08:05Z.
+Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-12-10T14:58:45Z.
 
 - `scope:core`: 12 open, 280 closed.
 - Milestone 28: 0 open, 51 closed.
@@ -166,7 +166,7 @@ Source: GitHub issues by scope:* label (progress_issues_cache.json), as of 2026-
 
 Frontier issues are discoveries, not debt: the sweeps keep finding siblings, and each one is a new entry.
 
-- `scope:frontier`: 4 found in the last 7 days, 236 in total (75 open, 161 closed).
+- `scope:frontier`: 3 found in the last 7 days, 236 in total (75 open, 161 closed).
 - Milestone 30 (Gap Atlas): 38 issues.
 - `scope:sweep`: 2 open, 118 closed.
 - `scope:infra`: 43 open, 567 closed.

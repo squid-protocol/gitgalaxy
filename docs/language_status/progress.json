@@ -1,5 +1,5 @@
 {
- "commit": "31b8efd62",
+ "commit": "782fac52f",
  "components": {
   "capabilities": {
    "groups": [
@@ -763,7 +763,7 @@
      "closed": 1,
      "closed_caught": 240,
      "closed_survived": 242,
-     "equivalent": 858,
+     "equivalent": 859,
      "l5": 1,
      "measured": 4,
      "mutants": 2445,
@@ -773,7 +773,7 @@
      "sampled": 2444,
      "sampled_pct": 100.0,
      "survived": 1172,
-     "unreachable": 360
+     "unreachable": 362
     }
    },
    "test_estates": {
@@ -800,7 +800,7 @@
     "closed": 17,
     "closed_caught": 2870,
     "closed_survived": 1761,
-    "equivalent": 7627,
+    "equivalent": 7628,
     "l5": 17,
     "measured": 75,
     "mutants": 97075,
@@ -810,7 +810,7 @@
     "sampled": 40556,
     "sampled_pct": 41.8,
     "survived": 20451,
-    "unreachable": 1467
+    "unreachable": 1469
    }
   },
   "mutation": {
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T14:08:05Z",
+  "as_of": "2026-12-10T14:58:45Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1153,7 +1153,7 @@
   "eta": "84 days",
   "frontier": {
    "closed": 161,
-   "found_last_window": 4,
+   "found_last_window": 3,
    "open": 75,
    "total": 236
   },
@@ -1484,7 +1484,7 @@
    },
    "cobol": {
     "closed": 158,
-    "total": 167
+    "total": 168
    }
   },
   "window_days": 7

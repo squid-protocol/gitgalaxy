@@ -49,7 +49,7 @@ def test_every_declaration_form_is_named(lang, source, expected):
 @pytest.mark.parametrize(
     "lang, source",
     [
-        ("erlang", "%% -record(no, {}).\nf() -> \"-record(no, {}).\".\n"),
+        ("erlang", '%% -record(no, {}).\nf() -> "-record(no, {}).".\n'),
         ("julia", "# struct No\nx = 1\n#= module No =#\n"),
         ("nim", "# type No = object\nlet x = object_count\n"),
         ("r", '# setClass("No")\nx <- list(a = 1)\n'),

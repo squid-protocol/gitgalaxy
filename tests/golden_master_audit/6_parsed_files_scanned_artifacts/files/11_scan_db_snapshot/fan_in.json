@@ -42386,10 +42386,10 @@
     "pli/dsf_cics_admin": {
       "pli/dsf_cics_admin/R0010301.pli": {
         "ATK_KONTROLL@539": 1,
-        "R00103@26": 0
+        "R00103@26": 6
       },
       "pli/dsf_cics_admin/R0010420.pli": {
-        "R001B1@28": 0
+        "R001B1@28": 7
       },
       "pli/dsf_cics_admin/R0010421.pli": {
         "R001B1@20": 0
@@ -42399,7 +42399,7 @@
         "KONTROLL_AV_INPUT@265": 0,
         "OVERFØR_FRA_MAP@240": 0,
         "OVERFØR_TIL_MAP@225": 1,
-        "R001B1@21": 0,
+        "R001B1@21": 1,
         "SEND_MAP@180": 2,
         "TEKST_PROT@211": 1,
         "TEKST_UNP@197": 0
@@ -42409,7 +42409,7 @@
         "KONTROLL_AV_INPUT@315": 0,
         "OVERFØR_FRA_MAP@298": 0,
         "OVERFØR_TIL_MAP@290": 1,
-        "R001B1@23": 0,
+        "R001B1@23": 1,
         "SEND_MAP@257": 2,
         "TEKST_PROT@280": 1,
         "TEKST_UNP@270": 1
@@ -42419,7 +42419,7 @@
         "KONTROLL_AV_INPUT@302": 0,
         "OVERFØR_FRA_MAP@289": 0,
         "OVERFØR_TIL_MAP@283": 1,
-        "R001B1@21": 0,
+        "R001B1@21": 1,
         "SEND_MAP@256": 2,
         "TEKST_PROT@275": 1,
         "TEKST_UNP@267": 1
@@ -42429,16 +42429,16 @@
         "KONTROLL_AV_INPUT@311": 0,
         "OVERFØR_FRA_MAP@302": 0,
         "OVERFØR_TIL_MAP@295": 1,
-        "R001B1@22": 0,
+        "R001B1@22": 1,
         "SEND_MAP@268": 2,
         "TEKST_PROT@287": 1,
         "TEKST_UNP@279": 1
       },
       "pli/dsf_cics_admin/R0010426.pli": {
-        "R001B1@32": 0
+        "R001B1@32": 2
       },
       "pli/dsf_cics_admin/R0010427.pli": {
-        "R001427@22": 0
+        "R001427@22": 1
       },
       "pli/dsf_cics_admin/R001TK62.pli": {
         "R001T62@32": 0

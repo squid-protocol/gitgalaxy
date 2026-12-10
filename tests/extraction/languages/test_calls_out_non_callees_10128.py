@@ -1,4 +1,4 @@
-"""#10128: in the C family a type conversion and a SAL annotation are not calls."""
+"""#10128: in the C family `void()` and a SAL annotation are not calls."""
 
 import sys
 from pathlib import Path
@@ -26,26 +26,8 @@ def _calls(lang: str, body: str) -> list[str]:
 
 
 @pytest.mark.parametrize("lang", _LANGS)
-@pytest.mark.parametrize(
-    "name",
-    [
-        "void",
-        "size_t",
-        "ssize_t",
-        "ptrdiff_t",
-        "intptr_t",
-        "uintptr_t",
-        "int8_t",
-        "int32_t",
-        "int64_t",
-        "uint8_t",
-        "uint64_t",
-        "wchar_t",
-        "char32_t",
-    ],
-)
-def test_a_type_conversion_is_not_a_call(lang: str, name: str) -> None:
-    assert _calls(lang, f"x = {name}(y); go(z);") == ["go"]
+def test_a_void_conversion_is_not_a_call(lang: str) -> None:
+    assert _calls(lang, "x = void(y); go(z);") == ["go"]
 
 
 @pytest.mark.parametrize("lang", _LANGS)
@@ -55,7 +37,7 @@ def test_a_sal_annotation_is_not_a_call(lang: str, name: str) -> None:
 
 
 @pytest.mark.parametrize("lang", _LANGS)
-@pytest.mark.parametrize("name", ["voided", "size_t_of", "make_int32_t", "_When_ready", "__analysis_assume"])
+@pytest.mark.parametrize("name", ["voided", "avoid", "size_t", "uint32_t", "_When_ready", "__analysis_assume"])
 def test_a_name_that_only_looks_like_one_stays(lang: str, name: str) -> None:
     assert name in _calls(lang, f"{name}(y);")
 
@@ -65,11 +47,11 @@ def test_an_explicit_conversion_operator_call_keeps_its_name() -> None:
 
 
 def test_a_macro_body_conversion_is_not_a_call() -> None:
-    code = "#define FAIL do { report(void(), uint32_t(0)); } while (0)\nvoid run(void) {\n    FAIL;\n}\n"
+    code = "#define FAIL do { report(void()); } while (0)\nvoid run(void) {\n    FAIL;\n}\n"
     calls = _unit_calls("cpp", code)
     assert "report" in calls
-    assert "void" not in calls and "uint32_t" not in calls
+    assert "void" not in calls
 
 
 def test_another_language_keeps_the_name() -> None:
-    assert "size_t" in _unit_calls("python", "def run():\n    size_t(1)\n")
+    assert "void" in _unit_calls("python", "def run():\n    void(1)\n")

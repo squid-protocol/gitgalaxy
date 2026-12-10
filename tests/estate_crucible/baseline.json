@@ -308,7 +308,7 @@
    "unscored": 0
   },
   "file_edges": {
-   "pass": 67,
+   "pass": 73,
    "fail": 0,
    "missing": 0,
    "phantom": 0,
@@ -377,5 +377,5 @@
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @38 procedure PRODPROC.CUSTBAL": "unscored",
   "sql_statements|apps/CUST/cobol/CUSTDBIO.cbl|CALL @42 procedure CUSTAUDT": "unscored"
  },
- "checks_total": 4548
+ "checks_total": 4554
 }

@@ -37,7 +37,8 @@ GalaxyIR, and diffs every fact channel of the key against it:
   jcl_datasets    a JCL member's DSN references in file_data.raw_imports (a GDG reference as
                   its base or with its relative generation)
   file_control    file_control_data SELECTs (+ relative_key, alternate_keys with the DUPLICATES flag, when the key states them);  entry_points  entry_point_data
-  file_edges      edge_data kinds 'call' (CALL / LINK / XCTL) and 'exec' (EXEC PGM; a key RUN PROGRAM call site implies its exec edge)
+  file_edges      edge_data kinds 'call' (CALL / LINK / XCTL) and 'exec' (EXEC PGM; a key RUN PROGRAM call site implies its exec edge, and a
+                  key step with `exec_proc` implies one to the procedure's member)
   copy_collisions the scan's `copy_member_collisions` report (#4265), read from the master DB
                   (repo_data, #4421)
   gaps            a reference the estate cannot answer: no edge_data edge from the member to
@@ -85,6 +86,7 @@ for p in (str(REPO_ROOT), str(TESTS)):
 from _estate_crucible_pin import PATH_ENV, PINNED_REF, pin_mismatch  # noqa: E402
 
 from gitgalaxy.core.job_flow import is_control_dd  # noqa: E402
+from gitgalaxy.core.path_proximity import nearest_path  # noqa: E402
 
 KEY_FORMAT = "estate-crucible-key/1"
 STATUSES = ("pass", "fail", "missing", "phantom", "unscored")
@@ -1594,6 +1596,12 @@ def score_data_moves(sc: Score, path: str, entry: dict[str, Any], eng: Engine) -
             sc.add("data_moves", path, f"not -> {p['target']}", "pass", p.get("horror"))
 
 
+def _is_procedure(file: Any) -> bool:
+    """A JCL member that holds steps and no JOB statement."""
+    kinds = {_u(r.kind) for r in getattr(file, "job_flow", None) or []}
+    return "STEP" in kinds and "JOB" not in kinds
+
+
 def score_file_edges(sc: Score, path: str, entry: dict[str, Any], eng: Engine) -> None:
     got = set(eng.file_edges.get(path, set()))
     stated = list(entry.get("file_edges", []))
@@ -1607,6 +1615,18 @@ def score_file_edges(sc: Score, path: str, entry: dict[str, Any], eng: Engine) -
         )
         if member and not any(f["kind"] == "exec" and f["target"] == member for f in stated):
             stated.append({"kind": "exec", "target": member, "horror": cs.get("horror")})
+    # a step that runs a procedure member (the key's `jcl_steps.exec_proc`) is an exec edge to that member, which the
+    # key does not repeat as a file edge either (#10727); a procedure the same file defines in-stream draws none
+    rows = getattr(eng.files.get(path), "job_flow", None) or []
+    in_stream = {_u(r.in_proc) for r in rows if r.in_proc}
+    for st in entry.get("jcl_steps", []):
+        proc = _u(st.get("exec_proc"))
+        if not proc or proc in in_stream:
+            continue
+        members = [p for p, ef in eng.files.items() if p != path and _u(Path(p).stem) == proc and _is_procedure(ef)]
+        member = nearest_path(members, path)
+        if member and not any(f["kind"] == "exec" and f["target"] == member for f in stated):
+            stated.append({"kind": "exec", "target": member, "horror": st.get("horror")})
     for f in stated:
         label = f"{f['kind']} -> {f['target']}"
         ok = (f["target"], f["kind"]) in got

@@ -197,7 +197,7 @@ def _stub_rehearsal(tmp_path, monkeypatch, max_tokens):
     monkeypatch.setattr(shutil, "copytree", lambda *a, **k: None)
     argvs: list[list[str]] = []
 
-    def fake_run(argv, **kw):
+    def fake_run(argv, **_kw):
         argvs.append(argv)
         return types.SimpleNamespace(stdout="stub", stderr="")
 

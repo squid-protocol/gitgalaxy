@@ -53,7 +53,7 @@ def test_a_db2_step_is_accepted_only_alone(job, cases, why):
 def db2_calls(monkeypatch):
     calls = []
     stub = types.SimpleNamespace(
-        hold_lock=lambda: calls.append("lock"), create=lambda case, corpus: calls.append(("create", corpus))
+        hold_lock=lambda: calls.append("lock"), create=lambda _case, corpus: calls.append(("create", corpus))
     )
     monkeypatch.setitem(sys.modules, "equivalence_db2", stub)
     return calls

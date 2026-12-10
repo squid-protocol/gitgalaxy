@@ -406,10 +406,8 @@ id = "CALL-COBOL-006"
 kind = "call"
 title = "PERFORM THRU"
 shape = "call:perform+thru"
-status = "gap"
-issue = 10725
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
-observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -939,10 +937,8 @@ id = "CALL-COBOL-022"
 kind = "call"
 title = "PERFORM THRU n TIMES"
 shape = "call:perform+thru+times"
-status = "gap"
-issue = 10725
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
-observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -974,10 +970,8 @@ id = "CALL-COBOL-023"
 kind = "call"
 title = "PERFORM THRU UNTIL"
 shape = "call:perform+thru+until"
-status = "gap"
-issue = 10725
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
-observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -1009,10 +1003,8 @@ id = "CALL-COBOL-024"
 kind = "call"
 title = "PERFORM THRU VARYING"
 shape = "call:perform+thru+varying"
-status = "gap"
-issue = 10725
+status = "supported"
 expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
-observed = ["app.cbl:MAIN-PARA -> app.cbl:P2"]
 [case.files]
 "app.cbl" = '''
        IDENTIFICATION DIVISION.
@@ -1360,4 +1352,81 @@ expect = ["app.cbl:ASK-PARA -> SUB.cbl:SUB", "app.cbl:LEAVE-PARA -> SUB.cbl:SUB 
        PROCEDURE DIVISION.
        SUB-PARA.
            GOBACK.
+'''
+
+[[case]]
+id = "CALL-COBOL-040"
+kind = "call"
+title = "PERFORM THRU runs the paragraphs between its two ends"
+shape = "call:perform+thru"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P-MID", "app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           PERFORM P2 THRU P3.
+           GOBACK.
+       P2.
+           CONTINUE.
+       P-MID.
+           CONTINUE.
+       P3.
+           CONTINUE.
+'''
+
+[[case]]
+id = "CALL-COBOL-041"
+kind = "call"
+title = "PERFORM qualified THRU qualified"
+shape = "call:perform+qualified+thru"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P2", "app.cbl:MAIN-PARA -> app.cbl:P3"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-SECT SECTION.
+       MAIN-PARA.
+           PERFORM P2 OF WORK-SECT THROUGH P3 IN WORK-SECT.
+           GOBACK.
+       WORK-SECT SECTION.
+       P2.
+           CONTINUE.
+       P3.
+           CONTINUE.
+'''
+
+[[case]]
+id = "CALL-COBOL-042"
+kind = "call"
+title = "PERFORM THRU in a comment or a literal"
+decoy = "comment"
+status = "supported"
+expect = ["app.cbl:MAIN-PARA -> app.cbl:P1"]
+[case.files]
+"app.cbl" = '''
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. APP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+      *    PERFORM P1 THRU P3.
+           DISPLAY 'PERFORM P1 THRU P3'.
+           PERFORM P1.
+           GOBACK.
+       P1.
+           CONTINUE.
+       P2.
+           CONTINUE.
+       P3.
+           CONTINUE.
 '''

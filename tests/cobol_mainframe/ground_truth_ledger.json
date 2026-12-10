@@ -46,14 +46,12 @@
     "aws-mainframe-modernization-carddemo": {
       "mismatches": {
         "engine | dead (non-trivial) | app/app-transaction-type-db2/cbl/COBTUPDT.cbl | 1001-READ-NEXT-RECORDS | fp": "engine_dead_is_unreferenced_by_name",
-        "engine | dead (non-trivial) | app/cbl/COACTUPC.cbl | EDIT-AREA-CODE | fp": "engine_dead_is_unreferenced_by_name",
         "engine | dead | app/app-transaction-type-db2/cbl/COBTUPDT.cbl | 1001-READ-NEXT-RECORDS | fp": "engine_dead_is_unreferenced_by_name",
         "engine | dead | app/app-transaction-type-db2/cbl/COTRTLIC.cbl | SEND-LONG-TEXT-EXIT | fn": "engine_dead_is_unreferenced_by_name",
         "engine | dead | app/app-transaction-type-db2/cbl/COTRTUPC.cbl | ABEND-ROUTINE-EXIT | fn": "engine_dead_is_unreferenced_by_name",
         "engine | dead | app/cbl/COACTUPC.cbl | 1230-EDIT-ALPHANUM-REQD-EXIT | fn": "engine_dead_is_unreferenced_by_name",
         "engine | dead | app/cbl/COACTUPC.cbl | 1240-EDIT-ALPHANUM-OPT-EXIT | fn": "engine_dead_is_unreferenced_by_name",
         "engine | dead | app/cbl/COACTUPC.cbl | ABEND-ROUTINE-EXIT | fn": "engine_dead_is_unreferenced_by_name",
-        "engine | dead | app/cbl/COACTUPC.cbl | EDIT-AREA-CODE | fp": "engine_dead_is_unreferenced_by_name",
         "engine | dead | app/cbl/COACTVWC.cbl | 0000-MAIN-EXIT | fn": "engine_dead_is_unreferenced_by_name",
         "engine | dead | app/cbl/COACTVWC.cbl | SEND-PLAIN-TEXT-EXIT | fn": "engine_dead_is_unreferenced_by_name",
         "engine | dead | app/cbl/COCRDSLC.cbl | SEND-PLAIN-TEXT-EXIT | fn": "engine_dead_is_unreferenced_by_name",
@@ -358,7 +356,7 @@
         },
         "dead": {
           "engine": {
-            "got": 28,
+            "got": 27,
             "tp": 26,
             "truth": 35
           },
@@ -371,7 +369,7 @@
         },
         "dead (non-trivial)": {
           "engine": {
-            "got": 10,
+            "got": 9,
             "tp": 8,
             "truth": 8
           },

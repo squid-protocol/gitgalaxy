@@ -967,7 +967,7 @@
         "spec_match": 0.0,
         "stability": 50.0,
         "state_flux": 44.73,
-        "tech_debt": 2.7,
+        "tech_debt": 2.39,
         "verification": 2.34
       },
       "file_count": 50,
@@ -1081,7 +1081,7 @@
         "spec_match": 0.0,
         "stability": 49.67,
         "state_flux": 82.92,
-        "tech_debt": 88.93,
+        "tech_debt": 86.14,
         "verification": 57.37
       },
       "file_count": 151,

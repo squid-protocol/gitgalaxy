@@ -7045,9 +7045,9 @@ def _keyed_programs(prog: dict[str, Any]) -> list[tuple[str | None, dict[str, An
 
 
 def _edge_value(unit: str, verb: str, target: str) -> str:
-    """One scored edge. PERFORM and PERFORM ... THRU score alike: the engine keeps
-    a THRU range's first paragraph only (`calls_out_to`), and the range end is not
-    a transfer of control in its own right."""
+    """One scored edge. PERFORM and PERFORM ... THRU score alike, as the statement's
+    first target: the rest of a range is `key_range_edges` (#10725), and the range end
+    is not a transfer of control in its own right."""
     return f"{unit} -> {'GO TO' if verb == 'GO_TO' else 'PERFORM'} {target}"
 
 
@@ -7073,6 +7073,34 @@ def key_unit_edges(prog: dict[str, Any]) -> set[str]:
     return out
 
 
+def key_range_edges(prog: dict[str, Any]) -> set[str]:
+    """#10725: the edges a keyed `PERFORM A THRU B` implies past its written first target:
+    B, and every unit between them (a section B with its paragraphs) where both are this
+    file's units (a copied range has no unit order). The engine records them as callees;
+    the scored statement is still the one `-> PERFORM A` pair."""
+    out, written = set(), set()
+    for pid, block in _keyed_programs(prog):
+        units = list(block.get("units", []))
+        names = [u["name"] for u in units]
+        main = [{"name": MAIN_LINE, **block["main_line"]}] if block.get("main_line") else []
+        for u in units + main:
+            name = sibling_unit(pid, u["name"]) if pid else u["name"]
+            for e in u.get("edges", []):
+                written.add(_edge_value(name, e["verb"], e["target"]))
+                if "thru" not in e:
+                    continue
+                run = [e["thru"]]
+                first = names.index(e["target"]) if e["target"] in names else None
+                if first is not None and e["thru"] in names[first:]:
+                    last = names.index(e["thru"], first)
+                    if units[last]["kind"] == "section":
+                        while last + 1 < len(units) and units[last + 1]["kind"] != "section":
+                            last += 1
+                    run = names[first + 1 : last + 1]
+                out.update(_edge_value(name, "PERFORM", t) for t in run)
+    return out - written
+
+
 def engine_unit_extents(prog: dict[str, Any], units: list[dict[str, Any]]) -> set[str]:
     """The engine's units in the key's extent shape. A synthetic main line records
     no end, so it claims no extent."""
@@ -7092,7 +7120,8 @@ def engine_unit_edges(prog: dict[str, Any], units: list[dict[str, Any]], call_na
         name = keyed_unit_name(prog, u["name"], u["start"])
         out.update(_edge_value(name, "PERFORM", t) for t in u["calls"] if t not in call_names)
         out.update(_edge_value(name, "GO_TO", t) for t in u["transfers"])
-    return out
+    # #10725: inside a keyed THRU range is neither credit nor a false edge; outside it still is one
+    return out - key_range_edges(prog)
 
 
 def lines_outside(code: set[int], spans: list[tuple[int, int]], units: list[dict[str, Any]]) -> list[int]:

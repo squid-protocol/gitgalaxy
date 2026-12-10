@@ -1,5 +1,5 @@
 {
- "commit": "1933a7a38",
+ "commit": "30efb2b46",
  "components": {
   "capabilities": {
    "groups": [
@@ -763,7 +763,7 @@
      "closed": 1,
      "closed_caught": 240,
      "closed_survived": 242,
-     "equivalent": 849,
+     "equivalent": 858,
      "l5": 1,
      "measured": 4,
      "mutants": 2445,
@@ -773,7 +773,7 @@
      "sampled": 2444,
      "sampled_pct": 100.0,
      "survived": 1172,
-     "unreachable": 354
+     "unreachable": 360
     }
    },
    "test_estates": {
@@ -800,7 +800,7 @@
     "closed": 17,
     "closed_caught": 2870,
     "closed_survived": 1761,
-    "equivalent": 7618,
+    "equivalent": 7627,
     "l5": 17,
     "measured": 75,
     "mutants": 97075,
@@ -810,7 +810,7 @@
     "sampled": 40556,
     "sampled_pct": 41.8,
     "survived": 20451,
-    "unreachable": 1461
+    "unreachable": 1467
    }
   },
   "mutation": {
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-10T12:52:57Z",
+  "as_of": "2026-12-10T14:00:09Z",
   "core": {
    "closed": 280,
    "open": 12,
@@ -1703,6 +1703,11 @@
        "issue": "#5866",
        "kind": "source_defect",
        "program": "cbimport.cbl"
+      },
+      "DBPAUTP0": {
+       "issue": "#10497",
+       "kind": "unpublished_output",
+       "program": "DFSURGU0"
       }
      },
      "wired_jobs": [

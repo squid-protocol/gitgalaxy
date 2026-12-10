@@ -7947,6 +7947,10 @@ Sources: https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-extract-web ("a s
   it reads the file as a seed. The two checks above are what stands in for a quoted layout, and a file that fails
   either is refused.
 
+- **Read only, never written (#10497).** IMS Database Utilities says the unload prefix of a non-HALDB segment is mapped
+  by the macro DFSURGUF and gives no field layout. So nothing here writes an unload: CardDemo's `DBPAUTP0` job, whose
+  only output is one, is listed as unprovable on S2 (`tests/tools/s2_job_proofs.py`, `UNPUBLISHED_OUTPUT`).
+
 ## IBM MQ (ggmq.c)
 
 ### W1. The MQ copybooks — GitGalaxy-written stand-ins of the version-1 structures and the modelled constants only

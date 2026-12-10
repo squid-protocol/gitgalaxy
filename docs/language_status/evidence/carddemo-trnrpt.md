@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-09T20:19:03Z, harness `06751b2842f93bfcae929dbbb44320560680f944+uncommitted` |
-| inputs digest | `489df77d4d67e4eeb2748083232852f37b8b9d39acb2668941900fd28867d6be` |
+| proof | proven at 2026-12-10T18:45:07Z, harness `917c86b00eda213e010c0910266bb0ae6a2b94f8+uncommitted` |
+| inputs digest | `e5ecfd1452a4c819eb56a09dd7a19b22027be9c29ae66671502ea7b8fe67bf15` |
 | port | 1 files `b4dd0ffc57bd02e0` |
 | case | 3 files `7c33ca29a3112da3` |
 | corpus | aws-mainframe-modernization-carddemo @ `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e` `d0c4803872ec126e` |
@@ -17,9 +17,10 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `eb617c677d4fa68b` |
 | runtime options | `486d6880280039b4` (cics 2, db2 8, le 3): cics.region.LOCALCCSID=037, cics.translator.options=CICS, db2.bind.CURRENTDATA=YES, db2.bind.ISOLATION=CS, db2.ccsid.SQLCCSID=NO, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.PARM=HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST, le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
-| harness | 27 files `b9303020807a5fe6` |
+| harness | 27 files `699aa3d851d013cb` |
 | oracle | 60 files `9ccd5af218806507` |
-| generator | 154 files `2e8e6bace9689d9f` |
+| generator | 157 files `f7a13883301027f1` |
+| rules |  `87b8b7d18d399ee5` |
 | oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:078fbf3232ef` (matches pin: True) |
 | written by | model `claude-sonnet-5-5`, attempt 2 |
 

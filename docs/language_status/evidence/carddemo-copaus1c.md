@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-09T20:33:15Z, harness `06751b2842f93bfcae929dbbb44320560680f944` |
-| inputs digest | `3ae22f99f118e4f52c7fb4832e0f3f44908c6e4f83745625884e9bf5403bc3df` |
+| proof | proven at 2026-12-10T18:49:51Z, harness `917c86b00eda213e010c0910266bb0ae6a2b94f8` |
+| inputs digest | `bd02fe033e56518e10c42519db7f32734baade093ca16206bf4546b2a5c6100a` |
 | port | 2 files `f234d53aafd4fa20` |
 | case | 2 files `689b6d6fb25b0292` |
 | corpus | aws-mainframe-modernization-carddemo @ `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e` `d0c4803872ec126e` |
@@ -17,10 +17,11 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `253a366c52b35ad1` |
 | runtime options | `486d6880280039b4` (cics 2, db2 8, le 3): cics.region.LOCALCCSID=037, cics.translator.options=CICS, db2.bind.CURRENTDATA=YES, db2.bind.ISOLATION=CS, db2.ccsid.SQLCCSID=NO, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.PARM=HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST, le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
-| harness | 27 files `b9303020807a5fe6` |
+| harness | 27 files `699aa3d851d013cb` |
 | oracle | 60 files `9ccd5af218806507` |
-| generator | 154 files `2e8e6bace9689d9f` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:2a865b5bc9ad` (matches pin: True) |
+| generator | 157 files `f7a13883301027f1` |
+| rules |  `87b8b7d18d399ee5` |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:8a18bec4ce12` (matches pin: True) |
 | written by | the det translator (no committed port) |
 
 ## Proof outputs
@@ -86,6 +87,17 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | Copaus2cService | `handleLink` | 437 | det_helper |
 | Copaus2cService | `lastLinkBytes` | 451 | left_as_generated |
 | Copaus2cService | `dd` | 465 | det_helper |
+
+## Runtime rules (#4713)
+
+uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated
+
+| rule | hits | status | calibration | title |
+|---|---:|---|---|---|
+| `RT-CBL-COMPARE-FIGURATIVE` | 34 | MATCHED | uncalibrated | An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value) |
+| `RT-CBL-MOVE-SAME-ZONED-SHAPE` | 36 | DIFFERS | uncalibrated | A MOVE between zoned items of one shape (digits, scale, sign, sign position, size) copies the bytes: a non-digit travels as it is, no sign rewrite |
+| `RT-NUM-BINARY-BYTE-ORDER` | 3662 | DIFFERS | uncalibrated | A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646) |
+| `RT-NUM-PACKED-SIGN` | 698 | MATCHED | uncalibrated | A packed item: two digits a byte, the last nibble the sign (D and B negative), written C / D signed and F unsigned |
 
 ## Approvals
 

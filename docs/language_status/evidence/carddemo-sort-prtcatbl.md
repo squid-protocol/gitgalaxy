@@ -8,8 +8,8 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-09T20:21:50Z, harness `06751b2842f93bfcae929dbbb44320560680f944+uncommitted` |
-| inputs digest | `0b47cb3459d75544964639fac7d6492223f8a504a2ed648146e55338eed0509b` |
+| proof | proven at 2026-12-10T18:38:21Z, harness `917c86b00eda213e010c0910266bb0ae6a2b94f8+uncommitted` |
+| inputs digest | `7a4d9f4582eb719f7a9c2d46b0259cf2d5c76870d4a79e835a2b5115dec6c0d3` |
 | port | 1 files `c4b583ccfac38e37` |
 | case | 3 files `c89f8124967c5b04` |
 | corpus | aws-mainframe-modernization-carddemo @ `59cc6c2fd7ebd7ef7925cad552a01a4b8b6e4d5e` `d0c4803872ec126e` |
@@ -17,9 +17,10 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | options |  `253a366c52b35ad1` |
 | runtime options | `486d6880280039b4` (cics 2, db2 8, le 3): cics.region.LOCALCCSID=037, cics.translator.options=CICS, db2.bind.CURRENTDATA=YES, db2.bind.ISOLATION=CS, db2.ccsid.SQLCCSID=NO, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.PARM=HOST(IBMCOB),XREF,SOURCE,FLAG(I),APOST, le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
-| harness | 27 files `b9303020807a5fe6` |
+| harness | 27 files `699aa3d851d013cb` |
 | oracle | 60 files `9ccd5af218806507` |
-| generator | 154 files `2e8e6bace9689d9f` |
+| generator | 157 files `f7a13883301027f1` |
+| rules |  `87b8b7d18d399ee5` |
 | oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:078fbf3232ef` (matches pin: True) |
 | written by | the det translator (no committed port) |
 
@@ -38,6 +39,15 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 | DfsortstService | `condition` | 124 | det_helper |
 | DfsortstService | `runProgram` | 157 | det_helper |
 | DfsortstService | `handleTransaction` | 217 | det_helper |
+
+## Runtime rules (#4713)
+
+uses 2 rules; 1 differs, 1 matched; differs (RT-NUM-BINARY-BYTE-ORDER); 2 uncalibrated
+
+| rule | hits | status | calibration | title |
+|---|---:|---|---|---|
+| `RT-NUM-BINARY-BYTE-ORDER` | 103 | DIFFERS | uncalibrated | A COMP / COMP-4 / BINARY item is big-endian two's complement; a COMP-5 item is in the oracle's native (little-endian) order by default, z/OS's big-endian order under the per-run switch (#7646) |
+| `RT-NUM-ZONED-OVERPUNCH` | 50 | MATCHED | uncalibrated | A zoned item's sign overpunched on its last (or first) digit: + as { A-I, - as } J-R (the ASCII form of the C / D zones); written with the preferred sign; SIGN SEPARATE as + / - |
 
 ## Approvals
 

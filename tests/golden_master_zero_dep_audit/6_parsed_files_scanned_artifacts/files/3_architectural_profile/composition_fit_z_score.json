@@ -207,7 +207,7 @@
     "assembly/bootos": {
       "assembly/bootos/Makefile": 3.003,
       "assembly/bootos/counter.asm": 0.511,
-      "assembly/bootos/os.asm": 1.132
+      "assembly/bootos/os.asm": 1.114
     },
     "assembly/cosmopolitan": {
       "assembly/cosmopolitan/BUILD.mk": 3.201,
@@ -655,7 +655,7 @@
       "cobol/aws-mainframe-modernization-carddemo/COBIL00.CPY": -0.31,
       "cobol/aws-mainframe-modernization-carddemo/COBIL00C.cbl": 2.375,
       "cobol/aws-mainframe-modernization-carddemo/COCOM01Y.cpy": -0.006,
-      "cobol/aws-mainframe-modernization-carddemo/COCRDLI.CPY": 0.297,
+      "cobol/aws-mainframe-modernization-carddemo/COCRDLI.CPY": 0.272,
       "cobol/aws-mainframe-modernization-carddemo/COCRDLIC.cbl": 2.764,
       "cobol/aws-mainframe-modernization-carddemo/COCRDSL.CPY": -0.154,
       "cobol/aws-mainframe-modernization-carddemo/COCRDSLC.cbl": 2.962,
@@ -953,7 +953,7 @@
     "cobol/cics-banking-sample-application-cbsa": {
       "cobol/cics-banking-sample-application-cbsa/ABNDINFO.cpy": 0.131,
       "cobol/cics-banking-sample-application-cbsa/ABNDPROC.cbl": 0.076,
-      "cobol/cics-banking-sample-application-cbsa/ACCDB2.cpy": -0.107,
+      "cobol/cics-banking-sample-application-cbsa/ACCDB2.cpy": -0.142,
       "cobol/cics-banking-sample-application-cbsa/ACCOUNT.cpy": -0.405,
       "cobol/cics-banking-sample-application-cbsa/ACCTCTRL.cpy": -0.403,
       "cobol/cics-banking-sample-application-cbsa/BANKDATA.cbl": 1.688,
@@ -998,7 +998,7 @@
       "cobol/cics-banking-sample-application-cbsa/INQACCCU.cpy": -0.575,
       "cobol/cics-banking-sample-application-cbsa/INQACCCZ.cpy": -0.694,
       "cobol/cics-banking-sample-application-cbsa/INQACCZ.cpy": -0.624,
-      "cobol/cics-banking-sample-application-cbsa/INQCUST.cbl": 1.676,
+      "cobol/cics-banking-sample-application-cbsa/INQCUST.cbl": 1.658,
       "cobol/cics-banking-sample-application-cbsa/INQCUST.cpy": -0.278,
       "cobol/cics-banking-sample-application-cbsa/INQCUSTZ.cpy": -0.502,
       "cobol/cics-banking-sample-application-cbsa/NEWACCNO.cpy": 0.0,
@@ -1050,7 +1050,7 @@
       "cobol/cics-genapp/lgucus01.cbl": 2.744,
       "cobol/cics-genapp/lgucvs01.cbl": 2.502,
       "cobol/cics-genapp/lgupdb01.cbl": 2.451,
-      "cobol/cics-genapp/lgupol01.cbl": 2.757,
+      "cobol/cics-genapp/lgupol01.cbl": 2.73,
       "cobol/cics-genapp/lgupvs01.cbl": 2.442,
       "cobol/cics-genapp/lgwebst5.cbl": 2.526,
       "cobol/cics-genapp/polloo2.cpy": 0.0,
@@ -1187,14 +1187,14 @@
       "cobol/zECS/ZECSZKC.cpy": -0.007
     },
     "cobol/zopeneditor-sample": {
-      "cobol/zopeneditor-sample/CUSTCOPY.cpy": 0.008,
+      "cobol/zopeneditor-sample/CUSTCOPY.cpy": -0.025,
       "cobol/zopeneditor-sample/DATETIME.cpy": -0.033,
       "cobol/zopeneditor-sample/REPTTOTL.cpy": -0.265,
       "cobol/zopeneditor-sample/SAM1.cbl": 2.628,
       "cobol/zopeneditor-sample/SAM2.cbl": 2.4,
       "cobol/zopeneditor-sample/SAM2PAR5.cpy": 0.0,
       "cobol/zopeneditor-sample/SAM2PARM.cpy": 0.0,
-      "cobol/zopeneditor-sample/TRANREC.cpy": -0.332
+      "cobol/zopeneditor-sample/TRANREC.cpy": -0.371
     },
     "cpp": {
       "cpp/SOURCES.md": 0.0
@@ -1521,7 +1521,7 @@
       "dockerfile/moby/builder/remotecontext/filehash.go": 1.595,
       "dockerfile/moby/builder/remotecontext/git.go": 1.793,
       "dockerfile/moby/builder/remotecontext/lazycontext.go": 0.724,
-      "dockerfile/moby/builder/remotecontext/mimetype.go": 2.526,
+      "dockerfile/moby/builder/remotecontext/mimetype.go": 2.503,
       "dockerfile/moby/builder/remotecontext/mimetype_test.go": 0.079,
       "dockerfile/moby/builder/remotecontext/remote.go": -0.053,
       "dockerfile/moby/builder/remotecontext/remote_test.go": -0.071,
@@ -1589,7 +1589,7 @@
       "elixir/phoenix_framework/code_reloader_proxy.ex": 0.911,
       "elixir/phoenix_framework/code_reloader_server.ex": 0.123,
       "elixir/phoenix_framework/config.ex": 1.831,
-      "elixir/phoenix_framework/controller_pipeline.ex": 2.537,
+      "elixir/phoenix_framework/controller_pipeline.ex": 2.522,
       "elixir/phoenix_framework/debug.ex": 1.466,
       "elixir/phoenix_framework/digester.ex": 0.945,
       "elixir/phoenix_framework/digester_compressor.ex": 1.046,
@@ -1620,36 +1620,36 @@
       "erlang/SOURCES.md": 0.0
     },
     "erlang/cowboy_http_server": {
-      "erlang/cowboy_http_server/cowboy.erl": 1.095,
+      "erlang/cowboy_http_server/cowboy.erl": 1.2,
       "erlang/cowboy_http_server/cowboy_app.erl": 0.522,
-      "erlang/cowboy_http_server/cowboy_children.erl": 0.875,
+      "erlang/cowboy_http_server/cowboy_children.erl": 1.127,
       "erlang/cowboy_http_server/cowboy_clear.erl": 0.095,
-      "erlang/cowboy_http_server/cowboy_clock.erl": 0.037,
+      "erlang/cowboy_http_server/cowboy_clock.erl": 0.171,
       "erlang/cowboy_http_server/cowboy_compress_h.erl": 1.265,
-      "erlang/cowboy_http_server/cowboy_constraints.erl": -0.753,
+      "erlang/cowboy_http_server/cowboy_constraints.erl": -0.333,
       "erlang/cowboy_http_server/cowboy_decompress_h.erl": -0.641,
       "erlang/cowboy_http_server/cowboy_handler.erl": 1.37,
-      "erlang/cowboy_http_server/cowboy_http3.erl": 0.204,
-      "erlang/cowboy_http_server/cowboy_loop.erl": 0.128,
+      "erlang/cowboy_http_server/cowboy_http3.erl": 0.315,
+      "erlang/cowboy_http_server/cowboy_loop.erl": 0.482,
       "erlang/cowboy_http_server/cowboy_metrics_h.erl": 0.544,
       "erlang/cowboy_http_server/cowboy_middleware.erl": 0.763,
-      "erlang/cowboy_http_server/cowboy_quicer.erl": 0.4,
-      "erlang/cowboy_http_server/cowboy_req.erl": 0.392,
-      "erlang/cowboy_http_server/cowboy_router.erl": -0.83
+      "erlang/cowboy_http_server/cowboy_quicer.erl": 0.547,
+      "erlang/cowboy_http_server/cowboy_req.erl": 0.639,
+      "erlang/cowboy_http_server/cowboy_router.erl": -0.48
     },
     "erlang/ranch_socket_pool": {
-      "erlang/ranch_socket_pool/ranch.erl": 0.027,
+      "erlang/ranch_socket_pool/ranch.erl": 0.421,
       "erlang/ranch_socket_pool/ranch_acceptor.erl": 0.553,
-      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": -0.845,
+      "erlang/ranch_socket_pool/ranch_acceptors_sup.erl": -0.78,
       "erlang/ranch_socket_pool/ranch_app.erl": 1.853,
-      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 0.626,
+      "erlang/ranch_socket_pool/ranch_conns_sup.erl": 0.852,
       "erlang/ranch_socket_pool/ranch_conns_sup_sup.erl": 1.591,
-      "erlang/ranch_socket_pool/ranch_crc32c.erl": -1.143,
+      "erlang/ranch_socket_pool/ranch_crc32c.erl": -1.086,
       "erlang/ranch_socket_pool/ranch_embedded_sup.erl": 1.816,
       "erlang/ranch_socket_pool/ranch_listener_sup.erl": 1.582,
       "erlang/ranch_socket_pool/ranch_protocol.erl": 0.0,
       "erlang/ranch_socket_pool/ranch_proxy_header.erl": 0.325,
-      "erlang/ranch_socket_pool/ranch_server.erl": -0.202
+      "erlang/ranch_socket_pool/ranch_server.erl": 0.083
     },
     "fortran": {
       "fortran/SOURCES.md": 0.0
@@ -1687,7 +1687,7 @@
       "fortran/wrf/cleanCMake.sh": 2.654,
       "fortran/wrf/configure_reader.py": -0.32,
       "fortran/wrf/gen_be_wrapper.ksh": -0.218,
-      "fortran/wrf/module_configure.F": -0.461,
+      "fortran/wrf/module_configure.F": -0.503,
       "fortran/wrf/module_domain.F": 0.111,
       "fortran/wrf/module_initialize_real.F": 0.227,
       "fortran/wrf/module_physics_init.F": -0.783,
@@ -2166,13 +2166,13 @@
     "haskell/xmonad_core": {
       "haskell/xmonad_core/Main.hs": 0.0,
       "haskell/xmonad_core/src_XMonad.hs": 0.043,
-      "haskell/xmonad_core/src_XMonad_Core.hs": 0.818,
+      "haskell/xmonad_core/src_XMonad_Core.hs": 0.798,
       "haskell/xmonad_core/src_XMonad_Main.hs": 0.097,
       "haskell/xmonad_core/src_XMonad_Operations.hs": -0.098,
       "haskell/xmonad_core/tests_Instances.hs": -0.329,
       "haskell/xmonad_core/tests_Properties_Delete.hs": -0.304,
       "haskell/xmonad_core/tests_Properties_Floating.hs": -0.521,
-      "haskell/xmonad_core/tests_Properties_GreedyView.hs": 0.04,
+      "haskell/xmonad_core/tests_Properties_GreedyView.hs": 0.0,
       "haskell/xmonad_core/tests_Properties_Layout_Full.hs": -0.42,
       "haskell/xmonad_core/tests_Properties_Screen.hs": -0.206,
       "haskell/xmonad_core/tests_Properties_Stack.hs": -0.124
@@ -2393,7 +2393,7 @@
       "javascript/jquery/core.js": -0.41,
       "javascript/jquery/css.js": -0.089,
       "javascript/jquery/deferred.js": -0.712,
-      "javascript/jquery/event.js": -0.541,
+      "javascript/jquery/event.js": -0.568,
       "javascript/jquery/tokenize.js": -1.06
     },
     "javascript/node_tls_security_tests": {
@@ -2709,7 +2709,7 @@
       "kotlin/spring_boot_kotlin/build-plugin_spring-boot-maven-plugin_src_intTest_projects_jar-with-kotlin-module_src_main_kotlin_org_test_SampleApplication.kt": 0.0,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_KotlinApplicationWithMainThrowingException.kt": -0.029,
       "kotlin/spring_boot_kotlin/core_spring-boot-test_src_test_kotlin_org_springframework_boot_test_context_SpringBootContextLoaderKotlinTests.kt": 0.083,
-      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 1.208,
+      "kotlin/spring_boot_kotlin/core_spring-boot_src_main_kotlin_org_springframework_boot_SpringApplicationExtensions.kt": 1.191,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_SpringApplicationExtensionsTests.kt": 0.583,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesBeanRegistrarTests.kt": -0.554,
       "kotlin/spring_boot_kotlin/core_spring-boot_src_test_kotlin_org_springframework_boot_context_properties_KotlinConfigurationPropertiesTests.kt": 0.598,
@@ -4168,7 +4168,7 @@
       "scala/kafka/KafkaRaftManager.scala": 0.843,
       "scala/kafka/LogManager.scala": 0.21,
       "scala/kafka/Partition.scala": 0.175,
-      "scala/kafka/ReplicaManager.scala": 0.142,
+      "scala/kafka/ReplicaManager.scala": 0.116,
       "scala/kafka/SocketServer.scala": 0.791
     },
     "scheme": {

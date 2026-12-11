@@ -953,6 +953,13 @@ CALLS_OUT_OCAML = re.compile(
     re.M,
 )
 
+# #10705: R calls `name(` and `pkg::name(`. A name behind `$` or `@` is a member (`x$f(`), and a language
+# keyword before `(` (`function(`, `if (`) is syntax; group 1 is the callee, as in CALLS_OUT_C_STYLE.
+CALLS_OUT_R = re.compile(
+    rf"(?<![{ID_CONTINUE}.$@])(?!(?:function|if|for|while|repeat|switch|return|else|in)[ \t]*\()"
+    rf"((?:[{ID_START}]|\.(?![0-9]))[{ID_CONTINUE}.]{{0,127}})[ \t]*\("
+)
+
 # The invocation patterns detector.py treats as the C-style family: group 1 is
 # the callee, the receiver chain before it is its qualifier (#3329), and a
 # capture on a nested `func_start` header is a declaration (#3360).
@@ -976,6 +983,7 @@ QUALIFIED_CALLS_OUT_PATTERNS = (
     CALLS_OUT_LUA,
     CALLS_OUT_FSHARP,
     CALLS_OUT_OCAML,
+    CALLS_OUT_R,
 )
 
 # Unsupported / AST-Required (Shell, Markup, Data, Config)

@@ -937,6 +937,41 @@ _CLASS_START_NAMED_EXTRACTION_LANGS = frozenset(
     }
 )
 
+# #10705: R binary operators that continue an expression onto the next line.
+_R_CONTINUES = re.compile(r"(?:[-+*/^,|&=<>~!:$@]|%[^%\n]*%)[ \t]*$")
+
+
+def _r_function_span(code: str, paren_idx: int, detector: Any) -> tuple[int, int]:
+    """End of an R function whose header's `(` sits at `paren_idx`, and where its parameter list ends.
+
+    A `{` after the parameters opens the body; otherwise the body is a single expression: it runs to the end of
+    its line, past any open bracket and any trailing binary operator.
+    """
+    params_end = detector._find_balanced_end(code, paren_idx, "(", ")")
+    n = len(code)
+    pos = params_end
+    while pos < n and code[pos] in " \t\r\n":
+        pos += 1
+    if pos < n and code[pos] == "{":
+        return detector._find_balanced_end(code, pos, "{", "}"), params_end
+    depth = 0
+    limit = min(n, params_end + 4000)
+    while pos < limit:
+        ch = code[pos]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if depth == 0:
+                break
+            depth -= 1
+        elif ch == "\n" and depth == 0:
+            line_start = code.rfind("\n", 0, pos) + 1
+            if not _R_CONTINUES.search(code[max(line_start, params_end) : pos]):
+                break
+        pos += 1
+    return pos, params_end
+
+
 _CLASS_START_REQUIRES_BODY_ANCHOR = frozenset({"c", "cpp"})
 
 # #2440: Lua long-bracket literals -- `[[ ... ]]` / `[=[ ... ]=]` strings and
@@ -12277,6 +12312,9 @@ class StructuralExtractor:
                     if brace_idx == -1:
                         continue
                 end_idx = self._find_balanced_end(safe_code, brace_idx, opener, closer)
+            elif lang_id == "r":
+                # #10705: `f <- function(x) x` has no brace: the body is one expression to the end of its line.
+                end_idx, args_sig_end = _r_function_span(safe_code, match.end() - 1, self)
             else:
                 brace_idx = safe_code.find(opener, start_idx, search_limit)
                 if brace_idx == -1:

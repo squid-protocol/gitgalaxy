@@ -1084,10 +1084,15 @@ class Gen:
             return False
         grp = self.alias_of.get(id(it))
         if grp is not None and self.ids.get(id(it)) is not None:  # #10822: the alias's bytes are the group's
-            if not self.check_lift(grp):
+            if not (self.sync_group(grp) if id(grp) in self.lifted else self.check_lift(grp)):
                 return False
             self.alias_group[self.ids[id(it)]] = id(grp)
             return True
+        return self.sync_group(it)
+
+    def sync_group(self, it: L.Item) -> bool:
+        """Sync `it` (a group holding typed items, or a typed elementary view of a REDEFINES pair, #10822): its bytes are
+        packed first and unpacked after a write -- or the typed items stay bytes (a lift violation) when groups are not synced."""
         inside = [x for x in it.walk() if id(x) in self.lifted]
         if not inside:
             return False

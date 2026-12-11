@@ -96,3 +96,10 @@ def test_two_methods_stay_two_units_and_string_text_calls_nothing():
     assert "finish" in calls["second"]
     assert "finish" not in calls["first"]
     assert not {"as", "LibreSSL", "BSD"} & (calls["first"] | calls["second"])
+
+
+@pytest.mark.parametrize("holder", _QUOTE_HOLDERS.values(), ids=_QUOTE_HOLDERS.keys())
+def test_positional_comment_stream_reads_the_same_lines(holder):
+    source = f'{holder}\nlog("i#" + helper(x))  # tail\n'
+    positional = Prism(LEXICAL_FAMILY_HEURISTICS, LANGUAGE_DEFINITIONS).split_positional_comment_stream(source, "ruby")
+    assert positional.split("\n")[1].strip() == "# tail"

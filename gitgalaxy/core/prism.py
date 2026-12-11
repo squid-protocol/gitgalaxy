@@ -744,7 +744,7 @@ class Prism(CFamilyComments, ScriptingComments, NestedComments):
                 lit_mask is not None
                 and carry_quote is None
                 and line
-                and self._mask_decides_line(lit_mask, line_off, line)
+                and self._mask_decides_line(lit_mask, line_off, line, quotes_in_literals=lang_id == "ruby")
             ):
                 cut = self._mask_comment_cut(lit_mask, line_off, line)
                 out.append(line[cut:] if cut >= 0 else "")

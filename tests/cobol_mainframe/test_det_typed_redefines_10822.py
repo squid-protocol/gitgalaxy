@@ -4,7 +4,10 @@ camelCase item nothing names (the dispatch style already dropped its f<n>_ ones)
 from __future__ import annotations
 
 import re
+import shutil
 from pathlib import Path
+
+import pytest
 
 from gitgalaxy.tools.cobol_to_java.det import program as P
 
@@ -67,8 +70,8 @@ def test_the_one_named_view_of_a_redefines_is_typed(tmp_path: Path) -> None:
     assert "WS-MMDD" in reasons
     # WS-ORIG (a 01 record) is never named: the redefining record's items are typed
     assert "WS-ORIG-2" in reasons and "#10822" in reasons["WS-ORIG-2"]
-    # both views named: neither is typed
-    assert "WS-CODE" not in reasons and "WS-CODE-A" not in reasons
+    # both views named, one a plain item: the group view's items are typed, the plain item is its synced alias
+    assert "WS-CODE-A" in reasons and "WS-CODE" not in reasons
     # an unnamed view is never typed itself
     assert "WS-DATE" not in reasons and "WS-ORIG" not in reasons
 
@@ -95,6 +98,109 @@ def test_unnamed_camelcase_fields_are_dropped(tmp_path: Path) -> None:
     res = _translate(tmp_path, typed=True, groups=True, style="structured")
     decls = re.findall(r"^    private final Field (\w+) = ", res.java, re.M)
     assert "wsNobody" not in decls and "wsNobodyN" not in decls  # nothing names them
-    assert "wsCode" in decls and "wsCodeA" in decls  # named, byte-backed (both views used)
+    assert "wsCode" in decls and "wsCodeA" not in decls  # the alias stays bytes; the part is a typed field
     for name in decls:  # every Field kept is used beyond its declaration
         assert len(re.findall(rf"\b{name}\b", res.java)) > 1, name
+
+
+ALIAS = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALIAS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-HOLD.
+          05 WS-DATE             PIC X(8) VALUE "20261210".
+          05 WS-DATE-R REDEFINES WS-DATE.
+             10 WS-YYYY          PIC X(4).
+             10 WS-MM            PIC X(2).
+             10 WS-DD            PIC X(2).
+       01 WS-STAMP.
+          05 WS-ST-A             PIC X(3) VALUE "ABC".
+          05 WS-ST-N             PIC 9(3) VALUE 123.
+       01 WS-STAMP-X REDEFINES WS-STAMP PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY WS-YYYY "/" WS-MM "/" WS-DD
+           MOVE "19991231" TO WS-DATE
+           DISPLAY WS-YYYY "/" WS-MM "/" WS-DD
+           MOVE "07" TO WS-MM
+           DISPLAY WS-DATE
+           IF WS-DATE = "19990731"
+              DISPLAY "MATCH"
+           END-IF
+           MOVE "XYZ" TO WS-ST-A
+           DISPLAY WS-STAMP-X
+           MOVE "QRS999" TO WS-STAMP-X
+           DISPLAY WS-ST-A " " WS-ST-N
+           GOBACK.
+"""
+
+INIT = """       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-REC.
+          05 WS-NAME             PIC X(5) VALUE "ABCDE".
+          05 WS-AMT              PIC S9(5)V99 COMP-3 VALUE 12.50.
+          05 WS-QTY              PIC 9(3) VALUE 7.
+       01 WS-OUT                 PIC -9(7).99.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           ADD 1.25 TO WS-AMT
+           COMPUTE WS-OUT = WS-AMT + WS-QTY
+           DISPLAY WS-NAME " " WS-OUT
+           INITIALIZE WS-REC
+           COMPUTE WS-OUT = WS-AMT + WS-QTY
+           DISPLAY WS-NAME "|" WS-OUT
+           IF WS-AMT = 0 AND WS-QTY = 0
+              DISPLAY "ZEROED"
+           END-IF
+           ADD 3 TO WS-QTY
+           MOVE "ZZ" TO WS-NAME
+           ADD 2.5 TO WS-AMT
+           INITIALIZE WS-REC REPLACING NUMERIC DATA BY 9
+           COMPUTE WS-OUT = WS-AMT * 10 + WS-QTY
+           DISPLAY WS-NAME "|" WS-OUT
+           GOBACK.
+"""
+
+
+def _run(tmp_path: Path, name: str, src: str) -> tuple[str, str]:
+    """The program's output translated by rule (P0) and under the typed profile: both must agree."""
+    if shutil.which("javac") is None:
+        pytest.skip("javac not installed")
+    from tests.cobol_mainframe.test_det_programs import _java_run
+
+    (tmp_path / "p0").mkdir()
+    (tmp_path / "typed").mkdir()
+    p0 = _java_run(name, src, tmp_path / "p0")
+    typed = _java_run(name, src, tmp_path / "typed", typed=True, groups=True, style="structured")
+    return p0, typed
+
+
+def test_a_plain_item_alias_of_a_redefines_group_is_synced(tmp_path: Path) -> None:
+    """Both views named: the date parts are typed, the X(8) view is the group's bytes, synced around every use --
+    a write through it reaches the parts, a part's write reaches it, a condition reads it packed."""
+    p0, typed = _run(tmp_path, "ALIAS", ALIAS)
+    assert typed == p0 == "2026/12/10\n1999/12/31\n19990731\nMATCH\nXYZ123\nQRS 999\n"
+    (tmp_path / "t").mkdir()
+    res = P.translate(_write_named(tmp_path / "t", "ALIAS", ALIAS), [], STUB, "com.example", project=tmp_path / "t",
+                      typed=True, groups=True, style="structured")  # fmt: skip
+    assert {"WS-YYYY", "WS-MM", "WS-DD", "WS-ST-A"} <= set(res.stats["lift_reasons"])
+    assert "packed_wsDate()" in res.java  # the IF reads the alias through its group's pack
+
+
+def test_typed_numbers_survive_an_initialize_of_their_group(tmp_path: Path) -> None:
+    """INITIALIZE leaves every numeric item a number: the group's typed numbers are read back after it."""
+    p0, typed = _run(tmp_path, "INIT", INIT)
+    assert typed == p0 == "ABCDE  0000020.75\n     | 0000000.00\nZEROED\nZZ   | 0000099.00\n"
+    (tmp_path / "t").mkdir()
+    res = P.translate(_write_named(tmp_path / "t", "INIT", INIT), [], STUB, "com.example", project=tmp_path / "t",
+                      typed=True, groups=True, style="structured")  # fmt: skip
+    assert {"WS-AMT", "WS-QTY"} <= set(res.stats["lift_reasons"])
+    assert re.search(r"wsAmt = Cobol\.num\(", res.java)
+
+
+def _write_named(d: Path, name: str, src: str) -> Path:
+    f = d / f"{name}.cbl"
+    f.write_text(src, encoding="utf-8")
+    return f

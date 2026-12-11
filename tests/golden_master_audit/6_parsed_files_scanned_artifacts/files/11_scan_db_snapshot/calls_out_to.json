@@ -12313,6 +12313,7 @@
           "Py_TYPE",
           "PyAsyncGen_CheckExact",
           "am_anext",
+          "getter",
           "PyErr_Format",
           "_PyCoro_GetAwaitableIter",
           "_PyErr_FormatFromCause",
@@ -12607,6 +12608,7 @@
           "PyStackRef_IncrementTaggedIntNoOverflow",
           "foriter_next",
           "Py_TYPE",
+          "tp_iternext",
           "_PyErr_Occurred",
           "_PyErr_ExceptionMatches",
           "_PyEval_MonitorRaise",
@@ -16862,11 +16864,14 @@
           "Py_TYPE",
           "PyUnicode_Check",
           "PyErr_Format",
+          "tp_getattro",
           "PyUnicode_AsUTF8",
+          "tp_getattr",
           "_PyObject_SetAttributeErrorContext"
         ],
         "PyObject_GetAttrString@1176": [
           "Py_TYPE",
+          "tp_getattr",
           "PyUnicode_FromString",
           "PyObject_GetAttr",
           "Py_DECREF"
@@ -16879,7 +16884,9 @@
           "PyErr_Occurred",
           "_Py_type_getattro_impl",
           "_Py_module_getattro_impl",
+          "tp_getattro",
           "PyUnicode_AsUTF8",
+          "tp_getattr",
           "PyErr_ExceptionMatches",
           "PyErr_Clear"
         ],
@@ -16888,6 +16895,7 @@
           "PyUnicode_FromString",
           "PyObject_GetOptionalAttr",
           "Py_DECREF",
+          "tp_getattr",
           "PyErr_ExceptionMatches",
           "PyErr_Clear"
         ],
@@ -16909,6 +16917,7 @@
         ],
         "PyObject_Hash@1155": [
           "Py_TYPE",
+          "tp_hash",
           "_PyType_IsReady",
           "PyType_Ready",
           "PyObject_HashNotImplemented"
@@ -16927,6 +16936,9 @@
         ],
         "PyObject_IsTrue@2135": [
           "Py_TYPE",
+          "nb_bool",
+          "mp_length",
+          "sq_length",
           "Py_SAFE_DOWNCAST"
         ],
         "PyObject_Not@2163": [
@@ -16955,6 +16967,7 @@
           "PyUnicode_FromFormat",
           "_PyThreadState_GET",
           "_Py_EnterRecursiveCallTstate",
+          "tp_repr",
           "_Py_LeaveRecursiveCallTstate",
           "PyUnicode_Check",
           "_PyErr_Format",
@@ -16991,8 +17004,10 @@
           "PyErr_Format",
           "Py_INCREF",
           "_PyUnicode_InternMortal",
+          "tp_setattro",
           "Py_DECREF",
           "PyUnicode_AsUTF8",
+          "tp_setattr",
           "_PyObject_ASSERT",
           "Py_REFCNT"
         ],
@@ -17003,6 +17018,7 @@
           "_PyErr_SetString",
           "_PyErr_ChainExceptions1Tstate",
           "Py_TYPE",
+          "tp_setattr",
           "PyUnicode_InternFromString",
           "PyObject_SetAttr",
           "Py_DECREF"
@@ -17016,6 +17032,7 @@
           "PyObject_Repr",
           "_PyThreadState_GET",
           "_Py_EnterRecursiveCallTstate",
+          "tp_str",
           "_Py_LeaveRecursiveCallTstate",
           "PyUnicode_Check",
           "_PyErr_Format",
@@ -17257,7 +17274,9 @@
           "_Py_type_getattro_stackref",
           "PyStackRef_IsNull",
           "_PyObject_SetAttributeErrorContext",
+          "tp_getattro",
           "PyUnicode_AsUTF8",
+          "tp_getattr",
           "PyStackRef_FromPyObjectSteal"
         ],
         "_PyObject_GetDictPtr@1605": [
@@ -17401,7 +17420,8 @@
           "_Py_AS_GC",
           "_PyObject_GC_TRACK",
           "_PyObject_ASSERT",
-          "Py_REFCNT"
+          "Py_REFCNT",
+          "dealloc"
         ],
         "_PyTypes_FiniTypes@2701": [
           "Py_ARRAY_LENGTH",
@@ -17439,6 +17459,7 @@
           "_Py_RecursionLimit_GetMargin",
           "_PyTrash_thread_deposit_object",
           "_PyReftracerTrack",
+          "dealloc",
           "_PyTrash_thread_destroy_chain"
         ],
         "_Py_DecRef@354": [
@@ -17599,6 +17620,7 @@
           "Py_IS_TYPE",
           "Py_TYPE",
           "PyType_IsSubtype",
+          "f",
           "Py_DECREF",
           "_PyErr_Format",
           "Py_NewRef"
@@ -18585,6 +18607,7 @@
           "PyNumber_AsSsize_t",
           "PyErr_Occurred",
           "Py_TYPE",
+          "sq_length",
           "assert"
         ],
         "hackcheck@9996": [
@@ -18974,6 +18997,7 @@
         "object_richcompare@7348": [
           "Py_NewRef",
           "Py_TYPE",
+          "tp_richcompare",
           "PyObject_IsTrue",
           "Py_DECREF"
         ],
@@ -20564,15 +20588,18 @@
         ],
         "wrap_binaryfunc@9711": [
           "check_num_args",
-          "PyTuple_GET_ITEM"
+          "PyTuple_GET_ITEM",
+          "func"
         ],
         "wrap_binaryfunc_l@9723": [
           "check_num_args",
-          "PyTuple_GET_ITEM"
+          "PyTuple_GET_ITEM",
+          "func"
         ],
         "wrap_binaryfunc_r@9735": [
           "check_num_args",
-          "PyTuple_GET_ITEM"
+          "PyTuple_GET_ITEM",
+          "func"
         ],
         "wrap_buffer@10172": [
           "PyArg_UnpackTuple",
@@ -20581,33 +20608,42 @@
           "PyErr_SetString",
           "_PyMemoryView_FromBufferProc"
         ],
-        "wrap_call@10059": [],
+        "wrap_call@10059": [
+          "func"
+        ],
         "wrap_del@10067": [
-          "check_num_args"
+          "check_num_args",
+          "func"
         ],
         "wrap_delattr@10027": [
           "check_num_args",
           "PyTuple_GET_ITEM",
-          "hackcheck"
+          "hackcheck",
+          "func"
         ],
         "wrap_delitem@9928": [
           "check_num_args",
           "PyTuple_GET_ITEM",
+          "func",
           "PyErr_Occurred"
         ],
         "wrap_descr_delete@10156": [
           "check_num_args",
-          "PyTuple_GET_ITEM"
+          "PyTuple_GET_ITEM",
+          "func"
         ],
         "wrap_descr_get@10120": [
           "PyArg_UnpackTuple",
-          "PyErr_SetString"
+          "PyErr_SetString",
+          "func"
         ],
         "wrap_descr_set@10141": [
-          "PyArg_UnpackTuple"
+          "PyArg_UnpackTuple",
+          "func"
         ],
         "wrap_hashfunc@10045": [
           "check_num_args",
+          "func",
           "PyErr_Occurred",
           "PyLong_FromSsize_t"
         ],
@@ -20615,33 +20651,39 @@
           "check_num_args",
           "PyTuple_GET_ITEM",
           "PyNumber_AsSsize_t",
-          "PyErr_Occurred"
+          "PyErr_Occurred",
+          "func"
         ],
         "wrap_init@10229": [
           "func"
         ],
         "wrap_inquirypred@9697": [
           "check_num_args",
+          "func",
           "PyErr_Occurred",
           "PyBool_FromLong"
         ],
         "wrap_lenfunc@9683": [
           "check_num_args",
+          "func",
           "PyErr_Occurred",
           "PyLong_FromSsize_t"
         ],
         "wrap_next@10106": [
           "check_num_args",
+          "func",
           "PyErr_Occurred",
           "PyErr_SetNone"
         ],
         "wrap_objobjargproc@9913": [
           "PyArg_UnpackTuple",
+          "func",
           "PyErr_Occurred"
         ],
         "wrap_objobjproc@9896": [
           "check_num_args",
           "PyTuple_GET_ITEM",
+          "func",
           "PyErr_Occurred",
           "PyBool_FromLong"
         ],
@@ -20655,41 +20697,49 @@
         ],
         "wrap_richcmpfunc@10079": [
           "check_num_args",
-          "PyTuple_GET_ITEM"
+          "PyTuple_GET_ITEM",
+          "func"
         ],
         "wrap_setattr@10010": [
           "PyArg_UnpackTuple",
-          "hackcheck"
+          "hackcheck",
+          "func"
         ],
         "wrap_sq_delitem@9875": [
           "check_num_args",
           "PyTuple_GET_ITEM",
           "getindex",
-          "PyErr_Occurred"
+          "PyErr_Occurred",
+          "func"
         ],
         "wrap_sq_item@9837": [
           "PyTuple_GET_SIZE",
           "PyTuple_GET_ITEM",
           "getindex",
           "PyErr_Occurred",
+          "func",
           "check_num_args",
           "assert"
         ],
         "wrap_sq_setitem@9856": [
           "PyArg_UnpackTuple",
           "getindex",
-          "PyErr_Occurred"
+          "PyErr_Occurred",
+          "func"
         ],
         "wrap_ternaryfunc@9747": [
           "check_pow_args",
-          "PyTuple_GET_ITEM"
+          "PyTuple_GET_ITEM",
+          "func"
         ],
         "wrap_ternaryfunc_r@9768": [
           "check_pow_args",
-          "PyTuple_GET_ITEM"
+          "PyTuple_GET_ITEM",
+          "func"
         ],
         "wrap_unaryfunc@9789": [
-          "check_num_args"
+          "check_num_args",
+          "func"
         ]
       }
     },
@@ -23588,7 +23638,9 @@
         "Configlist_sortbasis@1533": [
           "msort"
         ],
-        "Configtable_clear@6067": [],
+        "Configtable_clear@6067": [
+          "f"
+        ],
         "Configtable_find@6050": [
           "confighash",
           "Configcmp"
@@ -24108,6 +24160,7 @@
           "exit"
         ],
         "merge@1959": [
+          "cmp",
           "NEXT"
         ],
         "minimum_size_type@4341": [],
@@ -50319,7 +50372,9 @@
           "CB_PROTOTYPE_P",
           "cb_ref"
         ],
-        "list_cache_sort@418": [],
+        "list_cache_sort@418": [
+          "cmpfunc"
+        ],
         "literal_value@9922": [
           "CB_TREE_CLASS",
           "cb_get_int",
@@ -59252,6 +59307,7 @@
         ],
         "inProcess_getMessageHook@116": [
           "CallNextHookEx",
+          "func",
           "SetEvent",
           "begin",
           "end",

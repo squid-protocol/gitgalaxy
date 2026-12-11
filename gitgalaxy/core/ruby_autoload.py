@@ -133,5 +133,6 @@ def _derived_path(stack: list[tuple[int, str, str | None]], namespace: str, cons
         return None
     if "at" in blocks:
         return blocks["at"]
-    parts = [*namespace.split("::"), *([blocks["under"]] if "under" in blocks else []), constant]
+    under = [value for kind, value in blocks.items() if kind == "under"]
+    parts = [*namespace.split("::"), *under, constant]
     return "/".join(_elixir_underscore(str(part)).replace("-", "_") for part in parts)

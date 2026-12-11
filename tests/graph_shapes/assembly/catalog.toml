@@ -1,0 +1,516 @@
+# Graph shapes for assembly (#10127). Our own fixtures; `expect` is what the assembler and linker do,
+# `observed` what the engine draws today. A jump is a transfer, not a call (contract C4).
+# Run: python tests/tools/graph_shapes.py assembly
+
+[[case]]
+id = 'IMP-ASM-001'
+kind = 'import'
+title = 'NASM %include'
+shape = 'import:percent-include'
+status = 'supported'
+expect = ['main.asm -> b.asm']
+[case.files]
+"main.asm" = '''
+%include "b.asm"
+
+section .text
+main:
+    ret
+'''
+"b.asm" = '''
+section .text
+helper:
+    ret
+'''
+
+[[case]]
+id = 'IMP-ASM-002'
+kind = 'import'
+title = 'GAS .include'
+shape = 'import:dot-include'
+status = 'supported'
+expect = ['main.s -> b.s']
+[case.files]
+"main.s" = '''
+    .include "b.s"
+    .text
+main:
+    ret
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'IMP-ASM-003'
+kind = 'import'
+title = 'GAS .incbin'
+shape = 'import:incbin'
+status = 'supported'
+expect = ['main.s -> table.s']
+[case.files]
+"main.s" = '''
+    .data
+blob:
+    .incbin "table.s"
+'''
+"table.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'IMP-ASM-004'
+kind = 'import'
+title = 'NASM incbin'
+shape = 'import:incbin'
+status = 'gap'
+issue = 10127
+expect = ['main.asm -> table.asm']
+observed = []
+[case.files]
+"main.asm" = '''
+section .data
+blob:
+    incbin "table.asm"
+'''
+"table.asm" = '''
+section .text
+helper:
+    ret
+'''
+
+[[case]]
+id = 'IMP-ASM-005'
+kind = 'import'
+title = 'MASM INCLUDE without quotes'
+shape = 'import:include+unquoted'
+status = 'supported'
+expect = ['main.asm -> b.asm']
+[case.files]
+"main.asm" = '''
+INCLUDE b.asm
+.code
+main:
+    ret
+'''
+"b.asm" = '''
+section .text
+helper:
+    ret
+'''
+
+[[case]]
+id = 'IMP-ASM-006'
+kind = 'import'
+title = '%include of a .inc file in a pure assembly project'
+shape = 'import:percent-include'
+status = 'gap'
+issue = 10127
+expect = ['main.asm -> b.inc']
+observed = []
+[case.files]
+"main.asm" = '''
+%include "b.inc"
+section .text
+main:
+    ret
+'''
+"b.inc" = '''
+LIMIT equ 10
+'''
+
+[[case]]
+id = 'IMP-ASM-007'
+kind = 'import'
+title = 'C preprocessor #include of a header'
+shape = 'import:hash-include'
+status = 'gap'
+issue = 10127
+expect = ['main.S -> b.h']
+observed = []
+[case.files]
+"main.S" = '''
+#include "b.h"
+    .text
+main:
+    ret
+'''
+"b.h" = '''
+#define LIMIT 10
+'''
+"x.c" = '''
+int main(void) {
+    return 0;
+}
+'''
+
+[[case]]
+id = 'IMP-ASM-008'
+kind = 'import'
+title = '#include <...> of a header under include/'
+shape = 'import:hash-include+angle'
+status = 'gap'
+issue = 10127
+expect = ['main.S -> include/machine/b.h']
+observed = []
+[case.files]
+"main.S" = '''
+#include <machine/b.h>
+    .text
+main:
+    ret
+'''
+"include/machine/b.h" = '''
+#define LIMIT 10
+'''
+"x.c" = '''
+int main(void) {
+    return 0;
+}
+'''
+
+[[case]]
+id = 'IMP-ASM-009'
+kind = 'import'
+title = 'an include in a quoted string'
+decoy = 'string'
+status = 'supported'
+expect = []
+[case.files]
+"main.asm" = '''
+section .data
+msg:
+    db '%include "b.asm"', 0
+'''
+"b.asm" = '''
+section .text
+helper:
+    ret
+'''
+
+[[case]]
+id = 'IMP-ASM-010'
+kind = 'import'
+title = 'an include in a comment'
+decoy = 'comment'
+status = 'supported'
+expect = []
+[case.files]
+"main.asm" = '''
+; %include "b.asm"
+section .text
+main:
+    ret
+'''
+"b.asm" = '''
+section .text
+helper:
+    ret
+'''
+
+[[case]]
+id = 'IMP-ASM-011'
+kind = 'import'
+title = 'a symbol named include'
+decoy = 'name'
+status = 'supported'
+expect = []
+[case.files]
+"main.asm" = '''
+section .text
+main:
+    mov eax, [include_b]
+    ret
+section .data
+include_b: dd 0
+'''
+"include_b.asm" = '''
+section .text
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-001'
+kind = 'call'
+title = 'x86 call of a routine in the same file'
+shape = 'call:call'
+status = 'supported'
+expect = ['main.s:main -> main.s:helper']
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    call helper
+    ret
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-002'
+kind = 'call'
+title = 'x86 call of a global routine in another file'
+shape = 'call:call'
+status = 'supported'
+expect = ['main.s:main -> b.s:helper']
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    call helper
+    ret
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-003'
+kind = 'call'
+title = 'x86 callq with an operand-size suffix'
+shape = 'call:call+suffix'
+status = 'gap'
+issue = 10127
+expect = ['main.s:main -> b.s:helper']
+observed = []
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    callq helper
+    ret
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-004'
+kind = 'call'
+title = 'call through the PLT'
+shape = 'call:call+plt'
+status = 'gap'
+issue = 10127
+expect = ['main.s:main -> b.s:helper']
+observed = []
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    call helper@PLT
+    ret
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-005'
+kind = 'call'
+title = 'ARM bl'
+shape = 'call:bl'
+status = 'gap'
+issue = 10127
+expect = ['main.s:main -> b.s:helper']
+observed = []
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    bl helper
+    ret
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-006'
+kind = 'call'
+title = 'ARM conditional bl'
+shape = 'call:bl+conditional'
+status = 'gap'
+issue = 10127
+expect = ['main.s:main -> b.s:helper']
+observed = []
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    cmp r0, #0
+    blne helper
+    ret
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-007'
+kind = 'call'
+title = 'MIPS jal'
+shape = 'call:jal'
+status = 'gap'
+issue = 10127
+expect = ['main.s:main -> b.s:helper']
+observed = []
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    jal helper
+    ret
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-008'
+kind = 'call'
+title = 'RISC-V jal with a link register'
+shape = 'call:jal+link-register'
+status = 'gap'
+issue = 10127
+expect = ['main.s:main -> b.s:helper']
+observed = []
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    jal ra, helper
+    ret
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-009'
+kind = 'call'
+title = '6502 / 68000 jsr'
+shape = 'call:jsr'
+status = 'gap'
+issue = 10127
+expect = ['main.s:main -> b.s:helper']
+observed = []
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    jsr helper
+    ret
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-010'
+kind = 'call'
+title = 'a mnemonic in a string'
+decoy = 'string'
+status = 'supported'
+expect = []
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    nop
+    ret
+    .data
+msg:
+    .ascii "call helper"
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-011'
+kind = 'call'
+title = 'a mnemonic in a comment'
+decoy = 'comment'
+status = 'supported'
+expect = []
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    nop  # call helper
+    ret
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''
+
+[[case]]
+id = 'CALL-ASM-012'
+kind = 'call'
+title = 'a jump and a data reference naming the routine'
+decoy = 'name'
+status = 'supported'
+expect = []
+[case.files]
+"main.s" = '''
+    .text
+    .globl main
+main:
+    mov $helper, %eax
+    jmp helper
+    ret
+'''
+"b.s" = '''
+    .text
+    .globl helper
+helper:
+    ret
+'''

@@ -4684,7 +4684,13 @@ _KEYWORD_MEMBER_SEPARATORS: dict[str, tuple[str, ...]] = {
     "groovy": (".",),
     "dart": (".",),
     "lua": (".", ":"),
+    # #10123: `.` also ends ruby's and crystal's `&.`
+    "ruby": (".", "::"),
+    "crystal": (".", "::"),
+    "powershell": (".", "::"),
 }
+# #10123: the separator must touch the name. In powershell `-Path .` can end the line before an `if`.
+_ADJACENT_MEMBER_LANGS = frozenset({"powershell"})
 # #10126: the reserved words a language never allows as a member name. A language not listed allows
 # every word (swift's after-a-dot rule, SE-0071).
 _NEVER_MEMBER_WORDS: dict[str, frozenset[str]] = {
@@ -4707,6 +4713,8 @@ _NEVER_MEMBER_WORDS: dict[str, frozenset[str]] = {
     ),
     # Groovy allows keywords after a dot; `outer.super(..)` / `x.this(..)` are constructor forms, not members
     "groovy": frozenset({"super", "this"}),
+    # crystal's cast `x.as(T)` is a compiler pseudo-method that cannot be defined
+    "crystal": frozenset({"as"}),
 }
 
 
@@ -4725,15 +4733,40 @@ def _is_member_name(text: str, pos: int, lang: str) -> bool:
         if text[pos:word_end] in never:
             return False
     j = pos
-    while j > 0 and text[j - 1] in " \t\r\n" and pos - j < 80:
+    while lang not in _ADJACENT_MEMBER_LANGS and j > 0 and text[j - 1] in " \t\r\n" and pos - j < 80:
         j -= 1
     for sep in _KEYWORD_MEMBER_SEPARATORS[lang]:
         if j >= len(sep) and text.startswith(sep, j - len(sep)):
             if sep == ".":
+                if lang == "crystal" and _is_metaclass_type(text, j - 1, pos):
+                    return False
                 dots = 3 if lang == "dart" else 2
                 return j < dots or text[j - dots : j] != "." * dots
             return sep != ":" or not text.startswith("::", j - 2)
     return False
+
+
+def _is_metaclass_type(text: str, dot: int, pos: int) -> bool:
+    """Whether crystal's `.class` at `pos` hangs off a constant, as in the type `Exception.class` (#10123)."""
+    if not text.startswith("class", pos) or text[pos + 5 : pos + 6].isalnum() or text[pos + 5 : pos + 6] == "_":
+        return False
+    start = dot
+    while start > 0 and (text[start - 1].isalnum() or text[start - 1] == "_"):
+        start -= 1
+    return text[start : start + 1].isupper()
+
+
+def _is_member_only_name(callee: str, own_ignore: frozenset[str], lang: str, fold: bool) -> bool:
+    """Whether `callee` is an ignored name that is still a call when written as a member (#3641).
+
+    `fold` is for a case-insensitive language (#10123), whose own ignore set is authored lowercase.
+    The global set stays exact, as the final filter reads it.
+    """
+    if lang not in _KEYWORD_MEMBER_SEPARATORS:
+        return False
+    if callee in _CALLS_OUT_GLOBAL_IGNORE and callee not in _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS.get(lang, ()):
+        return True
+    return (callee.casefold() if fold else callee) in own_ignore
 
 
 # #3641: JS/TS words that are an operator between two operands, so the `(` after them calls nothing,
@@ -15726,10 +15759,19 @@ class StructuralExtractor:
                 safe = masked.sub(_blank_masked_match, safe)
             safe = _rewrite_for_calls(rules, safe)
             has_qualifiers = bool(sat.get("calls_out_qualifiers"))
+            own_ignore = rules.get("_calls_out_ignore") or frozenset()
+            fold = self.languages.get(self._call_lang(), {}).get("identifier_case") == IDENTIFIER_CASE_INSENSITIVE
             kept: dict[str, list[str]] = {}
             for m in pattern.finditer(safe):
                 callee = m.group(1) if pattern.groups == 1 else next((g for g in m.groups() if g), "")
                 if not callee or _is_operator_word(safe, m.start(1), callee, self._call_lang()):
+                    continue
+                # #10123: a bare keyword left in the outer unit is not the member call of a nested one
+                if (
+                    callee != "super"
+                    and _is_member_only_name(callee, own_ignore, self._call_lang(), fold)
+                    and not _is_member_name(safe, _member_start(safe, m.start(1), self._call_lang()), self._call_lang())
+                ):
                     continue
                 seen = kept.setdefault(callee, [])
                 if has_qualifiers:
@@ -16180,11 +16222,8 @@ class StructuralExtractor:
         bare_self_hits = 0
         kept_super = False
         # #3641: the ignored names that are still calls when written as members (`p.catch(`)
-        member_ignored: frozenset[str] = frozenset()
-        if self._call_lang() in _KEYWORD_MEMBER_SEPARATORS:
-            member_ignored = (
-                _CALLS_OUT_GLOBAL_IGNORE - _CALLS_OUT_GLOBAL_IGNORE_NOT_KEYWORDS.get(self._call_lang(), frozenset())
-            ) | (rules.get("_calls_out_ignore") or frozenset())
+        member_ignore = rules.get("_calls_out_ignore") or frozenset()
+        member_fold = self.languages.get(self._call_lang(), {}).get("identifier_case") == IDENTIFIER_CASE_INSENSITIVE
         member_kept: set[str] = set()
         deref_names: set[int] = set()  # #10128: offsets of the names called as `(*name)(`
         # #5699: an Objective-C method header (`- (int)f:(int)a`) is no call match, so its first bare `f(` is a body call
@@ -16299,7 +16338,7 @@ class StructuralExtractor:
                     if _is_operator_word(safe_block, callee_pos, callee, self._call_lang()):
                         continue
                     name_start = _member_start(safe_block, callee_pos, self._call_lang())
-                    if callee in member_ignored:
+                    if _is_member_only_name(callee, member_ignore, self._call_lang(), member_fold):
                         if _is_member_name(safe_block, name_start, self._call_lang()):
                             member_kept.add(callee)
                         elif callee != "super":  # a bare `super(` is kept below (#3772)
@@ -16474,6 +16513,15 @@ class StructuralExtractor:
                     # #9969: a language whose calls a regex cannot read (AGC interpretive code names its
                     # call target on a later operand line) scans the shielded block itself.
                     raw_calls = rules["_calls_out_scan"](safe_block)
+                elif self._call_lang() in _KEYWORD_MEMBER_SEPARATORS:
+                    # #10123: powershell records no qualifiers, so it reads its member calls here
+                    for m in invocation_pattern.finditer(safe_block):
+                        callee = m.group(1)
+                        if _is_member_only_name(callee, member_ignore, self._call_lang(), member_fold):
+                            if not _is_member_name(safe_block, m.start(1), self._call_lang()):
+                                continue
+                            member_kept.add(callee)
+                        raw_calls.append(callee)
                 else:
                     raw_calls = invocation_pattern.findall(safe_block)
                     if invocation_pattern.groups > 1:

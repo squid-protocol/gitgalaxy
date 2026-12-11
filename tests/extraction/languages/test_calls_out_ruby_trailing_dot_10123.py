@@ -56,7 +56,7 @@ def test_split_call(lang, body, expected):
     [
         ("xs.map(&.name)", {"map": ["xs"], "name": ["<expr>"]}),
         ("xs.sum(0,&.size)", {"sum": ["xs"], "size": ["<expr>"]}),
-        ("x.try &.close", {"close": ["<expr>"]}),
+        ("x.try &.close", {"try": ["x"], "close": ["<expr>"]}),
     ],
 )
 def test_crystal_block_shorthand(body, expected):

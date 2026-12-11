@@ -568,7 +568,7 @@ public class ProbeJobConfig {
                 List.of(first, dd("SYSUT2", "&&NEWMOD", "NEW", "PASS")),
                 List.of(second, dd("SYSUT2", "&&NEWMOD", "MOD", "PASS")),
                 List.of(first, dd("SYSUT2", "MOD.LIB(ONE)", "MOD", null)),  // a new member
-                List.of(first, dd("SYSUT2", "OLD.OUT", "NEW", null)),
+                List.of(first, dd("SYSUT2", "OLD.OUT", "NEW", "CATLG")),  // kept: a NEW with no disposition ends DELETE, and the OLD steps below need it
                 List.of(second, dd("SYSUT2", "OLD.OUT", "OLD", null)),
                 List.of(second, dd("SYSUT2", "OLD.OUT", "SHR", null)));
         Tasklet append = (contribution, chunk) -> {

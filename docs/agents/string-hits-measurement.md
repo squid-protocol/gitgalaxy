@@ -888,6 +888,6 @@ the result as a stated set. No engine change.
 
 - 12 languages count the tag inside a string: apex, c, cpp, dart, groovy, kotlin, objective-c, php, scala, solidity, typescript, yacc (the bare `@param` arm of their `doc` rule runs over the code stream).
 - The other `@param` languages (ada, assembly, css, db2_sql, fortran, haskell, matlab, postgresql, ruby, scheme, shell, sqlite, tcl) count 0 in a string and at least 1 in a comment.
-- 32 languages document through another form (a docstring, `description` key, label, block); a `@param` comment does not count there, so they are pinned apart.
+- 30 languages document through another form (a docstring, `description` key, label, block); a `@param` comment does not count there, so they are pinned apart.
 
 Masking `doc` is an owner decision: a doc rule that begins at a quote (python and julia docstrings, elixir `@doc "..."`) would need a `READS_STRINGS_RULES` entry each.

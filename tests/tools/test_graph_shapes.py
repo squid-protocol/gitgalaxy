@@ -15,7 +15,13 @@ import graph_shapes as gs  # noqa: E402
 LANGS = sorted(gs.LANG_CODES)
 # Read by a tree-sitter grammar: the head-token cross-checks parse with it (JCL is lexical, tested in its own file).
 PARSED = [x for x in LANGS if x not in miner.GRAMMARLESS]
-CALLLESS = {"css", "hcl", "html"}  # the engine reads no calls in these languages, so only imports have decoys
+RECORDED = [x for x in PARSED if x not in miner.UNPINNED]  # the languages the committed mining report has a section for
+CALLLESS = {
+    "css",
+    "dockerfile",
+    "hcl",
+    "html",
+}  # the engine reads no calls in these languages, so only imports have decoys
 TAGGED = [
     lang for lang in LANGS if lang in miner.TAGS_QUERIES
 ]  # Scheme has no tags.scm; C's tags.scm names definitions only
@@ -2034,6 +2040,88 @@ def test_makefile_text_that_only_looks_like_an_include_or_a_call_has_no_shape():
     assert _page_keys(miner.makefile_shapes, source) == []
 
 
+def test_dockerfile_load_forms_have_their_own_shapes():
+    source = (
+        b"FROM a\nFROM r.io/b:1 AS build\nfrom build\nFROM --platform=linux/amd64 c@sha256:0\nFROM \\\n  d\n"
+        b"FROM $E\nFROM scratch\nONBUILD COPY --from=build /a /b\nCOPY --from=0 /a /b\nCOPY --from=f:1 /a /b\n"
+        b'COPY g.sh /b\nCOPY ["h", "/b"]\nADD https://x.io/i.tgz /b\nADD *.jar /b\n'
+        b"RUN --mount=type=bind,from=build,target=/m ls\n"
+    )
+    assert _page_keys(miner.dockerfile_shapes, source) == [
+        "import:from",
+        "import:from+named+registry-path+tag",
+        "import:from+lower-case+stage",
+        "import:from+digest+platform",
+        "import:from+continuation",
+        "import:from+variable",
+        "import:from+scratch",
+        "import:copy-from+in-onbuild+stage",
+        "import:copy-from+index",
+        "import:copy-from+image",
+        "import:copy-context",
+        "import:copy-context+exec-form",
+        "import:add-context+url",
+        "import:add-context+wildcard",
+        "import:run-mount-from+stage",
+    ]
+
+
+def test_dockerfile_text_that_only_looks_like_a_load_has_no_shape():
+    source = (
+        b'# FROM a\nENV FROM=b\nRUN echo "COPY --from=c"\nRUN --mount=type=cache,target=/m ls\nCOPY <<EOF /x\nhi\nEOF\n'
+    )
+    assert _page_keys(miner.dockerfile_shapes, source) == []
+
+
+def _bat_keys(source):
+    return [shape.key for shape in miner.batch_shapes(source)]
+
+
+def test_batch_calls_are_keyed_by_where_they_stand_and_how_they_are_written():
+    source = (
+        b"call :a\n:main\nCALL :a x\nif x call :b-c\nfor %%i in (1 2) do call :d.e\necho . && call :a\n@call :a\n"
+        b"if x (\n  call :a\n) else call :a\ncall ^\n  :a\ncall :%T%\n"
+    )
+    assert _bat_keys(source) == [
+        "call:label+top-level",
+        "call:label+upper-case+with-args",
+        "call:label+hyphenated+in-if",
+        "call:label+dotted+in-for",
+        "call:label+chained",
+        "call:label+at-prefix",
+        "call:label+in-block",
+        "call:label+in-if",
+        "call:label+continuation",
+        "call:label+variable",
+    ]
+
+
+def test_batch_script_runs_are_file_dependencies():
+    source = (
+        b'call a.bat\ncall b.cmd x\ncall c\ncall "%~dp0d.bat"\ncall e\\f.bat\ng.bat\nstart "" /b h.bat\n'
+        b"cmd /c i.bat\ncall %J%.bat\n"
+    )
+    assert _bat_keys(source) == [
+        "import:call-script+bat",
+        "import:call-script+cmd",
+        "import:call-script+no-extension",
+        "import:call-script+bat+quoted+script-dir",
+        "import:call-script+bat+path",
+        "import:run-script",
+        "import:start-script",
+        "import:cmd-script",
+        "import:call-script+bat+variable",
+    ]
+
+
+def test_batch_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"rem call :a\n:: call b.bat\n@REM call :c\necho call :d\necho (call e.bat)\nif x echo call :f\n"
+        b'goto :g\ncall :eof\ncall mvn.exe\nset H=i.bat\nset "J=call :k"\nstart "" notepad\n'
+    )
+    assert _bat_keys(source) == []
+
+
 def test_files_named_without_a_suffix_are_found_by_name(tmp_path):
     for name in ("Makefile", "GNUmakefile", "Kbuild", "a.mk", "Makefile.bak", "notes.txt"):
         (tmp_path / name).write_bytes(b"include x.mk\n")
@@ -2171,6 +2259,10 @@ def test_ruby_words_that_are_not_counted_are_named(tmp_path):
 
 # Every import and decorator form the extractors key, per language: one head token each.
 HEAD_FIXTURES = {
+    "dockerfile": (
+        b"FROM a\nFROM b:1 AS build\nfrom build\nONBUILD COPY --from=build /a /b\nCOPY --from=0 /a /b\n"
+        b"COPY g.sh /b\nADD i.tgz /b\nRUN --mount=type=bind,from=build,target=/m ls\n# FROM j\n"
+    ),
     "makefile": (
         b"include a.mk\n-include b.mk\nsinclude c.mk\ninclude d.mk e.mk\ninclude $(top)/f.mk\ninclude Rules\n"
         b"  include g.mk\nifdef X\ninclude h.mk\nendif\n# include i.mk\nincluded := j\n"
@@ -2392,6 +2484,18 @@ def test_no_catalog_fixture_holds_an_import_or_decorator_the_miner_does_not_see(
     ("lang", "source", "structure", "reason"),
     [
         ("makefile", b"include:\n", "include/ERROR", "a name here: no file is included"),
+        (
+            "dockerfile",
+            b"RUN ls\n",
+            "RUN/run_instruction",
+            "a RUN with no `--mount=...from=`: it reads no stage or image",
+        ),
+        (
+            "dockerfile",
+            b"COPY <<EOF /x\nhi\nEOF\n",
+            "COPY/copy_instruction",
+            "the source is an inline here-document: no file is read",
+        ),
         ("python", b"x = a @ b\n", "@/binary_operator", "`@` as an operator"),
         ("python", b"x = import_module\n", "import_module/assignment", "`import_module` is named, not called"),
         ("javascript", b"x = import.meta.url;\n", "import/meta_property", "`import.meta` loads no module"),
@@ -2600,6 +2704,7 @@ def test_a_token_that_heads_nothing_is_named(lang, source, structure, reason, tm
         ),
         ("erlang", b'%% -include("a").\nf(import) -> {include, behaviour, "-include_lib(b)", include_row()}.\n'),
         ("html", b'<!-- <script src="a.js"></script> -->\n<p title="<script src=b>">x</p>\n<a href="c">d</a>\n'),
+        ("dockerfile", b'# FROM a\nENV FROM=b\nLABEL x="COPY --from=c"\nARG ADD\n'),
         ("css", b'// @use "a";\n/* @import "b"; */\n.c { content: "@use \'d\';"; }\n@include e;\n'),
         ("hcl", b'# module "a" {\n#   source = "./a"\n# }\ns = "module"\nmodulex = 1\n'),
         ("nim", b'# import a\n#[ include b ]#\nlet s = "from c import d"\nlet importer = 1\nexport e\n'),
@@ -2658,16 +2763,16 @@ def test_a_pinned_corpus_must_be_present_on_its_pin_and_unmodified(tmp_path):
 def test_the_written_report_names_pins_and_no_paths(tmp_path, monkeypatch):
     pytest.importorskip("tree_sitter_language_pack")
     repo = tmp_path / "corpus"
-    names = {lang: "secret_name" + miner.EXTRACTORS[lang][0][0] for lang in PARSED}
+    names = {lang: "secret_name" + miner.EXTRACTORS[lang][0][0] for lang in RECORDED}
     head = _repo(repo, {name: CALL_FIXTURES[lang].decode() for lang, name in names.items()})
     monkeypatch.setattr(miner, "pinned_corpora", lambda lang: [miner._pinned("c", repo, "", head)])
     target = tmp_path / "report.md"
     assert miner.main(["--write", str(target)]) == 0
     text = target.read_text(encoding="utf-8")
-    assert all(f"## {lang}" in text for lang in PARSED)
+    assert all(f"## {lang}" in text for lang in RECORDED)
     assert f"`c@{head}` (1 files)" in text
     assert "| count | tags.scm | tokens | shape |" in text
-    assert text.count("Import and decorator tokens with no shape: 0.") == len(PARSED)
+    assert text.count("Import and decorator tokens with no shape: 0.") == len(RECORDED)
     assert str(tmp_path) not in text and "secret_name" not in text
 
 
@@ -2675,7 +2780,7 @@ def test_the_recorded_report_leaves_no_token_unseen():
     """The second check (#10127): every import and decorator token in the committed report has a shape or a reason."""
     text = (Path(__file__).resolve().parents[2] / "docs" / "graph_shape_mining.md").read_text(encoding="utf-8")
     sections = text.split("\n## ")[1:]
-    assert sorted(s.split("\n", 1)[0] for s in sections) == sorted(PARSED)
+    assert sorted(s.split("\n", 1)[0] for s in sections) == sorted(RECORDED)
     for section in sections:
         lang = section.split("\n", 1)[0]
         assert "Import and decorator tokens with no shape: " in section, lang

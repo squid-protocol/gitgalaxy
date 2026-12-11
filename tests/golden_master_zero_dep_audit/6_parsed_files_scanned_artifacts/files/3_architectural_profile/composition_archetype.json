@@ -1558,7 +1558,7 @@
       "elixir/SOURCES.md": "Data / Markup / Trivial"
     },
     "elixir/elixir_stdlib": {
-      "elixir/elixir_stdlib/access.ex": "Large Core Modules (2)",
+      "elixir/elixir_stdlib/access.ex": "Encapsulated Accessors Files",
       "elixir/elixir_stdlib/agent.ex": "Parameter Forwarders Files",
       "elixir/elixir_stdlib/agent_server.ex": "Encapsulated Accessors Files",
       "elixir/elixir_stdlib/application.ex": "Large Core Modules (2)",

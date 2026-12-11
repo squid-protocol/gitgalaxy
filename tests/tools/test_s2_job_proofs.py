@@ -220,6 +220,35 @@ def test_every_way_of_running_the_hd_unload_is_listed_and_nothing_near_it(tmp_pa
         s2.measure_unprovable(tmp_path / "nowhere", {CARDDEMO})
 
 
+TRANSFER = {"program": "FTP", "kind": "no_oracle", "issue": "#10493"}
+
+
+def test_every_way_of_running_batch_ftp_is_listed_and_nothing_near_it(tmp_path):
+    jcl = {
+        "direct": "//DIRECT JOB\n//S1 EXEC PGM=FTP\n//SYSIN DD *\nQUIT\n/*\n",
+        "lower": "//LOWER JOB\n//S1 EXEC PGM=ftp\n",
+        "proc": "//PROCJ JOB\n//P PROC\n//S1 EXEC PGM=FTP\n// PEND\n//GO EXEC P\n",
+        "later": "//LATER JOB\n//S1 EXEC PGM=IDCAMS\n//S2 EXEC PGM=FTP\n",
+        "tftp": "//TFTPJ JOB\n//S1 EXEC PGM=TFTP\n",
+        "longer": "//LONGER JOB\n//S1 EXEC PGM=FTPX\n",
+        "sftp": "//SFTPJ JOB\n//S1 EXEC PGM=BPXBATCH,PARM='SH sftp -b cmds host'\n",
+    }
+    for name, text in jcl.items():
+        (tmp_path / f"{name}.jcl").write_text(text, encoding="utf-8")
+    jobs = job_class.measure_estate(tmp_path, CARDDEMO).jobs
+    assert s2.unprovable_jobs(CARDDEMO, jobs) == dict.fromkeys(["DIRECT", "LATER", "LOWER", "PROCJ"], TRANSFER)
+    assert s2.unprovable_jobs("other", jobs) == {}
+    assert s2.unprovable_jobs(CARDDEMO, [_job("B", [("FTP",)], cls="build")]) == {}
+
+
+def test_every_carddemo_operating_job_is_proven_unprovable_or_assumed():
+    census = json.loads((TOOLS.parent / "fixtures" / "job_class.json").read_text(encoding="utf-8"))
+    operating = set(census["estates"][CARDDEMO]["operating_jobs"])
+    parts = [set(s2.load()[CARDDEMO]), set(s2.load_unprovable()[CARDDEMO]), set(s2.load_assumed()[CARDDEMO])]
+    assert [sorted(operating - set().union(*parts)), sum(len(p & operating) for p in parts)] == [[], len(operating)]
+    assert s2.load_unprovable()[CARDDEMO]["FTPJCLS"] == TRANSFER
+
+
 @pytest.mark.parametrize("kind", sorted(s2.KIND_LABEL))
 def test_the_report_labels_every_kind_that_can_block(kind):
     classes = {"counts": {"operating": 1}, "operating_keys": {"a.jcl#0": "K"}}

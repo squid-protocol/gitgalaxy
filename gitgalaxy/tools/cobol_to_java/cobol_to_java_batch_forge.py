@@ -3043,6 +3043,13 @@ public class JclSteps {
      *  the datasets. */
     public Tasklet iefbr14(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds) {
         return guarded(jcl, jobCond, cond, ifCond, () -> {
+            for (Dd dd : dds) {  // allocation comes before the step runs: one absent data set fails the whole step
+                if (absentExisting(dd)) {
+                    throw new UnsupportedOperationException(dd.name() + " (DSN=" + dd.dsn() + ") is DISP=" + dd.status()
+                            + " but no such data set exists: IBM fails the allocation (IEF212I DATA SET NOT FOUND) and "
+                            + "the step is not run; not modelled as a plain RC=0 step (#4891)");
+                }
+            }
             for (Dd dd : dds) {
                 if (dd.dsn() == null) {  // DUMMY / SYSOUT: nothing is created or deleted
                     continue;
@@ -3064,6 +3071,14 @@ public class JclSteps {
             }
             return 0;
         });
+    }
+
+    /** z/OS MVS JCL Reference, DD DISP: OLD / SHR name a data set that already exists. A flat one missing from the
+     *  datasets directory cannot be located. A temporary, a generation and a member are left to their own paths. */
+    private boolean absentExisting(Dd dd) {
+        return ("OLD".equals(dd.status()) || "SHR".equals(dd.status())) && dd.kind() == null && dd.dsn() != null
+                && dd.generation() == null && !dd.dsn().startsWith("&&") && dd.dsn().indexOf('(') < 0
+                && !Files.exists(datasets.path(dd));
     }
 
     /** z/OS MVS JCL Reference, DD DISP: a NEW data set with no normal-end disposition coded ends DELETE. A flat data

@@ -6,7 +6,9 @@ generated job RUN under Spring Batch (`equivalence_forged_spring.run_forged`); w
 directory is compared with the LAST event. Each case is one of:
 
   * agreeing: a dataset is on disk after the run unless the last event is `deleted`;
-  * refused: the forge generates no job for it (an IEBCOPY step is a build program), so no end state is claimed.
+  * refused: the forge generates no job for it (an IEBCOPY step is a build program), so no end state is claimed;
+  * failing: BR14NOF names an absent DISP=OLD data set; IBM fails the allocation and runs no step (answer A1, ASSUMED
+    for the flush of the later step), so the forged step must fail by name and never end RC=0.
 
 What this does not show: `cataloged` against `kept` (the forge keeps no catalog for a flat data set, so both are "on
 disk"), the events between the first and the last, or an abnormal-end DISP (no answer in the file codes one, asserted
@@ -83,3 +85,15 @@ def test_the_jobs_with_an_iebcopy_step_are_not_forged(forged_run):
     for job in REFUSED_JOBS:
         assert not by_job[job].forged, job
         assert job not in run["strict"]
+
+
+@needs_spring
+def test_an_old_data_set_that_does_not_exist_fails_the_step_by_name(forged_run):
+    """BR14NOF: DISP=OLD on a data set that is not there is a failed allocation in IBM, never an RC=0 step."""
+    _forge, run = forged_run
+    job = run["strict"]["BR14NOF"]
+    assert job["status"] == "FAILED"
+    status, why = job["steps"]["S1"]
+    assert status == "FAILED" and "DATA SET NOT FOUND" in why and "PRB.UTIL.MISSING" in why
+    assert "S2" not in job["steps"]  # the later step is not run either
+    assert run["datasets_by_job"]["strict"]["BR14NOF"] == {}

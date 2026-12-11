@@ -65,7 +65,10 @@ def test_a_parm_string_that_spells_a_step_is_one_step():
 
 
 def test_the_miner_registers_jcl_as_grammarless():
-    assert {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "rexx"} == miner.GRAMMARLESS
+    assert {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "rexx"} | {
+        "postgresql",
+        "sqlite",
+    } == (miner.GRAMMARLESS)
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]
@@ -400,3 +403,88 @@ def test_db2_sql_lines_and_registration():
     suffixes, extract = miner.EXTRACTORS["db2_sql"]
     assert ".ddl" in suffixes
     assert [s.key for s in extract(b"CALL P1();")] == ["call:call"]
+
+
+@pytest.mark.parametrize(
+    "text, keys",
+    [
+        ("CALL p();\n", ["call:call"]),
+        ('CALL s."P"();\n', ["call:call+delimited+qualified"]),
+        ("SELECT f(1);\nSELECT * FROM s.g();\n", ["call:function", "call:function+qualified"]),
+        ("UPDATE t SET a = f(a) WHERE g(b)::int > 0;\n", ["call:function", "call:function"]),
+        ("DO $$ BEGIN PERFORM f(); CALL p(); END $$;\n", ["call:perform+in-do", "call:call+in-do"]),
+        (
+            "CREATE OR REPLACE FUNCTION o() RETURNS int AS $body$\nDECLARE x int;\nBEGIN\n  x := f(1);\n  RETURN g(x);\nEND;\n$body$ LANGUAGE plpgsql;\n",
+            ["call:function+in-function"] * 2,
+        ),
+        ("CREATE FUNCTION o() RETURNS int LANGUAGE sql AS $$ SELECT f() $$;\n", ["call:function+in-function"]),
+        ("CREATE PROCEDURE o() LANGUAGE sql BEGIN ATOMIC CALL p(); END;\n", ["call:call+in-procedure"]),
+        ("CREATE PROCEDURE o() AS $$ BEGIN CALL p(); END $$ LANGUAGE plpgsql;\n", ["call:call+in-procedure"]),
+        (
+            "CREATE TRIGGER x AFTER INSERT ON t FOR EACH ROW EXECUTE FUNCTION f();\n",
+            ["call:execute-function+in-trigger"],
+        ),
+        (
+            "CREATE CONSTRAINT TRIGGER x AFTER UPDATE ON t EXECUTE PROCEDURE s.f();\n",
+            ["call:execute-procedure+in-trigger+qualified"],
+        ),
+        (
+            "BEGIN;\nCREATE FUNCTION o() RETURNS void AS $$ BEGIN PERFORM f(); END $$ LANGUAGE plpgsql;\nCOMMIT;\n",
+            ["call:perform+in-function"],
+        ),
+        ("CREATE EXTENSION IF NOT EXISTS pgcrypto;\n", ["import:extension"]),
+        (
+            "\\i a.sql\n  \\ir b.sql\n\\include c.sql\n\\include_relative d.sql\n",
+            ["import:psql-i", "import:psql-ir", "import:psql-include", "import:psql-include-relative"],
+        ),
+    ],
+)
+def test_postgresql_shapes(text, keys):
+    assert _keys(mf.postgresql_shapes(text.encode())) == keys
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "-- CALL p();\n/* a /* nested */ f() */\n",
+        "SELECT 'f()', E'it\\'s g()', $$ h() $$, $q$ CALL p() $q$;\n",
+        "CREATE FUNCTION o() RETURNS void AS $$ BEGIN EXECUTE 'CALL p()'; EXECUTE format($f$ g() $f$); END $$;\n",
+        "PREPARE s (int) AS SELECT 1;\nEXECUTE s(1);\n",
+        "SELECT x::numeric(10, 2), CAST(y AS varchar(3)), now(), nextval('q'), pg_catalog.set_config('a', 'b', true);\n",
+        "CREATE TABLE IF NOT EXISTS s.t (a varchar(2) DEFAULT gen_random_uuid(), b int REFERENCES u (id));\n",
+        "CREATE INDEX i ON t USING gin (a);\nCOPY t (a, b) FROM stdin;\n",
+        "DROP FUNCTION IF EXISTS f(int);\nGRANT EXECUTE ON FUNCTION f(int) TO r;\n",
+        "BEGIN;\nCOMMIT;\n\\echo f()\n\\connect db\n",
+    ],
+)
+def test_postgresql_text_that_invokes_nothing_gets_no_key(text):
+    assert _keys(mf.postgresql_shapes(text.encode())) == []
+
+
+@pytest.mark.parametrize(
+    "text, keys",
+    [
+        (".read a.sql\n", ["import:dot-read"]),
+        (".load ./ext\n", ["import:dot-load"]),
+        (".import --csv data.csv t\n", ["import:dot-import"]),
+        ("ATTACH 'o.db' AS o;\n", ["import:attach"]),
+        ("attach database 'o.db' as o;\n", ["import:attach+database"]),
+        ("SELECT load_extension('mod_spatialite');\n", ["import:load-extension"]),
+        # no file to load, no call, and a dot command only at the left margin
+        ("ATTACH ':memory:' AS m;\nATTACH '' AS t;\n", []),
+        ("-- .read a.sql\n/* ATTACH 'x' AS y */\nSELECT '\n.read b.sql';\n  .read c.sql\n", []),
+        ("SELECT f(1), count(*) FROM t;\nCREATE TRIGGER x AFTER INSERT ON t BEGIN SELECT g(); END;\n", []),
+    ],
+)
+def test_sqlite_shapes(text, keys):
+    assert _keys(mf.sqlite_shapes(text.encode())) == keys
+
+
+def test_postgresql_and_sqlite_lines_and_registration():
+    source = b"/* a\n b */\nCREATE FUNCTION o() RETURNS void AS $$\nBEGIN\n  PERFORM f();\nEND\n$$ LANGUAGE plpgsql;\n"
+    assert [(s.key, s.line) for s in mf.postgresql_shapes(source)] == [("call:perform+in-function", 5)]
+    suffixes, extract = miner.EXTRACTORS["postgresql"]
+    assert ".pgsql" in suffixes
+    assert [s.key for s in extract(b"CALL p();")] == ["call:call"]
+    assert [(s.key, s.line) for s in mf.sqlite_shapes(b"\n.read a.sql\n")] == [("import:dot-read", 2)]
+    assert [s.key for s in miner.EXTRACTORS["sqlite"][1](b".read a.sql\n")] == ["import:dot-read"]

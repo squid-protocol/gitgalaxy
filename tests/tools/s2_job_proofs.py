@@ -18,7 +18,8 @@ A step that ran on an ASSUMED behaviour (`assumed` in its report entry, #10496) 
 An operating job with a step that runs a program the L ladder excludes (`ladder_exclusions.EXCLUSIONS`: a source IBM
 rejects, ...) can never be proven. It is listed in the estate's `unprovable_jobs` with the blocking issue (#10497).
 So is one with a step that runs an IBM program whose output layout IBM does not publish (`UNPUBLISHED_OUTPUT`): a model
-of it would be a guess, and a step run on an assumption credits nothing (#10496).
+of it would be a guess, and a step run on an assumption credits nothing (#10496). And so is one with a step no oracle can
+run (`NO_ORACLE_STEP`: a file transfer to a remote server).
 
 An operating job whose case runs only on an assumption is listed in the estate's `assumed_jobs` with its cases and the
 register entry it rests on (`ASSUMED_BLOCKERS`, #10497): not proven, and not a job nobody has worked.
@@ -57,7 +58,17 @@ FORMAT = "s2-job-proofs/1"
 UNPUBLISHED_OUTPUT: dict[tuple[str, str], dict[str, str]] = {
     ("aws-mainframe-modernization-carddemo", "DFSURGU0"): {"kind": "unpublished_output", "issue": "#10497"},
 }
-KIND_LABEL = {**ladder_exclusions.KIND_LABEL, "unpublished_output": "IBM publishes no layout for its output"}
+# (estate, program) -> a step no oracle can run, refused by name by the forge, so no job case has a second side for it.
+# FTP (#10493): the batch FTP client moves a dataset to or from a remote server. Calling the step "equal" because it leaves
+# the mainframe datasets unchanged would drop the transfer, which is all the step does.
+NO_ORACLE_STEP: dict[tuple[str, str], dict[str, str]] = {
+    ("aws-mainframe-modernization-carddemo", "FTP"): {"kind": "no_oracle", "issue": "#10493"},
+}
+KIND_LABEL = {
+    **ladder_exclusions.KIND_LABEL,
+    "unpublished_output": "IBM publishes no layout for its output",
+    "no_oracle": "no oracle runs its remote server",
+}
 
 # (estate, job) -> the register entry the job's case assumes, and where lifting it is tracked (#10497). Not a proof and
 # not an exclusion: the case runs, and an IBM statement or a z/OS output would settle it.
@@ -70,7 +81,7 @@ ASSUMED_BLOCKERS: dict[tuple[str, str], dict[str, str]] = {
 
 def _blockers() -> dict[tuple[str, str], dict[str, str]]:
     """Every (estate, program) that keeps a job running it out of S2."""
-    return {**ladder_exclusions.EXCLUSIONS, **UNPUBLISHED_OUTPUT}
+    return {**ladder_exclusions.EXCLUSIONS, **UNPUBLISHED_OUTPUT, **NO_ORACLE_STEP}
 
 
 def discover_job_cases(jobs_dir: Path = JOB_CASES, cases_dir: Path = CASES_DIR) -> list[dict[str, Any]]:

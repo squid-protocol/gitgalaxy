@@ -6471,14 +6471,24 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
         mainframe.SQL_SUFFIXES,
         lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.db2_sql_shapes(source)],
     ),
+    "postgresql": (
+        mainframe.POSTGRESQL_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.postgresql_shapes(source)],
+    ),
+    "sqlite": (
+        mainframe.SQL_SUFFIXES,
+        lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.sqlite_shapes(source)],
+    ),
     "clist": (_CLIST_SUFFIXES, clist_shapes),
     "easytrieve": (_EZT_SUFFIXES, easytrieve_shapes),
 }
 # Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
-# Db2 SQL PL: graph_shape_mainframe.py reads them; batch, CLIST and Easytrieve are read line by line, so their keys do
+# Db2 SQL PL, nor PL/pgSQL bodies or the psql and sqlite3 client commands: graph_shape_mainframe.py reads them; batch, CLIST and Easytrieve are read line by line, so their keys do
 # not move with the pack), so
 # the tags.scm and head-token cross-checks and the recorded report skip these; their own tests test their keys.
-GRAMMARLESS = frozenset({"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "rexx"})
+GRAMMARLESS = frozenset(
+    {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "postgresql", "rexx", "sqlite"}
+)
 # Read by a grammar, but no pinned corpus holds a file of it (language-crucible's `data/dockerfile` is Go source): the
 # recorded report has no section for it, and any other language with no pinned file still fails the write.
 UNPINNED = frozenset({"dockerfile"})

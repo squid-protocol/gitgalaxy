@@ -3639,15 +3639,6 @@
    "reason": "4000-EXIT return statement; perform(9, 10) exits immediately when i == thru."
   },
   {
-   "id": "bf0e16f325",
-   "op": "DEL",
-   "line": 953,
-   "before": "Cobol.store(f155_EIBRESP, BigDecimal.valueOf(doc12.resp()), false, CS);",
-   "after": "/* Cobol.store(f155_EIBRESP, BigDecimal.valueOf(doc12.resp()), false, CS); */",
-   "verdict": "harness-gap",
-   "reason": "7000 drops EIBRESP after DOCUMENT CREATE: if 1000's WEB SEND failed (ADR or /replicate), the stale condition skips RETRIEVE and sets ACTIVE-SINGLE, so nothing replicates. WEB SEND faults are not plannable and it always answers NORMAL here"
-  },
-  {
    "id": "090d9b9c1a",
    "op": "DEL",
    "line": 954,

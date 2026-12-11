@@ -301,8 +301,8 @@
     },
     "ruby": {
       "files": 39,
-      "impact": 3021.28,
-      "loc": 5729
+      "impact": 3051.78,
+      "loc": 5664
     },
     "rust": {
       "files": 49,

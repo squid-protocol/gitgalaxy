@@ -13114,7 +13114,8 @@
         "Parameter Forwarders": 3
       },
       "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": {
-        "I/O & Config Routines": 1,
+        "Callbacks & Closures": 1,
+        "Compute Cores": 1,
         "Parameter Forwarders": 2
       },
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": {

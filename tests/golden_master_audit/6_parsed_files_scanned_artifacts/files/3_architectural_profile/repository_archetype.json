@@ -4021,7 +4021,7 @@
       "ruby/homebrew_ruby/Library_Homebrew_cmd_casks.rb": "file_cluster_10",
       "ruby/homebrew_ruby/Library_Homebrew_extend_object_duplicable.rb": "file_cluster_11",
       "ruby/homebrew_ruby/Library_Homebrew_language_java.rb": "file_cluster_15",
-      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "file_cluster_15",
+      "ruby/homebrew_ruby/Library_Homebrew_rubocops_text.rb": "file_cluster_8",
       "ruby/homebrew_ruby/Library_Homebrew_test_cask_dsl_spec.rb": "file_cluster_10",
       "ruby/homebrew_ruby/Library_Homebrew_test_dev-cmd_which-update_spec.rb": "file_cluster_10",
       "ruby/homebrew_ruby/Library_Homebrew_test_rubocops_components_order_spec.rb": "file_cluster_2",

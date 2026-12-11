@@ -63472,7 +63472,6 @@
           "get_property",
           "const_cast",
           "get_name",
-          "LOAD_INSTRUCTION_ARGS",
           "Type",
           "GET_INSTRUCTION_ARG",
           "constructor",
@@ -64662,11 +64661,14 @@
         "Node::add_child@1710": [
           "ERR_FAIL_COND_MSG",
           "is_main_thread",
-          "ERR_THREAD_GUARD",
+          "EXTRACT_PARAM_OR_FAIL",
           "vformat",
           "get_name",
           "_validate_child_name",
-          "_add_child_nocheck"
+          "_add_child_nocheck",
+          "_STR",
+          "_err_print_error",
+          "unlikely"
         ],
         "Node::add_child_notify@602": [],
         "Node::add_sibling@1734": [
@@ -64685,7 +64687,7 @@
           "unlikely"
         ],
         "Node::add_to_group@2457": [
-          "ERR_THREAD_GUARD",
+          "ERR_FAIL_COND_MSG",
           "is_empty",
           "vformat",
           "get_name",
@@ -65253,7 +65255,7 @@
           "_emit_editor_state_changed"
         ],
         "Node::reparent@2053": [
-          "ERR_THREAD_GUARD",
+          "EXTRACT_PARAM_OR_FAIL",
           "ERR_FAIL_NULL_MSG",
           "ERR_FAIL_COND_MSG",
           "vformat",
@@ -65266,10 +65268,13 @@
           "get_child",
           "remove_child",
           "add_child",
-          "set_owner"
+          "set_owner",
+          "_STR",
+          "_err_print_error",
+          "unlikely"
         ],
         "Node::replace_by@3202": [
-          "ERR_THREAD_GUARD",
+          "EXTRACT_PARAM_OR_FAIL",
           "ERR_FAIL_COND",
           "List",
           "get_groups",
@@ -65289,7 +65294,10 @@
           "get_owner",
           "set_owner",
           "set_scene_file_path",
-          "get_scene_file_path"
+          "get_scene_file_path",
+          "_STR",
+          "_err_print_error",
+          "unlikely"
         ],
         "Node::request_ready@3560": [],
         "Node::reset_physics_interpolation@978": [
@@ -65322,11 +65330,14 @@
         ],
         "Node::set_display_folded@3547": [],
         "Node::set_editable_instance@2656": [
-          "ERR_THREAD_GUARD",
+          "EXTRACT_PARAM_OR_FAIL",
           "ERR_FAIL_COND",
           "is_ancestor_of",
           "set_display_folded",
-          "_emit_editor_state_changed"
+          "_emit_editor_state_changed",
+          "_STR",
+          "_err_print_error",
+          "unlikely"
         ],
         "Node::set_editor_description@2642": [
           "emit_signal",
@@ -67998,7 +68009,7 @@
           "make_pair",
           "hash_value",
           "CreateBuffer",
-          "buffer",
+          "ExportBuffer",
           "GetData",
           "ForceVectorAlignment",
           "CreateVector"
@@ -68016,7 +68027,7 @@
           "getOperation"
         ],
         "Translator::BuildCustomOperator@1733": [
-          "export_buffer",
+          "ExportBuffer",
           "getCustomOption",
           "apply",
           "getValue",
@@ -69593,8 +69604,6 @@
           "DefWindowProc"
         ],
         "FancyZones@72": [
-          "m_hinstance",
-          "m_draggingState",
           "PostMessageW",
           "SetThreadPriority",
           "GetCurrentThread",

@@ -136,6 +136,7 @@ _FAULT_RESP = {
     "CALL-CEELOCT": ("CEE2F3", 0),  # #6882: the LE feedback code IBM lists; no RESP2
     "PUT-CONTAINER": ("CONTAINERERR", 18),
     "GET-CONTAINER": ("CONTAINERERR", 10),
+    "WEB-OPEN": ("IOERR", 42),  # #9630 (X35): a stated peer's socket error
 }  # #6271 (X71, X72)
 _NAMELESS = (
     "RETRIEVE",
@@ -152,6 +153,7 @@ _NAMELESS = (
     "PUT-CONTAINER",
     "GET-CONTAINER",
     "CALL-CEELOCT",
+    "WEB-OPEN",
 )  # fault_lines names them "-"  # #5089 (X60): the one condition IBM lists for ENQ that a plan raises; no RESP2
 
 

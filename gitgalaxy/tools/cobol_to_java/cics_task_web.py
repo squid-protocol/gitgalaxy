@@ -103,13 +103,24 @@ WEB_SESSION_JAVA = """\
      *  scheme other than HTTP / HTTPS), INVREQ 138 (a port above 65535). Refused: two conditions at once, a port below 1,
      *  a HOSTLENGTH past HOST, a server the run does not state. */
     public WebOpened webOpenHost(String host, int hostLength, int port, boolean portGiven, int scheme) {
-        WebOpened o = webOpenHostChecked(host, hostLength, port, portGiven, scheme);
+        WebOpened o = webOpenHostChecked(host, hostLength, port, portGiven, scheme, root().injected("WEB-OPEN", "-"));
         event("WEB-OPEN", "host", hostLength > 0 && hostLength <= host.length() ? host.substring(0, hostLength) : "",
                 "scheme", scheme == 1096 ? "HTTP" : scheme == 1029 ? "HTTPS" : null, "resp", o.resp(), "resp2", o.resp2());
         return o;
     }
 
-    private WebOpened webOpenHostChecked(String host, int hostLength, int port, boolean portGiven, int scheme) {
+    /** #9630 (X35): a planned IOERR 42 / NOTFND 20 (`fault`, null: none) is the stated peer's connection failing: the open
+     *  is not performed (no session; SESSTOKEN is left alone). With a condition the program's operands raise too, refused
+     *  (two at once, as below); on a peer the run does not state, refused as without a plan. */
+    private WebOpened plannedOpen(int[] fault, java.util.List<int[]> c) {
+        if (fault != null && !c.isEmpty()) {
+            throw refused("WEB OPEN with more than one condition at once (a planned fault and the operands')");
+        }
+        return fault == null ? null : new WebOpened(fault[0], fault[1], null);
+    }
+
+    private WebOpened webOpenHostChecked(String host, int hostLength, int port, boolean portGiven, int scheme,
+                                         int[] fault) {
         java.util.List<HttpPeer> peers = statedPeers();
         java.util.List<int[]> c = new java.util.ArrayList<>();
         if (hostLength <= 0) {
@@ -129,6 +140,7 @@ WEB_SESSION_JAVA = """\
         if (c.size() > 1) {
             throw refused("WEB OPEN with more than one condition at once");
         }
+        plannedOpen(fault, c);
         if (c.size() == 1) {
             return new WebOpened(c.get(0)[0], c.get(0)[1], null);
         }
@@ -136,7 +148,8 @@ WEB_SESSION_JAVA = """\
         int p = portGiven ? port : "HTTPS".equals(sch) ? 443 : 80;
         for (HttpPeer peer : peers) {
             if (peer.scheme().equals(sch) && peer.host().equalsIgnoreCase(h) && peer.port() == p) {
-                return webSession(peer, false);
+                WebOpened failed = plannedOpen(fault, c);
+                return failed != null ? failed : webSession(peer, false);
             }
         }
         throw refused("WEB OPEN of a peer the run does not state");
@@ -145,8 +158,14 @@ WEB_SESSION_JAVA = """\
     /** WEB OPEN URIMAP(name): the stated server whose CLIENT URIMAP that is; another is refused. */
     public WebOpened webOpenUrimap(String name) {
         String n = name == null ? "" : name.strip();
+        int[] fault = root().injected("WEB-OPEN", "-");
         for (HttpPeer peer : statedPeers()) {
             if (n.equals(peer.urimap())) {
+                WebOpened failed = plannedOpen(fault, java.util.List.of());
+                if (failed != null) {  // the stub's event: no host and no scheme when the open fails
+                    event("WEB-OPEN", "host", "", "scheme", null, "resp", failed.resp(), "resp2", failed.resp2());
+                    return failed;
+                }
                 event("WEB-OPEN", "host", peer.host(), "scheme", peer.scheme(), "resp", 0, "resp2", 0);
                 return webSession(peer, true);
             }

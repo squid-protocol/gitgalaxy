@@ -37,8 +37,6 @@ _POS = [
     ("memory_alloc", "p = kmalloc(8, GFP_KERNEL);"),
     ("memory_alloc", "p = kzalloc(8, GFP_KERNEL);"),
     ("memory_alloc", "p = devm_kzalloc(dev, 8, GFP_KERNEL);"),
-    ("memory_alloc", "vfree(p);"),
-    ("memory_alloc", "kfree(p);"),
     ("cleanup", "kfree(p);"),
     ("cleanup", "vfree(p);"),
     ("cleanup", "kmem_cache_free(c, p);"),
@@ -77,7 +75,7 @@ def test_string_literal_names_are_not_calls():
 
 def test_existing_vocabulary_still_matches():
     assert R["sync_locks"].search("pthread_mutex_lock(&m);")
-    assert R["memory_alloc"].search("free(p);")
+    assert R["cleanup"].search("free(p);")
     assert R["io"].search('fopen("f", "r");')
 
 

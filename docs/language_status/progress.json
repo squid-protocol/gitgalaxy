@@ -1,5 +1,5 @@
 {
- "commit": "19461aabc",
+ "commit": "1b2a7f5e9",
  "components": {
   "capabilities": {
    "groups": [
@@ -22,7 +22,7 @@
      "have": "statements, numerics, editing, functions, files",
      "name": "Statements and data",
      "note": "",
-     "of": 110,
+     "of": 111,
      "state": "partial",
      "unit": "rules match IBM"
     },
@@ -326,7 +326,7 @@
    ],
    "zos": {
     "measured": 0,
-    "of": 204
+    "of": 205
    }
   },
   "cics": {
@@ -354,7 +354,7 @@
   "cobolrt_rules": {
    "families": {
     "CBL": {
-     "ASSUMED": 4,
+     "ASSUMED": 5,
      "DIFFERS": 14,
      "MATCHED": 28,
      "REFUSED": 3
@@ -431,9 +431,9 @@
     }
    },
    "measured_on_zos": 0,
-   "rules": 204,
+   "rules": 205,
    "status": {
-    "ASSUMED": 56,
+    "ASSUMED": 57,
     "DIFFERS": 29,
     "MATCHED": 105,
     "REFUSED": 14
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-11T15:04:11Z",
+  "as_of": "2026-12-11T16:20:41Z",
   "core": {
    "closed": 281,
    "open": 12,
@@ -1165,8 +1165,8 @@
   },
   "infra": {
    "closed": 568,
-   "open": 45,
-   "total": 613
+   "open": 47,
+   "total": 615
   },
   "measured": true,
   "milestones": [
@@ -1458,11 +1458,11 @@
     "total": 167
    },
    {
-    "closed": 76,
+    "closed": 78,
     "number": 45,
-    "open": 1,
+    "open": 2,
     "title": "Translator \ud83d\udd04 \u2014 COBOL \u2192 Java Code",
-    "total": 77
+    "total": 80
    },
    {
     "closed": 181,
@@ -1470,17 +1470,24 @@
     "open": 14,
     "title": "Mainframe Coverage \ud83d\udda5\ufe0f \u2014 Languages, Dialects & Eras",
     "total": 195
+   },
+   {
+    "closed": 0,
+    "number": 47,
+    "open": 25,
+    "title": "Jobol to Java in 1 Easy Step \u2728 \u2014 Proven Det Port, LLM Cleanup, Re-Proved",
+    "total": 25
    }
   ],
   "sweep": {
    "closed": 118,
-   "open": 3,
-   "total": 121
+   "open": 23,
+   "total": 141
   },
   "title_counts": {
    "cics": {
     "closed": 141,
-    "total": 154
+    "total": 155
    },
    "cobol": {
     "closed": 160,

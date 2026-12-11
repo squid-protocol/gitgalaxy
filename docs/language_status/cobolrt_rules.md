@@ -8,7 +8,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 
 | family | files | rules | catalogued |
 |---|---|---|---|
-| CBL: statements and data movement | `Cobol.java`, `DetProgram.java`, `MoveSpec.java`, `CompareSpec.java`, `ArithSpec.java`, `StringSpec.java`, `JsonGenerate.java`, `JsonParse.java` | 49 | yes |
+| CBL: statements and data movement | `Cobol.java`, `DetProgram.java`, `MoveSpec.java`, `CompareSpec.java`, `ArithSpec.java`, `StringSpec.java`, `JsonGenerate.java`, `JsonParse.java`, `CobolDataException.java` | 50 | yes |
 | NUM: numeric storage codecs | `Codec.java`, `Zoned.java` | 13 | yes |
 | HFP: COMP-1 / COMP-2 as hexadecimal floating point | `Hfp.java`, `HfpSpec.java` | 14 | yes |
 | EDIT: numeric editing | `Editing.java`, `EditingSpec.java` | 5 | yes |
@@ -26,7 +26,7 @@ Status, against IBM (the reference; GnuCOBOL is the instrument): MATCHED -- the 
 | IDC: IDCAMS step (job harness) | `job/Idcams.java` | 6 | yes |
 | DSNT: DSNTIAUL unload step (job harness) | `job/Dsntiaul.java` | 2 | yes |
 
-204 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 56 ASSUMED; 0 measured on z/OS (#4702).
+205 rules: 105 MATCHED, 29 DIFFERS, 14 REFUSED, 57 ASSUMED; 0 measured on z/OS (#4702).
 
 ## IBM documents
 
@@ -111,6 +111,7 @@ MOVE, arithmetic stores and intermediates, comparisons, class tests, DISPLAY, ST
 | RT-CBL-COMPARE-ALL-LITERAL | An item against an ALL literal: the literal repeated or cut to the item's length, then compared byte by byte | `cobol-lr` Figurative constants: ALL literal | PROGRAM-COLLATING-SEQUENCE | - | MATCHED | uncalibrated |
 | RT-CBL-COMPARE-FIGURATIVE | An item against a figurative constant: the constant's character repeated to the item's length (ZERO against a numeric item: by value) | `cobol-lr` Figurative constants | PROGRAM-COLLATING-SEQUENCE | - | MATCHED | uncalibrated |
 | RT-CBL-CLASS-NUMERIC | IS NUMERIC: zoned digits with a valid overpunch at the sign position, packed digit nibbles with a valid sign nibble, alphanumeric all digits; under NUMPROC(PFD) a signed item with an F sign is refused | `cobol-lr` Class condition | NUMPROC | C5 (MATCHED (NUMPROC) / MODELLED (TRUNC(OPT) and ARITH(EXTEND), det ports, a stop by name; INTDATE(LILIAN), det port, no oracle) / REFUSED (the rest)) | MATCHED | uncalibrated |
+| RT-CBL-DATA-EXCEPTION | Java-like profile (#10822): a typed number decoded from bytes that hold no number of it is null, and a use of it is a data exception (S0C7); arithmetic's looser sign reading, not the class test, decides validity | `zarch-pop` Program-interruption conditions: data exception | - | - | ASSUMED | uncalibrated |
 | RT-CBL-CLASS-ALPHABETIC | IS ALPHABETIC / ALPHABETIC-UPPER / ALPHABETIC-LOWER: letters and spaces only | `cobol-lr` Class condition | - | - | MATCHED | uncalibrated |
 | RT-CBL-DISPLAY-OPERAND | DISPLAY of an operand: a signed zoned item as its bytes, a binary or packed item as zoned digits of its PICTURE (signed: the last digit overpunched), any other item as its bytes | `cobol-lr` DISPLAY statement | - | C8 (MATCHED) | MATCHED | uncalibrated |
 | RT-CBL-STRING | STRING ... DELIMITED BY ... INTO ... [WITH POINTER]: bytes transferred in order, the receiver not padded; OVERFLOW when the pointer is outside the receiver or the data does not fit | `cobol-lr` STRING statement | - | - | MATCHED | uncalibrated |

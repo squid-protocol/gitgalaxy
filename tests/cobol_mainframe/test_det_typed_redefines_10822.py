@@ -238,29 +238,32 @@ PAIR = """       IDENTIFICATION DIVISION.
 
 
 def test_an_elementary_redefines_pair_types_the_redefined_item(tmp_path: Path) -> None:
-    """`9(5)` and its `X(5)` view, both named: the redefined item is typed, the redefiner its synced alias; a pair of
-    different sizes is not a pair."""
+    """`X(4)` and its `9(4)` view, both named: the redefined String is typed, the redefiner its synced alias; a `9(5)`
+    target (a sign or non-digit bytes would not round-trip a number, carddemo-acctupdate) and a pair of different sizes
+    stay bytes."""
     p0, typed = _run(tmp_path, "PAIR", PAIR)
     assert typed == p0
     (tmp_path / "t").mkdir()
     res = P.translate(_write_named(tmp_path / "t", "PAIR", PAIR), [], STUB, "com.example", project=tmp_path / "t",
                       typed=True, groups=True, style="structured")  # fmt: skip
     reasons = res.stats["lift_reasons"]
-    assert "WS-ID" in reasons and "WS-ID-X" not in reasons  # the redefined numeric is typed, its X view an alias
-    assert "WS-NAME" in reasons and "WS-NAME-N" not in reasons
-    assert "WS-KEY-N" not in reasons
+    assert "WS-ID" not in reasons and "WS-ID-X" not in reasons  # a numeric target stays bytes
+    assert (
+        "WS-NAME" in reasons and "WS-NAME-N" not in reasons
+    )  # the redefined String is typed, its number view an alias
+    assert "WS-KEY" in reasons and "WS-KEY-N" not in reasons
     assert "WS-SHORT-N" not in reasons  # a different size: not an alias pair
 
 
-def test_a_number_written_through_its_x_alias_stays_bytes(tmp_path: Path) -> None:
-    """A write through the X view may leave non-digits in the number (IBM defines no result): the number is not typed."""
-    src = PAIR.replace('           MOVE "42" TO WS-KEY\n', '           MOVE "00007" TO WS-ID-X\n')
+def test_a_number_written_through_its_alias_reaches_the_string(tmp_path: Path) -> None:
+    """A write through the numeric view is unpacked into the typed String: the bytes read back the same."""
+    src = PAIR.replace('           MOVE "42" TO WS-KEY\n', "           MOVE 42 TO WS-KEY-N\n")
     p0, typed = _run(tmp_path, "PAIR", src)
     assert typed == p0
     (tmp_path / "t").mkdir()
     res = P.translate(_write_named(tmp_path / "t", "PAIR", src), [], STUB, "com.example", project=tmp_path / "t",
                       typed=True, groups=True, style="structured")  # fmt: skip
-    assert "WS-ID" not in res.stats.get("lift_reasons", {})
+    assert "WS-KEY" in res.stats["lift_reasons"]
 
 
 def test_the_pair_alias_needs_a_used_set(tmp_path: Path) -> None:
@@ -275,4 +278,4 @@ def test_the_pair_alias_needs_a_used_set(tmp_path: Path) -> None:
     rc = L.Item(1, "RETURN-CODE", "WORKING-STORAGE", pic="S9(4)", usage="BINARY")
     L.layout(rc)
     kinds = P.liftable_with_reasons(records, set(), rc)[0]
-    assert not {it.name for r in records for it in r.walk() if id(it) in kinds} & {"WS-ID", "WS-ID-X", "WS-NAME"}
+    assert not {it.name for r in records for it in r.walk() if id(it) in kinds} & {"WS-KEY", "WS-NAME", "WS-KEY-N"}

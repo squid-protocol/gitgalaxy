@@ -6603,6 +6603,192 @@ def yacc_shapes(source: bytes) -> list[Shape]:
     return sorted(shapes, key=lambda s: s.line)
 
 
+# ACS, ZScript and M4 (the pack has no grammar for any of them). ACS and ZScript share C's comments and literals.
+_CURLY_TOKEN = re.compile(r"""(/\*.*?\*/|//[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')""", re.S)
+_CURLY_INCLUDE = re.compile(r'^[ \t]*#[ \t]*(?P<verb>include|import)[ \t]+(?P<token>"[^"\n]+")', re.M | re.I)
+
+
+def _blanked(match: re.Match) -> str:
+    """A comment or literal as blanks of the same length, so offsets and line numbers hold."""
+    return re.sub(r"[^\n]", " ", match.group(0))
+
+
+def _curly_source(source: bytes) -> tuple[str, str, list[Shape]]:
+    """The text without comments, the same text without literals either, and its `#include` / `#import` shapes."""
+    from import_graph_accuracy import import_shape
+
+    text = decode_bytes(source).replace("\r", "")
+    kept = _CURLY_TOKEN.sub(lambda m: _blanked(m) if m.group(1) else m.group(0), text)
+    shapes = [
+        Shape(
+            _key("import", found.group("verb").lower(), set()),
+            import_shape(found.group("token")),
+            kept.count("\n", 0, found.start()) + 1,
+        )
+        for found in _CURLY_INCLUDE.finditer(kept)
+    ]
+    return text, _CURLY_TOKEN.sub(_blanked, text), shapes
+
+
+_ACS_CALL = re.compile(
+    r"(?P<brace>[{}])|(?P<header>(?<![\w])(?:script|function)(?![\w]))|(?<![\w])(?P<name>[A-Za-z_]\w*)[ \t]*\(", re.I
+)
+_ACS_NOT_CALLS = frozenset("if while until for switch return script function".split())
+_ACS_SCRIPT_RUN = re.compile(r"(?i)acs_(?:named)?(?:locked)?(?:execute|suspend|terminate)\w*$")
+
+
+def acs_shapes(source: bytes) -> list[Shape]:
+    """`#include` / `#import`, and the calls inside `script` and `function` bodies. The `ACS_Execute` family runs a
+    script by number or name, so it has its own key."""
+    from call_graph_resolution import shape_family
+
+    text, code, shapes = _curly_source(source)
+    lines = text.split("\n")
+    depth, unit, pending, counted, here = 0, "", "", 0, 1
+    for found in _ACS_CALL.finditer(code):
+        here += code.count("\n", counted, found.start())
+        counted = found.start()
+        if found.group("brace"):
+            if found.group("brace") == "{":
+                unit = unit or pending
+                depth += 1
+            else:
+                depth = max(depth - 1, 0)
+                unit = unit if depth else ""
+                pending = pending if depth else ""
+        elif found.group("header"):
+            if not depth:
+                pending = found.group("header").lower()
+        elif depth and found.group("name").lower() not in _ACS_NOT_CALLS:
+            name = found.group("name")
+            head = "script-run" if _ACS_SCRIPT_RUN.match(name) else "function"
+            features = {f"in-{unit}"} if unit else set()
+            shapes.append(Shape(_key("call", head, features), shape_family(lines[here - 1], name), here))
+    return sorted(shapes, key=lambda s: s.line)
+
+
+_ZS_CALL = re.compile(
+    r"(?P<brace>[{}])|(?P<states>(?<![\w.])states(?![\w]))"
+    r"|(?:(?P<receiver>[A-Za-z_]\w*|\)|\])[ \t]*(?P<dot>\.)[ \t]*)?(?<![\w])(?P<name>[A-Za-z_]\w*)[ \t]*\(",
+    re.I,
+)
+# A state line: sprite, frames, duration, flags, then the action: `PISG A 4 Bright A_FirePistol;`
+_ZS_STATE_ACTION = re.compile(
+    r"^[ \t]*(?:[A-Za-z_][\w.]*:[ \t]*)?(?:\"[^\"\n]{4}\"|[A-Z0-9_#\-]{4})[ \t]+(?:\"[^\"\n]*\"|[A-Z\[\]\\^#]+)[ \t]+"
+    r"(?:-?\d+|random[ \t]*\([^)\n]*\))[ \t]+"
+    r"(?:(?:bright|fast|slow|nodelay|canraise|(?:light|offset)[ \t]*\([^)\n]*\))[ \t]+)*"
+    r"(?P<action>[A-Za-z_]\w*)(?P<paren>[ \t]*\()?",
+    re.M | re.I,
+)
+_ZS_NOT_CALLS = frozenset("if while until for foreach switch return new states light offset random".split())
+# `void Name(`, `override int Name(`, `Array<int> Name(`: a type before the name makes it a declaration.
+_ZS_DECLARATION = re.compile(
+    r"(?:^|[{};])[ \t]*(?:(?!(?:return|else|case|do)\b)[A-Za-z_][\w.]*(?:\([^()\n]*\))?(?:<[^;(){}\n]*>)?"
+    r"(?:[ \t]*,[ \t]*|[ \t]+))+$",
+    re.I,
+)
+
+
+def zscript_shapes(source: bytes) -> list[Shape]:
+    """`#include`, the calls inside class bodies, and the action a state line runs (with or without parentheses).
+    ZScript names are case-insensitive."""
+    from call_graph_resolution import shape_family
+
+    text, code, shapes = _curly_source(source)
+    lines = text.split("\n")
+    actions = {
+        m.start("action"): m
+        for m in _ZS_STATE_ACTION.finditer(text)
+        if m.group("action").lower() not in ("loop", "stop", "wait", "fail", "goto")
+        and code[m.start("action")] != " "  # not in a comment
+    }
+    depth, states_depth, states_next, counted, here = 0, 0, False, 0, 1
+    found_calls: list[tuple[int, str, set[str], str]] = []  # (offset, head, features, name)
+    for found in _ZS_CALL.finditer(code):
+        if found.group("brace"):
+            if found.group("brace") == "{":
+                depth += 1
+                if states_next:
+                    states_depth, states_next = depth, False
+            else:
+                states_depth = 0 if depth == states_depth else states_depth
+                depth = max(depth - 1, 0)
+            continue
+        if found.group("states"):
+            states_next = True
+            continue
+        name, at = found.group("name"), found.start("name")
+        if not depth or at in actions or name.lower() in _ZS_NOT_CALLS:
+            continue
+        receiver = (found.group("receiver") or "").lower()
+        if not found.group("dot") and _ZS_DECLARATION.search(code[code.rfind("\n", 0, at) + 1 : at]):
+            continue
+        if not found.group("dot"):
+            head = "plain"
+        elif receiver in ("self", "invoker", "super"):
+            head = "super" if receiver == "super" else "self"
+        else:
+            head = "chained" if receiver in (")", "]") else "member"
+        found_calls.append((at, head, {"in-state"} if states_depth else set(), name))
+    for at, match in actions.items():
+        found_calls.append((at, "state-action", {"parenthesized"} if match.group("paren") else set(), match["action"]))
+    for at, head, features, name in sorted(found_calls):
+        here += code.count("\n", counted, at)
+        counted = at
+        shapes.append(Shape(_key("call", head, features), shape_family(lines[here - 1], name), here))
+    return sorted(shapes, key=lambda s: s.line)
+
+
+# M4: `dnl` and `#` comment to the end of the line; `[...]` and `` `...' `` quote.
+_M4_COMMENT = re.compile(r"(?<![\w$])(?:dnl\b|#)[^\n]*")
+_M4_INCLUDE = re.compile(
+    r"(?<![\w$])(?P<verb>(?:m4_)?s?include)\([ \t]*(?P<quote>[\[`]*)(?P<token>[^\s\]`'\")]+)['\]]*[ \t]*\)"
+)
+_M4_DEFINERS = r"(?:m4_)?(?:push)?define|AC_DEFUN(?:_ONCE)?|AU_DEFUN|m4_defun"
+_M4_DEFINITION = re.compile(r"(?<![\w$])(?:" + _M4_DEFINERS + r")\([ \t]*[\[`]*([A-Za-z_]\w*)")
+_M4_NOT_CALLS = re.compile(
+    r"(?:" + _M4_DEFINERS + r"|(?:m4_)?(?:popdef|undefine|ifelse|ifdef|if|case|cond|s?include)|dnl)$"
+)
+_M4_CALL = re.compile(r"(?<![\w$])(?P<name>[A-Za-z_]\w*)\(")
+_M4_DISPATCH = {"AC_REQUIRE": "require", "m4_require": "require", "indir": "indirect", "m4_indir": "indirect"}
+
+
+def m4_shapes(source: bytes) -> list[Shape]:
+    """The include macros, `name(...)` macro calls, `AC_REQUIRE` / `indir` dispatch by name, and a macro this file
+    defines invoked without parentheses (any other bare word is output text)."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    text = decode_bytes(source).replace("\r", "")
+    code = _M4_COMMENT.sub(_blanked, text)
+    lines = text.split("\n")
+    found_shapes: list[tuple[int, str, str, set[str], str]] = []  # (offset, kind, head, features, name or token)
+    for found in _M4_INCLUDE.finditer(code):
+        quote = found.group("quote")
+        features = {"bracket"} if quote.startswith("[") else {"backtick"} if quote else {"unquoted"}
+        if code[code.rfind("\n", 0, found.start()) + 1 : found.start()].strip():
+            features.add("mid-line")
+        found_shapes.append((found.start(), "import", found.group("verb"), features, found.group("token")))
+    for found in _M4_CALL.finditer(code):
+        name = found.group("name")
+        if name in _M4_DISPATCH:
+            target = re.compile(r"[ \t]*[\[`]*([A-Za-z_]\w*)['\]]*[ \t]*[,)]").match(code, found.end())
+            if target:
+                found_shapes.append((found.start(), "call", _M4_DISPATCH[name], set(), target.group(1)))
+        elif not _M4_NOT_CALLS.match(name):
+            found_shapes.append((found.start(), "call", "macro", set(), name))
+    defined = {m.group(1) for m in _M4_DEFINITION.finditer(code)}
+    if defined:
+        bare = r"(?<![\w$\[`])(?:" + "|".join(sorted(map(re.escape, defined))) + r")(?![\w('\]])"
+        found_shapes += [(m.start(), "call", "bare", set(), m.group(0)) for m in re.finditer(bare, code)]
+    shapes: list[Shape] = []
+    for at, kind, head, features, name in sorted(found_shapes, key=lambda f: f[0]):
+        here = code.count("\n", 0, at) + 1
+        family = import_shape(name) if kind == "import" else shape_family(lines[here - 1], name)
+        shapes.append(Shape(_key(kind, head, features), family, here))
+    return shapes
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -6693,6 +6879,9 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
     "assembly": (_ASM_SUFFIXES, assembly_shapes),
     "agc_assembly": ((".agc",), agc_shapes),
     "yacc": (_YACC_SUFFIXES, yacc_shapes),
+    "acs": ((".acs",), acs_shapes),
+    "zscript": ((".zs",), zscript_shapes),
+    "m4": ((".m4", ".at", ".ac"), m4_shapes),
 }
 # Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
 # Db2 SQL PL, nor PL/pgSQL bodies or the psql and sqlite3 client commands: graph_shape_mainframe.py reads them; batch, CLIST and Easytrieve are read line by line, so their keys do
@@ -6701,6 +6890,7 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
 GRAMMARLESS = frozenset(
     {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "postgresql", "rexx", "sqlite"}
     | {"agc_assembly", "assembly", "yacc"}
+    | {"acs", "m4", "zscript"}
 )
 # Read by a grammar, but no pinned corpus holds a file of it (language-crucible's `data/dockerfile` is Go source): the
 # recorded report has no section for it, and any other language with no pinned file still fails the write.

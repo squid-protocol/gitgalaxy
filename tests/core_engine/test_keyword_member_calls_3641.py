@@ -23,6 +23,9 @@ UNITS = {
     "groovy": "def main(p, x) {\n%s\n}\n",
     "dart": "void main(p, x) {\n%s\n}\n",
     "lua": "function main(p, x)\n%s\nend\n",
+    "ruby": "def main(p, x)\n%s\nend\n",
+    "crystal": "def main(p, x)\n%s\nend\n",
+    "powershell": "function main($p, $x) {\n%s\n}\n",
 }
 
 
@@ -155,3 +158,111 @@ def test_member_forms_10126(lang, body, member):
 )
 def test_not_a_member_10126(lang, body, word):
     assert word not in _unit(lang, body)["calls_out_to"]
+
+
+# #10123: ruby, crystal, powershell
+@pytest.mark.parametrize("lang,sep", [(lang, sep) for lang in ("ruby", "crystal") for sep in (".", "&.", "::")])
+def test_every_ignored_word_is_a_call_as_a_member_10123(lang, sep):
+    words = _ignored(lang)
+    if sep == "::":
+        words = {w for w in words if w[0].islower()}  # `Foo::Bar(` names a constant
+    kept = {w for w in words if w in _unit(lang, f"  p{sep}{w}(x)")["calls_out_to"]}
+    assert kept == words - _NEVER_MEMBER_WORDS.get(lang, frozenset())
+
+
+@pytest.mark.parametrize("receiver", ["$p.", "$p?.", "[Foo]::"])
+@pytest.mark.parametrize("case", [str.lower, str.title, str.upper])
+def test_every_ignored_word_is_a_powershell_member_in_any_case(receiver, case):
+    words = {case(w) for w in _ignored("powershell")}
+    kept = {w for w in words if w in _unit("powershell", f"  {receiver}{w}($x)")["calls_out_to"]}
+    assert kept == words
+
+
+@pytest.mark.parametrize(
+    "lang,body,member",
+    [
+        ("ruby", "  p.\n    include(x)", "include"),
+        ("ruby", "  p\n    .try(:a)", "try"),
+        ("ruby", "  p&.try { x }", "try"),
+        ("ruby", "  App.include(Helpers)", "include"),
+        ("crystal", "  p\n    .select(x)", "select"),
+        ("powershell", "  $p.Where({ $_ }).ForEach({ $_ })", "ForEach"),
+        ("powershell", "  [Foo]::new()", "new"),
+        ("powershell", "  [Foo]::New($x)", "New"),
+        ("powershell", "  [System.Collections.Generic.List[int]]::new()", "new"),
+    ],
+)
+def test_member_forms_10123(lang, body, member):
+    assert member in _unit(lang, body)["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "lang,body,word",
+    [
+        ("ruby", "  raise(x) if x", "raise"),
+        ("ruby", "  include(x)", "include"),
+        ("ruby", "  m(1..yield(x))", "yield"),
+        ("ruby", "  m(1...raise(x))", "raise"),
+        ("ruby", "  m('p.try(x)') # p.try(x)", "try"),
+        ("crystal", "  p.as(Int32)", "as"),
+        ("crystal", '  m("p.select(x)") # p.select(x)', "select"),
+        ("powershell", "  if ($x) { m }", "if"),
+        ("powershell", "  If ($x) { m }", "If"),
+        ("powershell", "  Process($x)", "Process"),
+        ("powershell", "  Copy-Item $x -Destination .\n  if ($x) { m }", "if"),
+        ("powershell", "  . Process($x)", "Process"),
+        ("powershell", "  Write-Host '$p.End()' # $p.End()", "End"),
+    ],
+)
+def test_not_a_member_10123(lang, body, word):
+    assert word not in _unit(lang, body)["calls_out_to"]
+
+
+def test_a_keyword_named_method_does_not_call_itself():
+    assert "try" not in _unit("ruby", "  self.try(x)", name="try")["calls_out_to"]
+    # powershell records no variable receiver, so any same-name member reads as recursion (as `$p.foo()` in `foo`)
+    assert "End" not in _unit("powershell", "  $this.End()", name="End")["calls_out_to"]
+
+
+def test_powershell_bare_block_beside_a_member_is_one_call():
+    unit = _unit("powershell", "  Process($x)\n  $p.Process()")
+    assert unit["calls_out_to"] == ["Process"]
+
+
+@pytest.mark.parametrize(
+    "lang,code,word",
+    [
+        ("javascript", "function Box(p) {\n  if (p) {}\n  function run() { p.if(1); }\n}\n", "if"),
+        ("powershell", "function Box($a) {\n  if ($a) { }\n  function run($p) {\n    $p.if(1)\n  }\n}\n", "if"),
+    ],
+)
+def test_nested_member_call_leaves_no_bare_keyword_outside(lang, code, word):
+    out = StructuralExtractor(lang, LANGUAGE_DEFINITIONS).splice(code, "")
+    units = {f["name"]: f for f in out["functions"]}
+    assert word in units["run"]["calls_out_to"]
+    assert word not in units["Box"]["calls_out_to"]
+
+
+@pytest.mark.parametrize(
+    "line,calls",
+    [("include Helpers", False), ("App.include(Helpers)", True), ("App.send(:include, Helpers)", False)],
+)
+def test_ruby_mixin_forms_keep_their_inheritance(line, calls):
+    code = f"def main\n  {line}\nend\n"
+    out = StructuralExtractor("ruby", LANGUAGE_DEFINITIONS).splice(code, "")
+    unit = next(f for f in out["functions"] if f["name"] == "main")
+    assert ("include" in unit["calls_out_to"]) is calls
+
+
+@pytest.mark.parametrize(
+    "body,calls",
+    [
+        ("  h = {} of Exception.class => Int32", []),
+        ("  x = uninitialized Foo::Bar.class", []),
+        ("  p.class", ["class"]),
+        ("  self.class.to_s", ["class", "to_s"]),
+    ],
+)
+def test_crystal_metaclass_type_is_not_a_call(body, calls):
+    """#10123: `Exception.class` names a type; `ex.class` and `self.class` call the method."""
+    assert sorted(_unit("crystal", body)["calls_out_to"]) == calls

@@ -3073,6 +3073,21 @@ public class JclSteps {
                 && dd.kind() == null && dd.dsn() != null && !dd.dsn().startsWith("&&");
     }
 
+    /** #4891: a flat data set whose DD codes DELETE for the normal end: IEBGENER / IDCAMS delete it when the step ends
+     *  (the step's own disposition, as IEFBR14 applies it). A member name is refused by name: IBM deletes the whole
+     *  partitioned data set, whose other members are separate files here. */
+    private static boolean flatDeletedAtEnd(Dd dd) {
+        if (!"DELETE".equals(dd.normalEnd()) || dd.kind() != null || dd.dsn() == null || dd.generation() != null
+                || dd.dsn().startsWith("&&")) {
+            return false;
+        }
+        if (dd.dsn().indexOf('(') >= 0) {
+            throw new UnsupportedOperationException(dd.name() + " (DSN=" + dd.dsn() + ") is deleted at the step's end "
+                    + "by one member's name, which deletes a partitioned data set: not modelled (#4891)");
+        }
+        return true;
+    }
+
     /** IEBGENER / ICEGENER: copies SYSUT1 to SYSUT2. */
     public Tasklet copy(String name, String jcl, String jobCond, String cond, String ifCond, List<Dd> dds) {
         return copy(name, jcl, jobCond, cond, ifCond, dds, "SYSUT1", "SYSUT2");
@@ -3137,6 +3152,13 @@ public class JclSteps {
                 }
                 if (newWithoutDisposition(target)) {  // #4891: the output is deleted again at the step's normal end
                     Files.deleteIfExists(out);
+                } else if (flatDeletedAtEnd(target)) {
+                    Files.deleteIfExists(out);
+                }
+                for (Dd d : dds) {  // an input coded DISP=(OLD,DELETE) is deleted once the copy has read it
+                    if (d.name().equals(inDd) && d != target && flatDeletedAtEnd(d)) {
+                        Files.deleteIfExists(datasets.path(d));
+                    }
                 }
             } catch (IOException e) {
                 throw new UncheckedIOException(e);

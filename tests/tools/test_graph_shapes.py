@@ -2123,6 +2123,71 @@ def test_batch_text_that_only_looks_like_a_call_has_no_shape():
     assert _bat_keys(source) == []
 
 
+def _clist_keys(source):
+    return [shape.key for shape in miner.clist_shapes(source)]
+
+
+def _ezt_keys(source):
+    return [shape.key for shape in miner.easytrieve_shapes(source)]
+
+
+def test_clist_shapes_are_keyed_by_where_they_stand_and_how_they_are_written():
+    source = (
+        b"SYSCALL a\nsyscall b x\nIF &X = 1 THEN SYSCALL c\n  ELSE SYSCALL d\nWHEN (&X = 1) SYSCALL e\n"
+        b"L1: SYSCALL f\nSYSCALL +\n  g\n%H\n%i p\n%&J\nCMD(%K)\nEXEC 'U.CLIST(L)'\nEX CLIST(&M)\n"
+        b"SET &A = 1 /* a note */\n"
+    )
+    assert _clist_keys(source) == [
+        "call:syscall",
+        "call:syscall+lower-case+with-args",
+        "call:syscall+in-if",
+        "call:syscall+in-if",
+        "call:syscall+in-select",
+        "call:syscall+labelled",
+        "call:syscall+continuation",
+        "import:run-member",
+        "import:run-member+lower-case+with-args",
+        "import:run-member+variable",
+        "import:run-member+operand",
+        "import:exec+member+quoted",
+        "import:exec+abbreviated+member+variable",
+    ]
+
+
+def test_clist_text_that_only_looks_like_a_call_has_no_shape():
+    source = (
+        b"/* SYSCALL a */\n/* %B */ SET &A = 1\n/* open to the end of the line SYSCALL c\n"
+        b"/* continued +\n SYSCALL d */\nWRITE SYSCALL e\nWRITENR %F\nSETMSG MSG('%G')\nGOTO H\n"
+        b"SET &A = &STR(%I)\nSET &B = 100%\n"
+    )
+    assert _clist_keys(source) == []
+
+
+def test_easytrieve_shapes_are_performs_calls_and_macros():
+    source = (
+        b"  PERFORM CALC-PAY\n  perform a\nPERFORM +\n  B\n  CALL SUBPGM\n  CALL SUBPGM USING (A)\n"
+        b"%MAC\n%mac P1 P2.\n  IF X EQ 1. PERFORM C. END-IF\n"
+    )
+    assert _ezt_keys(source) == [
+        "call:perform+hyphenated",
+        "call:perform+lower-case",
+        "call:perform+continuation",
+        "call:call",
+        "call:call+using",
+        "import:macro",
+        "import:macro+lower-case+with-args",
+        "call:perform",
+    ]
+
+
+def test_easytrieve_comments_literals_and_sql_have_no_shape():
+    source = (
+        b"* PERFORM A\n  * %B\n  DISPLAY 'PERFORM C %D'\n  SQL SELECT CALL X\n  EXEC SQL CALL Y\n  CALC-PAY = 1\n"
+        b"  END-PERFORM\n"
+    )
+    assert _ezt_keys(source) == []
+
+
 def test_files_named_without_a_suffix_are_found_by_name(tmp_path):
     for name in ("Makefile", "GNUmakefile", "Kbuild", "a.mk", "Makefile.bak", "notes.txt"):
         (tmp_path / name).write_bytes(b"include x.mk\n")

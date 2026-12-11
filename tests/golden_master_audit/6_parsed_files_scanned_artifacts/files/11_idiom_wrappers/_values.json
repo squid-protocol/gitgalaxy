@@ -59,31 +59,11 @@
           "Via": "primitive"
         },
         {
-          "Call Sites": 1,
-          "Calling Files": 1,
-          "Kind": "function",
-          "Name": "lemon_free_all",
-          "Rule": "memory_alloc",
-          "Via": "primitive"
-        },
-        {
           "Call Sites": 2,
           "Calling Files": 1,
           "Kind": "function",
           "Name": "memory_error",
           "Rule": "panics_and_aborts",
-          "Via": "primitive"
-        }
-      ]
-    },
-    "cobol/gnucobol_internals": {
-      "cobol/gnucobol_internals/numeric.c": [
-        {
-          "Call Sites": 7,
-          "Calling Files": 1,
-          "Kind": "function",
-          "Name": "cob_gmp_free",
-          "Rule": "memory_alloc",
           "Via": "primitive"
         }
       ]

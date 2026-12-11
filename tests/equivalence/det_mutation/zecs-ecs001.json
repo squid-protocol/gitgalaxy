@@ -5,18 +5,18 @@
  "case": "zecs-ecs001",
  "entry": {
   "program": "ECS001",
-  "commit": "751a84ca78d0836c9a2ec7707390a75a00c36142",
+  "commit": "c77e913c7e052881d81a6147bf8e81c9e5ee052a",
   "date": "2026-12-11",
   "mode": "fast+one-jvm",
   "seed": 0,
   "mutants": 632,
   "out_of_scope": 5,
   "chosen": 632,
-  "coverage": "proven on 26 scenarios, covering 15/15 paragraphs and 19/20 branches",
+  "coverage": "proven on 27 scenarios, covering 15/15 paragraphs and 19/20 branches",
   "counts": {
-   "killed": 336,
+   "killed": 337,
    "timeout": 5,
-   "survived": 274,
+   "survived": 273,
    "stillborn": 17,
    "error": 0,
    "pending": 0
@@ -222,6 +222,7 @@
    "967eebde83",
    "972bb45e23",
    "97a31d35d5",
+   "9804c687b6",
    "981e7c40ba",
    "982f56f3ab",
    "994adfad92",
@@ -1945,14 +1946,6 @@
     "after": "if (true) return GOTO | 7;"
    },
    {
-    "id": "9804c687b6",
-    "op": "DEL",
-    "file": "service/Ecs001Service.java",
-    "line": 499,
-    "before": "Cobol.moveFigurative(Figurative.SPACES, f21_TERM_DATA, CS);",
-    "after": "/* Cobol.moveFigurative(Figurative.SPACES, f21_TERM_DATA, CS); */"
-   },
-   {
     "id": "0eb96ae5dc",
     "op": "CON",
     "file": "service/Ecs001Service.java",
@@ -2581,11 +2574,11 @@
    "port": "55e7f9cad4739323a884b60861046cba6f0ffebcb8a0f2079975f1a74b3b0a72",
    "runtime": "69bfa84a988159ea9f15904d0bdeba7ceb4c7c8a1fd8f51a400f648cd08a1ead",
    "generator": "0445cb505f6df1a0c51060b1e4aa0960d2c31d5821924b65aa0f1ddf9077c6f8",
-   "case": "07c52b785ef18c5328e336a52a06d44832e5c3553d57f5a749169241e359503b",
+   "case": "594750dbe7b6d6381be385bf269b7cebf0762320a45917aa2d3870208cfb14f4",
    "corpus": "09feecf8028c77a136bbff56380f9babddf0b2e28fbb6a7ad7ba456273989ff6",
    "harness": "d8966352ea7cba7a5943ee393388d53f35dbcf7057c95b93750b5ec499a23067",
    "oracle": "1084ec811309b9e92d1b9b41c9d64293fcc3ccaee6eaaef915861839e7ceeb63",
-   "survivors": "a7a6cb0c78cdcbe9faa7853fc6907ce9267a2ba66d55a2e2c28a98fe4d86eb09"
+   "survivors": "fb6bd2811e6e1f7ad4908db5812c7a842367d68a9127dda03be67fcefde154f8"
   },
   "components": {
    "generator": {

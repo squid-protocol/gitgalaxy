@@ -162,6 +162,43 @@ All three were done on 2026-12-10, and section 6a records the results.
   - a one-page Perl language sheet;
   - a Perl rerun with a new seed, because `kw-perl2` is spent.
 
+## 6b. Sharper prompt and Perl sheet, tested (2026-12-11; SOP-006 amendment 3)
+
+**What was tried:**
+- **Prompt `kw-v2`:** general rules, plus family notes that restate the contract for io, time, sleeps, debug_prints and reflection.
+- **A Perl language sheet** (`sheets/perl.md`), written blind by a fresh agent from Perl and the contracts only.
+- **Both were committed before any run.** Every test used **new seeds** and left out the files of earlier runs.
+
+**Perl, target-language check** (independent blind labeller each time):
+
+| Run | Prompt | Miss flags confirmed | False-alarm flags confirmed | Agree-real / agree-no | Siblings real |
+|---|---|---|---|---|---|
+| `kw-perl2` | kw-v1 | 15/20 (75%) | 14/17 (82%) | 10/10, 8/10 | 6/10 |
+| `kw-perl3` | kw-v2 | **15/16 (94%)** | **9/20 (45%)** | 9/10, 9/10 | 9/10 |
+| `kw-perl4` | kw-v2.1 | 14/16 (88%) | 14/17 (82%) | 10/10, 9/10 | 8/10 |
+
+- **kw-v2's false-alarm collapse was caused by the author, not the judge.** Its io note said "creating, configuring or closing a
+  handle moves no data by itself". The contract does not say that, and 6 of the 11 wrong false-alarm flags were real `open` lines.
+  - The sentence was removed (kw-v2.1).
+  - The control's io candidates judged with the old note were re-judged before any of the control's verdicts were read.
+  - Perl was rerun on new files.
+- **Gate:** kw-v2.1 on Perl is still under the 90% gate on both flag types. The samples are small (16 and 17 flags; the Wilson
+  ranges include 90%), so estimates stay withheld.
+- **Corpus limit:** only 56 unspent Perl files were left for `kw-perl4`. Further Perl reruns need more Perl in the corpus.
+
+**Fresh parser control under kw-v2.1** (`kwc4-*`, `kwc5-*`; 73 disagreements adjudicated):
+- Flag precision: miss flags 61/72 (85%), false-alarm flags 69/71 (97%).
+- Natural miss flags: 5/13 (38%).
+- **Specificity:**
+  - **fixed:** io 66% → 92%, time_date_logic 73% → 97%, thread_sleeps 84% → 91%;
+  - **regressed:** debug_prints 91% → 83%, panics_and_aborts 97% → 84%.
+  - The adjudicator counted `t.Fatal` as a site and ActionCable `logger.log` as a debug print, where the judge now says no.
+- **Contract questions raised for the owner** (rulings, not prompt edits):
+  1. Does `Close` on a file or socket count as io? The adjudicator said yes, because it finishes the transfer.
+  2. Is a wait with no time period (`wg.Wait()`) a thread_sleep? The adjudicator said no.
+  3. Is `Utils.debounce` a timeout-driven deferral?
+  4. Do test-framework fatal calls (`t.Fatal`) count as panics_and_aborts?
+
 ## 7. Where the raw data lives
 
 The local-llm-eval suite (local repo `~/Projects/local-llm-eval`, branch `worktree-shield-signal-tests`).

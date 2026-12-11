@@ -1,6 +1,6 @@
 # SOP-006: Keyword-Grep Audit: Recall and Precision Candidates on Real Code Without a Parser (#8863)
 
-**Protocol ID:** `SOP-006` (version `SOP-006-v2.1`; amended 2026-12-10, see section 12; justification in section 11)
+**Protocol ID:** `SOP-006` (version `SOP-006-v2.2`; amended 2026-12-11, see section 12; justification in section 11)
 **Runner:** `kw.py` (collect, report) plus the judge, in the local-llm-eval suite; parser control `kw_control.py` and
 `kw_flagcheck.py`
 **Predecessors:** `SOP-004` (planted constructs), `SOP-005` (model-judged hit audit)
@@ -200,7 +200,32 @@ The procedure runs unchanged in languages that **have** a tree-sitter family ora
 - **Greedy ablation** (most-counted words first; superseded) scored 61/61 and 62/67. Random ablation was adopted because greedy
   picks the easiest words.
 
-**A family must pass this control before any SOP-006 estimate is published for it.**
+**kw-v2.1 control result** (2026-12-11; prompt `kw-v2` with the v2.1 io note; fresh seeds `kwc4`/`kwc5`, earlier control files
+excluded; 73 disagreements adjudicated blind; `radar/CONTROL-v2-kwv21.md`):
+- **Flag gate: PASS.** Miss flags confirmed 61/72 (85%); false-alarm flags confirmed 69/71 (97%).
+  - On natural flags only: misses 5/13 (38%), false alarms 18/20 (90%). Natural miss flags remain weak and few.
+- **Specificity** (against v2.1 under kw-v1):
+
+  | Family | kw-v1 | kw-v2.1 | Gate |
+  |---|---|---|---|
+  | io | 66% | **92%** | PASS |
+  | time_date_logic | 73% | **97%** | PASS |
+  | thread_sleeps | 84% | **91%** | PASS |
+  | bitwise_ops | – | 100% | PASS |
+  | closures | – | 95% | PASS |
+  | regex_execution | – | 98% | PASS |
+  | debug_prints | 91% | **83%** | **regressed, fail** |
+  | panics_and_aborts | 97% | **84%** | **regressed, fail** |
+  | short_circuit | – | 97% | fail (0 negatives in code) |
+
+- **Consequence:**
+  - **Under kw-v2.1:** io, time_date_logic, thread_sleeps, bitwise_ops, closures and regex_execution may be run;
+    debug_prints and panics_and_aborts may not.
+  - **Under kw-v1:** the reverse holds for those two families.
+  - A run uses one prompt per family as recorded in the manifest. Mixing prompts by family is allowed only with each family's
+    control result cited.
+
+**A family must pass this control, under the prompt it will be judged with, before any SOP-006 estimate is published for it.**
 
 ## 8. Target-language check (required before any report in that language)
 
@@ -279,3 +304,11 @@ Every claim, gate and amendment in this SOP is backed by the record below. If th
 | A11 | Simulated ablation picks eligible words in **seeded random order**, not most-counted first | Greedy ablation picked the easiest words (`func(`, `throw`), which flattered miss-flag precision (61/61) |
 | A12 | The control adds blind **look-alike lists** (`added_after_run`, written by a fresh agent from the contracts only, committed before collection); look-alike words are not parser-filtered, and every judge-vs-parser disagreement is adjudicated | Without them only 1 of 9 families had 15 or more parser negatives, so the specificity gate could not be tested |
 | A13 | Families that fail the specificity gate are excluded from SOP-006 in all languages (io, time_date_logic, thread_sleeps); short_circuit is unscored until it has negatives in code | The look-alike control showed the judge's specificity at 66–84% on those families |
+
+**Amendment 3 (2026-12-11), v2.1 → v2.2,** after testing a sharper prompt:
+
+| # | Change | Why |
+|---|---|---|
+| A14 | Prompt `kw-v2`, a sharper prompt with three parts: (a) general rules for every family (names, comments and strings, types, same-named methods); (b) per-family notes that only **restate** the contract for io, time_date_logic, thread_sleeps, debug_prints and reflection; (c) a one-page language sheet (`sheets/<lang>.md`, written blind). The notes' hash is recorded in the manifest | The v2.1 control showed the judge confusing look-alikes for sites in those families |
+| A15 | A family note must not narrow or widen the contract; any note change is a new prompt revision, tested on a **fresh** sample | kw-v2's first io note ("opening or closing a handle is not io") narrowed the contract. Perl false-alarm flags fell to 9/20, so the note was removed (kw-v2.1) and Perl rerun on new files |
+| A16 | The control gate is per family **and per prompt**; a run may use different prompts for different families only by citing each family's control result | kw-v2.1 fixed io, time and sleeps (to 92–97%) but regressed debug_prints and panics (to 83–84%) |

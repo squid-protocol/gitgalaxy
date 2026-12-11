@@ -68,7 +68,7 @@ def test_the_miner_registers_jcl_as_grammarless():
     assert {"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "rexx"} | {
         "postgresql",
         "sqlite",
-    } | {"agc_assembly", "assembly", "yacc"} == (miner.GRAMMARLESS)
+    } | {"agc_assembly", "assembly", "yacc", "acs", "m4", "zscript"} == (miner.GRAMMARLESS)
     suffixes, extract = miner.EXTRACTORS["jcl"]
     assert ".jcl" in suffixes
     assert [s.key for s in extract((JOB + "//S1       EXEC PGM=MAINPGM\n").encode())] == ["call:exec-pgm"]
@@ -646,3 +646,51 @@ def test_yacc_text_that_invokes_nothing_gets_no_key(text):
 def test_the_miner_registers_assembly_agc_and_yacc(lang, suffix, text, want):
     assert suffix in miner.EXTRACTORS[lang][0]
     assert _keys_and_lines(lang, text) == [want]
+
+
+@pytest.mark.parametrize(
+    ("lang", "text", "keys"),
+    [
+        ("acs", '#include "a.acs"\n#import "b.acs"\n', ["import:include", "import:import"]),
+        ("acs", "script 1 (void) { helper(); }\n", ["call:function+in-script"]),
+        ("acs", "function void a(void) { helper(); }\n", ["call:function+in-function"]),
+        ("acs", "script 1 (void) { ACS_Execute(2, 0); }\n", ["call:script-run+in-script"]),
+        ("zscript", '#include "zs/a.zs"\n', ["import:include"]),
+        ("zscript", "class A { void F() { Help(); } }", ["call:plain"]),
+        ("zscript", "class A { void F() { self.Help(); } }", ["call:self"]),
+        ("zscript", "class A { void F() { Super.Help(); } }", ["call:super"]),
+        ("zscript", "class A { void F() { other.Help(); } }", ["call:member"]),
+        ("zscript", "class A { States {\n Spawn: TNT1 A 1 A_Look; Loop; } }", ["call:state-action"]),
+        ("zscript", "class A { States {\n Spawn: TNT1 A 1 A_Chase(); Stop; } }", ["call:state-action+parenthesized"]),
+        ("m4", "include(`a.m4')\n", ["import:include+backtick"]),
+        ("m4", "m4_include([a.m4])\n", ["import:m4_include+bracket"]),
+        ("m4", "x sinclude(a.m4)\n", ["import:sinclude+mid-line+unquoted"]),
+        ("m4", "define(`a', `b')\nfoo(1)\n", ["call:macro"]),
+        ("m4", "AC_REQUIRE([FOO])\n", ["call:require"]),
+        ("m4", "indir(`foo')\n", ["call:indirect"]),
+        ("m4", "define(`foo', `x')\nfoo\n", ["call:bare"]),
+    ],
+)
+def test_each_acs_zscript_and_m4_form_gets_its_key(lang, text, keys):
+    assert _keys(miner.EXTRACTORS[lang][1](text.encode())) == keys
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [
+        ("acs", '// helper();\n/* a(); */\n"b()"\n'),
+        ("acs", "script 1 (void) { if (x) { while (y) {} } }\nfunction void a(void) {}\n"),
+        ("zscript", '// Help();\n/* Help(); */\nstring s = "Help()";\n'),
+        ("zscript", "class A { void Help() { if (x) {} return; } States { Spawn: TNT1 A -1; Wait; } }"),
+        ("m4", "dnl foo(1) include(`a.m4')\n# foo(1)\n"),
+        ("m4", "define(`foo', `x')\n"),
+    ],
+)
+def test_acs_zscript_and_m4_text_that_calls_nothing_gets_no_key(lang, text):
+    assert [k for k in _keys(miner.EXTRACTORS[lang][1](text.encode())) if k.startswith(("call:", "import:"))] == []
+
+
+@pytest.mark.parametrize(("lang", "suffix"), [("acs", ".acs"), ("zscript", ".zs"), ("m4", ".m4")])
+def test_the_miner_registers_acs_zscript_and_m4(lang, suffix):
+    assert suffix in miner.EXTRACTORS[lang][0]
+    assert lang in miner.GRAMMARLESS

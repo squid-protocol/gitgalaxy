@@ -250,6 +250,13 @@ class Gen:
         # fields before one, unpacked into them after a write (gen.statement) -- instead of being a violation
         self.sync_groups = False
         self.synced: dict[int, L.Item] = {}  # every group so used: its pack_ / unpack_ methods are emitted
+        # #10822: a plain item redefining a group with typed items (or redefined by it): a use of it is a use of the
+        # group's bytes, synced as one (program.redefines_aliases); alias Java name -> group id, and the aliases read
+        # in a condition (their packed_<alias>() helper is emitted)
+        self.alias_of: dict[int, L.Item] = {}
+        self.alias_group: dict[str, int] = {}
+        self.alias_helpers: dict[str, str] = {}
+        self.initialized: set[int] = set()  # #10822: synced groups an INITIALIZE wrote (their numbers are unpacked)
         self.touched: dict[int, bool] = {}  # this statement's synced groups -> written (else only read)
         self._reading = 0  # > 0 while an operand is only read
         self.java_root: Path | None = None  # the generated project's src/main/java
@@ -1025,6 +1032,12 @@ class Gen:
         if id(it) in self.lifted:
             self.violate(it)
             return False
+        grp = self.alias_of.get(id(it))
+        if grp is not None and self.ids.get(id(it)) is not None:  # #10822: the alias's bytes are the group's
+            if not self.check_lift(grp):
+                return False
+            self.alias_group[self.ids[id(it)]] = id(grp)
+            return True
         inside = [x for x in it.walk() if id(x) in self.lifted]
         if not inside:
             return False
@@ -1081,6 +1094,15 @@ class Gen:
                     ln = ln.replace(token, f"pack_{fid}()" if compound else fid)
                     if not compound and fid not in before:
                         before.append(fid)
+            for alias, g in self.alias_group.items():  # #10822: an alias of a synced group's bytes
+                token = f"\x00PACK:{alias}\x00"
+                if token in ln and g in self.touched:
+                    fid = self.ids[g]
+                    if compound:
+                        self.alias_helpers[alias] = fid
+                    ln = ln.replace(token, f"packed_{alias}()" if compound else alias)
+                    if not compound and fid not in before:
+                        before.append(fid)
             out.append(ln)
         at = 1 if out and out[0].lstrip().startswith("//") else 0  # after the statement's own COBOL comment
         out[at:at] = [f"{ind}pack_{fid}();" for fid in before]
@@ -1093,9 +1115,14 @@ class Gen:
         # them before its end -- before the unpack: they would read stale typed fields, and the unpack would undo
         # their own typed writes. Its written groups keep byte storage.
         nested = bool(s.body or s.orelse or any(s.phrases.values()))
+        # #10822: INITIALIZE leaves every numeric item of the group a number -- its initial value, or the typed value
+        # packed into it just before (an item INITIALIZE skips) -- so its typed numbers read back exactly
+        numbers_ok = s.kind == "INITIALIZE"
         for grp in written:
+            if numbers_ok:
+                self.initialized.add(id(grp))
             for x in grp.walk():
-                if id(x) in self.lifted and (transfers or nested or self.lifted[id(x)] == "NUM"):
+                if id(x) in self.lifted and (transfers or nested or (self.lifted[id(x)] == "NUM" and not numbers_ok)):
                     self.violate(x)
             out.append(f"{ind}unpack_{self.ids[id(grp)]}();")
         return out

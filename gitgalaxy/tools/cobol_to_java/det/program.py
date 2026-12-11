@@ -895,6 +895,41 @@ def _dead_views(records: list, used: set[str]) -> set[int]:
     return dead
 
 
+def _alias_view(v: L.Item) -> bool:
+    """A REDEFINES view that is one plain item (#10822): no children, no OCCURS -- an alias of the other view's bytes."""
+    return not v.children and v.occurs <= 1 and not v.depending
+
+
+def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> dict[int, L.Item]:
+    """{id(alias): group} (#10822): each named plain-item view of a REDEFINES whose group view holds typed items. A
+    statement using the alias uses the group's bytes: gen.check_lift syncs the group around it (pack before, unpack
+    after a write), as for a use of the group itself."""
+    dead = _dead_views(records, used)
+    out: dict[int, L.Item] = {}
+
+    def link(views: list) -> None:
+        groups = [g for g in views if g.children and any(id(x) in lifted for x in g.walk())]
+        if len(groups) != 1:
+            return
+        for v in views:
+            if v is not groups[0] and id(v) not in dead and _alias_view(v):
+                out[id(v)] = groups[0]
+
+    by_name = {r.name: r for r in records if not r.redefines}
+    families: dict[str, list] = {}
+    for r in records:
+        if r.redefines and r.redefines in by_name:
+            families.setdefault(r.redefines, [by_name[r.redefines]]).append(r)
+        for x in r.walk():
+            if x.redefines and x.parent is not None:
+                target = next((t for t in x.parent.children if t.name == x.redefines), None)
+                if target is not None:
+                    link([target, x])
+    for views in families.values():
+        link(views)
+    return out
+
+
 def used_words(lines: list, records: list) -> set[str]:
     """Every word of the procedure division (from its header on) and every OCCURS DEPENDING ON object: the names a
     program can reach an item by (#10822). A superset of its references -- a literal's word counts too -- so a view
@@ -914,7 +949,9 @@ def liftable_with_reasons(
     Returns ``(kinds, reasons)`` both keyed by ``id(item)``; every lifted item carries a safety justification.
     `used` (#10822, the program's :func:`used_words`): a REDEFINES (below the 01 level) whose other views no word
     names stops blocking -- only the one named view of those bytes is typed; any use of a group holding them is
-    synced or a lift violation, as for any lifted item."""
+    synced or a lift violation, as for any lifted item. A named view that is one plain item (no children, no OCCURS)
+    does not block a group view of the same REDEFINES either: it is an alias of that group's bytes, and every use of
+    it is synced as a use of the group (:func:`redefines_aliases`, gen.check_lift)."""
     names = Counter(it.name for r in records for it in r.walk())
     dead = _dead_views(records, used) if used is not None else set()
     out: dict[int, str] = {}
@@ -929,6 +966,8 @@ def liftable_with_reasons(
             redefiners.setdefault(r.redefines, []).append(r)
             if used is not None and id(r) in dead:
                 continue  # (#10822: an unnamed redefining record does not block its target's items)
+            if used is not None and _alias_view(r) and any(t.name == r.redefines and t.children for t in records):
+                continue  # (#10822: a plain item redefining a group record is an alias of its bytes, synced)
             end = r.size * r.occurs
             if end > top_redef_end.get(r.redefines, 0):
                 top_redef_end[r.redefines] = end
@@ -944,17 +983,27 @@ def liftable_with_reasons(
             # a redefiner record shares storage with its target: typed only when it is the one named view of those
             # bytes -- its target and every other record redefining it unnamed (#10822)
             others = [target_of.get(rec.redefines), *(r for r in redefiners[rec.redefines] if r is not rec)]
-            if used is None or id(rec) in dead or any(o is not None and id(o) not in dead for o in others):
+            if (
+                used is None
+                or id(rec) in dead
+                or any(o is not None and id(o) not in dead and not (rec.children and _alias_view(o)) for o in others)
+            ):
                 continue
         # each REDEFINES view's bytes, and the view: an item is blocked by a view over its bytes it is not inside,
         # unless no word names that view (#10822); without `used` every view blocks, the item's own included
         spans: list[tuple[int, int, int]] = []
+        view_item: dict[int, L.Item] = {}
+        pair: dict[int, int] = {}  # a view -> its REDEFINES (the redefined item's id)
         for x in rec.walk():
             if not x.redefines:
                 continue
             target = next((t for t in x.parent.children if t.name == x.redefines), None) if x.parent else None
             views = (x, target) if used is not None else (x,)
             spans.extend((v.offset, v.offset + v.size * v.occurs, id(v)) for v in views if v is not None)
+            for v in views:
+                if v is not None:
+                    view_item[id(v)] = v
+                    pair[id(v)] = id(target) if target is not None else id(x)
         if rec.name in top_redef_end:
             spans.append((0, top_redef_end[rec.name], 0))
         for it in rec.walk():
@@ -972,12 +1021,23 @@ def liftable_with_reasons(
             if any(id(x) in dead for x in chain):
                 continue  # an unnamed view's own items: nothing names them, and its bytes stay the other view's
             lo, hi = it.offset, it.offset + it.size
+            groups_of = {pair[id(c)] for c in chain if c.children and id(c) in pair}
             if any(
-                s < hi and lo < e and (used is None or (v not in mine and v not in dead)) for s, e, v in spans
-            ):  # overlapped by (or overlapping) a REDEFINES view still named
+                s < hi
+                and lo < e
+                and (
+                    used is None
+                    or (
+                        v not in mine
+                        and v not in dead
+                        and not (v in view_item and _alias_view(view_item[v]) and pair[v] in groups_of)
+                    )
+                )
+                for s, e, v in spans
+            ):  # overlapped by (or overlapping) a REDEFINES view still named, other than a plain-item alias
                 continue
             aliased = bool(rec.redefines) or rec.name in redefiners or any(s < hi and lo < e for s, e, _v in spans)
-            via = " (its other REDEFINES views unnamed, #10822)" if aliased else ""
+            via = " (REDEFINES: every other view unnamed or a synced plain-item alias, #10822)" if aliased else ""
             if it.category in ("ALPHANUMERIC", "ALPHABETIC") and it.usage == "DISPLAY":
                 out[id(it)] = "X"
                 reasons[id(it)] = (
@@ -1401,9 +1461,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     lift_reasons_by_id: dict[int, str] = {}
     if typed:
         gen.sync_groups = groups
-        gen.lifted, lift_reasons_by_id = liftable_with_reasons(
-            records, excluded | {"GG-SORT-RETURN"}, rc, used_words(lines, records)
-        )
+        used = used_words(lines, records)
+        gen.lifted, lift_reasons_by_id = liftable_with_reasons(records, excluded | {"GG-SORT-RETURN"}, rc, used)
+        gen.alias_of = redefines_aliases(records, used, gen.lifted)
     gen.alphabets, gen.program_collating = alphabets(lines)
     _pcs_figuratives(records, gen)
     gen.copy_dirs = [program.parent, *copy_dirs, C.COPY]
@@ -2207,13 +2267,19 @@ def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:
             elif kind == "BIN":
                 pack.append(f"        Cobol.putBinary({f}, {name});")  # its bytes as they are: no new value (#4749)
                 unpack.append(f"        {name} = Cobol.num({f}, CS).longValue();")
-            else:  # NUM: packed for a read; never unpacked (a written group's numbers stay byte storage)
+            else:  # NUM: packed for a read; unpacked only after an INITIALIZE (gen.after_statement, #10822): any other
+                # write of the group may leave its bytes no number, and such an item stays byte storage
                 pack.append(f"        Cobol.store({f}, {name}, false, CS);")
+                if gid in gen.initialized:
+                    unpack.append(f"        {name} = Cobol.num({f}, CS);")
         out += [f"    /** {g.name}'s bytes, its typed fields written into them first. */",
                 f"    private Field pack_{fid}() {{", *pack, f"        return {fid};", "    }", ""]  # fmt: skip
         if unpack:
             out += [f"    /** {g.name}'s typed fields, read back from its bytes (after a statement wrote them). */",
                     f"    private void unpack_{fid}() {{", *unpack, "    }", ""]  # fmt: skip
+    for alias, fid in sorted(gen.alias_helpers.items()):  # #10822: an alias read in a condition
+        out += [f"    /** {alias}'s bytes: the group it redefines (or is redefined by) packed first. */",
+                f"    private Field packed_{alias}() {{", f"        pack_{fid}();", f"        return {alias};", "    }", ""]  # fmt: skip
     return out
 
 

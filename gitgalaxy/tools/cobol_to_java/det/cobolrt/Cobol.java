@@ -1355,6 +1355,54 @@ public final class Cobol {
         return c >= '0' && c <= '9';
     }
 
+    /**
+     * A typed number decoded where its record's bytes were written (#10822, the Java-like profile): its value, or null
+     * when the bytes are no number of it -- a digit position that is no digit, a sign that is none (packed: a sign
+     * nibble below A; zoned: an overpunch that is no sign). Arithmetic reads any valid sign, so this is looser than the
+     * class test. A use of the null raises {@link CobolDataException} ({@link #valid}).
+     */
+    public static BigDecimal decoded(Field f, Charset cs) {
+        byte[] d = f.st.bytes;
+        switch (f.kind) {
+            case NUMERIC_DISPLAY: {
+                int start = f.at();
+                if (f.signSeparate) {
+                    char sc = Codec.ch(d[f.signLeading ? f.at() : f.at() + f.digits], cs);
+                    if (sc != '+' && sc != '-') return null;
+                    if (f.signLeading) start++;
+                }
+                for (int i = 0; i < f.digits; i++) {
+                    char c = Codec.ch(d[start + i], cs);
+                    boolean signPos = !f.signSeparate && (f.signLeading ? i == 0 : i == f.digits - 1);
+                    boolean ok = c >= '0' && c <= '9'
+                            || signPos && (Codec.POSITIVE.indexOf(c) >= 0 || Codec.NEGATIVE.indexOf(c) >= 0);
+                    if (!ok) return null;
+                }
+                break;
+            }
+            case NUMERIC_PACKED: {
+                for (int i = 0; i < f.len; i++) {
+                    int b = d[f.at() + i] & 0xFF;
+                    if ((b >> 4) > 9) return null;
+                    if (i < f.len - 1 && (b & 0x0F) > 9) return null;
+                }
+                if ((d[f.at() + f.len - 1] & 0x0F) < 0x0A) return null;
+                break;
+            }
+            default:
+                break;
+        }
+        return num(f, cs);
+    }
+
+    /** A decoded typed number's value (#10822); null -- its bytes were no number -- is a data exception. */
+    public static BigDecimal valid(BigDecimal v, String item) {
+        if (v == null) {
+            throw new CobolDataException(item);
+        }
+        return v;
+    }
+
     // [rule RT-CBL-CLASS-NUMERIC]
     public static boolean isNumeric(Field f, Charset cs) {
         byte[] d = f.st.bytes;

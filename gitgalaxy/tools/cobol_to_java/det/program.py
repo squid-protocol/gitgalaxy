@@ -1172,6 +1172,19 @@ def _dead_views(records: list, used: set[str]) -> set[int]:
     return dead
 
 
+def _elementary_pair_aliases(rec: L.Item) -> set[int]:
+    """The redefining items of an elementary pair (#10822): a plain item REDEFINES a plain item of the same size
+    (`9(9)` and its `X(9)` view). The redefined item is the one typed; the redefiner is its synced alias."""
+    out: set[int] = set()
+    for x in rec.walk():
+        if not x.redefines or x.parent is None or not _alias_view(x) or not x.pic:
+            continue
+        t = next((y for y in x.parent.children if y.name == x.redefines), None)
+        if t is not None and _alias_view(t) and t.pic and not t.redefines and t.size == x.size:
+            out.add(id(x))
+    return out
+
+
 def _alias_view(v: L.Item) -> bool:
     """A REDEFINES view that is one plain item (#10822): no children, no OCCURS -- an alias of the other view's bytes."""
     return not v.children and v.occurs <= 1 and not v.depending
@@ -1185,7 +1198,7 @@ def redefines_aliases(records: list, used: set[str], lifted: dict[int, str]) -> 
     out: dict[int, L.Item] = {}
 
     def link(views: list) -> None:
-        groups = [g for g in views if g.children and any(id(x) in lifted for x in g.walk())]
+        groups = [g for g in views if any(id(x) in lifted for x in g.walk())]  # (a typed elementary view too)
         if len(groups) != 1:
             return
         for v in views:
@@ -1323,6 +1336,7 @@ def liftable_with_reasons(
                     pair[id(v)] = id(target) if target is not None else id(x)
         if rec.name in top_redef_end:
             spans.append((0, top_redef_end[rec.name], 0))
+        ee_alias = _elementary_pair_aliases(rec) if used is not None else set()
         for it in rec.walk():
             if it.children or not it.pic or it.name == "FILLER" or it.justified or names[it.name] > 1:
                 continue
@@ -1335,10 +1349,12 @@ def liftable_with_reasons(
             if any(x.occurs > 1 for x in chain) or (used is None and any(x.redefines for x in chain)):
                 continue
             mine = {id(x) for x in chain}
+            if id(it) in ee_alias:
+                continue  # the redefining half of an elementary pair: the other half is typed, this one its alias
             if any(id(x) in dead for x in chain):
                 continue  # an unnamed view's own items: nothing names them, and its bytes stay the other view's
             lo, hi = it.offset, it.offset + it.size
-            groups_of = {pair[id(c)] for c in chain if c.children and id(c) in pair}
+            groups_of = {pair[id(c)] for c in chain if (c.children or c is it) and id(c) in pair}
             if any(
                 s < hi
                 and lo < e
@@ -2652,6 +2668,7 @@ def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:
         fid = gen.ids[gid]
         st = _storage_name(roots[id(owner[gid])])
         pack, unpack = [], []
+        ret = gen.factory(g, st, str(g.offset)) if id(g) in gen.lifted else fid  # a typed elementary view: its bytes
         for x in inside:
             name, f = gen.ids[id(x)], gen.factory(x, st, str(x.offset))
             kind = gen.lifted[id(x)]
@@ -2667,7 +2684,7 @@ def sync_code(gen: G.Gen, records: list, roots: dict) -> list[str]:
                 if gid in gen.initialized:
                     unpack.append(f"        {name} = Cobol.num({f}, CS);")
         out += [f"    /** {g.name}'s bytes, its typed fields written into them first. */",
-                f"    private Field pack_{fid}() {{", *pack, f"        return {fid};", "    }", ""]  # fmt: skip
+                f"    private Field pack_{fid}() {{", *pack, f"        return {ret};", "    }", ""]  # fmt: skip
         if unpack:
             out += [f"    /** {g.name}'s typed fields, read back from its bytes (after a statement wrote them). */",
                     f"    private void unpack_{fid}() {{", *unpack, "    }", ""]  # fmt: skip

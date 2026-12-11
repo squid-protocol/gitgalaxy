@@ -106,6 +106,9 @@ So the det side's job is to be **correct and LLM-ready**, not pretty. Epic #1090
 - **B. Det scaffold the LLM builds on:** #10822 boundary decode, #10905 variants as Java records, #10906 port
   interfaces with adapters holding the exact commands, #10901 promote `jumps`, #10910 one COMMAREA helper, #10913
   Spring components, #10912 provably free cobolrt rewrites.
+  #10822 progress: an elementary REDEFINES pair of one size (`9(n)` / `X(n)`, both named) types the redefined item; the
+  redefiner is its synced alias (`pack_` before a use, nothing unpacked for a number). A number written through its X
+  alias stays byte storage (IBM defines no result for non-digits).
 - **C. Cleanup-pass work** (det only if it falls out cheaply): #10907 domain records and enums, #10908
   constructors and lists, #10909 house idioms, #10911 inlining, #10915 naming and class boundaries.
 - **D. Det control-flow tail (low):** #10902, #10903, #10904 — the cleanup pass can restructure these under the proof.

@@ -3115,7 +3115,7 @@
       "nim/nim_stdlib/collections_setimpl.nim": "file_cluster_16",
       "nim/nim_stdlib/collections_sets.nim": "file_cluster_0",
       "nim/nim_stdlib/collections_sharedlist.nim": "file_cluster_5",
-      "nim/nim_stdlib/collections_sharedtables.nim": "file_cluster_0",
+      "nim/nim_stdlib/collections_sharedtables.nim": "file_cluster_5",
       "nim/nim_stdlib/collections_tableimpl.nim": "file_cluster_16",
       "nim/nim_stdlib/colors.nim": "file_cluster_16",
       "nim/nim_stdlib/complex.nim": "file_cluster_0",

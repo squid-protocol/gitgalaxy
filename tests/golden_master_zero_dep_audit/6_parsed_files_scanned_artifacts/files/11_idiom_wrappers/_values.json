@@ -210,6 +210,44 @@
         }
       ]
     },
+    "nim/nim_stdlib": {
+      "nim/nim_stdlib/cgi.nim": [
+        {
+          "Call Sites": 5,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "cgiError",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ],
+      "nim/nim_stdlib/collections_deques.nim": [
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "raiseEmpty",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "raiseOverflow",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        },
+        {
+          "Call Sites": 1,
+          "Calling Files": 1,
+          "Kind": "function",
+          "Name": "raiseUnderflow",
+          "Rule": "panics_and_aborts",
+          "Via": "primitive"
+        }
+      ]
+    },
     "objective-c/afnetworking": {
       "objective-c/afnetworking/AFNetworking_AFURLResponseSerialization.m": [
         {

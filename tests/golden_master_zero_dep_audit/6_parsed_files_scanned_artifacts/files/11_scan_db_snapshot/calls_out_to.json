@@ -134626,246 +134626,1191 @@
     },
     "nim/nim_stdlib": {
       "nim/nim_stdlib/algorithm.nim": {
-        "`*`@55": [],
-        "`<-`@322": [],
-        "binarySearch@160": [],
-        "binarySearch@211": [],
-        "fill@77": [],
-        "fill@90": [],
-        "fillImpl@71": [],
-        "isSorted@508": [],
-        "isSorted@535": [],
-        "lowerBound@222": [],
+        "`*`@55": [
+          "assert"
+        ],
+        "`<-`@322": [
+          "defined",
+          "move",
+          "shallowCopy",
+          "copyMem"
+        ],
+        "binarySearch@160": [
+          "assert",
+          "cmp"
+        ],
+        "binarySearch@211": [
+          "assert"
+        ],
+        "fill@77": [
+          "fill",
+          "assert",
+          "doAssertRaises",
+          "fillImpl"
+        ],
+        "fill@90": [
+          "fill",
+          "assert",
+          "fillImpl"
+        ],
+        "fillImpl@71": [
+          "inc"
+        ],
+        "isSorted@508": [
+          "assert",
+          "len",
+          "cmp"
+        ],
+        "isSorted@535": [
+          "assert"
+        ],
+        "lowerBound@222": [
+          "assert",
+          "lowerBound",
+          "insert",
+          "cmp"
+        ],
         "lowerBound@258": [],
         "merge@555": [],
-        "merge@632": [],
-        "mergeAlt@330": [],
-        "myCmp@32": [],
-        "myCmp@407": [],
-        "nextPermutation@684": [],
-        "prevPermutation@724": [],
-        "product@647": [],
-        "reverse@101": [],
-        "reverse@123": [],
-        "reversed@138": [],
-        "reversed@151": [],
-        "rotateInternal@759": [],
-        "rotateLeft@813": [],
-        "rotateLeft@851": [],
+        "merge@632": [
+          "merge",
+          "assert"
+        ],
+        "mergeAlt@330": [
+          "cmp",
+          "assert",
+          "inc",
+          "copyMem"
+        ],
+        "myCmp@32": [
+          "cmp"
+        ],
+        "myCmp@407": [
+          "len"
+        ],
+        "nextPermutation@684": [
+          "assert",
+          "nextPermutation",
+          "prevPermutation",
+          "dec",
+          "swap",
+          "reverse"
+        ],
+        "prevPermutation@724": [
+          "assert",
+          "prevPermutation",
+          "nextPermutation",
+          "dec",
+          "reverse",
+          "swap"
+        ],
+        "product@647": [
+          "assert",
+          "len",
+          "add"
+        ],
+        "reverse@101": [
+          "reverse",
+          "assert",
+          "doAssertRaises",
+          "swap",
+          "dec",
+          "inc"
+        ],
+        "reverse@123": [
+          "reverse",
+          "assert",
+          "max"
+        ],
+        "reversed@138": [
+          "assert",
+          "setLen"
+        ],
+        "reversed@151": [
+          "toOpenArray"
+        ],
+        "rotateInternal@759": [
+          "assert",
+          "swap"
+        ],
+        "rotateLeft@813": [
+          "rotateLeft",
+          "assert",
+          "doAssertRaises",
+          "rotateInternal"
+        ],
+        "rotateLeft@851": [
+          "rotateLeft",
+          "assert",
+          "rotateInternal"
+        ],
         "rotatedInternal@799": [],
-        "rotatedLeft@873": [],
-        "rotatedLeft@903": [],
-        "sort@369": [],
+        "rotatedLeft@873": [
+          "assert",
+          "rotatedInternal"
+        ],
+        "rotatedLeft@903": [
+          "assert",
+          "rotatedInternal"
+        ],
+        "sort@369": [
+          "assert",
+          "mergeAlt",
+          "max",
+          "dec"
+        ],
         "sort@422": [],
-        "sorted@432": [],
-        "sorted@454": [],
-        "sortedByIt@472": [],
-        "upperBound@272": [],
+        "sorted@432": [
+          "assert",
+          "sort"
+        ],
+        "sorted@454": [
+          "assert"
+        ],
+        "sortedByIt@472": [
+          "assert",
+          "sortedByIt",
+          "sorted",
+          "items",
+          "cmp"
+        ],
+        "upperBound@272": [
+          "assert",
+          "upperBound",
+          "insert",
+          "cmp"
+        ],
         "upperBound@308": []
       },
       "nim/nim_stdlib/asyncfile.nim": {
-        "cb@183": [],
-        "cb@278": [],
-        "cb@387": [],
-        "cb@462": [],
-        "close@508": [],
+        "cb@183": [
+          "read",
+          "osLastError",
+          "fail",
+          "newOSError",
+          "complete",
+          "inc"
+        ],
+        "cb@278": [
+          "read",
+          "beginStore",
+          "endStore",
+          "osLastError",
+          "fail",
+          "newOSError",
+          "lseek",
+          "complete",
+          "setLen",
+          "inc"
+        ],
+        "cb@387": [
+          "write",
+          "osLastError",
+          "fail",
+          "newOSError",
+          "inc",
+          "complete"
+        ],
+        "cb@462": [
+          "write",
+          "osLastError",
+          "fail",
+          "newOSError",
+          "inc",
+          "complete"
+        ],
+        "close@508": [
+          "unregister",
+          "defined",
+          "closeHandle",
+          "raiseOSError",
+          "osLastError"
+        ],
         "getCreationDisposition@55": [],
         "getDesiredAccess@46": [],
         "getFilePos@317": [],
-        "getFileSize@78": [],
+        "getFileSize@78": [
+          "defined",
+          "raiseOSError",
+          "osLastError",
+          "lseek",
+          "assert"
+        ],
         "getPosixFlags@64": [],
-        "newAsyncFile@92": [],
-        "openAsync@98": [],
-        "read@204": [],
-        "readAll@332": [],
-        "readBuffer@127": [],
-        "readLine@302": [],
-        "readToStream@532": [],
-        "setFilePos@323": [],
-        "setFileSize@491": [],
-        "write@410": [],
-        "writeBuffer@341": [],
-        "writeFromStream@518": []
+        "newAsyncFile@92": [
+          "new",
+          "register"
+        ],
+        "openAsync@98": [
+          "defined",
+          "getDesiredAccess",
+          "getCreationDisposition",
+          "createFileW",
+          "newWideCString",
+          "raiseOSError",
+          "osLastError",
+          "newAsyncFile",
+          "getFileSize",
+          "getPosixFlags",
+          "open"
+        ],
+        "read@204": [
+          "assert",
+          "defined",
+          "alloc0",
+          "newCustom",
+          "CompletionData",
+          "OSErrorCode",
+          "copyMem",
+          "beginStore",
+          "endStore",
+          "inc",
+          "complete",
+          "fail",
+          "newOSError",
+          "dealloc",
+          "DWORD",
+          "readFile",
+          "osLastError",
+          "GC_unref",
+          "getOverlappedResult",
+          "newString",
+          "cb",
+          "addRead"
+        ],
+        "readAll@332": [
+          "read",
+          "add"
+        ],
+        "readBuffer@127": [
+          "defined",
+          "newCustom",
+          "CompletionData",
+          "OSErrorCode",
+          "assert",
+          "inc",
+          "complete",
+          "fail",
+          "newOSError",
+          "DWORD",
+          "readFile",
+          "osLastError",
+          "GC_unref",
+          "getOverlappedResult",
+          "cb",
+          "addRead"
+        ],
+        "readLine@302": [
+          "read",
+          "add"
+        ],
+        "readToStream@532": [
+          "read",
+          "write",
+          "complete"
+        ],
+        "setFilePos@323": [
+          "defined",
+          "lseek",
+          "raiseOSError",
+          "osLastError"
+        ],
+        "setFileSize@491": [
+          "defined",
+          "setFilePointer",
+          "osLastError",
+          "setEndOfFile",
+          "raiseOSError",
+          "ftruncate"
+        ],
+        "write@410": [
+          "defined",
+          "alloc0",
+          "copyMem",
+          "newCustom",
+          "CompletionData",
+          "OSErrorCode",
+          "assert",
+          "complete",
+          "fail",
+          "newOSError",
+          "dealloc",
+          "DWORD",
+          "inc",
+          "writeFile",
+          "osLastError",
+          "GC_unref",
+          "getOverlappedResult",
+          "cb",
+          "addWrite"
+        ],
+        "writeBuffer@341": [
+          "defined",
+          "newCustom",
+          "CompletionData",
+          "OSErrorCode",
+          "assert",
+          "complete",
+          "fail",
+          "newOSError",
+          "DWORD",
+          "inc",
+          "writeFile",
+          "osLastError",
+          "GC_unref",
+          "getOverlappedResult",
+          "cb",
+          "addWrite"
+        ],
+        "writeFromStream@518": [
+          "read",
+          "write"
+        ]
       },
       "nim/nim_stdlib/asyncfutures.nim": {
-        "`$`@314": [],
-        "`and`@431": [],
-        "`callback=`@269": [],
-        "`callback=`@278": [],
+        "`$`@314": [
+          "defined",
+          "addDebuggingInfo",
+          "int",
+          "isInternal",
+          "add",
+          "format",
+          "incl",
+          "inc",
+          "dec"
+        ],
+        "`and`@431": [
+          "fail",
+          "complete"
+        ],
+        "`callback=`@269": [
+          "addCallback"
+        ],
+        "`callback=`@278": [
+          "cb"
+        ],
         "`or`@447": [],
-        "add@179": [],
-        "addCallback@249": [],
-        "addCallback@259": [],
-        "all@459": [],
-        "asyncCheck@416": [],
-        "asyncCheckCallback@425": [],
-        "call@165": [],
-        "callSoon@100": [],
-        "cb@451": [],
-        "checkFinished@144": [],
+        "add@179": [
+          "assert",
+          "new"
+        ],
+        "addCallback@249": [
+          "assert",
+          "callSoon",
+          "add"
+        ],
+        "addCallback@259": [
+          "addCallback",
+          "cb"
+        ],
+        "all@459": [
+          "len",
+          "inc",
+          "fail",
+          "complete",
+          "setCallback"
+        ],
+        "asyncCheck@416": [
+          "assert"
+        ],
+        "asyncCheckCallback@425": [
+          "injectStacktrace"
+        ],
+        "call@165": [
+          "callSoon"
+        ],
+        "callSoon@100": [
+          "cbproc",
+          "callSoonProc"
+        ],
+        "cb@451": [
+          "fail",
+          "complete"
+        ],
+        "checkFinished@144": [
+          "defined",
+          "add",
+          "indent",
+          "strip",
+          "getStackTrace",
+          "newException"
+        ],
         "clean@139": [],
         "clearCallbacks@245": [],
-        "complete@206": [],
-        "complete@210": [],
-        "complete@213": [],
-        "complete@222": [],
-        "completeImpl@196": [],
-        "fail@234": [],
+        "complete@206": [
+          "sink",
+          "completeImpl"
+        ],
+        "complete@210": [
+          "completeImpl"
+        ],
+        "complete@213": [
+          "checkFinished",
+          "assert",
+          "call",
+          "logFutureFinish"
+        ],
+        "complete@222": [
+          "sink",
+          "checkFinished",
+          "assert",
+          "isNil",
+          "call",
+          "logFutureFinish"
+        ],
+        "completeImpl@196": [
+          "sink",
+          "checkFinished",
+          "assert",
+          "call",
+          "logFutureFinish"
+        ],
+        "fail@234": [
+          "checkFinished",
+          "getStackTrace",
+          "call",
+          "logFutureFinish"
+        ],
         "failed@412": [],
-        "finished@403": [],
-        "format@296": [],
+        "finished@403": [
+          "FutureBase"
+        ],
+        "format@296": [
+          "getFilenameProcname",
+          "spaces"
+        ],
         "fut@215": [],
         "fut@226": [],
         "getCallSoonProc@92": [],
-        "getFilenameProcname@285": [],
-        "getFutureInfo@74": [],
+        "getFilenameProcname@285": [
+          "compiles"
+        ],
+        "getFutureInfo@74": [
+          "FutureInfo"
+        ],
         "getFuturesInProgress@62": [],
         "hash@65": [],
         "hash@70": [],
-        "injectStacktrace@338": [],
-        "isInternal@301": [],
-        "logFutureFinish@87": [],
-        "logFutureStart@81": [],
+        "injectStacktrace@338": [
+          "defined",
+          "find",
+          "getStackTraceEntries",
+          "add"
+        ],
+        "isInternal@301": [
+          "getFilenameProcname",
+          "endsWith"
+        ],
+        "logFutureFinish@87": [
+          "getFuturesInProgress",
+          "getFutureInfo",
+          "dec"
+        ],
+        "logFutureStart@81": [
+          "getFutureInfo",
+          "getFuturesInProgress",
+          "inc"
+        ],
         "mget@396": [],
-        "newFuture@121": [],
-        "newFutureVar@129": [],
-        "read@377": [],
-        "read@384": [],
-        "readError@387": [],
-        "readImpl@362": [],
+        "newFuture@121": [
+          "owned",
+          "setupFutureBase",
+          "logFutureStart"
+        ],
+        "newFutureVar@129": [
+          "owned",
+          "logFutureStart"
+        ],
+        "read@377": [
+          "lent",
+          "readImpl"
+        ],
+        "read@384": [
+          "readImpl"
+        ],
+        "readError@387": [
+          "newException"
+        ],
+        "readImpl@362": [
+          "injectStacktrace",
+          "distinctBase",
+          "newException"
+        ],
         "setCallSoonProc@96": [],
-        "setCallback@499": [],
-        "setupFutureBase@112": []
+        "setCallback@499": [
+          "inc",
+          "fail",
+          "read",
+          "len",
+          "complete"
+        ],
+        "setupFutureBase@112": [
+          "new",
+          "defined",
+          "getStackTraceEntries",
+          "inc"
+        ]
       },
       "nim/nim_stdlib/asynchttpserver.nim": {
-        "acceptRequest@565": [],
-        "addHeaders@112": [],
-        "cb@24": [],
-        "checkFraming@201": [],
-        "close@599": [],
+        "acceptRequest@565": [
+          "acceptAddr",
+          "asyncCheck",
+          "processClient"
+        ],
+        "addHeaders@112": [
+          "add"
+        ],
+        "cb@24": [
+          "echo",
+          "respond",
+          "newHttpHeaders"
+        ],
+        "checkFraming@201": [
+          "hasKey",
+          "strip",
+          "add",
+          "cmpIgnoreCase",
+          "allCharsInSet"
+        ],
+        "close@599": [
+          "close"
+        ],
         "expired@269": [],
-        "getPort@78": [],
-        "hasChunkedEncoding@181": [],
-        "isValidHeaderLine@188": [],
-        "listen@542": [],
-        "main@22": [],
-        "newAsyncHttpServer@91": [],
-        "parseChunkSize@234": [],
-        "parseProtocol@165": [],
-        "processClient@519": [],
-        "processRequest@251": [],
-        "request@261": [],
-        "respond@122": [],
-        "respondError@156": [],
-        "sendHeaders@116": [],
-        "sendStatus@178": [],
-        "serve@572": [],
-        "shouldAcceptRequest@557": []
+        "getPort@78": [
+          "newAsyncHttpServer",
+          "listen",
+          "Port",
+          "assert",
+          "close",
+          "getLocalAddr"
+        ],
+        "hasChunkedEncoding@181": [
+          "hasKey"
+        ],
+        "isValidHeaderLine@188": [
+          "inc"
+        ],
+        "listen@542": [
+          "declared",
+          "maxDescriptors",
+          "newAsyncSocket",
+          "setSockOpt",
+          "defined",
+          "bindAddr",
+          "listen"
+        ],
+        "main@22": [
+          "newAsyncHttpServer",
+          "echo",
+          "listen",
+          "Port",
+          "shouldAcceptRequest",
+          "acceptRequest",
+          "sleepAsync"
+        ],
+        "newAsyncHttpServer@91": [
+          "AsyncHttpServer"
+        ],
+        "parseChunkSize@234": [
+          "high",
+          "ord",
+          "inc"
+        ],
+        "parseProtocol@165": [
+          "default",
+          "skipIgnoreCase",
+          "newException",
+          "parseSaturatedNatural",
+          "inc"
+        ],
+        "processClient@519": [
+          "mget",
+          "initUri",
+          "newHttpHeaders",
+          "newStringOfCap",
+          "processRequest",
+          "close"
+        ],
+        "processRequest@251": [
+          "sink"
+        ],
+        "request@261": [
+          "mget"
+        ],
+        "respond@122": [
+          "addHeaders",
+          "isNil",
+          "hasKey",
+          "add",
+          "addInt",
+          "send"
+        ],
+        "respondError@156": [
+          "add",
+          "send"
+        ],
+        "sendHeaders@116": [
+          "addHeaders",
+          "send"
+        ],
+        "sendStatus@178": [
+          "send"
+        ],
+        "serve@572": [
+          "listen",
+          "shouldAcceptRequest",
+          "acceptAddr",
+          "asyncCheck",
+          "processClient",
+          "poll"
+        ],
+        "shouldAcceptRequest@557": [
+          "activeDescriptors"
+        ]
       },
       "nim/nim_stdlib/asyncmacro.nim": {
-        "async@328": [],
-        "asyncSingleProc@183": [],
-        "await@161": [],
-        "await@165": [],
+        "async@328": [
+          "newStmtList",
+          "add",
+          "asyncSingleProc",
+          "defined",
+          "echo",
+          "repr"
+        ],
+        "asyncSingleProc@183": [
+          "addPragma",
+          "newTree",
+          "error",
+          "eqIdent",
+          "repr",
+          "verifyReturnType",
+          "getFutureVarIdents",
+          "newNimNode",
+          "extractDocCommentsAndRunnables",
+          "newIdentNode",
+          "genSym",
+          "Context",
+          "processBody",
+          "newStmtList",
+          "newEmptyNode",
+          "add",
+          "createFutureVarCompletions",
+          "insert",
+          "push",
+          "default",
+          "complete",
+          "newProc",
+          "owned",
+          "findChild",
+          "getAst",
+          "createCb",
+          "newStrLitNode",
+          "newVarStmt",
+          "newCall",
+          "newLit"
+        ],
+        "await@161": [
+          "error"
+        ],
+        "await@165": [
+          "defined",
+          "compiles",
+          "instantiationInfo",
+          "read",
+          "errorAsync"
+        ],
         "await@374": [],
-        "createCb@28": [],
-        "createFutureVarCompletions@59": [],
-        "errorAsync@176": [],
-        "getFutureVarIdents@144": [],
-        "getName@133": [],
-        "identName@31": [],
+        "createCb@28": [
+          "push"
+        ],
+        "createFutureVarCompletions@59": [
+          "newNimNode",
+          "add",
+          "newIfStmt",
+          "newCall",
+          "newIdentNode",
+          "newDotExpr",
+          "newCallWithLineInfo"
+        ],
+        "errorAsync@176": [
+          "error"
+        ],
+        "getFutureVarIdents@144": [
+          "len",
+          "expectKind",
+          "eqIdent",
+          "add"
+        ],
+        "getName@133": [
+          "error"
+        ],
+        "identName@31": [
+          "it",
+          "newException",
+          "addCallback",
+          "fail",
+          "getCurrentException"
+        ],
         "isInvalidReturnType@153": [],
-        "multisync@387": [],
-        "newCallWithLineInfo@21": [],
-        "processBody@74": [],
-        "splitParamType@340": [],
-        "splitProc@359": [],
-        "stripReturnType@351": [],
-        "verifyReturnType@156": [],
-        "yieldFuture@168": []
+        "multisync@387": [
+          "splitProc",
+          "newStmtList",
+          "add",
+          "asyncSingleProc"
+        ],
+        "newCallWithLineInfo@21": [
+          "newCall",
+          "copyLineInfo"
+        ],
+        "processBody@74": [
+          "newNimNode",
+          "add",
+          "createFutureVarCompletions",
+          "newCallWithLineInfo",
+          "newIdentNode",
+          "newAssignment",
+          "newLit",
+          "newNilLit",
+          "inc",
+          "dec",
+          "copyNimNode",
+          "newIfStmt"
+        ],
+        "splitParamType@340": [
+          "toStrLit"
+        ],
+        "splitProc@359": [
+          "copyNimTree",
+          "stripReturnType",
+          "splitParamType",
+          "newTree"
+        ],
+        "stripReturnType@351": [
+          "repr",
+          "verifyReturnType"
+        ],
+        "verifyReturnType@156": [
+          "error"
+        ],
+        "yieldFuture@168": [
+          "FutureBase"
+        ]
       },
       "nim/nim_stdlib/asyncnet.nim": {
-        "accept@554": [],
-        "acceptAddr@530": [],
-        "adaptRecvFromToDomain@959": [],
-        "addNLIfEmpty@599": [],
-        "appeaseSsl@272": [],
-        "bindAddr@702": [],
-        "bindUnix@760": [],
+        "accept@554": [
+          "owned",
+          "acceptAddr",
+          "assert",
+          "fail",
+          "complete"
+        ],
+        "acceptAddr@530": [
+          "defined",
+          "owned",
+          "assert",
+          "fail",
+          "newAsyncSocket",
+          "complete"
+        ],
+        "adaptRecvFromToDomain@959": [
+          "recvFromInto",
+          "AsyncFD",
+          "getFd",
+          "cstring",
+          "mget",
+          "setLen",
+          "complete",
+          "getAddrString",
+          "ntohs"
+        ],
+        "addNLIfEmpty@599": [
+          "add"
+        ],
+        "appeaseSsl@272": [
+          "owned",
+          "sendPendingSslData",
+          "recv",
+          "raiseSslHandleError",
+          "len",
+          "bioWrite",
+          "raiseSSLError",
+          "SSL_set_shutdown"
+        ],
+        "bindAddr@702": [
+          "Port",
+          "newException",
+          "getAddrInfo",
+          "freeAddrInfo",
+          "raiseOSError",
+          "osLastError"
+        ],
+        "bindUnix@760": [
+          "defined",
+          "makeUnixAddr",
+          "bindAddr",
+          "offsetOf",
+          "raiseOSError",
+          "osLastError"
+        ],
         "bindUnix@777": [],
-        "cb@736": [],
-        "checkCertName@215": [],
-        "close@782": [],
-        "connect@355": [],
-        "connectUnix@729": [],
-        "connectUnix@772": [],
-        "dial@343": [],
-        "finishHandshake@325": [],
+        "cb@736": [
+          "SocketHandle",
+          "getSockOptInt",
+          "cint",
+          "complete",
+          "fail",
+          "newOSError",
+          "OSErrorCode"
+        ],
+        "checkCertName@215": [
+          "defined",
+          "SSL_get_verify_mode",
+          "SSL_get_peer_certificate",
+          "raiseSSLError",
+          "isIpAddress",
+          "X509_check_ip_asc",
+          "X509_check_host",
+          "X509_free"
+        ],
+        "close@782": [
+          "closeSocket",
+          "SSL_in_init",
+          "ErrClearError",
+          "SSL_shutdown",
+          "SSL_free",
+          "raiseSSLError"
+        ],
+        "connect@355": [
+          "raiseSslHandleError",
+          "isIpAddress",
+          "SSL_set_tlsext_host_name",
+          "sslSetConnectState",
+          "finishHandshake"
+        ],
+        "connectUnix@729": [
+          "owned",
+          "defined",
+          "complete",
+          "fail",
+          "newOSError",
+          "makeUnixAddr",
+          "connect",
+          "offsetOf",
+          "osLastError",
+          "addWrite",
+          "AsyncFD"
+        ],
+        "connectUnix@772": [
+          "owned"
+        ],
+        "dial@343": [
+          "owned",
+          "dial",
+          "toSockType",
+          "getSockDomain",
+          "newAsyncSocket"
+        ],
+        "finishHandshake@325": [
+          "sslLoopImpl",
+          "sslDoHandshake",
+          "ERR_peek_last_error",
+          "raiseSSLError",
+          "checkCertName"
+        ],
         "getFd@888": [],
         "getLocalAddr@182": [],
         "getPeerAddr@189": [],
         "getPeerCertificates@861": [],
-        "getSockOpt@872": [],
-        "getSslError@239": [],
+        "getSockOpt@872": [
+          "getSockOptInt",
+          "cint",
+          "toCInt"
+        ],
+        "getSslError@239": [
+          "assert",
+          "SSL_get_error",
+          "raiseSSLError"
+        ],
         "hasDataBuffered@722": [],
         "isClosed@892": [],
         "isSsl@884": [],
-        "listen@693": [],
-        "main@1028": [],
-        "newAsyncSocket@139": [],
-        "newAsyncSocket@167": [],
-        "newAsyncSocket@195": [],
-        "onAccept@1054": [],
-        "raiseSslHandleError@212": [],
-        "readInto@375": [],
-        "readIntoBuf@392": [],
-        "recv@447": [],
-        "recvFrom@942": [],
-        "recvFrom@996": [],
-        "recvInto@399": [],
-        "recvLine@663": [],
-        "recvLineInto@572": [],
-        "send@502": [],
-        "send@516": [],
-        "sendPendingSslData@257": [],
-        "sendTo@896": [],
-        "setSockOpt@878": [],
+        "listen@693": [
+          "raiseOSError",
+          "osLastError"
+        ],
+        "main@1028": [
+          "newAsyncSocket",
+          "connect",
+          "Port",
+          "recvLine",
+          "echo"
+        ],
+        "newAsyncSocket@139": [
+          "defined",
+          "owned",
+          "assert",
+          "new",
+          "setBlocking",
+          "setInheritable",
+          "raiseOSError",
+          "osLastError"
+        ],
+        "newAsyncSocket@167": [
+          "defined",
+          "owned",
+          "createAsyncNativeSocket",
+          "raiseOSError",
+          "osLastError"
+        ],
+        "newAsyncSocket@195": [
+          "defined",
+          "owned",
+          "createAsyncNativeSocket",
+          "raiseOSError",
+          "osLastError",
+          "Domain",
+          "SockType",
+          "Protocol"
+        ],
+        "onAccept@1054": [
+          "echo",
+          "send",
+          "close",
+          "accept"
+        ],
+        "raiseSslHandleError@212": [
+          "raiseSSLError"
+        ],
+        "readInto@375": [
+          "assert",
+          "sslLoop",
+          "sslRead",
+          "recvInto"
+        ],
+        "readIntoBuf@392": [
+          "readInto"
+        ],
+        "recv@447": [
+          "owned",
+          "newString",
+          "defined",
+          "shallow",
+          "readIntoBuf",
+          "setLen",
+          "min",
+          "copyMem",
+          "beginStore",
+          "endStore",
+          "inc",
+          "readInto"
+        ],
+        "recvFrom@942": [
+          "owned",
+          "adaptRecvFromToDomain",
+          "mget",
+          "assert",
+          "len",
+          "default",
+          "newException"
+        ],
+        "recvFrom@996": [
+          "owned",
+          "mget",
+          "setLen"
+        ],
+        "recvInto@399": [
+          "owned",
+          "readIntoBuf",
+          "min",
+          "copyMem",
+          "inc",
+          "readInto"
+        ],
+        "recvLine@663": [
+          "owned",
+          "assert",
+          "mget",
+          "recvLineInto"
+        ],
+        "recvLineInto@572": [
+          "assert",
+          "addNLIfEmpty",
+          "add",
+          "readIntoBuf",
+          "complete",
+          "setLen",
+          "inc",
+          "recv"
+        ],
+        "send@502": [
+          "assert",
+          "sslLoop",
+          "sslWrite",
+          "sendPendingSslData"
+        ],
+        "send@516": [
+          "assert",
+          "sslLoop",
+          "sslWrite",
+          "sendPendingSslData"
+        ],
+        "sendPendingSslData@257": [
+          "raiseSslHandleError",
+          "bioCtrlPending",
+          "bioRead",
+          "beginStore",
+          "endStore",
+          "assert",
+          "raiseSSLError",
+          "setLen",
+          "send"
+        ],
+        "sendTo@896": [
+          "owned",
+          "assert",
+          "getAddrInfo",
+          "cstring",
+          "len",
+          "readError",
+          "freeAddrInfo",
+          "newException"
+        ],
+        "setSockOpt@878": [
+          "cint",
+          "setSockOptInt",
+          "toCInt"
+        ],
         "sslHandle@810": [],
-        "sslLoop@337": [],
-        "sslLoopImpl@295": [],
-        "wrapConnectedSocket@833": [],
-        "wrapSocket@815": []
+        "sslLoop@337": [
+          "finishHandshake",
+          "sslLoopImpl"
+        ],
+        "sslLoopImpl@295": [
+          "raiseSslHandleError",
+          "ErrClearError",
+          "getSslError",
+          "sendPendingSslData",
+          "appeaseSsl",
+          "read",
+          "raiseSSLError"
+        ],
+        "wrapConnectedSocket@833": [
+          "wrapSocket",
+          "isIpAddress",
+          "SSL_set_tlsext_host_name",
+          "sslSetConnectState",
+          "sslSetAcceptState"
+        ],
+        "wrapSocket@815": [
+          "SSL_new",
+          "raiseSSLError",
+          "bioNew",
+          "bioSMem",
+          "sslSetBio"
+        ]
       },
       "nim/nim_stdlib/asyncstreams.nim": {
-        "`callback=`@60": [],
-        "complete@45": [],
-        "fail@52": [],
+        "`callback=`@60": [
+          "callSoon"
+        ],
+        "complete@45": [
+          "assert",
+          "cb"
+        ],
+        "fail@52": [
+          "assert",
+          "cb"
+        ],
         "failed@81": [],
         "finished@75": [],
         "len@145": [],
-        "named@70": [],
-        "newCb@111": [],
+        "named@70": [
+          "cb"
+        ],
+        "newCb@111": [
+          "finished",
+          "popFirst",
+          "fail",
+          "complete",
+          "savedCb"
+        ],
         "newFutureStream@29": [],
-        "read@100": [],
-        "write@85": []
+        "read@100": [
+          "owned",
+          "newCb"
+        ],
+        "write@85": [
+          "fail",
+          "newException",
+          "addLast",
+          "cb",
+          "complete"
+        ]
       },
       "nim/nim_stdlib/base64.nim": {
         "cbBase@62": [],
-        "cpy@180": [],
-        "decode@216": [],
+        "cpy@180": [
+          "inc"
+        ],
+        "decode@216": [
+          "assert",
+          "decodeSize",
+          "inputChar",
+          "inc",
+          "outputChar",
+          "setLen",
+          "dec",
+          "abs"
+        ],
         "decodeSize@228": [],
-        "encode@138": [],
-        "encode@157": [],
-        "encodeImpl@132": [],
-        "encodeInternal@78": [],
-        "encodeMime@162": [],
+        "encode@138": [
+          "assert",
+          "encodeImpl"
+        ],
+        "encode@157": [
+          "encodeImpl"
+        ],
+        "encodeImpl@132": [
+          "encodeInternal"
+        ],
+        "encodeInternal@78": [
+          "setLen",
+          "encodeSize",
+          "inputByte",
+          "outputChar"
+        ],
+        "encodeMime@162": [
+          "assert",
+          "cpy",
+          "encode",
+          "newString",
+          "int"
+        ],
         "encodeSize@76": [],
-        "initDecodeTable@200": [],
-        "inputByte@93": [],
-        "inputChar@231": [],
-        "outputChar@102": [],
-        "outputChar@239": [],
-        "outputChar@98": []
+        "initDecodeTable@200": [
+          "default",
+          "char"
+        ],
+        "inputByte@93": [
+          "uint32",
+          "inc"
+        ],
+        "inputChar@231": [
+          "int",
+          "ord",
+          "newException",
+          "inc"
+        ],
+        "outputChar@102": [
+          "inc"
+        ],
+        "outputChar@239": [
+          "char",
+          "inc"
+        ],
+        "outputChar@98": [
+          "inc"
+        ]
       },
       "nim/nim_stdlib/bitops.nim": {
         "bitScanForward64@462": [],
@@ -134876,12 +135821,27 @@
         "bitScanReverse64@480": [],
         "bitScanReverse@454": [],
         "bitScanReverse@478": [],
-        "bitand@41": [],
+        "bitand@41": [
+          "bindSym",
+          "newCall"
+        ],
         "bitnot@32": [],
-        "bitor@48": [],
-        "bitslice@84": [],
-        "bitsliced@72": [],
-        "bitxor@55": [],
+        "bitor@48": [
+          "bindSym",
+          "newCall"
+        ],
+        "bitslice@84": [
+          "bitslice",
+          "doAssert"
+        ],
+        "bitsliced@72": [
+          "doAssert",
+          "bitsliced"
+        ],
+        "bitxor@55": [
+          "bindSym",
+          "newCall"
+        ],
         "builtin_clz@445": [],
         "builtin_clzll@446": [],
         "builtin_ctz@449": [],
@@ -134922,503 +135882,2158 @@
         "builtin_rotr8@699": [],
         "builtin_rotr8@725": [],
         "builtin_rotr8@747": [],
-        "clearBit@292": [],
-        "clearBits@326": [],
-        "clearMask@217": [],
-        "clearMask@229": [],
-        "clearMasked@195": [],
-        "clearMasked@206": [],
-        "countLeadingZeroBits@604": [],
-        "countSetBits@488": [],
-        "countTrailingZeroBits@632": [],
-        "fastLog2@565": [],
-        "fastlog2Nim@384": [],
+        "clearBit@292": [
+          "clearBit",
+          "doAssert",
+          "clearMask"
+        ],
+        "clearBits@326": [
+          "clearBits",
+          "doAssert",
+          "expectKind",
+          "newStmtList",
+          "add",
+          "newCall"
+        ],
+        "clearMask@217": [
+          "clearMask",
+          "doAssert",
+          "bitand",
+          "bitnot"
+        ],
+        "clearMask@229": [
+          "clearMask",
+          "doAssert",
+          "bitand",
+          "bitnot"
+        ],
+        "clearMasked@195": [
+          "doAssert",
+          "clearMasked",
+          "bitand",
+          "bitnot"
+        ],
+        "clearMasked@206": [
+          "doAssert",
+          "clearMasked",
+          "bitand",
+          "bitnot"
+        ],
+        "countLeadingZeroBits@604": [
+          "doAssert",
+          "forwardImpl",
+          "builtin_clz",
+          "builtin_clzll",
+          "fastlog2Nim"
+        ],
+        "countSetBits@488": [
+          "doAssert",
+          "countSetBitsImpl"
+        ],
+        "countTrailingZeroBits@632": [
+          "doAssert",
+          "firstSetBit",
+          "builtin_ctz",
+          "builtin_ctzll"
+        ],
+        "fastLog2@565": [
+          "doAssert",
+          "forwardImpl",
+          "builtin_clz",
+          "builtin_clzll",
+          "vcc_scan_impl",
+          "fastlog2Nim",
+          "icc_scan_impl"
+        ],
+        "fastlog2Nim@384": [
+          "uint32"
+        ],
         "fastlog2Nim@398": [],
-        "firstSetBit@522": [],
-        "firstSetBitNim@363": [],
-        "firstSetBitNim@372": [],
-        "flipBit@301": [],
-        "flipBits@338": [],
-        "flipMask@261": [],
-        "flipMask@272": [],
-        "flipMasked@241": [],
-        "flipMasked@251": [],
-        "icc_scan_impl@483": [],
+        "firstSetBit@522": [
+          "doAssert",
+          "forwardImpl",
+          "builtin_ffs",
+          "builtin_ffsll",
+          "vcc_scan_impl",
+          "firstSetBitNim",
+          "icc_scan_impl"
+        ],
+        "firstSetBitNim@363": [
+          "uint32"
+        ],
+        "firstSetBitNim@372": [
+          "uint64",
+          "uint32"
+        ],
+        "flipBit@301": [
+          "flipBit",
+          "doAssert",
+          "flipMask"
+        ],
+        "flipBits@338": [
+          "flipBits",
+          "doAssert",
+          "expectKind",
+          "newStmtList",
+          "add",
+          "newCall"
+        ],
+        "flipMask@261": [
+          "flipMask",
+          "doAssert",
+          "bitxor"
+        ],
+        "flipMask@272": [
+          "flipMask",
+          "doAssert",
+          "bitxor"
+        ],
+        "flipMasked@241": [
+          "doAssert",
+          "flipMasked",
+          "bitxor"
+        ],
+        "flipMasked@251": [
+          "doAssert",
+          "flipMasked",
+          "bitxor"
+        ],
+        "icc_scan_impl@483": [
+          "fnc"
+        ],
         "internalBitand@35": [],
         "internalBitor@37": [],
         "internalBitxor@39": [],
-        "mask@129": [],
-        "mask@141": [],
-        "masked@107": [],
-        "masked@118": [],
-        "parityBits@500": [],
+        "mask@129": [
+          "mask",
+          "doAssert",
+          "bitand"
+        ],
+        "mask@141": [
+          "mask",
+          "doAssert",
+          "bitand"
+        ],
+        "masked@107": [
+          "doAssert",
+          "masked",
+          "bitand"
+        ],
+        "masked@118": [
+          "doAssert",
+          "masked",
+          "bitand"
+        ],
+        "parityBits@500": [
+          "doAssert",
+          "forwardImpl",
+          "builtin_parity",
+          "builtin_parityll",
+          "parityImpl"
+        ],
         "parityImpl@421": [],
-        "popcount@496": [],
-        "repeat@856": [],
+        "popcount@496": [
+          "countSetBits"
+        ],
+        "repeat@856": [
+          "repeatBits"
+        ],
         "repeatBits@841": [],
-        "reverseBits@848": [],
-        "rotateLeftBits@785": [],
-        "rotateRightBits@813": [],
+        "reverseBits@848": [
+          "doAssert",
+          "repeat"
+        ],
+        "rotateLeftBits@785": [
+          "doAssert",
+          "rotl",
+          "builtin_rotl8",
+          "shiftTypeTo",
+          "builtin_rotl16",
+          "builtin_rotl32",
+          "builtin_rotl64"
+        ],
+        "rotateRightBits@813": [
+          "doAssert",
+          "rotr",
+          "builtin_rotr8",
+          "shiftTypeTo",
+          "builtin_rotr16",
+          "builtin_rotr32",
+          "builtin_rotr64"
+        ],
         "rotl@757": [],
         "rotr@764": [],
-        "setBit@283": [],
-        "setBits@314": [],
-        "setMask@173": [],
-        "setMask@184": [],
-        "setMasked@153": [],
-        "setMasked@163": [],
-        "shiftTypeTo@770": [],
-        "testBit@351": [],
-        "toMask@96": [],
-        "typeMasked@66": [],
-        "vcc_scan_impl@465": []
+        "setBit@283": [
+          "setBit",
+          "doAssert",
+          "setMask"
+        ],
+        "setBits@314": [
+          "setBits",
+          "doAssert",
+          "expectKind",
+          "newStmtList",
+          "add",
+          "newCall"
+        ],
+        "setMask@173": [
+          "setMask",
+          "doAssert",
+          "bitor"
+        ],
+        "setMask@184": [
+          "setMask",
+          "doAssert",
+          "bitor"
+        ],
+        "setMasked@153": [
+          "doAssert",
+          "setMasked",
+          "bitor"
+        ],
+        "setMasked@163": [
+          "doAssert",
+          "setMasked",
+          "bitor"
+        ],
+        "shiftTypeTo@770": [
+          "defined",
+          "cint",
+          "uint8",
+          "cushort",
+          "cuint",
+          "culonglong"
+        ],
+        "testBit@351": [
+          "doAssert",
+          "testBit"
+        ],
+        "toMask@96": [
+          "doAssert",
+          "bitnot"
+        ],
+        "typeMasked@66": [
+          "defined",
+          "T"
+        ],
+        "vcc_scan_impl@465": [
+          "fnc"
+        ]
       },
       "nim/nim_stdlib/browsers.nim": {
-        "openDefaultBrowser@63": [],
-        "openDefaultBrowser@80": [],
-        "openDefaultBrowserRaw@43": [],
-        "prepare@37": []
+        "openDefaultBrowser@63": [
+          "doAssert",
+          "openDefaultBrowserRaw"
+        ],
+        "openDefaultBrowser@80": [
+          "openDefaultBrowserRaw"
+        ],
+        "openDefaultBrowserRaw@43": [
+          "defined",
+          "newWideCString",
+          "shellExecuteW",
+          "execShellCmd",
+          "quoteShell",
+          "getEnv",
+          "split",
+          "startProcess"
+        ],
+        "prepare@37": [
+          "contains",
+          "absolutePath"
+        ]
       },
       "nim/nim_stdlib/cgi.nim": {
-        "addXmlChar@39": [],
-        "cgiError@64": [],
-        "decodeData@90": [],
-        "decodeData@96": [],
-        "existsCookie@318": [],
-        "getContentLength@126": [],
-        "getContentType@130": [],
-        "getCookie@313": [],
-        "getDocumentRoot@134": [],
-        "getEncodedData@68": [],
-        "getGatewayInterface@138": [],
-        "getHttpAccept@142": [],
-        "getHttpAcceptCharset@146": [],
-        "getHttpAcceptEncoding@150": [],
-        "getHttpAcceptLanguage@154": [],
-        "getHttpConnection@158": [],
-        "getHttpCookie@162": [],
-        "getHttpHost@166": [],
-        "getHttpReferer@170": [],
-        "getHttpUserAgent@174": [],
-        "getPathInfo@178": [],
-        "getPathTranslated@182": [],
-        "getQueryString@186": [],
-        "getRemoteAddr@190": [],
-        "getRemoteHost@194": [],
-        "getRemoteIdent@198": [],
-        "getRemotePort@202": [],
-        "getRemoteUser@206": [],
-        "getRequestMethod@210": [],
-        "getRequestURI@214": [],
-        "getScriptFilename@218": [],
-        "getScriptName@222": [],
-        "getServerAddr@226": [],
-        "getServerAdmin@230": [],
-        "getServerName@234": [],
-        "getServerPort@238": [],
-        "getServerProtocol@242": [],
-        "getServerSignature@246": [],
-        "getServerSoftware@250": [],
-        "readData@105": [],
-        "readData@113": [],
-        "resetForStacktrace@280": [],
-        "setCookie@306": [],
+        "addXmlChar@39": [
+          "add"
+        ],
+        "cgiError@64": [
+          "newException"
+        ],
+        "decodeData@90": [
+          "decodeQuery"
+        ],
+        "decodeData@96": [
+          "getEncodedData",
+          "decodeQuery"
+        ],
+        "existsCookie@318": [
+          "parseCookies",
+          "getHttpCookie",
+          "hasKey"
+        ],
+        "getContentLength@126": [
+          "getEnv"
+        ],
+        "getContentType@130": [
+          "getEnv"
+        ],
+        "getCookie@313": [
+          "parseCookies",
+          "getHttpCookie",
+          "getOrDefault"
+        ],
+        "getDocumentRoot@134": [
+          "getEnv"
+        ],
+        "getEncodedData@68": [
+          "getEnv",
+          "cgiError",
+          "parseInt",
+          "readBuffer",
+          "beginStore",
+          "endStore"
+        ],
+        "getGatewayInterface@138": [
+          "getEnv"
+        ],
+        "getHttpAccept@142": [
+          "getEnv"
+        ],
+        "getHttpAcceptCharset@146": [
+          "getEnv"
+        ],
+        "getHttpAcceptEncoding@150": [
+          "getEnv"
+        ],
+        "getHttpAcceptLanguage@154": [
+          "getEnv"
+        ],
+        "getHttpConnection@158": [
+          "getEnv"
+        ],
+        "getHttpCookie@162": [
+          "getEnv"
+        ],
+        "getHttpHost@166": [
+          "getEnv"
+        ],
+        "getHttpReferer@170": [
+          "getEnv"
+        ],
+        "getHttpUserAgent@174": [
+          "getEnv"
+        ],
+        "getPathInfo@178": [
+          "getEnv"
+        ],
+        "getPathTranslated@182": [
+          "getEnv"
+        ],
+        "getQueryString@186": [
+          "getEnv"
+        ],
+        "getRemoteAddr@190": [
+          "getEnv"
+        ],
+        "getRemoteHost@194": [
+          "getEnv"
+        ],
+        "getRemoteIdent@198": [
+          "getEnv"
+        ],
+        "getRemotePort@202": [
+          "getEnv"
+        ],
+        "getRemoteUser@206": [
+          "getEnv"
+        ],
+        "getRequestMethod@210": [
+          "getEnv"
+        ],
+        "getRequestURI@214": [
+          "getEnv"
+        ],
+        "getScriptFilename@218": [
+          "getEnv"
+        ],
+        "getScriptName@222": [
+          "getEnv"
+        ],
+        "getServerAddr@226": [
+          "getEnv"
+        ],
+        "getServerAdmin@230": [
+          "getEnv"
+        ],
+        "getServerName@234": [
+          "getEnv"
+        ],
+        "getServerPort@238": [
+          "getEnv"
+        ],
+        "getServerProtocol@242": [
+          "getEnv"
+        ],
+        "getServerSignature@246": [
+          "getEnv"
+        ],
+        "getServerSoftware@250": [
+          "getEnv"
+        ],
+        "readData@105": [
+          "newStringTable",
+          "decodeData"
+        ],
+        "readData@113": [
+          "newStringTable",
+          "decodeData"
+        ],
+        "resetForStacktrace@280": [
+          "write"
+        ],
+        "setCookie@306": [
+          "write"
+        ],
         "setStackTraceStdout@302": [],
-        "setTestData@254": [],
-        "validateData@119": [],
-        "writeContentType@272": [],
-        "writeErrorMessage@290": [],
-        "xmlEncode@47": []
+        "setTestData@254": [
+          "putEnv",
+          "add",
+          "encodeUrl",
+          "inc"
+        ],
+        "validateData@119": [
+          "pairs",
+          "find",
+          "cgiError"
+        ],
+        "writeContentType@272": [
+          "write"
+        ],
+        "writeErrorMessage@290": [
+          "resetForStacktrace",
+          "write"
+        ],
+        "xmlEncode@47": [
+          "newStringOfCap",
+          "len",
+          "addXmlChar"
+        ]
       },
       "nim/nim_stdlib/collections_chains.nim": {
-        "append@25": [],
-        "prepend@14": [],
+        "append@25": [
+          "compiles"
+        ],
+        "prepend@14": [
+          "compiles"
+        ],
         "unlink@36": []
       },
       "nim/nim_stdlib/collections_critbits.nim": {
-        "`$`@477": [],
-        "`[]=`@291": [],
-        "`[]`@307": [],
-        "`[]`@317": [],
+        "`$`@477": [
+          "toCritBitTree",
+          "newStringOfCap",
+          "add",
+          "keys",
+          "addQuoted",
+          "pairs"
+        ],
+        "`[]=`@291": [
+          "sink",
+          "rawInsert"
+        ],
+        "`[]`@307": [
+          "lent",
+          "get"
+        ],
+        "`[]`@317": [
+          "get"
+        ],
         "allprefixedAux@397": [],
-        "commonPrefixLen@513": [],
-        "contains@80": [],
-        "containsOrIncl@204": [],
-        "containsOrIncl@230": [],
-        "excl@167": [],
-        "exclImpl@143": [],
-        "get@300": [],
-        "hasKey@89": [],
-        "inc@253": [],
-        "incl@264": [],
-        "incl@277": [],
-        "items@371": [],
-        "itemsWithPrefix@447": [],
-        "keys@339": [],
-        "keysWithPrefix@412": [],
-        "leaves@326": [],
-        "len@61": [],
-        "missingOrExcl@182": [],
-        "mpairs@389": [],
-        "mpairsWithPrefix@467": [],
-        "mvalues@363": [],
-        "mvaluesWithPrefix@438": [],
-        "pairs@375": [],
-        "pairsWithPrefix@452": [],
+        "commonPrefixLen@513": [
+          "since",
+          "doAssert",
+          "incl",
+          "len"
+        ],
+        "contains@80": [
+          "incl",
+          "doAssert",
+          "contains",
+          "rawGet"
+        ],
+        "containsOrIncl@204": [
+          "sink",
+          "containsOrIncl",
+          "doAssert",
+          "contains",
+          "incl",
+          "rawInsert"
+        ],
+        "containsOrIncl@230": [
+          "containsOrIncl",
+          "doAssert",
+          "contains",
+          "incl",
+          "rawInsert"
+        ],
+        "excl@167": [
+          "incl",
+          "contains",
+          "exclImpl"
+        ],
+        "exclImpl@143": [
+          "dec"
+        ],
+        "get@300": [
+          "rawGet",
+          "newException"
+        ],
+        "hasKey@89": [
+          "rawGet"
+        ],
+        "inc@253": [
+          "doAssert",
+          "rawInsert"
+        ],
+        "incl@264": [
+          "doAssert",
+          "hasKey",
+          "rawInsert"
+        ],
+        "incl@277": [
+          "sink",
+          "doAssert",
+          "rawInsert"
+        ],
+        "items@371": [
+          "leaves"
+        ],
+        "itemsWithPrefix@447": [
+          "allprefixedAux",
+          "leaves"
+        ],
+        "keys@339": [
+          "doAssert",
+          "toSeq",
+          "leaves"
+        ],
+        "keysWithPrefix@412": [
+          "doAssert",
+          "toSeq",
+          "keysWithPrefix",
+          "allprefixedAux",
+          "leaves"
+        ],
+        "leaves@326": [
+          "add",
+          "assert"
+        ],
+        "len@61": [
+          "doAssert"
+        ],
+        "missingOrExcl@182": [
+          "doAssert",
+          "missingOrExcl",
+          "incl",
+          "contains",
+          "exclImpl"
+        ],
+        "mpairs@389": [
+          "leaves"
+        ],
+        "mpairsWithPrefix@467": [
+          "allprefixedAux",
+          "leaves"
+        ],
+        "mvalues@363": [
+          "leaves"
+        ],
+        "mvaluesWithPrefix@438": [
+          "allprefixedAux",
+          "leaves"
+        ],
+        "pairs@375": [
+          "doAssert",
+          "toSeq",
+          "leaves"
+        ],
+        "pairsWithPrefix@452": [
+          "doAssert",
+          "toSeq",
+          "pairsWithPrefix",
+          "allprefixedAux",
+          "leaves"
+        ],
         "rawGet@69": [],
-        "rawInsert@93": [],
-        "toCritBitTree@529": [],
-        "toCritBitTree@537": [],
-        "values@349": [],
-        "valuesWithPrefix@423": []
+        "rawInsert@93": [
+          "inc",
+          "ord",
+          "new",
+          "chr"
+        ],
+        "toCritBitTree@529": [
+          "sink",
+          "incl"
+        ],
+        "toCritBitTree@537": [
+          "sink",
+          "default",
+          "incl"
+        ],
+        "values@349": [
+          "lent",
+          "doAssert",
+          "toSeq",
+          "leaves"
+        ],
+        "valuesWithPrefix@423": [
+          "lent",
+          "doAssert",
+          "toSeq",
+          "valuesWithPrefix",
+          "allprefixedAux",
+          "leaves"
+        ]
       },
       "nim/nim_stdlib/collections_deques.nim": {
-        "`$`@532": [],
-        "`==`@546": [],
-        "`=destroy`@146": [],
-        "`[]=`@188": [],
-        "`[]=`@222": [],
-        "`[]`@168": [],
-        "`[]`@178": [],
-        "`[]`@198": [],
-        "`[]`@210": [],
-        "addFirst@335": [],
-        "addLast@350": [],
-        "bulkCopy@297": [],
-        "bulkMoveOrCopy@309": [],
-        "clear@484": [],
-        "contains@280": [],
-        "elem@118": [],
+        "`$`@532": [
+          "add",
+          "addQuoted"
+        ],
+        "`==`@546": [
+          "addFirst",
+          "addLast",
+          "doAssert",
+          "uncheckedElem"
+        ],
+        "`=destroy`@146": [
+          "needsReset",
+          "reset",
+          "elem"
+        ],
+        "`[]=`@188": [
+          "sink",
+          "elem"
+        ],
+        "`[]=`@222": [
+          "sink",
+          "elem",
+          "int"
+        ],
+        "`[]`@168": [
+          "lent",
+          "assert",
+          "doAssertRaises",
+          "echo",
+          "elem"
+        ],
+        "`[]`@178": [
+          "inc",
+          "assert",
+          "elem"
+        ],
+        "`[]`@198": [
+          "lent",
+          "assert",
+          "doAssertRaises",
+          "echo",
+          "elem",
+          "int"
+        ],
+        "`[]`@210": [
+          "inc",
+          "assert",
+          "elem",
+          "int"
+        ],
+        "addFirst@335": [
+          "sink",
+          "addFirst",
+          "expandIfNeeded",
+          "dec"
+        ],
+        "addLast@350": [
+          "sink",
+          "addLast",
+          "expandIfNeeded",
+          "inc"
+        ],
+        "bulkCopy@297": [
+          "supportsCopyMem",
+          "declared",
+          "copyMem"
+        ],
+        "bulkMoveOrCopy@309": [
+          "needsReset",
+          "move",
+          "bulkCopy"
+        ],
+        "clear@484": [
+          "assert",
+          "len",
+          "needsReset",
+          "mitems",
+          "reset"
+        ],
+        "contains@280": [
+          "assert",
+          "contains"
+        ],
+        "elem@118": [
+          "xBoundsCheck",
+          "uncheckedElem"
+        ],
         "emptyCheck@107": [],
-        "emptyCheck@94": [],
-        "expandIfNeeded@317": [],
+        "emptyCheck@94": [
+          "unlikely",
+          "raiseEmpty"
+        ],
+        "expandIfNeeded@317": [
+          "assert",
+          "unlikely",
+          "newData",
+          "max",
+          "bulkMoveOrCopy",
+          "move"
+        ],
         "hash@566": [],
         "high@82": [],
-        "initDeque@155": [],
-        "items@234": [],
+        "initDeque@155": [
+          "nextPowerOfTwo",
+          "newData"
+        ],
+        "items@234": [
+          "lent",
+          "assert",
+          "toSeq",
+          "len",
+          "uncheckedElem"
+        ],
         "len@74": [],
         "low@78": [],
-        "mask@110": [],
-        "mitems@250": [],
-        "moveOrCopy@132": [],
-        "needsReset@123": [],
-        "newData@139": [],
-        "pairs@267": [],
-        "peekFirst@392": [],
-        "peekFirst@422": [],
-        "peekLast@407": [],
-        "peekLast@437": [],
-        "popFirst@452": [],
-        "popLast@468": [],
-        "raiseEmpty@87": [],
-        "raiseOverflow@89": [],
-        "raiseUnderflow@91": [],
-        "shrink@499": [],
-        "toDeque@365": [],
-        "toDequeSink@379": [],
-        "uncheckedElem@115": [],
+        "mask@110": [
+          "uint"
+        ],
+        "mitems@250": [
+          "len",
+          "uncheckedElem",
+          "assert"
+        ],
+        "moveOrCopy@132": [
+          "needsReset",
+          "move"
+        ],
+        "needsReset@123": [
+          "supportsCopyMem",
+          "defined"
+        ],
+        "newData@139": [
+          "needsReset",
+          "declared"
+        ],
+        "pairs@267": [
+          "assert",
+          "toSeq",
+          "len",
+          "uncheckedElem"
+        ],
+        "peekFirst@392": [
+          "lent",
+          "assert",
+          "len",
+          "emptyCheck"
+        ],
+        "peekFirst@422": [
+          "peekFirst",
+          "emptyCheck"
+        ],
+        "peekLast@407": [
+          "lent",
+          "assert",
+          "len",
+          "emptyCheck"
+        ],
+        "peekLast@437": [
+          "peekLast",
+          "emptyCheck"
+        ],
+        "popFirst@452": [
+          "assert",
+          "emptyCheck",
+          "moveOrCopy",
+          "inc"
+        ],
+        "popLast@468": [
+          "assert",
+          "emptyCheck",
+          "dec",
+          "moveOrCopy"
+        ],
+        "raiseEmpty@87": [
+          "newException"
+        ],
+        "raiseOverflow@89": [
+          "newException"
+        ],
+        "raiseUnderflow@91": [
+          "newException"
+        ],
+        "shrink@499": [
+          "shrink",
+          "clear",
+          "needsReset",
+          "reset",
+          "inc",
+          "dec",
+          "uint"
+        ],
+        "toDeque@365": [
+          "assert",
+          "len",
+          "bulkCopy",
+          "uint"
+        ],
+        "toDequeSink@379": [
+          "sink",
+          "toDeque",
+          "assert",
+          "len",
+          "bulkMoveOrCopy",
+          "uint"
+        ],
+        "uncheckedElem@115": [
+          "uint"
+        ],
         "xBoundsCheck@108": [],
-        "xBoundsCheck@99": []
+        "xBoundsCheck@99": [
+          "unlikely",
+          "raiseOverflow",
+          "raiseUnderflow"
+        ]
       },
       "nim/nim_stdlib/collections_hashcommon.nim": {
-        "genHash@66": [],
-        "genHashImpl@58": [],
+        "genHash@66": [
+          "genHashImpl"
+        ],
+        "genHashImpl@58": [
+          "hash"
+        ],
         "isEmpty@23": [],
         "isFilled@26": [],
-        "mustRehash@32": [],
+        "mustRehash@32": [
+          "assert"
+        ],
         "nextTry@29": [],
-        "rawGet@75": [],
-        "rawGetImpl@71": [],
-        "rawGetKnownHC@55": [],
-        "rawGetKnownHCImpl@41": [],
-        "slotsNeeded@37": []
+        "rawGet@75": [
+          "rawGetImpl"
+        ],
+        "rawGetImpl@71": [
+          "genHashImpl",
+          "rawGetKnownHCImpl"
+        ],
+        "rawGetKnownHC@55": [
+          "rawGetKnownHCImpl"
+        ],
+        "rawGetKnownHCImpl@41": [
+          "maxHash",
+          "isFilled",
+          "nextTry"
+        ],
+        "slotsNeeded@37": [
+          "nextPowerOfTwo"
+        ]
       },
       "nim/nim_stdlib/collections_heapqueue.nim": {
-        "`$`@259": [],
+        "`$`@259": [
+          "add",
+          "addQuoted"
+        ],
         "`<`@39": [],
-        "`[]`@75": [],
-        "clear@250": [],
-        "contains@191": [],
-        "del@196": [],
-        "find@179": [],
+        "`[]`@75": [
+          "lent"
+        ],
+        "clear@250": [
+          "clear",
+          "assert",
+          "setLen"
+        ],
+        "contains@191": [
+          "find"
+        ],
+        "del@196": [
+          "del",
+          "assert",
+          "swap",
+          "setLen",
+          "heapCmp",
+          "siftup",
+          "siftdownToBottom"
+        ],
+        "find@179": [
+          "assert",
+          "find"
+        ],
         "heapCmp@86": [],
-        "initHeapQueue@57": [],
-        "items@79": [],
-        "len@67": [],
-        "pop@164": [],
-        "push@144": [],
-        "pushpop@233": [],
-        "replace@213": [],
-        "siftdown@128": [],
-        "siftdownToBottom@106": [],
-        "siftup@88": [],
-        "toHeapQueue@149": []
+        "initHeapQueue@57": [
+          "default"
+        ],
+        "items@79": [
+          "lent",
+          "len",
+          "high",
+          "assert"
+        ],
+        "len@67": [
+          "assert"
+        ],
+        "pop@164": [
+          "assert",
+          "pop",
+          "siftdownToBottom"
+        ],
+        "push@144": [
+          "sink",
+          "add",
+          "siftup",
+          "len"
+        ],
+        "pushpop@233": [
+          "sink",
+          "assert",
+          "pushpop",
+          "heapCmp",
+          "swap",
+          "siftdown"
+        ],
+        "replace@213": [
+          "sink",
+          "assert",
+          "replace",
+          "siftdown"
+        ],
+        "siftdown@128": [
+          "len",
+          "heapCmp"
+        ],
+        "siftdownToBottom@106": [
+          "len",
+          "heapCmp",
+          "siftup"
+        ],
+        "siftup@88": [
+          "heapCmp"
+        ],
+        "toHeapQueue@149": [
+          "assert",
+          "pop",
+          "countdown",
+          "siftdown"
+        ]
       },
       "nim/nim_stdlib/collections_intsets.nim": {
         "initIntSet@22": [],
         "toIntSet@20": []
       },
       "nim/nim_stdlib/collections_lists.nim": {
-        "`$`@300": [],
-        "add@395": [],
-        "add@416": [],
-        "add@525": [],
-        "add@549": [],
-        "add@670": [],
-        "add@759": [],
-        "add@782": [],
-        "add@841": [],
-        "add@867": [],
-        "addMoved@492": [],
-        "addMoved@635": [],
-        "append@953": [],
-        "append@963": [],
-        "appendMoved@973": [],
-        "contains@332": [],
-        "copy@468": [],
-        "copy@611": [],
-        "find@314": [],
-        "initDoublyLinkedList@120": [],
-        "initDoublyLinkedRing@140": [],
-        "initSinglyLinkedList@110": [],
-        "initSinglyLinkedRing@130": [],
-        "items@182": [],
-        "items@198": [],
+        "`$`@300": [
+          "nodes",
+          "add",
+          "addQuoted"
+        ],
+        "add@395": [
+          "add",
+          "assert",
+          "contains"
+        ],
+        "add@416": [
+          "add",
+          "assert",
+          "contains",
+          "newSinglyLinkedNode"
+        ],
+        "add@525": [
+          "add",
+          "assert",
+          "contains"
+        ],
+        "add@549": [
+          "add",
+          "assert",
+          "contains",
+          "newDoublyLinkedNode"
+        ],
+        "add@670": [
+          "add",
+          "assert",
+          "addMoved"
+        ],
+        "add@759": [
+          "add",
+          "assert",
+          "contains"
+        ],
+        "add@782": [
+          "add",
+          "assert",
+          "contains",
+          "newSinglyLinkedNode"
+        ],
+        "add@841": [
+          "add",
+          "assert",
+          "contains"
+        ],
+        "add@867": [
+          "add",
+          "assert",
+          "contains",
+          "newDoublyLinkedNode"
+        ],
+        "addMoved@492": [
+          "addMoved",
+          "assert",
+          "enumerate"
+        ],
+        "addMoved@635": [
+          "addMoved",
+          "assert",
+          "enumerate"
+        ],
+        "append@953": [
+          "add"
+        ],
+        "append@963": [
+          "add"
+        ],
+        "appendMoved@973": [
+          "addMoved"
+        ],
+        "contains@332": [
+          "assert",
+          "contains",
+          "find"
+        ],
+        "copy@468": [
+          "Foo",
+          "add",
+          "assert"
+        ],
+        "copy@611": [
+          "Foo",
+          "add",
+          "assert"
+        ],
+        "find@314": [
+          "assert",
+          "find",
+          "nodes"
+        ],
+        "initDoublyLinkedList@120": [
+          "default"
+        ],
+        "initDoublyLinkedRing@140": [
+          "default"
+        ],
+        "initSinglyLinkedList@110": [
+          "default"
+        ],
+        "initSinglyLinkedRing@130": [
+          "default"
+        ],
+        "items@182": [
+          "collect",
+          "assert",
+          "toSeq",
+          "itemsListImpl"
+        ],
+        "items@198": [
+          "collect",
+          "assert",
+          "toSeq",
+          "itemsRingImpl"
+        ],
         "itemsListImpl@168": [],
         "itemsRingImpl@174": [],
-        "mitems@214": [],
-        "mitems@231": [],
-        "newDoublyLinkedNode@150": [],
-        "newSinglyLinkedNode@159": [],
-        "nodes@248": [],
-        "nodes@273": [],
-        "prepend@348": [],
-        "prepend@432": [],
-        "prepend@451": [],
-        "prepend@568": [],
-        "prepend@592": [],
-        "prepend@799": [],
-        "prepend@822": [],
-        "prepend@886": [],
-        "prepend@912": [],
-        "prependMoved@368": [],
-        "remove@690": [],
-        "remove@730": [],
-        "remove@931": [],
-        "toDoublyLinkedList@1003": [],
-        "toDoublyLinkedRing@1014": [],
-        "toSinglyLinkedList@981": [],
-        "toSinglyLinkedRing@992": []
+        "mitems@214": [
+          "add",
+          "itemsListImpl"
+        ],
+        "mitems@231": [
+          "add",
+          "itemsRingImpl"
+        ],
+        "newDoublyLinkedNode@150": [
+          "assert",
+          "new"
+        ],
+        "newSinglyLinkedNode@159": [
+          "assert",
+          "new"
+        ],
+        "nodes@248": [
+          "add",
+          "remove"
+        ],
+        "nodes@273": [
+          "add",
+          "remove"
+        ],
+        "prepend@348": [
+          "prepend",
+          "assert",
+          "addMoved"
+        ],
+        "prepend@432": [
+          "prepend",
+          "assert",
+          "contains"
+        ],
+        "prepend@451": [
+          "prepend",
+          "assert",
+          "contains",
+          "newSinglyLinkedNode"
+        ],
+        "prepend@568": [
+          "prepend",
+          "assert",
+          "contains"
+        ],
+        "prepend@592": [
+          "prepend",
+          "assert",
+          "contains",
+          "newDoublyLinkedNode"
+        ],
+        "prepend@799": [
+          "prepend",
+          "assert",
+          "contains"
+        ],
+        "prepend@822": [
+          "prepend",
+          "assert",
+          "contains",
+          "newSinglyLinkedNode"
+        ],
+        "prepend@886": [
+          "prepend",
+          "assert",
+          "contains"
+        ],
+        "prepend@912": [
+          "prepend",
+          "assert",
+          "contains",
+          "newDoublyLinkedNode"
+        ],
+        "prependMoved@368": [
+          "prependMoved",
+          "assert",
+          "enumerate",
+          "addMoved",
+          "swap"
+        ],
+        "remove@690": [
+          "assert",
+          "remove",
+          "addMoved",
+          "enumerate"
+        ],
+        "remove@730": [
+          "assert",
+          "remove",
+          "addMoved",
+          "enumerate"
+        ],
+        "remove@931": [
+          "add",
+          "assert",
+          "remove"
+        ],
+        "toDoublyLinkedList@1003": [
+          "assert",
+          "add"
+        ],
+        "toDoublyLinkedRing@1014": [
+          "assert",
+          "add"
+        ],
+        "toSinglyLinkedList@981": [
+          "assert",
+          "add"
+        ],
+        "toSinglyLinkedRing@992": [
+          "assert",
+          "add"
+        ]
       },
       "nim/nim_stdlib/collections_rtarrays.nim": {
-        "getRawData@32": [],
-        "initRtArray@27": [],
+        "getRawData@32": [
+          "usesSeqPart"
+        ],
+        "initRtArray@27": [
+          "usesSeqPart",
+          "newSeq"
+        ],
         "usesSeqPart@25": []
       },
       "nim/nim_stdlib/collections_sequtils.nim": {
-        "addUnique@156": [],
-        "all@800": [],
-        "allIt@818": [],
-        "any@842": [],
-        "anyIt@860": [],
-        "apply@496": [],
-        "apply@515": [],
-        "apply@535": [],
-        "applyIt@1141": [],
-        "concat@131": [],
-        "count@172": [],
-        "countIt@782": [],
-        "cycle@187": [],
-        "deduplicate@218": [],
-        "defaultImpl@643": [],
-        "delete@624": [],
-        "delete@664": [],
-        "distribute@414": [],
-        "evalOnceAs@97": [],
-        "filter@544": [],
-        "filter@567": [],
-        "filterIt@722": [],
-        "findIt@336": [],
-        "foldl@1007": [],
-        "foldl@958": [],
-        "foldr@1034": [],
+        "addUnique@156": [
+          "sink",
+          "addUnique",
+          "assert",
+          "high",
+          "declared",
+          "add",
+          "ensureMove"
+        ],
+        "all@800": [
+          "assert",
+          "pred"
+        ],
+        "allIt@818": [
+          "assert",
+          "allIt",
+          "items"
+        ],
+        "any@842": [
+          "assert",
+          "pred"
+        ],
+        "anyIt@860": [
+          "assert",
+          "anyIt",
+          "findIt"
+        ],
+        "apply@496": [
+          "assert",
+          "op"
+        ],
+        "apply@515": [
+          "assert",
+          "op"
+        ],
+        "apply@535": [
+          "addInt",
+          "assert",
+          "op"
+        ],
+        "applyIt@1141": [
+          "applyIt",
+          "assert",
+          "low",
+          "high"
+        ],
+        "concat@131": [
+          "assert",
+          "items",
+          "inc",
+          "len",
+          "newSeq",
+          "unCheckedInc"
+        ],
+        "count@172": [
+          "assert",
+          "items",
+          "unCheckedInc"
+        ],
+        "countIt@782": [
+          "iota",
+          "assert",
+          "countIt"
+        ],
+        "cycle@187": [
+          "cycle",
+          "assert",
+          "unCheckedInc"
+        ],
+        "deduplicate@218": [
+          "assert",
+          "add",
+          "items",
+          "contains"
+        ],
+        "defaultImpl@643": [
+          "defined",
+          "move",
+          "shallowCopy",
+          "unCheckedInc",
+          "setLen"
+        ],
+        "delete@624": [
+          "doAssertRaises",
+          "delete",
+          "assert",
+          "compileOption",
+          "newException",
+          "defined",
+          "defaultImpl"
+        ],
+        "delete@664": [
+          "runnableExamples",
+          "delete",
+          "assert",
+          "doAssert",
+          "min",
+          "len",
+          "defined",
+          "move",
+          "shallowCopy",
+          "unCheckedInc",
+          "setLen"
+        ],
+        "distribute@414": [
+          "assert",
+          "distribute",
+          "unCheckedInc",
+          "min",
+          "add"
+        ],
+        "evalOnceAs@97": [
+          "expectKind",
+          "newStmtList",
+          "genSym",
+          "add",
+          "newLetStmt",
+          "newProc",
+          "getType"
+        ],
+        "filter@544": [
+          "add",
+          "assert",
+          "pred"
+        ],
+        "filter@567": [
+          "contains",
+          "assert",
+          "pred",
+          "add"
+        ],
+        "filterIt@722": [
+          "filterIt",
+          "assert",
+          "items",
+          "add",
+          "move"
+        ],
+        "findIt@336": [
+          "items",
+          "unCheckedInc"
+        ],
+        "foldl@1007": [
+          "chr",
+          "ord",
+          "assert",
+          "items"
+        ],
+        "foldl@958": [
+          "foo",
+          "assert"
+        ],
+        "foldr@1034": [
+          "assert",
+          "countdown"
+        ],
         "foo@987": [],
-        "insert@688": [],
+        "insert@688": [
+          "insert",
+          "assert",
+          "len",
+          "setLen",
+          "defined",
+          "move",
+          "shallowCopy",
+          "dec",
+          "unCheckedInc"
+        ],
         "iota@790": [],
-        "items@1226": [],
-        "keepIf@594": [],
-        "keepItIf@752": [],
-        "map@470": [],
-        "mapIt@1076": [],
-        "mapLiterals@1200": [],
-        "mapLitsImpl@1186": [],
-        "max@252": [],
-        "maxIndex@289": [],
-        "maxIndex@306": [],
-        "min@246": [],
-        "minIndex@258": [],
-        "minIndex@275": [],
-        "minmax@319": [],
-        "minmax@328": [],
-        "newSeqForOverwrite@124": [],
-        "newSeqWith@1162": [],
-        "repeat@205": [],
-        "toSeq1@879": [],
-        "toSeq2@897": [],
-        "toSeq@920": [],
-        "unCheckedInc@119": [],
-        "unzip@400": [],
-        "zip@357": [],
+        "items@1226": [
+          "xs"
+        ],
+        "keepIf@594": [
+          "assert",
+          "len",
+          "pred",
+          "defined",
+          "move",
+          "shallowCopy",
+          "unCheckedInc",
+          "setLen"
+        ],
+        "keepItIf@752": [
+          "keepItIf",
+          "assert",
+          "len",
+          "defined",
+          "move",
+          "shallowCopy",
+          "unCheckedInc",
+          "setLen"
+        ],
+        "map@470": [
+          "assert",
+          "newSeq",
+          "op"
+        ],
+        "mapIt@1076": [
+          "mapIt",
+          "assert",
+          "items",
+          "compiles",
+          "evalOnceAs",
+          "newSeqForOverwrite",
+          "add",
+          "map"
+        ],
+        "mapLiterals@1200": [
+          "doAssert",
+          "int",
+          "assert",
+          "mapLitsImpl"
+        ],
+        "mapLitsImpl@1186": [
+          "newNimNode",
+          "add",
+          "copyNimNode"
+        ],
+        "max@252": [
+          "high",
+          "cmp"
+        ],
+        "maxIndex@289": [
+          "assert",
+          "high"
+        ],
+        "maxIndex@306": [
+          "assert",
+          "high",
+          "cmp"
+        ],
+        "min@246": [
+          "high",
+          "cmp"
+        ],
+        "minIndex@258": [
+          "assert",
+          "high"
+        ],
+        "minIndex@275": [
+          "assert",
+          "high",
+          "cmp"
+        ],
+        "minmax@319": [
+          "high"
+        ],
+        "minmax@328": [
+          "high",
+          "cmp"
+        ],
+        "newSeqForOverwrite@124": [
+          "supportsCopyMem",
+          "declared"
+        ],
+        "newSeqWith@1162": [
+          "assert",
+          "rand",
+          "newSeqForOverwrite",
+          "move"
+        ],
+        "repeat@205": [
+          "assert"
+        ],
+        "toSeq1@879": [
+          "items",
+          "compiles",
+          "evalOnceAs",
+          "add"
+        ],
+        "toSeq2@897": [
+          "evalOnceAs",
+          "iter",
+          "compiles",
+          "unCheckedInc",
+          "iter2",
+          "iter4",
+          "iter3",
+          "add"
+        ],
+        "toSeq@920": [
+          "assert",
+          "compiles",
+          "toSeq1",
+          "toSeq2",
+          "evalOnceAs",
+          "unCheckedInc",
+          "add"
+        ],
+        "unCheckedInc@119": [
+          "push",
+          "inc"
+        ],
+        "unzip@400": [
+          "assert",
+          "unzip",
+          "zip"
+        ],
+        "zip@357": [
+          "assert",
+          "min",
+          "newSeq"
+        ],
         "zipImpl@356": []
       },
       "nim/nim_stdlib/collections_setimpl.nim": {
-        "containsOrInclImpl@57": [],
-        "dataLen@14": [],
+        "containsOrInclImpl@57": [
+          "initImpl",
+          "rawGet",
+          "mustRehash",
+          "enlarge",
+          "rawGetKnownHC",
+          "rawInsert",
+          "inc"
+        ],
+        "dataLen@14": [
+          "len"
+        ],
         "doWhile@72": [],
-        "dollarImpl@100": [],
-        "enlarge@122": [],
-        "enlarge@36": [],
-        "exclImpl@136": [],
-        "exclImpl@77": [],
-        "inclImpl@45": [],
-        "initImpl@18": [],
-        "maxHash@13": [],
-        "rawGet@111": [],
-        "rawInsert@114": [],
-        "rawInsert@32": [],
-        "rawInsertImpl@26": []
+        "dollarImpl@100": [
+          "items",
+          "add",
+          "addQuoted"
+        ],
+        "enlarge@122": [
+          "newSeq",
+          "len",
+          "swap",
+          "isFilled",
+          "rawGetKnownHC",
+          "rawInsert"
+        ],
+        "enlarge@36": [
+          "newSeq",
+          "len",
+          "swap",
+          "countup",
+          "high",
+          "isFilled",
+          "rawGetKnownHC",
+          "rawInsert"
+        ],
+        "exclImpl@136": [
+          "len",
+          "newSeq",
+          "swap",
+          "genHash",
+          "isFilled",
+          "dec",
+          "rawGetKnownHC",
+          "rawInsert"
+        ],
+        "exclImpl@77": [
+          "rawGet",
+          "high",
+          "dec",
+          "push",
+          "reset",
+          "doWhile",
+          "isEmpty",
+          "move"
+        ],
+        "inclImpl@45": [
+          "initImpl",
+          "default",
+          "rawGet",
+          "mustRehash",
+          "enlarge",
+          "rawGetKnownHC",
+          "rawInsert",
+          "inc"
+        ],
+        "initImpl@18": [
+          "slotsNeeded",
+          "newSeq"
+        ],
+        "maxHash@13": [
+          "high"
+        ],
+        "rawGet@111": [
+          "rawGetImpl"
+        ],
+        "rawInsert@114": [
+          "rawInsertImpl"
+        ],
+        "rawInsert@32": [
+          "rawInsertImpl"
+        ],
+        "rawInsertImpl@26": [
+          "initImpl"
+        ]
       },
       "nim/nim_stdlib/collections_sets.nim": {
-        "`$`@588": [],
-        "`$`@878": [],
-        "`*`@496": [],
-        "`+`@492": [],
-        "`-+-`@504": [],
-        "`-`@500": [],
-        "`<=`@537": [],
-        "`<`@522": [],
-        "`==`@558": [],
-        "`==`@848": [],
-        "`[]`@137": [],
+        "`$`@588": [
+          "dollarImpl"
+        ],
+        "`$`@878": [
+          "dollarImpl"
+        ],
+        "`*`@496": [
+          "intersection"
+        ],
+        "`+`@492": [
+          "union"
+        ],
+        "`-+-`@504": [
+          "symmetricDifference"
+        ],
+        "`-`@500": [
+          "difference"
+        ],
+        "`<=`@537": [
+          "toHashSet",
+          "intersection",
+          "assert",
+          "items",
+          "contains"
+        ],
+        "`<`@522": [
+          "toHashSet",
+          "intersection",
+          "assert"
+        ],
+        "`==`@558": [
+          "toHashSet",
+          "assert"
+        ],
+        "`==`@848": [
+          "toOrderedSet",
+          "assert",
+          "isFilled",
+          "inc"
+        ],
+        "`[]`@137": [
+          "default",
+          "rawGet",
+          "compiles",
+          "newException"
+        ],
         "card@187": [],
         "card@841": [],
-        "clear@370": [],
-        "clear@807": [],
-        "contains@152": [],
-        "contains@698": [],
-        "containsOrIncl@275": [],
-        "containsOrIncl@752": [],
-        "difference@444": [],
-        "disjoint@509": [],
-        "excl@295": [],
-        "excl@312": [],
-        "excl@771": [],
-        "forAllOrderedPairs@627": [],
-        "hash@582": [],
+        "clear@370": [
+          "toHashSet",
+          "assert",
+          "len",
+          "push",
+          "reset"
+        ],
+        "clear@807": [
+          "toOrderedSet",
+          "assert",
+          "len",
+          "push",
+          "reset"
+        ],
+        "contains@152": [
+          "assert",
+          "contains",
+          "incl",
+          "default",
+          "rawGet"
+        ],
+        "contains@698": [
+          "assert",
+          "contains",
+          "incl",
+          "default",
+          "rawGet"
+        ],
+        "containsOrIncl@275": [
+          "assert",
+          "containsOrIncl",
+          "containsOrInclImpl"
+        ],
+        "containsOrIncl@752": [
+          "assert",
+          "containsOrIncl",
+          "containsOrInclImpl"
+        ],
+        "difference@444": [
+          "toHashSet",
+          "assert",
+          "contains",
+          "incl"
+        ],
+        "disjoint@509": [
+          "toHashSet",
+          "assert"
+        ],
+        "excl@295": [
+          "toHashSet",
+          "excl",
+          "assert",
+          "exclImpl"
+        ],
+        "excl@312": [
+          "toHashSet",
+          "excl",
+          "assert",
+          "len",
+          "exclImpl"
+        ],
+        "excl@771": [
+          "toOrderedSet",
+          "excl",
+          "assert",
+          "exclImpl"
+        ],
+        "forAllOrderedPairs@627": [
+          "isFilled",
+          "inc"
+        ],
+        "hash@582": [
+          "high"
+        ],
         "hash@872": [],
-        "incl@194": [],
-        "incl@211": [],
-        "incl@719": [],
-        "incl@736": [],
-        "init@639": [],
-        "init@98": [],
-        "initHashSet@117": [],
-        "initOrderedSet@658": [],
+        "incl@194": [
+          "incl",
+          "assert",
+          "inclImpl"
+        ],
+        "incl@211": [
+          "toHashSet",
+          "incl",
+          "assert"
+        ],
+        "incl@719": [
+          "incl",
+          "assert",
+          "inclImpl"
+        ],
+        "incl@736": [
+          "toHashSet",
+          "toOrderedSet",
+          "incl",
+          "assert",
+          "items"
+        ],
+        "init@639": [
+          "initImpl"
+        ],
+        "init@98": [
+          "initImpl"
+        ],
+        "initHashSet@117": [
+          "incl",
+          "assert",
+          "len",
+          "default",
+          "init"
+        ],
+        "initOrderedSet@658": [
+          "incl",
+          "assert",
+          "len",
+          "init"
+        ],
         "initSet@604": [],
-        "intersection@413": [],
+        "intersection@413": [
+          "toHashSet",
+          "assert",
+          "max",
+          "min",
+          "incl"
+        ],
         "isValid@610": [],
-        "items@249": [],
-        "items@894": [],
-        "len@173": [],
-        "len@827": [],
-        "map@568": [],
-        "missingOrExcl@331": [],
-        "missingOrExcl@787": [],
-        "pairs@918": [],
-        "pop@351": [],
-        "savePreferences@616": [],
-        "symmetricDifference@468": [],
-        "toHashSet@229": [],
-        "toOrderedSet@678": [],
+        "items@249": [
+          "lent",
+          "high",
+          "isFilled",
+          "assert",
+          "len"
+        ],
+        "items@894": [
+          "lent",
+          "assert",
+          "len"
+        ],
+        "len@173": [
+          "assert",
+          "toHashSet"
+        ],
+        "len@827": [
+          "assert",
+          "toHashSet"
+        ],
+        "map@568": [
+          "toHashSet",
+          "map",
+          "assert",
+          "items",
+          "incl",
+          "op"
+        ],
+        "missingOrExcl@331": [
+          "toHashSet",
+          "assert",
+          "missingOrExcl",
+          "exclImpl"
+        ],
+        "missingOrExcl@787": [
+          "toOrderedSet",
+          "assert",
+          "missingOrExcl",
+          "exclImpl"
+        ],
+        "pairs@918": [
+          "toOrderedSet",
+          "add",
+          "assert",
+          "len"
+        ],
+        "pop@351": [
+          "toHashSet",
+          "doAssertRaises",
+          "echo",
+          "high",
+          "isFilled",
+          "excl",
+          "newException"
+        ],
+        "savePreferences@616": [
+          "assert"
+        ],
+        "symmetricDifference@468": [
+          "toHashSet",
+          "assert",
+          "containsOrIncl",
+          "excl"
+        ],
+        "toHashSet@229": [
+          "assert",
+          "len",
+          "items",
+          "incl"
+        ],
+        "toOrderedSet@678": [
+          "assert",
+          "len",
+          "items",
+          "incl"
+        ],
         "toSet@607": [],
-        "union@391": []
+        "union@391": [
+          "toHashSet",
+          "assert",
+          "incl"
+        ]
       },
       "nim/nim_stdlib/collections_sharedlist.nim": {
-        "add@70": [],
-        "clear@91": [],
-        "deinitSharedList@101": [],
-        "init@86": [],
-        "items@62": [],
-        "iterAndMutate@39": [],
-        "withLock@34": []
+        "add@70": [
+          "withLock",
+          "allocShared0",
+          "inc"
+        ],
+        "clear@91": [
+          "withLock",
+          "deallocShared"
+        ],
+        "deinitSharedList@101": [
+          "clear",
+          "deinitLock"
+        ],
+        "init@86": [
+          "initLock"
+        ],
+        "items@62": [
+          "withLock"
+        ],
+        "iterAndMutate@39": [
+          "withLock",
+          "release",
+          "action",
+          "acquire",
+          "dec",
+          "inc"
+        ],
+        "withLock@34": [
+          "acquire",
+          "release"
+        ]
       },
       "nim/nim_stdlib/collections_sharedtables.nim": {
-        "`[]=`@221": [],
-        "add@226": [],
-        "deinitSharedTable@253": [],
-        "del@232": [],
-        "enlarge@42": [],
-        "hasKeyOrPut@164": [],
-        "init@242": [],
-        "len@237": [],
+        "`[]=`@221": [
+          "withLock",
+          "putImpl"
+        ],
+        "add@226": [
+          "withLock",
+          "addImpl"
+        ],
+        "deinitSharedTable@253": [
+          "deallocShared",
+          "deinitLock"
+        ],
+        "del@232": [
+          "withLock",
+          "delImpl"
+        ],
+        "enlarge@42": [
+          "allocShared0",
+          "swap",
+          "isFilled",
+          "maxHash",
+          "nextTry",
+          "rawInsert",
+          "deallocShared"
+        ],
+        "hasKeyOrPut@164": [
+          "withLock",
+          "hasKeyOrPutImpl"
+        ],
+        "init@242": [
+          "slotsNeeded",
+          "allocShared0",
+          "initLock"
+        ],
+        "len@237": [
+          "withLock"
+        ],
         "maxHash@30": [],
-        "mget@139": [],
-        "mgetOrPut@156": [],
-        "st_maybeRehashPutImpl@34": [],
-        "tabCellEmpty@170": [],
+        "mget@139": [
+          "acquire",
+          "Hash",
+          "rawGet",
+          "release",
+          "compiles",
+          "newException"
+        ],
+        "mgetOrPut@156": [
+          "withLock",
+          "mgetOrPutImpl"
+        ],
+        "st_maybeRehashPutImpl@34": [
+          "mustRehash",
+          "enlarge",
+          "rawGetKnownHC",
+          "rawInsert",
+          "inc"
+        ],
+        "tabCellEmpty@170": [
+          "isEmpty"
+        ],
         "tabCellHash@171": [],
         "tabMakeEmpty@169": [],
-        "withKey@173": [],
-        "withLock@58": [],
-        "withValue@63": [],
-        "withValue@97": []
+        "withKey@173": [
+          "withLock",
+          "rawGet",
+          "mapper",
+          "delImplIdx",
+          "st_maybeRehashPutImpl"
+        ],
+        "withLock@58": [
+          "acquire",
+          "release"
+        ],
+        "withValue@63": [
+          "init",
+          "withValue",
+          "assert",
+          "acquire",
+          "rawGet",
+          "release"
+        ],
+        "withValue@97": [
+          "init",
+          "withValue",
+          "doAssert",
+          "assert",
+          "mget",
+          "acquire",
+          "rawGet",
+          "release"
+        ]
       },
       "nim/nim_stdlib/collections_tableimpl.nim": {
-        "addImpl@43": [],
-        "checkIfInitialized@39": [],
-        "clearImpl@180": [],
+        "addImpl@43": [
+          "checkIfInitialized",
+          "mustRehash",
+          "enlarge",
+          "rawGetDeep",
+          "rawInsert",
+          "inc"
+        ],
+        "checkIfInitialized@39": [
+          "initImpl"
+        ],
+        "clearImpl@180": [
+          "compiles",
+          "resetImpl"
+        ],
         "ctAnd@189": [],
-        "delImpl@166": [],
-        "delImplIdx@144": [],
-        "delImplNoHCode@171": [],
-        "dollarImpl@224": [],
-        "equalsImpl@236": [],
-        "getOrDefaultImpl@212": [],
-        "getOrDefaultImpl@218": [],
-        "hasKeyOrPutImpl@90": [],
-        "initImpl@195": [],
-        "insertImpl@206": [],
-        "maybeRehashPutImpl@51": [],
-        "mgetOrPutImpl@67": [],
-        "putImpl@60": [],
-        "rawGetDeep@32": [],
-        "rawGetDeepImpl@20": [],
-        "rawInsert@35": [],
+        "delImpl@166": [
+          "rawGet",
+          "delImplIdx"
+        ],
+        "delImplIdx@144": [
+          "maxHash",
+          "dec",
+          "makeEmpty",
+          "resetImpl",
+          "cellEmpty",
+          "cellHash",
+          "defined",
+          "move"
+        ],
+        "delImplNoHCode@171": [
+          "hash",
+          "maxHash",
+          "cellEmpty",
+          "delImplIdx",
+          "nextTry"
+        ],
+        "dollarImpl@224": [
+          "pairs",
+          "add",
+          "addQuoted"
+        ],
+        "equalsImpl@236": [
+          "hasKey",
+          "getOrDefault"
+        ],
+        "getOrDefaultImpl@212": [
+          "rawGet"
+        ],
+        "getOrDefaultImpl@218": [
+          "rawGet"
+        ],
+        "hasKeyOrPutImpl@90": [
+          "checkIfInitialized",
+          "default",
+          "rawGet",
+          "maybeRehashPutImpl"
+        ],
+        "initImpl@195": [
+          "slotsNeeded",
+          "ctAnd",
+          "declared",
+          "init",
+          "newSeq",
+          "compiles"
+        ],
+        "insertImpl@206": [
+          "initImpl",
+          "mustRehash",
+          "enlarge",
+          "ctRawInsert",
+          "inc"
+        ],
+        "maybeRehashPutImpl@51": [
+          "checkIfInitialized",
+          "mustRehash",
+          "enlarge",
+          "rawGetKnownHC",
+          "rawInsert",
+          "inc"
+        ],
+        "mgetOrPutImpl@67": [
+          "checkIfInitialized",
+          "default",
+          "rawGet",
+          "declared",
+          "maybeRehashPutImpl"
+        ],
+        "putImpl@60": [
+          "checkIfInitialized",
+          "default",
+          "rawGet",
+          "maybeRehashPutImpl"
+        ],
+        "rawGetDeep@32": [
+          "rawGetDeepImpl"
+        ],
+        "rawGetDeepImpl@20": [
+          "genHashImpl",
+          "maxHash",
+          "isFilled",
+          "nextTry"
+        ],
+        "rawInsert@35": [
+          "sink",
+          "rawInsertImpl"
+        ],
         "rawInsertImpl@27": [],
-        "resetImpl@99": []
+        "resetImpl@99": [
+          "push",
+          "supportsCopyMem",
+          "reset"
+        ]
       },
       "nim/nim_stdlib/colors.nim": {
-        "`$`@448": [],
-        "`+`@51": [],
-        "`-`@65": [],
+        "`$`@448": [
+          "toHex",
+          "int"
+        ],
+        "`+`@51": [
+          "Color",
+          "assert",
+          "colorOp"
+        ],
+        "`-`@65": [
+          "Color",
+          "assert",
+          "colorOp"
+        ],
         "`==`@18": [],
         "`><`@135": [],
-        "colorNameCmp@455": [],
-        "colorOp@38": [],
+        "colorNameCmp@455": [
+          "cmpIgnoreCase"
+        ],
+        "colorOp@38": [
+          "extract",
+          "rawRGB",
+          "op"
+        ],
         "extract@30": [],
-        "extractRGB@79": [],
-        "intensity@99": [],
-        "isColor@480": [],
-        "mix@118": [],
+        "extractRGB@79": [
+          "Color",
+          "echo",
+          "default"
+        ],
+        "intensity@99": [
+          "Color",
+          "assert",
+          "intensity",
+          "toInt",
+          "toFloat",
+          "rawRGB"
+        ],
+        "isColor@480": [
+          "assert",
+          "binarySearch"
+        ],
+        "mix@118": [
+          "Color",
+          "assert",
+          "extract",
+          "rawRGB",
+          "fn"
+        ],
         "myMix@130": [],
-        "parseColor@458": [],
-        "rawRGB@35": [],
-        "rgb@501": [],
+        "parseColor@458": [
+          "assert",
+          "Color",
+          "doAssertRaises",
+          "parseHexInt",
+          "binarySearch",
+          "newException"
+        ],
+        "rawRGB@35": [
+          "Color"
+        ],
+        "rgb@501": [
+          "assert",
+          "Color",
+          "rawRGB"
+        ],
         "satMinus@47": [],
         "satPlus@43": []
       },
       "nim/nim_stdlib/complex.nim": {
-        "`$`@410": [],
+        "`$`@410": [
+          "complex"
+        ],
         "`*=`@163": [],
         "`*`@128": [],
         "`*`@132": [],
@@ -135434,65 +138049,225 @@
         "`-`@124": [],
         "`/=`@169": [],
         "`/`@141": [],
-        "`/`@145": [],
-        "`/`@149": [],
+        "`/`@145": [
+          "inv"
+        ],
+        "`/`@149": [
+          "conjugate",
+          "abs2"
+        ],
         "`==`@96": [],
         "abs2@73": [],
-        "abs@68": [],
+        "abs@68": [
+          "hypot"
+        ],
         "almostEqual@391": [],
-        "arccos@281": [],
-        "arccosh@329": [],
-        "arccot@297": [],
-        "arccoth@345": [],
-        "arccsc@313": [],
-        "arccsch@361": [],
-        "arcsec@305": [],
-        "arcsech@353": [],
-        "arcsin@271": [],
-        "arcsinh@321": [],
-        "arctan@289": [],
-        "arctanh@337": [],
-        "complex32@51": [],
-        "complex64@55": [],
+        "arccos@281": [
+          "im",
+          "ln",
+          "sqrt",
+          "T"
+        ],
+        "arccosh@329": [
+          "ln",
+          "sqrt",
+          "T"
+        ],
+        "arccot@297": [
+          "T",
+          "im",
+          "ln"
+        ],
+        "arccoth@345": [
+          "T",
+          "ln"
+        ],
+        "arccsc@313": [
+          "im",
+          "ln",
+          "sqrt",
+          "T"
+        ],
+        "arccsch@361": [
+          "ln",
+          "T",
+          "sqrt"
+        ],
+        "arcsec@305": [
+          "im",
+          "ln",
+          "sqrt",
+          "T"
+        ],
+        "arcsech@353": [
+          "ln",
+          "sqrt",
+          "T"
+        ],
+        "arcsin@271": [
+          "im",
+          "ln",
+          "sqrt",
+          "T"
+        ],
+        "arcsinh@321": [
+          "ln",
+          "sqrt"
+        ],
+        "arctan@289": [
+          "T",
+          "im",
+          "ln"
+        ],
+        "arctanh@337": [
+          "T",
+          "ln"
+        ],
+        "complex32@51": [
+          "Complex32"
+        ],
+        "complex64@55": [
+          "Complex64"
+        ],
         "complex@47": [],
         "conjugate@88": [],
-        "cos@275": [],
-        "cosh@325": [],
-        "cot@293": [],
-        "coth@341": [],
-        "csc@309": [],
-        "csch@357": [],
-        "exp@198": [],
-        "formatValue@439": [],
-        "formatValueAsComplexNumber@425": [],
-        "formatValueAsTuple@417": [],
-        "im@59": [],
-        "im@61": [],
-        "im@63": [],
-        "im@65": [],
-        "inv@92": [],
-        "ln@205": [],
-        "log10@211": [],
-        "log2@218": [],
-        "phase@365": [],
-        "polar@371": [],
-        "pow@225": [],
+        "cos@275": [
+          "cosh",
+          "sin",
+          "sinh"
+        ],
+        "cosh@325": [
+          "T",
+          "exp"
+        ],
+        "cot@293": [
+          "cos",
+          "sin"
+        ],
+        "coth@341": [
+          "cosh",
+          "sinh"
+        ],
+        "csc@309": [
+          "T",
+          "sin"
+        ],
+        "csch@357": [
+          "T",
+          "exp"
+        ],
+        "exp@198": [
+          "cos",
+          "sin"
+        ],
+        "formatValue@439": [
+          "formatValueAsComplexNumber",
+          "formatValueAsTuple"
+        ],
+        "formatValueAsComplexNumber@425": [
+          "contains",
+          "replace",
+          "add",
+          "formatValue"
+        ],
+        "formatValueAsTuple@417": [
+          "add",
+          "formatValue"
+        ],
+        "im@59": [
+          "complex32"
+        ],
+        "im@61": [
+          "complex64"
+        ],
+        "im@63": [
+          "complex32"
+        ],
+        "im@65": [
+          "complex64"
+        ],
+        "inv@92": [
+          "conjugate",
+          "abs2"
+        ],
+        "ln@205": [
+          "abs",
+          "arctan2"
+        ],
+        "log10@211": [
+          "ln"
+        ],
+        "log2@218": [
+          "ln"
+        ],
+        "phase@365": [
+          "arctan2"
+        ],
+        "polar@371": [
+          "abs",
+          "phase"
+        ],
+        "pow@225": [
+          "T",
+          "sqrt",
+          "abs",
+          "arctan2",
+          "cos",
+          "sin",
+          "exp",
+          "ln"
+        ],
         "pow@263": [],
-        "rect@381": [],
-        "sec@301": [],
-        "sech@349": [],
-        "sgn@79": [],
-        "sin@267": [],
-        "sinh@317": [],
-        "sqrt@174": [],
-        "tan@285": [],
-        "tanh@333": []
+        "rect@381": [
+          "complex",
+          "cos",
+          "sin"
+        ],
+        "sec@301": [
+          "T",
+          "cos"
+        ],
+        "sech@349": [
+          "T",
+          "exp"
+        ],
+        "sgn@79": [
+          "abs"
+        ],
+        "sin@267": [
+          "cosh",
+          "cos",
+          "sinh"
+        ],
+        "sinh@317": [
+          "T",
+          "exp"
+        ],
+        "sqrt@174": [
+          "abs"
+        ],
+        "tan@285": [
+          "sin",
+          "cos"
+        ],
+        "tanh@333": [
+          "sinh",
+          "cosh"
+        ]
       },
       "nim/nim_stdlib/concurrency_atomics.nim": {
-        "`+=`@446": [],
-        "`-=`@450": [],
-        "atomicDec@442": [],
-        "atomicInc@438": [],
+        "`+=`@446": [
+          "fetchAdd"
+        ],
+        "`-=`@450": [
+          "fetchSub"
+        ],
+        "atomicDec@442": [
+          "fetchSub"
+        ],
+        "atomicInc@438": [
+          "fetchAdd"
+        ],
         "atomic_compare_exchange_strong_explicit@340": [],
         "atomic_compare_exchange_weak_explicit@341": [],
         "atomic_exchange_explicit@339": [],
@@ -135504,45 +138279,109 @@
         "atomic_load_explicit@337": [],
         "atomic_store_explicit@338": [],
         "clear@157": [],
-        "clear@247": [],
+        "clear@247": [
+          "interlockedAnd"
+        ],
         "clear@354": [],
         "compareExchange@114": [],
         "compareExchange@119": [],
-        "compareExchange@257": [],
-        "compareExchange@367": [],
-        "compareExchange@394": [],
-        "compareExchange@420": [],
-        "compareExchange@432": [],
+        "compareExchange@257": [
+          "nonAtomicType",
+          "interlockedCompareExchange"
+        ],
+        "compareExchange@367": [
+          "atomic_compare_exchange_strong_explicit",
+          "nonAtomicType"
+        ],
+        "compareExchange@394": [
+          "compareExchangeFailureOrder"
+        ],
+        "compareExchange@420": [
+          "withLock",
+          "swap"
+        ],
+        "compareExchange@432": [
+          "compareExchangeFailureOrder"
+        ],
         "compareExchangeFailureOrder@385": [],
         "compareExchangeWeak@123": [],
         "compareExchangeWeak@126": [],
-        "compareExchangeWeak@264": [],
-        "compareExchangeWeak@370": [],
-        "compareExchangeWeak@397": [],
-        "compareExchangeWeak@429": [],
-        "compareExchangeWeak@435": [],
+        "compareExchangeWeak@264": [
+          "compareExchange"
+        ],
+        "compareExchangeWeak@370": [
+          "atomic_compare_exchange_weak_explicit",
+          "nonAtomicType"
+        ],
+        "compareExchangeWeak@397": [
+          "compareExchangeFailureOrder"
+        ],
+        "compareExchangeWeak@429": [
+          "compareExchange"
+        ],
+        "compareExchangeWeak@435": [
+          "compareExchangeFailureOrder"
+        ],
         "exchange@110": [],
-        "exchange@255": [],
-        "exchange@365": [],
-        "exchange@415": [],
+        "exchange@255": [
+          "interlockedExchange",
+          "nonAtomicType"
+        ],
+        "exchange@365": [
+          "atomic_exchange_explicit",
+          "nonAtomicType"
+        ],
+        "exchange@415": [
+          "withLock"
+        ],
         "fence@160": [],
         "fence@240": [],
         "fence@356": [],
         "fetchAdd@132": [],
-        "fetchAdd@267": [],
-        "fetchAdd@374": [],
+        "fetchAdd@267": [
+          "load",
+          "compareExchangeWeak"
+        ],
+        "fetchAdd@374": [
+          "atomic_fetch_add_explicit",
+          "nonAtomicType"
+        ],
         "fetchAnd@140": [],
-        "fetchAnd@279": [],
-        "fetchAnd@378": [],
+        "fetchAnd@279": [
+          "interlockedAnd",
+          "nonAtomicType"
+        ],
+        "fetchAnd@378": [
+          "atomic_fetch_and_explicit",
+          "nonAtomicType"
+        ],
         "fetchOr@144": [],
-        "fetchOr@281": [],
-        "fetchOr@380": [],
+        "fetchOr@281": [
+          "interlockedOr",
+          "nonAtomicType"
+        ],
+        "fetchOr@380": [
+          "atomic_fetch_or_explicit",
+          "nonAtomicType"
+        ],
         "fetchSub@136": [],
-        "fetchSub@273": [],
-        "fetchSub@376": [],
+        "fetchSub@273": [
+          "load",
+          "compareExchangeWeak"
+        ],
+        "fetchSub@376": [
+          "atomic_fetch_sub_explicit",
+          "nonAtomicType"
+        ],
         "fetchXor@148": [],
-        "fetchXor@283": [],
-        "fetchXor@382": [],
+        "fetchXor@283": [
+          "interlockedXor",
+          "nonAtomicType"
+        ],
+        "fetchXor@382": [
+          "atomic_fetch_xor_explicit",
+          "nonAtomicType"
+        ],
         "interlockedAnd@225": [],
         "interlockedAnd@226": [],
         "interlockedAnd@227": [],
@@ -135564,9 +138403,16 @@
         "interlockedXor@237": [],
         "interlockedXor@238": [],
         "load@103": [],
-        "load@250": [],
-        "load@361": [],
-        "load@407": [],
+        "load@250": [
+          "interlockedOr",
+          "nonAtomicType"
+        ],
+        "load@361": [
+          "nonAtomicType"
+        ],
+        "load@407": [
+          "withLock"
+        ],
         "maybeWrapStd@289": [],
         "maybeWrapStd@293": [],
         "nonAtomicType@182": [],
@@ -135574,19 +138420,47 @@
         "signalFence@241": [],
         "signalFence@357": [],
         "store@106": [],
-        "store@252": [],
-        "store@363": [],
-        "store@411": [],
+        "store@252": [
+          "interlockedExchange",
+          "nonAtomicType"
+        ],
+        "store@363": [
+          "atomic_store_explicit",
+          "nonAtomicType"
+        ],
+        "store@411": [
+          "withLock"
+        ],
         "testAndSet@154": [],
-        "testAndSet@245": [],
+        "testAndSet@245": [
+          "interlockedOr"
+        ],
         "testAndSet@353": [],
-        "withLock@400": []
+        "withLock@400": [
+          "testAndSet",
+          "clear"
+        ]
       },
       "nim/nim_stdlib/concurrency_cpuinfo.nim": {
         "affinitySpaceTotal@63": [],
-        "countProcessors@110": [],
-        "countProcessorsImpl@20": [],
-        "countProcessorsImpl@74": [],
+        "countProcessors@110": [
+          "countProcessorsImpl"
+        ],
+        "countProcessorsImpl@20": [
+          "defined",
+          "cpus",
+          "to"
+        ],
+        "countProcessorsImpl@74": [
+          "defined",
+          "getSystemInfo",
+          "int",
+          "sysctlbyname",
+          "sysctl",
+          "mpctl",
+          "sysconf",
+          "affinitySpaceTotal"
+        ],
         "getSystemInfo@71": [],
         "sysctl@55": [],
         "sysctlbyname@49": []

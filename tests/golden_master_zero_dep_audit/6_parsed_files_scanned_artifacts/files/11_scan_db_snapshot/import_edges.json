@@ -3147,18 +3147,77 @@
       ]
     },
     "nim/nim_stdlib": {
+      "nim/nim_stdlib/algorithm.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_sequtils.nim"
+      ],
       "nim/nim_stdlib/async.nim": [
         "import:nim/nim_stdlib/asyncfutures.nim",
         "import:nim/nim_stdlib/asyncmacro.nim"
       ],
+      "nim/nim_stdlib/asyncfutures.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim"
+      ],
       "nim/nim_stdlib/asynchttpserver.nim": [
+        "fcall:nim/nim_stdlib/asyncfutures.nim",
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_deques.nim",
         "import:nim/nim_stdlib/asyncnet.nim"
       ],
       "nim/nim_stdlib/asyncmacro.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
         "import:nim/nim_stdlib/asyncfutures.nim"
+      ],
+      "nim/nim_stdlib/asyncnet.nim": [
+        "fcall:nim/nim_stdlib/collections_sequtils.nim"
       ],
       "nim/nim_stdlib/asyncstreams.nim": [
         "import:nim/nim_stdlib/asyncfutures.nim"
+      ],
+      "nim/nim_stdlib/base64.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/complex.nim"
+      ],
+      "nim/nim_stdlib/cgi.nim": [
+        "fcall:nim/nim_stdlib/asyncfile.nim",
+        "fcall:nim/nim_stdlib/collections_critbits.nim"
+      ],
+      "nim/nim_stdlib/collections_critbits.nim": [
+        "fcall:nim/nim_stdlib/collections_sequtils.nim"
+      ],
+      "nim/nim_stdlib/collections_deques.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_sequtils.nim"
+      ],
+      "nim/nim_stdlib/collections_lists.nim": [
+        "fcall:nim/nim_stdlib/collections_sequtils.nim"
+      ],
+      "nim/nim_stdlib/collections_sequtils.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_deques.nim"
+      ],
+      "nim/nim_stdlib/collections_setimpl.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_deques.nim",
+        "fcall:nim/nim_stdlib/collections_hashcommon.nim"
+      ],
+      "nim/nim_stdlib/collections_sets.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_hashcommon.nim",
+        "fcall:nim/nim_stdlib/collections_sequtils.nim",
+        "fcall:nim/nim_stdlib/collections_setimpl.nim"
+      ],
+      "nim/nim_stdlib/collections_sharedlist.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim"
+      ],
+      "nim/nim_stdlib/collections_sharedtables.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_hashcommon.nim",
+        "fcall:nim/nim_stdlib/collections_tableimpl.nim"
+      ],
+      "nim/nim_stdlib/collections_tableimpl.nim": [
+        "fcall:nim/nim_stdlib/collections_critbits.nim",
+        "fcall:nim/nim_stdlib/collections_hashcommon.nim"
       ],
       "nim/nim_stdlib/colors.nim": [
         "import:nim/nim_stdlib/algorithm.nim"

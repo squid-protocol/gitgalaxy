@@ -44,6 +44,10 @@ QUIRK_SIMPLIFICATIONS: dict[str, dict[str, str]] = {
         "simplification": "Replace Cobol.move on zoned items with typed Java field/DTO assignment.",
         "guard": "Verify no spaces/letters are moved into numeric receivers.",
     },
+    "RT-CBL-MOVE-NONDIGIT-TO-BINARY": {
+        "simplification": "Replace Cobol.move of a zoned sender into a binary item with a typed long assignment.",
+        "guard": "Verify no spaces/letters are moved from a zoned sender into a binary receiver.",
+    },
     "RT-NUM-ZONED-OVERPUNCH": {
         "simplification": "Use standard signed decimal parsing instead of EBCDIC/ASCII overpunch ({A-I/}J-R) decoding.",
         "guard": "Assert external inputs use standard +/- or unsigned digits.",
@@ -105,7 +109,12 @@ _CALL_PATTERNS: list[dict[str, Any]] = [
     {
         "category": "move",
         "pattern": re.compile(r"\bCobol\.move\s*\("),
-        "governing_rules": ("RT-CBL-MOVE-NONDIGIT", "RT-NUM-TRUNC-BINARY", "RT-NUM-ZONED-OVERPUNCH"),
+        "governing_rules": (
+            "RT-CBL-MOVE-NONDIGIT",
+            "RT-CBL-MOVE-NONDIGIT-TO-BINARY",
+            "RT-NUM-TRUNC-BINARY",
+            "RT-NUM-ZONED-OVERPUNCH",
+        ),
         "replacement": "Plain Java typed field/DTO assignment (String, long, or BigDecimal).",
         "test_to_keep": "Assert moved values are well-typed (no spaces/letters into numeric receivers, no overpunch/truncation).",
     },
@@ -192,6 +201,7 @@ def applicable_rules(site: dict[str, Any], kinds: dict[str, str]) -> tuple[list[
             "RT-NUM-ZONED-OVERPUNCH": zoned_src or dst in ("zoned", "unknown"),
             "RT-NUM-TRUNC-BINARY": dst in _NUMERIC or dst == "unknown",
             "RT-CBL-MOVE-NONDIGIT": zoned_src,
+            "RT-CBL-MOVE-NONDIGIT-TO-BINARY": zoned_src and (dst == "binary" or dst == "unknown"),
         }
         why = f"MOVE {src} -> {dst}"
     elif cat in ("compare", "numeric_store_or_arith"):

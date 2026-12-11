@@ -704,15 +704,26 @@ _FIELD_DECL = re.compile(r"^    private final Field (f\d+_\w+) = .*\n", re.M)
 _FIELD_REF = re.compile(r"\bf\d+_\w+\b")
 
 
-def drop_unused_fields(java: str) -> str:
+_ANY_FIELD_DECL = re.compile(r"^    private final Field (\w+) = .*\n", re.M)
+_WORD = re.compile(r"\b[A-Za-z_]\w*\b")
+
+
+def drop_unused_fields(java: str, names: set[str] | None = None) -> str:
     """Drop the Field of every item nothing in the class names (most are a copybook's or a map's items the program
     never touches). A Field is a view of its storage, built with no side effect, so the storage keeps every byte --
     its image, its length, every group move and record I/O -- and only the dead view goes. Repeated until nothing
-    changes, so a Field named only by another dropped Field's declaration goes too."""
+    changes, so a Field named only by another dropped Field's declaration goes too.
+    `names` (#10822): the structured style's item identifiers (camelCase, gen.ids), which the f<n>_ pattern misses;
+    a word used anywhere else in the class, a comment's included, keeps its Field."""
+    decl, ref = (_FIELD_DECL, _FIELD_REF) if names is None else (_ANY_FIELD_DECL, _WORD)
     while True:
-        uses = Counter(_FIELD_REF.findall(java))
+        uses = Counter(ref.findall(java))
         out = "".join(
-            ln if (m := _FIELD_DECL.fullmatch(ln)) is None or uses[m.group(1)] > 1 else ""
+            ln
+            if (m := decl.fullmatch(ln)) is None
+            or uses[m.group(1)] > 1
+            or (names is not None and m.group(1) not in names)
+            else ""
             for ln in java.splitlines(keepends=True)
         )
         if out == java:
@@ -856,24 +867,72 @@ def _attempt(*args) -> Result | G.LiftViolation:
         return v
 
 
-def liftable_with_reasons(records: list, excluded: set[str], rc: L.Item) -> tuple[dict[int, str], dict[int, str]]:
+def _view_names(it: L.Item) -> set[str]:
+    """Every name one REDEFINES view answers to: its items' and their 88-level condition names (#10822)."""
+    return {n for x in it.walk() for n in (x.name, *(c.name for c in x.conditions))}
+
+
+def _dead_views(records: list, used: set[str]) -> set[int]:
+    """The REDEFINES views (a redefined item and each item redefining it, below the 01 level) no procedure word names
+    (#10822): `used` holds every word of the procedure division and every OCCURS DEPENDING ON object, so a view absent
+    from it is read and written only through a group holding it (synced, or a lift violation) -- its bytes cannot
+    hold a value the other view does not see."""
+    dead: set[int] = set()
+    by_name = {r.name: r for r in records if not r.redefines}
+    for rec in records:  # 01-level views: a record and each record redefining it
+        if rec.redefines:
+            for view in (rec, by_name.get(rec.redefines)):
+                if view is not None and not (_view_names(view) & used):
+                    dead.add(id(view))
+    for rec in records:
+        for it in rec.walk():
+            if not it.redefines or it.parent is None:
+                continue
+            target = next((x for x in it.parent.children if x.name == it.redefines), None)
+            for view in (it, target):
+                if view is not None and not (_view_names(view) & used):
+                    dead.add(id(view))
+    return dead
+
+
+def used_words(lines: list, records: list) -> set[str]:
+    """Every word of the procedure division (from its header on) and every OCCURS DEPENDING ON object: the names a
+    program can reach an item by (#10822). A superset of its references -- a literal's word counts too -- so a view
+    it leaves out is truly unnamed."""
+    start = next((i for i, ln in enumerate(lines) if "PROCEDURE DIVISION" in ln.text.upper()), len(lines))
+    words = {w for ln in lines[start:] for w in re.findall(r"[A-Z0-9][A-Z0-9-]*", ln.text.upper())}
+    return words | {it.depending.upper() for r in records for it in r.walk() if it.depending}
+
+
+def liftable_with_reasons(
+    records: list, excluded: set[str], rc: L.Item, used: set[str] | None = None
+) -> tuple[dict[int, str], dict[int, str]]:
     """The WORKING-STORAGE / LOCAL-STORAGE items a typed field can hold (#4715): elementary, named, its name its own,
     no OCCURS above or at it, no REDEFINES at, above or overlapping it, not JUSTIFIED -- PIC X/A (a String), an
     unscaled binary integer (a long), or a PACKED / DISPLAY numeric (a BigDecimal).
     An item inside a group qualifies too: any use of the group as a whole is a LiftViolation (gen.field_expr).
-    Returns ``(kinds, reasons)`` both keyed by ``id(item)``; every lifted item carries a safety justification."""
+    Returns ``(kinds, reasons)`` both keyed by ``id(item)``; every lifted item carries a safety justification.
+    `used` (#10822, the program's :func:`used_words`): a REDEFINES (below the 01 level) whose other views no word
+    names stops blocking -- only the one named view of those bytes is typed; any use of a group holding them is
+    synced or a lift violation, as for any lifted item."""
     names = Counter(it.name for r in records for it in r.walk())
+    dead = _dead_views(records, used) if used is not None else set()
     out: dict[int, str] = {}
     reasons: dict[int, str] = {}
     images: dict[int, bytes] = {}
     # Top-level 01-level REDEFINES spans: a shorter 01-level record that REDEFINES `rec` only overlays
     # bytes [0, max_redef_end) of `rec`; items strictly past that span are provably disjoint (#4715).
     top_redef_end: dict[str, int] = {}
+    redefiners: dict[str, list] = {}
     for r in records:
         if r.redefines:
+            redefiners.setdefault(r.redefines, []).append(r)
+            if used is not None and id(r) in dead:
+                continue  # (#10822: an unnamed redefining record does not block its target's items)
             end = r.size * r.occurs
             if end > top_redef_end.get(r.redefines, 0):
                 top_redef_end[r.redefines] = end
+    target_of = {r.name: r for r in records if not r.redefines}
     for rec in records:
         if (
             rec is rc
@@ -882,10 +941,22 @@ def liftable_with_reasons(records: list, excluded: set[str], rc: L.Item) -> tupl
         ):
             continue
         if rec.redefines:
-            continue  # a redefiner record shares storage with its target
-        spans = [(x.offset, x.offset + x.size * x.occurs) for x in rec.walk() if x.redefines]
+            # a redefiner record shares storage with its target: typed only when it is the one named view of those
+            # bytes -- its target and every other record redefining it unnamed (#10822)
+            others = [target_of.get(rec.redefines), *(r for r in redefiners[rec.redefines] if r is not rec)]
+            if used is None or id(rec) in dead or any(o is not None and id(o) not in dead for o in others):
+                continue
+        # each REDEFINES view's bytes, and the view: an item is blocked by a view over its bytes it is not inside,
+        # unless no word names that view (#10822); without `used` every view blocks, the item's own included
+        spans: list[tuple[int, int, int]] = []
+        for x in rec.walk():
+            if not x.redefines:
+                continue
+            target = next((t for t in x.parent.children if t.name == x.redefines), None) if x.parent else None
+            views = (x, target) if used is not None else (x,)
+            spans.extend((v.offset, v.offset + v.size * v.occurs, id(v)) for v in views if v is not None)
         if rec.name in top_redef_end:
-            spans.append((0, top_redef_end[rec.name]))
+            spans.append((0, top_redef_end[rec.name], 0))
         for it in rec.walk():
             if it.children or not it.pic or it.name == "FILLER" or it.justified or names[it.name] > 1:
                 continue
@@ -895,15 +966,22 @@ def liftable_with_reasons(records: list, excluded: set[str], rc: L.Item) -> tupl
             while a is not None:
                 chain.append(a)
                 a = a.parent
-            if any(x.occurs > 1 or x.redefines for x in chain):
+            if any(x.occurs > 1 for x in chain) or (used is None and any(x.redefines for x in chain)):
                 continue
+            mine = {id(x) for x in chain}
+            if any(id(x) in dead for x in chain):
+                continue  # an unnamed view's own items: nothing names them, and its bytes stay the other view's
             lo, hi = it.offset, it.offset + it.size
-            if any(s < hi and lo < e for s, e in spans):  # overlapped by (or overlapping) a REDEFINES
+            if any(
+                s < hi and lo < e and (used is None or (v not in mine and v not in dead)) for s, e, v in spans
+            ):  # overlapped by (or overlapping) a REDEFINES view still named
                 continue
+            aliased = bool(rec.redefines) or rec.name in redefiners or any(s < hi and lo < e for s, e, _v in spans)
+            via = " (its other REDEFINES views unnamed, #10822)" if aliased else ""
             if it.category in ("ALPHANUMERIC", "ALPHABETIC") and it.usage == "DISPLAY":
                 out[id(it)] = "X"
                 reasons[id(it)] = (
-                    f"{rec.section} elementary {it.category} DISPLAY, no REDEFINES/OCCURS/JUSTIFIED overlap -> String"
+                    f"{rec.section} elementary {it.category} DISPLAY, no REDEFINES/OCCURS/JUSTIFIED overlap -> String{via}"
                 )
             elif (
                 it.category == "NUMERIC"
@@ -913,7 +991,7 @@ def liftable_with_reasons(records: list, excluded: set[str], rc: L.Item) -> tupl
             ):  # an unsigned doubleword holds up to 2 ** 64 - 1, past a long (#4684)
                 out[id(it)] = "BIN"
                 reasons[id(it)] = (
-                    f"{rec.section} elementary unscaled {it.usage} fitting signed 64-bit, no overlap -> long"
+                    f"{rec.section} elementary unscaled {it.usage} fitting signed 64-bit, no overlap -> long{via}"
                 )
             elif it.category == "NUMERIC" and it.usage in ("PACKED", "DISPLAY"):
                 image = images.setdefault(id(rec), L.image(rec))
@@ -922,7 +1000,7 @@ def liftable_with_reasons(records: list, excluded: set[str], rc: L.Item) -> tupl
                     sign_note = " SIGN SEPARATE" if it.sign_separate else ""
                     reasons[id(it)] = (
                         f"{rec.section} elementary NUMERIC {it.usage}{sign_note} with valid initial value, "
-                        f"no overlap -> BigDecimal"
+                        f"no overlap -> BigDecimal{via}"
                     )
     return out, reasons
 
@@ -1323,7 +1401,9 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     lift_reasons_by_id: dict[int, str] = {}
     if typed:
         gen.sync_groups = groups
-        gen.lifted, lift_reasons_by_id = liftable_with_reasons(records, excluded | {"GG-SORT-RETURN"}, rc)
+        gen.lifted, lift_reasons_by_id = liftable_with_reasons(
+            records, excluded | {"GG-SORT-RETURN"}, rc, used_words(lines, records)
+        )
     gen.alphabets, gen.program_collating = alphabets(lines)
     _pcs_figuratives(records, gen)
     gen.copy_dirs = [program.parent, *copy_dirs, C.COPY]
@@ -2017,6 +2097,8 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     if gen.sqlca_bytes and comp5_idle and not gen.zos_comp5:  # (the first pass of the default switch, #7646)
         raise SqlcaBytesRead(program.name)
     java = drop_unused_fields(java)
+    if structured and typed:  # #10822: the Java-like profile's camelCase Fields too (P0 / P1 unchanged)
+        java = drop_unused_fields(java, set(gen.ids.values()))
     page = engine.page(program) if engine is not None else None  # #4462: the card read in the declared code page
     tmode = trunc_mode(program, options, page)
     pfd = numproc_pfd(program, options, page)

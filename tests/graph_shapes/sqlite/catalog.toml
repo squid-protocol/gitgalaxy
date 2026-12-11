@@ -1,0 +1,195 @@
+# Graph shapes for SQLite (#10127). Our own fixtures; `expect` is what the sqlite3 shell does,
+# `observed` what the engine draws today. SQLite has no stored routines, so there are no call shapes to draw.
+# Run: python tests/tools/graph_shapes.py sqlite
+
+[[case]]
+id = "IMP-SQLITE-001"
+kind = "import"
+title = ".read of a script"
+shape = "import:dot-read"
+status = "supported"
+expect = ['a.sql -> b.sql']
+[case.files]
+"a.sql" = '''
+PRAGMA foreign_keys = ON;
+.read b.sql
+'''
+"b.sql" = '''
+PRAGMA foreign_keys = ON;
+CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT);
+'''
+
+[[case]]
+id = "IMP-SQLITE-002"
+kind = "import"
+title = ".read of a script in a subdirectory"
+shape = "import:dot-read"
+status = "supported"
+expect = ['a.sql -> sub/b.sql']
+[case.files]
+"a.sql" = '''
+PRAGMA foreign_keys = ON;
+.read sub/b.sql
+'''
+"sub/b.sql" = '''
+PRAGMA foreign_keys = ON;
+CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT);
+'''
+
+[[case]]
+id = "IMP-SQLITE-003"
+kind = "import"
+title = ".read of a quoted name"
+shape = "import:dot-read"
+status = "supported"
+expect = ['a.sql -> b.sql']
+[case.files]
+"a.sql" = '''
+PRAGMA foreign_keys = ON;
+.read "b.sql"
+'''
+"b.sql" = '''
+PRAGMA foreign_keys = ON;
+CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT);
+'''
+
+[[case]]
+id = "IMP-SQLITE-004"
+kind = "import"
+title = ".load of an extension built from a source file in the repository"
+shape = "import:dot-load"
+status = "supported"
+expect = ['a.sql -> ext.c']
+[case.files]
+"a.sql" = '''
+PRAGMA foreign_keys = ON;
+.load ./ext
+'''
+"ext.c" = '''
+int sqlite3_ext_init(void) { return 0; }
+'''
+
+[[case]]
+id = "IMP-SQLITE-005"
+kind = "import"
+title = "load_extension() of an extension built from a source file in the repository"
+shape = "import:load-extension"
+status = "supported"
+expect = ['a.sql -> ext.c']
+[case.files]
+"a.sql" = '''
+PRAGMA foreign_keys = ON;
+SELECT load_extension('./ext');
+'''
+"ext.c" = '''
+int sqlite3_ext_init(void) { return 0; }
+'''
+
+[[case]]
+id = "IMP-SQLITE-006"
+kind = "import"
+title = "ATTACH of a database file is not a link to the script of the same stem"
+shape = "import:attach+database"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+PRAGMA foreign_keys = ON;
+ATTACH DATABASE 'other.db' AS o;
+'''
+"other.sql" = '''
+PRAGMA foreign_keys = ON;
+CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT);
+'''
+
+[[case]]
+id = "IMP-SQLITE-007"
+kind = "import"
+title = ".import of a data file"
+shape = "import:dot-import"
+status = "out-of-contract"
+why = "the file is data loaded into a table, not code the script includes"
+observed = []
+expect = ['a.sql -> data.csv']
+[case.files]
+"a.sql" = '''
+PRAGMA foreign_keys = ON;
+.import --csv data.csv t
+'''
+"data.csv" = '''
+id,name
+1,a
+'''
+
+[[case]]
+id = "IMP-SQLITE-008"
+kind = "import"
+title = ".read written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+PRAGMA foreign_keys = ON;
+-- .read b.sql
+SELECT 1;
+'''
+"b.sql" = '''
+PRAGMA foreign_keys = ON;
+CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT);
+'''
+
+[[case]]
+id = "IMP-SQLITE-009"
+kind = "import"
+title = ".read written in a block comment at the left margin"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+PRAGMA foreign_keys = ON;
+/*
+.read b.sql
+*/
+SELECT 1;
+'''
+"b.sql" = '''
+PRAGMA foreign_keys = ON;
+CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT);
+'''
+
+[[case]]
+id = "IMP-SQLITE-010"
+kind = "import"
+title = "ATTACH written in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+PRAGMA foreign_keys = ON;
+SELECT 'ATTACH ''b.sql'' AS b';
+'''
+"b.sql" = '''
+PRAGMA foreign_keys = ON;
+CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT);
+'''
+
+[[case]]
+id = "CALL-SQLITE-001"
+kind = "call"
+title = "SQLite has no stored routine: a function name defined nowhere draws no call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"a.sql" = '''
+PRAGMA foreign_keys = ON;
+SELECT f2();
+'''
+"b.sql" = '''
+PRAGMA foreign_keys = ON;
+CREATE TABLE t (id INTEGER PRIMARY KEY AUTOINCREMENT);
+CREATE TRIGGER f2 AFTER INSERT ON t BEGIN SELECT 1; END;
+'''

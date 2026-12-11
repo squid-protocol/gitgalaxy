@@ -1,0 +1,480 @@
+# Graph shapes for PostgreSQL (#10127). Our own fixtures; `expect` is what PostgreSQL and psql do,
+# `observed` what the engine draws today. A statement outside a routine is `<module>`.
+# Run: python tests/tools/graph_shapes.py postgresql
+
+[[case]]
+id = "CALL-PG-001"
+kind = "call"
+title = "CALL at the top level of a script"
+shape = "call:call+no-arguments"
+status = "supported"
+expect = ['a.pgsql:<module> -> b.pgsql:p2']
+[case.files]
+"a.pgsql" = '''
+CALL p2();
+'''
+"b.pgsql" = '''
+CREATE PROCEDURE p2()
+LANGUAGE sql
+AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-002"
+kind = "call"
+title = "schema-qualified CALL"
+shape = "call:call+no-arguments+qualified"
+status = "supported"
+expect = ['a.pgsql:<module> -> b.pgsql:p2']
+[case.files]
+"a.pgsql" = '''
+CALL s.p2();
+'''
+"b.pgsql" = '''
+CREATE PROCEDURE s.p2()
+LANGUAGE sql
+AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-003"
+kind = "call"
+title = "quoted-identifier CALL"
+shape = "call:call+delimited+no-arguments"
+status = "gap"
+issue = 10127
+observed = []
+expect = ['a.pgsql:<module> -> b.pgsql:p2']
+[case.files]
+"a.pgsql" = '''
+CALL "p2"();
+'''
+"b.pgsql" = '''
+CREATE PROCEDURE p2()
+LANGUAGE sql
+AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-004"
+kind = "call"
+title = "function in a SELECT list"
+shape = "call:function"
+status = "supported"
+expect = ['a.pgsql:<module> -> b.pgsql:f2']
+[case.files]
+"a.pgsql" = '''
+SELECT f2();
+'''
+"b.pgsql" = '''
+CREATE FUNCTION f2() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-005"
+kind = "call"
+title = "set-returning function after FROM"
+shape = "call:function"
+status = "supported"
+expect = ['a.pgsql:<module> -> b.pgsql:f2']
+[case.files]
+"a.pgsql" = '''
+SELECT * FROM f2();
+'''
+"b.pgsql" = '''
+CREATE FUNCTION f2() RETURNS SETOF int LANGUAGE sql AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-006"
+kind = "call"
+title = "assignment from a function in a PL/pgSQL body"
+shape = "call:function+in-function"
+status = "supported"
+expect = ['a.pgsql:f1 -> b.pgsql:f2']
+[case.files]
+"a.pgsql" = '''
+CREATE FUNCTION f1() RETURNS int LANGUAGE plpgsql AS $$
+BEGIN
+  DECLARE x int;
+  BEGIN
+    x := f2();
+    RETURN x;
+  END;
+END
+$$;
+'''
+"b.pgsql" = '''
+CREATE FUNCTION f2() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-007"
+kind = "call"
+title = "PERFORM in a PL/pgSQL body"
+shape = "call:perform+in-function"
+status = "supported"
+expect = ['a.pgsql:f1 -> b.pgsql:f2']
+[case.files]
+"a.pgsql" = '''
+CREATE FUNCTION f1() RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM f2();
+END
+$$;
+'''
+"b.pgsql" = '''
+CREATE FUNCTION f2() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-008"
+kind = "call"
+title = "CALL inside a procedure body"
+shape = "call:call+in-procedure+no-arguments"
+status = "supported"
+expect = ['a.pgsql:p1 -> b.pgsql:p2']
+[case.files]
+"a.pgsql" = '''
+CREATE PROCEDURE p1() LANGUAGE plpgsql AS $$
+BEGIN
+  CALL p2();
+END
+$$;
+'''
+"b.pgsql" = '''
+CREATE PROCEDURE p2()
+LANGUAGE sql
+AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-009"
+kind = "call"
+title = "function in a RETURN expression"
+shape = "call:function+in-function"
+status = "supported"
+expect = ['a.pgsql:f1 -> b.pgsql:f2']
+[case.files]
+"a.pgsql" = '''
+CREATE FUNCTION f1() RETURNS int LANGUAGE plpgsql AS $$
+BEGIN
+  RETURN f2() + 1;
+END
+$$;
+'''
+"b.pgsql" = '''
+CREATE FUNCTION f2() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-010"
+kind = "call"
+title = "PERFORM in a DO block"
+shape = "call:perform+in-do"
+status = "supported"
+expect = ['a.pgsql:<module> -> b.pgsql:f2']
+[case.files]
+"a.pgsql" = '''
+DO $$
+BEGIN
+  PERFORM f2();
+END
+$$;
+'''
+"b.pgsql" = '''
+CREATE FUNCTION f2() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-011"
+kind = "call"
+title = "trigger EXECUTE FUNCTION"
+shape = "call:execute-function+in-trigger"
+status = "supported"
+expect = ['a.pgsql:t1 -> b.pgsql:f2']
+[case.files]
+"a.pgsql" = '''
+CREATE TRIGGER t1 BEFORE INSERT ON t
+FOR EACH ROW EXECUTE FUNCTION f2();
+'''
+"b.pgsql" = '''
+CREATE FUNCTION f2() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RETURN NEW;
+END
+$$;
+'''
+
+[[case]]
+id = "CALL-PG-012"
+kind = "call"
+title = "trigger EXECUTE PROCEDURE"
+shape = "call:execute-procedure+in-trigger"
+status = "supported"
+expect = ['a.pgsql:t1 -> b.pgsql:f2']
+[case.files]
+"a.pgsql" = '''
+CREATE TRIGGER t1 BEFORE INSERT ON t
+FOR EACH ROW EXECUTE PROCEDURE f2();
+'''
+"b.pgsql" = '''
+CREATE FUNCTION f2() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RETURN NEW;
+END
+$$;
+'''
+
+[[case]]
+id = "CALL-PG-013"
+kind = "call"
+title = "function call in a LANGUAGE sql body"
+shape = "call:function+in-function"
+status = "supported"
+expect = ['a.pgsql:f1 -> b.pgsql:f2']
+[case.files]
+"a.pgsql" = '''
+CREATE FUNCTION f1() RETURNS int LANGUAGE sql AS $$ SELECT f2() $$;
+'''
+"b.pgsql" = '''
+CREATE FUNCTION f2() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-014"
+kind = "call"
+title = "a call written in nested block comments"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"a.pgsql" = '''
+/* outer /* inner */ CALL p2(); */
+SELECT 1;
+'''
+"b.pgsql" = '''
+CREATE PROCEDURE p2()
+LANGUAGE sql
+AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-015"
+kind = "call"
+title = "a call written in a line comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"a.pgsql" = '''
+-- CALL p2();
+SELECT 1;
+'''
+"b.pgsql" = '''
+CREATE PROCEDURE p2()
+LANGUAGE sql
+AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-016"
+kind = "call"
+title = "a call written in string literals"
+decoy = "string"
+status = "gap"
+issue = 10127
+observed = ['a.pgsql:<module> -> b.pgsql:p2']
+expect = []
+[case.files]
+"a.pgsql" = '''
+SELECT 'CALL p2()', $q$ CALL p2() $q$;
+'''
+"b.pgsql" = '''
+CREATE PROCEDURE p2()
+LANGUAGE sql
+AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-017"
+kind = "call"
+title = "dynamic EXECUTE of a CALL"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"a.pgsql" = '''
+CREATE PROCEDURE p1() LANGUAGE plpgsql AS $$
+BEGIN
+  EXECUTE 'CALL p2()';
+END
+$$;
+'''
+"b.pgsql" = '''
+CREATE PROCEDURE p2()
+LANGUAGE sql
+AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-018"
+kind = "call"
+title = "a table with a routine's name takes a column list"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"a.pgsql" = '''
+INSERT INTO f2 (a) VALUES (1);
+'''
+"b.pgsql" = '''
+CREATE FUNCTION f2() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "CALL-PG-019"
+kind = "call"
+title = "DROP and GRANT name a function without running it"
+decoy = "name"
+status = "gap"
+issue = 10127
+observed = ['a.pgsql:<module> -> b.pgsql:f2']
+expect = []
+[case.files]
+"a.pgsql" = '''
+DROP FUNCTION IF EXISTS f2();
+GRANT EXECUTE ON FUNCTION f2() TO r;
+'''
+"b.pgsql" = '''
+CREATE FUNCTION f2() RETURNS int LANGUAGE sql AS $$ SELECT 1 $$;
+'''
+
+[[case]]
+id = "IMP-PG-001"
+kind = "import"
+title = "psql \\i of a script"
+shape = "import:psql-i"
+status = "gap"
+issue = 10127
+observed = []
+expect = ['a.pgsql -> b.pgsql']
+[case.files]
+"a.pgsql" = '''
+\i b.pgsql
+'''
+"b.pgsql" = '''
+CREATE TABLE t (a int);
+'''
+
+[[case]]
+id = "IMP-PG-002"
+kind = "import"
+title = "psql \\ir of a script in a subdirectory"
+shape = "import:psql-ir"
+status = "gap"
+issue = 10127
+observed = []
+expect = ['a.pgsql -> sub/b.pgsql']
+[case.files]
+"a.pgsql" = '''
+\ir sub/b.pgsql
+'''
+"sub/b.pgsql" = '''
+CREATE TABLE t (a int);
+'''
+
+[[case]]
+id = "IMP-PG-003"
+kind = "import"
+title = "psql \\include of a script"
+shape = "import:psql-include"
+status = "gap"
+issue = 10127
+observed = []
+expect = ['a.pgsql -> b.pgsql']
+[case.files]
+"a.pgsql" = '''
+\include b.pgsql
+'''
+"b.pgsql" = '''
+CREATE TABLE t (a int);
+'''
+
+[[case]]
+id = "IMP-PG-004"
+kind = "import"
+title = "psql \\include_relative of a script"
+shape = "import:psql-include-relative"
+status = "gap"
+issue = 10127
+observed = []
+expect = ['a.pgsql -> b.pgsql']
+[case.files]
+"a.pgsql" = '''
+\include_relative b.pgsql
+'''
+"b.pgsql" = '''
+CREATE TABLE t (a int);
+'''
+
+[[case]]
+id = "IMP-PG-005"
+kind = "import"
+title = "CREATE EXTENSION of an extension whose script is in the repository"
+shape = "import:extension"
+status = "supported"
+expect = ['a.pgsql -> myext.sql']
+[case.files]
+"a.pgsql" = '''
+CREATE EXTENSION IF NOT EXISTS myext;
+'''
+"myext.sql" = '''
+CREATE TABLE t (a int);
+'''
+
+[[case]]
+id = "IMP-PG-006"
+kind = "import"
+title = "CREATE EXTENSION of an extension that is not in the repository"
+shape = "import:extension"
+status = "supported"
+expect = []
+[case.files]
+"a.pgsql" = '''
+CREATE EXTENSION pgcrypto;
+'''
+"b.pgsql" = '''
+CREATE TABLE t (a int);
+'''
+
+[[case]]
+id = "IMP-PG-007"
+kind = "import"
+title = "\\i written in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"a.pgsql" = '''
+-- \i b.pgsql
+SELECT 1;
+'''
+"b.pgsql" = '''
+CREATE TABLE t (a int);
+'''
+
+[[case]]
+id = "IMP-PG-008"
+kind = "import"
+title = "CREATE EXTENSION written in a string"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"a.pgsql" = '''
+SELECT 'CREATE EXTENSION myext';
+'''
+"myext.sql" = '''
+CREATE TABLE t (a int);
+'''

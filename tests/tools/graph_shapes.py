@@ -88,6 +88,8 @@ LANG_CODES = {
     "bms": "BMS",
     "csd": "CSD",
     "db2_sql": "SQL",
+    "postgresql": "PG",
+    "sqlite": "SQLITE",
     "dockerfile": "DKR",
     "batch": "BAT",
     "clist": "CLST",

@@ -8,20 +8,20 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-10T18:43:45Z, harness `917c86b00eda213e010c0910266bb0ae6a2b94f8+uncommitted` |
-| inputs digest | `37237be6cf0bc35628094e2cc0476a8c903f4059b274e9acc7ffc40e38fa4a72` |
-| port | 2 files `60d57fc0a0dfd8d3` |
+| proof | proven at 2026-12-11T16:26:46Z, harness `63adefc0378b2588734329c89f2136938a984f61+uncommitted` |
+| inputs digest | `3c4e6dffb07d47cc0f80779169446c26a4a64fba0f65ebc151e784064dee7658` |
+| port | 2 files `979b00030772c340` |
 | case | 2 files `2588025cead00e15` |
 | corpus | cics-genapp @ `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` `c5e4d52071fad96b` |
 | differences |  `85f523b96f69b50b` |
 | options |  `294b325426022875` |
 | runtime options | `95d95b29ee402f9e` (cics 3, db2 10, le 3): cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS via the compile OPTFILE, db2.bind.CURRENTDATA=NO, db2.bind.DYNAMICRULES=BIND, db2.bind.ISOLATION=CS, db2.bind.VALIDATE=BIND, db2.ccsid.EBCDIC_CCSID=285, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (SQL via the program's PROCESS SQL card), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
-| harness | 27 files `699aa3d851d013cb` |
-| oracle | 60 files `9ccd5af218806507` |
-| generator | 157 files `f7a13883301027f1` |
-| rules |  `87b8b7d18d399ee5` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:078fbf3232ef` (matches pin: True) |
+| harness | 27 files `094e9561afde31b4` |
+| oracle | 60 files `582f7b04da936d72` |
+| generator | 161 files `e8ce7130a5fb3beb` |
+| rules |  `a493c9ce5aef1218` |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:eae1ab4fb27b` (matches pin: True) |
 | written by | model `claude-sonnet-5-5`, attempt 1 |
 
 ## Proof outputs

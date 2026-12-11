@@ -8,20 +8,20 @@ The status above judges the record alone (policy: ported_unproven = block). Whet
 
 | | |
 |---|---|
-| proof | proven at 2026-12-10T18:54:16Z, harness `917c86b00eda213e010c0910266bb0ae6a2b94f8+uncommitted` |
-| inputs digest | `6675188335a9ddb3f0a1c42af3934ece110e025bb4dc15c43160cdf9a7c12cd6` |
-| port | 5 files `8376c08eada283ac` |
+| proof | proven at 2026-12-11T16:28:12Z, harness `63adefc0378b2588734329c89f2136938a984f61+uncommitted` |
+| inputs digest | `851f19466d69407aaeec653e307c432d6602892ec31bd27c02ac04adb79c6df8` |
+| port | 5 files `d6f6cdc59478738c` |
 | case | 2 files `9ea9d5299c0c5eaf` |
 | corpus | cics-genapp @ `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa` `c5e4d52071fad96b` |
 | differences |  `85f523b96f69b50b` |
 | options |  `294b325426022875` |
 | runtime options | `95d95b29ee402f9e` (cics 3, db2 10, le 3): cics.region.DB2CONN=YES, cics.region.LOCALCCSID=037, cics.translator.options=CICS via the compile OPTFILE, db2.bind.CURRENTDATA=NO, db2.bind.DYNAMICRULES=BIND, db2.bind.ISOLATION=CS, db2.bind.VALIDATE=BIND, db2.ccsid.EBCDIC_CCSID=285, db2.format.DATE=ISO, db2.format.DEC=15, db2.format.DECPT=., db2.format.TIME=ISO, db2.precompile.coprocessor=integrated (SQL via the program's PROCESS SQL card), le.runtime_options.ABTERMENC=ABEND, le.runtime_options.STORAGE=NONE,NONE,NONE,0K, le.runtime_options.TRAP=ON,SPIE |
 | compiler options | `be1b93eb5a2f1d6c` (4): ARITH=COMPAT, INTDATE=ANSI, NUMPROC=NOPFD, TRUNC=STD |
-| harness | 27 files `699aa3d851d013cb` |
-| oracle | 60 files `9ccd5af218806507` |
-| generator | 157 files `f7a13883301027f1` |
-| rules |  `87b8b7d18d399ee5` |
-| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:8a18bec4ce12` (matches pin: True) |
+| harness | 27 files `094e9561afde31b4` |
+| oracle | 60 files `582f7b04da936d72` |
+| generator | 161 files `e8ce7130a5fb3beb` |
+| rules |  `a493c9ce5aef1218` |
+| oracle run | gnucobol-models: cobc (GnuCOBOL) 3.1.2.0, image `sha256:3d1d5e13c632` (matches pin: True) |
 | written by | the det translator (no committed port) |
 
 ## Proof outputs
@@ -66,10 +66,10 @@ Assumes oracle_assumptions.md X6 for 12 task(s) (close-cursor-fails-other, motor
 | LgstsqService | `lastLinkBytes` | 417 | left_as_generated |
 | Lgupdb01Service | `out_Lgupdb01Dfhcommarea` | 635 | det_helper |
 | Lgupdb01Service | `runProgram` | 765 | det_helper |
-| Lgupdb01Service | `lastLinkBytes` | 880 | left_as_generated |
+| Lgupdb01Service | `lastLinkBytes` | 876 | left_as_generated |
 | Lgupvs01Service | `out_Lgupvs01Dfhcommarea` | 370 | det_helper |
 | Lgupvs01Service | `runProgram` | 417 | det_helper |
-| Lgupvs01Service | `lastLinkBytes` | 531 | left_as_generated |
+| Lgupvs01Service | `lastLinkBytes` | 527 | left_as_generated |
 
 ## Runtime rules (#4713)
 

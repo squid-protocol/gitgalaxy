@@ -45,12 +45,13 @@ def test_non_terminal_goto_stays_dispatch(tmp_path: Path) -> None:
         "       01 WS-X PIC 9 VALUE 0.\n"
         "       PROCEDURE DIVISION.\n"
         "       0000-MAIN.\n"
-        "           IF WS-X = 0\n"
-        "               GO TO 1000-NEXT\n"
-        "           END-IF\n"
+        "           PERFORM 1000-NEXT\n"
         "           GOBACK.\n"
         "       1000-NEXT.\n"
-        "           ADD 1 TO WS-X.\n",
+        "           ADD 1 TO WS-X\n"
+        "           IF WS-X < 5\n"
+        "               GO TO 1000-NEXT\n"
+        "           END-IF.\n",
         encoding="utf-8",
     )
 

@@ -342,7 +342,7 @@ def _empty_para(p) -> bool:
 
 
 def exit_gotos(proc: S.Procedure, ranges: list[tuple[int, int]]) -> set[tuple[int, int]]:
-    """proto `jumps`: the GO TOs that are a return from their paragraph -- (from, to) where `to` follows `from` with
+    """jumps (the structured default): the GO TOs that are a return from their paragraph -- (from, to) where `to` follows `from` with
     only empty paragraphs between, and every PERFORM range holding `from` reaches `to` (so no PERFORM ends between
     them: control goes on at `to` either way)."""
     index = {p.name: i for i, p in enumerate(proc.paragraphs)}
@@ -363,7 +363,7 @@ def exit_gotos(proc: S.Procedure, ranges: list[tuple[int, int]]) -> set[tuple[in
 
 
 def skip_gotos(proc: S.Procedure, ranges: list[tuple[int, int]], returns: set[tuple[int, int]]) -> set[tuple[int, int]]:
-    """proto `jumps`: forward GO TOs past paragraphs that run otherwise -- (from, to), `to` after `from`, where every
+    """jumps (the structured default): forward GO TOs past paragraphs that run otherwise -- (from, to), `to` after `from`, where every
     PERFORM range holding `from` reaches `to` (CardDemo's `PERFORM X THRU X-EXIT` with a GO TO X-EXIT in X). Each
     sequence of paragraph calls holding `from` skips to `to` (a labelled block: Gen.sequence)."""
     index = {p.name: i for i, p in enumerate(proc.paragraphs)}
@@ -401,7 +401,7 @@ _NO_RAISE = re.compile(r"(?is)\b(RESP|NOHANDLE)\b")  # a RETURN / XCTL that fail
 
 
 def ending_paths(proc: S.Procedure, ranges: list[tuple[int, int]], consts: dict[str, str]) -> dict[int, int]:
-    """proto `jumps`: each paragraph whose fall-through surely ends the task or program, with the last paragraph it
+    """jumps (the structured default): each paragraph whose fall-through surely ends the task or program, with the last paragraph it
     runs -- the path passes no PERFORM range's end (control could go back to a PERFORMer), and a GO TO into another
     such path counts as an end (a fixpoint: LGTEST's NO-DATA -> ERROR-OUT -> ENDIT-STARTIT)."""
     terminal = _terminal_goto_targets(proc)
@@ -423,7 +423,7 @@ def ending_paths(proc: S.Procedure, ranges: list[tuple[int, int]], consts: dict[
 
 
 def ending_gotos(proc: S.Procedure, paths: dict[int, int], returns: set[tuple[int, int]]) -> set[tuple[int, int]]:
-    """proto `jumps`: the GO TOs (from, to) into a path that ends the task (ending_paths), not already a return: the
+    """jumps (the structured default): the GO TOs (from, to) into a path that ends the task (ending_paths), not already a return: the
     GO TO calls the path's paragraphs and returns (control never comes back)."""
     index = {p.name: i for i, p in enumerate(proc.paragraphs)}
     out: set[tuple[int, int]] = set()
@@ -446,7 +446,7 @@ def _lists(stmts: list):
 
 
 def constant_flags(proc: S.Procedure, records: list) -> dict[str, str]:
-    """proto `jumps`: the one-character flags that hold their VALUE wherever control goes on -- a standalone
+    """jumps (the structured default): the one-character flags that hold their VALUE wherever control goes on -- a standalone
     `01 F PIC X VALUE 'c'` that nothing redefines, read only by IF / EVALUATE / DISPLAY / a MOVE's source, and set to
     another literal only where the rest of its statement list surely ends the task (CBSA's WS-STORM-DRAIN)."""
     redefined = {it.redefines for r in records for it in r.walk() if it.redefines}
@@ -532,7 +532,7 @@ _HANDLE_LABELS = re.compile(r"(?is)^\s*EXEC\s+CICS\s+HANDLE\s+(ABEND|CONDITION)\
 
 
 def handle_exits(proc: S.Procedure, ranges: list[tuple[int, int]], records: list) -> dict[int, int] | None:
-    """proto `jumps`: the HANDLE ABEND / CONDITION labels, each with the last paragraph its fall-through runs before
+    """jumps (the structured default): the HANDLE ABEND / CONDITION labels, each with the last paragraph its fall-through runs before
     the task surely ends -- None when a label's path might instead reach the end of a PERFORM (control would go back
     into the PERFORMer, which a jump to the top cannot model) or the program has another HANDLE."""
     index = {p.name: i for i, p in enumerate(proc.paragraphs)}
@@ -572,24 +572,23 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
     """Whether paragraphs (and SECTIONs) can be plain methods called in order: no non-terminal GO TO (nor ALTER),
     no EXEC CICS HANDLE / SQL WHENEVER ... GO TO, no EXIT SECTION, and no cyclic PERFORM (C20 depth guard).
     Terminal GO TOs to paragraphs ending in GOBACK / STOP RUN / EXIT PROGRAM are emitted as direct tail calls.
-    proto `jumps` also takes GO TOs that are a return (exit_gotos) and HANDLE labels whose path ends the task
+    Also taken: GO TOs that are a return (exit_gotos) and HANDLE labels whose path ends the task
     (handle_exits)."""
     if performs_cyclically(proc):
         return False
     terminal = _terminal_goto_targets(proc)
-    jumps = proto("jumps")
-    ranges = perform_ranges(proc) if jumps else []
-    returns = exit_gotos(proc, ranges) if jumps else set()
-    paths = ending_paths(proc, ranges, constant_flags(proc, records or [])) if jumps else {}
-    endings = ending_gotos(proc, paths, returns) if jumps else set()
-    skips = skip_gotos(proc, ranges, returns | endings) if jumps else set()
+    ranges = perform_ranges(proc)
+    returns = exit_gotos(proc, ranges)
+    paths = ending_paths(proc, ranges, constant_flags(proc, records or []))
+    endings = ending_gotos(proc, paths, returns)
+    skips = skip_gotos(proc, ranges, returns | endings)
     if skips:
         exits = handle_exits(proc, ranges, records or []) or {}
         spans = [*ranges, (0, len(proc.paragraphs) - 1), *exits.items(), *((j, paths[j]) for _, j in endings)]
         if not skips_nest(skips, spans):
             return False
     execs = " ".join(s.text for p in proc.paragraphs for s in S.walk(p.body) if s.kind == "EXEC")
-    if jumps and re.search(r"(?is)\bHANDLE\b", execs) and handle_exits(proc, ranges, records or []) is None:
+    if re.search(r"(?is)\bHANDLE\b", execs) and handle_exits(proc, ranges, records or []) is None:
         return False
     index = {p.name: i for i, p in enumerate(proc.paragraphs)}
     for i, p in enumerate(proc.paragraphs):
@@ -608,8 +607,6 @@ def structurable(proc: S.Procedure, records: list | None = None) -> bool:
             if s.kind in ("EXIT", "HOLE") and re.match(r"(?i)^\s*EXIT\s+SECTION\b", s.text):
                 return False
             if s.kind == "EXEC" and re.search(r"(?is)\bWHENEVER\b.*\bGO\s*TO\b", s.text):
-                return False
-            if s.kind == "EXEC" and not jumps and re.search(r"(?is)\bHANDLE\b", s.text):
                 return False
             if s.kind == "ALTER" or (s.kind == "HOLE" and re.match(r"(?i)\s*ALTER\b", s.text)):
                 return False
@@ -1780,14 +1777,13 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     gen.comments = CM.read(program, engine)  # #10815
     if structured:
         gen.pruned_paras = _empty_structured_paras(proc)
-        if proto("jumps"):
-            ranges = perform_ranges(proc)
-            gen.exit_gotos = exit_gotos(proc, ranges)
-            gen.handle_exits = handle_exits(proc, ranges, records) or {}
-            gen.ending_paths = ending_paths(proc, ranges, constant_flags(proc, records))
-            endings = ending_gotos(proc, gen.ending_paths, gen.exit_gotos)
-            gen.ending_paths = {j: k for j, k in gen.ending_paths.items() if any(t == j for _, t in endings)}
-            gen.skips = skip_gotos(proc, ranges, gen.exit_gotos | endings)
+        ranges = perform_ranges(proc)
+        gen.exit_gotos = exit_gotos(proc, ranges)
+        gen.handle_exits = handle_exits(proc, ranges, records) or {}
+        gen.ending_paths = ending_paths(proc, ranges, constant_flags(proc, records))
+        endings = ending_gotos(proc, gen.ending_paths, gen.exit_gotos)
+        gen.ending_paths = {j: k for j, k in gen.ending_paths.items() if any(t == j for _, t in endings)}
+        gen.skips = skip_gotos(proc, ranges, gen.exit_gotos | endings)
     gen.zos_comp5 = L.COMP5_BIG.get()
     comp5_idle = COMP5_AUTO.get()  # the default switch acts only where a COMP-5 item is held (#7709)
     gen.siblings = siblings
@@ -2095,7 +2091,7 @@ def _translate(program: Path, copy_dirs: list[Path], stub: str, package: str, es
     view_decls, view_methods, view_inits = variant_code(gen, roots)
     sync_methods += view_methods
     inits += view_inits
-    if gen.skips:  # proto jumps: the GO TO a paragraph left with, for the call sequence to skip to (Gen.sequence)
+    if gen.skips:  # jumps: the GO TO a paragraph left with, for the call sequence to skip to (Gen.sequence)
         lifted_decls.append("    private int goTo = -1;")
         inits.append("        goTo = -1;")
     for rec in records:

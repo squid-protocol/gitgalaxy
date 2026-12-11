@@ -5664,47 +5664,15 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
-      "last_seen_count": 65,
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
+      "last_seen_count": 1,
       "last_seen_examples": [
         {
-          "file_path": "crystal/crystal_stdlib_http/client.cr",
-          "name": "raise_invalid_host -> raise",
+          "file_path": "crystal/crystal_stdlib_http/server.cr",
+          "name": "listen -> loop",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 173
-          }
-        },
-        {
-          "file_path": "crystal/crystal_stdlib_http/client_response.cr",
-          "name": "initialize -> raise",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 20
-          }
-        },
-        {
-          "file_path": "crystal/crystal_stdlib_http/client_response.cr",
-          "name": "from_io? -> raise",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 131
-          }
-        },
-        {
-          "file_path": "crystal/crystal_stdlib_http/client_response.cr",
-          "name": "from_io -> raise",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 118
-          }
-        },
-        {
-          "file_path": "crystal/crystal_stdlib_http/client_response.cr",
-          "name": "from_io -> raise",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 96
+            "tree_sitter": 465
           }
         }
       ],
@@ -5728,7 +5696,7 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -5750,7 +5718,7 @@
       ],
       "metric": "engine-attributes-to-another-function",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
       "verdict": "Engine missed, all occurrences read: each is a real call written in the named function (`each do`, `spawn do`, `new a, b`, `config`, a paren-less `check_invalid_header_content val`); the engine has the name only under another function."
     },
@@ -5768,31 +5736,15 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
-      "last_seen_count": 6,
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
+      "last_seen_count": 4,
       "last_seen_examples": [
-        {
-          "file_path": "crystal/crystal_stdlib_http/client.cr",
-          "name": "initialize -> raise",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 134
-          }
-        },
         {
           "file_path": "crystal/crystal_stdlib_http/client.cr",
           "name": "initialize -> to_i",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 148
-          }
-        },
-        {
-          "file_path": "crystal/crystal_stdlib_http/cookie.cr",
-          "name": "parse_set_cookie -> try",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 321
           }
         },
         {
@@ -5809,6 +5761,14 @@
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 74
+          }
+        },
+        {
+          "file_path": "crystal/kemal_framework/kemal.cr",
+          "name": "run -> wait_for_in_flight_requests",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 80
           }
         }
       ],
@@ -5832,7 +5792,7 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5862,9 +5822,17 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 9,
       "last_seen_examples": [
+        {
+          "file_path": "crystal/crystal_stdlib_http/client.cr",
+          "name": "initialize -> for",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": 402
+          }
+        },
         {
           "file_path": "crystal/crystal_stdlib_http/client.cr",
           "name": "initialize -> in",
@@ -5879,14 +5847,6 @@
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 415
-          }
-        },
-        {
-          "file_path": "crystal/crystal_stdlib_http/client.cr",
-          "name": "initialize -> for",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": 402
           }
         },
         {
@@ -5926,7 +5886,7 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5956,7 +5916,7 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -5986,7 +5946,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 3,
       "last_seen_examples": [
         {
@@ -6032,17 +5992,9 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 3,
       "last_seen_examples": [
-        {
-          "file_path": "crystal/kemal_framework/kemal_exception_handler.cr",
-          "name": "call_exception_with_exception -> context",
-          "readings": {
-            "gitgalaxy": 54,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "crystal/kemal_framework/kemal_exception_handler.cr",
           "name": "call_exception_with_exception -> exception",
@@ -6056,6 +6008,14 @@
           "name": "call_exception_with_exception -> handler",
           "readings": {
             "gitgalaxy": 56,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/kemal_framework/kemal_exception_handler.cr",
+          "name": "call_exception_with_exception -> context",
+          "readings": {
+            "gitgalaxy": 54,
             "tree_sitter": null
           }
         }
@@ -6080,17 +6040,9 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 3,
       "last_seen_examples": [
-        {
-          "file_path": "crystal/crystal_stdlib_http/formdata_builder.cr",
-          "name": "finish -> field?",
-          "readings": {
-            "gitgalaxy": null,
-            "tree_sitter": null
-          }
-        },
         {
           "file_path": "crystal/crystal_stdlib_http/formdata_builder.cr",
           "name": "finish -> start?",
@@ -6102,6 +6054,14 @@
         {
           "file_path": "crystal/crystal_stdlib_http/formdata_builder.cr",
           "name": "finish -> finished?",
+          "readings": {
+            "gitgalaxy": null,
+            "tree_sitter": null
+          }
+        },
+        {
+          "file_path": "crystal/crystal_stdlib_http/formdata_builder.cr",
+          "name": "finish -> field?",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -6126,7 +6086,7 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -6156,7 +6116,7 @@
       "investigated_at": "2026-12-04",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 32,
       "last_seen_examples": [
         {
@@ -6193,7 +6153,7 @@
         },
         {
           "file_path": "crystal/crystal_stdlib_http/cookie.cr",
-          "name": "expire -> value",
+          "name": "expire -> max_age",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": null
@@ -6218,15 +6178,15 @@
       "investigated_at": "2026-12-03",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 7,
       "last_seen_examples": [
         {
           "file_path": "crystal/crystal_stdlib_http/client.cr",
-          "name": "initialize -> tls",
+          "name": "initialize -> id",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 444
+            "tree_sitter": 413
           }
         },
         {
@@ -6239,15 +6199,15 @@
         },
         {
           "file_path": "crystal/crystal_stdlib_http/client.cr",
-          "name": "initialize -> id",
+          "name": "initialize -> setter",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 413
+            "tree_sitter": 300
           }
         },
         {
           "file_path": "crystal/crystal_stdlib_http/client.cr",
-          "name": "initialize -> upcase",
+          "name": "initialize -> exec",
           "readings": {
             "gitgalaxy": null,
             "tree_sitter": 414
@@ -6255,10 +6215,10 @@
         },
         {
           "file_path": "crystal/crystal_stdlib_http/client.cr",
-          "name": "initialize -> setter",
+          "name": "initialize -> tls",
           "readings": {
             "gitgalaxy": null,
-            "tree_sitter": 300
+            "tree_sitter": 444
           }
         }
       ],
@@ -6280,7 +6240,7 @@
       "investigated_at": "2026-12-02T22:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "crystal",
-      "last_reconciled_at": "2026-12-10T17:24:44Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 80,
       "last_seen_examples": [
         {
@@ -25458,7 +25418,7 @@
       "investigated_at": "2026-10-24T08:00:00Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3799 sweep)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-11T10:57:40Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 24,
       "last_seen_examples": [
         {
@@ -25504,9 +25464,9 @@
       ],
       "metric": "call/identifier",
       "status": "validated",
-      "still_reproduces": true,
+      "still_reproduces": false,
       "symbol_type": "call",
-      "verdict": "GitGalaxy missed them. Cause corrected 2026-12-11 (#10128): the engine does not need a paren. Most of these were lost because prism read a quote inside a regex, %-literal, `?'` or `$'` as the start of a multi-line string, which cut later `#{..}` lines and shifted unit spans. What is left: `raise` (21 of 24), which Ruby's `_calls_out_ignore` drops on purpose (an error exit), and three single misses: `try_load_c_extension p`, `formula_to_hash formula` (command call with a bare argument) and `$1.to_sym` on a line that also reads $-backtick."
+      "verdict": "GitGalaxy missed them. Cause corrected 2026-12-11 (#10128): the engine does not need a paren. Most of these were lost because prism read a quote inside a regex, %-literal, `?'` or `$'` as the start of a multi-line string, which cut later `#{..}` lines and shifted unit spans. What is left: `raise` (21 of 24), which Ruby's `_calls_out_ignore` drops on purpose (an error exit), and three single misses: `try_load_c_extension p`, `formula_to_hash formula` (command call with a bare argument) and `$1.to_sym` on a line that also reads $-backtick. Closed 2026-12-11 (#10128): the command calls are read away from the line start, `$'`, $-backtick and `?\"` no longer reach the literal shield as quotes, and `raise` is excluded from both sides by the contract. The shape no longer reproduces."
     },
     "ruby/call/engine-attributes-to-another-function/agree[tree_sitter]_vs[gitgalaxy]": {
       "agreeing_tools": [
@@ -25522,7 +25482,7 @@
       "investigated_at": "2026-12-01",
       "investigated_by": "claude (churn worker, #3799)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-11T10:57:40Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -25560,7 +25520,7 @@
       "investigated_at": null,
       "investigated_by": null,
       "language": "ruby",
-      "last_reconciled_at": "2026-12-11T10:57:40Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 1,
       "last_seen_examples": [
         {
@@ -25590,7 +25550,7 @@
       "investigated_at": "2026-09-25T17:53:57Z",
       "investigated_by": "claude (agent standing in for a reviewer, #3641)",
       "language": "ruby",
-      "last_reconciled_at": "2026-12-11T10:57:40Z",
+      "last_reconciled_at": "2026-12-11T15:37:32Z",
       "last_seen_count": 2,
       "last_seen_examples": [
         {
@@ -34864,9 +34824,8 @@
         "fp:outside-ts-function": 38
       },
       "crystal": {
-        "fn:bare-name-call": 65,
-        "fn:engine-attributes-to-another-function": 2,
-        "fn:in-ts-parse-error": 6,
+        "fn:bare-name-call": 1,
+        "fn:in-ts-parse-error": 4,
         "fn:keyword-read-as-call": 9,
         "fn:parameter-read-as-call": 1,
         "fn:ts-unit-runs-past-end": 7,
@@ -34994,7 +34953,6 @@
         "fn:engine-attributes-to-another-function": 3
       },
       "ruby": {
-        "fn:bare-name-call": 24,
         "fp:not-a-call-in-ts": 1
       },
       "rust": {

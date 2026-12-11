@@ -265,3 +265,54 @@ def test_the_report_names_an_unprovable_job_and_keeps_it_in_the_bar():
     plain = pr.system_ladder(1, [], classes=classes, wired_keys=["a.jcl#0"])
     assert "unprovable" not in plain
     assert "no job case can prove" not in "\n".join(pr._system_ladder_lines({"est": {"system": plain}}, "src"))
+
+
+def _row(case, jobs=(), proven=(), estate="est"):
+    return {"case": case, "corpus": estate, "declared_jobs": [*jobs, *proven], "passed": False,
+            "assumed_jobs": list(jobs), "proven_jobs": list(proven)}  # fmt: skip
+
+
+F9 = {"register": "F9", "issue": "#9"}
+
+
+def test_an_assumed_job_is_listed_with_its_cases_and_never_proven(monkeypatch):
+    monkeypatch.setattr(s2, "ASSUMED_BLOCKERS", {("est", "J"): F9, ("two", "K"): F9})
+    # a clean run of the same job in another case does not lift the assumption
+    results = [_row("a", jobs=["J"]), _row("b", proven=["J", "OK"]), _row("c", jobs=["J"])]
+    est = s2.build_payload(results, commit="x")["estates"]["est"]
+    assert est["proven_jobs"] == ["OK"]
+    assert est["assumed_jobs"] == {"J": {"cases": ["a", "c"], **F9}}
+    only = s2.build_payload([_row("k", jobs=["K"], estate="two")], commit="x")["estates"]["two"]
+    assert only == {"proven_jobs": [], "passing_cases": [], "assumed_jobs": {"K": {"cases": ["k"], **F9}}}
+
+
+def test_an_assumed_job_outside_the_census_or_unprovable_is_not_listed(monkeypatch):
+    monkeypatch.setattr(s2, "ASSUMED_BLOCKERS", {})
+    results = [_row("a", jobs=["J-FORGED", "K"], proven=["OK"])]
+    payload = s2.build_payload(results, {"est": {"K", "OK"}}, commit="x", unprovable={"est": {"K": EXCLUDED}})
+    assert "assumed_jobs" not in payload["estates"]["est"]
+
+
+def test_an_assumed_job_with_no_stated_blocker_is_an_error(monkeypatch):
+    monkeypatch.setattr(s2, "ASSUMED_BLOCKERS", {("other", "J"): F9})
+    with pytest.raises(ValueError, match="ASSUMED_BLOCKERS"):
+        s2.build_payload([_row("a", jobs=["J"])], commit="x")
+
+
+def test_the_committed_record_lists_the_carddemo_assumed_jobs(tmp_path):
+    estate = "aws-mainframe-modernization-carddemo"
+    assumed = s2.load_assumed()[estate]
+    registers = {job: why["register"] for job, why in assumed.items()}
+    assert registers == {"PRTCATBL": "F4", "TRANEXTR": "F7", "TRANIDX": "F4"}
+    assert not set(assumed) & set(s2.load()[estate])
+    assert s2.load_assumed(tmp_path / "missing.json") == {}
+
+
+def test_the_report_names_an_assumed_job_and_keeps_it_in_the_bar():
+    classes = {"counts": {"operating": 1}, "operating_keys": {"a.jcl#0": "K"}}
+    sy = pr.system_ladder(1, [], classes=classes, wired_keys=["a.jcl#0"], assumed={"K": {"cases": ["c"], **F9}})
+    assert sy["of"] == 1 and sy["levels"]["S1"] == 1
+    assert "`est` K (register F9, #9)" in "\n".join(pr._system_ladder_lines({"est": {"system": sy}}, "src"))
+    plain = pr.system_ladder(1, [], classes=classes, wired_keys=["a.jcl#0"])
+    assert "assumed" not in plain
+    assert "only on an assumption" not in "\n".join(pr._system_ladder_lines({"est": {"system": plain}}, "src"))

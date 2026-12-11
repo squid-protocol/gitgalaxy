@@ -80,7 +80,8 @@ and unclassified counts sit beside the S bar, never in it, and unclassified is n
 
 An operating job no job case can prove is listed by name in the record's `unprovable_jobs` and stays counted in the bar
 (#10497): a step runs a program the L ladder excludes, or an IBM program whose output layout IBM does not publish
-(DFSURGU0, CardDemo `DBPAUTP0`).
+(DFSURGU0, CardDemo `DBPAUTP0`). A job whose case runs only on an assumption is listed in `assumed_jobs` with the
+register entry it rests on (CardDemo `TRANEXTR`, F7): not proven, and counted in the bar.
 
 **Decided (#8888):** the default promise adds **S2** for every batch job in scope, next to the program promise above.
 

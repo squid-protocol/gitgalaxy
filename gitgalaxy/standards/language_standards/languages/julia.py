@@ -23,6 +23,11 @@ _MODPATH = r"\.*[^\W\d][" + ID_CONTINUE + r"]*(?:\.[^\W\d][" + ID_CONTINUE + r"]
 _MACROS = r"(?:(?:[A-Za-z_]\w*\.)?@[A-Za-z_]\w*[ \t]+)*"
 # #9200: a short-form definition's parameter list: may span lines and holds one level of nested parens (`x=f(a)`).
 _PARAMS = r"(?:[^()]|\([^()]*\)){0,2000}"
+# #9200: a type's `{...}` parameter list, up to four brace levels deep (`{O<:Union{A, Tuple{Vararg{A}}}}`), may span lines.
+_BRACES_1 = r"\{[^{}]{0,400}\}"
+_BRACES_2 = r"\{(?:[^{}]|" + _BRACES_1 + r"){0,400}\}"
+_BRACES_3 = r"\{(?:[^{}]|" + _BRACES_2 + r"){0,400}\}"
+_TYPE_PARAMS = r"\{(?:[^{}]|" + _BRACES_3 + r"){0,2000}\}"
 
 DEFINITION: dict[str, Any] = {
     "_meta": {
@@ -85,13 +90,21 @@ DEFINITION: dict[str, Any] = {
             + r"\)[ \t]*(?:::[^=\n]+?)?[ \t]*(?:where[ \t]+[^=\n]+?[ \t]*)?=(?![=>]))",
             re.M,
         ),
-        # class_start: a struct, module or abstract / primitive type. Group 1 is the name.
+        # class_start: a struct, module or abstract / primitive type. Group 1 is the name. Group 2 is the declared
+        # supertype (`<: T`, the last name of a dotted path), read in a lookahead so the match ends at the name; a
+        # `<:` inside the type parameters is a bound, not the supertype.
         "class_start": re.compile(
             r"^[ \t]*"
             + _MACROS
             + r"(?:(?:mutable[ \t]+)?struct|(?:bare)?module|abstract[ \t]+type|primitive[ \t]+type)[ \t]+("
             + _NAME
-            + r")",
+            + r")(?=(?:(?:"
+            + _TYPE_PARAMS
+            + r")?[ \t]*<:[ \t\r\n]{0,20}(?:"
+            + _NAME
+            + r"\.){0,20}("
+            + _NAME
+            + r"))?)",
             re.M,
         ),
         # --- PHASE 2: RISK & STRUCTURAL INTEGRITY ---

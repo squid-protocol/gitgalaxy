@@ -1,0 +1,638 @@
+# Makefile import and call shapes (#10127): `include` / `-include` / `sinclude` lines and `$(call f)`, the one
+# call form the engine's contract reads. A prerequisite and `$(MAKE) -C dir` are not calls there (docs/
+# calls_out_rule_contract.md), so they have no case. Every source here is ours. `status` is what the engine draws
+# today, checked by graph_shapes.py; a gap names its `observed` edges.
+
+[[case]]
+id = "IMP-MK-001"
+kind = "import"
+title = "include of a sibling file"
+shape = "import:include"
+status = "supported"
+expect = ["Makefile -> rules.mk"]
+[case.files]
+"Makefile" = '''
+include rules.mk
+'''
+"rules.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-002"
+kind = "import"
+title = "include of a path with directories"
+shape = "import:include"
+status = "supported"
+expect = ["Makefile -> mk/rules.mk"]
+[case.files]
+"Makefile" = '''
+include mk/rules.mk
+'''
+"mk/rules.mk" = '''
+CFLAGS := -O2
+'''
+"other/rules.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-003"
+kind = "import"
+title = "include of a parent path"
+shape = "import:include"
+status = "supported"
+expect = ["sub/Makefile -> common.mk"]
+[case.files]
+"sub/Makefile" = '''
+include ../common.mk
+'''
+"common.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-004"
+kind = "import"
+title = "-include of an optional file"
+shape = "import:include+optional"
+status = "supported"
+expect = ["Makefile -> local.mk"]
+[case.files]
+"Makefile" = '''
+-include local.mk
+'''
+"local.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-005"
+kind = "import"
+title = "sinclude, the other spelling of -include"
+shape = "import:include+sinclude"
+status = "supported"
+expect = ["Makefile -> local.mk"]
+[case.files]
+"Makefile" = '''
+sinclude local.mk
+'''
+"local.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-006"
+kind = "import"
+title = "include of several files on one line"
+shape = "import:include+multiple"
+status = "gap"
+issue = 10127
+expect = ["Makefile -> a.mk", "Makefile -> b.mk"]
+observed = ["Makefile -> a.mk"]
+[case.files]
+"Makefile" = '''
+include a.mk b.mk
+'''
+"a.mk" = '''
+CFLAGS := -O2
+'''
+"b.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-007"
+kind = "import"
+title = "include through a variable"
+shape = "import:include+variable"
+status = "supported"
+expect = ["Makefile -> mk/c.mk"]
+[case.files]
+"Makefile" = '''
+TOP := mk
+include $(TOP)/c.mk
+'''
+"mk/c.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-008"
+kind = "import"
+title = "include of a wildcard"
+shape = "import:include+wildcard"
+status = "gap"
+issue = 10127
+expect = ["Makefile -> mk/a.mk", "Makefile -> mk/b.mk"]
+observed = []
+[case.files]
+"Makefile" = '''
+include mk/*.mk
+'''
+"mk/a.mk" = '''
+CFLAGS := -O2
+'''
+"mk/b.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-009"
+kind = "import"
+title = "include of a file list a function builds"
+shape = "import:include+variable+wildcard"
+status = "gap"
+issue = 10127
+expect = ["Makefile -> mk/a.mk"]
+observed = []
+[case.files]
+"Makefile" = '''
+include $(wildcard mk/*.mk)
+'''
+"mk/a.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-010"
+kind = "import"
+title = "include of another Makefile with a suffix of its own"
+shape = "import:include"
+status = "gap"
+issue = 10127
+expect = ["Makefile -> Makefile.common"]
+observed = []
+[case.files]
+"Makefile" = '''
+include Makefile.common
+'''
+"Makefile.common" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-011"
+kind = "import"
+title = "include of a file with no extension"
+shape = "import:include+no-extension"
+status = "gap"
+issue = 10127
+expect = ["Makefile -> Rules"]
+observed = []
+[case.files]
+"Makefile" = '''
+include Rules
+'''
+"Rules" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-012"
+kind = "import"
+title = "include indented with spaces"
+shape = "import:include+indented"
+status = "supported"
+expect = ["Makefile -> d.mk"]
+[case.files]
+"Makefile" = '''
+  include d.mk
+'''
+"d.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-013"
+kind = "import"
+title = "include inside a conditional"
+shape = "import:include+in-conditional"
+status = "supported"
+expect = ["Makefile -> debug.mk"]
+[case.files]
+"Makefile" = '''
+ifdef DEBUG
+include debug.mk
+endif
+'''
+"debug.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-014"
+kind = "import"
+title = "include continued onto the next line"
+shape = "import:include+continuation+multiple"
+status = "gap"
+issue = 10127
+expect = ["Makefile -> f.mk", "Makefile -> g.mk"]
+observed = ["Makefile -> f.mk"]
+[case.files]
+"Makefile" = '''
+include f.mk \
+  g.mk
+'''
+"f.mk" = '''
+CFLAGS := -O2
+'''
+"g.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-015"
+kind = "import"
+title = "an include in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"Makefile" = '''
+# include rules.mk
+all:
+	echo done
+'''
+"rules.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-016"
+kind = "import"
+title = "the word include in a recipe's echo"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"Makefile" = '''
+all:
+	echo 'include rules.mk'
+'''
+"rules.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-017"
+kind = "import"
+title = "an include inside a define that nothing expands"
+decoy = "string"
+status = "gap"
+issue = 10127
+expect = []
+observed = ["Makefile -> rules.mk"]
+[case.files]
+"Makefile" = '''
+define snippet
+include rules.mk
+endef
+'''
+"rules.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-018"
+kind = "import"
+title = "a variable and a target that start with include"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Makefile" = '''
+includes := rules.mk
+include-check: rules.mk
+	echo $(includes)
+'''
+"rules.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "CALL-MK-001"
+kind = "call"
+title = "call in a recipe, defined in an included file"
+shape = "call:call+in-recipe"
+status = "gap"
+issue = 10127
+expect = ["Makefile:all -> lib.mk:greet"]
+observed = []
+[case.files]
+"Makefile" = '''
+include lib.mk
+all:
+	@$(call greet,world)
+'''
+"lib.mk" = '''
+define greet
+	echo hello $(1)
+endef
+'''
+
+[[case]]
+id = "CALL-MK-002"
+kind = "call"
+title = "call in a variable's value"
+shape = "call:call+in-variable"
+status = "gap"
+issue = 10127
+expect = ["Makefile:<module> -> Makefile:greet"]
+observed = []
+[case.files]
+"Makefile" = '''
+define greet
+	echo hello $(1)
+endef
+MSG := $(call greet,x)
+'''
+
+[[case]]
+id = "CALL-MK-003"
+kind = "call"
+title = "call on a line of its own"
+shape = "call:call"
+status = "gap"
+issue = 10127
+expect = ["Makefile:<module> -> Makefile:greet"]
+observed = []
+[case.files]
+"Makefile" = '''
+define greet
+	echo hello $(1)
+endef
+$(call greet,x)
+'''
+
+[[case]]
+id = "CALL-MK-004"
+kind = "call"
+title = "call expanded by eval"
+shape = "call:call+in-eval"
+status = "gap"
+issue = 10127
+expect = ["Makefile:<module> -> Makefile:program"]
+observed = []
+[case.files]
+"Makefile" = '''
+define program
+$(1): $(1).o
+endef
+$(eval $(call program,app))
+'''
+
+[[case]]
+id = "CALL-MK-005"
+kind = "call"
+title = "call from a define body"
+shape = "call:call+in-define"
+status = "gap"
+issue = 10127
+expect = ["Makefile:outer -> Makefile:greet"]
+observed = []
+[case.files]
+"Makefile" = '''
+define greet
+	echo hello $(1)
+endef
+define outer
+	$(call greet,y)
+endef
+'''
+
+[[case]]
+id = "CALL-MK-006"
+kind = "call"
+title = "call inside another function's arguments"
+shape = "call:call+in-recipe+nested"
+status = "gap"
+issue = 10127
+expect = ["Makefile:all -> Makefile:greet"]
+observed = []
+[case.files]
+"Makefile" = '''
+define greet
+	echo hello $(1)
+endef
+all:
+	$(foreach n,a b,$(call greet,$(n)))
+'''
+
+[[case]]
+id = "CALL-MK-007"
+kind = "call"
+title = "call written with braces"
+shape = "call:call+braces+in-recipe"
+status = "gap"
+issue = 10127
+expect = ["Makefile:all -> Makefile:greet"]
+observed = []
+[case.files]
+"Makefile" = '''
+define greet
+	echo hello $(1)
+endef
+all:
+	${call greet,x}
+'''
+
+[[case]]
+id = "CALL-MK-008"
+kind = "call"
+title = "call that makes a prerequisite list"
+shape = "call:call+in-prerequisite"
+status = "gap"
+issue = 10127
+expect = ["Makefile:all -> Makefile:objects"]
+observed = []
+[case.files]
+"Makefile" = '''
+objects = $(1:.c=.o)
+all: $(call objects,main.c)
+	echo built
+'''
+
+[[case]]
+id = "CALL-MK-009"
+kind = "call"
+title = "call in a conditional's test"
+shape = "call:call+in-condition"
+status = "gap"
+issue = 10127
+expect = ["Makefile:<module> -> Makefile:greet"]
+observed = []
+[case.files]
+"Makefile" = '''
+define greet
+	echo hello $(1)
+endef
+ifeq ($(call greet,x),y)
+A := 1
+endif
+'''
+
+[[case]]
+id = "CALL-MK-010"
+kind = "call"
+title = "call of a dotted name"
+shape = "call:call+dotted-name+in-recipe"
+status = "gap"
+issue = 10127
+expect = ["Makefile:all -> Makefile:log.info"]
+observed = []
+[case.files]
+"Makefile" = '''
+define log.info
+	echo $(1)
+endef
+all:
+	$(call log.info,x)
+'''
+
+[[case]]
+id = "CALL-MK-011"
+kind = "call"
+title = "call of a computed name"
+shape = "call:call+computed-name+in-recipe"
+status = "supported"
+expect = []
+[case.files]
+"Makefile" = '''
+run:
+	$(call $(HOOK),x)
+'''
+
+[[case]]
+id = "CALL-MK-012"
+kind = "call"
+title = "call continued onto the next line"
+shape = "call:call+continuation+in-recipe"
+status = "gap"
+issue = 10127
+expect = ["Makefile:all -> Makefile:greet"]
+observed = []
+[case.files]
+"Makefile" = '''
+define greet
+	echo hello $(1)
+endef
+all:
+	$(call \
+	  greet,x)
+'''
+
+[[case]]
+id = "CALL-MK-013"
+kind = "call"
+title = "a call in a comment"
+decoy = "comment"
+status = "supported"
+expect = []
+[case.files]
+"Makefile" = '''
+greet:
+	echo hi
+show:
+# $(call greet,x)
+	echo bye
+'''
+
+[[case]]
+id = "CALL-MK-014"
+kind = "call"
+title = "an escaped dollar writes the text, not a call"
+decoy = "string"
+status = "supported"
+expect = []
+[case.files]
+"Makefile" = '''
+greet:
+	echo hi
+show:
+	echo '$$(call greet,x)'
+'''
+
+[[case]]
+id = "CALL-MK-015"
+kind = "call"
+title = "a variable whose name starts with call"
+decoy = "name"
+status = "supported"
+expect = []
+[case.files]
+"Makefile" = '''
+greet:
+	echo hi
+show:
+	echo $(callflags) $(call_greet)
+'''
+
+[[case]]
+id = "IMP-MK-019"
+kind = "import"
+title = "include through a variable inside a conditional"
+shape = "import:include+in-conditional+variable"
+status = "supported"
+expect = ["Makefile -> mk/c.mk"]
+[case.files]
+"Makefile" = '''
+TOP := mk
+ifdef DEBUG
+include $(TOP)/c.mk
+endif
+'''
+"mk/c.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-020"
+kind = "import"
+title = "indented include through a variable inside a conditional"
+shape = "import:include+in-conditional+indented+variable"
+status = "supported"
+expect = ["Makefile -> mk/c.mk"]
+[case.files]
+"Makefile" = '''
+TOP := mk
+ifdef DEBUG
+  include $(TOP)/c.mk
+endif
+'''
+"mk/c.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "IMP-MK-021"
+kind = "import"
+title = "-include through a variable"
+shape = "import:include+optional+variable"
+status = "supported"
+expect = ["Makefile -> mk/local.mk"]
+[case.files]
+"Makefile" = '''
+TOP := mk
+-include $(TOP)/local.mk
+'''
+"mk/local.mk" = '''
+CFLAGS := -O2
+'''
+
+[[case]]
+id = "CALL-MK-016"
+kind = "call"
+title = "call nested in a function in a variable's value"
+shape = "call:call+in-variable+nested"
+status = "gap"
+issue = 10127
+expect = ["Makefile:<module> -> Makefile:greet"]
+observed = []
+[case.files]
+"Makefile" = '''
+define greet
+	echo hello $(1)
+endef
+MSG := $(addprefix x,$(call greet,y))
+'''

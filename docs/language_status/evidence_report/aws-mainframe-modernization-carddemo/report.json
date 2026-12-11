@@ -294,18 +294,30 @@
     0,
     0
    ],
-   "carddemo-cobtupdt": [
-    9,
-    9,
-    16,
-    20
-   ],
-   "carddemo-cobtupdt-generated": [
-    9,
-    9,
-    16,
-    20
-   ],
+   "carddemo-cobtupdt": {
+    "coverage": [
+     9,
+     9,
+     16,
+     20
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-cobtupdt-generated": {
+    "coverage": [
+     9,
+     9,
+     16,
+     20
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "carddemo-codate01": [
     13,
     13,
@@ -324,42 +336,84 @@
     90,
     93
    ],
-   "carddemo-copaus1c": [
-    15,
-    15,
-    50,
-    50
-   ],
-   "carddemo-copaus2c": [
-    2,
-    2,
-    6,
-    6
-   ],
-   "carddemo-copaus2c-generated": [
-    2,
-    2,
-    6,
-    6
-   ],
-   "carddemo-cotrtlic": [
-    59,
-    59,
-    218,
-    230
-   ],
-   "carddemo-cotrtlic-generated": [
-    53,
-    59,
-    156,
-    230
-   ],
-   "carddemo-cotrtupc": [
-    63,
-    63,
-    140,
-    166
-   ],
+   "carddemo-copaus1c": {
+    "coverage": [
+     15,
+     15,
+     50,
+     50
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-copaus2c": {
+    "coverage": [
+     2,
+     2,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-copaus2c-generated": {
+    "coverage": [
+     2,
+     2,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-cotrtlic": {
+    "coverage": [
+     59,
+     59,
+     218,
+     230
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-cotrtlic-generated": {
+    "coverage": [
+     53,
+     59,
+     156,
+     230
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-cotrtupc": {
+    "coverage": [
+     63,
+     63,
+     140,
+     166
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "carddemo-dailyval": [
     18,
     18,
@@ -618,126 +672,265 @@
     2,
     2
    ],
-   "cbsa-acctctrl": [
-    7,
-    7,
-    2,
-    2
-   ],
-   "cbsa-acctctrl-count": [
-    7,
-    7,
-    2,
-    2
-   ],
-   "cbsa-acctctrl-generated": [
-    7,
-    7,
-    2,
-    2
-   ],
-   "cbsa-bankdata": [
-    24,
-    24,
-    47,
-    48
-   ],
-   "cbsa-bnk1cac": [
-    25,
-    25,
-    77,
-    97
-   ],
-   "cbsa-bnk1cac-generated": [
-    25,
-    25,
-    59,
-    97
-   ],
-   "cbsa-bnk1cca": [
-    25,
-    25,
-    35,
-    41
-   ],
-   "cbsa-bnk1cca-generated": [
-    25,
-    25,
-    31,
-    41
-   ],
-   "cbsa-bnk1ccs": [
-    33,
-    33,
-    128,
-    143
-   ],
-   "cbsa-bnk1ccs-generated": [
-    33,
-    33,
-    88,
-    143
-   ],
-   "cbsa-bnk1cra": [
-    28,
-    28,
-    61,
-    67
-   ],
-   "cbsa-bnk1cra-generated": [
-    28,
-    28,
-    43,
-    67
-   ],
-   "cbsa-bnk1dac": [
-    31,
-    31,
-    51,
-    60
-   ],
-   "cbsa-bnk1dac-generated": [
-    31,
-    31,
-    42,
-    60
-   ],
-   "cbsa-bnk1dcs": [
-    51,
-    51,
-    95,
-    102
-   ],
-   "cbsa-bnk1dcs-generated": [
-    33,
-    51,
-    37,
-    102
-   ],
-   "cbsa-bnk1tfn": [
-    28,
-    28,
-    62,
-    72
-   ],
-   "cbsa-bnk1tfn-generated": [
-    28,
-    28,
-    56,
-    72
-   ],
-   "cbsa-bnk1uac": [
-    31,
-    31,
-    82,
-    88
-   ],
-   "cbsa-bnk1uac-generated": [
-    31,
-    31,
-    68,
-    88
-   ],
+   "cbsa-acctctrl": {
+    "coverage": [
+     7,
+     7,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-acctctrl-count": {
+    "coverage": [
+     7,
+     7,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-acctctrl-generated": {
+    "coverage": [
+     7,
+     7,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bankdata": {
+    "coverage": [
+     24,
+     24,
+     47,
+     48
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cac": {
+    "coverage": [
+     25,
+     25,
+     77,
+     97
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cac-generated": {
+    "coverage": [
+     25,
+     25,
+     59,
+     97
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cca": {
+    "coverage": [
+     25,
+     25,
+     35,
+     41
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cca-generated": {
+    "coverage": [
+     25,
+     25,
+     31,
+     41
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1ccs": {
+    "coverage": [
+     33,
+     33,
+     128,
+     143
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1ccs-generated": {
+    "coverage": [
+     33,
+     33,
+     88,
+     143
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cra": {
+    "coverage": [
+     28,
+     28,
+     61,
+     67
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cra-generated": {
+    "coverage": [
+     28,
+     28,
+     43,
+     67
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1dac": {
+    "coverage": [
+     31,
+     31,
+     51,
+     60
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1dac-generated": {
+    "coverage": [
+     31,
+     31,
+     42,
+     60
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1dcs": {
+    "coverage": [
+     51,
+     51,
+     95,
+     102
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1dcs-generated": {
+    "coverage": [
+     33,
+     51,
+     37,
+     102
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1tfn": {
+    "coverage": [
+     28,
+     28,
+     62,
+     72
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1tfn-generated": {
+    "coverage": [
+     28,
+     28,
+     56,
+     72
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1uac": {
+    "coverage": [
+     31,
+     31,
+     82,
+     88
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1uac-generated": {
+    "coverage": [
+     31,
+     31,
+     68,
+     88
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "cbsa-bnkmenu": [
     24,
     25,
@@ -774,78 +967,162 @@
     5,
     6
    ],
-   "cbsa-creacc": [
-    34,
-    34,
-    35,
-    38
-   ],
-   "cbsa-creacc-generated": [
-    34,
-    34,
-    25,
-    38
-   ],
-   "cbsa-crecust": [
-    37,
-    37,
-    57,
-    70
-   ],
-   "cbsa-crecust-generated": [
-    13,
-    37,
-    21,
-    70
-   ],
-   "cbsa-custctrl": [
-    7,
-    7,
-    4,
-    4
-   ],
-   "cbsa-custctrl-caller": [
-    2,
-    2,
-    0,
-    0
-   ],
-   "cbsa-dbcrfun": [
-    21,
-    22,
-    34,
-    35
-   ],
-   "cbsa-dbcrfun-generated": [
-    16,
-    22,
-    23,
-    35
-   ],
-   "cbsa-delacc": [
-    19,
-    19,
-    13,
-    14
-   ],
-   "cbsa-delacc-generated": [
-    19,
-    19,
-    13,
-    14
-   ],
-   "cbsa-delcus": [
-    22,
-    22,
-    16,
-    16
-   ],
-   "cbsa-delcus-generated": [
-    22,
-    22,
-    13,
-    16
-   ],
+   "cbsa-creacc": {
+    "coverage": [
+     34,
+     34,
+     35,
+     38
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-creacc-generated": {
+    "coverage": [
+     34,
+     34,
+     25,
+     38
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-crecust": {
+    "coverage": [
+     37,
+     37,
+     57,
+     70
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-crecust-generated": {
+    "coverage": [
+     13,
+     37,
+     21,
+     70
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-custctrl": {
+    "coverage": [
+     7,
+     7,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-custctrl-caller": {
+    "coverage": [
+     2,
+     2,
+     0,
+     0
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-dbcrfun": {
+    "coverage": [
+     21,
+     22,
+     34,
+     35
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-dbcrfun-generated": {
+    "coverage": [
+     16,
+     22,
+     23,
+     35
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-delacc": {
+    "coverage": [
+     19,
+     19,
+     13,
+     14
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-delacc-generated": {
+    "coverage": [
+     19,
+     19,
+     13,
+     14
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-delcus": {
+    "coverage": [
+     22,
+     22,
+     16,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-delcus-generated": {
+    "coverage": [
+     22,
+     22,
+     13,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "cbsa-getcompy": [
     2,
     2,
@@ -858,78 +1135,148 @@
     0,
     0
    ],
-   "cbsa-inqacc": [
-    24,
-    25,
-    24,
-    25
-   ],
-   "cbsa-inqacc-generated": [
-    22,
-    25,
-    15,
-    25
-   ],
-   "cbsa-inqacccu": [
-    21,
-    22,
-    32,
-    33
-   ],
-   "cbsa-inqacccu-generated": [
-    18,
-    22,
-    24,
-    33
-   ],
+   "cbsa-inqacc": {
+    "coverage": [
+     24,
+     25,
+     24,
+     25
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-inqacc-generated": {
+    "coverage": [
+     22,
+     25,
+     15,
+     25
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-inqacccu": {
+    "coverage": [
+     21,
+     22,
+     32,
+     33
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-inqacccu-generated": {
+    "coverage": [
+     18,
+     22,
+     24,
+     33
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "cbsa-inqcust": [
     24,
     25,
     44,
     46
    ],
-   "cbsa-updacc": [
-    7,
-    7,
-    6,
-    6
-   ],
-   "cbsa-updacc-beyond": [
-    7,
-    7,
-    5,
-    6
-   ],
-   "cbsa-updacc-faults": [
-    7,
-    7,
-    6,
-    6
-   ],
-   "cbsa-updacc-generated": [
-    7,
-    7,
-    6,
-    6
-   ],
+   "cbsa-updacc": {
+    "coverage": [
+     7,
+     7,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-updacc-beyond": {
+    "coverage": [
+     7,
+     7,
+     5,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-updacc-faults": {
+    "coverage": [
+     7,
+     7,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-updacc-generated": {
+    "coverage": [
+     7,
+     7,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "cbsa-updcust": [
     7,
     7,
     28,
     28
    ],
-   "cbsa-xfrfun": [
-    27,
-    28,
-    78,
-    81
-   ],
-   "cbsa-xfrfun-generated": [
-    27,
-    28,
-    45,
-    81
-   ],
+   "cbsa-xfrfun": {
+    "coverage": [
+     27,
+     28,
+     78,
+     81
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-xfrfun-generated": {
+    "coverage": [
+     27,
+     28,
+     45,
+     81
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "cruc-ca-address-commarea": [
     4,
     4,
@@ -1458,84 +1805,160 @@
     0,
     0
    ],
-   "est-bdld-bdlddb2": [
-    3,
-    3,
-    2,
-    2
-   ],
+   "est-bdld-bdlddb2": {
+    "coverage": [
+     3,
+     3,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "est-bdld-bdldrpt": [
     1,
     1,
     1,
     2
    ],
-   "genapp-lgacdb01": [
-    4,
-    4,
-    15,
-    16
-   ],
-   "genapp-lgacdb01-generated": [
-    4,
-    4,
-    15,
-    16
-   ],
-   "genapp-lgacdb02": [
-    3,
-    3,
-    10,
-    10
-   ],
-   "genapp-lgacdb02-generated": [
-    3,
-    3,
-    10,
-    10
-   ],
-   "genapp-lgacus01": [
-    3,
-    3,
-    4,
-    8
-   ],
-   "genapp-lgacus01-generated": [
-    3,
-    3,
-    4,
-    8
-   ],
+   "genapp-lgacdb01": {
+    "coverage": [
+     4,
+     4,
+     15,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgacdb01-generated": {
+    "coverage": [
+     4,
+     4,
+     15,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgacdb02": {
+    "coverage": [
+     3,
+     3,
+     10,
+     10
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgacdb02-generated": {
+    "coverage": [
+     3,
+     3,
+     10,
+     10
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgacus01": {
+    "coverage": [
+     3,
+     3,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgacus01-generated": {
+    "coverage": [
+     3,
+     3,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgacvs01": [
     3,
     3,
     5,
     6
    ],
-   "genapp-lgapdb01": [
-    7,
-    7,
-    29,
-    31
-   ],
-   "genapp-lgapdb01-generated": [
-    7,
-    7,
-    29,
-    31
-   ],
-   "genapp-lgapol01": [
-    2,
-    2,
-    5,
-    8
-   ],
-   "genapp-lgapol01-generated": [
-    2,
-    2,
-    5,
-    8
-   ],
+   "genapp-lgapdb01": {
+    "coverage": [
+     7,
+     7,
+     29,
+     31
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgapdb01-generated": {
+    "coverage": [
+     7,
+     7,
+     29,
+     31
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgapol01": {
+    "coverage": [
+     2,
+     2,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgapol01-generated": {
+    "coverage": [
+     2,
+     2,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgapvs01": [
     3,
     3,
@@ -1548,60 +1971,116 @@
     12,
     12
    ],
-   "genapp-lgdpdb01": [
-    3,
-    3,
-    12,
-    12
-   ],
-   "genapp-lgdpdb01-generated": [
-    3,
-    3,
-    12,
-    12
-   ],
-   "genapp-lgdpol01": [
-    3,
-    3,
-    9,
-    12
-   ],
-   "genapp-lgdpol01-generated": [
-    3,
-    3,
-    9,
-    12
-   ],
+   "genapp-lgdpdb01": {
+    "coverage": [
+     3,
+     3,
+     12,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgdpdb01-generated": {
+    "coverage": [
+     3,
+     3,
+     12,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgdpol01": {
+    "coverage": [
+     3,
+     3,
+     9,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgdpol01-generated": {
+    "coverage": [
+     3,
+     3,
+     9,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgdpvs01": [
     3,
     3,
     5,
     6
    ],
-   "genapp-lgicdb01": [
-    4,
-    4,
-    11,
-    12
-   ],
-   "genapp-lgicdb01-generated": [
-    4,
-    4,
-    11,
-    12
-   ],
-   "genapp-lgicus01": [
-    4,
-    4,
-    4,
-    8
-   ],
-   "genapp-lgicus01-generated": [
-    4,
-    4,
-    4,
-    8
-   ],
+   "genapp-lgicdb01": {
+    "coverage": [
+     4,
+     4,
+     11,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgicdb01-generated": {
+    "coverage": [
+     4,
+     4,
+     11,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgicus01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgicus01-generated": {
+    "coverage": [
+     4,
+     4,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgicvs01": [
     1,
     1,
@@ -1614,30 +2093,58 @@
     18,
     18
    ],
-   "genapp-lgipdb01": [
-    12,
-    12,
-    74,
-    74
-   ],
-   "genapp-lgipdb01-generated": [
-    12,
-    12,
-    73,
-    74
-   ],
-   "genapp-lgipol01": [
-    2,
-    2,
-    3,
-    6
-   ],
-   "genapp-lgipol01-generated": [
-    2,
-    2,
-    3,
-    6
-   ],
+   "genapp-lgipdb01": {
+    "coverage": [
+     12,
+     12,
+     74,
+     74
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgipdb01-generated": {
+    "coverage": [
+     12,
+     12,
+     73,
+     74
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgipol01": {
+    "coverage": [
+     2,
+     2,
+     3,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgipol01-generated": {
+    "coverage": [
+     2,
+     2,
+     3,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgipvs01": [
     1,
     1,
@@ -1662,90 +2169,181 @@
     4,
     6
    ],
-   "genapp-lgtestc1": [
-    10,
-    10,
-    20,
-    20
-   ],
-   "genapp-lgtestp1": [
-    10,
-    10,
-    19,
-    19
-   ],
-   "genapp-lgtestp2": [
-    10,
-    10,
-    19,
-    19
-   ],
-   "genapp-lgtestp3": [
-    10,
-    10,
-    19,
-    19
-   ],
-   "genapp-lgtestp4": [
-    9,
-    9,
-    22,
-    22
-   ],
-   "genapp-lgucdb01": [
-    4,
-    4,
-    9,
-    10
-   ],
-   "genapp-lgucdb01-generated": [
-    4,
-    4,
-    9,
-    10
-   ],
-   "genapp-lgucus01": [
-    4,
-    4,
-    5,
-    8
-   ],
-   "genapp-lgucus01-generated": [
-    4,
-    4,
-    5,
-    8
-   ],
+   "genapp-lgtestc1": {
+    "coverage": [
+     10,
+     10,
+     20,
+     20
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgtestp1": {
+    "coverage": [
+     10,
+     10,
+     19,
+     19
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgtestp2": {
+    "coverage": [
+     10,
+     10,
+     19,
+     19
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgtestp3": {
+    "coverage": [
+     10,
+     10,
+     19,
+     19
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgtestp4": {
+    "coverage": [
+     9,
+     9,
+     22,
+     22
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgucdb01": {
+    "coverage": [
+     4,
+     4,
+     9,
+     10
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgucdb01-generated": {
+    "coverage": [
+     4,
+     4,
+     9,
+     10
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgucus01": {
+    "coverage": [
+     4,
+     4,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgucus01-generated": {
+    "coverage": [
+     4,
+     4,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgucvs01": [
     3,
     3,
     7,
     8
    ],
-   "genapp-lgupdb01": [
-    9,
-    9,
-    38,
-    38
-   ],
-   "genapp-lgupdb01-generated": [
-    9,
-    9,
-    38,
-    38
-   ],
-   "genapp-lgupol01": [
-    4,
-    4,
-    13,
-    16
-   ],
-   "genapp-lgupol01-generated": [
-    4,
-    4,
-    13,
-    16
-   ],
+   "genapp-lgupdb01": {
+    "coverage": [
+     9,
+     9,
+     38,
+     38
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgupdb01-generated": {
+    "coverage": [
+     9,
+     9,
+     38,
+     38
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgupol01": {
+    "coverage": [
+     4,
+     4,
+     13,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgupol01-generated": {
+    "coverage": [
+     4,
+     4,
+     13,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgupvs01": [
     3,
     3,
@@ -1758,30 +2356,58 @@
     2,
     2
    ],
-   "health-hcapdb01": [
-    4,
-    4,
-    6,
-    6
-   ],
-   "health-hcapdb02": [
-    3,
-    3,
-    6,
-    6
-   ],
-   "health-hcatdb01": [
-    3,
-    3,
-    5,
-    6
-   ],
-   "health-hcavdb01": [
-    4,
-    4,
-    8,
-    8
-   ],
+   "health-hcapdb01": {
+    "coverage": [
+     4,
+     4,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcapdb02": {
+    "coverage": [
+     3,
+     3,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcatdb01": {
+    "coverage": [
+     3,
+     3,
+     5,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcavdb01": {
+    "coverage": [
+     4,
+     4,
+     8,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "health-hcazerrs": [
     1,
     1,
@@ -1794,144 +2420,298 @@
     11,
     11
    ],
-   "health-hcimdb01": [
-    6,
-    6,
-    12,
-    14
-   ],
-   "health-hcipdb01": [
-    4,
-    4,
-    8,
-    8
-   ],
-   "health-hcitdb01": [
-    4,
-    4,
-    8,
-    8
-   ],
-   "health-hcivdb01": [
-    5,
-    5,
-    14,
-    14
-   ],
-   "health-hcm1bi01": [
-    4,
-    4,
-    11,
-    11
-   ],
-   "health-hcm1pl01": [
-    11,
-    11,
-    8,
-    12
-   ],
-   "health-hcmaba01": [
-    5,
-    5,
-    6,
-    6
-   ],
-   "health-hcmadb01": [
-    4,
-    4,
-    6,
-    6
-   ],
-   "health-hcmadb02": [
-    7,
-    7,
-    11,
-    11
-   ],
-   "health-hcmapl01": [
-    10,
-    10,
-    9,
-    10
-   ],
+   "health-hcimdb01": {
+    "coverage": [
+     6,
+     6,
+     12,
+     14
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcipdb01": {
+    "coverage": [
+     4,
+     4,
+     8,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcitdb01": {
+    "coverage": [
+     4,
+     4,
+     8,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcivdb01": {
+    "coverage": [
+     5,
+     5,
+     14,
+     14
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcm1bi01": {
+    "coverage": [
+     4,
+     4,
+     11,
+     11
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcm1pl01": {
+    "coverage": [
+     11,
+     11,
+     8,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcmaba01": {
+    "coverage": [
+     5,
+     5,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcmadb01": {
+    "coverage": [
+     4,
+     4,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcmadb02": {
+    "coverage": [
+     7,
+     7,
+     11,
+     11
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcmapl01": {
+    "coverage": [
+     10,
+     10,
+     9,
+     10
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "health-hcmrestw": [
     10,
     12,
-    13,
+    15,
     26
    ],
-   "health-hcp1ba01": [
-    4,
-    4,
-    6,
-    6
-   ],
-   "health-hcp1bi01": [
-    4,
-    4,
-    4,
-    4
-   ],
-   "health-hcp1pl01": [
-    11,
-    11,
-    18,
-    18
-   ],
-   "health-hcprestw": [
-    12,
-    12,
-    15,
-    24
-   ],
-   "health-hct1ba01": [
-    3,
-    3,
-    6,
-    6
-   ],
-   "health-hct1bi01": [
-    4,
-    4,
-    4,
-    4
-   ],
-   "health-hct1pl01": [
-    12,
-    12,
-    18,
-    18
-   ],
-   "health-hctrestw": [
-    12,
-    12,
-    15,
-    24
-   ],
-   "health-hcv1ba01": [
-    3,
-    3,
-    6,
-    6
-   ],
-   "health-hcv1bi01": [
-    4,
-    4,
-    4,
-    4
-   ],
-   "health-hcv1pl01": [
-    12,
-    12,
-    20,
-    20
-   ],
-   "mortgage-cmort": [
-    6,
-    6,
-    19,
-    21
-   ],
+   "health-hcp1ba01": {
+    "coverage": [
+     4,
+     4,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcp1bi01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcp1pl01": {
+    "coverage": [
+     11,
+     11,
+     18,
+     18
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcprestw": {
+    "coverage": [
+     12,
+     12,
+     19,
+     24
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "93b2efcaafdef122e95978ce090ce0ee211f6a8f"
+   },
+   "health-hct1ba01": {
+    "coverage": [
+     3,
+     3,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hct1bi01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hct1pl01": {
+    "coverage": [
+     12,
+     12,
+     18,
+     18
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hctrestw": {
+    "coverage": [
+     12,
+     12,
+     19,
+     24
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "93b2efcaafdef122e95978ce090ce0ee211f6a8f"
+   },
+   "health-hcv1ba01": {
+    "coverage": [
+     3,
+     3,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcv1bi01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcv1pl01": {
+    "coverage": [
+     12,
+     12,
+     20,
+     20
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "mortgage-cmort": {
+    "coverage": [
+     6,
+     6,
+     19,
+     21
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "mortgage-csmrt": [
     1,
     1,
@@ -1965,7 +2745,7 @@
    "zecs-ecs001": [
     15,
     15,
-    18,
+    19,
     20
    ],
    "zecs-zecs000": [
@@ -3141,10 +3921,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
+   "sha": "168a4083b16bbb12ac1aa8c41721e54026336a6e",
    "translator": {
-    "files": 195,
-    "sha256": "0e388d3241fc8720c6d7f7a6acf1f31fa75bd599940a433c00d34d60e3f5b2be"
+    "files": 199,
+    "sha256": "90986309c17b3bb661a5d2173cb97542930bc34c700ba192e5528c2b3c8e9583"
    }
   },
   "sweeps": {}
@@ -3655,16 +4435,16 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 66,
-    "chosen": 148,
+    "accounted": 63,
+    "chosen": 142,
     "current": true,
-    "det_port": "raw 54% (79/145 caught; 148 of 1356 mutants, seed 0); every survivor accounted for (66)",
-    "killed": 79,
+    "det_port": "raw 55% (76/139 caught; 142 of 1321 mutants, seed 0); every survivor accounted for (63)",
+    "killed": 76,
     "l5": true,
-    "mutants": 1356,
-    "score": 0.5448,
+    "mutants": 1321,
+    "score": 0.5468,
     "stale_inputs": [],
-    "survived": 66,
+    "survived": 63,
     "unaccounted": 0
    },
    "next": [],
@@ -4386,16 +5166,16 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 46,
-    "chosen": 141,
+    "accounted": 41,
+    "chosen": 133,
     "current": true,
-    "det_port": "raw 67% (92/138 caught; 141 of 1640 mutants, seed 0); every survivor accounted for (46)",
-    "killed": 92,
+    "det_port": "raw 68% (89/130 caught; 133 of 1605 mutants, seed 0); every survivor accounted for (41)",
+    "killed": 89,
     "l5": true,
-    "mutants": 1640,
-    "score": 0.6667,
+    "mutants": 1605,
+    "score": 0.6846,
     "stale_inputs": [],
-    "survived": 46,
+    "survived": 41,
     "unaccounted": 0
    },
    "next": [],
@@ -5113,16 +5893,16 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 35,
-    "chosen": 154,
+    "accounted": 34,
+    "chosen": 153,
     "current": true,
-    "det_port": "raw 77% (117/152 caught; 154 of 2815 mutants, seed 0); every survivor accounted for (35)",
+    "det_port": "raw 77% (117/151 caught; 153 of 2780 mutants, seed 0); every survivor accounted for (34)",
     "killed": 117,
     "l5": true,
-    "mutants": 2815,
-    "score": 0.7697,
+    "mutants": 2780,
+    "score": 0.7748,
     "stale_inputs": [],
-    "survived": 35,
+    "survived": 34,
     "unaccounted": 0
    },
    "next": [],
@@ -5800,16 +6580,16 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 47,
-    "chosen": 141,
+    "accounted": 40,
+    "chosen": 130,
     "current": true,
-    "det_port": "raw 65% (88/135 caught; 141 of 1451 mutants, seed 0); every survivor accounted for (47)",
-    "killed": 88,
+    "det_port": "raw 68% (85/125 caught; 130 of 1416 mutants, seed 0); every survivor accounted for (40)",
+    "killed": 85,
     "l5": true,
-    "mutants": 1451,
-    "score": 0.6519,
+    "mutants": 1416,
+    "score": 0.68,
     "stale_inputs": [],
-    "survived": 47,
+    "survived": 40,
     "unaccounted": 0
    },
    "next": [],
@@ -6446,16 +7226,16 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 37,
-    "chosen": 137,
+    "accounted": 34,
+    "chosen": 131,
     "current": true,
-    "det_port": "raw 73% (98/135 caught; 137 of 2421 mutants, seed 0); every survivor accounted for (37)",
-    "killed": 98,
+    "det_port": "raw 74% (95/129 caught; 131 of 2351 mutants, seed 0); every survivor accounted for (34)",
+    "killed": 95,
     "l5": true,
-    "mutants": 2421,
-    "score": 0.7259,
+    "mutants": 2351,
+    "score": 0.7364,
     "stale_inputs": [],
-    "survived": 37,
+    "survived": 34,
     "unaccounted": 0
    },
    "next": [],
@@ -7152,16 +7932,16 @@
    "level": "L5",
    "level_current": true,
    "mutation": {
-    "accounted": 35,
-    "chosen": 148,
+    "accounted": 34,
+    "chosen": 145,
     "current": true,
-    "det_port": "raw 76% (113/148 caught; 148 of 2816 mutants, seed 0); every survivor accounted for (35)",
-    "killed": 113,
+    "det_port": "raw 77% (111/145 caught; 145 of 2781 mutants, seed 0); every survivor accounted for (34)",
+    "killed": 111,
     "l5": true,
-    "mutants": 2816,
-    "score": 0.7635,
+    "mutants": 2781,
+    "score": 0.7655,
     "stale_inputs": [],
-    "survived": 35,
+    "survived": 34,
     "unaccounted": 0
    },
    "next": [],
@@ -9831,7 +10611,7 @@
      "covered": 50,
      "total": 50
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9841,8 +10621,11 @@
      "live": 15
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9885,7 +10668,7 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:8a18bec4ce1241bd84e92d35ba27bab0a1eaa3f080c7ff4b3f1e34dd96885e46",
+       "oracle_image": "sha256:4a2d358d7f230c096a51934b9afb58b4339e9ff64030b33770f6bde9e3da7431",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
@@ -9992,7 +10775,7 @@
       "fault_runs": 14,
       "java_failed": false,
       "option_differences": [],
-      "oracle_image": "sha256:8a18bec4ce1241bd84e92d35ba27bab0a1eaa3f080c7ff4b3f1e34dd96885e46",
+      "oracle_image": "sha256:4a2d358d7f230c096a51934b9afb58b4339e9ff64030b33770f6bde9e3da7431",
       "oracle_matches_pin": true,
       "records_compared": 175,
       "records_equal": 175,
@@ -10063,7 +10846,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -10540,8 +11323,11 @@
     "summary": "uses 4 rules; 2 differs, 2 matched; differs (RT-CBL-MOVE-SAME-ZONED-SHAPE, RT-NUM-BINARY-BYTE-ORDER); 4 uncalibrated",
     "total_rules": 4
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -10592,7 +11378,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -10602,8 +11388,11 @@
      "live": 2
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10646,7 +11435,7 @@
        "fault_runs": 14,
        "java_failed": false,
        "option_differences": [],
-       "oracle_image": "sha256:8a18bec4ce1241bd84e92d35ba27bab0a1eaa3f080c7ff4b3f1e34dd96885e46",
+       "oracle_image": "sha256:4a2d358d7f230c096a51934b9afb58b4339e9ff64030b33770f6bde9e3da7431",
        "oracle_matches_pin": true,
        "records_compared": 175,
        "records_equal": 175,
@@ -10751,7 +11540,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -11050,8 +11839,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -11386,19 +12178,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 0,
-    "chosen": 421,
+    "chosen": 385,
     "current": true,
-    "det_port": "raw 68% (271/399 caught; 421 of 421 mutants, seed 0); 128 of 128 survivors unaccounted",
-    "killed": 271,
+    "det_port": "raw 71% (258/365 caught; 385 of 385 mutants, seed 0); 107 of 107 survivors unaccounted",
+    "killed": 258,
     "l5": false,
-    "mutants": 421,
-    "score": 0.6792,
+    "mutants": 385,
+    "score": 0.7068,
     "stale_inputs": [],
-    "survived": 128,
-    "unaccounted": 128
+    "survived": 107,
+    "unaccounted": 107
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 68% (271/399 caught; 421 of 421 mutants, seed 0); 128 of 128 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 71% (258/365 caught; 385 of 385 mutants, seed 0); 107 of 107 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -11639,19 +12431,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 1,
-    "chosen": 371,
+    "chosen": 335,
     "current": true,
-    "det_port": "raw 59% (210/355 caught; 371 of 371 mutants, seed 0); 144 of 145 survivors unaccounted",
-    "killed": 210,
+    "det_port": "raw 61% (197/321 caught; 335 of 335 mutants, seed 0); 123 of 124 survivors unaccounted",
+    "killed": 197,
     "l5": false,
-    "mutants": 371,
-    "score": 0.5915,
+    "mutants": 335,
+    "score": 0.6137,
     "stale_inputs": [],
-    "survived": 145,
-    "unaccounted": 144
+    "survived": 124,
+    "unaccounted": 123
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 59% (210/355 caught; 371 of 371 mutants, seed 0); 144 of 145 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 61% (197/321 caught; 335 of 335 mutants, seed 0); 123 of 124 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -11847,7 +12639,7 @@
      "covered": 16,
      "total": 16
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0001-OPEN-FILES:84:false",
      "10031-INSERT-DB:151:none",
@@ -11899,8 +12691,10 @@
      "live": 9
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -11942,7 +12736,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -12113,8 +12907,10 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -12177,7 +12973,7 @@
      "covered": 218,
      "total": 218
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0000-MAIN:799:false",
      "0000-MAIN:843:false",
@@ -12309,8 +13105,11 @@
      "live": 59
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -12352,7 +13151,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -12821,8 +13620,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -12891,7 +13693,7 @@
      "covered": 140,
      "total": 140
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "0001-CHECK-PFKEYS:605:false",
      "1200-EDIT-MAP-INPUTS:701:true",
@@ -13163,8 +13965,11 @@
      "live": 63
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -13195,7 +14000,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -13699,8 +14504,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -13814,19 +14622,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 16,
-    "chosen": 139,
+    "chosen": 131,
     "current": true,
-    "det_port": "raw 55% (74/134 caught; 139 of 978 mutants, seed 0); 44 of 60 survivors unaccounted",
-    "killed": 74,
+    "det_port": "raw 56% (71/126 caught; 131 of 939 mutants, seed 0); 39 of 55 survivors unaccounted",
+    "killed": 71,
     "l5": false,
-    "mutants": 978,
-    "score": 0.5522,
+    "mutants": 939,
+    "score": 0.5635,
     "stale_inputs": [],
-    "survived": 60,
-    "unaccounted": 44
+    "survived": 55,
+    "unaccounted": 39
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 55% (74/134 caught; 139 of 978 mutants, seed 0); 44 of 60 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 56% (71/126 caught; 131 of 939 mutants, seed 0); 39 of 55 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -14257,19 +15065,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 18,
-    "chosen": 139,
+    "chosen": 123,
     "current": true,
-    "det_port": "raw 50% (68/136 caught; 139 of 839 mutants, seed 0); 50 of 68 survivors unaccounted",
-    "killed": 68,
+    "det_port": "raw 51% (62/122 caught; 123 of 800 mutants, seed 0); 42 of 60 survivors unaccounted",
+    "killed": 62,
     "l5": false,
-    "mutants": 839,
-    "score": 0.5,
+    "mutants": 800,
+    "score": 0.5082,
     "stale_inputs": [],
-    "survived": 68,
-    "unaccounted": 50
+    "survived": 60,
+    "unaccounted": 42
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (68/136 caught; 139 of 839 mutants, seed 0); 50 of 68 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 51% (62/122 caught; 123 of 800 mutants, seed 0); 42 of 60 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -14741,20 +15549,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 11,
-    "chosen": 151,
+    "accounted": 2,
+    "chosen": 132,
     "current": true,
-    "det_port": "raw 76% (109/144 caught; 151 of 730 mutants, seed 0); 24 of 35 survivors unaccounted",
-    "killed": 109,
+    "det_port": "raw 80% (102/127 caught; 132 of 694 mutants, seed 0); 23 of 25 survivors unaccounted",
+    "killed": 102,
     "l5": false,
-    "mutants": 730,
-    "score": 0.7569,
+    "mutants": 694,
+    "score": 0.8031,
     "stale_inputs": [],
-    "survived": 35,
-    "unaccounted": 24
+    "survived": 25,
+    "unaccounted": 23
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 76% (109/144 caught; 151 of 730 mutants, seed 0); 24 of 35 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 80% (102/127 caught; 132 of 694 mutants, seed 0); 23 of 25 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -15075,20 +15883,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 17,
-    "chosen": 151,
+    "accounted": 6,
+    "chosen": 126,
     "current": true,
-    "det_port": "raw 65% (92/141 caught; 151 of 245 mutants, seed 0); 32 of 49 survivors unaccounted",
-    "killed": 92,
+    "det_port": "raw 70% (83/118 caught; 126 of 209 mutants, seed 0); 29 of 35 survivors unaccounted",
+    "killed": 83,
     "l5": false,
-    "mutants": 245,
-    "score": 0.6525,
+    "mutants": 209,
+    "score": 0.7034,
     "stale_inputs": [],
-    "survived": 49,
-    "unaccounted": 32
+    "survived": 35,
+    "unaccounted": 29
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 65% (92/141 caught; 151 of 245 mutants, seed 0); 32 of 49 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 70% (83/118 caught; 126 of 209 mutants, seed 0); 29 of 35 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -15409,20 +16217,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 18,
-    "chosen": 151,
+    "accounted": 7,
+    "chosen": 126,
     "current": true,
-    "det_port": "raw 65% (92/141 caught; 151 of 246 mutants, seed 0); 31 of 49 survivors unaccounted",
-    "killed": 92,
+    "det_port": "raw 70% (83/118 caught; 126 of 210 mutants, seed 0); 28 of 35 survivors unaccounted",
+    "killed": 83,
     "l5": false,
-    "mutants": 246,
-    "score": 0.6525,
+    "mutants": 210,
+    "score": 0.7034,
     "stale_inputs": [],
-    "survived": 49,
-    "unaccounted": 31
+    "survived": 35,
+    "unaccounted": 28
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 65% (92/141 caught; 151 of 246 mutants, seed 0); 31 of 49 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 70% (83/118 caught; 126 of 210 mutants, seed 0); 28 of 35 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -15743,20 +16551,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 12,
-    "chosen": 150,
+    "accounted": 4,
+    "chosen": 136,
     "current": true,
-    "det_port": "raw 72% (104/144 caught; 150 of 970 mutants, seed 0); 28 of 40 survivors unaccounted",
-    "killed": 104,
+    "det_port": "raw 76% (100/131 caught; 136 of 934 mutants, seed 0); 27 of 31 survivors unaccounted",
+    "killed": 100,
     "l5": false,
-    "mutants": 970,
-    "score": 0.7222,
+    "mutants": 934,
+    "score": 0.7634,
     "stale_inputs": [],
-    "survived": 40,
-    "unaccounted": 28
+    "survived": 31,
+    "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 72% (104/144 caught; 150 of 970 mutants, seed 0); 28 of 40 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 76% (100/131 caught; 136 of 934 mutants, seed 0); 27 of 31 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -16077,20 +16885,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 17,
-    "chosen": 152,
+    "accounted": 5,
+    "chosen": 127,
     "current": true,
-    "det_port": "raw 64% (91/142 caught; 152 of 249 mutants, seed 0); 34 of 51 survivors unaccounted",
-    "killed": 91,
+    "det_port": "raw 70% (83/119 caught; 127 of 213 mutants, seed 0); 31 of 36 survivors unaccounted",
+    "killed": 83,
     "l5": false,
-    "mutants": 249,
-    "score": 0.6408,
+    "mutants": 213,
+    "score": 0.6975,
     "stale_inputs": [],
-    "survived": 51,
-    "unaccounted": 34
+    "survived": 36,
+    "unaccounted": 31
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 64% (91/142 caught; 152 of 249 mutants, seed 0); 34 of 51 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 70% (83/119 caught; 127 of 213 mutants, seed 0); 31 of 36 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -16535,19 +17343,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 1,
-    "chosen": 3755,
+    "chosen": 3683,
     "current": true,
-    "det_port": "raw 42% (1466/3510 caught; 3755 of 3755 mutants, seed 0); 2043 of 2044 survivors unaccounted",
-    "killed": 1466,
+    "det_port": "raw 42% (1435/3442 caught; 3683 of 3683 mutants, seed 0); 2006 of 2007 survivors unaccounted",
+    "killed": 1435,
     "l5": false,
-    "mutants": 3755,
-    "score": 0.4177,
+    "mutants": 3683,
+    "score": 0.4169,
     "stale_inputs": [],
-    "survived": 2044,
-    "unaccounted": 2043
+    "survived": 2007,
+    "unaccounted": 2006
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (1466/3510 caught; 3755 of 3755 mutants, seed 0); 2043 of 2044 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 42% (1435/3442 caught; 3683 of 3683 mutants, seed 0); 2006 of 2007 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -16843,19 +17651,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 1,
-    "chosen": 396,
+    "chosen": 360,
     "current": true,
-    "det_port": "raw 61% (227/373 caught; 396 of 396 mutants, seed 0); 145 of 146 survivors unaccounted",
-    "killed": 227,
+    "det_port": "raw 62% (210/339 caught; 360 of 360 mutants, seed 0); 128 of 129 survivors unaccounted",
+    "killed": 210,
     "l5": false,
-    "mutants": 396,
-    "score": 0.6086,
+    "mutants": 360,
+    "score": 0.6195,
     "stale_inputs": [],
-    "survived": 146,
-    "unaccounted": 145
+    "survived": 129,
+    "unaccounted": 128
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 61% (227/373 caught; 396 of 396 mutants, seed 0); 145 of 146 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 62% (210/339 caught; 360 of 360 mutants, seed 0); 128 of 129 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -17165,20 +17973,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 12,
-    "chosen": 150,
+    "accounted": 3,
+    "chosen": 133,
     "current": true,
-    "det_port": "raw 71% (103/145 caught; 150 of 729 mutants, seed 0); 30 of 42 survivors unaccounted",
-    "killed": 103,
+    "det_port": "raw 76% (98/129 caught; 133 of 693 mutants, seed 0); 28 of 31 survivors unaccounted",
+    "killed": 98,
     "l5": false,
-    "mutants": 729,
-    "score": 0.7103,
+    "mutants": 693,
+    "score": 0.7597,
     "stale_inputs": [],
-    "survived": 42,
-    "unaccounted": 30
+    "survived": 31,
+    "unaccounted": 28
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 71% (103/145 caught; 150 of 729 mutants, seed 0); 30 of 42 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 76% (98/129 caught; 133 of 693 mutants, seed 0); 28 of 31 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -19810,19 +20618,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 0,
-    "chosen": 81,
+    "chosen": 45,
     "current": true,
-    "det_port": "raw 21% (16/75 caught; 81 of 81 mutants, seed 0); 59 of 59 survivors unaccounted",
-    "killed": 16,
+    "det_port": "raw 34% (14/41 caught; 45 of 45 mutants, seed 0); 27 of 27 survivors unaccounted",
+    "killed": 14,
     "l5": false,
-    "mutants": 81,
-    "score": 0.2133,
+    "mutants": 45,
+    "score": 0.3415,
     "stale_inputs": [],
-    "survived": 59,
-    "unaccounted": 59
+    "survived": 27,
+    "unaccounted": 27
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 21% (16/75 caught; 81 of 81 mutants, seed 0); 59 of 59 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 34% (14/41 caught; 45 of 45 mutants, seed 0); 27 of 27 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -21024,19 +21832,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 9,
-    "chosen": 148,
+    "chosen": 145,
     "current": true,
-    "det_port": "raw 93% (134/144 caught; 148 of 2190 mutants, seed 0); 1 of 10 survivors unaccounted",
-    "killed": 134,
+    "det_port": "raw 93% (131/141 caught; 145 of 2155 mutants, seed 0); 1 of 10 survivors unaccounted",
+    "killed": 131,
     "l5": false,
-    "mutants": 2190,
-    "score": 0.9306,
+    "mutants": 2155,
+    "score": 0.9291,
     "stale_inputs": [],
     "survived": 10,
     "unaccounted": 1
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 93% (134/144 caught; 148 of 2190 mutants, seed 0); 1 of 10 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 93% (131/141 caught; 145 of 2155 mutants, seed 0); 1 of 10 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -23936,19 +24744,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 115,
-    "chosen": 1128,
+    "chosen": 1093,
     "current": true,
-    "det_port": "raw 37% (413/1110 caught; 1128 of 1128 mutants, seed 0); 582 of 697 survivors unaccounted",
-    "killed": 413,
+    "det_port": "raw 38% (404/1077 caught; 1093 of 1093 mutants, seed 0); 558 of 673 survivors unaccounted",
+    "killed": 404,
     "l5": false,
-    "mutants": 1128,
-    "score": 0.3721,
+    "mutants": 1093,
+    "score": 0.3751,
     "stale_inputs": [],
-    "survived": 697,
-    "unaccounted": 582
+    "survived": 673,
+    "unaccounted": 558
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 37% (413/1110 caught; 1128 of 1128 mutants, seed 0); 582 of 697 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 38% (404/1077 caught; 1093 of 1093 mutants, seed 0); 558 of 673 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -24655,20 +25463,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 576,
-    "chosen": 1196,
+    "accounted": 551,
+    "chosen": 1161,
     "current": true,
-    "det_port": "raw 50% (582/1175 caught; 1196 of 1196 mutants, seed 0); 17 of 593 survivors unaccounted",
-    "killed": 582,
+    "det_port": "raw 50% (573/1142 caught; 1161 of 1161 mutants, seed 0); 18 of 569 survivors unaccounted",
+    "killed": 573,
     "l5": false,
-    "mutants": 1196,
-    "score": 0.4953,
+    "mutants": 1161,
+    "score": 0.5018,
     "stale_inputs": [],
-    "survived": 593,
-    "unaccounted": 17
+    "survived": 569,
+    "unaccounted": 18
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (582/1175 caught; 1196 of 1196 mutants, seed 0); 17 of 593 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 50% (573/1142 caught; 1161 of 1161 mutants, seed 0); 18 of 569 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -25291,20 +26099,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 585,
-    "chosen": 1386,
+    "accounted": 560,
+    "chosen": 1351,
     "current": true,
-    "det_port": "raw 56% (761/1363 caught; 1386 of 1386 mutants, seed 0); 17 of 602 survivors unaccounted",
-    "killed": 761,
+    "det_port": "raw 57% (752/1330 caught; 1351 of 1351 mutants, seed 0); 18 of 578 survivors unaccounted",
+    "killed": 752,
     "l5": false,
-    "mutants": 1386,
-    "score": 0.5583,
+    "mutants": 1351,
+    "score": 0.5654,
     "stale_inputs": [],
-    "survived": 602,
-    "unaccounted": 17
+    "survived": 578,
+    "unaccounted": 18
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 56% (761/1363 caught; 1386 of 1386 mutants, seed 0); 17 of 602 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 57% (752/1330 caught; 1351 of 1351 mutants, seed 0); 18 of 578 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -25922,20 +26730,20 @@
    "level": "L4",
    "level_current": true,
    "mutation": {
-    "accounted": 566,
-    "chosen": 1284,
+    "accounted": 541,
+    "chosen": 1249,
     "current": true,
-    "det_port": "raw 54% (677/1261 caught; 1284 of 1284 mutants, seed 0); 18 of 584 survivors unaccounted",
-    "killed": 677,
+    "det_port": "raw 54% (668/1228 caught; 1249 of 1249 mutants, seed 0); 19 of 560 survivors unaccounted",
+    "killed": 668,
     "l5": false,
-    "mutants": 1284,
-    "score": 0.5369,
+    "mutants": 1249,
+    "score": 0.544,
     "stale_inputs": [],
-    "survived": 584,
-    "unaccounted": 18
+    "survived": 560,
+    "unaccounted": 19
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 54% (677/1261 caught; 1284 of 1284 mutants, seed 0); 18 of 584 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 54% (668/1228 caught; 1249 of 1249 mutants, seed 0); 19 of 560 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -26532,19 +27340,19 @@
    "level_current": true,
    "mutation": {
     "accounted": 7,
-    "chosen": 151,
+    "chosen": 124,
     "current": true,
-    "det_port": "raw 51% (74/146 caught; 151 of 271 mutants, seed 0); 65 of 72 survivors unaccounted",
-    "killed": 74,
+    "det_port": "raw 51% (61/120 caught; 124 of 235 mutants, seed 0); 52 of 59 survivors unaccounted",
+    "killed": 61,
     "l5": false,
-    "mutants": 271,
-    "score": 0.5068,
+    "mutants": 235,
+    "score": 0.5083,
     "stale_inputs": [],
-    "survived": 72,
-    "unaccounted": 65
+    "survived": 59,
+    "unaccounted": 52
    },
    "next": [
-    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 51% (74/146 caught; 151 of 271 mutants, seed 0); 65 of 72 survivors unaccounted)"
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: raw 51% (61/120 caught; 124 of 235 mutants, seed 0); 52 of 59 survivors unaccounted)"
    ],
    "options": {
     "assumed": 6,
@@ -27184,8 +27992,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 917c86b00eda213e010c0910266bb0ae6a2b94f8",
-   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha 917c86b00eda213e010c0910266bb0ae6a2b94f8",
+   "python tests/tools/cics_census.py survey --baseline --sha 168a4083b16bbb12ac1aa8c41721e54026336a6e",
+   "python tests/tools/evidence_report.py aws-mainframe-modernization-carddemo --baseline --sha 168a4083b16bbb12ac1aa8c41721e54026336a6e",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases carddemo-acctupdate,carddemo-acctview,carddemo-acctview-generated,carddemo-adminmenu,carddemo-adminmenu-generated,carddemo-adminmenu-linked,carddemo-billpay,carddemo-billpay-generated,carddemo-billpay-linked,carddemo-cardlist,carddemo-cardupdate,carddemo-cardview,carddemo-cardview-generated,carddemo-cbpaup0c,carddemo-cbstm03a,carddemo-cbstm03b,carddemo-coacct01,carddemo-cobswait,carddemo-cobtupdt,carddemo-cobtupdt-generated,carddemo-codate01,carddemo-copaua0c,carddemo-copaus0c,carddemo-copaus1c,carddemo-copaus2c,carddemo-copaus2c-generated,carddemo-cotrtlic,carddemo-cotrtlic-generated,carddemo-cotrtupc,carddemo-dailyval,carddemo-dateutil,carddemo-dbunldgs,carddemo-intcalc,carddemo-intcalc-generated,carddemo-menu,carddemo-menu-generated,carddemo-paudblod,carddemo-paudbunl,carddemo-posttran,carddemo-posttran-generated,carddemo-readacct,carddemo-readcard,carddemo-readcard-generated,carddemo-readcust,carddemo-readcust-generated,carddemo-readxref,carddemo-readxref-generated,carddemo-report,carddemo-report-generated,carddemo-signon,carddemo-signon-generated,carddemo-tranadd,carddemo-tranlist,carddemo-tranview,carddemo-tranview-generated,carddemo-tranview-linked,carddemo-trnrpt,carddemo-useradd,carddemo-useradd-generated,carddemo-userdel,carddemo-userdel-generated,carddemo-userlist,carddemo-userlist-linked,carddemo-userupd,carddemo-userupd-generated  # Db2 cases (8) need the Db2 container",
    "python tests/tools/evidence.py prove carddemo-acctview carddemo-acctview-generated carddemo-adminmenu carddemo-adminmenu-generated carddemo-billpay carddemo-billpay-generated carddemo-cardlist carddemo-cardview carddemo-cbpaup0c carddemo-cbstm03a carddemo-copaua0c carddemo-copaus0c carddemo-copaus1c carddemo-dailyval carddemo-dateutil carddemo-intcalc carddemo-menu carddemo-menu-generated carddemo-posttran carddemo-readacct carddemo-readcard carddemo-readcust carddemo-readxref carddemo-report carddemo-signon carddemo-signon-generated carddemo-tranadd carddemo-tranlist carddemo-tranview carddemo-tranview-generated carddemo-trnrpt carddemo-useradd carddemo-userdel carddemo-userlist carddemo-userupd",
@@ -27203,7 +28011,7 @@
   "oracle_base_image": "debian:bookworm-slim@sha256:3783cc01769c7b2b1b83a5c5ad96c815348e28ed7da68e2e3687004faa906251",
   "oracle_images_of_records": [
    "sha256:078fbf3232efd0426c5bdb0d8fecc827c82e631385e4a02cace020eec295911a",
-   "sha256:8a18bec4ce1241bd84e92d35ba27bab0a1eaa3f080c7ff4b3f1e34dd96885e46",
+   "sha256:4a2d358d7f230c096a51934b9afb58b4339e9ff64030b33770f6bde9e3da7431",
    "sha256:eae1ab4fb27bc61f089c6749e8c3bee3bfc1bf205323df7ce9d118d5e0193005"
   ],
   "pin_manifest": "tests/crucible_pins.toml",
@@ -27211,13 +28019,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
+   "sha": "168a4083b16bbb12ac1aa8c41721e54026336a6e",
    "translator": {
-    "files": 195,
-    "sha256": "0e388d3241fc8720c6d7f7a6acf1f31fa75bd599940a433c00d34d60e3f5b2be"
+    "files": 199,
+    "sha256": "90986309c17b3bb661a5d2173cb97542930bc34c700ba192e5528c2b3c8e9583"
    }
   },
-  "translator_commit": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
+  "translator_commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -27236,7 +28044,7 @@
    "L1": 0,
    "L2": 0,
    "L3": 0,
-   "L4": 0,
+   "L4": 5,
    "L5": 0
   },
   "histogram_stale_survey": {
@@ -27248,7 +28056,7 @@
    "L5": 0
   },
   "holes": 10,
-  "levels_stale": 0,
+  "levels_stale": 5,
   "levels_stale_survey": 0,
   "programs": 44,
   "records_current": 29,
@@ -27260,6 +28068,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "0e388d3241fc8720c6d7f7a6acf1f31fa75bd599940a433c00d34d60e3f5b2be"
+  "fingerprint": "90986309c17b3bb661a5d2173cb97542930bc34c700ba192e5528c2b3c8e9583"
  }
 }

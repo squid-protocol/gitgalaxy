@@ -270,18 +270,30 @@
     0,
     0
    ],
-   "carddemo-cobtupdt": [
-    9,
-    9,
-    16,
-    20
-   ],
-   "carddemo-cobtupdt-generated": [
-    9,
-    9,
-    16,
-    20
-   ],
+   "carddemo-cobtupdt": {
+    "coverage": [
+     9,
+     9,
+     16,
+     20
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-cobtupdt-generated": {
+    "coverage": [
+     9,
+     9,
+     16,
+     20
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "carddemo-codate01": [
     13,
     13,
@@ -300,42 +312,84 @@
     90,
     93
    ],
-   "carddemo-copaus1c": [
-    15,
-    15,
-    50,
-    50
-   ],
-   "carddemo-copaus2c": [
-    2,
-    2,
-    6,
-    6
-   ],
-   "carddemo-copaus2c-generated": [
-    2,
-    2,
-    6,
-    6
-   ],
-   "carddemo-cotrtlic": [
-    59,
-    59,
-    218,
-    230
-   ],
-   "carddemo-cotrtlic-generated": [
-    53,
-    59,
-    156,
-    230
-   ],
-   "carddemo-cotrtupc": [
-    63,
-    63,
-    140,
-    166
-   ],
+   "carddemo-copaus1c": {
+    "coverage": [
+     15,
+     15,
+     50,
+     50
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-copaus2c": {
+    "coverage": [
+     2,
+     2,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-copaus2c-generated": {
+    "coverage": [
+     2,
+     2,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-cotrtlic": {
+    "coverage": [
+     59,
+     59,
+     218,
+     230
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-cotrtlic-generated": {
+    "coverage": [
+     53,
+     59,
+     156,
+     230
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "carddemo-cotrtupc": {
+    "coverage": [
+     63,
+     63,
+     140,
+     166
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "carddemo-dailyval": [
     18,
     18,
@@ -594,126 +648,265 @@
     2,
     2
    ],
-   "cbsa-acctctrl": [
-    7,
-    7,
-    2,
-    2
-   ],
-   "cbsa-acctctrl-count": [
-    7,
-    7,
-    2,
-    2
-   ],
-   "cbsa-acctctrl-generated": [
-    7,
-    7,
-    2,
-    2
-   ],
-   "cbsa-bankdata": [
-    24,
-    24,
-    47,
-    48
-   ],
-   "cbsa-bnk1cac": [
-    25,
-    25,
-    77,
-    97
-   ],
-   "cbsa-bnk1cac-generated": [
-    25,
-    25,
-    59,
-    97
-   ],
-   "cbsa-bnk1cca": [
-    25,
-    25,
-    35,
-    41
-   ],
-   "cbsa-bnk1cca-generated": [
-    25,
-    25,
-    31,
-    41
-   ],
-   "cbsa-bnk1ccs": [
-    33,
-    33,
-    128,
-    143
-   ],
-   "cbsa-bnk1ccs-generated": [
-    33,
-    33,
-    88,
-    143
-   ],
-   "cbsa-bnk1cra": [
-    28,
-    28,
-    61,
-    67
-   ],
-   "cbsa-bnk1cra-generated": [
-    28,
-    28,
-    43,
-    67
-   ],
-   "cbsa-bnk1dac": [
-    31,
-    31,
-    51,
-    60
-   ],
-   "cbsa-bnk1dac-generated": [
-    31,
-    31,
-    42,
-    60
-   ],
-   "cbsa-bnk1dcs": [
-    51,
-    51,
-    95,
-    102
-   ],
-   "cbsa-bnk1dcs-generated": [
-    33,
-    51,
-    37,
-    102
-   ],
-   "cbsa-bnk1tfn": [
-    28,
-    28,
-    62,
-    72
-   ],
-   "cbsa-bnk1tfn-generated": [
-    28,
-    28,
-    56,
-    72
-   ],
-   "cbsa-bnk1uac": [
-    31,
-    31,
-    82,
-    88
-   ],
-   "cbsa-bnk1uac-generated": [
-    31,
-    31,
-    68,
-    88
-   ],
+   "cbsa-acctctrl": {
+    "coverage": [
+     7,
+     7,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-acctctrl-count": {
+    "coverage": [
+     7,
+     7,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-acctctrl-generated": {
+    "coverage": [
+     7,
+     7,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bankdata": {
+    "coverage": [
+     24,
+     24,
+     47,
+     48
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cac": {
+    "coverage": [
+     25,
+     25,
+     77,
+     97
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cac-generated": {
+    "coverage": [
+     25,
+     25,
+     59,
+     97
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cca": {
+    "coverage": [
+     25,
+     25,
+     35,
+     41
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cca-generated": {
+    "coverage": [
+     25,
+     25,
+     31,
+     41
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1ccs": {
+    "coverage": [
+     33,
+     33,
+     128,
+     143
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1ccs-generated": {
+    "coverage": [
+     33,
+     33,
+     88,
+     143
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cra": {
+    "coverage": [
+     28,
+     28,
+     61,
+     67
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1cra-generated": {
+    "coverage": [
+     28,
+     28,
+     43,
+     67
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1dac": {
+    "coverage": [
+     31,
+     31,
+     51,
+     60
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1dac-generated": {
+    "coverage": [
+     31,
+     31,
+     42,
+     60
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1dcs": {
+    "coverage": [
+     51,
+     51,
+     95,
+     102
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1dcs-generated": {
+    "coverage": [
+     33,
+     51,
+     37,
+     102
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1tfn": {
+    "coverage": [
+     28,
+     28,
+     62,
+     72
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1tfn-generated": {
+    "coverage": [
+     28,
+     28,
+     56,
+     72
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1uac": {
+    "coverage": [
+     31,
+     31,
+     82,
+     88
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-bnk1uac-generated": {
+    "coverage": [
+     31,
+     31,
+     68,
+     88
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "cbsa-bnkmenu": [
     24,
     25,
@@ -750,78 +943,162 @@
     5,
     6
    ],
-   "cbsa-creacc": [
-    34,
-    34,
-    35,
-    38
-   ],
-   "cbsa-creacc-generated": [
-    34,
-    34,
-    25,
-    38
-   ],
-   "cbsa-crecust": [
-    37,
-    37,
-    57,
-    70
-   ],
-   "cbsa-crecust-generated": [
-    13,
-    37,
-    21,
-    70
-   ],
-   "cbsa-custctrl": [
-    7,
-    7,
-    4,
-    4
-   ],
-   "cbsa-custctrl-caller": [
-    2,
-    2,
-    0,
-    0
-   ],
-   "cbsa-dbcrfun": [
-    21,
-    22,
-    34,
-    35
-   ],
-   "cbsa-dbcrfun-generated": [
-    16,
-    22,
-    23,
-    35
-   ],
-   "cbsa-delacc": [
-    19,
-    19,
-    13,
-    14
-   ],
-   "cbsa-delacc-generated": [
-    19,
-    19,
-    13,
-    14
-   ],
-   "cbsa-delcus": [
-    22,
-    22,
-    16,
-    16
-   ],
-   "cbsa-delcus-generated": [
-    22,
-    22,
-    13,
-    16
-   ],
+   "cbsa-creacc": {
+    "coverage": [
+     34,
+     34,
+     35,
+     38
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-creacc-generated": {
+    "coverage": [
+     34,
+     34,
+     25,
+     38
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-crecust": {
+    "coverage": [
+     37,
+     37,
+     57,
+     70
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-crecust-generated": {
+    "coverage": [
+     13,
+     37,
+     21,
+     70
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-custctrl": {
+    "coverage": [
+     7,
+     7,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-custctrl-caller": {
+    "coverage": [
+     2,
+     2,
+     0,
+     0
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-dbcrfun": {
+    "coverage": [
+     21,
+     22,
+     34,
+     35
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-dbcrfun-generated": {
+    "coverage": [
+     16,
+     22,
+     23,
+     35
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-delacc": {
+    "coverage": [
+     19,
+     19,
+     13,
+     14
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-delacc-generated": {
+    "coverage": [
+     19,
+     19,
+     13,
+     14
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-delcus": {
+    "coverage": [
+     22,
+     22,
+     16,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-delcus-generated": {
+    "coverage": [
+     22,
+     22,
+     13,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "cbsa-getcompy": [
     2,
     2,
@@ -834,78 +1111,148 @@
     0,
     0
    ],
-   "cbsa-inqacc": [
-    24,
-    25,
-    24,
-    25
-   ],
-   "cbsa-inqacc-generated": [
-    22,
-    25,
-    15,
-    25
-   ],
-   "cbsa-inqacccu": [
-    21,
-    22,
-    32,
-    33
-   ],
-   "cbsa-inqacccu-generated": [
-    18,
-    22,
-    24,
-    33
-   ],
+   "cbsa-inqacc": {
+    "coverage": [
+     24,
+     25,
+     24,
+     25
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-inqacc-generated": {
+    "coverage": [
+     22,
+     25,
+     15,
+     25
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-inqacccu": {
+    "coverage": [
+     21,
+     22,
+     32,
+     33
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-inqacccu-generated": {
+    "coverage": [
+     18,
+     22,
+     24,
+     33
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "cbsa-inqcust": [
     24,
     25,
     44,
     46
    ],
-   "cbsa-updacc": [
-    7,
-    7,
-    6,
-    6
-   ],
-   "cbsa-updacc-beyond": [
-    7,
-    7,
-    5,
-    6
-   ],
-   "cbsa-updacc-faults": [
-    7,
-    7,
-    6,
-    6
-   ],
-   "cbsa-updacc-generated": [
-    7,
-    7,
-    6,
-    6
-   ],
+   "cbsa-updacc": {
+    "coverage": [
+     7,
+     7,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-updacc-beyond": {
+    "coverage": [
+     7,
+     7,
+     5,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-updacc-faults": {
+    "coverage": [
+     7,
+     7,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-updacc-generated": {
+    "coverage": [
+     7,
+     7,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "cbsa-updcust": [
     7,
     7,
     28,
     28
    ],
-   "cbsa-xfrfun": [
-    27,
-    28,
-    78,
-    81
-   ],
-   "cbsa-xfrfun-generated": [
-    27,
-    28,
-    45,
-    81
-   ],
+   "cbsa-xfrfun": {
+    "coverage": [
+     27,
+     28,
+     78,
+     81
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "cbsa-xfrfun-generated": {
+    "coverage": [
+     27,
+     28,
+     45,
+     81
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "cruc-ca-address-commarea": [
     4,
     4,
@@ -1434,84 +1781,160 @@
     0,
     0
    ],
-   "est-bdld-bdlddb2": [
-    3,
-    3,
-    2,
-    2
-   ],
+   "est-bdld-bdlddb2": {
+    "coverage": [
+     3,
+     3,
+     2,
+     2
+    ],
+    "stale_inputs": [
+     "harness"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "est-bdld-bdldrpt": [
     1,
     1,
     1,
     2
    ],
-   "genapp-lgacdb01": [
-    4,
-    4,
-    15,
-    16
-   ],
-   "genapp-lgacdb01-generated": [
-    4,
-    4,
-    15,
-    16
-   ],
-   "genapp-lgacdb02": [
-    3,
-    3,
-    10,
-    10
-   ],
-   "genapp-lgacdb02-generated": [
-    3,
-    3,
-    10,
-    10
-   ],
-   "genapp-lgacus01": [
-    3,
-    3,
-    4,
-    8
-   ],
-   "genapp-lgacus01-generated": [
-    3,
-    3,
-    4,
-    8
-   ],
+   "genapp-lgacdb01": {
+    "coverage": [
+     4,
+     4,
+     15,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgacdb01-generated": {
+    "coverage": [
+     4,
+     4,
+     15,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgacdb02": {
+    "coverage": [
+     3,
+     3,
+     10,
+     10
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgacdb02-generated": {
+    "coverage": [
+     3,
+     3,
+     10,
+     10
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgacus01": {
+    "coverage": [
+     3,
+     3,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgacus01-generated": {
+    "coverage": [
+     3,
+     3,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgacvs01": [
     3,
     3,
     5,
     6
    ],
-   "genapp-lgapdb01": [
-    7,
-    7,
-    29,
-    31
-   ],
-   "genapp-lgapdb01-generated": [
-    7,
-    7,
-    29,
-    31
-   ],
-   "genapp-lgapol01": [
-    2,
-    2,
-    5,
-    8
-   ],
-   "genapp-lgapol01-generated": [
-    2,
-    2,
-    5,
-    8
-   ],
+   "genapp-lgapdb01": {
+    "coverage": [
+     7,
+     7,
+     29,
+     31
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgapdb01-generated": {
+    "coverage": [
+     7,
+     7,
+     29,
+     31
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgapol01": {
+    "coverage": [
+     2,
+     2,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgapol01-generated": {
+    "coverage": [
+     2,
+     2,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgapvs01": [
     3,
     3,
@@ -1524,60 +1947,116 @@
     12,
     12
    ],
-   "genapp-lgdpdb01": [
-    3,
-    3,
-    12,
-    12
-   ],
-   "genapp-lgdpdb01-generated": [
-    3,
-    3,
-    12,
-    12
-   ],
-   "genapp-lgdpol01": [
-    3,
-    3,
-    9,
-    12
-   ],
-   "genapp-lgdpol01-generated": [
-    3,
-    3,
-    9,
-    12
-   ],
+   "genapp-lgdpdb01": {
+    "coverage": [
+     3,
+     3,
+     12,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgdpdb01-generated": {
+    "coverage": [
+     3,
+     3,
+     12,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgdpol01": {
+    "coverage": [
+     3,
+     3,
+     9,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgdpol01-generated": {
+    "coverage": [
+     3,
+     3,
+     9,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgdpvs01": [
     3,
     3,
     5,
     6
    ],
-   "genapp-lgicdb01": [
-    4,
-    4,
-    11,
-    12
-   ],
-   "genapp-lgicdb01-generated": [
-    4,
-    4,
-    11,
-    12
-   ],
-   "genapp-lgicus01": [
-    4,
-    4,
-    4,
-    8
-   ],
-   "genapp-lgicus01-generated": [
-    4,
-    4,
-    4,
-    8
-   ],
+   "genapp-lgicdb01": {
+    "coverage": [
+     4,
+     4,
+     11,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgicdb01-generated": {
+    "coverage": [
+     4,
+     4,
+     11,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgicus01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgicus01-generated": {
+    "coverage": [
+     4,
+     4,
+     4,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgicvs01": [
     1,
     1,
@@ -1590,30 +2069,58 @@
     18,
     18
    ],
-   "genapp-lgipdb01": [
-    12,
-    12,
-    74,
-    74
-   ],
-   "genapp-lgipdb01-generated": [
-    12,
-    12,
-    73,
-    74
-   ],
-   "genapp-lgipol01": [
-    2,
-    2,
-    3,
-    6
-   ],
-   "genapp-lgipol01-generated": [
-    2,
-    2,
-    3,
-    6
-   ],
+   "genapp-lgipdb01": {
+    "coverage": [
+     12,
+     12,
+     74,
+     74
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgipdb01-generated": {
+    "coverage": [
+     12,
+     12,
+     73,
+     74
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgipol01": {
+    "coverage": [
+     2,
+     2,
+     3,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgipol01-generated": {
+    "coverage": [
+     2,
+     2,
+     3,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgipvs01": [
     1,
     1,
@@ -1638,90 +2145,181 @@
     4,
     6
    ],
-   "genapp-lgtestc1": [
-    10,
-    10,
-    20,
-    20
-   ],
-   "genapp-lgtestp1": [
-    10,
-    10,
-    19,
-    19
-   ],
-   "genapp-lgtestp2": [
-    10,
-    10,
-    19,
-    19
-   ],
-   "genapp-lgtestp3": [
-    10,
-    10,
-    19,
-    19
-   ],
-   "genapp-lgtestp4": [
-    9,
-    9,
-    22,
-    22
-   ],
-   "genapp-lgucdb01": [
-    4,
-    4,
-    9,
-    10
-   ],
-   "genapp-lgucdb01-generated": [
-    4,
-    4,
-    9,
-    10
-   ],
-   "genapp-lgucus01": [
-    4,
-    4,
-    5,
-    8
-   ],
-   "genapp-lgucus01-generated": [
-    4,
-    4,
-    5,
-    8
-   ],
+   "genapp-lgtestc1": {
+    "coverage": [
+     10,
+     10,
+     20,
+     20
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgtestp1": {
+    "coverage": [
+     10,
+     10,
+     19,
+     19
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgtestp2": {
+    "coverage": [
+     10,
+     10,
+     19,
+     19
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgtestp3": {
+    "coverage": [
+     10,
+     10,
+     19,
+     19
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgtestp4": {
+    "coverage": [
+     9,
+     9,
+     22,
+     22
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgucdb01": {
+    "coverage": [
+     4,
+     4,
+     9,
+     10
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgucdb01-generated": {
+    "coverage": [
+     4,
+     4,
+     9,
+     10
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgucus01": {
+    "coverage": [
+     4,
+     4,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgucus01-generated": {
+    "coverage": [
+     4,
+     4,
+     5,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgucvs01": [
     3,
     3,
     7,
     8
    ],
-   "genapp-lgupdb01": [
-    9,
-    9,
-    38,
-    38
-   ],
-   "genapp-lgupdb01-generated": [
-    9,
-    9,
-    38,
-    38
-   ],
-   "genapp-lgupol01": [
-    4,
-    4,
-    13,
-    16
-   ],
-   "genapp-lgupol01-generated": [
-    4,
-    4,
-    13,
-    16
-   ],
+   "genapp-lgupdb01": {
+    "coverage": [
+     9,
+     9,
+     38,
+     38
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgupdb01-generated": {
+    "coverage": [
+     9,
+     9,
+     38,
+     38
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgupol01": {
+    "coverage": [
+     4,
+     4,
+     13,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "genapp-lgupol01-generated": {
+    "coverage": [
+     4,
+     4,
+     13,
+     16
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "genapp-lgupvs01": [
     3,
     3,
@@ -1734,30 +2332,58 @@
     2,
     2
    ],
-   "health-hcapdb01": [
-    4,
-    4,
-    6,
-    6
-   ],
-   "health-hcapdb02": [
-    3,
-    3,
-    6,
-    6
-   ],
-   "health-hcatdb01": [
-    3,
-    3,
-    5,
-    6
-   ],
-   "health-hcavdb01": [
-    4,
-    4,
-    8,
-    8
-   ],
+   "health-hcapdb01": {
+    "coverage": [
+     4,
+     4,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcapdb02": {
+    "coverage": [
+     3,
+     3,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcatdb01": {
+    "coverage": [
+     3,
+     3,
+     5,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcavdb01": {
+    "coverage": [
+     4,
+     4,
+     8,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "health-hcazerrs": [
     1,
     1,
@@ -1770,144 +2396,298 @@
     11,
     11
    ],
-   "health-hcimdb01": [
-    6,
-    6,
-    12,
-    14
-   ],
-   "health-hcipdb01": [
-    4,
-    4,
-    8,
-    8
-   ],
-   "health-hcitdb01": [
-    4,
-    4,
-    8,
-    8
-   ],
-   "health-hcivdb01": [
-    5,
-    5,
-    14,
-    14
-   ],
-   "health-hcm1bi01": [
-    4,
-    4,
-    11,
-    11
-   ],
-   "health-hcm1pl01": [
-    11,
-    11,
-    8,
-    12
-   ],
-   "health-hcmaba01": [
-    5,
-    5,
-    6,
-    6
-   ],
-   "health-hcmadb01": [
-    4,
-    4,
-    6,
-    6
-   ],
-   "health-hcmadb02": [
-    7,
-    7,
-    11,
-    11
-   ],
-   "health-hcmapl01": [
-    10,
-    10,
-    9,
-    10
-   ],
+   "health-hcimdb01": {
+    "coverage": [
+     6,
+     6,
+     12,
+     14
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcipdb01": {
+    "coverage": [
+     4,
+     4,
+     8,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcitdb01": {
+    "coverage": [
+     4,
+     4,
+     8,
+     8
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcivdb01": {
+    "coverage": [
+     5,
+     5,
+     14,
+     14
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcm1bi01": {
+    "coverage": [
+     4,
+     4,
+     11,
+     11
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcm1pl01": {
+    "coverage": [
+     11,
+     11,
+     8,
+     12
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcmaba01": {
+    "coverage": [
+     5,
+     5,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcmadb01": {
+    "coverage": [
+     4,
+     4,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcmadb02": {
+    "coverage": [
+     7,
+     7,
+     11,
+     11
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcmapl01": {
+    "coverage": [
+     10,
+     10,
+     9,
+     10
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "health-hcmrestw": [
     10,
     12,
-    13,
+    15,
     26
    ],
-   "health-hcp1ba01": [
-    4,
-    4,
-    6,
-    6
-   ],
-   "health-hcp1bi01": [
-    4,
-    4,
-    4,
-    4
-   ],
-   "health-hcp1pl01": [
-    11,
-    11,
-    18,
-    18
-   ],
-   "health-hcprestw": [
-    12,
-    12,
-    15,
-    24
-   ],
-   "health-hct1ba01": [
-    3,
-    3,
-    6,
-    6
-   ],
-   "health-hct1bi01": [
-    4,
-    4,
-    4,
-    4
-   ],
-   "health-hct1pl01": [
-    12,
-    12,
-    18,
-    18
-   ],
-   "health-hctrestw": [
-    12,
-    12,
-    15,
-    24
-   ],
-   "health-hcv1ba01": [
-    3,
-    3,
-    6,
-    6
-   ],
-   "health-hcv1bi01": [
-    4,
-    4,
-    4,
-    4
-   ],
-   "health-hcv1pl01": [
-    12,
-    12,
-    20,
-    20
-   ],
-   "mortgage-cmort": [
-    6,
-    6,
-    19,
-    21
-   ],
+   "health-hcp1ba01": {
+    "coverage": [
+     4,
+     4,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcp1bi01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcp1pl01": {
+    "coverage": [
+     11,
+     11,
+     18,
+     18
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcprestw": {
+    "coverage": [
+     12,
+     12,
+     19,
+     24
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "93b2efcaafdef122e95978ce090ce0ee211f6a8f"
+   },
+   "health-hct1ba01": {
+    "coverage": [
+     3,
+     3,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hct1bi01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hct1pl01": {
+    "coverage": [
+     12,
+     12,
+     18,
+     18
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hctrestw": {
+    "coverage": [
+     12,
+     12,
+     19,
+     24
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "93b2efcaafdef122e95978ce090ce0ee211f6a8f"
+   },
+   "health-hcv1ba01": {
+    "coverage": [
+     3,
+     3,
+     6,
+     6
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcv1bi01": {
+    "coverage": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "health-hcv1pl01": {
+    "coverage": [
+     12,
+     12,
+     20,
+     20
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
+   "mortgage-cmort": {
+    "coverage": [
+     6,
+     6,
+     19,
+     21
+    ],
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8"
+   },
    "mortgage-csmrt": [
     1,
     1,
@@ -1941,7 +2721,7 @@
    "zecs-ecs001": [
     15,
     15,
-    18,
+    19,
     20
    ],
    "zecs-zecs000": [
@@ -2838,10 +3618,10 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
+   "sha": "168a4083b16bbb12ac1aa8c41721e54026336a6e",
    "translator": {
-    "files": 195,
-    "sha256": "0e388d3241fc8720c6d7f7a6acf1f31fa75bd599940a433c00d34d60e3f5b2be"
+    "files": 199,
+    "sha256": "90986309c17b3bb661a5d2173cb97542930bc34c700ba192e5528c2b3c8e9583"
    }
   },
   "sweeps": {}
@@ -3068,7 +3848,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -3078,8 +3858,11 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -3120,7 +3903,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -3143,7 +3926,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -3383,8 +4166,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -3429,7 +4215,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -3439,8 +4225,11 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -3481,7 +4270,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -3504,7 +4293,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -3744,8 +4533,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -3790,7 +4582,7 @@
      "covered": 5,
      "total": 5
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "MAINLINE:130:true"
     ],
@@ -3812,8 +4604,11 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -3854,7 +4649,7 @@
      },
      {
       "case": "health-hctrestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -3877,7 +4672,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -4117,8 +4912,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -4163,7 +4961,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -4173,8 +4971,11 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -4227,7 +5028,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -4467,8 +5268,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -4742,7 +5546,7 @@
      },
      {
       "case": "health-hcmrestw",
-      "case_scenarios": 8,
+      "case_scenarios": 12,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -4786,7 +5590,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -4830,7 +5634,7 @@
      },
      {
       "case": "health-hctrestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -5935,7 +6739,7 @@
      "covered": 12,
      "total": 12
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "GET-MEDICATION-INFO:226:false"
     ],
@@ -5957,8 +6761,11 @@
      "live": 6
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded",
     "undefined_by_ibm": [
@@ -6013,7 +6820,7 @@
      },
      {
       "case": "health-hcmrestw",
-      "case_scenarios": 8,
+      "case_scenarios": 12,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -6036,7 +6843,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -6276,8 +7083,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -6322,7 +7132,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -6332,8 +7142,11 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -6396,7 +7209,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -6441,7 +7254,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -6681,8 +7494,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -6727,7 +7543,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -6737,8 +7553,11 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -6779,7 +7598,7 @@
      },
      {
       "case": "health-hctrestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -6813,7 +7632,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -7053,8 +7872,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -7099,7 +7921,7 @@
      "covered": 14,
      "total": 14
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -7109,8 +7931,11 @@
      "live": 5
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -7163,7 +7988,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -7403,8 +8228,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -7449,7 +8277,7 @@
      "covered": 11,
      "total": 11
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -7459,8 +8287,11 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -7490,7 +8321,7 @@
      },
      {
       "case": "health-hcmrestw",
-      "case_scenarios": 8,
+      "case_scenarios": 12,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -7513,7 +8344,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -7780,8 +8611,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -7844,7 +8678,7 @@
      "covered": 8,
      "total": 8
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -7854,8 +8688,11 @@
      "live": 11
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded",
     "undefined_by_ibm": [
@@ -7930,7 +8767,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -8394,8 +9231,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -8440,7 +9280,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8450,8 +9290,11 @@
      "live": 5
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8493,7 +9336,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -8760,8 +9603,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -8806,7 +9652,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -8816,8 +9662,11 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -8870,7 +9719,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -9110,8 +9959,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -9156,7 +10008,7 @@
      "covered": 11,
      "total": 11
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -9166,8 +10018,11 @@
      "live": 7
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9220,7 +10075,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -9460,8 +10315,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -9530,7 +10388,7 @@
      "covered": 9,
      "total": 9
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [
      "NO-ADD:179:WHEN@180"
     ],
@@ -9552,8 +10410,11 @@
      "live": 10
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -9584,7 +10445,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -10060,8 +10921,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -10071,6 +10935,630 @@
     "source_defects": [],
     "statements": 68,
     "translated": 68,
+    "whole": true
+   }
+  },
+  {
+   "assumptions": {
+    "facts_stated": [
+     "facility",
+     "screen",
+     "startcode",
+     "userid"
+    ],
+    "facts_unstated": [],
+    "named_by_commands": [
+     {
+      "area": "CICS",
+      "entry": "Channels and containers: PUT / GET / DELETE CONTAINER, LINK / XCTL / RETURN CHANNEL (RETURN: the det port and the stub, carried to the next terminal task), ASSIGN CHANNEL; CHAR containers convert between CCSIDs 37, 500, 1140 and 1208 (1208 as real UTF-8) (FROMCCSID / INTOCCSID / CONVERTST / CCSID); GET CONTAINER BYTEOFFSET and PUT CONTAINER PREPEND on BIT containers; BYTEOFFSET / PREPEND on CHAR containers, other CCSIDs refused GET64 / PUT64 CONTAINER as GET / PUT with INTO / FROM an ordinary item (GET64 SET refused); MOVE and the browse: X42; DELETE CHANNEL and QUERY CHANNEL: X44)",
+      "id": "X17",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused",
+      "id": "X19",
+      "status": "ASSUMED (REFUSED where the harness cannot decide)"
+     },
+     {
+      "area": "CICS",
+      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
+      "id": "X27",
+      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
+     },
+     {
+      "area": "CICS",
+      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
+      "id": "X42",
+      "status": "ASSUMED (REFUSED where IBM is silent)"
+     }
+    ],
+    "reach": "not measured",
+    "source_read": true
+   },
+   "coverage": {
+    "branch_net_pct": 100.0,
+    "branch_pct": 57.7,
+    "branches": {
+     "covered": 15,
+     "total": 26
+    },
+    "branches_net": {
+     "covered": 15,
+     "total": 15
+    },
+    "current": true,
+    "infeasible_netted": [
+     "MAIN-PROCESSING:101:false",
+     "MAIN-PROCESSING:101:true",
+     "INITIALISE-TEST:125:true"
+    ],
+    "infeasible_refuted": [],
+    "infeasible_stated": [
+     {
+      "family": "R",
+      "key": "MAIN-PROCESSING:101:false",
+      "kind": "IF",
+      "line": 101,
+      "outcome": "false",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is false only if a NORMAL RETURN went on in the program; a NORMAL RETURN ends it. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
+      "unit": "MAIN-PROCESSING"
+     },
+     {
+      "family": "R",
+      "key": "MAIN-PROCESSING:101:true",
+      "kind": "IF",
+      "line": 101,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is true only if RETURN fails. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
+      "unit": "MAIN-PROCESSING"
+     },
+     {
+      "family": "R",
+      "key": "INITIALISE-TEST:125:true",
+      "kind": "IF",
+      "line": 125,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after EXEC CICS ASSIGN CHANNEL is true only if ASSIGN fails. ASSIGN CHANNEL returns the current channel name or blanks and names no condition: the only condition of ASSIGN is INVREQ, whose RESP2 causes are BMS, BDI, ATI, terminal / facility, BTS and DPL-restricted options, none of them CHANNEL (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-assign).",
+      "unit": "INITIALISE-TEST"
+     }
+    ],
+    "paragraph_net_pct": 100.0,
+    "paragraph_pct": 83.3,
+    "paragraphs": {
+     "covered": 10,
+     "live": 12
+    },
+    "paragraphs_net": {
+     "covered": 10,
+     "live": 10
+    },
+    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
+    "stale_inputs": [],
+    "stale_since": null,
+    "uncovered_branches": [],
+    "uncovered_paragraphs": "not recorded",
+    "undefined_by_ibm": [
+     "PUT-RESPONSE-ROOT-DATA:paragraph",
+     "WRITE-TSQ:paragraph",
+     "GET-DATA:187:true",
+     "POST-DATA:249:false",
+     "POST-DATA:249:true",
+     "PUT-DATA:299:false",
+     "PUT-DATA:299:true",
+     "GET-REQUEST-ROOT-DATA:319:false",
+     "PUT-RESPONSE-ROOT-DATA:335:false",
+     "PUT-RESPONSE-ROOT-DATA:335:true"
+    ],
+    "undefined_by_ibm_stated": [
+     {
+      "family": "U",
+      "key": "PUT-RESPONSE-ROOT-DATA:paragraph",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "reason": "PUT-RESPONSE-ROOT-DATA is performed only at line 207, inside the unclosed `IF CA-NUM-MEDICATIONS > 0` of GET-DATA (line 187: the IF has no END-IF, so it runs to the period after the PERFORM at line 207), so it is entered only after a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "PUT-RESPONSE-ROOT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "WRITE-TSQ:paragraph",
+      "kind": "PARAGRAPH",
+      "outcome": "entered",
+      "reason": "WRITE-TSQ is performed at lines 206, 257 and 307. Line 206 is inside GET-DATA's IF CA-NUM-MEDICATIONS > 0 (line 187, no END-IF), true only after HCIMDB01's store past the ODO count (see the 187:true entry, register X8). Lines 257 and 307 are reached only past lines 222 / 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "WRITE-TSQ"
+     },
+     {
+      "family": "U",
+      "key": "GET-DATA:187:true",
+      "kind": "IF",
+      "line": 187,
+      "outcome": "true",
+      "reason": "`IF CA-NUM-MEDICATIONS > 0` after the LINK to HCM1BI01 is true only when a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "GET-DATA"
+     },
+     {
+      "family": "U",
+      "key": "POST-DATA:249:false",
+      "kind": "IF",
+      "line": 249,
+      "outcome": "false",
+      "reason": "The check after POST-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 222. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "POST-DATA"
+     },
+     {
+      "family": "U",
+      "key": "POST-DATA:249:true",
+      "kind": "IF",
+      "line": 249,
+      "outcome": "true",
+      "reason": "The check after POST-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 222. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "POST-DATA"
+     },
+     {
+      "family": "U",
+      "key": "PUT-DATA:299:false",
+      "kind": "IF",
+      "line": 299,
+      "outcome": "false",
+      "reason": "The check after PUT-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "PUT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "PUT-DATA:299:true",
+      "kind": "IF",
+      "line": 299,
+      "outcome": "true",
+      "reason": "The check after PUT-DATA's PUT CONTAINER DFHRESPONSE is reached only past line 272. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "PUT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "GET-REQUEST-ROOT-DATA:319:false",
+      "kind": "IF",
+      "line": 319,
+      "outcome": "false",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after GET CONTAINER DFHWS-DATA is false when the request has a body, and every task that takes the arm then makes the undefined reference. POST-DATA and PUT-DATA first PERFORM GET-REQUEST-ROOT-DATA (lines 218, 268) and then move medication-id(ws-counter) (lines 222, 272) with WS-COUNTER at its VALUE +0 (line 55; only GET-DATA changes it, and a task runs one method): subscript 0 of the medications table (OCCURS 50), which IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; post-with-data and put-with-data are refused by name in bounds_refused).",
+      "unit": "GET-REQUEST-ROOT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "PUT-RESPONSE-ROOT-DATA:335:false",
+      "kind": "IF",
+      "line": 335,
+      "outcome": "false",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "PUT-RESPONSE-ROOT-DATA"
+     },
+     {
+      "family": "U",
+      "key": "PUT-RESPONSE-ROOT-DATA:335:true",
+      "kind": "IF",
+      "line": 335,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
+      "unit": "PUT-RESPONSE-ROOT-DATA"
+     }
+    ]
+   },
+   "equivalence": {
+    "cases": [
+     {
+      "case": "health-hcmrestw",
+      "case_scenarios": 12,
+      "db2": true,
+      "det": {
+       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+       "state": "equal"
+      },
+      "record": null,
+      "role": "program"
+     }
+    ],
+    "chosen": {
+     "case": "health-hcmrestw",
+     "case_scenarios": 12,
+     "db2": true,
+     "det": {
+      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
+      "state": "equal"
+     },
+     "record": null,
+     "role": "program"
+    }
+   },
+   "level": "L4",
+   "level_current": true,
+   "mutation": {
+    "current": false,
+    "det_port": "not measured (no det_mutation/ entry)",
+    "l5": false,
+    "score": null
+   },
+   "next": [
+    "every surviving mutant of the det port accounted for (#4628, det_mutation.py: not measured (no det_mutation/ entry))"
+   ],
+   "options": {
+    "assumed": 6,
+    "compiler": {
+     "product": "Enterprise COBOL",
+     "version": "6.3"
+    },
+    "deviations": [],
+    "estate_file": true,
+    "found": 0,
+    "record_differences": [],
+    "runtime": [
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.ABTERMENC",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ABEND"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.STORAGE",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NONE,NONE,NONE,0K"
+     },
+     {
+      "effect": "honoured",
+      "option": "le.runtime_options.TRAP",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ON,SPIE"
+     },
+     {
+      "effect": "honoured",
+      "option": "cics.region.LOCALCCSID",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "037"
+     },
+     {
+      "effect": "no effect",
+      "option": "cics.translator.options",
+      "provenance": "found",
+      "source": "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31",
+      "value": "CICS('SP') via the compile PARM"
+     }
+    ],
+    "values": [
+     {
+      "option": "ARITH",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "COMPAT"
+     },
+     {
+      "option": "INTDATE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "ANSI"
+     },
+     {
+      "option": "NUMPROC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NOPFD"
+     },
+     {
+      "option": "TRUNC",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "STD"
+     },
+     {
+      "option": "CODEPAGE",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "1140"
+     },
+     {
+      "option": "NSYMBOL",
+      "origin": "estate options file",
+      "provenance": "assumed",
+      "source": "assumed: IBM default",
+      "value": "NATIONAL"
+     }
+    ]
+   },
+   "oracle_backing": [
+    {
+     "backed": true,
+     "command": "ABEND",
+     "crucible_cases": [
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "ASSIGN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [
+      "startcode",
+      "userid",
+      "facility",
+      "screen"
+     ],
+     "registers": [
+      "X19"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "GET CONTAINER",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X17"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "LINK",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": false,
+     "command": "PUT CONTAINER",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X17",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "RETURN",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-xctl-versions",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-terminal-coalesce",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-abend-link",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-eoc-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-handle-aid",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-ignore-error",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-eoc",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-terminal-receive",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-attr-bytes",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hx-extended-cursor",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-aid-menu",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [
+      "X27",
+      "X42"
+     ],
+     "spec_entry": "full"
+    },
+    {
+     "backed": true,
+     "command": "WRITEQ TS",
+     "crucible_cases": [
+      {
+       "case": "ca-channel-containers",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "ca-link-lengths",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-assign-startcode",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-options",
+       "java_agrees": false,
+       "stub_agrees": true
+      },
+      {
+       "case": "gt-start-retrieve",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "hc-perform-range",
+       "java_agrees": true,
+       "stub_agrees": true
+      },
+      {
+       "case": "pc-wizard",
+       "java_agrees": true,
+       "stub_agrees": true
+      }
+     ],
+     "facts_stated": [],
+     "registers": [],
+     "spec_entry": "full"
+    }
+   ],
+   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
+   "residual": {
+    "assumed_or_differs_named": [
+     "X17",
+     "X19",
+     "X27",
+     "X42"
+    ],
+    "branch_outcomes_unrun": 11,
+    "commands": 7,
+    "commands_backed": 5,
+    "commands_not_backed": [
+     "GET CONTAINER",
+     "PUT CONTAINER"
+    ],
+    "facts_unstated": 0,
+    "holes": 0,
+    "paragraphs_unrun": 2,
+    "refused": null
+   },
+   "stale_inputs": [],
+   "stale_since": null,
+   "survey_stale": false,
+   "translation": {
+    "gap_classes": [],
+    "hole_count": 0,
+    "holes": [],
+    "refused": null,
+    "source_defects": [],
+    "statements": 120,
+    "translated": 120,
     "whole": true
    }
   },
@@ -10106,7 +11594,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -10116,8 +11604,11 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10147,7 +11638,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -10170,7 +11661,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -10437,8 +11928,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -10483,7 +11977,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -10493,8 +11987,11 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10546,7 +12043,7 @@
      },
      {
       "case": "health-hcprestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -10591,7 +12088,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -10858,8 +12355,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -10928,7 +12428,7 @@
      "covered": 18,
      "total": 18
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -10938,8 +12438,11 @@
      "live": 11
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -10970,7 +12473,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -11446,8 +12949,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -11492,7 +12998,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -11502,8 +13008,11 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -11533,7 +13042,7 @@
      },
      {
       "case": "health-hctrestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -11556,7 +13065,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -11823,8 +13332,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -11869,7 +13381,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -11879,8 +13391,11 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -11910,7 +13425,7 @@
      },
      {
       "case": "health-hctrestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -11944,7 +13459,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -12211,8 +13726,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -12281,7 +13799,7 @@
      "covered": 18,
      "total": 18
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -12291,8 +13809,11 @@
      "live": 12
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -12323,7 +13844,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -12799,8 +14320,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -12845,7 +14369,7 @@
      "covered": 6,
      "total": 6
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -12855,8 +14379,11 @@
      "live": 3
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -12898,7 +14425,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -13165,8 +14692,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -13211,7 +14741,7 @@
      "covered": 4,
      "total": 4
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -13221,8 +14751,11 @@
      "live": 4
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -13264,7 +14797,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -13531,8 +15064,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -13601,7 +15137,7 @@
      "covered": 20,
      "total": 20
     },
-    "current": true,
+    "current": false,
     "infeasible_netted": [],
     "infeasible_refuted": [],
     "infeasible_stated": [],
@@ -13611,8 +15147,11 @@
      "live": 12
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -13643,7 +15182,7 @@
     }
    },
    "level": "L4",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -14119,8 +15658,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -14172,28 +15714,63 @@
     "source_read": true
    },
    "coverage": {
-    "branch_net_pct": 62.5,
-    "branch_pct": 62.5,
+    "branch_net_pct": 90.5,
+    "branch_pct": 79.2,
     "branches": {
-     "covered": 15,
+     "covered": 19,
      "total": 24
     },
     "branches_net": {
-     "covered": 15,
-     "total": 24
+     "covered": 19,
+     "total": 21
     },
-    "current": true,
-    "infeasible_netted": [],
+    "current": false,
+    "infeasible_netted": [
+     "MAINLINE:94:false",
+     "MAINLINE:94:true",
+     "INITIALISE-TEST:114:true"
+    ],
     "infeasible_refuted": [],
-    "infeasible_stated": [],
+    "infeasible_stated": [
+     {
+      "family": "R",
+      "key": "MAINLINE:94:false",
+      "kind": "IF",
+      "line": 94,
+      "outcome": "false",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is false only if a NORMAL RETURN went on in the program; a NORMAL RETURN ends it. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
+      "unit": "MAINLINE"
+     },
+     {
+      "family": "R",
+      "key": "MAINLINE:94:true",
+      "kind": "IF",
+      "line": 94,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is true only if RETURN fails. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
+      "unit": "MAINLINE"
+     },
+     {
+      "family": "R",
+      "key": "INITIALISE-TEST:114:true",
+      "kind": "IF",
+      "line": 114,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after EXEC CICS ASSIGN CHANNEL is true only if ASSIGN fails. ASSIGN CHANNEL returns the current channel name or blanks and names no condition: the only condition of ASSIGN is INVREQ, whose RESP2 causes are BMS, BDI, ATI, terminal / facility, BTS and DPL-restricted options, none of them CHANNEL (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-assign).",
+      "unit": "INITIALISE-TEST"
+     }
+    ],
     "paragraph_pct": 100.0,
     "paragraphs": {
      "covered": 12,
      "live": 12
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "93b2efcaafdef122e95978ce090ce0ee211f6a8f",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -14201,7 +15778,7 @@
     "cases": [
      {
       "case": "health-hcprestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -14213,7 +15790,7 @@
     ],
     "chosen": {
      "case": "health-hcprestw",
-     "case_scenarios": 9,
+     "case_scenarios": 13,
      "db2": true,
      "det": {
       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -14224,7 +15801,7 @@
     }
    },
    "level": "L3",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -14232,7 +15809,7 @@
     "score": null
    },
    "next": [
-    "branch coverage >= 100.0 net (now 62.5 raw, 62.5 net of the reviewed infeasible outcomes)"
+    "branch coverage >= 100.0 net (now 79.2 raw, 90.5 net of the reviewed infeasible outcomes)"
    ],
    "options": {
     "assumed": 6,
@@ -14592,7 +16169,7 @@
      "X27",
      "X42"
     ],
-    "branch_outcomes_unrun": 9,
+    "branch_outcomes_unrun": 5,
     "commands": 7,
     "commands_backed": 5,
     "commands_not_backed": [
@@ -14604,8 +16181,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "93b2efcaafdef122e95978ce090ce0ee211f6a8f",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -14657,28 +16237,63 @@
     "source_read": true
    },
    "coverage": {
-    "branch_net_pct": 62.5,
-    "branch_pct": 62.5,
+    "branch_net_pct": 90.5,
+    "branch_pct": 79.2,
     "branches": {
-     "covered": 15,
+     "covered": 19,
      "total": 24
     },
     "branches_net": {
-     "covered": 15,
-     "total": 24
+     "covered": 19,
+     "total": 21
     },
-    "current": true,
-    "infeasible_netted": [],
+    "current": false,
+    "infeasible_netted": [
+     "MAINLINE:94:false",
+     "MAINLINE:94:true",
+     "INITIALISE-TEST:114:true"
+    ],
     "infeasible_refuted": [],
-    "infeasible_stated": [],
+    "infeasible_stated": [
+     {
+      "family": "R",
+      "key": "MAINLINE:94:false",
+      "kind": "IF",
+      "line": 94,
+      "outcome": "false",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is false only if a NORMAL RETURN went on in the program; a NORMAL RETURN ends it. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
+      "unit": "MAINLINE"
+     },
+     {
+      "family": "R",
+      "key": "MAINLINE:94:true",
+      "kind": "IF",
+      "line": 94,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after the closing RETURN is true only if RETURN fails. EXEC CICS RETURN here codes only RESP / RESP2. IBM lists CHANNELERR (needs CHANNEL), LENGERR (a COMMAREA or INPUTMSG length) and INVREQ, whose every RESP2 needs TRANSID, CHANNEL, COMMAREA, IMMEDIATE or INPUTMSG except 30, a first-stage PLT program (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-return); this is a channel web wrapper, not PLT.",
+      "unit": "MAINLINE"
+     },
+     {
+      "family": "R",
+      "key": "INITIALISE-TEST:114:true",
+      "kind": "IF",
+      "line": 114,
+      "outcome": "true",
+      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after EXEC CICS ASSIGN CHANNEL is true only if ASSIGN fails. ASSIGN CHANNEL returns the current channel name or blanks and names no condition: the only condition of ASSIGN is INVREQ, whose RESP2 causes are BMS, BDI, ATI, terminal / facility, BTS and DPL-restricted options, none of them CHANNEL (CICS TS 6.x, https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-assign).",
+      "unit": "INITIALISE-TEST"
+     }
+    ],
     "paragraph_pct": 100.0,
     "paragraphs": {
      "covered": 12,
      "live": 12
     },
     "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
+    "stale_inputs": [
+     "harness",
+     "oracle"
+    ],
+    "stale_since": "93b2efcaafdef122e95978ce090ce0ee211f6a8f",
     "uncovered_branches": [],
     "uncovered_paragraphs": "not recorded"
    },
@@ -14686,7 +16301,7 @@
     "cases": [
      {
       "case": "health-hctrestw",
-      "case_scenarios": 9,
+      "case_scenarios": 13,
       "db2": true,
       "det": {
        "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -14698,7 +16313,7 @@
     ],
     "chosen": {
      "case": "health-hctrestw",
-     "case_scenarios": 9,
+     "case_scenarios": 13,
      "db2": true,
      "det": {
       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
@@ -14709,7 +16324,7 @@
     }
    },
    "level": "L3",
-   "level_current": true,
+   "level_current": false,
    "mutation": {
     "current": false,
     "det_port": "not measured (no det_mutation/ entry)",
@@ -14717,7 +16332,7 @@
     "score": null
    },
    "next": [
-    "branch coverage >= 100.0 net (now 62.5 raw, 62.5 net of the reviewed infeasible outcomes)"
+    "branch coverage >= 100.0 net (now 79.2 raw, 90.5 net of the reviewed infeasible outcomes)"
    ],
    "options": {
     "assumed": 6,
@@ -15077,7 +16692,7 @@
      "X27",
      "X42"
     ],
-    "branch_outcomes_unrun": 9,
+    "branch_outcomes_unrun": 5,
     "commands": 7,
     "commands_backed": 5,
     "commands_not_backed": [
@@ -15089,8 +16704,11 @@
     "paragraphs_unrun": 0,
     "refused": null
    },
-   "stale_inputs": [],
-   "stale_since": null,
+   "stale_inputs": [
+    "harness",
+    "oracle"
+   ],
+   "stale_since": "93b2efcaafdef122e95978ce090ce0ee211f6a8f",
    "survey_stale": false,
    "translation": {
     "gap_classes": [],
@@ -15100,539 +16718,6 @@
     "source_defects": [],
     "statements": 93,
     "translated": 93,
-    "whole": true
-   }
-  },
-  {
-   "assumptions": {
-    "facts_stated": [
-     "facility",
-     "screen",
-     "startcode",
-     "userid"
-    ],
-    "facts_unstated": [],
-    "named_by_commands": [
-     {
-      "area": "CICS",
-      "entry": "Channels and containers: PUT / GET / DELETE CONTAINER, LINK / XCTL / RETURN CHANNEL (RETURN: the det port and the stub, carried to the next terminal task), ASSIGN CHANNEL; CHAR containers convert between CCSIDs 37, 500, 1140 and 1208 (1208 as real UTF-8) (FROMCCSID / INTOCCSID / CONVERTST / CCSID); GET CONTAINER BYTEOFFSET and PUT CONTAINER PREPEND on BIT containers; BYTEOFFSET / PREPEND on CHAR containers, other CCSIDs refused GET64 / PUT64 CONTAINER as GET / PUT with INTO / FROM an ordinary item (GET64 SET refused); MOVE and the browse: X42; DELETE CHANNEL and QUERY CHANNEL: X44)",
-      "id": "X17",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "ASSIGN on the det port: STARTCODE (TD / S / SD / D), USERID (the default user), FACILITY / SCRNHT / SCRNWD (INVREQ RESP2 5 without a terminal) from facts the harness states; no data area written when ASSIGN raises INVREQ; OPID, NETNAME, TERMCODE, FCI, the other screen sizes, work-area lengths and the rest refused",
-      "id": "X19",
-      "status": "ASSUMED (REFUSED where the harness cannot decide)"
-     },
-     {
-      "area": "CICS",
-      "entry": "RETURN TRANSID ... IMMEDIATE: the task of TRANSID attached at once with the COMMAREA, ahead of any terminal input and any START request, the terminal's next operator step left alone; its EIBAID is not stated by IBM (the crucible runner gives none and a case never reads it), its STARTCODE TD; INVREQ RESP2 1 (no terminal), INVREQ RESP2 2 (below the highest level), LENGERR RESP2 11 return to the program; LINK ... SYNCONRETURN accepted and ignored (IBM: \"ignored if the link is local\"); IMMEDIATE without TRANSID, and both INVREQs at once (no terminal below level 1), refused",
-      "id": "X27",
-      "status": "ASSUMED (the STARTCODE; REFUSED where IBM is silent)"
-     },
-     {
-      "area": "CICS",
-      "entry": "MOVE CONTAINER (rename across channels, TOCHANNEL made when absent, an existing AS overwritten) and STARTBROWSE / GETNEXT / ENDBROWSE CONTAINER (the names of a channel's containers, in creation order, one token per browse) with IBM's RESP / RESP2: INVREQ 4, CHANNELERR 2, CONTAINERERR 10, END 2, TOKENERR 3; refused: a move onto itself or onto the other data type, a browse of a channel that changed, a browse with no channel, and the conditions no modelled state reaches (CHANNELERR 1 / 3, CONTAINERERR 18, INVREQ 30 / 31, ILLOGIC 1)",
-      "id": "X42",
-      "status": "ASSUMED (REFUSED where IBM is silent)"
-     }
-    ],
-    "reach": "not measured",
-    "source_read": true
-   },
-   "coverage": {
-    "branch_net_pct": 56.5,
-    "branch_pct": 50.0,
-    "branches": {
-     "covered": 13,
-     "total": 26
-    },
-    "branches_net": {
-     "covered": 13,
-     "total": 23
-    },
-    "current": true,
-    "infeasible_netted": [],
-    "infeasible_refuted": [],
-    "infeasible_stated": [],
-    "paragraph_net_pct": 90.9,
-    "paragraph_pct": 83.3,
-    "paragraphs": {
-     "covered": 10,
-     "live": 12
-    },
-    "paragraphs_net": {
-     "covered": 10,
-     "live": 11
-    },
-    "source": "det-sweep coverage ledger (tests/equivalence/det_sweep_coverage/)",
-    "stale_inputs": [],
-    "stale_since": null,
-    "uncovered_branches": [],
-    "uncovered_paragraphs": "not recorded",
-    "undefined_by_ibm": [
-     "PUT-RESPONSE-ROOT-DATA:paragraph",
-     "GET-DATA:187:true",
-     "PUT-RESPONSE-ROOT-DATA:335:false",
-     "PUT-RESPONSE-ROOT-DATA:335:true"
-    ],
-    "undefined_by_ibm_stated": [
-     {
-      "family": "U",
-      "key": "PUT-RESPONSE-ROOT-DATA:paragraph",
-      "kind": "PARAGRAPH",
-      "outcome": "entered",
-      "reason": "PUT-RESPONSE-ROOT-DATA is performed only at line 207, inside the unclosed `IF CA-NUM-MEDICATIONS > 0` of GET-DATA (line 187: the IF has no END-IF, so it runs to the period after the PERFORM at line 207), so it is entered only after a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
-      "unit": "PUT-RESPONSE-ROOT-DATA"
-     },
-     {
-      "family": "U",
-      "key": "GET-DATA:187:true",
-      "kind": "IF",
-      "line": 187,
-      "outcome": "true",
-      "reason": "`IF CA-NUM-MEDICATIONS > 0` after the LINK to HCM1BI01 is true only when a medication row was loaded. HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
-      "unit": "GET-DATA"
-     },
-     {
-      "family": "U",
-      "key": "PUT-RESPONSE-ROOT-DATA:335:false",
-      "kind": "IF",
-      "line": 335,
-      "outcome": "false",
-      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
-      "unit": "PUT-RESPONSE-ROOT-DATA"
-     },
-     {
-      "family": "U",
-      "key": "PUT-RESPONSE-ROOT-DATA:335:true",
-      "kind": "IF",
-      "line": 335,
-      "outcome": "true",
-      "reason": "`IF RESP NOT = DFHRESP(NORMAL)` after PUT CONTAINER DFHWS-DATA sits in PUT-RESPONSE-ROOT-DATA, entered only after a medication row was loaded (line 207 inside the IF at line 187). HCMRESTW passes HCM1BI01 (and so HCIMDB01) a working-storage area whose ODO object CA-NUM-MEDICATIONS is 0 (INITIALISE-TEST, line 119; no GET input sets it: the request carries only the resource id). HCIMDB01 LOAD-COMMAREA (line 328) stores each medication row into CA-MEDICATION-ID(n) with n above that count, a subscript past the ODO count that IBM (no SSRANGE) leaves undefined and GnuCOBOL refuses (register X8; the get-found scenario is refused by name in bounds_refused). Every input that loads a row is that refused store; a patient with no rows returns CA-NUM-MEDICATIONS 0 (the false arm, taken by get-no-medication).",
-      "unit": "PUT-RESPONSE-ROOT-DATA"
-     }
-    ]
-   },
-   "equivalence": {
-    "cases": [
-     {
-      "case": "health-hcmrestw",
-      "case_scenarios": 8,
-      "db2": true,
-      "det": {
-       "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
-       "state": "equal"
-      },
-      "record": null,
-      "role": "program"
-     }
-    ],
-    "chosen": {
-     "case": "health-hcmrestw",
-     "case_scenarios": 8,
-     "db2": true,
-     "det": {
-      "source": "Db2 det sweep, as the det-sweep coverage ledger last recorded it (tests/equivalence/det_sweep_coverage/)",
-      "state": "equal"
-     },
-     "record": null,
-     "role": "program"
-    }
-   },
-   "level": "L2",
-   "level_current": true,
-   "mutation": {
-    "current": false,
-    "det_port": "not measured (no det_mutation/ entry)",
-    "l5": false,
-    "score": null
-   },
-   "next": [
-    "paragraph coverage >= 100.0 (now 90.9)"
-   ],
-   "options": {
-    "assumed": 6,
-    "compiler": {
-     "product": "Enterprise COBOL",
-     "version": "6.3"
-    },
-    "deviations": [],
-    "estate_file": true,
-    "found": 0,
-    "record_differences": [],
-    "runtime": [
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.ABTERMENC",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ABEND"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.STORAGE",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NONE,NONE,NONE,0K"
-     },
-     {
-      "effect": "honoured",
-      "option": "le.runtime_options.TRAP",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ON,SPIE"
-     },
-     {
-      "effect": "honoured",
-      "option": "cics.region.LOCALCCSID",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "037"
-     },
-     {
-      "effect": "no effect",
-      "option": "cics.translator.options",
-      "provenance": "found",
-      "source": "HCAZ_Source/IBMUSER.ZMOBILE.JCL/@COBOL.jcl:31",
-      "value": "CICS('SP') via the compile PARM"
-     }
-    ],
-    "values": [
-     {
-      "option": "ARITH",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "COMPAT"
-     },
-     {
-      "option": "INTDATE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "ANSI"
-     },
-     {
-      "option": "NUMPROC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NOPFD"
-     },
-     {
-      "option": "TRUNC",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "STD"
-     },
-     {
-      "option": "CODEPAGE",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "1140"
-     },
-     {
-      "option": "NSYMBOL",
-      "origin": "estate options file",
-      "provenance": "assumed",
-      "source": "assumed: IBM default",
-      "value": "NATIONAL"
-     }
-    ]
-   },
-   "oracle_backing": [
-    {
-     "backed": true,
-     "command": "ABEND",
-     "crucible_cases": [
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "ASSIGN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [
-      "startcode",
-      "userid",
-      "facility",
-      "screen"
-     ],
-     "registers": [
-      "X19"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "GET CONTAINER",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X17"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "LINK",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": false,
-     "command": "PUT CONTAINER",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X17",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "RETURN",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-xctl-versions",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-terminal-coalesce",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-abend-link",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-eoc-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-handle-aid",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-ignore-error",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-eoc",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-terminal-receive",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-attr-bytes",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hx-extended-cursor",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-aid-menu",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [
-      "X27",
-      "X42"
-     ],
-     "spec_entry": "full"
-    },
-    {
-     "backed": true,
-     "command": "WRITEQ TS",
-     "crucible_cases": [
-      {
-       "case": "ca-channel-containers",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "ca-link-lengths",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-assign-startcode",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-options",
-       "java_agrees": false,
-       "stub_agrees": true
-      },
-      {
-       "case": "gt-start-retrieve",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "hc-perform-range",
-       "java_agrees": true,
-       "stub_agrees": true
-      },
-      {
-       "case": "pc-wizard",
-       "java_agrees": true,
-       "stub_agrees": true
-      }
-     ],
-     "facts_stated": [],
-     "registers": [],
-     "spec_entry": "full"
-    }
-   ],
-   "program": "HCAZ_Source/IBMUSER.ZMOBILE.COBOL/HCMRESTW.cbl",
-   "residual": {
-    "assumed_or_differs_named": [
-     "X17",
-     "X19",
-     "X27",
-     "X42"
-    ],
-    "branch_outcomes_unrun": 13,
-    "commands": 7,
-    "commands_backed": 5,
-    "commands_not_backed": [
-     "GET CONTAINER",
-     "PUT CONTAINER"
-    ],
-    "facts_unstated": 0,
-    "holes": 0,
-    "paragraphs_unrun": 2,
-    "refused": null
-   },
-   "stale_inputs": [],
-   "stale_since": null,
-   "survey_stale": false,
-   "translation": {
-    "gap_classes": [],
-    "hole_count": 0,
-    "holes": [],
-    "refused": null,
-    "source_defects": [],
-    "statements": 120,
-    "translated": 120,
     "whole": true
    }
   },
@@ -16002,8 +17087,8 @@
  ],
  "reproducibility": {
   "commands": [
-   "python tests/tools/cics_census.py survey --baseline --sha 917c86b00eda213e010c0910266bb0ae6a2b94f8",
-   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 917c86b00eda213e010c0910266bb0ae6a2b94f8",
+   "python tests/tools/cics_census.py survey --baseline --sha 168a4083b16bbb12ac1aa8c41721e54026336a6e",
+   "python tests/tools/evidence_report.py example-health-apis --baseline --sha 168a4083b16bbb12ac1aa8c41721e54026336a6e",
    "python tests/tools/evidence_report.py --refresh",
    "python tests/tools/proof_sweep.py --det-only --work DIR --cases health-hcapdb01,health-hcapdb02,health-hcatdb01,health-hcavdb01,health-hcazerrs,health-hcazmenu,health-hcimdb01,health-hcipdb01,health-hcitdb01,health-hcivdb01,health-hcm1bi01,health-hcm1pl01,health-hcmaba01,health-hcmadb01,health-hcmadb02,health-hcmapl01,health-hcmrestw,health-hcp1ba01,health-hcp1bi01,health-hcp1pl01,health-hcprestw,health-hct1ba01,health-hct1bi01,health-hct1pl01,health-hctrestw,health-hcv1ba01,health-hcv1bi01,health-hcv1pl01  # Db2 cases (26) need the Db2 container",
    "python tests/tools/cics_crucible.py  # the hand-traced CICS cases, at the crucible pin"
@@ -16024,13 +17109,13 @@
   "survey": {
    "label": "before",
    "scope": "burned + local corpora (no census) + cics-crucible",
-   "sha": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
+   "sha": "168a4083b16bbb12ac1aa8c41721e54026336a6e",
    "translator": {
-    "files": 195,
-    "sha256": "0e388d3241fc8720c6d7f7a6acf1f31fa75bd599940a433c00d34d60e3f5b2be"
+    "files": 199,
+    "sha256": "90986309c17b3bb661a5d2173cb97542930bc34c700ba192e5528c2b3c8e9583"
    }
   },
-  "translator_commit": "917c86b00eda213e010c0910266bb0ae6a2b94f8",
+  "translator_commit": "168a4083b16bbb12ac1aa8c41721e54026336a6e",
   "translator_from": "translator fingerprint as stored with the survey"
  },
  "summary": {
@@ -16039,17 +17124,17 @@
   "histogram": {
    "L0": 1,
    "L1": 0,
-   "L2": 1,
+   "L2": 0,
    "L3": 2,
-   "L4": 25,
+   "L4": 26,
    "L5": 0
   },
   "histogram_stale": {
    "L0": 0,
    "L1": 0,
    "L2": 0,
-   "L3": 0,
-   "L4": 0,
+   "L3": 2,
+   "L4": 23,
    "L5": 0
   },
   "histogram_stale_survey": {
@@ -16061,7 +17146,7 @@
    "L5": 0
   },
   "holes": 0,
-  "levels_stale": 0,
+  "levels_stale": 25,
   "levels_stale_survey": 0,
   "programs": 29,
   "records_current": 0,
@@ -16073,6 +17158,6 @@
  },
  "survey_translator": {
   "current": true,
-  "fingerprint": "0e388d3241fc8720c6d7f7a6acf1f31fa75bd599940a433c00d34d60e3f5b2be"
+  "fingerprint": "90986309c17b3bb661a5d2173cb97542930bc34c700ba192e5528c2b3c8e9583"
  }
 }

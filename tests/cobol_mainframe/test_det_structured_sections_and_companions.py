@@ -332,17 +332,24 @@ def test_typed_link_entry_round_trips_through_the_record_codec(tmp_path: Path) -
     )
     assert javac.returncode == 0, f"javac failed:\n{javac.stderr}"
     run = subprocess.run(  # noqa: S603 -- the probe just compiled
-        ["java", "-cp", str(out_dir), "com.example.service.Probe"],  # noqa: S607
+        [  # noqa: S607
+            "java",
+            "-Dfile.encoding=UTF-8",
+            "-Dstdout.encoding=UTF-8",
+            "-Dstderr.encoding=UTF-8",
+            "-cp",
+            str(out_dir),
+            "com.example.service.Probe",
+        ],
         capture_output=True,
         text=True,
         encoding="utf-8",
         check=True,
     )
+    tail = "caAmount=-123.45, caCount={}, caBalance=-12.5, caBody=BODY      ]"
     assert run.stdout.splitlines() == [
-        "35 Dfhcommarea[caRequestId=REQ1  , caReturnCode=7, caAmount=-123.45, caCount=5, caBalance=-12.5, "
-        "caBody=BODY      ]",
-        "Dfhcommarea[caRequestId=REQ1  , caReturnCode=42, caAmount=-123.45, caCount=6, caBalance=-12.5, "
-        "caBody=BODY      ]",
+        "35 Dfhcommarea[caRequestId=REQ1  , caReturnCode=7, " + tail.format(5),
+        "Dfhcommarea[caRequestId=REQ1  , caReturnCode=42, " + tail.format(6),
     ]
 
 

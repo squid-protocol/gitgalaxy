@@ -6259,6 +6259,141 @@ def batch_shapes(source: bytes) -> list[Shape]:
     return shapes
 
 
+# CLIST and Easytrieve have no grammar; both are read line by line. The engine's `.mac` is Easytrieve only on evidence
+# (#4975), so the miner leaves it out rather than count an assembler's `%` directives.
+_CLIST_SUFFIXES = (".clist", ".CLIST")
+_EZT_SUFFIXES = (".ezt", ".ezp", ".EZT", ".EZP")
+_CLIST_LABEL = re.compile(r"^[ \t]*[A-Za-z@#$_][\w@#$]*[ \t]*:[ \t]*")
+_CLIST_CLAUSE = re.compile(r"(?i)(?<![\w@#$&%])(THEN|ELSE|OTHERWISE|WHEN[ \t]*\([^()]*\))(?![\w@#$])")
+_CLIST_PERCENT = re.compile(r"(?<![\w@#$&%])%(&?[A-Za-z@#$_][\w@#$]*)")
+_CLIST_EXEC = re.compile(r"(?i)^(EXEC|EX)[ \t]+('[^']*'|[^ \t]+)")
+_CLIST_SYSCALL = re.compile(r"(?i)^SYSCALL[ \t]+([A-Za-z@#$_][\w@#$]*)")
+_CLIST_STR = re.compile(r"(?i)&STR\((?:[^()]|\([^()]*\))*\)")
+
+
+def _joined_lines(text: str, comments: bool) -> Iterator[tuple[int, str, bool]]:
+    """(first line number, logical line, it was continued): a trailing `+` or `-` joins the next line. With
+    `comments`, `/* ... */` is removed first; an unclosed one runs to the end of its line, and on through a
+    continuation."""
+    held, start, continued, in_comment = "", 0, False, False
+    for number, raw in enumerate(text.split("\n"), 1):
+        line = raw.rstrip()
+        mark = line[-1:] if line[-1:] in ("+", "-") else ""
+        body = line[: len(line) - len(mark)]
+        if comments:
+            if in_comment:
+                _, closed, body = body.partition("*/")
+                in_comment = not closed
+            body = re.sub(r"/\*.*?\*/", " ", body)
+            body, opened, _ = body.partition("/*")
+            in_comment = in_comment or (bool(opened) and bool(mark))
+        start = start or number
+        held += body
+        if mark:
+            continued = True
+            continue
+        yield start, held, continued
+        held, start, continued = "", 0, False
+    if held:
+        yield start, held, continued
+
+
+def clist_shapes(source: bytes) -> list[Shape]:
+    """`SYSCALL name` (a sub-procedure call), and another member run by name: `%name`, `EXEC` / `EX` (the file
+    dependency). `GOTO` is a transfer, not a call; `WRITE` text and quoted operands are text."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    shapes: list[Shape] = []
+    for here, line, continued in _joined_lines(source.decode("utf-8", "replace"), comments=True):
+        label = _CLIST_LABEL.match(line)
+        parts = _CLIST_CLAUSE.split(line[label.end() :] if label else line)
+        for index in range(0, len(parts), 2):
+            command = parts[index].strip()
+            clause = parts[index - 1].upper() if index else ""
+            features: set[str] = set()
+            if clause:
+                features.add("in-if" if clause in ("THEN", "ELSE") else "in-select")
+            if label and not clause:
+                features.add("labelled")
+            if continued:
+                features.add("continuation")
+            if re.match(r"(?i)(?:WRITE|WRITENR)(?![\w@#$])", command):
+                continue
+            verb = re.match(r"[A-Za-z]+", command)
+            if verb and verb.group(0) != verb.group(0).upper():
+                features.add("lower-case")
+            called = _CLIST_SYSCALL.match(command)
+            if called:
+                if command[called.end() :].strip():
+                    features.add("with-args")
+                shapes.append(Shape(_key("call", "syscall", features), shape_family(line, called.group(1)), here))
+                continue
+            run = _CLIST_EXEC.match(command)
+            if run:
+                token = run.group(2)
+                if token.startswith("'"):
+                    features.add("quoted")
+                    token = token.strip("'")
+                if "&" in token:
+                    features.add("variable")
+                if "(" in token:
+                    features.add("member")
+                if run.group(1).upper() == "EX":
+                    features.add("abbreviated")
+                shapes.append(Shape(_key("import", "exec", features), import_shape(token), here))
+                continue
+            code = _CLIST_STR.sub(" ", re.sub(r"'[^']*'", "''", command))
+            for found in _CLIST_PERCENT.finditer(code):
+                name = found.group(1)
+                extra = set(features)
+                if name.startswith("&"):
+                    extra.add("variable")
+                if found.start():
+                    extra.add("operand")  # `ISPEXEC SELECT CMD(%name)`: not at the head of its statement
+                else:
+                    if name != name.upper():
+                        extra.add("lower-case")
+                    if code[found.end() :].strip():
+                        extra.add("with-args")
+                shapes.append(Shape(_key("import", "run-member", extra), import_shape(name), here))
+    return shapes
+
+
+def easytrieve_shapes(source: bytes) -> list[Shape]:
+    """`PERFORM proc` and `CALL program` (calls), `%name` (a macro member, the file dependency). A line that opens with
+    `*` is a comment; a period ends a statement; `EXEC SQL` holds SQL, no Easytrieve call."""
+    from call_graph_resolution import shape_family
+    from import_graph_accuracy import import_shape
+
+    shapes: list[Shape] = []
+    for here, line, continued in _joined_lines(source.decode("utf-8", "replace"), comments=False):
+        if line.lstrip().startswith("*"):
+            continue
+        code = re.sub(r"'[^']*'", "''", line)
+        for statement in re.split(r"\.(?=[ \t]|$)", code):
+            statement = statement.strip()
+            if re.match(r"(?i)SQL\b|EXEC[ \t]+SQL\b", statement):
+                break  # the rest of the line is SQL
+            for found in re.finditer(r"(?i)(?<![\w%-])(?:(PERFORM|CALL)[ \t]+|(%))([A-Za-z@#$][\w@#$-]*)", statement):
+                verb, percent, name = found.groups()
+                features: set[str] = {"continuation"} if continued else set()
+                if (verb or name) != (verb or name).upper():
+                    features.add("lower-case")
+                rest = statement[found.end() :].strip()
+                if percent:
+                    if rest:
+                        features.add("with-args")
+                    shapes.append(Shape(_key("import", "macro", features), import_shape(name), here))
+                    continue
+                if verb.upper() == "CALL" and re.match(r"(?i)USING\b", rest):
+                    features.add("using")
+                if "-" in name:
+                    features.add("hyphenated")
+                shapes.append(Shape(_key("call", verb.lower(), features), shape_family(line, name), here))
+    return shapes
+
+
 EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = {
     "python": ((".py",), python_shapes),
     "javascript": ((".js", ".jsx", ".mjs", ".cjs"), javascript_shapes),
@@ -6336,11 +6471,14 @@ EXTRACTORS: dict[str, tuple[tuple[str, ...], Callable[[bytes], list[Shape]]]] = 
         mainframe.SQL_SUFFIXES,
         lambda source: [Shape(x.key, x.family, x.line) for x in mainframe.db2_sql_shapes(source)],
     ),
+    "clist": (_CLIST_SUFFIXES, clist_shapes),
+    "easytrieve": (_EZT_SUFFIXES, easytrieve_shapes),
 }
 # Read without a tree-sitter grammar (the pack has none for JCL, REXX, PL/I, HLASM, BMS or CSD, and its SQL one is not
-# Db2 SQL PL: graph_shape_mainframe.py reads them; batch is read line by line, so its keys do not move with the pack), so
+# Db2 SQL PL: graph_shape_mainframe.py reads them; batch, CLIST and Easytrieve are read line by line, so their keys do
+# not move with the pack), so
 # the tags.scm and head-token cross-checks and the recorded report skip these; their own tests test their keys.
-GRAMMARLESS = frozenset({"batch", "bms", "csd", "db2_sql", "hlasm", "jcl", "pli", "rexx"})
+GRAMMARLESS = frozenset({"batch", "bms", "clist", "csd", "db2_sql", "easytrieve", "hlasm", "jcl", "pli", "rexx"})
 # Read by a grammar, but no pinned corpus holds a file of it (language-crucible's `data/dockerfile` is Go source): the
 # recorded report has no section for it, and any other language with no pinned file still fails the write.
 UNPINNED = frozenset({"dockerfile"})

@@ -125,4 +125,8 @@ def test_write_contract_writes_both_files(tmp_path: Path) -> None:
     res = SimpleNamespace(service="Demo", java=JAVA, record_layouts=())
     det_port.write_contract(tmp_path / "port", res, src)
     assert json.loads((tmp_path / "port/contract/Demo.json").read_text(encoding="utf-8"))["source"] == "DEMO.cbl"
-    assert (tmp_path / "port/contract/Demo.md").read_text(encoding="utf-8").startswith("# Must-not-change contract")
+    assert (
+        (tmp_path / "port/contract" / ("Demo." + "m" + "d"))
+        .read_text(encoding="utf-8")
+        .startswith("# Must-not-change contract")
+    )

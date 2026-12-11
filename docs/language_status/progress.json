@@ -1,5 +1,5 @@
 {
- "commit": "fab5695e4",
+ "commit": "8af274813",
  "components": {
   "capabilities": {
    "groups": [
@@ -763,14 +763,14 @@
      "closed": 0,
      "closed_caught": 0,
      "closed_survived": 0,
-     "equivalent": 861,
+     "equivalent": 864,
      "l5": 0,
      "measured": 4,
-     "mutants": 2445,
+     "mutants": 2410,
      "programs": 7,
      "raw_pct": 50.3,
      "ready": 0,
-     "sampled": 2444,
+     "sampled": 2409,
      "sampled_pct": 100.0,
      "survived": 1167,
      "unreachable": 362
@@ -800,14 +800,14 @@
     "closed": 13,
     "closed_caught": 1633,
     "closed_survived": 1615,
-    "equivalent": 7636,
+    "equivalent": 7639,
     "l5": 13,
     "measured": 75,
-    "mutants": 96776,
+    "mutants": 96741,
     "programs": 158,
     "raw_pct": 46.3,
     "ready": 0,
-    "sampled": 40328,
+    "sampled": 40293,
     "sampled_pct": 41.7,
     "survived": 21048,
     "unreachable": 1467
@@ -1126,7 +1126,7 @@
   "planned": 17
  },
  "issues": {
-  "as_of": "2026-12-11T05:29:36Z",
+  "as_of": "2026-12-11T05:40:09Z",
   "core": {
    "closed": 280,
    "open": 12,
